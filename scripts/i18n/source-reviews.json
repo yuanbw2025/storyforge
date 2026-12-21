@@ -103498,6 +103498,3002 @@
           "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
         }
       ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "f546aff31d13d2489e15919927e30c4383e1c87a8b51ff2e731c580054f56be6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "2a9c9e9976421a9d9726f1a073ac37adf9b384a1294f1673064072734bb36fae",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "5017b237e0e4965496c2e7407c456eddcbb365f75f8f685fb6d82b3f1fec2d24",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "15d263bdd9e534d59e167c11f95dfe76829b4dca2c8abd624236c17c887d4d75",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "c1508818118e1b0e32db0e7323c01bbe302ff52a99fddfcb46daf6856fd718aa",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "1e302bb60d3c7eb7964102c380d9f95cbbe9e465cceb5836ac5a8a27f8079362",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "eac170cddbc4dccad418bfa144a6c5ede5a8c9551ed7555949c1e7b651da0f5d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "65ce877cb26b49b11e8e2de5267f5e07d66350db811757e3043839146c0a4165",
+      "count": 5,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "493f94423cbc38306a8b1f1ec585110d560652354c68ae642a09294c9b9b73e8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "f7034148a44ea50d4eb220576a80a4d4a6368125c7572058f304b9cdbe25399b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "2b7e7a44e3cc0128ff87c2b700c3c4bf4b2992469fde72b66ba730f7051ee3c2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "db86ac8304f595a4c095d65d02d055c3a5d149c7cc960b51a18a5f0ff7c572c0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "35f165997b42b9830f1c040372354c626bb26fb9955c6f35e1c4c07c0a427dee",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "05c19e8a9ec199dcd142533a339ee2a7ad487d38e14fd756c7f0b76d3cac3a07",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "290f6e02904d4695fc80d7ed388dc8ce52d1112a503e7fe7e2b3f09af93ea531",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "da1203c95b7f7aaca013ceabbef1c1cc92a6e6715a8bc339e91af425f078d8a8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "1e23fc9be841d824325513ed14c222da5d93d8c3feddf12ebb4e9c0a8552d9c3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "f4b669c55756180ee9457b358a5132c298359a5dd46896e00a2aab9cb86b74e2",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "a07129fe80ea5442dd6054ad8f5c832860b2ac282d47d2c8c572066bd706e14b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "c0d619564b5511d6e250263a20b1655e369b60fc95091c2e3c2e5b8250749f38",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "5c5374dd958bcb79c1fe83a1b7a6c25df36603eec36f15f180a916af2022cee1",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "c62b24e8eb161792ab126bda1399a8e9c6d9bcacac86dc9fe0c81df0e2ed7f6b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "434b99c2cb6321a02d3b991cf659935f435c9c6720a1a20e7f7aba3aa5aab9c0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "9bdec82a998eb7851537c695a061ee144624ec4b4455ce8d53791c4d088f36bc",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "21bf2fa19718d9ba51cc2e8354a15d0da564e1e69abbc60c3a1bd25731a609a0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "c6984845d3c683939d058559050dea8fd5a3e53d04ae7dcfaa43881c25a0ce5c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "15efb74a3e00912f2e119feb6f64a365ad6d879b77e40829822d08dd54cf6a91",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "16cc0bf3dd255549a7fdc59fc3eec7436819f45e8f9579f152969be3a151620a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "6b82722f62bcef51f6e2ebcd55b906878081faf6d8dcccfb7d50f5263b351657",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "9b70a0b0c1522aec5213874d6b45f0c48cce586fda6104ec45ed4611236e161b",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/character/character-dimensions.ts",
+      "contentHash": "ecbb321f083bd8a2c29e058bbdf37131e69d91c05ebf0e4bf3d37a0982bd941c",
+      "literalHash": "a0019191a9f1898f0f29064760371e57721eec42963ab0ecebb8e3732060343b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable character dimension identity used by orchestration and the MCP contract. The native presentation checks the original against its dim_ or group_ key before translation. R-I18N-character-generation verifies every ID, group, locale and stale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-character-generation.test.ts",
+          "sha256": "c2febb8cc8ae5156a48f47ee1d45de651c8ec8143e9d0988e54a8e244afc46c5"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "cde4fc19a93e92c5bbcbed566ce6f2858f659f0f75d6b0086d33311ca2c39bb7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "0f35c5592c91c07f2cf783ed916d49e28ae27ce74d4c529a4878b12b8128907f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "5896880fc84199ab47db9c262679cd371bb06ae81bc946ac141ec9c64885a64d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "3300a0acf90e46142b7340358b4b03e1477ffd62e718e8d5db8f6f5062d0cf25",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "793f62a3cef5578cfcabe4f492ce877179318c3ca48a797c69dbf52df9733d92",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "238db4bfa91ba6f710098a0820136b6e292115d3d2ed08cae63bc68d26994332",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "1762d8ab350efc57872e5551c3c61d5b4fa03475949a0a3e68be62b8e81f446c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "2baba1ef91ede467333b43f1faac598250623b14b186a43bb83ff044b05bb8be",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "a17a490a70faa6e01cd2ec3334bc8b5b79112f58b0a546252a868e73cbe38b0d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "731ee92f5efd9dd209053dc488a11928a4b6066c88b6bf58e688375f821eb747",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "df288c4bbd4fcc857af77fe5f62cfefe5bc4d4e560e52415cf5550fb564b7d3d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "4fded3a9b77ee09dbe8e6e3e6c331cda2c3c4eff91197b4915f8ed1fb30fc57c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "875041a84e287a6c5cbc277e27e54462990d91379c3d40d9f3eb71421a1625ef",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "a9e68eb70c57c16a90a92b1212676a156f6ffd0fa2b64cac4f3aba6616670a4e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "f39a4df609cde7485a35666171f984edf42fb2103237b740fb658bc5968764d1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "119ff875f12b7ec2747d77bacebc485aaa1b14430c5b4a4e50412a92135a9da8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/contracts.ts",
+      "contentHash": "ea0cf81d6e2d6117e54f07f0003ad4bd69618cfb61821034a29dc01191f8f485",
+      "literalHash": "f7af05c755070199a06e6b8f9dd91a33b71b2038640023ec7102b87ead7fa1eb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic label consumed by comicDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/durable-production.ts",
+      "contentHash": "0e43afde9614fa09b494155c9ba28e0a88089794fe56b524d9058e49268ee151",
+      "literalHash": "54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Error.name fallback in the redacted durable tool-result proof, independent of the localized message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/durable-production.ts",
+      "contentHash": "0e43afde9614fa09b494155c9ba28e0a88089794fe56b524d9058e49268ee151",
+      "literalHash": "82bb6b80004adcf6c5cc691d042307d562c1fd6e2d4dbb3b82c79e95dc30928e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/media-service.ts",
+      "contentHash": "a1ffa0eb45688f0aaef87d3fdda50f6c4fa81d23ac1d5cc2d053c85791a0f62e",
+      "literalHash": "f93c21daabfdac15e98392d7fd29895ee5383f25ae6b8311524b3fe34d1d6067",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/media-service.ts",
+      "contentHash": "a1ffa0eb45688f0aaef87d3fdda50f6c4fa81d23ac1d5cc2d053c85791a0f62e",
+      "literalHash": "0c978854ebe8a35b4ce19e6f5a43b51910884c3b36c5f025ab2eec1661f23264",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/media-service.ts",
+      "contentHash": "a1ffa0eb45688f0aaef87d3fdda50f6c4fa81d23ac1d5cc2d053c85791a0f62e",
+      "literalHash": "2f3faf4c97d87b31018def21ee3b42ba6f84f172f0756825d3204a46551e08ff",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/media-service.ts",
+      "contentHash": "a1ffa0eb45688f0aaef87d3fdda50f6c4fa81d23ac1d5cc2d053c85791a0f62e",
+      "literalHash": "a7b51040a38d31c49b8b652d4118c382a135b8e7fa11abe79283b4a199b00bdd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "5caaade42e1428e6cfb95a36d756609876842fa3707c4a1526101f1b08d3aa9d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "061e796065e71e4bcd1cf681c15b69ca857e88abb229d94e307de4eeda7f4d07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "326103b493c9a9b7de7cb2695644cece8e474a0799dd65ababf1e7ad2fc03eb4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "42ea5aa3dbdbde131c2f40422da3a73ce5fdf6cf44b06512cae8b06edfafba6f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "e8b9b00518f6222d0f27994c917d01335d34ea812fae83de3245f74f723b828c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "a3a188b7ee36cb90eac96dddcb2829d258dc0c4aff046592c89429311b7a81b9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "c2a4a6c270876ad49f28ff13f5612f3990a01eb4e18fff3b67e95d856f65a926",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "bd112105263ac5cee7eceaf180de32f878790ce010c60bc54bb8d6a3ed5b73ff",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "7c67660f0e1712b786cab7535af2c9b701fdff4c6775a8a37eca4adff4796aac",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "8dbdd3cd9c603b2b812d422d313f7db64ad37fb0d2ad3285f9406189e7ce9347",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "2882b2f90d4ab1e67a2a13de8b03e89ade7d85af310aaf8e3796f4292c661377",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "d96d1693e8d9d0f06d8bb5af2529ef8f2da8fe1b26fe24372c65a48448e25b11",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "6ca663985f289cd7951ebceab5c94665fcd4085e31518ca2045c399165971d0b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "babc84dd096bfdf7d32d3b373d3a3771218d7cbed326aea56f3146801ca0a793",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "962f95f0c4f62ddb978341bd720452a46747a8bf56dfbeea197fcde12351ebe4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "22a35983782d38fee2a7428fd96212de9c5d4d9ee143d141bcc4963fa1356d33",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "41300a643329f98bd135bfa995e7f8bf228305d811ac1ba4af5d46113eb09a72",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "7cda166984cd09056bd42981f7549251966b25528dfa4c18514a07ea4c24970a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "899e43e90f1f4b7bc101a1a0ccb9e801756ccb22a3391f14380365d9ae83b659",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "166246026de697a96d225dd7940752f5e752edd071bb4098a29e0deff8dcbc87",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "cd04b8f30286ac9e5ebd13b0c56f02492558365d0d61a6eaf7c0d89b6cffcfae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "10b885e51a708e364ace4d98e71f8c6ff30e86697b1710e2acd5bbdb7f51ea90",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "c86eb78772c2ca7136073a0ffaf23d4b554d2131740ae60403a88d1af6e98771",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "37b299479c84d30fa5f8c8cbb038f61378bcab4ba68b47eff0dd24eeb14e39de",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "eac1240f9cb40f74d69961429709c8ef3d7a58c7be72da6938fc098ba9f35c10",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "a2289c8aeaa6febfad0c360b4c5e0b96c1ca2ee42a53824d2a2a84e87d2daade",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "ff8be72b90eecd4ff94f44c1aebb504b988eebcd233f2a68274375b6251d23fa",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "94348b3c344ad5041d8f882f1e0f72b7a4c671c43a153412f24f6ee12c321ab1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "fdfd51ec22a5615ed5617b2002475c6ef1a86f5e53083771d88f90e145713b54",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "93be123063cd6e09f419f96d02929995d1dbb3d9af16a7ca49013214b9652a7e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "a0b3bbc93cea48eff607b5f41fa1114c60e9898cae2f4b6d65334465a6a1f777",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/qa.ts",
+      "contentHash": "1c6d49fcf8e3feb2786e2dd7749077112526d534feaacebab307fae8367b66d4",
+      "literalHash": "59eaf8f7f5be247f1e1eb9b1818cf735b68e8a5dcba1d8ed59de5491e069a910",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original comic issue consumed by comicOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "56d5662df573141aab7904c11a95f107427b3d0a625cd3c0d3f5301730ca8aba",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Property key of Intl.Segmenter read by reflection for text layout.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "149e5a52d7be74b7ac109cc69b134e46b5f037a9be8879e1af8f340f1176d870",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "de0ca2491cbd8342ab806259adccadcf4ddbb5d601006fbb2b8f4a5c5048ad4b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "7c8d275492e739c287717591dc7729ca7fa0a85d6e26c19c20abddb82ee7fe86",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "643c97fd0d4ca7f17eaaccfa09e8517c295c9fb1d044e1d703eb502a0941ecec",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "226e5055aa50713be90a7b130fff3e0cf4b3e0aeb5e9188d1e39151d99375547",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "d37a0bbf7b3d40b18dfa6aa025610e7b331b70a1359f5bc0fa9dbb02e5543ed8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "212fdba96018f2edb46ee5527fdd2a5af274e283686489ea91430039a7647105",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "9ddef00a68cde8a3137125285edfd1272dc3b5403c58a2b1866cd05437394c0c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "2419bd3ce3bddd3ac7cb362da20f2c8538277c285dbf8b354275a62199fd5da6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "c98f40df95b00a00d85d4adb32a29d2755e3aaa814064ce5c24b3b557d38cca4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "2c7c58fd5bd96ae66cde91a7c7f27f2ab5deac493e5ec899b221269d408e18ea",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "1ea442a134b2a184bd5d40104401f2a37fbc09ccf3f4bc9da161c6099be3691d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "ComicInfo.xml Manga flag for a left-to-right publication.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "48e5e45dcc133063b8d56c8e74319af21fb953de85a58856b341897a781ab291",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/comic/renderers.ts",
+      "contentHash": "4427f17d1b1a82767680a09eae1cd3eab1fe951b3d916e674ca690ff51f24783",
+      "literalHash": "31dd24c55ad175f149479435210164632bec9a8df16274021c95c6ded6f2d9f4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "SVG elements, ComicInfo XML, print layout or PDF drawing operators in the renderer. None of the author values or displayed captions inserted in those formats are covered by this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "de7a7c70c2bc2ac5a5082e1c167e01ddda389583e1a8585e404e6153bcb2ff47",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "a2781d275978791977f17d68cf42fb381ac2d4836e583128e58161bc07a6087f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "ef94a3abcfd4bb1efb887ed63ff4e917d5ef09c5a1f94c7ee5e2603155229698",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "4c8e01506f4fc9cc19cae5fbc06eb2ca0e39225837f76222fdc88ef015538771",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "dba385cb6a4ee013725bf159c460e2590820aec96f1784d13db2d5fd41f9eff3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original diagnostic for block-text. The editor, rejection and screenplay issue list read the corresponding project message for that code. Six-locale verification uses R-I18N-adaptation-details.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-details.test.tsx",
+          "sha256": "c96aebaeaa6a53985bdfd96aad523f251a5c539cffd3c60e849ace33a8f332b1"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "e36c2fe24df6dc0ffab83835356719b1bb3d3178701160164d80d360d7369a83",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "c21afe57e8519c8adfdab73036af98e86994c4b8f4d6aa02baf4035b2a12d798",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "bb2c33a4a5b50163e30e5804561f606917b51b303c46c6b13d5face0bcedc94f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "5c68d20033438d65078067a92d46a9ae450e03999735bc4377120377fcb5532a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "13cb37d8e70b303ec6c2b7eafa37e98f2a94b16f2ffeeef6d3cec81e5fb152de",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "483f6e1727a3d88ad55edee0fbe676a84cf6c576292ad5ff0860abe0a043aaea",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "15e56b905e9fe757b794522d8570d67b113098895d5ff4bd9728afea88950246",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "282d8b37e2019245a4f5934474248653b66195a60d6456bf7ab6b6cc5d973907",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "16f70f7bf659abbfbe8e0a60bd8fe40650d3dcf705c54db6a43d135812c298ae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "7d971f5b824478caf24c443d88552516f682a8f45744fbcb35332da1b6cfde8b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "8d889207af0f890572e490235913693c3c838c050d4edbeabb7b6843d94f00ae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "e7c78db5e104b0ad9588373319ae452b1dc5207ff802620da6b6966b1dc59f05",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "c374db2a3bb50cd1508a3eb21d11b6de708ac517715c8fe18ebfca96299cb672",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "93a90fc6ebbf90cd40bcf0d1c1e99d67d396ad7247a6882c504d61b9cb6185d1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "112cb8ab1c42fee103738423c41bce1543ee77d3edfe7a9d9939fc21c7cb2b45",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "e0fad01b8912b46773964c7fe8bd68798bc7012ace93a790752e84e0f7734634",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "f5976c131ee02c89fec86a13030afdecf25e699e19e7cb19cc18e2ada6ed599c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "52afb3ac7a850354d4c6d5f46594a1cce8a12bbb91aafa30930cfab57f86a66f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "83818e0bb88b39e6eefa2f86efcb9d30ae321bccaae4a2d6ca05e8d29093afb1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "81f41ad4b048ff5b0b6b8616ca652ab1b77d90b9caba7e5bb003167df1c9229d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "34db0f3948a2a789d3e6d3e40456808b2f487d99a47ea5f76a8acc3c171f3fb7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "f1975d4a5ae4cb428d02e50c5da54e84bd5add38a600c49f50f4d4147db75871",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "318f0bf9f3ba914649a3428d827f2a3b1411573bd702e158c21fb1d74dedb7da",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/contracts.ts",
+      "contentHash": "8c221cf96b33ab458c90581efbc46c36dffb02600f1f2939290b48bcdef1584b",
+      "literalHash": "aff88fb117227359ecb40394789a3b655117e5a2301e71bda1a1131ffa4b065e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "59da45022d29c737ef073986fe4fa75bb8e9881beebd21b2b13df46e02d6db13",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "47655363d95bf1d600b6da7a9e2500afb6dbc985aea6103ea7f277e648be2e18",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "4c4801697ee4d9d657446ff908fac451ad9b2536cc013296c9c2aa63fffd00a6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "cf94fface91b5543ceb858db59412727734d1e0d0aba22c971a2117c4a53003c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "e50ded9f59d57ebc7066b32f27c0e0da3cc75475f1c51394b6fc921dc3a474a6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "3b8541199ab0e822be7889dd68c4b254dc6aae6b8e600951fc5d34e8be936b36",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "4483d1e98fde3488ad6c948290e9f7a1b8fc4e620a02cde31b2ff308b7916b13",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "7b1d32e16ea6b0d88c26410a9ca6e3326ad644ad1b70c1a774175126ceb3b9de",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "ced424e0d70b3de5f6c9d7ac03844c818440b22404d6a1dd89f9f658459df007",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "2c28e379320aea66a0e72514350e5db92042510bbf161eaf80c9ebccb3810ab8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "0cb28fcf380069b3a532b4eb0c964424df5801600a1828f83238d8b69549e7f3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "d5c4ea0dd1a1f98e4e4109714d73df4a9e1c594d2515cbfa9fd2155fffa8b2f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "88184a5ecac4582791480c7845192ac37b82f3b0f3109d0983496ada0cc71341",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "cf2ca736ab1f6ab298cec56099ec44d2ba195e1baca51c9fbce392ffe95ee556",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "237ff1881ad5ff51db72fb7b00c4ad2acbae4cf824fcadeda250bc2a308d6e3f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "3b2009724e4138e142bd78f645b45ff8db342abc941b98157fd04003b0957ab8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "b2e91912a10722909f37570bad2025e70a750516221450bf1a0bfe270e140648",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "fa58add803d0342cf8db08745edfca6707069b91038f729c78ec3318a06fe6be",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "269b6eb6a73ee69842eaacba04c2192e6755a3eb029d35ddf8faa46de507c015",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "cacce0ac8bd097b60910f538297873e8c8eecf0b5d91b8fb2ce5ed5052f40dcf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "45a8021ea95c84e2177c87f3251e5b4327c116b098e1264dc8f9a2c13a4cc60e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/production.ts",
+      "contentHash": "5c81bb7705d768a4fadcc4241f5e0090b200f59d4c13f6d697487329c2cde5a6",
+      "literalHash": "aaffffd326ba085c2b03035088fe99ec7ad2e68d950b3475378b1c1aa2825e6f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay issue consumed by screenplayOwnedDiagnosticTextV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "7e8cd2056da73a7fefb6cd91f4e5d199d08d9058c517b9a2476b1b520324d674",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fountain title-page field names in the exported file. The value following each field remains the author value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "fb1875d0a5e85f29f239c293e5837e234fa07068b040fd11c2078c28df7d72d4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fountain title-page field names in the exported file. The value following each field remains the author value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "d95082a2ee57f3e40e3050662a346e26a872fd4d0baf57d293ac5a883f0f4ff5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fountain title-page field names in the exported file. The value following each field remains the author value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "2b5c3d26721ae9c350cf3009318b626f0fc8a90b4a2ac0ca8099c05aa849282e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fountain title-page field names in the exported file. The value following each field remains the author value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "8dfc77ab4089e09d4397e12306086c19767ffd4bbf6e239240bde83fe537a4a7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fountain title-page field names in the exported file. The value following each field remains the author value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "5edb1173325b999f0f988602650cf5b258c588edc2cfae65d8897458467b96e3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fountain title-page field names in the exported file. The value following each field remains the author value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "0a3b2f816a66a270fd3207b71fab4a100c5aab04cfcf45bc687cd515470bd432",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay label consumed by screenplayDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "c0362bdb5965af3f089b8b58176f57323b49df8473fce270a0f9ca1ac128a05c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay label consumed by screenplayDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "a32fdc79cacd92badeb14e0e1707c8cf54ccf150e6d0f4a066a346cb64fea3a9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay label consumed by screenplayDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "12bb64579c1966c43525005240afe01e65736eea6c113d3eb1fd643cd45a29ac",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original screenplay label consumed by screenplayDiagnosticLabelV1. R-I18N-adaptation-source-coverage exercises the exact catalog key in all six locales with non-translatable parameters. Retain the validator input and original task evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        },
+        {
+          "path": "tests/regression/R-I18N-adaptation-source-coverage.test.ts",
+          "sha256": "7f4c35e30e22ef188c8fc8d37265a0b07a02526b3f5f266959fa8ffc974cb53a"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "42d23d25830e49ca11721628010463e7b144ca39adecc5e83016700b7dd79888",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FDX XML or print markup. Tags and attributes only, titles and body text are separate operands.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "08d19bbd599113b24a5c0bd555776ccda2c10ce8362c66b57001541fb5830566",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "FDX Paragraph Type value or parsed Fountain paragraph discriminator. Required by the structural export/readback comparison.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "1405a63e8a78b85c1b035b3c5277e3cc39fa98621c110bc522c85547d8afab1a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FDX Paragraph Type value or parsed Fountain paragraph discriminator. Required by the structural export/readback comparison.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "a07cc867758109d2dbf0aa17a236dda3a986552c29ac4009af93739ac031622a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FDX Paragraph Type value or parsed Fountain paragraph discriminator. Required by the structural export/readback comparison.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "a14bac75fafd623ab8af9545c764f1029034ed05927fa2adae9e4f6f000ea6bf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FDX Paragraph Type value or parsed Fountain paragraph discriminator. Required by the structural export/readback comparison.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "2fe70464aadf5873057c7c15ef38cc0d7fdb1cbb55b14e4f3c934e9ea45ad6f5",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "FDX Paragraph Type value or parsed Fountain paragraph discriminator. Required by the structural export/readback comparison.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "068ce7be64dc19be0057c33ed037735f330ba4453bdae0459ec15f464932a590",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "FDX Paragraph Type value or parsed Fountain paragraph discriminator. Required by the structural export/readback comparison.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "c910d474dcd724bff83ddedeb06bf1eceaf9fb3af7c76bb282be057f36e6dffa",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "FDX Paragraph Type value or parsed Fountain paragraph discriminator. Required by the structural export/readback comparison.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "64cff1319d2fd2cbb7a1e84ccecf22c1cc07b24435cdb522f8c0aa525d6002a6",
+      "count": 7,
+      "category": "machine-contract",
+      "reason": "FDX Paragraph Type value or parsed Fountain paragraph discriminator. Required by the structural export/readback comparison.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "25334534808c6ee6d0915ccefa4d07691101b20890179ae62337f6e7629e0a67",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FDX XML or print markup. Tags and attributes only, titles and body text are separate operands.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "7d8d2d6e18cdf560b081863bff7ac59117872c90ab0ad28ff7970bef5d61d870",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FDX XML or print markup. Tags and attributes only, titles and body text are separate operands.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/screenplay/renderers.ts",
+      "contentHash": "acce84998936887fa34eb7ce1915044aab008c37fb8126494ca5559eb3362e1e",
+      "literalHash": "47bd29075f8b8019f0beec6d86beda7c9bf67aaf05053dcbe0b3bcb63968517f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "FDX Paragraph Type value or parsed Fountain paragraph discriminator. Required by the structural export/readback comparison.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/adapt-identity-20261221.json",
+          "sha256": "ab8e38c810b2d4be35288ac08dc65f8f4f8d1d710622585f641b4c35b622916d"
+        }
+      ]
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1 } from '../../i18n/screenplay-diagnostics'
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
@@ -117,7 +118,7 @@ export async function adoptScreenplayBeatsV1(input: {
   candidates: ScreenplayBeatCandidateV1[]
   allowReplaceDownstream?: boolean
 } & ScreenplayProductionCommitV1): Promise<ScreenplayBeatV1[]> {
-  assertCandidateBatchV1(input.candidates, assertScreenplayBeatCandidateV1, 'Beat', false, 500)
+  assertCandidateBatchV1(input.candidates, assertScreenplayBeatCandidateV1, new ProjectCopyText('/source_ecbcc059d8765d6deadb6361', 'Beat'), false, 500)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
   if (root.activeSourceManifestVersion !== input.sourceManifestVersion || root.briefSourceManifestVersion !== input.sourceManifestVersion) throw new ScreenplayMessageErrorV1('msg_6cbd8b00b4')
   await requireFresh(root)

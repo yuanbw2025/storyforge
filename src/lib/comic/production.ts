@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
@@ -109,7 +109,7 @@ interface ComicProductionCommitV1 extends Omit<ComicFormalCommitV1, 'assertCommi
 }
 
 export async function adoptComicScriptBeatsV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicScriptBeatCandidateV1[]; allowReplaceDownstream?: boolean } & ComicProductionCommitV1): Promise<ComicScriptBeatV1[]> {
-  assertComicCandidateBatchV1(input.candidates, assertComicScriptBeatCandidateV1, 'script beat', 1_000)
+  assertComicCandidateBatchV1(input.candidates, assertComicScriptBeatCandidateV1, new ProjectCopyText('/source_994751dbb7bf6179d361602d', 'script beat'), 1_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   if (root.briefSourceManifestVersion !== input.sourceManifestVersion || root.activeSourceManifestVersion !== input.sourceManifestVersion) throw new ComicMessageErrorV1('msg_5de4d6bd8a')
   const garbage = new Set<number>()
@@ -143,7 +143,7 @@ export async function adoptComicScriptBeatsV1(input: { scope: WorkspaceScope; ex
 
 export async function adoptComicPagePlansV1(input: { locale?: LangCode; scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPagePlanCandidateV1[]; allowReplaceDownstream?: boolean } & ComicProductionCommitV1): Promise<ComicPagePlanV1[]> {
   const locale = input.locale ?? 'zh-CN'
-  assertComicCandidateBatchV1(input.candidates, assertComicPagePlanCandidateV1, 'page plan', 5_000)
+  assertComicCandidateBatchV1(input.candidates, assertComicPagePlanCandidateV1, new ProjectCopyText('/source_e5c794048ee4d3a5e7814768', 'page plan'), 5_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   const expectedPages = root.targetSpec.chapterCount * root.targetSpec.targetPagesPerChapter
   if (input.candidates.length !== expectedPages) throw new ComicMessageErrorV1('msg_e5ed864593', { p0: String(expectedPages) })
@@ -212,7 +212,7 @@ export async function createComicPanelScaffoldFromConfirmedPlanV1(input: { local
 }
 
 export async function adoptComicPanelPlansV1(input: { locale?: LangCode; scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; candidates: ComicPanelPlanCandidateV1[]; allowReplaceExisting?: boolean } & ComicProductionCommitV1): Promise<Array<{ page: ComicPage; panels: ComicPanel[] }>> {
-  assertComicCandidateBatchV1(input.candidates, assertComicPanelPlanCandidateV1, 'panel plan', 20_000)
+  assertComicCandidateBatchV1(input.candidates, assertComicPanelPlanCandidateV1, new ProjectCopyText('/source_bcea1e5755492feb426cc50b', 'panel plan'), 20_000)
   const locale = input.locale
   if (locale) await prepareProjectCopyLocale(locale)
   const negativePrompt = formatProjectCopyText(locale, '/source_c677d848a752731c8ea0da73', 'no text, no letters, no speech balloons, no captions, no watermark')
@@ -367,7 +367,7 @@ export async function adoptComicRepairRequestV1(input: { locale?: LangCode; scop
 }
 
 export async function adoptComicReviewIssuesV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; sourceManifestVersion: number; reviewKind: 'page' | 'visual'; targetPageKeys: string[]; expectedPanelRevisions: Record<string, number>; candidates: ComicReviewIssueCandidateV1[]; visualInspectionConfirmed?: boolean } & ComicProductionCommitV1): Promise<ComicReviewIssueV1[]> {
-  assertComicCandidateBatchV1(input.candidates, assertComicReviewIssueCandidateV1, 'review issue', 2_000, true)
+  assertComicCandidateBatchV1(input.candidates, assertComicReviewIssueCandidateV1, new ProjectCopyText('/source_b4fdee9afa537defb92d5c37', 'review issue'), 2_000, true)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicPages, db.comicPanels, db.comicVisualSubjects, db.comicMediaAssets, db.comicReviewIssues, ...input.commitTables ?? []), async transaction => {
     assertRootCas(await db.adaptationProjects.get(root.id), root); const key = [root.id, input.sourceManifestVersion] as [number, number]
