@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { ProductRuntimeCommandEnvelopeV1 } from '../product/runtime-command-id'
@@ -270,7 +270,7 @@ export async function resolveAiTownEventSeedV1(
     buildPayload: state => {
       const availability = availableAiTownEventSeedsV1(state.content, state).find(item => item.seed.key === seedKey)
       if (!availability) throw new SfProjectCopyError("/source_c25b34632dd1c007e5578df4", '[ai-town] 事件 seed 不存在')
-      if (!availability.available) throw ((sfErrorP03) => new SfProjectCopyError("/source_0cbda420fb0afe84e5220f70", `[ai-town] ${sfErrorP03}`, {p0: sfErrorP03}))(`${(availability.reason ?? '事件当前不可用')}`)
+      if (!availability.available) throw ((sfErrorP03) => new SfProjectCopyError("/source_0cbda420fb0afe84e5220f70", `[ai-town] ${sfErrorP03}`, {p0: sfErrorP03}))(availability.reason ?? new ProjectCopyText('/source_9aa46eb4d313ea1c2d366606', '事件当前不可用'))
       const authoredSummary = input.summary?.trim()
       return {
         seedKey,
