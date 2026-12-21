@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { ChatResult } from '../ai/client'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { estimateTokens } from '../ai/context-budget'
@@ -224,7 +225,7 @@ export async function runCreativeExecutionV1<TOutput>(input: {
     const targetIssueCodes = [...new Set(targetIssues.map(issue => issue.code))]
     const messages = input.buildRepairMessages(first.output, targetIssues)
     const reservation = input.budget.reserveCall({
-      label: input.repairCallLabel ?? `${input.callLabel}（定向修复）`,
+      label: input.repairCallLabel ?? getProjectCopy().text('/source_f76721c0388fa1f95eb2aa3a', { p0: `${(input.callLabel)}` }),
       messages,
       maxOutputTokens: input.maxOutputTokens,
     })

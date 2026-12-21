@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /**
  * 状态表 Store — 管理角色/地点/物品/势力的状态卡 CRUD
@@ -151,7 +152,7 @@ export const useStateCardStore = create<StateCardStore>((set, get) => ({
         } } : {}),
       }, authority ? { transaction: Dexie.currentTransaction! } : undefined)
       if (!result.written.some(row => row.id === id)) {
-        const reason = result.typeErrors[0]?.got || result.skipped[0]?.reason || '状态卡未保存，输入已保留。'
+        const reason = result.typeErrors[0]?.got || result.skipped[0]?.reason || getProjectCopy().text('/source_9dfa9c943a7e0208a492452d')
         throw reason.startsWith('CAS 失败')
         ? new SfProjectCopyError('/source_d9e0bd544c88563d419c0807', '状态字段已被另一页面修改，请重新打开后修复。当前输入已保留。')
         : new Error(reason)

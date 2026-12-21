@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../../db/schema'
@@ -1084,7 +1085,7 @@ export async function commitChapterPostAdoptionOrganizationV1(input: {
       scope: input.scope,
       runId: input.runId,
       candidateHash: input.candidate.durable.candidateHash,
-      reason: '正文 hash 已变化；七域交接候选不可提交。',
+      reason: getProjectCopy().text('/source_a4e4822d43f5c21177ebdd97'),
     })
     throw new SfProjectCopyError("/source_e3658dbe6fb2a1fdffb985d9", '章节正文已变化，这批七域交接候选已过期；请重新运行。')
   }

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -278,7 +279,7 @@ export async function dispatchTtrpgOpenLocalVoiceForKernelV1(request: Locator & 
   } catch (error) {
     const latest = await readInstanceAgentRunV1(input.scope, snapshot.run.id)
     if (latest.projection.state === 'running') await appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: snapshot.run.id,
-      type: 'run.paused', payload: { reason: '语音派发已记账；发送、返回或留存结果需按原 job 核查。不得自动重发、返还额度或当作已确认停止。', recoverable: true }, expectedLastSequence: latest.projection.lastSequence })
+      type: 'run.paused', payload: { reason: getProjectCopy().text('/source_64236bb2c25d41e28c0428c2'), recoverable: true }, expectedLastSequence: latest.projection.lastSequence })
     throw error
   }
 }

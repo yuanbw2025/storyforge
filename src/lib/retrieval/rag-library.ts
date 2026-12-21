@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
@@ -496,7 +497,7 @@ export async function readRecentRagRecalls(
         recalls.push({
           runId: run.id,
           startedAt: run.startedAt,
-          nodeTitle: snapshot.nodeTitle || '项目元素节点',
+          nodeTitle: snapshot.nodeTitle || getProjectCopy().text('/source_a008364f66a971da9498450e'),
           included: snapshot.sourceEvidence?.included ?? [],
           omitted: snapshot.sourceEvidence?.omitted ?? [],
           trimmed: snapshot.sourceEvidence?.trimmed ?? [],

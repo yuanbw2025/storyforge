@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError, formatProjectCopyText } from "../../i18n/project-copy-value"
@@ -2635,7 +2636,7 @@ async function adoptHistoryMasterCandidateV1(input: { scope: AgentRunOwnerScopeV
     await adoptRestoredHistoryTextCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as HistoryTextSnapshotV1, draft: input.draft })
 
   } else throw new SfProjectCopyError("/source_53f73ffe98cc8e280c22b4d5", 'World 历史候选 Skill 无效。')
-  return `历史候选“${input.payload.label}”已按作者选择保存。`
+  return getProjectCopy().text('/source_0895c19311f28678e87fa946', { p0: `${(input.payload.label)}` })
 }
 
 export async function adoptMasterCandidate(input: {

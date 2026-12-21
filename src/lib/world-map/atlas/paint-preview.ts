@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import type { LangCode } from '../../../i18n/catalog'
 import { prepareProjectCopyLocale } from '../../../i18n/project-copy'
 import { formatProjectCopyText } from '../../../i18n/project-copy-value'
@@ -94,7 +95,7 @@ export async function readAtlasPaintFileForStyleV1(file: File, geometry: AtlasGe
   const art = await readAtlasPaintFile(file, await atlasPaintGeometryHash(geometry, seed), geometry, target)
   if (art.version === 2 || file.name.toLowerCase().endsWith('.json')) return art
   return { ...art, version: 2, geometryHash: target.terrainHash, style: target.style, symbols: target.symbols, rendering: 'masked-v2',
-    source: { provider: 'import', model: '本地图片', createdAt: Date.now(), promptRevision: ATLAS_PAINT_REVISION } }
+    source: { provider: 'import', model: getProjectCopy().text('/source_47d9948da11ff7bc97d38b77'), createdAt: Date.now(), promptRevision: ATLAS_PAINT_REVISION } }
 }
 
 export async function renderAtlasPaintReferenceV1(input: {

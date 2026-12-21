@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { assertHistoryKeywordRefineReadyV1, adoptRestoredHistoryKeywordRefineCandidateV1, historyKeywordRefineCandidateMatchesDraftsV1 } from '../history-keyword-refine-copilot'
@@ -339,7 +340,7 @@ export async function beginMasterAgentCandidateAdoptionV1(
         projectId: input.scope.projectId,
         conversationId,
         kind: 'confirmation',
-        content: '作者已确认采纳领域 Agent 候选。',
+        content: getProjectCopy().text('/source_50f8d0326c19be53cc496806'),
         payload: {
           version: 1,
           runId: input.runId,
@@ -360,7 +361,7 @@ async function staleClosedFieldCandidateAfterSourceChangeV1(input: MasterAgentCa
   const current = await readAgentRunV1(input.scope, input.runId), step = current.projection.steps[resolved.stepId]
   if (!step?.candidateHash || !['awaiting_confirmation', 'running'].includes(step.status) || step.candidateHash !== resolved.candidate.payload.candidateHash) return
   await appendAgentRunEventV1({ scope: input.scope, runId: input.runId, type: 'candidate.staled',
-    payload: { stepId: resolved.stepId, candidateHash: step.candidateHash, reason: '设定采纳前原作用域、原记录、引用或上下文已变化。原候选保留，请核对后拒绝并重新生成。' },
+    payload: { stepId: resolved.stepId, candidateHash: step.candidateHash, reason: getProjectCopy().text('/source_a4adaf9fa371201c5b9df1f6') },
     expectedLastSequence: current.projection.lastSequence })
 }
 
@@ -597,7 +598,7 @@ async function reportMasterCandidateImpact(input: MasterAgentCandidateAdoptionRe
         conversationId,
         kind: 'error',
         role: 'system',
-        content: `采纳已完成，但影响分析未能生成：${error instanceof Error ? error.message : String(error)}`,
+        content: getProjectCopy().text('/source_4384e99d87781e2f2c8d14a0', { p0: `${(error instanceof Error ? error.message : String(error))}` }),
         payload: {
           version: 1,
           kind: 'master-agent-impact-error',
@@ -612,7 +613,7 @@ async function reportMasterCandidateImpact(input: MasterAgentCandidateAdoptionRe
 
 export async function rejectMasterAgentCandidateV1(
   input: MasterAgentCandidateAdoptionRefV1,
-  reason = '作者拒绝了领域 Agent 候选，没有写入项目。',
+  reason = getProjectCopy().text('/source_d086c3b7c969922f8bade7a8'),
 ): Promise<AgentRunSnapshotV1> {
   const resolved = await resolveCandidate(input)
   assertReviewedCandidate(input, resolved)
@@ -671,8 +672,8 @@ export async function rejectMasterAgentCandidateV1(
         conversationId,
         kind: 'confirmation',
         content: stale
-          ? '作者已丢弃过期的领域 Agent 候选，没有写入项目。'
-          : reason.trim().slice(0, 1_000) || '作者拒绝了领域 Agent 候选。',
+          ? getProjectCopy().text('/source_72e1f33552068bb6b3071fc4')
+          : reason.trim().slice(0, 1_000) || getProjectCopy().text('/source_3137842afbb9620fbca7df0d'),
         payload: {
           version: 1,
           runId: input.runId,

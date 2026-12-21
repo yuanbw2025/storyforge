@@ -19,7 +19,7 @@
     },
     {
       "path": "src/lib/agent/creative-execution.ts",
-      "sha256": "5764dc6c1030069a8a9323b9bd7d57a1678b0d1568472dadbb93eb575faa3caa"
+      "sha256": "c23205e54d246fe72d22c1da57fb04ebd48ec2c951a6adb715d02c2f5990ffca"
     },
     {
       "path": "src/lib/agent/outline-copilot.ts",
@@ -67,7 +67,7 @@
     },
     {
       "path": "src/lib/product-production/service.ts",
-      "sha256": "62f0f877169f3d233a935e37c72aca42180ccfeea4e52ace1d1bfce262a9611b"
+      "sha256": "e6cecea763bfdcee28ffc719b3e36beee2503116166111ec551e7064d7201f1e"
     },
     {
       "path": "src/lib/ttrpg/open-fact-desk-contract.ts",
@@ -199,7 +199,7 @@
     },
     {
       "path": "src/lib/open-world/creator-artifact-edit.ts",
-      "sha256": "61357bbd3d6c970cd313c041a29af692ba256cab172fa250fbe61daf7f5f4d03"
+      "sha256": "322f8c90724539a7eade188e50a8a9e444b3e1837cc56959a19739075bcd48bf"
     },
     {
       "path": "src/lib/open-world/creator-artifact-repair.ts",
@@ -327,7 +327,7 @@
     },
     {
       "path": "src/lib/product-production/adoption.ts",
-      "sha256": "c2148f8fe2fb62937ecf58cbad1ae938d5b7af61f57d31142734e59427bb95f4"
+      "sha256": "2488decfa3bbd44e674ceea69772f80503669cf079da165ff93b53e17ad96b57"
     },
     {
       "path": "src/lib/product-production/artifact-store.ts",
@@ -335,7 +335,7 @@
     },
     {
       "path": "src/lib/product-production/scheduler.ts",
-      "sha256": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc"
+      "sha256": "81aba82c9e25a7e5fc870f2c0dd96019024071efff2704ec5973f8a5933a2412"
     },
     {
       "path": "src/lib/product/runtime-media-library.ts",
@@ -347,7 +347,7 @@
     },
     {
       "path": "src/lib/agent/orchestrator.ts",
-      "sha256": "389b9dbc57d8574f195f47658eb6aa6c11891db524e4bb4916ca90e58cf0df05"
+      "sha256": "3e375c10dde2b23947711368999628eefd1c72d0ab4b48c25dac0e198603b357"
     },
     {
       "path": "src/lib/agent/run/harness-failure.ts",
@@ -787,15 +787,15 @@
       "file": "src/lib/agent/creative-execution.ts",
       "reader": "src/i18n/creative-issues.ts",
       "key": "/source_8a3ffad600f7bf7e401dd8e4",
-      "start": 5311,
-      "end": 5329
+      "start": 5376,
+      "end": 5394
     },
     {
       "file": "src/lib/agent/creative-execution.ts",
       "reader": "src/i18n/creative-issues.ts",
       "key": "/source_ce725949808c334d06b6f386",
-      "start": 11137,
-      "end": 11167
+      "start": 11265,
+      "end": 11295
     },
     {
       "file": "src/lib/agent/outline-copilot.ts",
@@ -1438,57 +1438,57 @@
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_6ff4bfb0b4344419b6f69c73",
-      "start": 10060,
-      "end": 10089
+      "start": 10125,
+      "end": 10154
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_6287116892ce4d4b0632b97d",
-      "start": 47751,
-      "end": 47775
+      "start": 47816,
+      "end": 47840
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_b24a3e84d925b750c28c552f",
-      "start": 47875,
-      "end": 47901
+      "start": 47940,
+      "end": 47966
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_17e4f19863f9ce37af8c67f9",
-      "start": 48734,
-      "end": 48751
+      "start": 48799,
+      "end": 48816
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_8b69a934e0f419013213c21c",
-      "start": 49736,
-      "end": 49756
+      "start": 49801,
+      "end": 49821
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_f375fe57b792e98ce159d167",
-      "start": 49881,
-      "end": 49899
+      "start": 49946,
+      "end": 49964
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_8b69a934e0f419013213c21c",
-      "start": 101772,
-      "end": 101792
+      "start": 102019,
+      "end": 102039
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_f375fe57b792e98ce159d167",
-      "start": 101803,
-      "end": 101821
+      "start": 102050,
+      "end": 102068
     },
     {
       "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
@@ -2353,8 +2353,8 @@
       "file": "src/lib/agent/creative-execution.ts",
       "reader": "src/i18n/creative-issues.ts",
       "key": "/source_7c63be18868fdbfd2f3bb565",
-      "start": 5274,
-      "end": 5308
+      "start": 5339,
+      "end": 5373
     },
     {
       "file": "src/lib/agent/outline-copilot.ts",
@@ -3760,36 +3760,36 @@
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_e0e46e25c34fd29d41c8937a",
-      "start": 129482,
-      "end": 129494
+      "start": 129547,
+      "end": 129559
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_132ca55698342822b562bb76",
-      "start": 149836,
-      "end": 149847
+      "start": 149901,
+      "end": 149912
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_a757cf6183bc9c25d9dcf99c",
-      "start": 172325,
-      "end": 172337
+      "start": 172390,
+      "end": 172402
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_e8f44e318ca7e142f8c97768",
-      "start": 192202,
-      "end": 192216
+      "start": 192267,
+      "end": 192281
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b632174f0e0d397c2f217d88",
-      "start": 197647,
-      "end": 197658
+      "start": 197712,
+      "end": 197723
     },
     {
       "file": "src/lib/open-world/creator-artifact-repair.ts",
@@ -4166,15 +4166,15 @@
       "file": "src/lib/product-production/adoption.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b93359623d40f02121671cbd",
-      "start": 53646,
-      "end": 53655
+      "start": 53711,
+      "end": 53720
     },
     {
       "file": "src/lib/product-production/adoption.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b93359623d40f02121671cbd",
-      "start": 58900,
-      "end": 58909
+      "start": 58965,
+      "end": 58974
     },
     {
       "file": "src/lib/product-production/artifact-store.ts",
@@ -4222,85 +4222,85 @@
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_c07621d404bc188664777f78",
-      "start": 78379,
-      "end": 78388
+      "start": 78444,
+      "end": 78453
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_996d07ee04098291ff756d01",
-      "start": 232172,
-      "end": 232187
+      "start": 232237,
+      "end": 232252
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b59adf3823ce742d304b334a",
-      "start": 245089,
-      "end": 245105
+      "start": 245154,
+      "end": 245170
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_5c8e44071d4631acb2988729",
-      "start": 268828,
-      "end": 268842
+      "start": 268893,
+      "end": 268907
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_bc64869bff16dbaf8ce54c9f",
-      "start": 415493,
-      "end": 415501
+      "start": 415626,
+      "end": 415634
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_32aeb7449751c713c7fcfc83",
-      "start": 415689,
-      "end": 415697
+      "start": 415822,
+      "end": 415830
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_d1d58eaf9610714d9701af36",
-      "start": 424364,
-      "end": 424373
+      "start": 424497,
+      "end": 424506
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_351dcd0c57d0e09748a717f9",
-      "start": 8893,
-      "end": 8909
+      "start": 8958,
+      "end": 8974
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_35a89c2274f977790faf7728",
-      "start": 10999,
-      "end": 11009
+      "start": 11064,
+      "end": 11074
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_35a89c2274f977790faf7728",
-      "start": 12711,
-      "end": 12721
+      "start": 12776,
+      "end": 12786
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_aa8240c87438900dad85f800",
-      "start": 94329,
-      "end": 94341
+      "start": 94576,
+      "end": 94588
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_021398cef8c44c0b31d8a0a8",
-      "start": 107489,
-      "end": 107512
+      "start": 107736,
+      "end": 107759
     },
     {
       "file": "src/lib/product/runtime-media-library.ts",
@@ -4334,15 +4334,15 @@
       "file": "src/lib/agent/orchestrator.ts",
       "reader": "src/i18n/master-message-presentation.ts",
       "key": "/source_314f3cb1618743f70ee69baf",
-      "start": 161354,
-      "end": 161361
+      "start": 161473,
+      "end": 161480
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
       "reader": "src/i18n/master-message-presentation.ts",
       "key": "/source_594b66ce55e4c99bba30563b",
-      "start": 161364,
-      "end": 161371
+      "start": 161483,
+      "end": 161490
     },
     {
       "file": "src/lib/agent/run/harness-failure.ts",

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { captureProjectCopyParameter as copyArgument } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, ProjectCopyDiagnosticError as LocalizedConflictError } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -224,14 +225,14 @@ export async function deriveNovelToWorld(
     if (assertCommitAuthority) await assertCommitAuthority()
     await promoteNovelWorkspaceToWorldEngine(targetProjectId)
     const targetScope = await resolveScope({ projectId: targetProjectId })
-    const targetName = input.targetName?.trim() || `${sourceWork.title} · 世界`
+    const targetName = input.targetName?.trim() || getProjectCopy().text('/source_72d22874e0b10b391c6bab10', { p0: `${(sourceWork.title)}` })
     const targetDescription = sourceWork.description?.trim()
-      || `由作品《${sourceWork.title}》的已确认语义内容显式派生。`
+      || getProjectCopy().text('/source_122ed191ae5e83600b95e60b', { p0: `${(sourceWork.title)}` })
     await nameDerivedWorldV1(targetScope, targetName, targetDescription)
 
     const revision = await createWorldRevision({
       scope: targetScope,
-      label: `源自《${sourceWork.title}》的初始世界快照`,
+      label: getProjectCopy().text('/source_1307139b4b34b02f14c24e3b', { p0: `${(sourceWork.title)}` }),
       selectedTables: input.selectedTables,
       assertCommitAuthority,
     })

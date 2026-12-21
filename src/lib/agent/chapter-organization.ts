@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { readChapterOrganizationInstructionLocaleV1, type ChapterOrganizationInstructionLanguageV1 } from '../../i18n/chapter-organization-instructions'
@@ -567,7 +568,7 @@ export async function persistChapterOrganizationCandidate(
     projectId: candidate.projectId,
     worldGroupId: candidate.worldGroupId,
     purpose: 'chapter.organization',
-    title: `整理本章 · ${candidate.chapterTitle}`,
+    title: getProjectCopy().text('/source_291dcc49bab534d19fb03d0a', { p0: `${(candidate.chapterTitle)}` }),
     status: 'archived',
     createdAt: now,
     updatedAt: now,
@@ -683,7 +684,7 @@ export async function updateChapterOrganizationRun(input: {
         conversationId: input.run.conversation.id!,
         sequence: rows.reduce((max, event) => Math.max(max, event.sequence), 0) + 1,
         kind: 'confirmation',
-        content: '作者已审核整理本章候选。',
+        content: getProjectCopy().text('/source_1eae302809e29761fbfc0ac1'),
         payload: JSON.stringify(input.confirmation),
         createdAt: now,
       }, { owner: 'work' }) as AgentEvent
@@ -736,13 +737,13 @@ export function selectAllChapterOrganizationCandidates(
 
 export function summarizeChapterOrganizationCandidate(candidate: ChapterOrganizationCandidate): string {
   return [
-    `状态 ${candidate.stateDiffs.length}`,
-    `事实 ${candidate.facts.length}`,
-    `物品 ${candidate.inventoryEvents.length}`,
-    `年表 ${candidate.storyEvents.length}`,
-    `关系 ${candidate.relations.length}`,
-    `伏笔 ${candidate.foreshadowUpdates.length}`,
-    `故事线 ${(candidate.storyline?.progress.length ?? 0) + (candidate.storyline?.crossings.length ?? 0) + (candidate.storyline?.newArcs.length ?? 0)}`,
+    getProjectCopy().text('/source_65424fa3a7734e99be3cf822', { p0: `${(candidate.stateDiffs.length)}` }),
+    getProjectCopy().text('/source_c6b797a28f821c0d6a7dbd19', { p0: `${(candidate.facts.length)}` }),
+    getProjectCopy().text('/source_ead19a4ab995bd61f8add9e0', { p0: `${(candidate.inventoryEvents.length)}` }),
+    getProjectCopy().text('/source_77149babd6a69e78ae8bfd8b', { p0: `${(candidate.storyEvents.length)}` }),
+    getProjectCopy().text('/source_017961792e5ee9214045a792', { p0: `${(candidate.relations.length)}` }),
+    getProjectCopy().text('/source_5222a429a85692e991c0fe77', { p0: `${(candidate.foreshadowUpdates.length)}` }),
+    getProjectCopy().text('/source_9a8e429075faa58b6e6f4715', { p0: `${((candidate.storyline?.progress.length ?? 0) + (candidate.storyline?.crossings.length ?? 0) + (candidate.storyline?.newArcs.length ?? 0))}` }),
   ].join(' · ')
 }
 
@@ -892,7 +893,7 @@ async function applyChapterOrganizationSelection(input: ChapterOrganizationAdopt
       } catch (error) {
         written[domain] = previousCount
         candidate.domainStatus[domain] = 'failed'
-        candidate.domainErrors[domain] = error instanceof Error ? error.message : '未知写入错误'
+        candidate.domainErrors[domain] = error instanceof Error ? error.message : getProjectCopy().text('/source_30e6cc4eec8a9080d49ab65c')
         await authority!.assertMayWrite()
         currentRun = await transact(transaction => saveDecision(transaction, false))
       } finally {
@@ -912,7 +913,7 @@ async function applyChapterOrganizationSelection(input: ChapterOrganizationAdopt
       delete candidate.domainErrors[domain]
     } catch (error) {
       candidate.domainStatus[domain] = 'failed'
-      candidate.domainErrors[domain] = error instanceof Error ? error.message : '未知写入错误'
+      candidate.domainErrors[domain] = error instanceof Error ? error.message : getProjectCopy().text('/source_30e6cc4eec8a9080d49ab65c')
       if (nodeDecision) {
         await checkpoint(domain)
         throw error

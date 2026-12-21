@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgPrototypeBuildWriteEnabledV1 } from '../avg/prototype-write-guard'
@@ -1259,7 +1260,7 @@ export async function publishProductProductionBuild(input: {
         productType: verified.productType,
         worldReleaseId: verified.intent.worldReleaseId,
         version: verified.releaseVersion,
-        label: input.label?.trim() || `${verified.title}${verified.nativePrototype ? ' 本地原型' : ''} v${verified.releaseVersion}`,
+        label: input.label?.trim() || `${verified.title}${verified.nativePrototype ? getProjectCopy().text('/source_7590cf050fd17bbf877f6961') : ''} v${verified.releaseVersion}`,
         manifestJson, contentHash, createdAt: now,
       }
       transactionStage = 'insert-release'

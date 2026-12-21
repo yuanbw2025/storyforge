@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { getLang } from '../../../i18n'
 import type { LangCode } from '../../../i18n/catalog'
@@ -145,7 +146,7 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promis
     verificationPlan: base.verificationPlan.map(item => ({ ...item, criterionIds: [...item.criterionIds, 'quality-revision.scope', 'quality-revision.recheck'] })), failurePolicy: { onProtocolError: 'fail', onVerificationFailure: 'fail', onStaleInput: 'pause-for-author' } }
   const budget = new AgentTeamBudgetTracker(useAIConfigStore.getState().agentTeamBudgetProfile)
   const forecastTokens = qualityRevisionCallForecastTokensV1(resolution.config.maxTokens, contract.budget.maxOutputTokens ?? 0)
-  const first = budget.reserveCall({ label: '作者范围修订', messages, maxOutputTokens: forecastTokens })
+  const first = budget.reserveCall({ label: getProjectCopy().text('/source_752afc298f88f3717814e138'), messages, maxOutputTokens: forecastTokens })
   await assertWorkspaceContentRevisionFreshV1(revision, { scope: input.scope, worldGroupId: input.worldGroupId })
   if (input.signal?.aborted) throw new SfProjectCopyError("/source_f0713201f774fa620054b0b1", '修订已停止，未发送模型请求。')
   let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: input.worldGroupId, contract })
@@ -178,7 +179,7 @@ async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promis
     const recheckSettings = describeResolvedAIRequestSettingsV1(recheckResolution, false, { responseFormat: 'json_object' })
     const recheckAssembly = await prepareProseGatewayAssemblyV1({ ...input, locale, projectId: input.scope.projectId, operation: 'review', qualityRecheck: true, authorRequest: translateProseGeneration(locale, 'qualityRecheckTask'), config: recheckResolution.config, allowOutlineOnlyAgentDraft: true })
     const recheckMessages = await buildQualityRecheckRequestV1({ locale, plan, originalReport: review.report, chapterTitle: chapter.title, candidateText: preview.outputText, registeredContext: recheckAssembly.text })
-    const second = budget.reserveCall({ label: '范围修订一次复核', messages: recheckMessages, maxOutputTokens: qualityRevisionCallForecastTokensV1(recheckResolution.config.maxTokens, contract.budget.maxOutputTokens ?? 0) })
+    const second = budget.reserveCall({ label: getProjectCopy().text('/source_d38f8ac5a9155c6551a69b44'), messages: recheckMessages, maxOutputTokens: qualityRevisionCallForecastTokensV1(recheckResolution.config.maxTokens, contract.budget.maxOutputTokens ?? 0) })
     snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: QUALITY_RECHECK_STEP_V1 })
     snapshot = await append(input.scope, snapshot, 'step.started', { stepId: QUALITY_RECHECK_STEP_V1, attempt: 1 })
     const execution = recheckAssembly.contextGatewayExecution

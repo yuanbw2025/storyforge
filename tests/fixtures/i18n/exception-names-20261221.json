@@ -34,20 +34,20 @@
     },
     {
       "file": "src/lib/memory/workspace-projection.ts",
-      "sha256": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "sha256": "ec6f44165ef0c7709119be1934be23046cd4c07e360ca54750aa436933bdb815",
       "matches": [
         [
-          2427,
-          124567,
-          124582,
+          2428,
+          124684,
+          124699,
           "exception-name",
           "ProjectCopyDomError",
           "83e70ccb0be90105f36c46c684d2a4d570af166240be305a07b837ee3ecf8e69"
         ],
         [
-          2434,
-          124877,
-          124892,
+          2435,
+          124994,
+          125009,
           "exception-name",
           "ProjectCopyDomError",
           "83e70ccb0be90105f36c46c684d2a4d570af166240be305a07b837ee3ecf8e69"

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {LangCode} from '../../i18n/catalog'
 import {prepareProjectCopyLocale, projectCopyTranslator} from '../../i18n/project-copy'
@@ -62,7 +63,7 @@ export async function previewWorldSemantics(request: ExtensionReviewRequest) {
   if (new Set(entries.map(entry => entry.name)).size !== entries.length) throw new SfProjectCopyError('/source_bb0b374595e1920b0b550c23', '选中的记录包含重复词条标题，请先区分名称')
   const fieldSchema = JSON.stringify([
     ...spec.fields.map(key => ({ key, label: manifest.schemas[spec.schemaId].schema.properties![key].description || key, type: 'longtext' })),
-    { key: 'extensionSource', label: '扩展来源与版本', type: 'longtext' },
+    { key: 'extensionSource', label: getProjectCopy().text('/source_aca64bc2c1f62e8120af631e'), type: 'longtext' },
   ])
   const categoryName = `${spec.title} · ${manifest.id} ${manifest.version}`
   const body = { profile, spec, scope, entries, fieldSchema, categoryName }

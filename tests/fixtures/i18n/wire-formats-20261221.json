@@ -1085,12 +1085,12 @@
     },
     {
       "file": "src/lib/world-map/atlas/paint-preview.ts",
-      "sha256": "245fb3442b9aac36642601dc7fa5033571148b9428f8c20adbd171a02cfda7e6",
+      "sha256": "842c8c6f2e92e9f032c70c5f3bf1f62daf70e2d987f1d038d218a17e412e01f6",
       "matches": [
         [
-          56,
-          6763,
-          6804,
+          57,
+          6831,
+          6872,
           "data-url",
           "image",
           "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05"

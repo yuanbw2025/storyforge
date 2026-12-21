@@ -20,24 +20,24 @@
   "files": [
     {
       "file": "src/lib/agent/orchestrator.ts",
-      "sha256": "389b9dbc57d8574f195f47658eb6aa6c11891db524e4bb4916ca90e58cf0df05",
+      "sha256": "3e375c10dde2b23947711368999628eefd1c72d0ab4b48c25dac0e198603b357",
       "matches": [
         {
-          "line": 1015,
+          "line": 1016,
           "owner": "createMasterAgentPlan",
           "role": "regexp",
           "group": "errors",
           "digest": "b552ade42ac7e1357635f7663935a77441a6e069f4e2c76c8a399f8129ce1700"
         },
         {
-          "line": 1034,
+          "line": 1035,
           "owner": "createMasterAgentPlan",
           "role": "regexp",
           "group": "errors",
           "digest": "2ecfabd673a31d88a2c294cb2636580566c56dd819fb8023e8930313bf439731"
         },
         {
-          "line": 1045,
+          "line": 1046,
           "owner": "createMasterAgentPlan",
           "role": "startsWith search",
           "group": "errors",
@@ -907,213 +907,213 @@
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "sha256": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
+      "sha256": "81aba82c9e25a7e5fc870f2c0dd96019024071efff2704ec5973f8a5933a2412",
       "matches": [
         {
-          "line": 2475,
+          "line": 2476,
           "owner": "ensurePlan",
           "role": "startsWith search",
           "group": "recovery",
           "digest": "7812c2474f5c2adc36b71d42dcb36e3212d65cab8902be23a15e4f889b51f014"
         },
         {
-          "line": 2477,
+          "line": 2478,
           "owner": "ensurePlan",
           "role": "startsWith search",
           "group": "recovery",
           "digest": "837f2996f39e846c7195b3a3eec3ab29fd82718d280efda6042e9736607aae55"
         },
         {
-          "line": 5214,
+          "line": 5215,
           "owner": "runClaimedTaskCore",
           "role": "startsWith search",
           "group": "recovery",
           "digest": "837f2996f39e846c7195b3a3eec3ab29fd82718d280efda6042e9736607aae55"
         },
         {
-          "line": 2897,
+          "line": 2898,
           "owner": "textAdventureQualityRepairCause",
           "role": "includes search",
           "group": "recovery",
           "digest": "4f36ae2863c2fce3b5f89593ca35cdea50f4d723c9fdc9a99f8a4b3b94e0896f"
         },
         {
-          "line": 2913,
+          "line": 2914,
           "owner": "directTextAdventureQualityRepairCauseV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "4f36ae2863c2fce3b5f89593ca35cdea50f4d723c9fdc9a99f8a4b3b94e0896f"
         },
         {
-          "line": 2921,
+          "line": 2922,
           "owner": "directTextAdventureQualityRepairCauseV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "4f36ae2863c2fce3b5f89593ca35cdea50f4d723c9fdc9a99f8a4b3b94e0896f"
         },
         {
-          "line": 3066,
+          "line": 3067,
           "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "9e478940808601e1ae7cf412b6f36d686431034bcc6bea97dbe8db319e65b597"
         },
         {
-          "line": 3070,
+          "line": 3071,
           "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "38ec00dbdd595070d97d03dd144cb6dbfc85006c9b5f2b6c254972dc2fe5600a"
         },
         {
-          "line": 3078,
+          "line": 3079,
           "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "b2acb9284434f31bc9b5e99118612b5dadff59ee19b2314758a53d041719201a"
         },
         {
-          "line": 3080,
+          "line": 3081,
           "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "b241613e133c842568699c953e265ecf460030eb507a216524f74aee38c0792b"
         },
         {
-          "line": 3083,
+          "line": 3084,
           "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "e1382759fce35dcd2668facd26ecbfa6fd4c28299b5b6546754bf32682a3027b"
         },
         {
-          "line": 3086,
+          "line": 3087,
           "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "8aef42701a163e9f1afef9179a3bf7bec04c14c3859e92e39f947e5e605f5219"
         },
         {
-          "line": 3089,
+          "line": 3090,
           "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "f283e6d015b55e7d701d9fee3c46d04b62a59fcb12f6693524fe823195c783cc"
         },
         {
-          "line": 3093,
+          "line": 3094,
           "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "afc8f769e8955d526408c17933871eda639cae9b8bf4db1daa2fb180cc26b3e2"
         },
         {
-          "line": 3096,
+          "line": 3097,
           "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "77c53b0b081804045cd0f967a70e89c37debea30bff81dd18d2103b0d8a1a8d8"
         },
         {
-          "line": 3930,
+          "line": 3931,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "includes search",
           "group": "recovery",
           "digest": "7ab972e748cd2dd9733645ed614c55ef4d3142a5e350caf9b84e08aab9b50a81"
         },
         {
-          "line": 3957,
+          "line": 3958,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "includes search",
           "group": "recovery",
           "digest": "9492fc7965d70bebf2f2ba0ca37ac37a9474ff353998b2810ce7b9841f203eab"
         },
         {
-          "line": 4024,
+          "line": 4025,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "includes search",
           "group": "recovery",
           "digest": "47c3584a04d0868f9010fb1c5066ee8965b328695938518bf56d982f1d143361"
         },
         {
-          "line": 4026,
+          "line": 4027,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "indexOf search",
           "group": "recovery",
           "digest": "47c3584a04d0868f9010fb1c5066ee8965b328695938518bf56d982f1d143361"
         },
         {
-          "line": 4034,
+          "line": 4035,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "regexp",
           "group": "recovery",
           "digest": "1f0d66dce8bbad7f6a6b82d73f0d408faedfe81d81f2f493c82d716d46bad87d"
         },
         {
-          "line": 4037,
+          "line": 4038,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "regexp",
           "group": "recovery",
           "digest": "ff9df646a2b5f0824993c4f23e20939b736bbb90ec22c46bb0a0392d62eda4dd"
         },
         {
-          "line": 4048,
+          "line": 4049,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "regexp",
           "group": "recovery",
           "digest": "7a41935a0b713762d5aaeff6a4a54ec0aa44b0e791f9ebc1fa17e3049c7849b1"
         },
         {
-          "line": 4053,
+          "line": 4054,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "regexp",
           "group": "recovery",
           "digest": "f6cc2b4c259e6f66cd96e3b91e5b6d240622ec680b5aa207319518b9022d24b2"
         },
         {
-          "line": 4064,
+          "line": 4065,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "includes search",
           "group": "recovery",
           "digest": "3efcd7d6aa39fbf13ba2e76d451f2848a1f9dd0e398143f40bd14da76fbd04e8"
         },
         {
-          "line": 4075,
+          "line": 4076,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "includes search",
           "group": "recovery",
           "digest": "25f5f2bdabb57d2a3d97a2d8c7985c70a93151efc35d696c81dc7dbb57315b07"
         },
         {
-          "line": 4186,
+          "line": 4187,
           "owner": "recoveryInvalidatedTaskKeys",
           "role": "includes search",
           "group": "recovery",
           "digest": "497bd1231c84a99ed9d2db43742a212a5dfb00c08bad8e097b9aeeaf751ff7c5"
         },
         {
-          "line": 4757,
+          "line": 4758,
           "owner": "ensureCarriedForwardTaskRuns",
           "role": "regexp",
           "group": "recovery",
           "digest": "4b8d182ca9c7575fbf269265351fdb42844e66234e078f7e0eef7ef736e710da"
         },
         {
-          "line": 7910,
+          "line": 7911,
           "owner": "runProductProductionSchedulerCycleV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "4b8d182ca9c7575fbf269265351fdb42844e66234e078f7e0eef7ef736e710da"
         },
         {
-          "line": 5883,
+          "line": 5884,
           "owner": "runClaimedTaskCore",
           "role": "includes search",
           "group": "recovery",
           "digest": "500fa3fab76b80bb20286843394e694e1326b740126e2fc079e7263de78c4f3c"
         },
         {
-          "line": 5910,
+          "line": 5911,
           "owner": "runClaimedTaskCore",
           "role": "includes search",
           "group": "recovery",

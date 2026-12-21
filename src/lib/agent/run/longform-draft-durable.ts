@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { prepareMasterGenerationLocale } from "../../../i18n/master-generation"
 import { prepareLocale } from "../../../i18n"
@@ -443,7 +444,7 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
       for (let index = existing.plan ? existing.chapters.length : -1; index < chapterCount; index++) {
         if (controls.signal?.aborted || controls.shouldPause?.()) {
           if (snapshot.projection.state === 'running') {
-            await appendLongformDraftEventV1(scope, snapshot, 'run.paused', { reason: '已暂停。继续后将从下一步开始。', recoverable: true })
+            await appendLongformDraftEventV1(scope, snapshot, 'run.paused', { reason: getProjectCopy().text('/source_d750973b492310e7e32939fb'), recoverable: true })
           }
           return
         }

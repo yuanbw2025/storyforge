@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError, ProjectCopyDiagnosticError, ProjectCopyText } from "../../i18n/project-copy-value"
 import {getLang} from '../../i18n'
 import type {LangCode} from '../../i18n/catalog'
@@ -207,7 +208,7 @@ export async function disablePackage(profile: ExtensionProfile, boundary?: Exten
     const current = await db.extensionProfiles.get(profile.id!)
     if (!current) return
     await db.extensionProfiles.update(current.id!, { enabled: false, revision: current.revision + 1, updatedAt: Date.now() })
-    const operation = await db.extensionOperations.add({ ...scopeOf(current), profileId: current.id!, kind: 'disable', fromGeneration: current.generation, toGeneration: current.generation, fromDigest: current.digest, toDigest: current.digest, detail: '保留数据和版本契约', createdAt: Date.now() })
+    const operation = await db.extensionOperations.add({ ...scopeOf(current), profileId: current.id!, kind: 'disable', fromGeneration: current.generation, toGeneration: current.generation, fromDigest: current.digest, toDigest: current.digest, detail: getProjectCopy().text('/source_d9d76ce5ff281e94d1225c48'), createdAt: Date.now() })
     if (boundary) await boundary.recordAfter([operation], transaction)
   })
 }
@@ -318,7 +319,7 @@ export async function upgradePackage(
     const contract = await db.extensionContracts.where('[profileId+digest]').equals([profile.id!, pkg.digest]).first()
     if (!contract) await db.extensionContracts.add({ ...scopeOf(profile), profileId: profile.id!, digest: pkg.digest, manifest: pkg.manifest, createdAt: Date.now() })
     await db.extensionProfiles.update(profile.id!, { version: pkg.version, digest: pkg.digest, generation: profile.generation + 1, revision: profile.revision + 1, updatedAt: Date.now() })
-    const operation = await db.extensionOperations.add({ ...scopeOf(profile), profileId: profile.id!, kind: 'migrate', fromGeneration: profile.generation, toGeneration: profile.generation + 1, fromDigest: profile.digest, toDigest: pkg.digest, detail: `${profile.version} → ${pkg.version}；旧代数据保留`, createdAt: Date.now() })
+    const operation = await db.extensionOperations.add({ ...scopeOf(profile), profileId: profile.id!, kind: 'migrate', fromGeneration: profile.generation, toGeneration: profile.generation + 1, fromDigest: profile.digest, toDigest: pkg.digest, detail: getProjectCopy().text('/source_08c4deb8f27a78accdecf2ac', { p0: `${(profile.version)}`, p1: `${(pkg.version)}` }), createdAt: Date.now() })
     if (boundary) await boundary.recordAfter([operation], transaction)
   })
 }
@@ -348,7 +349,7 @@ export async function restoreGeneration(profile: ExtensionProfile, generation: n
     const nextGeneration = current.generation + 1
     await db.extensionRecords.bulkAdd(rows.map(row => ({ ...row, id: undefined, generation: nextGeneration, revision: 1, updatedAt: Date.now() })))
     await db.extensionProfiles.update(profile.id!, { digest: contract.digest, version: contract.manifest.version, generation: nextGeneration, revision: current.revision + 1, updatedAt: Date.now() })
-    const operation = await db.extensionOperations.add({ ...scopeOf(current), profileId: profile.id!, kind: 'restore-generation', fromGeneration: current.generation, toGeneration: nextGeneration, fromDigest: current.digest, toDigest: contract.digest, detail: `从数据代 ${generation} 复制恢复；较新的内容仍然保留`, createdAt: Date.now() })
+    const operation = await db.extensionOperations.add({ ...scopeOf(current), profileId: profile.id!, kind: 'restore-generation', fromGeneration: current.generation, toGeneration: nextGeneration, fromDigest: current.digest, toDigest: contract.digest, detail: getProjectCopy().text('/source_26b7ff31e0174023c0da458b', { p0: `${(generation)}` }), createdAt: Date.now() })
     if (boundary) await boundary.recordAfter([operation], transaction)
   })
 }

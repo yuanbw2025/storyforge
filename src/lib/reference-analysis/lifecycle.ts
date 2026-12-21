@@ -219,7 +219,7 @@ export async function createReferenceAnalysisRun(
               startChar: 0,
               endChar: input.sourceText!.length,
               charCount: input.sourceText!.length,
-              label: '全书',
+              label: getProjectCopy().text('/source_dfa682163b6370edafb3aa99'),
               text: input.sourceText!,
             }])
         const source = stampNewRecord(scope, 'referenceAnalysisSources', {

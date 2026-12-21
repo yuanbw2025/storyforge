@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
@@ -82,8 +83,8 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
   const projection = await projectNarrativeDomainCaptureV1(source.capture, { branchKey: 'canon' })
 
   const workspaceUid = request.destinationWorkspaceUid ?? generateWorkspaceUid(), worldCode = generateWorldCode(), workCode = source.work.code
-  const targetName = request.targetName?.trim() || `${source.work.title} · 世界`
-  const description = source.work.description || `由作品《${source.work.title}》的已确认语义内容显式派生。`
+  const targetName = request.targetName?.trim() || getProjectCopy().text('/source_72d22874e0b10b391c6bab10', { p0: `${(source.work.title)}` })
+  const description = source.work.description || getProjectCopy().text('/source_122ed191ae5e83600b95e60b', { p0: `${(source.work.title)}` })
   const transfer = structuredClone(source.transfer)
   Object.assign(transfer.semanticSnapshot.project, { workspaceUid, workspacePurpose: 'world-engine', name: targetName })
   Object.assign(transfer.semanticSnapshot.worlds[0], { identityKind: 'world-draft', code: worldCode, name: targetName, description })
@@ -144,7 +145,7 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
       targetIds: current.exportIds, bindings, frozenContentHash: compiled.contentHash, frozenConfirmations }))
     if (canonicalNarrativeJsonV1(current.input) !== inputJson) throw new SfProjectCopyError("/source_6684d75860aa278e4524c90c", '[derivation] 导入后的来源与已验证编译不一致')
     const revision: WorldRevision = { projectId: targetProjectId, worldId: targetScope.worldId, parentRevisionId: null,
-      revision: 1, label: `源自《${source.work.title}》的叙事世界快照`, manifestJson: compiled.manifestJson,
+      revision: 1, label: getProjectCopy().text('/source_541f4b3f3317bf18bc610eef', { p0: `${(source.work.title)}` }), manifestJson: compiled.manifestJson,
       contentHash: compiled.contentHash, createdAt: now, updatedAt: now }
     revision.id = await db.worldRevisions.add(revision) as number
     let release: WorldRelease | null = null

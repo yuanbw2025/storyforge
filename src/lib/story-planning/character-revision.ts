@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
 import { buildBestChapterByOutlineMap } from '../chapters/selectors'
@@ -166,7 +167,7 @@ function findVolumeTitle(node: OutlineNode, nodesById: Map<number, OutlineNode>,
     current = nodesById.get(current.parentId)
   }
   onDefault?.()
-  return '未分卷'
+  return getProjectCopy().text('/source_f88ee852c872f9e007526d96')
 }
 
 export async function buildCharacterRevisionSnapshot(scopeInput: WorkspaceScopeLike): Promise<CharacterRevisionSnapshot> {

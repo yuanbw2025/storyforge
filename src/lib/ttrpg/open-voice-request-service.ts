@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -96,7 +97,7 @@ export async function cancelTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioReadI
     commandId: await ttrpgOpenScopedKeyV1(loaded.runtime.sessionKey, 'voice-cancel', [input.viewerKey, requestKey]) })
   const run = await readInstanceAgentRunV1(input.scope, original[0].id!)
   if (!['completed', 'failed', 'cancelled'].includes(run.projection.state)) await appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: run.run.id,
-    type: 'run.cancelled', payload: { reason: '本人明确取消；原任务尚未发送，累计预留不返还。' }, expectedLastSequence: run.projection.lastSequence })
+    type: 'run.cancelled', payload: { reason: getProjectCopy().text('/source_f1161d67871db2119d593062') }, expectedLastSequence: run.projection.lastSequence })
   const current = await loadTtrpgOpenAudioReadStateV1(input)
   return { requestKey, sequence: current.runtime.openRun!.voiceRequests!.find(r => r.requestKey === requestKey)!.cancelledRef!.sequence }
 }

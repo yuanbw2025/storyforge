@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { resultFromTaskOutcome, type SerializedTaskReference } from '@modelcontextprotocol/ext-tasks/client'
@@ -121,13 +122,13 @@ export async function executeExtensionTool(request: ExtensionReviewRequest, expe
     const execution = await connection.tasks.callTool(checkpoint.tool, checkpoint.input, { signal, requestTimeoutMs: 30000, resetTimeoutOnProgress: false, task: { preference: connection.capabilities.tasks.execution ? 'prefer' : 'forbid' } })
     if (execution.kind === 'task') {
       await execution.handoff(async reference => { run = (await createAgentRunCheckpointV1({ scope, runId: run.run.id, resumePayload: { ...checkpoint, reference, remoteStatus: 'working' } })).snapshot })
-      return await event(scope, run, 'run.paused', { reason: '外部任务已登记；可主动查询或取消现有任务，不会重复发起', recoverable: true })
+      return await event(scope, run, 'run.paused', { reason: getProjectCopy().text('/source_f6ac9bf325e5f43bfe4b5705'), recoverable: true })
     }
     const result = resultFromTaskOutcome((await execution.settle({ signal })).outcome)
     return await finish(run, checkpoint, result)
   } catch (error) {
     run = await readAgentRunV1(scope, run.run.id)
-    if (run.projection.state === 'running') await event(scope, run, 'run.paused', { reason: '工具请求未得到可确认结果。未自动重发；请检查服务端任务记录。', recoverable: false })
+    if (run.projection.state === 'running') await event(scope, run, 'run.paused', { reason: getProjectCopy().text('/source_5f88a8b61ac9ae867c08456f'), recoverable: false })
     throw error
   }
 }
@@ -164,13 +165,13 @@ export async function refreshExtensionToolRun(scope: WorkspaceScope, runId: numb
   const controller = connection.tasks.task(value.reference.taskId, { requestTimeoutMs: 30000 })
   if (cancel) {
     await controller.cancel(signal)
-    return event(scope, run, 'run.cancelled', { reason: '作者取消已登记的外部任务' })
+    return event(scope, run, 'run.cancelled', { reason: getProjectCopy().text('/source_de29bd2cd2d804c67d24940f') })
   }
   const remote = await controller.snapshot(signal)
   if (!['completed','failed','cancelled'].includes(remote.status)) {
     return (await createAgentRunCheckpointV1({ scope, runId, resumePayload: { ...value, remoteStatus: remote.status } })).snapshot
   }
-  if (remote.status === 'cancelled') return event(scope, run, 'run.cancelled', { reason: '服务报告外部任务已取消' })
+  if (remote.status === 'cancelled') return event(scope, run, 'run.cancelled', { reason: getProjectCopy().text('/source_b66aebca9e093d2d4c4b585a') })
   if (remote.status === 'failed') return event(scope, run, 'run.failed', { code: 'extension.remote_task_failed', retryable: false })
   const result = resultFromTaskOutcome(await controller.result({ signal }))
   if (run.projection.state === 'paused' || run.projection.state === 'recovering') {

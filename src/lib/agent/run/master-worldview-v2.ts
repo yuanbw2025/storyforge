@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
@@ -83,11 +84,11 @@ export {
 export function formatMasterBudgetSummaryV2(evidence:import('../team-budget').AgentTeamBudgetEvidence|import('./worldview-field-v2-durable').WorldviewTaskBudgetEvidenceV2):string {
   if ('usedTokens' in evidence) {
     const tokens = evidence.profile === 'service-capacity'
-      ? `本轮团队约使用 ${evidence.usedTokens.toLocaleString()} tokens，`
-      : `本轮团队约使用 ${evidence.usedTokens.toLocaleString()} / ${evidence.maxTokens.toLocaleString()} tokens，`
-    return tokens + `${evidence.calls} 次调用，Canon 受控打回 ${evidence.canonRetries} 次。`
+      ? getProjectCopy().text('/source_1af4fd5b95d81ebf36353847', { p0: `${(evidence.usedTokens.toLocaleString())}` })
+      : getProjectCopy().text('/source_f1f620697deb3ec15bc575e8', { p0: `${(evidence.usedTokens.toLocaleString())}`, p1: `${(evidence.maxTokens.toLocaleString())}` })
+    return getProjectCopy().text('/source_f640fe8c534a8f7efe8653b6', { p0: `${(tokens)}`, p1: `${(evidence.calls)}`, p2: `${(evidence.canonRetries)}` })
   }
-  return `本轮 ${evidence.calls} 次调用；实际输入 ${evidence.observedInputTokens ?? '服务未报告'} tokens，实际输出 ${evidence.observedOutputTokens ?? '服务未报告'} tokens。`
+  return getProjectCopy().text('/source_5229f1d08cf61562caee525c', { p0: `${(evidence.calls)}`, p1: `${(evidence.observedInputTokens ?? getProjectCopy().text('/source_380d972f8a5b1c782a73f5ce'))}`, p2: `${(evidence.observedOutputTokens ?? getProjectCopy().text('/source_380d972f8a5b1c782a73f5ce'))}` })
 }
 
 

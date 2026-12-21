@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { LangCode } from '../../i18n/catalog'
 import { copiedAuthoringNodeTitleV1, newAuthoringGroupTextV1 } from '../../i18n/node-defaults'
 import { nanoid } from 'nanoid'
@@ -136,7 +137,7 @@ export function copyAuthoringSubgraph(
   const copiedNodes: AuthoringNodeInstance[] = selected.map(node => ({
     ...structuredClone(node),
     id: idMap.get(node.id)!,
-    title: `${node.title} 副本`,
+    title: getProjectCopy().text('/source_ef5e52459e973f013a4dfdd6', { p0: `${(node.title)}` }),
     ...(options.locale === undefined ? {} : copiedAuthoringNodeTitleV1(node, options.locale)),
     x: node.x + offset.x,
     y: node.y + offset.y,
