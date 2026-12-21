@@ -1,6 +1,6 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
-import type { TtrpgDiceExpressionV2, TtrpgDiceRollTraceV2 } from '../types'
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value.js"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value.js"
+import type { TtrpgDiceExpressionV2, TtrpgDiceRollTraceV2 } from '../types/ttrpg-product.js'
 
 export const TTRPG_DIE_SIDES_MIN_V2 = 2
 export const TTRPG_DIE_SIDES_MAX_V2 = 100
