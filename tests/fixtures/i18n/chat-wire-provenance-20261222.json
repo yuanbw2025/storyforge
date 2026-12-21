@@ -1,0 +1,729 @@
+{
+  "schema": "storyforge.i18n.chat-wire-provenance.v1",
+  "roles": {
+    "chat-policy-source": "Versioned Chinese action, selection and independent review source. Includes exact replace operands and legacy schema fragments. The chat-action-instructions projection binds assembled paragraphs before audience, disclosure and wire parameters. The old untagged protocol retains its original bytes.",
+    "card-preflight": "Only a temporary required-field sentinel passed to the private character validator during preview. Neither the returned preview nor the import carries this identity. The author supplies the imported identity.",
+    "chat-production-source": "Canonical zh-CN prompt or versioned prefix for consultation, profile, unit extraction or independent source review. The corresponding harness or versioned prompt builder selects its checked translation before appending the original evidence.",
+    "chat-plan-shape": "Consultation field membership and schema identity. The consultation reader renders the same field keys through chatConsultationLabels. The validator reads only keys and own-property membership.",
+    "inspection-default": "Legacy inspection fallback for a request with no language. The current reader selects the canonContextTranslator character label when locale is present.",
+    "memory-control-receipt": "Exact player-action reasons in the memory control event payload. These are immutable command provenance for disable, enable, revoke, pin or unpin. They are not the UI action labels.",
+    "statement-id": "The situation reducer compares this exact answer statement for duplicate detection and installs the same bytes as the accepted statement fact. Replaying an event must reproduce that identity.",
+    "profile-legacy": "Profile vocabulary and voice envelope used only without an instruction locale. The locale branch renders chatRoleTraitLabels and prepared profile and voice frames while copying the source and author text unchanged.",
+    "frozen-knowledge": "Source-role provenance in the initial interaction state. Each remembered fact carries its original audience, subject, range and source. It is rederived on replay from the frozen projection, before language-specific action instructions are assembled.",
+    "chat-cancel-receipt": "Exact fallback reason appended to the run.cancelled event after checking the expected sequence. The supplied cancellation reason is retained verbatim. This is an audit payload."
+  },
+  "files": [
+    {
+      "file": "src/lib/character-interaction/action-choice-continuation.ts",
+      "sha256": "41e852bea0524bcabf2ee84c50dd17f157301011c50a554fb2346127841d3d35",
+      "matches": [
+        [
+          28,
+          2273,
+          2756,
+          "chat-policy-source",
+          "ReturnStatement",
+          "7424ddf9f8c4ca3b39845c334c5ce868ebe44efb90b90545ac4faac92de572a6"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/action-choice-contract.ts",
+      "sha256": "2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6",
+      "matches": [
+        [
+          141,
+          11910,
+          11926,
+          "chat-policy-source",
+          "dependencyRules.replace",
+          "841e0003fb7b9245443fbab845b4dd163aba10762c53b1d6a631303aa8a303fe"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/action-instructions.ts",
+      "sha256": "88b087b36025453b4bbbbb40abf1a7a6438a8bf45df42572d6027d1ab7f74b06",
+      "matches": [
+        [
+          48,
+          5917,
+          5992,
+          "chat-policy-source",
+          "chatConversationEvidenceActionRuleV1(CHAT_CONSOLIDATED_ACTION_PRODUCER_V1).replace",
+          "08a740d9c3cfb9941b9394c834bb2477b0a7f80a30a286c0ca95a0ed76ed043c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/action-output-contract.ts",
+      "sha256": "0b54fe7d51f50bb15cdb81144bca3ae2681612e099fde3d27cab236e14e07717",
+      "matches": [
+        [
+          241,
+          19712,
+          19869,
+          "chat-policy-source",
+          "ConditionalExpression",
+          "20acc9aa96cf86f4445ee76f995b64780cf9db0e40c693ba315e8a30d67718cd"
+        ],
+        [
+          243,
+          19931,
+          20157,
+          "chat-policy-source",
+          "ConditionalExpression",
+          "738962af0fd31a82f6e53c33074aa56be509efc74b7cd12740fbcd2a6adefcd6"
+        ],
+        [
+          245,
+          20211,
+          20731,
+          "chat-policy-source",
+          "ConditionalExpression",
+          "da1ea5a994a3fd9b773ac07e2182554ee02b00ba777041b0e61a25193afb6e7c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/character-card.ts",
+      "sha256": "c654ea98078693bbcc8e5561c4242249fb7a58e682664e9b0ec788d436f67d29",
+      "matches": [
+        [
+          92,
+          7232,
+          7240,
+          "card-preflight",
+          "identity",
+          "80e6f930259ae538bb7b22453e6e9016bf195c8f5812d504dd603566fcdc5f22"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-candidate.ts",
+      "sha256": "7f6f90ca967101f2f9ef16d8f33e468310c26d14b643e14169e25b2171a9c5b4",
+      "matches": [
+        [
+          8,
+          579,
+          1463,
+          "chat-production-source",
+          "CHAT_CONSULTATION_PROMPT_V2",
+          "fb24ccc1983a061e3888e0d4f0728ce61243c3232fb739a3adbc05c4e75a2e4f"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-plan.ts",
+      "sha256": "dbfc30a52772e79f28e66b1f6a6f90d1acf2add0c35fcc3de5d0190891c917bd",
+      "matches": [
+        [
+          6,
+          281,
+          287,
+          "chat-plan-shape",
+          "CHAT_PLAN_FIELDS.playerRole",
+          "c757f1aee231c5a6f6610cc13e49c9851d7126cb93a52587cf1ac83d00ea7754"
+        ],
+        [
+          6,
+          330,
+          336,
+          "chat-plan-shape",
+          "CHAT_PLAN_FIELDS.experience",
+          "88c488a58166a2a11dd7998870acfaea968c7f51f5a7d651912e1ed7bf7ab5b9"
+        ],
+        [
+          6,
+          357,
+          363,
+          "chat-plan-shape",
+          "CHAT_PLAN_FIELDS.contentBoundaries",
+          "b0ddf9f4ced603e563e700d8a86a360b8bb7ffed1ea46f2d556a90afe9d410c2"
+        ],
+        [
+          7,
+          486,
+          496,
+          "chat-plan-shape",
+          "CHAT_PLAN_FIELDS.relationshipThreshold",
+          "576ce46efc520606062e240be472ef831cb14d5189c98a41e3e3e90a2cb38e5a"
+        ],
+        [
+          8,
+          525,
+          531,
+          "chat-plan-shape",
+          "'narrative.personaName'",
+          "3ba39401bd191287c80ca4c2d56762965bc694e4747622af606375c64183c783"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/context-inspector.ts",
+      "sha256": "88e24882c37da214cddbd69eb6d2d729b9f92c9856655781f068323a8d8c52d9",
+      "matches": [
+        [
+          40,
+          2805,
+          2809,
+          "inspection-default",
+          "ConditionalExpression",
+          "c47b54e84e79d77fcdfe73e00633b201671bffd0700ef8052faae4a19bfaae77"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/control-handoff-wire.ts",
+      "sha256": "c7486e53498210b45bc20ed31fcca4999a2bdd06bac7ae433e674a66288c3ab2",
+      "matches": [
+        [
+          71,
+          6608,
+          6647,
+          "chat-policy-source",
+          "ConditionalExpression",
+          "25c6a4544fd37a7e75e2db1c5e1fb5ea96898161007016688c97575b92a386d9"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/inquiry-prompt.ts",
+      "sha256": "f842e5a803b00f54c774fa51691a80a85c7c58f4f2a01cedba2ad4838c29b61b",
+      "matches": [
+        [
+          21,
+          3617,
+          3646,
+          "chat-policy-source",
+          "rule.replace",
+          "eed9a116e8ff108e0e02675e9e032aa796e4c0c6c19502cacd2c3b41f91c7967"
+        ],
+        [
+          24,
+          3993,
+          4005,
+          "chat-policy-source",
+          "rule.replace",
+          "e3bdcbc6f3341a0ee7aa1df23a1058670667490fd1027e507f0ec52e69837537"
+        ],
+        [
+          29,
+          4463,
+          4588,
+          "chat-policy-source",
+          "rule\n      .replace",
+          "b7cca4f983b62b2a44661bae6cba330e709af2f1776481ee4b6732ddb8dfebb0"
+        ],
+        [
+          30,
+          4632,
+          4692,
+          "chat-policy-source",
+          "rule\n      .replace('questionSequence 必须等于 pendingSituation.sourceEventSequence', 'questionSequence 必须选自 inquiryEvidence.questions，并指向本次方向实际承接的提问消息；pendingSituation.sourceEventSequence 是触发请求的消息，可以是提问之后的补充说明')\n      .replace",
+          "46de51da935c595997fc90a31e12920e495a7fa10dc023186ada17ecd40e1d96"
+        ],
+        [
+          31,
+          4741,
+          4775,
+          "chat-policy-source",
+          "rule\n      .replace('questionSequence 必须等于 pendingSituation.sourceEventSequence', 'questionSequence 必须选自 inquiryEvidence.questions，并指向本次方向实际承接的提问消息；pendingSituation.sourceEventSequence 是触发请求的消息，可以是提问之后的补充说明')\n      .replace('inquiryEvidence.targets', 'inquiryEvidence.questions 中与 questionSequence 对应项的 targets')\n      .replace",
+          "e62d12d791a26af158e0064c6ab4f048dc694b99a5ad8ad0e618c15ee234a97d"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/inquiry-settlement.ts",
+      "sha256": "733159e05a9238dcf6de3ef2c7a6c808d9d1c545ab3f964d5bb85051202c67ac",
+      "matches": [
+        [
+          87,
+          8594,
+          8666,
+          "chat-policy-source",
+          "rule.replace",
+          "e838bf835ce43cc1588f0cb2beef309812092361b2825e1b5a0e5fd014946f7d"
+        ],
+        [
+          88,
+          8722,
+          8759,
+          "chat-policy-source",
+          "rule.replace('situationRequest 仅可为同一原线的已完成 observation-result。', 'situationRequest 仅可为同一原线已完成的 observation-result 或实际问出的 inquiry-result。')\n    .replace",
+          "02873bbfb4b712d2bc0e65c31ae35f349dab523d05a1bf35aeff3d42d8e32552"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/memory-correction-prompt.ts",
+      "sha256": "49971f9d9cd064aa32aa526fe5726a7122b03b91fc8ab0569d4e00da47830ff3",
+      "matches": [
+        [
+          13,
+          1025,
+          1687,
+          "chat-policy-source",
+          "ReturnStatement",
+          "428d5dd4481ba2b14098370d815da1e48c7a6910b23485a86009a20f08c064b9"
+        ],
+        [
+          14,
+          1040,
+          1263,
+          "chat-policy-source",
+          "ConditionalExpression",
+          "bdc8106aa4ec45f283c4e9c4656f4f6845dc1ecfe9b7aee86a21b2a54233a876"
+        ],
+        [
+          15,
+          1270,
+          1357,
+          "chat-policy-source",
+          "ConditionalExpression",
+          "141f138edfe477a45933eb4bde2b1ae15b9b916db9dce23a3e8addcd249009df"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/memory-management.ts",
+      "sha256": "6237e38421803d005fea5a332eb3ae8448a0e379babdb9dedd918400785bc0fc",
+      "matches": [
+        [
+          78,
+          6125,
+          6137,
+          "memory-control-receipt",
+          "reason.disable",
+          "72bb01ff8fd8cd1f69875eb7c41ad82440e21b8ed433637027be4bc9ccb2a7ca"
+        ],
+        [
+          78,
+          6147,
+          6161,
+          "memory-control-receipt",
+          "reason.enable",
+          "4876fd327e719eeefbeee026df2aaee73456036106b2849c3729936606c11dbb"
+        ],
+        [
+          78,
+          6171,
+          6188,
+          "memory-control-receipt",
+          "reason.revoke",
+          "4708eb75201b909db5210b5737ec33a6fa3a7cdeae19b377923f5bf051a147be"
+        ],
+        [
+          79,
+          6201,
+          6218,
+          "memory-control-receipt",
+          "reason.pin",
+          "e4d0d05ef321a13578e47c8f1e5d768d46d45d64780d6a13e04eee132a437db2"
+        ],
+        [
+          79,
+          6227,
+          6246,
+          "memory-control-receipt",
+          "reason.unpin",
+          "d63d212f2da9a21a33908bfc3a801a6fd69ed480e1d7b83d735ce74a5dfa6888"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "sha256": "e70214e6d95b0b23b0533522c90452d160397ce15c5b12ce7bbf4abf2d39450c",
+      "matches": [
+        [
+          85,
+          13083,
+          13158,
+          "chat-policy-source",
+          "chatConversationEvidenceActionRuleV1(options.producerVersion).replace",
+          "08a740d9c3cfb9941b9394c834bb2477b0a7f80a30a286c0ca95a0ed76ed043c"
+        ],
+        [
+          85,
+          13290,
+          13350,
+          "chat-policy-source",
+          "chatConversationEvidenceActionRuleV1(options.producerVersion).replace",
+          "8ae77f0cd3064716d26267c279266ff9980a7cad72ad7122f13bd1f397ea4236"
+        ],
+        [
+          104,
+          16786,
+          16879,
+          "chat-policy-source",
+          "requestRule.replace",
+          "164e6c942aa639276644c0ed39649df312b8697a70ada64bbb245e549c87e0ed"
+        ],
+        [
+          139,
+          21234,
+          21292,
+          "chat-policy-source",
+          "CHAT_CONVERSATION_EVIDENCE_REVIEW_RULE_V1.replace",
+          "79a4496a20fe35b99b06724963f0c7f256a00133eb3945afbf1e6febb31aba6a"
+        ],
+        [
+          139,
+          21395,
+          21439,
+          "chat-policy-source",
+          "CHAT_CONVERSATION_EVIDENCE_REVIEW_RULE_V1.replace",
+          "f73db2869997d31395768b648db2f729a445b06adaedfef1d75f138e94371663"
+        ],
+        [
+          158,
+          23982,
+          24301,
+          "chat-policy-source",
+          "ArrayLiteralExpression",
+          "de9cd61ae2ded1b7878f888123150327f72b8684c4de506214bb220f6e1c28ef"
+        ],
+        [
+          158,
+          24005,
+          24033,
+          "chat-policy-source",
+          "ConditionalExpression",
+          "532abed1e35574906772c33b30a06b10c0a45193cd0177fecdfe43fefe4b5465"
+        ],
+        [
+          158,
+          24036,
+          24060,
+          "chat-policy-source",
+          "ConditionalExpression",
+          "22f43866f8256692d613942c1f31d511efa7f9fb094db8ca36c4bfdd97d9a235"
+        ],
+        [
+          170,
+          27461,
+          27567,
+          "chat-policy-source",
+          "requestRule.replace",
+          "3cd21a5208c7739f05bd06e76e9aa245a7124f7b6b3e4f767620e342ef255e42"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-conversation-evidence.ts",
+      "sha256": "2b0bff88ece283369662169b373496d921bcc705e166bbfacedda8914c6ac298",
+      "matches": [
+        [
+          55,
+          7163,
+          7405,
+          "chat-policy-source",
+          "CHAT_CONVERSATION_EVIDENCE_ACTION_RULE_V1.replace",
+          "cf4e3ce33dd6baed6c6c61581b4bce8c2cda979d1e1117331a192d397d12eda8"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-inquiry.ts",
+      "sha256": "5babbd785f95aec90d9e0ffd351f04f8eee51e9ba570136bb074716fe34ff9b3",
+      "matches": [
+        [
+          61,
+          5379,
+          5452,
+          "statement-id",
+          "ReturnStatement",
+          "bd27a172af6ca84306b0bb308dc12968fef98615948d73f2c55ef4bd03da52ac"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-player-pause.ts",
+      "sha256": "eb1dadc199bafb4ed30e5135fa2ee97a8ecd8858acf58c51f9e42bde7911459a",
+      "matches": [
+        [
+          79,
+          9482,
+          9575,
+          "chat-policy-source",
+          "CHAT_EXISTING_GOAL_PAUSE_COMMITMENT_RULE_V1",
+          "3abcaf75a10945cb40cbe327d9f54bd0616b62478b55c4ee02a3d1161791f05f"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-situation-prompt.ts",
+      "sha256": "3766915d69986e964709374afeef80770f15433dd1778858fce0e34180703551",
+      "matches": [
+        [
+          8,
+          1070,
+          1143,
+          "chat-policy-source",
+          "rule.replace",
+          "c7fe97e33661621e14adacc41363780422ed43e39b4e64930472c0fd778d620e"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/observation-scope-prompt.ts",
+      "sha256": "8544ff0a3f451214a905d2fb2344ace063f7a2321732d82b45b03768030601b4",
+      "matches": [
+        [
+          24,
+          3099,
+          3128,
+          "chat-policy-source",
+          "SCOPED_GENERATION[0].replace",
+          "f3648e68eeced65b07543713f1efc03988c6f93c3c56bec94043197cc1ec8142"
+        ],
+        [
+          29,
+          4027,
+          4056,
+          "chat-policy-source",
+          "SCOPED_REVIEW[0].replace",
+          "f3648e68eeced65b07543713f1efc03988c6f93c3c56bec94043197cc1ec8142"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/role-profile-candidate.ts",
+      "sha256": "c8624f28b3ed448a6e318d0fe397e71db3ffc5cde9419b781ea7c5b6b17b83d6",
+      "matches": [
+        [
+          6,
+          411,
+          1025,
+          "chat-production-source",
+          "CHAT_ROLE_PROFILE_PROMPT_V1",
+          "283002b6d7d3c91f89520c31b284aa43bd7ab0a109901850c828f5727b677dac"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/role-profile.ts",
+      "sha256": "6af614a90af996a7a8508e766f01e9e82eda3eddd6a6af319cdfb744726e5cb6",
+      "matches": [
+        [
+          13,
+          968,
+          973,
+          "profile-legacy",
+          "CHAT_ROLE_TRAIT_LABELS.value",
+          "be61c8092b39635d25c994bac028ee46328280124eeca99326786c01965fd14e"
+        ],
+        [
+          149,
+          11305,
+          11446,
+          "profile-legacy",
+          "ReturnStatement",
+          "bd35d457a1001de68954038710908e0c21ea2e1a3dfcf987bfa06cfcd9f08c15"
+        ],
+        [
+          163,
+          12066,
+          12108,
+          "profile-legacy",
+          "instruction",
+          "e07b6e2cfc7dd294bbf8577b3b2ec805a9afa578ab844fe69b572c2678ad6752"
+        ],
+        [
+          164,
+          12118,
+          12215,
+          "profile-legacy",
+          "ReturnStatement",
+          "c0e60aa101075c498522c807db5f538512f85d28c119aa0cc68a9fe4f24ae83a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime.ts",
+      "sha256": "101d8a43902e74dec6b949bf8aa3acd29ae1420b8adfbd69bd3a748d63ba69e9",
+      "matches": [
+        [
+          407,
+          33421,
+          33427,
+          "frozen-knowledge",
+          "labels.identity",
+          "1e81d5c6d8a115c51a3243582a747c7ffbb9acaa1a5d0de387794db22e5d10d9"
+        ],
+        [
+          407,
+          33441,
+          33460,
+          "frozen-knowledge",
+          "labels.motivation",
+          "0fce2a7498d105b28baaf1cddbb9351d8768a64ab31c0da8af171a7990109ba3"
+        ],
+        [
+          407,
+          33469,
+          33475,
+          "frozen-knowledge",
+          "labels.voice",
+          "c78ef81fa60398f51faca67cc25713c5b9887ccc186d1ee456064097cbf1523a"
+        ],
+        [
+          407,
+          33488,
+          33494,
+          "frozen-knowledge",
+          "labels.knowledge",
+          "a33cde8313edcf4c060597978acc407a0f12994c9a1e6fc664195ccc5805eb4f"
+        ],
+        [
+          411,
+          33700,
+          34058,
+          "frozen-knowledge",
+          "ReturnStatement",
+          "1d4afe76955595a9549a29593e72ce3b7100c97ecad3d5a54fcf671349080638"
+        ],
+        [
+          411,
+          33748,
+          33843,
+          "frozen-knowledge",
+          "ConditionalExpression",
+          "c50a0224ac5c14c92b0023179bf5b97c4f88267894fd4ca51f4275006ef399cf"
+        ],
+        [
+          411,
+          33824,
+          33836,
+          "frozen-knowledge",
+          "ConditionalExpression",
+          "712c08a8fe4d46e3d6e6cfa8cac2fc8be1b873c1390c6a525f3a7066f9db0f3e"
+        ],
+        [
+          411,
+          33846,
+          33961,
+          "frozen-knowledge",
+          "ConditionalExpression",
+          "26f6b6742d4efea8a5ee677939b4b2299dc76b478b8d5101b404f908cac3a446"
+        ],
+        [
+          411,
+          33912,
+          33954,
+          "frozen-knowledge",
+          "ConditionalExpression",
+          "122dd486bcaead35d8eb49a30db7665c0c6ac24a69b16bf4a84e174b92fc12a9"
+        ],
+        [
+          411,
+          33998,
+          34035,
+          "frozen-knowledge",
+          "ConditionalExpression",
+          "36204969500d527f852d79fe33da2e814297f4e34f462cd3e71a53a1fdd60473"
+        ],
+        [
+          481,
+          38001,
+          38038,
+          "frozen-knowledge",
+          "remember",
+          "4df5c0a33ad2681f548cd262f27bfadff0f780b207b9a66129e8a892ef077557"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-observation-units.ts",
+      "sha256": "028cdb40d4c969867436fc72a4021e1c77116d3819111b369207848ef297c789",
+      "matches": [
+        [
+          8,
+          450,
+          862,
+          "chat-production-source",
+          "observableUnits",
+          "4add371fef5146d377d066da46ea62844fb3377648d72a852ba85f1a085bac61"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-review-suggestions.ts",
+      "sha256": "fab76fa02e21cbdda0787086bc635406871194182a707049b1ab2d90b6d2b9cb",
+      "matches": [
+        [
+          20,
+          1004,
+          1893,
+          "chat-production-source",
+          "CHAT_SOURCE_REVIEW_PROMPT_V1",
+          "d90841b9d03f4d5947c62512cbdb9cf4ab2813e414c23e2e172b98cf57b593d5"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-run-harness.ts",
+      "sha256": "557cabbdcb9cf52918778ff10ece37f6ffa2d9e2502a5d7587c0116f23329c80",
+      "matches": [
+        [
+          251,
+          18435,
+          18453,
+          "chat-cancel-receipt",
+          "BinaryExpression",
+          "e37cd9b2427511d087e44078bff50eb1688e3d2b9034eef0ecf44dba1088911e"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-unit-confirmation-candidate.ts",
+      "sha256": "a2b8be7abdd3d68f4ff05adffcaad5e17a182fc9012c4d52e60dfa1536f4825b",
+      "matches": [
+        [
+          7,
+          553,
+          1190,
+          "chat-production-source",
+          "CHAT_SOURCE_UNIT_CONFIRMATION_PROMPT_V1",
+          "1deb2a2d5a7fc29044ab0381a0863459f98932eb1bcda32d23f68769977c9e95"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-unit-discovery-policy.ts",
+      "sha256": "df92fbbd6632c9205c19bf472d447edd09e636784f6f59bd5b6688282f83075c",
+      "matches": [
+        [
+          8,
+          491,
+          1129,
+          "chat-production-source",
+          "conditionalDiscovery",
+          "4de1b69550a619ed2bfa78717fd73adb64fa4e2c0f828180eee4875b8c70be99"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-units-candidate.ts",
+      "sha256": "2ec8d466252d06a25d3b1ce3565e9576ea139ee20b30710bc44f803ba64240f3",
+      "matches": [
+        [
+          7,
+          544,
+          1222,
+          "chat-production-source",
+          "CHAT_SOURCE_UNITS_PROMPT_V1",
+          "5c93b0632dc1630338cee9d510ecb25e21f7f59bfcf90ceec5aac32876031cd1"
+        ],
+        [
+          12,
+          1274,
+          2008,
+          "chat-production-source",
+          "CHAT_SOURCE_UNITS_REVIEW_PROMPT_V1",
+          "c27e881bf378c1326f2ca8008d62b447c9983b28e1050aa7c2fb88e8ab97f5a3"
+        ]
+      ]
+    }
+  ]
+}
