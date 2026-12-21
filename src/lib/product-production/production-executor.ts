@@ -2871,62 +2871,62 @@ function glyphSafeTextAdventureItemPromptV1(prompt: string, locale?: LangCode): 
 
 function glyphSafeTextAdventureScenePromptV1(
   prompt: string,
-  portrayedCharacterNames: readonly string[],
+  portrayedCharacterNames: readonly string[], locale?: LangCode,
 ): string {
   return prompt
-    .replace(/(?:潮钟的)?启动协议刻在(?:钟体)?侧面[，,]?/gu, '钟体侧面')
+    .replace(/(?:潮钟的)?启动协议刻在(?:钟体)?侧面[，,]?/gu, sfDefaultSourceText(locale, '/source_baefb19393bef86bcb77dd3b', '钟体侧面'))
     .replace(
       /(?:发光的)?全息(?:铭牌|记录|文字|字样|界面)[^，。；\n]*/gu,
-      '无字的抽象光纹投影',
+      sfDefaultSourceText(locale, '/source_3b3ef38de603d0f8bee2185d', '无字的抽象光纹投影'),
     )
     .replace(
       /(?:纸页|纸面|日志|手稿|档案)(?:上|中)?[^，。；\n]{0,20}(?:写着|写有|写满|记录着|标注着)[^，。；\n]*/gu,
-      '纸面仅以无字的抽象线条表现研究轨迹',
+      sfDefaultSourceText(locale, '/source_b0c8953be1962050412ad83e', '纸面仅以无字的抽象线条表现研究轨迹'),
     )
     .replace(
       /(?:刻有|刻满|刻着|写有|写满|写着|记录着|标注着|标有|印有|显示)[^，。；\n]*(?:姓名|死亡日期|日期|字样|文字|名称|词句|铭文|符文|字符|字母|数字|人名|名字|协议|标记)[^，。；\n]*/gu,
-      '以无字凿痕、抽象图形与磨损表达历史痕迹',
+      sfDefaultSourceText(locale, '/source_5c16a0050ae1b0b230431318', '以无字凿痕、抽象图形与磨损表达历史痕迹'),
     )
     .replace(
       /(?:墙壁|墙面|石壁|碑面|纸页|书页|牌面|表面)(?:上)?(?:刻有|刻满|写有|写满|标有|印有|显示)[^，。；\n]*(?:字样|文字|名称|词句|铭文|符文|字符|字母|数字|人名|名字|姓名)/gu,
-      '以无字凿痕、抽象图形与磨损表达历史痕迹',
+      sfDefaultSourceText(locale, '/source_5c16a0050ae1b0b230431318', '以无字凿痕、抽象图形与磨损表达历史痕迹'),
     )
     .replace(
       /(?:柱身|墙壁|墙面|石壁|碑面|表面)(?:上)?[^，。；\n]{0,32}(?:记号|标记|符号)/gu,
-      '表面仅保留无字的几何划痕',
+      sfDefaultSourceText(locale, '/source_12502d01fc06d4a0fd500552', '表面仅保留无字的几何划痕'),
     )
     .replace(
       /(?:姓名|名字|名姓)[^，。；\n]{0,24}(?:浮现|显示|滚动|出现)/gu,
-      '无字的人形记忆光点依次亮起',
+      sfDefaultSourceText(locale, '/source_57912d4aa24e19a125e21d16', '无字的人形记忆光点依次亮起'),
     )
     .replace(
       /(?:发现|看见|看到|读到|辨认出)[^，。；\n]{0,36}(?:字|字迹|文字|关键词)[^，。；\n]*/gu,
-      '发现一组无字的颜色与凿痕记号',
+      sfDefaultSourceText(locale, '/source_45c14d6412788c15d541dd09', '发现一组无字的颜色与凿痕记号'),
     )
     .replace(
       /[^，。；\n]{0,36}(?:用|以)[^，。；\n]{0,12}(?:符文|文字|字母|数字)(?:写成|记录|标注)[^，。；\n]*/gu,
-      '表面只保留无字的抽象机械结构',
+      sfDefaultSourceText(locale, '/source_95f1177938ede1dee3454039', '表面只保留无字的抽象机械结构'),
     )
     .replace(
       /(?:你|她|岚舟)?手中握着三条可能的路[：:][^。\n]+/gu,
-      '她面前的三组无字机械回路以不同状态等待一个实际动作',
+      sfDefaultSourceText(locale, '/source_56870b5dee360d5020a19372', '她面前的三组无字机械回路以不同状态等待一个实际动作'),
     )
-    .replace(/[「『“"'‘][^」』”"'’]{1,120}[」』”"'’]/gu, '无字的记忆意象')
+    .replace(/[「『“"'‘][^」』”"'’]{1,120}[」』”"'’]/gu, sfDefaultSourceText(locale, '/source_c017ad795851d1e7e5ffee56', '无字的记忆意象'))
     .replace(/[。」』”]+(?:字迹|内容|署名)[^，。；\n]*/gu, '')
     .replace(
       /面前悬浮着三个选择的光影[：:][^。；\n]+/gu,
-      '面前三组形态不同的无字机械光路正等待她以实际行动接通',
+      sfDefaultSourceText(locale, '/source_fdd149da5c258ce567dcf1c9', '面前三组形态不同的无字机械光路正等待她以实际行动接通'),
     )
     .replace(
       /面前是三条路[—–-]{1,2}[^。；\n]+/gu,
-      '面前三组形态与去向不同的机械路径结构正等待她以实际行动启动',
+      sfDefaultSourceText(locale, '/source_3ebad67539abd51f1b6913ea', '面前三组形态与去向不同的机械路径结构正等待她以实际行动启动'),
     )
     .replace(/身边站着([^，。；\n]{1,24})与其他幸存者/gu, (match, candidate: string) => (
-      portrayedCharacterNames.includes(candidate.trim()) ? match : '身边站着获救的群岛居民'
+      portrayedCharacterNames.includes(candidate.trim()) ? match : sfDefaultSourceText(locale, '/source_84e42a0b248d4fbf4e8a82f6', '身边站着获救的群岛居民')
     ))
-    .replace(/前景是[^，。；\n]{1,40}的背影/gu, '前景以三分之二侧面清晰呈现已登记角色的面部与身份特征')
-    .replace(/\bback view of [^,.\n]{1,80}/giu, 'three-quarter view of the registered character with identity features visible')
-    .replace(/\bicy(?=[\p{Script=Han}])/giu, '冰冷')
+    .replace(/前景是[^，。；\n]{1,40}的背影/gu, sfDefaultSourceText(locale, '/source_7a4a37559ec37faed095455e', '前景以三分之二侧面清晰呈现已登记角色的面部与身份特征'))
+    .replace(/\bback view of [^,.\n]{1,80}/giu, sfDefaultSourceText(locale, '/source_46bb3eb8910241d93e1ed19c', 'three-quarter view of the registered character with identity features visible'))
+    .replace(/\bicy(?=[\p{Script=Han}])/giu, sfDefaultSourceText(locale, '/source_56fe8ae8700e0335ba5bd567', '冰冷'))
     .replace(/。{2,}/gu, '。')
     .replace(/[，；]{2,}/gu, '，')
     .trim()
@@ -3087,7 +3087,7 @@ function textAdventureCharacterFramingPromptV1(
   if (locale && locale !== 'zh-CN') return hasMissingUpperLimb ? framing : editorialJob
   return editorialJob
     .replace(/头部、双手与身份物件必须完整清晰，脸部细节可辨/gu, framing)
-    .replace(/脸部、双手和身份物件清晰可辨/gu, `脸部、${hasMissingUpperLimb ? '冻结外观中实际存在的肢体' : '双手'}和身份物件清晰可辨${hasMissingUpperLimb ? '，严禁补画缺失肢体' : ''}`)
+    .replace(/脸部、双手和身份物件清晰可辨/gu, ((p0, p1) => sfDefaultSourceText(locale, '/source_fe7c755846e20253226847e9', `脸部、${p0}和身份物件清晰可辨${p1}`, { p0, p1 }))(`${(hasMissingUpperLimb ? sfDefaultSourceText(locale, '/source_e5b59c9e1bb03730e491dc19', '冻结外观中实际存在的肢体') : sfDefaultSourceText(locale, '/source_e54550a82a667a4aaedfd8b4', '双手'))}`, `${(hasMissingUpperLimb ? sfDefaultSourceText(locale, '/source_89bc3a2b63f473e3ece7b5ad', '，严禁补画缺失肢体') : '')}`))
 }
 
 function normalizeTextAdventureVisualRequirementPromptV1(input: {
@@ -3159,7 +3159,7 @@ function normalizeTextAdventureVisualRequirementPromptV1(input: {
   }
   const glyphSafePrompt = localized
     ? narrativeGroundedPrompt
-    : glyphSafeTextAdventureScenePromptV1(narrativeGroundedPrompt, portrayedNames)
+    : glyphSafeTextAdventureScenePromptV1(narrativeGroundedPrompt, portrayedNames, locale)
   const identityVisiblePrompt = input.anchoredCharacters.reduce((prompt, character) => {
     const name = character.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     return prompt.replace(

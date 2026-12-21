@@ -135,7 +135,7 @@
     },
     {
       "path": "src/lib/ai/author-length-revision.ts",
-      "sha256": "cdd5499ef9a8c7e94e0086289dff0cbbd924212a57ccb16ed28bae8e5f7e65d5"
+      "sha256": "0040188a242f9e024b43eed6814f819843a7aeb6a7f99a29699dd10b564e2898"
     },
     {
       "path": "src/i18n/world-field-ui.ts",
@@ -2740,8 +2740,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 6771,
-      "end": 6786,
+      "start": 6850,
+      "end": 6865,
       "sourceHash": "574c4ad125e45d5fe4e235af0aeb795158753dbc94c62c2eb185617d25795ce8",
       "view": "savedReason",
       "id": "savedReason_cancelled",
@@ -2752,8 +2752,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 6832,
-      "end": 6849,
+      "start": 6911,
+      "end": 6928,
       "sourceHash": "1a7ba90482d35da5ff8239fb8e80cf2ebf3ce7e3961aa61a797aeef15536a647",
       "view": "savedReason",
       "id": "savedReason_stale",
@@ -2764,8 +2764,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 6926,
-      "end": 6940,
+      "start": 7005,
+      "end": 7019,
       "sourceHash": "1d2ecc0955af9ea1aa549fc7c60f4ca63859df3ae7d81203015c869b22e5b5c8",
       "view": "savedReason",
       "id": "savedReason_consumption",
@@ -2776,8 +2776,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 7048,
-      "end": 7064,
+      "start": 7127,
+      "end": 7143,
       "sourceHash": "f48843cc6379d818bb3c7607a0ad141dc11feed21b297ae76ec7fa558e29c179",
       "view": "savedReason",
       "id": "savedReason_unreliable",
@@ -2788,8 +2788,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 7131,
-      "end": 7160,
+      "start": 7210,
+      "end": 7239,
       "sourceHash": "8ac104491ce63a481a425c83cfde2da9e3779d39d0e8e7d34793451f375f71d0",
       "view": "savedReason",
       "id": "savedReason_structure",
@@ -2800,8 +2800,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 7299,
-      "end": 7318,
+      "start": 7378,
+      "end": 7397,
       "sourceHash": "68163c4dedc0ddd8d271efb4d36375401d6c39e766baeccd5f144f8b9e96821e",
       "view": "savedReason",
       "id": "savedReason_repeated",
@@ -2812,8 +2812,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 7444,
-      "end": 7471,
+      "start": 7523,
+      "end": 7550,
       "sourceHash": "984ad31e5802fc03b4002ca38e0bc2a1eaf3182773271ac0f14b58bd1009ec2d",
       "view": "savedReason",
       "id": "savedReason_continueIncomplete",
@@ -2824,8 +2824,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 7507,
-      "end": 7522,
+      "start": 7586,
+      "end": 7601,
       "sourceHash": "7d5714d55f738464f1ffffc84f63ce85b8693e065ff0796b22bfa37bde090459",
       "view": "savedReason",
       "id": "savedReason_incomplete",
@@ -2836,8 +2836,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 7673,
-      "end": 7687,
+      "start": 7752,
+      "end": 7766,
       "sourceHash": "0b0711345048350b1b8d2ea4be418c62b54ce90d46077da8733977ce6def4ce4",
       "view": "savedReason",
       "id": "savedReason_explicitReady",
@@ -2848,8 +2848,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 7719,
-      "end": 7736,
+      "start": 7798,
+      "end": 7815,
       "sourceHash": "1d3917252f860c5c647fab66b01fc00dcc6b672546cf7e835705e7e643df35d2",
       "view": "savedReason",
       "id": "savedReason_contentUnchecked",
@@ -2860,8 +2860,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 7912,
-      "end": 7931,
+      "start": 7991,
+      "end": 8010,
       "sourceHash": "1229b36f5851b407a7598677a07f74e0e4a1d787fd11cf9ec483293c8d206f0e",
       "view": "savedReason",
       "id": "savedReason_noCloser",
@@ -2872,8 +2872,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 8070,
-      "end": 8085,
+      "start": 8149,
+      "end": 8164,
       "sourceHash": "24cf1ab986c8d8e218e3b1a75c5e89cd692db0244a76a5cca79d7b462d3e4dad",
       "view": "savedReason",
       "id": "savedReason_autoReady",
@@ -2884,8 +2884,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 8202,
-      "end": 8227,
+      "start": 8281,
+      "end": 8306,
       "sourceHash": "6c1a17ad607d9a4127527017a65fd3240ffdee8b96189369949b5d9fb0a3165d",
       "view": "savedReason",
       "id": "savedReason_continueTask",
@@ -2896,8 +2896,8 @@
     },
     {
       "file": "src/lib/ai/author-length-revision.ts",
-      "start": 8263,
-      "end": 8282,
+      "start": 8342,
+      "end": 8361,
       "sourceHash": "740471eda25ce889e9fcf9157f7b8041d1326a7418a79cca5dda464f74dddbe5",
       "view": "savedReason",
       "id": "savedReason_noProgress",

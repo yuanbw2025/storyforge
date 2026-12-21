@@ -64,7 +64,7 @@ export async function runChapterMemoryTask(args: {
   )
   if (instructions) await assertChapterMemoryInstructionsCurrentV1(instructions)
   const raw = instructions ? await args.call(prepared.messages, () => assertChapterMemoryInstructionsCurrentV1(instructions)) : await args.call(prepared.messages)
-  if (args.signal?.aborted) throw new DOMException(instructions ? chapterMemoryTextV1(instructions.locale, 'cancelled') : '章节记忆已取消', 'AbortError')
+  if (args.signal?.aborted) throw new DOMException(chapterMemoryTextV1(instructions?.locale ?? 'zh-CN', 'cancelled'), 'AbortError')
   const memory = parseChapterMemoryOutput({
     raw,
     chapterId: args.chapterId,

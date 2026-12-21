@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import type { AdventureProductRuntimePackageV1, ProductRuntimeSession, ProductRuntimeState, WorkspaceScope } from '../types'
@@ -32,7 +34,7 @@ export function selectAdventurePlayerChoicesV1(state: ProductRuntimeState) {
     narrative.visibleChoiceKeys?.includes(choice.choiceKey) && narrative.availableChoiceKeys?.includes(choice.choiceKey))
 }
 
-export function projectAdventurePlayerMapV1(manifest: AdventureProductRuntimePackageV1 | null, state: ProductRuntimeState) {
+export function projectAdventurePlayerMapV1(manifest: AdventureProductRuntimePackageV1 | null, state: ProductRuntimeState, locale?: LangCode) {
   const content = manifest?.adventure
   const adventure = state.adventure
   if (content?.version !== 2 || !adventure) return []
@@ -48,7 +50,7 @@ export function projectAdventurePlayerMapV1(manifest: AdventureProductRuntimePac
         const visited = adventure.visitedLocationKeys.includes(location.key)
         const move = actions.find(row => row.available && row.action.kind === 'move' && row.action.targetKey === location.key)?.action
         const revealed = current || visited || Boolean(move)
-        return { ...(revealed ? { key: location.key } : {}), title: revealed ? location.title : `未探索地点 ${index + 1}`, current, visited,
+        return { ...(revealed ? { key: location.key } : {}), title: revealed ? location.title : ((p0) => formatProjectCopyText(locale, '/source_0249938665c634e4de2e75c7', `未探索地点 ${p0}`, { p0 }))(`${(index + 1)}`), current, visited,
           ...(move && !current ? { move: { actionKey: move.key, choiceKey: move.narrativeChoiceKey ?? null } } : {}) }
       }),
     })),
