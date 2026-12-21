@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -169,9 +170,9 @@ export function createAvgAssemblyExecutorV1(options: { production: ProductProduc
           : assembly.version === 2 ? avgMediaAssemblyGateIdsV2(assembly.mediaBatch,assembly.imageProcessing) : AVG_ASSEMBLY_GATE_IDS_V1)
           .map(gateId => ({ gateId,passed:true,evidence:[canonicalProductProductionJsonV2(sourceProof)] })),
         softGateResults:[],mediaCoverage:assets.length?(assets.length-unused.length)/assets.length:1,playable:true,releaseReady:false,
-        warnings:['仅通过作者组装技术门；艺术、专业配音、整部作品试玩与发布验收尚待执行。',...(compiled.source.mediaChoices??[]).flatMap(choice=>choice.review?.payload.issues.map(issue=>`作者视觉问题 ${issue.severity} · ${choice.payload.requirementKey}：${issue.evidence}`)??[]),
-          ...(compiled.source.voiceChoices??[]).flatMap(choice=>choice.review.payload.issues.map(issue=>`作者审听问题 ${issue.severity} · ${choice.payload.requirementKey}：${issue.evidence}`)),
-          ...(compiled.source.soundChoices??[]).flatMap(choice=>choice.review.payload.issues.map(issue=>`作者声音问题 ${issue.severity} · ${choice.payload.requirementKey}：${issue.evidence}`)),...unused.map(asset=>`素材尚未绑定演出、配音或物件消费者：${asset.name}`)] }
+        warnings:[formatProjectCopyText(brief.instructionLocale, '/source_46b9a4bd9f4a65656851289c', '仅通过作者组装技术门；艺术、专业配音、整部作品试玩与发布验收尚待执行。'),...(compiled.source.mediaChoices??[]).flatMap(choice=>choice.review?.payload.issues.map(issue=>((p0, p1, p2) => formatProjectCopyText(brief.instructionLocale, '/source_717bbc420bc4b5036d005d60', `作者视觉问题 ${p0} · ${p1}：${p2}`, { p0, p1, p2 }))(`${(issue.severity)}`, `${(choice.payload.requirementKey)}`, `${(issue.evidence)}`))??[]),
+          ...(compiled.source.voiceChoices??[]).flatMap(choice=>choice.review.payload.issues.map(issue=>((p0, p1, p2) => formatProjectCopyText(brief.instructionLocale, '/source_3b7481d942aab0901845651e', `作者审听问题 ${p0} · ${p1}：${p2}`, { p0, p1, p2 }))(`${(issue.severity)}`, `${(choice.payload.requirementKey)}`, `${(issue.evidence)}`))),
+          ...(compiled.source.soundChoices??[]).flatMap(choice=>choice.review.payload.issues.map(issue=>((p0, p1, p2) => formatProjectCopyText(brief.instructionLocale, '/source_e03fb268a422d5b82a43423b', `作者声音问题 ${p0} · ${p1}：${p2}`, { p0, p1, p2 }))(`${(issue.severity)}`, `${(choice.payload.requirementKey)}`, `${(issue.evidence)}`))),...unused.map(asset=>((p0) => formatProjectCopyText(brief.instructionLocale, '/source_246e2f66ae53fdcff6a697e2', `素材尚未绑定演出、配音或物件消费者：${p0}`, { p0 }))(`${(asset.name)}`))] }
       artifacts = [{ artifactKey:'quality.report',kind:'quality-report',payload:report,quality:{ scope:'author-assembly-technical' },rights:{ origin:'deterministic-verification' } }]
     }
     if (request.signal.aborted) throw new ProjectCopyAbortError(new SfForwardedCopy('/source_f88bf92acd09db4947fe5041', 'Aborted'))

@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { productionCommandError } from '../../i18n/production-command'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -384,7 +385,7 @@ export async function runAvgRevisionV1(input: {
       mediaCoverage: 1,
       playable: true,
       releaseReady: brief.qualityProfile !== "commercial-candidate",
-      warnings: ["作者修订经过结构与引用校验；内容质量仍需作者试玩确认。"],
+      warnings: [formatProjectCopyText(brief.instructionLocale, '/source_b5a668260e7efa71994daf15', "作者修订经过结构与引用校验；内容质量仍需作者试玩确认。")],
     };
     return {
       artifacts: [

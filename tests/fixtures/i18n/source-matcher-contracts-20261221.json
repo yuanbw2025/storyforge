@@ -1160,17 +1160,17 @@
     },
     {
       "file": "src/lib/adventure/scene-script.ts",
-      "sha256": "e37aa6927c2cd57e80f4b409b7970e81b234e7b1a1f1d6d87452d4002a480525",
+      "sha256": "68c708bc208ec927be2f661263b213edc2a369bdc7d0d01718a72a45d9485e6b",
       "matches": [
         {
-          "line": 119,
+          "line": 122,
           "owner": "projectPlayerNameToSecondPersonInSummary",
           "role": "split search",
           "group": "input",
           "digest": "33c631a035f8a3d8d3016de63316d98028a4734233a3635737a36b09bb5e5647"
         },
         {
-          "line": 463,
+          "line": 466,
           "owner": "parseTextAdventureSceneScriptBundleArtifactV1",
           "role": "regexp argument",
           "group": "input",
