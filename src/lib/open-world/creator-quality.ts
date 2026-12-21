@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { getLang, type LangCode } from '../../i18n'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -492,6 +493,23 @@ async function parseReviewArtifact(
   }
 }
 
+function hardCheckLabel(key: string, locale?: LangCode) {
+  if (key === 'creator-build.current-sealed') return formatProjectCopyText(locale, '/source_ee88e876533c11e602328c07', '当前Creator Build与已授权Brief已封账')
+  if (key === 'creator-artifacts.production-validated') return formatProjectCopyText(locale, '/source_514acdb6e3c4eea7c3fb06c1', '全部当前Artifact通过正式生产与物理证据验证')
+  if (key === 'runtime-package.playable') return formatProjectCopyText(locale, '/source_eaba8fc26944488574921d9c', 'V3运行包与QA报告可玩且发布覆盖闭合')
+  if (key.startsWith('qa.')) {
+    const p0 = key.slice(3)
+    return formatProjectCopyText(locale, '/source_3a089ae316a13a10a576e523', `生产QA：${p0}`, { p0 })
+  }
+  if (key === 'model-reviews.no-blocker') return formatProjectCopyText(locale, '/source_aa96aaa334b003784b01d65e', '平衡与叙事双评审没有阻断项')
+  return undefined
+}
+
+/** Keep the verified evidence intact, including older label revisions. */
+export function displayCreatorHardCheck(check: TextOpenWorldCreatorHardGateCheckV1, locale: LangCode) {
+  return hardCheckLabel(check.gateKey) === check.label ? hardCheckLabel(check.gateKey, locale) ?? check.label : check.label
+}
+
 async function loadBuildAuthority(input: {
   scope: WorkspaceScope
   productionId: number
@@ -559,11 +577,11 @@ async function loadBuildAuthority(input: {
   }
   const hardChecks: TextOpenWorldCreatorHardGateCheckV1[] = [
     {
-      gateKey: 'creator-build.current-sealed', label: '当前Creator Build与已授权Brief已封账',
+      gateKey: 'creator-build.current-sealed', label: hardCheckLabel('creator-build.current-sealed')!,
       passed: true, evidenceHashes: [build.briefHash, build.planHash, build.manifestHash].sort(),
     },
     {
-      gateKey: 'creator-artifacts.production-validated', label: '全部当前Artifact通过正式生产与物理证据验证',
+      gateKey: 'creator-artifacts.production-validated', label: hardCheckLabel('creator-artifacts.production-validated')!,
       passed: governance.summary.currentProblemArtifactCount === 0
         && governance.summary.currentIntegrityOnlyArtifactCount === 0
         && governance.summary.currentProductionValidatedArtifactCount === artifacts.length
@@ -571,18 +589,18 @@ async function loadBuildAuthority(input: {
       evidenceHashes: [governance.snapshotHash],
     },
     {
-      gateKey: 'runtime-package.playable', label: 'V3运行包与QA报告可玩且发布覆盖闭合',
+      gateKey: 'runtime-package.playable', label: hardCheckLabel('runtime-package.playable')!,
       passed: quality.playable && quality.releaseReady,
       evidenceHashes: [build.packageHash, build.previewHash, build.qualityReportHash].sort(),
     },
     ...quality.hardGateResults.map(gate => ({
       gateKey: `qa.${gate.gateId}`,
-      label: `生产QA：${gate.gateId}`,
+      label: hardCheckLabel(`qa.${gate.gateId}`)!,
       passed: gate.passed,
       evidenceHashes: gate.evidence.filter(isSha256Hash).sort(),
     })),
     {
-      gateKey: 'model-reviews.no-blocker', label: '平衡与叙事双评审没有阻断项',
+      gateKey: 'model-reviews.no-blocker', label: hardCheckLabel('model-reviews.no-blocker')!,
       passed: reviews.every(review => review.verdict === 'pass'
         && review.minimumScore >= review.threshold
         && review.findings.every(finding => finding.severity === 'advisory')),

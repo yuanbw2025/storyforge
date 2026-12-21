@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 /** Historical output belongs to its original human. Reading never restores an executable candidate. */
 import { db } from '../db/schema'
@@ -57,7 +58,7 @@ export async function listTtrpgOpenHistoricalResponsesV1(input: HistoricalInput)
         && event.payload.attempt === call.attempt && event.payload.bindingHash === call.requestHash))
     if (owners.length > 1) throw new SfProjectCopyError("/source_9343d95653d4b9398a9b0310", '[ttrpg-imported-response] 原回答不能唯一定位')
     if (owners.length) result.push({ runId: owners[0].runId, requestKey: call.requestKey,
-      purpose: ({ intent: '行动建议', companion: '队友行动', 'kp-narration': 'KP 叙述', 'stage-brief': '阶段复盘', 'situation-proposal': '私域局势候选', 'oracle-interpret': 'Oracle 解释', 'fact-normalize': '事实整理' })[purpose] })
+      purpose: ({ intent: getProjectCopy().text('/source_95982c8cf479212a66da03f1'), companion: getProjectCopy().text('/source_fc13898e129721cacd000445'), 'kp-narration': getProjectCopy().text('/source_089f3552014f5a8d8becb39b'), 'stage-brief': getProjectCopy().text('/source_23a3277bb6ed5769fb01a496'), 'situation-proposal': getProjectCopy().text('/source_1f53df1d611bb030ec46fdc3'), 'oracle-interpret': getProjectCopy().text('/source_5025d9facdeef9528d130b74'), 'fact-normalize': getProjectCopy().text('/source_0d6ecb79dd90e00104b32303') })[purpose] })
   }
   return result
 }

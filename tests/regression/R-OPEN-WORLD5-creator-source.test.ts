@@ -207,6 +207,18 @@ describe('R-OPEN-WORLD5 · 创作者双来源目录与只读预检', () => {
     expect(preview.sourceBoundaryHash).toHaveLength(64)
     expect(preview.sourceVersionHash).toBe(prepared.sourceVersionHash)
     expect(preview.sourceBoundaryHash).toBe(prepared.sourceBoundaryHash)
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const localized = await inspectTextOpenWorldCreatorNovelSourceV1({ sourceScope: novel.scope, selection, locale })
+      expect(localized.sourceVersionHash).toBe(preview.sourceVersionHash)
+      expect(localized.sourceBoundaryHash).toBe(preview.sourceBoundaryHash)
+      expect(localized.workTitle).toBe(novel.work.title)
+      expect(localized.readiness).toBe(preview.readiness)
+      expect(localized.gaps.length).toBeGreaterThan(0)
+      expect(localized.gaps.length).toBe(preview.gaps.length)
+      if (locale === 'zh-CN') expect(localized.gaps).toEqual(preview.gaps)
+      else for (const gap of localized.gaps) expect(gap.title + gap.detail).not.toMatch(/\p{Script=Han}|\{p\d+\}/u)
+    }
     expect(JSON.stringify({ catalog, preview, prepared })).not.toContain(SECRET_BODY)
 
     const bundle = await freezeTextOpenWorldNovelSourceV1({

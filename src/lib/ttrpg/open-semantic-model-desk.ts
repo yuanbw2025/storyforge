@@ -102,7 +102,8 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
   if (!loaded) return null
   const { runtime, content } = loaded, run = runtime.openRun!, epoch = run.coordination.epochs.find(row => row.epochKey === run.coordination.activeEpochKey)
   await verifyTtrpgOpenEntityStateV1(loaded.state, content)
-  const name = (key: string) => key === 'gm' ? '主持' : loaded.state.entities[key]?.name ?? '原已授权对象'
+  const nameCopy = (key: string) => key === 'gm' ? new ProjectCopyText("/source_1561e3b8c8fd136785b0c1a3","主持") : loaded.state.entities[key]?.name ?? new ProjectCopyText("/source_3423fd54aebe768c61583c8e","原已授权对象")
+  const name = (key: string) => String(nameCopy(key))
   const modelConsent = Boolean(loaded.seat?.consent.aiAdviceAllowed && loaded.seat?.consent.aiIdentityDisclosed)
   const running = runtime.product.safety.status === 'active' && run.stage.status === 'open'
   const own = run.coordination.calls.filter(call => scopeOf(call, purpose)
@@ -146,8 +147,8 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
     else assertTtrpgOpenSupportSlotV1(runtime, run.worldTime.worldTurn)
     if (epoch) throw new SfProjectCopyError("/source_1745206be5a7375481b0d64d", '请先处理并结束原咨询、行动或拟定窗口。')
   } catch (error) {
-    unavailable = error instanceof Error ? error.message : '当前不能发起模型事实咨询。'
     unavailableCopy = error instanceof Error ? error : new ProjectCopyText("/source_2993c39f67dd3b5ef2a4eb8f",'当前不能发起模型事实咨询。')
+    unavailable = unavailableCopy instanceof Error ? unavailableCopy.message : unavailableCopy.original
   }
   const { catalog, unavailableSources } = unavailable ? { catalog: [] as CatalogRow[], unavailableSources: 0 } : await sources(loaded, purpose, name)
   if (!catalog.length && !unavailable) {
@@ -159,17 +160,14 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
   const reviewedTerminal = Boolean(committed && snapshot && (review?.interpretationDecision === 'reject' ? snapshot.projection.state === 'failed' : snapshot.projection.state === 'completed'))
   const closeWindow = epoch && epochMatches(epoch, purpose) && epoch.viewerKey === input.viewerKey && !epoch.reservedCalls
     && (!originalCalls?.length || currentWindow && reviewedTerminal)
-  const sourceLabel = (key: string) => {
-    const entry = run.factLedger?.entries.find(row => row.fact.factKey === key), frozen = content.campaign.frozenWorldPredicateIndex.entries.find(row => row.factKey === key)
-    return entry?.fact.detail ?? (frozen ? name(frozen.subjectRef) + ' · ' + TTRPG_FACT_PREDICATE_LABELS_V1[frozen.predicateKey] + '：' + ttrpgOpenFactScalarLabelV1(frozen.canonicalValue) : '原实际来源')
-  }
-  const nameCopy = (key: string) => key === 'gm' ? new ProjectCopyText("/source_1561e3b8c8fd136785b0c1a3","主持") : loaded.state.entities[key]?.name ?? new ProjectCopyText("/source_3423fd54aebe768c61583c8e","原已授权对象")
   const sourceCopy = (key: string) => {
     const entry = run.factLedger?.entries.find(row => row.fact.factKey === key), frozen = content.campaign.frozenWorldPredicateIndex.entries.find(row => row.factKey === key)
     return entry?.fact.detail ?? (frozen ? ttrpgFactReferenceCopy(nameCopy(frozen.subjectRef), frozen.predicateKey, frozen.canonicalValue) : new ProjectCopyText("/source_c160eef18c565bca6adab153",'原实际来源'))
   }
+  const sourceLabel = (key: string) => String(sourceCopy(key))
   const oracleQuestion = call ? (purpose === 'oracle' ? run : sourceRun(runtime, call.supportSlot!.sourceRef))?.oracleReceipts?.find(row => stable(row.sourceRef) === stable(scopeOf(call, purpose)!.oracleSourceRef))?.resolution.outcome.question : undefined
   await loaded.assertCurrent()
+  const oracleLabel = oracleQuestion ?? new ProjectCopyText("/source_0b45b2ef8c7cf7a0a7470f2c",'原已保存咨询')
   const view = { ...(purpose === 'normalization' ? { unavailableSources } : {}), sequence: loaded.state.lastSequence, catalog, canRequest: !unavailable && catalog.length > 0, unavailable,
     maximumCostUsd: frozenTtrpgOpenEpochBudgetV1(content.campaign).maximumCostUsd,
     closeWindowEpochKey: closeWindow ? epoch.epochKey : null,
@@ -177,7 +175,7 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
     request: call ? { requestKey: call.requestKey, status: call.status, local: Boolean(read), modelIdentity, currentWindow, observed, committed, committedHash,
       ...(acceptedSource ? { source: { interpretation: acceptedSource.interpretation, discarded: discardedDecisions(acceptedSource),
         audience: acceptedSource.audience, recipients: call.supportSlot!.runtimeReferencePolicy!.recipientActorKeys.map(name) } } : {}),
-      oracle: oracleQuestion ?? '原已保存咨询',
+      oracle: String(oracleLabel),
       canResume: Boolean(read && active && currentWindow && modelConsent && running && call.status === 'prepared'),
       canReview: Boolean(read && active && currentWindow && modelConsent && running && fresh && !committed && candidate?.facts !== null && candidate?.interpretation
         && ['ready', 'usable-with-warnings'].includes(candidate.artifact.status) && !budget?.pending && !budget?.blockedByUnknown),
@@ -195,7 +193,7 @@ async function readModelDesk(input: Input & { requestKey?: string }, purpose: Pu
   return attachTtrpgFactDeskPresentation(view, {
     unavailable: unavailableCopy,
     request: call ? {
-      oracle: oracleQuestion ?? new ProjectCopyText("/source_0b45b2ef8c7cf7a0a7470f2c",'原已保存咨询'),
+      oracle: oracleLabel,
       facts: candidate?.facts?.map(row => ({ predicate: ttrpgFactPredicateCopy(row.predicateKey), value: ttrpgFactScalarCopy(row.canonicalValue),
         sources: row.sourceFactRefs.map(sourceCopy), supersedes: row.supersedes ? sourceCopy(row.supersedes) : null })) ?? null,
     } : null,

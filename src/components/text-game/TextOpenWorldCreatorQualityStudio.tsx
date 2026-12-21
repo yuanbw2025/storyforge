@@ -29,6 +29,7 @@ import {
   recordTextOpenWorldCreatorUpdateVerificationV1,
   waiveTextOpenWorldCreatorAdvisoryIssueV1,
   type TextOpenWorldCreatorQualityWorkspaceV1,
+  displayCreatorHardCheck,
 } from '../../lib/open-world/creator-quality'
 import {
   TEXT_OPEN_WORLD_CREATOR_GRAYBOX_COVERAGE_KEYS_V1,
@@ -438,7 +439,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
       <section className="mt-4 rounded border border-border bg-bg-base p-4" aria-labelledby="creator-hard-gates-title">
         <h3 id="creator-hard-gates-title" className="text-xs font-semibold"><SfProjectMessage id="/source_bd114f56c3c2fed3e7e14ce2" /></h3>
         <div className="mt-3 grid gap-2 md:grid-cols-2">{workspace.hardChecks.map(check => <article key={check.gateKey} className={`rounded border p-3 text-[10px] ${check.passed ? 'border-success/30' : 'border-error/40 bg-error/5'}`}>
-          <span className="flex items-center gap-2">{check.passed ? <CheckCircle2 className="h-3.5 w-3.5 text-success" /> : <AlertTriangle className="h-3.5 w-3.5 text-error" />}<strong>{check.label}</strong></span>
+          <span className="flex items-center gap-2">{check.passed ? <CheckCircle2 className="h-3.5 w-3.5 text-success" /> : <AlertTriangle className="h-3.5 w-3.5 text-error" />}<strong>{displayCreatorHardCheck(check, locale)}</strong></span>
           <code className="mt-2 block text-text-muted">{check.gateKey}</code>
         </article>)}</div>
       </section>
