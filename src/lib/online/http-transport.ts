@@ -1,3 +1,4 @@
+import { readServiceMessage } from '../../i18n/service-message'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
@@ -830,7 +831,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
             : `http_${response.status}`;
         const message =
           typeof error.message === "string" && error.message
-            ? error.message
+            ? readServiceMessage(error, error.message)
             : new SfProjectCopyText('/source_0db45c5b179dd719ecad8293', "在线房间请求失败");
         fail(
           code,

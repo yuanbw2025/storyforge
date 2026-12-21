@@ -1,3 +1,5 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export interface ProductPlatformReadinessV1 {
   ready: boolean
@@ -109,14 +111,14 @@ export function createProductPlatformServiceRouterV1(input: {
   return async (request: Request): Promise<Response> => {
     const url = new URL(request.url)
     if (url.pathname === '/healthz/platform') {
-      if (request.method.toUpperCase() !== 'GET') return json(405, { code: 'method_not_allowed', message: '平台健康检查只支持 GET' })
+      if (request.method.toUpperCase() !== 'GET') return json(405, { code: 'method_not_allowed', ...serviceMessageFields(new ServiceText('/source_a252ec3537a49dc23acca409', '平台健康检查只支持 GET')) })
       const readiness = await input.readiness({ force: true })
       return json(readiness.ready ? 200 : 503, readiness)
     }
     const domain = domainForPath(url.pathname)
-    if (!domain) return json(404, { code: 'endpoint_not_found', message: 'StoryForge 平台端点不存在' })
+    if (!domain) return json(404, { code: 'endpoint_not_found', ...serviceMessageFields(new ServiceText('/source_4d91ca604c9bc1798f0836b1', 'StoryForge 平台端点不存在')) })
     const readiness = await input.readiness()
-    if (!readiness.ready) return json(503, { code: 'platform_not_ready', message: '平台托管依赖尚未就绪' })
+    if (!readiness.ready) return json(503, { code: 'platform_not_ready', ...serviceMessageFields(new ServiceText('/source_876f46ffa5ccb02df938d1e9', '平台托管依赖尚未就绪')) })
     const id = requestId(request)
     const now = input.guard.now?.() ?? Date.now()
     try {
@@ -135,7 +137,7 @@ export function createProductPlatformServiceRouterV1(input: {
           requestId: id, domain, method: request.method.toUpperCase(), phase: 'completed',
           subjectKind: subject.subjectKind, status: 429, createdAt: now,
         })
-        const response = json(429, { code: 'rate_limited', message: '请求过于频繁，请稍后重试', requestId: id })
+        const response = json(429, { code: 'rate_limited', ...serviceMessageFields(new ServiceText('/source_21467cb030339c16dbb87728', '请求过于频繁，请稍后重试')), requestId: id })
         response.headers.set('retry-after', String(Math.max(1, Math.ceil(decision.retryAfterMs / 1000))))
         return guardedResponse(response, { requestId: id, decision })
       }
@@ -151,7 +153,7 @@ export function createProductPlatformServiceRouterV1(input: {
         })
         return guardedResponse(json(503, {
           code: 'platform_authority_unavailable',
-          message: '当前实例不持有该请求的服务权威',
+          ...serviceMessageFields(new ServiceText('/source_fcd863a24629c1aefa8390c2', '当前实例不持有该请求的服务权威')),
           requestId: id,
         }), { requestId: id, decision })
       }
@@ -167,7 +169,7 @@ export function createProductPlatformServiceRouterV1(input: {
       })
       return guardedResponse(response, { requestId: id, decision })
     } catch {
-      return json(503, { code: 'platform_guard_unavailable', message: '平台请求守卫暂不可用', requestId: id })
+      return json(503, { code: 'platform_guard_unavailable', ...serviceMessageFields(new ServiceText('/source_6294a235240fe19bd523c97c', '平台请求守卫暂不可用')), requestId: id })
     }
   }
 }

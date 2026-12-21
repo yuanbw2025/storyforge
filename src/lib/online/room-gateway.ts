@@ -1,3 +1,5 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import {
@@ -225,20 +227,20 @@ export function createOnlineRoomGatewayV1(input: {
     let requestId: string | null = null;
     let result: OnlineRoomGatewayResponseV1 = response(500, {
       code: "internal_error",
-      message: "在线房间服务未产生响应",
+      ...serviceMessageFields(new ServiceText('/source_0e83072981efb229070261df', "在线房间服务未产生响应")),
     });
     let code = "ok";
     try {
       if (request.method.toUpperCase() !== "POST") {
         result = response(405, {
           code: "method_not_allowed",
-          message: "只支持 POST",
+          ...serviceMessageFields(new ServiceText('/source_52c8035b6ed725350876beca', "只支持 POST")),
         });
         code = "method_not_allowed";
       } else if (!/^application\/json(?:\s*;|$)/i.test(request.contentType)) {
         result = response(415, {
           code: "unsupported_media_type",
-          message: "请求必须使用 application/json",
+          ...serviceMessageFields(new ServiceText('/source_75b5744332c6932a6c62cef5', "请求必须使用 application/json")),
         });
         code = "unsupported_media_type";
       } else {
@@ -528,7 +530,7 @@ export function createOnlineRoomGatewayV1(input: {
         } else {
           result = response(404, {
             code: "endpoint_not_found",
-            message: "在线房间端点不存在",
+            ...serviceMessageFields(new ServiceText('/source_6c7efedbaed5b46e69a2d02a', "在线房间端点不存在")),
           });
           code = "endpoint_not_found";
         }
@@ -745,11 +747,11 @@ export function createOnlineRoomGatewayV1(input: {
         code = error.code;
         result = response(statusFor(error.code), {
           code: error.code,
-          message: error.message.replace(/^\[online-room:[^\]]+\]\s*/, ""),
+          ...serviceMessageFields(error.diagnostic, error.message.replace(/^\[online-room:[^\]]+\]\s*/, "")),
         });
       } else {
         code = "internal_error";
-        result = response(500, { code, message: "在线房间服务发生内部错误" });
+        result = response(500, { code, ...serviceMessageFields(new ServiceText('/source_ba985216fa1096efcc770d68', "在线房间服务发生内部错误")) });
       }
     }
     await input.audit?.({
