@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { hashCanonicalValueInTransactionV1 } from '../../../agent/run/hash'
 import { readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
@@ -92,13 +93,13 @@ export async function prepareGameSessionsReview(app: McpSession, command: Reques
     } else if (command.name === 'storyforge_chat_authoring_source_state_read') {
       const read = await native.readMcpChatSourceState(owner, command.args)
       pending.target = read.title
-      pending.authorText = { field: { label: read.kind === 'role-profiles' ? '已保存的人物整理' : '已确认的事实与知情范围', value: read.value } }
+      pending.authorText = { field: { label: read.kind === 'role-profiles' ? new ProjectCopyText('/source_8db9eea977559135e57f8c76', '已保存的人物整理') : new ProjectCopyText('/source_5fb39ac51b2e8eaaec939bf9', '已确认的事实与知情范围'), value: read.value } }
     } else {
       const { title, label, review } = command.name === 'storyforge_chat_authoring_source_edit' ? await native.previewMcpChatSourceEdit(owner, command.args)
         : await native.previewMcpChatSourceControl(owner, command.args)
       pending.target = title
       pending.authorText = { field: { label, value: JSON.stringify(review, null, 2),
-        ...(command.name === 'storyforge_chat_authoring_source_run_control' && { proposed: command.args.action === 'end' ? '结束本次资料整理。' : '恢复已经留存的原结果。' }) } }
+        ...(command.name === 'storyforge_chat_authoring_source_run_control' && { proposed: command.args.action === 'end' ? new ProjectCopyText('/source_0196c284e64372f60e8176dd', '结束本次资料整理。') : new ProjectCopyText('/source_869395296a16be6ec34586b1', '恢复已经留存的原结果。') }) } }
     }
   }
   if (command.name === 'storyforge_chat_experience_import' || command.name === 'storyforge_chat_experience_export') {
@@ -161,7 +162,7 @@ export async function prepareGameSessionsReview(app: McpSession, command: Reques
     pending.ttrpgDraftReviewHash = planned.hash
     pending.target = planned.review.title
     pending.model = planned.model
-    pending.authorText = { field: { label: '开放跑团设计 / Open campaign design', value: JSON.stringify(planned.review, null, 2) } }
+    pending.authorText = { field: { label: new ProjectCopyText('/source_4e999b00776a3822c1e9ce19', '开放跑团设计 / Open campaign design'), value: JSON.stringify(planned.review, null, 2) } }
   }
   if (command.name === 'storyforge_ttrpg_authoring_read' || command.name === 'storyforge_ttrpg_authoring_save'
     || command.name === 'storyforge_ttrpg_authoring_rules' || command.name === 'storyforge_ttrpg_authoring_rule_import'
@@ -172,7 +173,7 @@ export async function prepareGameSessionsReview(app: McpSession, command: Reques
     const review = await reviewMcpTtrpgDraft(await readAuthorizedWorkspace(app.auth), command)
     pending.target = review.title
     pending.ttrpgDraftReviewHash = hashCanonicalValueInTransactionV1(review)
-    pending.authorText = { field: { label: '跑团方案 / Campaign draft', value: JSON.stringify(review, null, 2) } }
+    pending.authorText = { field: { label: new ProjectCopyText('/source_b9c073178530209363781e35', '跑团方案 / Campaign draft'), value: JSON.stringify(review, null, 2) } }
   }
   if (command.name === 'storyforge_town_authoring_read' || command.name === 'storyforge_town_authoring_save') {
     const owner = await readAuthorizedWorkspace(app.auth)

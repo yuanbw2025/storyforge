@@ -1,5 +1,5 @@
 import type { LangCode } from '../../../i18n/catalog'
-import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
+import { ProjectCopyFragment, readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
@@ -16,20 +16,22 @@ const RENAME_ENTITY_KIND = { character: (locale: LangCode) => readPreparedProjec
 export function AuthorTextReview({ edit }: { edit: NonNullable<McpApproval['authorText']>; zh: boolean }) {
   const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
+  const display = (text: string | ProjectCopyFragment) =>
+    text instanceof ProjectCopyFragment ? text.formatNative(lang) : text
   const fields = edit.field ? [edit.field] : edit.fields ?? []
   const rename = edit.entityRename
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     {edit.markdownMode === 'source' && <p>{consentCopy.text('/source_11f8a9d864d3059badbaba14')}</p>}
     {edit.markdownMode === 'reading' && <p>{consentCopy.text('/source_62d4a1090cda8eb2228efbd6')}</p>}
     {edit.markdownMode === 'editing' && <p>{consentCopy.text('/source_3e292b8a759e046f3632d634')}</p>}
-    {fields.map(field => <div key={field.label}>
-      <p className="font-medium">{field.label}</p>
+    {fields.map(field => <div key={String(field.label)}>
+      <p className="font-medium">{display(field.label)}</p>
       <p>{field.currentView ? (consentCopy.text('/source_04bb0a1ed38b4ff148d37cd8')) : (consentCopy.text('/source_d5c91ead0b22cd5aad6314a0'))}</p>
-      <pre className="whitespace-pre-wrap">{field.value ?? (consentCopy.text('/source_500b710b1d13ff6f1a884f9e'))}</pre>
+      <pre className="whitespace-pre-wrap">{field.value !== undefined ? display(field.value) : (consentCopy.text('/source_500b710b1d13ff6f1a884f9e'))}</pre>
       {field.remove && <p>{consentCopy.text('/source_a7dad5c5181c7e2d1f332377')}</p>}
       {field.proposed !== undefined && <div>
         <p>{field.currentView ? (consentCopy.text('/source_051b8e8973aa185c3eaa1eb3')) : (consentCopy.text('/source_ce4777781fc09fe80536bf62'))}</p>
-        <pre className="whitespace-pre-wrap">{field.proposed || (consentCopy.text('/source_48264f0770b1c43ebc82e4c5'))}</pre>
+        <pre className="whitespace-pre-wrap">{display(field.proposed) || (consentCopy.text('/source_48264f0770b1c43ebc82e4c5'))}</pre>
       </div>}
     </div>)}
     {edit.generation && <div>

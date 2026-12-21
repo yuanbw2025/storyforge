@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
 import type { RequestedCommand } from '../commands'
@@ -138,8 +139,8 @@ export async function prepareWorldReview(app: McpSession, command: RequestedComm
       pending.authorText = { fields }
     } else {
       const { summary } = await native.readMcpWorldGroupGenerationPart(owner, command.args)
-      pending.authorText = { field: { label: command.args.part.kind === 'candidate' ? '世界候选' : '模型原答',
-        value: `原任务 #${summary.runId} · ${command.args.part.hash}` } }
+      pending.authorText = { field: { label: command.args.part.kind === 'candidate' ? new ProjectCopyText('/source_da5813c29b822c4e0dd84d35', '世界候选') : new ProjectCopyText('/source_f6062bef22c20bfda0714ce6', '模型原答'),
+        value: ((p0, p1) => new ProjectCopyText('/source_5d9f3bdac221c121bd96fabe', `原任务 #${p0} · ${p1}`, { p0, p1 }))(summary.runId, command.args.part.hash) } }
     }
   }
   if (command.name === 'storyforge_world_structure_read') {
@@ -206,7 +207,7 @@ export async function prepareWorldReview(app: McpSession, command: RequestedComm
       command.args.worldGroupId ?? null, command.args.expectedRevision)
     pending.geographyPreview = review
     if (command.name === 'storyforge_geography_image_prompt_copy') {
-      pending.authorText = { field: { label: '地理图像提示词', value: await file.text() } }
+      pending.authorText = { field: { label: new ProjectCopyText('/source_27d696d2295e70e42eeb8f05', '地理图像提示词'), value: await file.text() } }
     }
   }
   if (command.name === 'storyforge_geography_read') {

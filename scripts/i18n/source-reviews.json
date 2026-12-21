@@ -37225,7 +37225,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/Manuscript.tsx",
-      "contentHash": "babc5bff896de87c1bb8b247423f64c0f367d80279dcf36a53c08ca5da029a0d",
+      "contentHash": "f708748849094fcfcc5fe9a8fdb40d1663e84c667d9d1846e2fcba3f1ae4cb11",
       "literalHash": "bae2f7be6944a82dbb0251b18deabd4bd5c3f6b0f4c2a7b1b3e33bc6e474e67b",
       "count": 2,
       "category": "machine-contract",
@@ -77117,7 +77117,7 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/review/adaptation.ts",
-      "contentHash": "a726d12fc4961b5a4ca11b69c0844f99c8a6f64120fbededff618f9379c81475",
+      "contentHash": "7d27600e1dc61eabe1fca37c14a6e5f856f79066fa3e648f25ad12bea5ee4c5c",
       "literalHash": "3852dec77b96a1f1ff3f11980f0a2c35e19146a5fcd86eea041952aebaf40219",
       "count": 1,
       "category": "machine-contract",
@@ -77999,7 +77999,7 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/queue.ts",
-      "contentHash": "9a57c91be02887e5840bc172caf1abcca4b9e97d09b57e557721e9b638182a61",
+      "contentHash": "12325e0b51f4a2e905b8663ebb80423cbbb24834abb849cb8241433872433324",
       "literalHash": "9de4626d857c31c90c6af2902b18a15cc0c1e6fa106ece0a27be3440e055b690",
       "count": 1,
       "category": "machine-contract",
