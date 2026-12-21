@@ -88,6 +88,94 @@
     {
       "path": "src/lib/world-map/png-export.ts",
       "sha256": "814c93236e4bdb1c765f2ce8ee226b98abadd5393331d54404739ad38aaac695"
+    },
+    {
+      "path": "src/lib/character-interaction/action-instructions.ts",
+      "sha256": "88b087b36025453b4bbbbb40abf1a7a6438a8bf45df42572d6027d1ab7f74b06"
+    },
+    {
+      "path": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "sha256": "e70214e6d95b0b23b0533522c90452d160397ce15c5b12ce7bbf4abf2d39450c"
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-instructions.ts",
+      "sha256": "d535446200ae0aa05ae768607c7c81c4afd0fe1858fe05070bf1b1f3b410e51b"
+    },
+    {
+      "path": "src/lib/online/ttrpg-durable-adapter.ts",
+      "sha256": "48957b7c9824a76612db202d82c9aa76511ceebb65919f8ec80e172cbd198b91"
+    },
+    {
+      "path": "src/lib/online/ttrpg-public-action.ts",
+      "sha256": "3e49c4f26284986d3c33e8277377b7bc823d8b57a46ce27cb2dfb787da402f62"
+    },
+    {
+      "path": "src/lib/ttrpg/action-feedback.ts",
+      "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+    },
+    {
+      "path": "src/lib/ttrpg/action-requirement.ts",
+      "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+    },
+    {
+      "path": "src/lib/ttrpg/open-brief-context.ts",
+      "sha256": "cbe99b974a6ba88fbfca3f5672630f3e4c078f82fe1c0355ea72119f4418a68f"
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-identity-context.ts",
+      "sha256": "165a98f8aeb7509103edaa9245ec190b31a7c17a50e5715209eb98012233e019"
+    },
+    {
+      "path": "src/lib/ttrpg/open-common-oracle-context.ts",
+      "sha256": "7ca130537371730dd1a78b42d1b50d074ea3c6e951314f5c2422bae2dd13fd70"
+    },
+    {
+      "path": "src/lib/ttrpg/open-context-guidance-provider.ts",
+      "sha256": "7d64a2a4ed6ad4feb26302af19ca6975d9a7390a840b7f381e0d8a9590474be1"
+    },
+    {
+      "path": "src/lib/ttrpg/open-context-inspection.ts",
+      "sha256": "2319f62b8b1cafa64a7f78f3fce15b1db3b2af77e647b76df638ff3057006646"
+    },
+    {
+      "path": "src/lib/ttrpg/open-context-provider.ts",
+      "sha256": "bf49822b5e412d75092e1f531d115f60ad3201f433196f38222c6c9439b98da7"
+    },
+    {
+      "path": "src/lib/ttrpg/open-entity-context.ts",
+      "sha256": "c8fbffa2ac4258a6896a6f46f194d89e70107bd127dfe09aa14f1986dbd6206d"
+    },
+    {
+      "path": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "sha256": "fe4da13d79f5428eeeacd09e53100af4008401c8ca08ce9cb04b3e9a048a6a95"
+    },
+    {
+      "path": "src/lib/ttrpg/open-gm-oracle-context.ts",
+      "sha256": "b0f9d7887a8ba78a7a1fde7009d55561125beb713cadaf4189b777c3de971785"
+    },
+    {
+      "path": "src/lib/ttrpg/open-identity-knowledge-context.ts",
+      "sha256": "e2321adee11830b87e7035ee6c60dfe408e243d6a5e10172d84917fe7803e212"
+    },
+    {
+      "path": "src/lib/ttrpg/open-kp-context.ts",
+      "sha256": "d475e440acb60cd7ec52c8690e3247a11728cc618004fbc582ad64cb9eacad50"
+    },
+    {
+      "path": "src/lib/ttrpg/open-memory-context-provider.ts",
+      "sha256": "0d1d20022b220060fc6e2f33252e7b18d17ad74fc57b076d031c2f95ee57411e"
+    },
+    {
+      "path": "src/lib/ttrpg/open-public-situation-context.ts",
+      "sha256": "953b5c9c7a24f98a9107d3a54bd67b0ef6717d0b40c3567b5a2f7b129d78a528"
+    },
+    {
+      "path": "src/lib/ttrpg/runtime-commands.ts",
+      "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+    },
+    {
+      "path": "src/lib/ttrpg/viewer-projection.ts",
+      "sha256": "a9e95d9d238925227c98e63c73e1541b70527642f32132847fd0dcf26300b4eb"
     }
   ],
   "consumers": [
@@ -170,6 +258,90 @@
     {
       "path": "tests/regression/R-I18N-registered-readers.test.ts",
       "sha256": "0c20896827e944e4f71baac50d314e25b43eb1b52a588d9d6b5eea0fed098322"
+    },
+    {
+      "path": "src/components/agent/ChatCopilotPanel.tsx",
+      "sha256": "81c20d366b2ce4e8f578ce0cc04ecafd54c6a82cf63657c196b68c94e8f7603b"
+    },
+    {
+      "path": "src/components/agent/CreativeArtifactSummary.tsx",
+      "sha256": "0723147fd580fccf518740db6db3708d4257d678b4941a18c3bd439d387bafcd"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
+      "sha256": "fa2349c481aba6dea8c4ed3db2fcdb5ba97e273882b9ec80519456bb8336c826"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOnlineRoomPanel.tsx",
+      "sha256": "3d62d1196177450f320ce321564f6cb21711ec8d4f77441b50e32e4bdc069ca7"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenIntentReview.tsx",
+      "sha256": "1e13e118c7cc6c10e37001529c0394f10292af201d98453f68eed8fa7f121484"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgOpenPlayTable.tsx",
+      "sha256": "e1c0b869cc40af4e0b50656866f4f409cb3c172c1ed70e5df50a39ac21a125d0"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgPlayTable.tsx",
+      "sha256": "a32ab547222a7c20bc9e042b0afbb1242a41e6b0107eb88ced5ce0a313ac9650"
+    },
+    {
+      "path": "src/i18n/chat-action-instructions.generated.ts",
+      "sha256": "05e7409bfa75458fe3549786810b45bd98cfe23396545f95fe6200defaeaee05"
+    },
+    {
+      "path": "src/i18n/chat-action-instructions.ts",
+      "sha256": "017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510"
+    },
+    {
+      "path": "src/i18n/runtime-instructions.ts",
+      "sha256": "d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea"
+    },
+    {
+      "path": "src/i18n/ttrpg-intent-receipt.ts",
+      "sha256": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8"
+    },
+    {
+      "path": "src/lib/character-interaction/harness.ts",
+      "sha256": "7b5c22608373241ee4fc8468c0015293910fd396ad443d0fafd7d8554c65217a"
+    },
+    {
+      "path": "src/lib/ttrpg/open-context-caption.ts",
+      "sha256": "8fbf427c098f96e55f33c47973eba9e55ce603ee437a3147b43c95b62b4a2482"
+    },
+    {
+      "path": "src/lib/ttrpg/open-context-inspection.ts",
+      "sha256": "2319f62b8b1cafa64a7f78f3fce15b1db3b2af77e647b76df638ff3057006646"
+    },
+    {
+      "path": "src/lib/ttrpg/open-context-instructions.ts",
+      "sha256": "9d45a7ccb5ac671bea805435d144179692a696316a679bf49c4332fddbc04530"
+    },
+    {
+      "path": "src/lib/ttrpg/open-runtime-resource-provider.ts",
+      "sha256": "a37eca288954725fd850f1635076322fa5458218b12571b0bcc01684ded1416f"
+    },
+    {
+      "path": "tests/regression/R-I18N-chat-runtime-instructions.test.ts",
+      "sha256": "0f6cb0ac2154a56fd8b2fd93ce32c814a3b451f3636741a9ff1d05516d6e0a15"
+    },
+    {
+      "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+      "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+    },
+    {
+      "path": "tests/regression/R-I18N-open-ttrpg-instructions.test.ts",
+      "sha256": "b5205d54ae3e991dd8007f2f02ddda66d9d6ee01bd96d86c499593f01ceb29e6"
+    },
+    {
+      "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+      "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+    },
+    {
+      "path": "tests/regression/R-TTRPGOPEN7-context-inspection.test.ts",
+      "sha256": "3f08a08e8bf0c9059a5c5c126ab63188fd786f5fcdc2643cd936d8676511eb97"
     }
   ],
   "origins": [
@@ -1808,6 +1980,1364 @@
       "key": "/source_5a5aa1d682baa7a3203a7961",
       "start": 23568,
       "end": 23582
+    },
+    {
+      "file": "src/lib/agent/creative-execution.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_7c63be18868fdbfd2f3bb565",
+      "start": 5274,
+      "end": 5308
+    },
+    {
+      "file": "src/lib/agent/outline-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_3cd51074f5d18fe4b729e554",
+      "start": 16174,
+      "end": 16240
+    },
+    {
+      "file": "src/lib/agent/outline-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_88f897cc1ca9d82faa2061f1",
+      "start": 16422,
+      "end": 16454
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_098baadcde53fe3e2701540c",
+      "start": 30457,
+      "end": 30489
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_7b9193f656cceeb12951d014",
+      "start": 31925,
+      "end": 31957
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_2899a92872f12786a360e940",
+      "start": 36542,
+      "end": 36580
+    },
+    {
+      "file": "src/lib/character-interaction/action-instructions.ts",
+      "reader": "src/i18n/chat-action-instructions.generated.ts",
+      "key": "/source_cea9f8eef207ec02b8e9d6d0",
+      "start": 9875,
+      "end": 10337
+    },
+    {
+      "file": "src/lib/character-interaction/action-instructions.ts",
+      "reader": "src/i18n/chat-action-instructions.generated.ts",
+      "key": "/source_994d0189e5ba2b2da5be834f",
+      "start": 10741,
+      "end": 10767
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-action-prompt.ts",
+      "reader": "src/i18n/chat-action-instructions.generated.ts",
+      "key": "/source_88fe6f8b7cc913f5600201d8",
+      "start": 20219,
+      "end": 20369
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-instructions.ts",
+      "reader": "src/i18n/chat-action-instructions.generated.ts",
+      "key": "/source_994d0189e5ba2b2da5be834f",
+      "start": 7125,
+      "end": 7157
+    },
+    {
+      "file": "src/lib/online/ttrpg-durable-adapter.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_119fa5f3b1b7076dbcf9efbe",
+      "start": 25273,
+      "end": 25288
+    },
+    {
+      "file": "src/lib/online/ttrpg-public-action.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_64cf026d437dc7b16704b92b",
+      "start": 2811,
+      "end": 2832
+    },
+    {
+      "file": "src/lib/online/ttrpg-public-action.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_b44a5415bfa66223f4b56547",
+      "start": 2936,
+      "end": 2951
+    },
+    {
+      "file": "src/lib/online/ttrpg-public-action.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_41e4486c1b98a2b208cd070d",
+      "start": 3054,
+      "end": 3069
+    },
+    {
+      "file": "src/lib/online/ttrpg-public-action.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_b7657eef60717d63daf130a4",
+      "start": 3172,
+      "end": 3187
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_68a8fe38d8798ed05f64c4a6",
+      "start": 6269,
+      "end": 6275
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_9b3bc71c7bc4ce89d7d36d09",
+      "start": 6303,
+      "end": 6308
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_553dc98d899f39dd3c1c6153",
+      "start": 6356,
+      "end": 6362
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_053461ce86d265729d98285c",
+      "start": 6379,
+      "end": 6383
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_3839f4e647558410772bfde9",
+      "start": 6407,
+      "end": 6413
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_a64be1a090d67b5365fbe8b9",
+      "start": 6440,
+      "end": 6446
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_e77baa59efdd48548a77a018",
+      "start": 6474,
+      "end": 6479
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_9c60a7bdc27a80d9e6a9cfba",
+      "start": 19505,
+      "end": 19718
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_52d3fda3e2fe29e7cde7fa34",
+      "start": 19725,
+      "end": 19734
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_6a2582ad313c35d19cd81379",
+      "start": 22401,
+      "end": 22486
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_43954699f9029b9ea66526c0",
+      "start": 22561,
+      "end": 22590
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_2824c50e3bf47cf4a380838d",
+      "start": 22599,
+      "end": 22633
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_377fbd17a0e8d348f5f7b49f",
+      "start": 22676,
+      "end": 22717
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_62eb5148e5ea8a36958dd504",
+      "start": 22726,
+      "end": 22765
+    },
+    {
+      "file": "src/lib/ttrpg/action-feedback.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_5a8f8839cc557dd667c5a70c",
+      "start": 22795,
+      "end": 22858
+    },
+    {
+      "file": "src/lib/ttrpg/action-requirement.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_fdcd230f5585b6362f38307d",
+      "start": 1505,
+      "end": 1575
+    },
+    {
+      "file": "src/lib/ttrpg/action-requirement.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_2a2d90498896bb1df5d423e7",
+      "start": 1592,
+      "end": 1662
+    },
+    {
+      "file": "src/lib/ttrpg/action-requirement.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_57ec4d75b5be151d8e839f1e",
+      "start": 2299,
+      "end": 2381
+    },
+    {
+      "file": "src/lib/ttrpg/action-requirement.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_eb5de526c9bc094714fd1a36",
+      "start": 2396,
+      "end": 2438
+    },
+    {
+      "file": "src/lib/ttrpg/open-brief-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_edea182c671f5b5ff491cf1e",
+      "start": 4856,
+      "end": 4862
+    },
+    {
+      "file": "src/lib/ttrpg/open-brief-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_5927b6b034ea6b6aee903330",
+      "start": 4960,
+      "end": 4975
+    },
+    {
+      "file": "src/lib/ttrpg/open-brief-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_e9554d202f20482445cc197f",
+      "start": 5049,
+      "end": 5063
+    },
+    {
+      "file": "src/lib/ttrpg/open-brief-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_d77f5a86fe4a114de01f7dad",
+      "start": 5178,
+      "end": 5202
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-identity-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_74759cfa0a34721cb64fa499",
+      "start": 3290,
+      "end": 3306
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_ead35117ab03ca3bdd74b347",
+      "start": 3840,
+      "end": 3862
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-guidance-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_a801eb839a6c853a9fe8b096",
+      "start": 6822,
+      "end": 6838
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-guidance-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_5760ec7b3ef22d25aa2af1ce",
+      "start": 7531,
+      "end": 7604
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-guidance-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_85cb079433b4a92c9ddfcc98",
+      "start": 8478,
+      "end": 8551
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_dde3bf1877f7c7fa195499ce",
+      "start": 389,
+      "end": 398
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_907e7d52642e1c2222d8f835",
+      "start": 421,
+      "end": 427
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_a33cde8313edcf4c06059797",
+      "start": 446,
+      "end": 452
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_86b62c09e7532777fdb8938b",
+      "start": 471,
+      "end": 477
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_b967309734beff8881030164",
+      "start": 497,
+      "end": 503
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_4b59d91ece60ff5158c86d12",
+      "start": 528,
+      "end": 534
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_12c33691139790e22d3805dd",
+      "start": 544,
+      "end": 550
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_62790ed9f9068a74bb1162a1",
+      "start": 637,
+      "end": 648
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_627a5384ddd97690fa9fd783",
+      "start": 670,
+      "end": 678
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_13360eb5df46f564bcfe9fc9",
+      "start": 700,
+      "end": 713
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_60662742a61e2e87c9bf9211",
+      "start": 739,
+      "end": 747
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_49050c545c3968b2feaf6d90",
+      "start": 774,
+      "end": 786
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_51d5597dc43d23d1fafdb996",
+      "start": 811,
+      "end": 823
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_ce18b57c82a497b666a0fc64",
+      "start": 847,
+      "end": 859
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_36e4b4b2cc27a30e0772a76a",
+      "start": 931,
+      "end": 941
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_87c3b591671bb88e158a8493",
+      "start": 954,
+      "end": 962
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_a3654c079677ef4be0ae1d82",
+      "start": 970,
+      "end": 983
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_a2abddef5e114e9ee6883ff8",
+      "start": 995,
+      "end": 1006
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_00832be790cfcc5625107e16",
+      "start": 1016,
+      "end": 1028
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_89a19139a3ee4194a76552f4",
+      "start": 1067,
+      "end": 1078
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_4a5836795fc346ea3aa701a2",
+      "start": 1090,
+      "end": 1096
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_14704e638b9fc5b149cf014f",
+      "start": 1112,
+      "end": 1123
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_ad87ec187267999173a5b84c",
+      "start": 1144,
+      "end": 1155
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_18902f061c33d8f0a15c8f84",
+      "start": 1171,
+      "end": 1184
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_63232dae4cbad9a45b37afad",
+      "start": 1196,
+      "end": 1204
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_4c76c81c635baf6d6897500a",
+      "start": 1215,
+      "end": 1223
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_3bbf6ca8b5458f0fbba13885",
+      "start": 1496,
+      "end": 1513
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "reader": "src/lib/ttrpg/open-context-inspection.ts",
+      "key": "/source_5bae760767cf1a1d46d56dc7",
+      "start": 1852,
+      "end": 1871
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_103ab68b14e94e4c42903145",
+      "start": 1789,
+      "end": 1798
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_c1b1745e91ee7cf5a6bb0ab7",
+      "start": 1874,
+      "end": 1887
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_dc388413dd2ba44952a46110",
+      "start": 2134,
+      "end": 2148
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_49b6b214d50baeea9b181815",
+      "start": 2428,
+      "end": 2445
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_e503d472594ebabdf4721728",
+      "start": 2998,
+      "end": 3011
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_38eb0081b537f815de6cf35e",
+      "start": 3572,
+      "end": 3580
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_5a51dab5abd628f0ea95fadf",
+      "start": 6097,
+      "end": 6116
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_0f8b6d22f2184f2c08768f5e",
+      "start": 8587,
+      "end": 8601
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_945889c3c0ce4b4ebc6eb132",
+      "start": 10999,
+      "end": 11013
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_014f34d66d2f39b8787e96c4",
+      "start": 12360,
+      "end": 12378
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_088d1a9455d8eec2a3ecfc67",
+      "start": 12865,
+      "end": 12881
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_c64f8ce5f645ff81213267cd",
+      "start": 5062,
+      "end": 5107
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_1458d744a425ccd13adcc9f1",
+      "start": 5142,
+      "end": 5174
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_93828aec6a2cfa6aa3bc5278",
+      "start": 5738,
+      "end": 5809
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_6f32925af54d6f8791535124",
+      "start": 5811,
+      "end": 5830
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_147304b5d8cbc1f9231133e3",
+      "start": 5832,
+      "end": 5862
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_7ed4544a8ade784014484616",
+      "start": 6238,
+      "end": 6288
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_ede4ddef98df560e931ff5b9",
+      "start": 6290,
+      "end": 6323
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_feee0966ac21cb4ccdd2a2d1",
+      "start": 6331,
+      "end": 6369
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_86449fff755e1dd3253dcb67",
+      "start": 6371,
+      "end": 6419
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_7935ab59c318a4b5c507cb59",
+      "start": 6427,
+      "end": 6465
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_a34413f90da8e311ff09640a",
+      "start": 6487,
+      "end": 6570
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_312d57a6e762dec0efb5233f",
+      "start": 6573,
+      "end": 6636
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_b86e97b26c452f26d4e475a0",
+      "start": 6644,
+      "end": 6679
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_fac0accc7b0676952e4b7a72",
+      "start": 6681,
+      "end": 6731
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_84185e28c0b2f0e76661bd7d",
+      "start": 6739,
+      "end": 6780
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_5bb49e0e6850483ac182bfce",
+      "start": 6782,
+      "end": 6826
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_4ddb4731934555bff9230592",
+      "start": 6828,
+      "end": 6850
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_eb41ded69864805bda3d20ee",
+      "start": 8084,
+      "end": 8097
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_bf3674709620fd72e28e0ef1",
+      "start": 8140,
+      "end": 8159
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_6f0629e127981b869e9770dd",
+      "start": 8208,
+      "end": 8226
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_06838be4815e9ff642563490",
+      "start": 8305,
+      "end": 8331
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_d9216578aa8b637fafe78d46",
+      "start": 8384,
+      "end": 8399
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_c92fcc532ba1174a048ba2a5",
+      "start": 8595,
+      "end": 8606
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_1981bc9f8d8d86f1ed00b83f",
+      "start": 8854,
+      "end": 8871
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_312f1f8371ad36a4e1444645",
+      "start": 9152,
+      "end": 9175
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_3a806459f759faa280d6dd27",
+      "start": 9258,
+      "end": 9287
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_9a335c8790c3e2eb3ede4e8f",
+      "start": 9405,
+      "end": 9443
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_54b5942c0da8f61dcca8195f",
+      "start": 9532,
+      "end": 9559
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_0dd76211e60b8e9b00895b9e",
+      "start": 9646,
+      "end": 9678
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_da221ac1cf379e8ede8d2267",
+      "start": 9833,
+      "end": 9870
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_198c04c2ed49d60512ac6428",
+      "start": 11258,
+      "end": 11290
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_c52d0d73cf2b13820b2285cf",
+      "start": 12374,
+      "end": 12395
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_270e8195439fc5dcd26a68f9",
+      "start": 12629,
+      "end": 12650
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_8128ea990e0e3686aac307ed",
+      "start": 12796,
+      "end": 12827
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_ac8944013715626162f53a1a",
+      "start": 13240,
+      "end": 13270
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_310e43fe2c1f1b7f4ab848ee",
+      "start": 13341,
+      "end": 13371
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_249707993dafd7a09ef944ae",
+      "start": 13521,
+      "end": 13554
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_61e805e652c837a53a48bff4",
+      "start": 13709,
+      "end": 13744
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_277ce270ceb199ddb209b65a",
+      "start": 13817,
+      "end": 13845
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_2615735369fc7c11a548fc8e",
+      "start": 13924,
+      "end": 13947
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_ca29a03a250dc1bc15812e54",
+      "start": 14163,
+      "end": 14187
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_05d6ba4bf10cbea982d19acd",
+      "start": 14190,
+      "end": 14203
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_80b91bd9d7e66372deb3df4f",
+      "start": 14327,
+      "end": 14363
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_f67a77135661665d18742ce9",
+      "start": 14464,
+      "end": 14516
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_f60e8a85e4463e01cc2c7a63",
+      "start": 16577,
+      "end": 16595
+    },
+    {
+      "file": "src/lib/ttrpg/open-gm-oracle-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_ecd9642d6493ca5f80097629",
+      "start": 6842,
+      "end": 6858
+    },
+    {
+      "file": "src/lib/ttrpg/open-gm-oracle-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_474d0fc0edfe994aafd4b914",
+      "start": 9958,
+      "end": 9975
+    },
+    {
+      "file": "src/lib/ttrpg/open-gm-oracle-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_5f84e11044b84cdd5b971a13",
+      "start": 10373,
+      "end": 10392
+    },
+    {
+      "file": "src/lib/ttrpg/open-identity-knowledge-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_6848c99e47f7053eaffc67eb",
+      "start": 2591,
+      "end": 2604
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_b8d1c093f04516d697f3f813",
+      "start": 61038,
+      "end": 61135
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_f9c8f720207dfd31aa27782d",
+      "start": 61110,
+      "end": 61120
+    },
+    {
+      "file": "src/lib/ttrpg/open-kp-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_3b648ae6dfa5a7655d0693f0",
+      "start": 4910,
+      "end": 4914
+    },
+    {
+      "file": "src/lib/ttrpg/open-kp-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_b554bce5238390264b1efbe8",
+      "start": 5481,
+      "end": 5495
+    },
+    {
+      "file": "src/lib/ttrpg/open-kp-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_13360eb5df46f564bcfe9fc9",
+      "start": 5566,
+      "end": 5579
+    },
+    {
+      "file": "src/lib/ttrpg/open-kp-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_5d9d2894cab50242277d6873",
+      "start": 5688,
+      "end": 5706
+    },
+    {
+      "file": "src/lib/ttrpg/open-kp-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_d13cfc3cb63ecd9134dba30c",
+      "start": 5895,
+      "end": 5911
+    },
+    {
+      "file": "src/lib/ttrpg/open-kp-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_4e148a50e3820e2ff8ec90d7",
+      "start": 6195,
+      "end": 6224
+    },
+    {
+      "file": "src/lib/ttrpg/open-kp-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_5d9d2894cab50242277d6873",
+      "start": 7377,
+      "end": 7395
+    },
+    {
+      "file": "src/lib/ttrpg/open-kp-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_ea50194dee19fc5940ce5d27",
+      "start": 7722,
+      "end": 7741
+    },
+    {
+      "file": "src/lib/ttrpg/open-memory-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_8e5e9b84131673551b78b474",
+      "start": 3158,
+      "end": 3173
+    },
+    {
+      "file": "src/lib/ttrpg/open-memory-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_f836f25f4662eead11fa1aa6",
+      "start": 3184,
+      "end": 3209
+    },
+    {
+      "file": "src/lib/ttrpg/open-memory-context-provider.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_b76affd8dc5113c31794070b",
+      "start": 3699,
+      "end": 3780
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_25589dc9b4f2d42d8dd5f979",
+      "start": 10023,
+      "end": 10041
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_22deae3e5136e025fbb5c033",
+      "start": 10043,
+      "end": 10076
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_235bf41f708ac72eec5a21ac",
+      "start": 10084,
+      "end": 10120
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_ad270a083a31854b7bd4d1a4",
+      "start": 10128,
+      "end": 10165
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_0aa263b05d0ec97326be9dec",
+      "start": 10173,
+      "end": 10228
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_ca00fcd40d7d3bf4489a505d",
+      "start": 10236,
+      "end": 10277
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_66f55a15bb3e59a847dfc343",
+      "start": 10285,
+      "end": 10323
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_b0d1bec9a294f02ee825650a",
+      "start": 10331,
+      "end": 10383
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_85823a04ce080b949ead378c",
+      "start": 10391,
+      "end": 10457
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_a0c9365945a88beb4f9db8b3",
+      "start": 10465,
+      "end": 10514
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-instructions.ts",
+      "key": "/source_75db50c36c254bd83a504e55",
+      "start": 10522,
+      "end": 10566
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_5e9e8473f97c75925f5591c4",
+      "start": 10712,
+      "end": 10726
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_65c47e1410d135a96982fa07",
+      "start": 10833,
+      "end": 10847
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_5244192e7e284c1683f15978",
+      "start": 10934,
+      "end": 10947
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_cda611229f901595231c4d2f",
+      "start": 11038,
+      "end": 11059
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_e072feb43c685273ea275a17",
+      "start": 11232,
+      "end": 11253
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_cf63e1ca6a89e668efac4099",
+      "start": 11846,
+      "end": 11862
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_7c447a4f8001f20747a4b53d",
+      "start": 12228,
+      "end": 12252
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_aa4aaf71d8fdbabe6727f054",
+      "start": 14607,
+      "end": 14622
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-context.ts",
+      "reader": "src/lib/ttrpg/open-context-caption.ts",
+      "key": "/source_2ee639938df529a6d253d631",
+      "start": 14715,
+      "end": 14735
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_13126922736f6582f3f9aaf6",
+      "start": 269985,
+      "end": 270016
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_ef5e9cbcae5cfc1b50329fe1",
+      "start": 270154,
+      "end": 270193
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_20c94af887de16c4f7a857cd",
+      "start": 270502,
+      "end": 270528
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_f4115f717523350879b9ab5f",
+      "start": 270680,
+      "end": 270705
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_b31f8258d9099bebcf0430e3",
+      "start": 270886,
+      "end": 270940
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_0dd929da886eaa8fd06d551a",
+      "start": 270918,
+      "end": 270924
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_5af0aeae6b5931bbb665d943",
+      "start": 271622,
+      "end": 271640
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_0305ed1db8fa9f4c3f0ffb2c",
+      "start": 271939,
+      "end": 271958
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_6b33a61b8f7a2e96507a3a26",
+      "start": 272176,
+      "end": 272194
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_c1fab24e13ea41a95d59ef51",
+      "start": 272339,
+      "end": 272386
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_b45645250d519a54c7ff378d",
+      "start": 272557,
+      "end": 272563
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_e246195c1a39636ea3f94c9b",
+      "start": 272582,
+      "end": 272587
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_81f0b1df66ab6f9f202bf7ac",
+      "start": 272606,
+      "end": 272612
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_4ab69d4c0f44350623527d08",
+      "start": 272635,
+      "end": 272641
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_7691d77c83914260ccc86f6b",
+      "start": 272662,
+      "end": 272669
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_6a46069c80db7041bebd00b7",
+      "start": 272695,
+      "end": 272699
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_67d052bf11ef27e52ae31372",
+      "start": 272724,
+      "end": 272728
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_60a6f5e7a1cfca000f6a1713",
+      "start": 272753,
+      "end": 272762
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_e0e4df56cccc07058fdae759",
+      "start": 272785,
+      "end": 272792
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_7ed98fc4828219ead88aa7ce",
+      "start": 272894,
+      "end": 272987
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_2a8bd20f368f321db6224135",
+      "start": 272924,
+      "end": 272952
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_a2123d69506f51ff112bad06",
+      "start": 272944,
+      "end": 272947
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_bef19fd0476c3381559e4968",
+      "start": 272955,
+      "end": 272969
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_74ec83970d84f2b70bec144e",
+      "start": 273274,
+      "end": 273337
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_bcceb0dde1c6c2149df97f64",
+      "start": 274172,
+      "end": 274265
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_04f1cb73ec7b9a845d3300da",
+      "start": 274637,
+      "end": 274678
+    },
+    {
+      "file": "src/lib/ttrpg/viewer-projection.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_64cf026d437dc7b16704b92b",
+      "start": 38710,
+      "end": 38731
+    },
+    {
+      "file": "src/lib/ttrpg/viewer-projection.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_b44a5415bfa66223f4b56547",
+      "start": 38817,
+      "end": 38832
+    },
+    {
+      "file": "src/lib/ttrpg/viewer-projection.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_41e4486c1b98a2b208cd070d",
+      "start": 38905,
+      "end": 38920
+    },
+    {
+      "file": "src/lib/ttrpg/viewer-projection.ts",
+      "reader": "src/i18n/ttrpg-intent-receipt.ts",
+      "key": "/source_b7657eef60717d63daf130a4",
+      "start": 38993,
+      "end": 39008
     }
   ]
 }
