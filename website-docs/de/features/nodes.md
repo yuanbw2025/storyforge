@@ -6,6 +6,10 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="kreatives-arbeiten-mit-knoten" class="project-doc-anchor" aria-hidden="true"></span>Kreatives Arbeiten mit Knoten {#节点创作}
 
+## <span id="wenn-das-ziel-eines-pausierten-laufs-geloscht-wurde" class="project-doc-anchor" aria-hidden="true"></span>Wenn das Ziel eines pausierten Laufs gelöscht wurde {#断点目标被删除时}
+
+Wurde der ursprüngliche Zielknoten nach einer Pause oder einem Fehler gelöscht, ist Lauf fortsetzen mit Begründung deaktiviert; vorhandene Ergebnisse bleiben lesbar. Prüfen Sie zuerst den aktuellen Graphen und den gespeicherten Lauf. Wählen Sie für einen bewussten Neustart Alle ausführen: Das erzeugt einen neuen Lauf und kann das Modell erneut aufrufen. Die Wiederaufnahme wird nicht stillschweigend zum vollständigen Neustart; alte Läufe bleiben erhalten. Behandeln Sie gemeldete Quellen-, Graphidentitäts- und Speicherkonflikte.
+
 ## <span id="walkthrough-generate-one-field-and-verify-it-in-step-mode" class="project-doc-anchor" aria-hidden="true"></span><span id="zum-mitmachen-nur-ein-feld-generieren-dann-zuruckgehen-und-es-schritt-fur-schritt-prufen" class="project-doc-anchor" aria-hidden="true"></span>Zum Mitmachen: Nur ein Feld generieren, dann zurückgehen und es Schritt für Schritt prüfen {#跟着做-只生成一个字段-再回分步骤核对}
 
 1. Öffne für dieselbe lange Erzählung „Schreiben mit Knoten“. Wähle zunächst einen integrierten Feldknoten mit engem Umfang, etwa für ein einzelnes Feld des Erzählkerns. Prüfe Zielwerk und Feld, statt auf einer leeren Arbeitsfläche gleich das ganze Buch aufzubauen.

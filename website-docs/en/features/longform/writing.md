@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="long-fiction-outline-detailed-outline-and-main-text" class="project-doc-anchor" aria-hidden="true"></span>Long fiction: Outline, detailed outline, and main text {#长篇-大纲、细纲与正文}
 
+## <span id="handling-a-draft-below-the-requested-length" class="project-doc-anchor" aria-hidden="true"></span>Handling a draft below the requested length {#正文篇幅不足时怎样处理}
+
+Generation and continuation now make one request by default. Complete, valid prose remains a reviewable candidate even when short. Compare its actual length, target and narrative completeness, then edit, adopt or continue. Continuation counts only the appended text, not the existing chapter again. A length warning does not change your work target or automatically add prose.
+
+If you explicitly enable automatic revision or expansion, it allows at most 3 extra calls and stops when the text no longer grows. These calls add usage and cost; inspect the original result first. Empty content, repeated scaffolding, changed sources, incomplete output and save conflicts still require attention. Meeting a length target alone does not make a candidate adoptable. For the separate whole-book option, see [one-click longform](/en/guides/assistant#one-click-book).
+
 ## <span id="chapter-sources-and-agent-assisted-editing" class="project-doc-anchor" aria-hidden="true"></span>Chapter sources and Agent-assisted editing {#章节资料与agent协作编辑}
 
 Mainline #991 corrects prose source selection by canonical chapter order: future chapter plans/details and nested future material are excluded, while required, pinned and relevant sources retain their rules. Legacy retrieval distinguishes adjacent chapters from earlier prose. Check the selected chapter and source evidence before generation. Native selection sharing, replacement previews, candidate revision/adoption and editor history are available through the [MCP workflow](/en/guides/local-agent-mcp) with the appropriate workspace grant; verify saved prose afterward.

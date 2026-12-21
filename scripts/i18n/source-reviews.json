@@ -10315,7 +10315,7 @@
     },
     {
       "file": "website-docs/getting-started/install.md",
-      "contentHash": "b9a9054a2c9987e66afe624edf556cbad3e9e03cb17f80423d0b96a953564cca",
+      "contentHash": "b424bffa20bacbfe3a1a261261ed14d4605a9e4797f7581e333679fe2497489c",
       "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
       "count": 1,
       "category": "machine-contract",
@@ -10683,7 +10683,7 @@
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "5cb875dbea029e982ac698e18b510fde3e0c3891c25c457f2a4a8e8ba1f5131a",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
       "literalHash": "0df9e0d031398725c1811de3ee032603cb6687d6b206c51f0dd1828aa4240713",
       "count": 1,
       "category": "machine-contract",
@@ -23727,7 +23727,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "c1cfb93da02a9449fb92e7946089bae194351a47e172761dfac8bba1af90461d"
+          "sha256": "0f2366bb08f15182a54f78c82a01b974a2992f80605c2c5266181e0f74ba26b2"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -79464,6 +79464,1336 @@
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
           "sha256": "2e87b096aeb341cb09de5cf537f2a2d87da45e4e8ef21085aae7dc39b01e2660"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/settings/language-settings.png",
+      "contentHash": "dabf09fb83b44c819fd80eb2c0d332f470ad4c8aac2b1c7cd290bcba4cdc7257",
+      "literalHash": "dabf09fb83b44c819fd80eb2c0d332f470ad4c8aac2b1c7cd290bcba4cdc7257",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "Actual native Simplified Chinese language selector, intentionally retained as the Chinese interface and explicitly labelled in all six guide editions. The capture records six native selectable locale IDs, an isolated empty browser and zero model calls; this is not a claim that pixels are translated.",
+      "evidence": [
+        {
+          "path": "website-docs/.vitepress/language-settings-capture.json",
+          "sha256": "94df73f4a6aa54018fa58882833bb5d7b02a6a20a14fc848b67f757f2a6899cb"
+        },
+        {
+          "path": "website-docs/getting-started/install.md",
+          "sha256": "b424bffa20bacbfe3a1a261261ed14d4605a9e4797f7581e333679fe2497489c"
+        },
+        {
+          "path": "website-docs/en/getting-started/install.md",
+          "sha256": "3b5792841ba619b599717ffdec517639d7d602649bc436af0f248f08adba8600"
+        },
+        {
+          "path": "website-docs/fr/getting-started/install.md",
+          "sha256": "a428439aef5900f95a5eceb3be265158a4cbacc9f111c6093ed98aaa5db0fe59"
+        },
+        {
+          "path": "website-docs/de/getting-started/install.md",
+          "sha256": "ef097a11d731c420594b8392c62fa1380e78619177f68a7d9e8168666c16480a"
+        },
+        {
+          "path": "website-docs/it/getting-started/install.md",
+          "sha256": "1f7b7c54e09d185139a27648a67aa9777f6658a11f446635893f9321d1547148"
+        },
+        {
+          "path": "website-docs/es/getting-started/install.md",
+          "sha256": "ffb1f9d648ece6fcc7507c63ff7dac7cbdc3ea93b25a35da85a75eb5ae33513b"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/longform/planning.md",
+      "contentHash": "9ded76ebe55b73e5c12d447e1a61f8198fbecd860c07d73de5b07ef4f0411df8",
+      "literalHash": "f45d9167d05355790c5c2076d6da966813db788fbe70c0e9d0a9a8dc520c6b14",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_f45d9167d05355790c5c2076 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/longform/planning.md",
+          "sha256": "cc90e9a359f1739bd9fa23f35a7ef80dea58fa9b9ee8d103800faa68ca9436e6"
+        },
+        {
+          "path": "website-docs/fr/features/longform/planning.md",
+          "sha256": "5c55b593ed57a9224177fb4d99a14a0578041636fe851dec67a4fb9b0763f0fb"
+        },
+        {
+          "path": "website-docs/de/features/longform/planning.md",
+          "sha256": "7fcc3915ca049745acbe29768d14d36fa2751c326012cfc153ace0fae79d0e8c"
+        },
+        {
+          "path": "website-docs/it/features/longform/planning.md",
+          "sha256": "036a9f509ba424b31ce5da631f0a820fdb53e315601e8d7570a22cfaec734e34"
+        },
+        {
+          "path": "website-docs/es/features/longform/planning.md",
+          "sha256": "26b45b0dc68709d4f5f4ce11c3e153fc56bfe6eb0a56f6230d134c60ba41e861"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/longform/planning.md",
+      "contentHash": "9ded76ebe55b73e5c12d447e1a61f8198fbecd860c07d73de5b07ef4f0411df8",
+      "literalHash": "81e6ea4808ad8c9e8bfdb9f556081ccaca7469ee62eb7107573b3cce3d280963",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_81e6ea4808ad8c9e8bfdb9f5 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/longform/planning.md",
+          "sha256": "cc90e9a359f1739bd9fa23f35a7ef80dea58fa9b9ee8d103800faa68ca9436e6"
+        },
+        {
+          "path": "website-docs/fr/features/longform/planning.md",
+          "sha256": "5c55b593ed57a9224177fb4d99a14a0578041636fe851dec67a4fb9b0763f0fb"
+        },
+        {
+          "path": "website-docs/de/features/longform/planning.md",
+          "sha256": "7fcc3915ca049745acbe29768d14d36fa2751c326012cfc153ace0fae79d0e8c"
+        },
+        {
+          "path": "website-docs/it/features/longform/planning.md",
+          "sha256": "036a9f509ba424b31ce5da631f0a820fdb53e315601e8d7570a22cfaec734e34"
+        },
+        {
+          "path": "website-docs/es/features/longform/planning.md",
+          "sha256": "26b45b0dc68709d4f5f4ce11c3e153fc56bfe6eb0a56f6230d134c60ba41e861"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/longform/writing.md",
+      "contentHash": "6224495532b5e78a7d158e1c041d59e8e8763abab6e513e5a53eb6317e780ee5",
+      "literalHash": "0a2ac295f243a0e242c48c2d1137ab588d18a0f65cfc990806f4f4d302e7e260",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_0a2ac295f243a0e242c48c2d in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/longform/writing.md",
+          "sha256": "fa02ec8f8a1d553b3c16f1a629b35e03684470cffed4fcda3595c0a110b20017"
+        },
+        {
+          "path": "website-docs/fr/features/longform/writing.md",
+          "sha256": "c8f1fd17453fe4afc880b511409ef82feb86413b9767714f342a8db239bce30e"
+        },
+        {
+          "path": "website-docs/de/features/longform/writing.md",
+          "sha256": "0a7ef3a9ddaa7c269b2deffe17c4019991ba3d62851e7891e889fc12d3e42dc5"
+        },
+        {
+          "path": "website-docs/it/features/longform/writing.md",
+          "sha256": "c1ddf117ad8613542541c3f6399b01bd64e6ea958f097395dce6f398c9246b64"
+        },
+        {
+          "path": "website-docs/es/features/longform/writing.md",
+          "sha256": "2965a39954c36a7c98d2d4be946408f1e84eefb2753f9edd80c314196959627e"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/longform/writing.md",
+      "contentHash": "6224495532b5e78a7d158e1c041d59e8e8763abab6e513e5a53eb6317e780ee5",
+      "literalHash": "885ad1b6e054f26b983d4640b27ef9ebaee1856a893065df6bca8c8d07bcbe7b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_885ad1b6e054f26b983d4640 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/longform/writing.md",
+          "sha256": "fa02ec8f8a1d553b3c16f1a629b35e03684470cffed4fcda3595c0a110b20017"
+        },
+        {
+          "path": "website-docs/fr/features/longform/writing.md",
+          "sha256": "c8f1fd17453fe4afc880b511409ef82feb86413b9767714f342a8db239bce30e"
+        },
+        {
+          "path": "website-docs/de/features/longform/writing.md",
+          "sha256": "0a7ef3a9ddaa7c269b2deffe17c4019991ba3d62851e7891e889fc12d3e42dc5"
+        },
+        {
+          "path": "website-docs/it/features/longform/writing.md",
+          "sha256": "c1ddf117ad8613542541c3f6399b01bd64e6ea958f097395dce6f398c9246b64"
+        },
+        {
+          "path": "website-docs/es/features/longform/writing.md",
+          "sha256": "2965a39954c36a7c98d2d4be946408f1e84eefb2753f9edd80c314196959627e"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/longform/writing.md",
+      "contentHash": "6224495532b5e78a7d158e1c041d59e8e8763abab6e513e5a53eb6317e780ee5",
+      "literalHash": "698ff4819082f0ecfc946ca4da3cee5dc2060f68d66b93793994f4d4ef7858f3",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_698ff4819082f0ecfc946ca4 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/longform/writing.md",
+          "sha256": "fa02ec8f8a1d553b3c16f1a629b35e03684470cffed4fcda3595c0a110b20017"
+        },
+        {
+          "path": "website-docs/fr/features/longform/writing.md",
+          "sha256": "c8f1fd17453fe4afc880b511409ef82feb86413b9767714f342a8db239bce30e"
+        },
+        {
+          "path": "website-docs/de/features/longform/writing.md",
+          "sha256": "0a7ef3a9ddaa7c269b2deffe17c4019991ba3d62851e7891e889fc12d3e42dc5"
+        },
+        {
+          "path": "website-docs/it/features/longform/writing.md",
+          "sha256": "c1ddf117ad8613542541c3f6399b01bd64e6ea958f097395dce6f398c9246b64"
+        },
+        {
+          "path": "website-docs/es/features/longform/writing.md",
+          "sha256": "2965a39954c36a7c98d2d4be946408f1e84eefb2753f9edd80c314196959627e"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/nodes.md",
+      "contentHash": "0ecd532b2271bcd39ee89646d99f37aae60f57bebdfa0afb7cbb51644c4e7a45",
+      "literalHash": "34687fe8ad2e702e5019a93da22afa8af655a62aa49b046e48faf41eb7249ee6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_34687fe8ad2e702e5019a93d in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/nodes.md",
+          "sha256": "d59dfaf7f484165d8350dd4bb8e624be43b506fd69885a7d49179f0c54528e7d"
+        },
+        {
+          "path": "website-docs/fr/features/nodes.md",
+          "sha256": "18bb42f7977c775d0b943bb4f4bdb739d8d4626ac8f0d6b0453a5f7a2aa9f9ab"
+        },
+        {
+          "path": "website-docs/de/features/nodes.md",
+          "sha256": "33692dfe5e9cdf52968b80b915b5b56185cc999f6bc17e3268426ba4604bae25"
+        },
+        {
+          "path": "website-docs/it/features/nodes.md",
+          "sha256": "b41557bd24b15b99aac28a084c988d3f6a1a6cc481727db9cba80bf07bd45964"
+        },
+        {
+          "path": "website-docs/es/features/nodes.md",
+          "sha256": "44edeef29a34b538be6c879431bed56edea16d54586c8d6d3ba234845f819396"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/nodes.md",
+      "contentHash": "0ecd532b2271bcd39ee89646d99f37aae60f57bebdfa0afb7cbb51644c4e7a45",
+      "literalHash": "467c5cd250610b757dc8eea79c7a6f35a09e588782ed8dfecd62f71d20091791",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_467c5cd250610b757dc8eea7 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/nodes.md",
+          "sha256": "d59dfaf7f484165d8350dd4bb8e624be43b506fd69885a7d49179f0c54528e7d"
+        },
+        {
+          "path": "website-docs/fr/features/nodes.md",
+          "sha256": "18bb42f7977c775d0b943bb4f4bdb739d8d4626ac8f0d6b0453a5f7a2aa9f9ab"
+        },
+        {
+          "path": "website-docs/de/features/nodes.md",
+          "sha256": "33692dfe5e9cdf52968b80b915b5b56185cc999f6bc17e3268426ba4604bae25"
+        },
+        {
+          "path": "website-docs/it/features/nodes.md",
+          "sha256": "b41557bd24b15b99aac28a084c988d3f6a1a6cc481727db9cba80bf07bd45964"
+        },
+        {
+          "path": "website-docs/es/features/nodes.md",
+          "sha256": "44edeef29a34b538be6c879431bed56edea16d54586c8d6d3ba234845f819396"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/shortform.md",
+      "contentHash": "4b3f16ba9e0f4cc3fa2d68b9866b385c2619535e404bad1dcdb00f4fd660b940",
+      "literalHash": "c6baa0a00f10a5a4dce648494622277cde85f4b92e4e1ef4fb4ee786458f916e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_c6baa0a00f10a5a4dce64849 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/shortform.md",
+          "sha256": "f45637e01cb0e6be9420830d6d371f4701a3ab79701f393aec5523f9e13a541d"
+        },
+        {
+          "path": "website-docs/fr/features/shortform.md",
+          "sha256": "a10e6d5b4311fe7505be241df643701086454184a73ddad3c50203a8971ec0e1"
+        },
+        {
+          "path": "website-docs/de/features/shortform.md",
+          "sha256": "f888000074ee4ab2712037ac63f4c4aebeaf00908c4a6c9671b300a811b97a18"
+        },
+        {
+          "path": "website-docs/it/features/shortform.md",
+          "sha256": "aacd4bfe3f4b486b25241d3cea9889b8ad2e0a787891c73850d5e5aebc9941f1"
+        },
+        {
+          "path": "website-docs/es/features/shortform.md",
+          "sha256": "6f47f2d0b31dd1c6cc04d03cf443422d021babd0e421b225da70bf7012d760a1"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/shortform.md",
+      "contentHash": "4b3f16ba9e0f4cc3fa2d68b9866b385c2619535e404bad1dcdb00f4fd660b940",
+      "literalHash": "1220e1047f42a2b5dabb76f15918d275cb0ba6e214b4655a4806b2b6803f3ca6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_1220e1047f42a2b5dabb76f1 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/shortform.md",
+          "sha256": "f45637e01cb0e6be9420830d6d371f4701a3ab79701f393aec5523f9e13a541d"
+        },
+        {
+          "path": "website-docs/fr/features/shortform.md",
+          "sha256": "a10e6d5b4311fe7505be241df643701086454184a73ddad3c50203a8971ec0e1"
+        },
+        {
+          "path": "website-docs/de/features/shortform.md",
+          "sha256": "f888000074ee4ab2712037ac63f4c4aebeaf00908c4a6c9671b300a811b97a18"
+        },
+        {
+          "path": "website-docs/it/features/shortform.md",
+          "sha256": "aacd4bfe3f4b486b25241d3cea9889b8ad2e0a787891c73850d5e5aebc9941f1"
+        },
+        {
+          "path": "website-docs/es/features/shortform.md",
+          "sha256": "6f47f2d0b31dd1c6cc04d03cf443422d021babd0e421b225da70bf7012d760a1"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/features/shortform.md",
+      "contentHash": "4b3f16ba9e0f4cc3fa2d68b9866b385c2619535e404bad1dcdb00f4fd660b940",
+      "literalHash": "a34a39a630fec819e803d7770a01a47325c2ffb0e694cf920e636de382101a7b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_a34a39a630fec819e803d777 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/features/shortform.md",
+          "sha256": "f45637e01cb0e6be9420830d6d371f4701a3ab79701f393aec5523f9e13a541d"
+        },
+        {
+          "path": "website-docs/fr/features/shortform.md",
+          "sha256": "a10e6d5b4311fe7505be241df643701086454184a73ddad3c50203a8971ec0e1"
+        },
+        {
+          "path": "website-docs/de/features/shortform.md",
+          "sha256": "f888000074ee4ab2712037ac63f4c4aebeaf00908c4a6c9671b300a811b97a18"
+        },
+        {
+          "path": "website-docs/it/features/shortform.md",
+          "sha256": "aacd4bfe3f4b486b25241d3cea9889b8ad2e0a787891c73850d5e5aebc9941f1"
+        },
+        {
+          "path": "website-docs/es/features/shortform.md",
+          "sha256": "6f47f2d0b31dd1c6cc04d03cf443422d021babd0e421b225da70bf7012d760a1"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/install.md",
+      "contentHash": "b424bffa20bacbfe3a1a261261ed14d4605a9e4797f7581e333679fe2497489c",
+      "literalHash": "5f25f21d3faa03f8c86c71de7d05cc778c67feedc7444b37ddc616c79ce20ba6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_5f25f21d3faa03f8c86c71de in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/install.md",
+          "sha256": "3b5792841ba619b599717ffdec517639d7d602649bc436af0f248f08adba8600"
+        },
+        {
+          "path": "website-docs/fr/getting-started/install.md",
+          "sha256": "a428439aef5900f95a5eceb3be265158a4cbacc9f111c6093ed98aaa5db0fe59"
+        },
+        {
+          "path": "website-docs/de/getting-started/install.md",
+          "sha256": "ef097a11d731c420594b8392c62fa1380e78619177f68a7d9e8168666c16480a"
+        },
+        {
+          "path": "website-docs/it/getting-started/install.md",
+          "sha256": "1f7b7c54e09d185139a27648a67aa9777f6658a11f446635893f9321d1547148"
+        },
+        {
+          "path": "website-docs/es/getting-started/install.md",
+          "sha256": "ffb1f9d648ece6fcc7507c63ff7dac7cbdc3ea93b25a35da85a75eb5ae33513b"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/install.md",
+      "contentHash": "b424bffa20bacbfe3a1a261261ed14d4605a9e4797f7581e333679fe2497489c",
+      "literalHash": "a085468b7f1b998bfd2f32b218fdf1e11b004f157b2b0786c485391cdaa504ce",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_a085468b7f1b998bfd2f32b2 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/install.md",
+          "sha256": "3b5792841ba619b599717ffdec517639d7d602649bc436af0f248f08adba8600"
+        },
+        {
+          "path": "website-docs/fr/getting-started/install.md",
+          "sha256": "a428439aef5900f95a5eceb3be265158a4cbacc9f111c6093ed98aaa5db0fe59"
+        },
+        {
+          "path": "website-docs/de/getting-started/install.md",
+          "sha256": "ef097a11d731c420594b8392c62fa1380e78619177f68a7d9e8168666c16480a"
+        },
+        {
+          "path": "website-docs/it/getting-started/install.md",
+          "sha256": "1f7b7c54e09d185139a27648a67aa9777f6658a11f446635893f9321d1547148"
+        },
+        {
+          "path": "website-docs/es/getting-started/install.md",
+          "sha256": "ffb1f9d648ece6fcc7507c63ff7dac7cbdc3ea93b25a35da85a75eb5ae33513b"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/install.md",
+      "contentHash": "b424bffa20bacbfe3a1a261261ed14d4605a9e4797f7581e333679fe2497489c",
+      "literalHash": "ec53b86967fbe5d077612388b1ac3c053a12a08ffd8f4507dbaf253e80e24b3b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_ec53b86967fbe5d077612388 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/install.md",
+          "sha256": "3b5792841ba619b599717ffdec517639d7d602649bc436af0f248f08adba8600"
+        },
+        {
+          "path": "website-docs/fr/getting-started/install.md",
+          "sha256": "a428439aef5900f95a5eceb3be265158a4cbacc9f111c6093ed98aaa5db0fe59"
+        },
+        {
+          "path": "website-docs/de/getting-started/install.md",
+          "sha256": "ef097a11d731c420594b8392c62fa1380e78619177f68a7d9e8168666c16480a"
+        },
+        {
+          "path": "website-docs/it/getting-started/install.md",
+          "sha256": "1f7b7c54e09d185139a27648a67aa9777f6658a11f446635893f9321d1547148"
+        },
+        {
+          "path": "website-docs/es/getting-started/install.md",
+          "sha256": "ffb1f9d648ece6fcc7507c63ff7dac7cbdc3ea93b25a35da85a75eb5ae33513b"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/install.md",
+      "contentHash": "b424bffa20bacbfe3a1a261261ed14d4605a9e4797f7581e333679fe2497489c",
+      "literalHash": "1c47219a32bb3d0c9cc1f328ca97697bf018f652646d25f468f7926c2774e0d7",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_1c47219a32bb3d0c9cc1f328 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/install.md",
+          "sha256": "3b5792841ba619b599717ffdec517639d7d602649bc436af0f248f08adba8600"
+        },
+        {
+          "path": "website-docs/fr/getting-started/install.md",
+          "sha256": "a428439aef5900f95a5eceb3be265158a4cbacc9f111c6093ed98aaa5db0fe59"
+        },
+        {
+          "path": "website-docs/de/getting-started/install.md",
+          "sha256": "ef097a11d731c420594b8392c62fa1380e78619177f68a7d9e8168666c16480a"
+        },
+        {
+          "path": "website-docs/it/getting-started/install.md",
+          "sha256": "1f7b7c54e09d185139a27648a67aa9777f6658a11f446635893f9321d1547148"
+        },
+        {
+          "path": "website-docs/es/getting-started/install.md",
+          "sha256": "ffb1f9d648ece6fcc7507c63ff7dac7cbdc3ea93b25a35da85a75eb5ae33513b"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/install.md",
+      "contentHash": "b424bffa20bacbfe3a1a261261ed14d4605a9e4797f7581e333679fe2497489c",
+      "literalHash": "70d6fbc2a352321a4d355b9bf22dfed2b326b1fd323d03176055b0f914b80945",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_70d6fbc2a352321a4d355b9b in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/install.md",
+          "sha256": "3b5792841ba619b599717ffdec517639d7d602649bc436af0f248f08adba8600"
+        },
+        {
+          "path": "website-docs/fr/getting-started/install.md",
+          "sha256": "a428439aef5900f95a5eceb3be265158a4cbacc9f111c6093ed98aaa5db0fe59"
+        },
+        {
+          "path": "website-docs/de/getting-started/install.md",
+          "sha256": "ef097a11d731c420594b8392c62fa1380e78619177f68a7d9e8168666c16480a"
+        },
+        {
+          "path": "website-docs/it/getting-started/install.md",
+          "sha256": "1f7b7c54e09d185139a27648a67aa9777f6658a11f446635893f9321d1547148"
+        },
+        {
+          "path": "website-docs/es/getting-started/install.md",
+          "sha256": "ffb1f9d648ece6fcc7507c63ff7dac7cbdc3ea93b25a35da85a75eb5ae33513b"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/install.md",
+      "contentHash": "b424bffa20bacbfe3a1a261261ed14d4605a9e4797f7581e333679fe2497489c",
+      "literalHash": "d6830166cafd998d4abac270a82082dfc7698e3af91b8c6a0beb89d98b80aa4d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_d6830166cafd998d4abac270 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/install.md",
+          "sha256": "3b5792841ba619b599717ffdec517639d7d602649bc436af0f248f08adba8600"
+        },
+        {
+          "path": "website-docs/fr/getting-started/install.md",
+          "sha256": "a428439aef5900f95a5eceb3be265158a4cbacc9f111c6093ed98aaa5db0fe59"
+        },
+        {
+          "path": "website-docs/de/getting-started/install.md",
+          "sha256": "ef097a11d731c420594b8392c62fa1380e78619177f68a7d9e8168666c16480a"
+        },
+        {
+          "path": "website-docs/it/getting-started/install.md",
+          "sha256": "1f7b7c54e09d185139a27648a67aa9777f6658a11f446635893f9321d1547148"
+        },
+        {
+          "path": "website-docs/es/getting-started/install.md",
+          "sha256": "ffb1f9d648ece6fcc7507c63ff7dac7cbdc3ea93b25a35da85a75eb5ae33513b"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/model-config.md",
+      "contentHash": "bff334562d9c7904d141f11f669f9dbf43f1e67c9ce6faf5561428e65004dff8",
+      "literalHash": "2469d0a55b310a478e3ac521b1e39f451c5a53c03024e3db0333f75a38b5e84e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_2469d0a55b310a478e3ac521 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/model-config.md",
+          "sha256": "bca2b940a62b62a665f947a8de5d5916ba81e61e4e81980cf7a777630815693a"
+        },
+        {
+          "path": "website-docs/fr/getting-started/model-config.md",
+          "sha256": "b9afe7d2e4ac9ef74b5909ada766707a6d5e157257882ee331da94e74f381b24"
+        },
+        {
+          "path": "website-docs/de/getting-started/model-config.md",
+          "sha256": "67384440998d670dbd45914f30a28ee3f73d40fcf13088512e06b808dc39cf05"
+        },
+        {
+          "path": "website-docs/it/getting-started/model-config.md",
+          "sha256": "b415de202d50fe458f79fc9945d53edca1de60cd8920f796632f78ed11fc9c46"
+        },
+        {
+          "path": "website-docs/es/getting-started/model-config.md",
+          "sha256": "97ebadb1519874bae9b37c880d9d466e30011649ce04ad1628455fa6c0ea1e7f"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/model-config.md",
+      "contentHash": "bff334562d9c7904d141f11f669f9dbf43f1e67c9ce6faf5561428e65004dff8",
+      "literalHash": "35a4019cc786cece1d5cee22da22ddb325e7b2dd432d74509ce7329fafe4161e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_35a4019cc786cece1d5cee22 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/model-config.md",
+          "sha256": "bca2b940a62b62a665f947a8de5d5916ba81e61e4e81980cf7a777630815693a"
+        },
+        {
+          "path": "website-docs/fr/getting-started/model-config.md",
+          "sha256": "b9afe7d2e4ac9ef74b5909ada766707a6d5e157257882ee331da94e74f381b24"
+        },
+        {
+          "path": "website-docs/de/getting-started/model-config.md",
+          "sha256": "67384440998d670dbd45914f30a28ee3f73d40fcf13088512e06b808dc39cf05"
+        },
+        {
+          "path": "website-docs/it/getting-started/model-config.md",
+          "sha256": "b415de202d50fe458f79fc9945d53edca1de60cd8920f796632f78ed11fc9c46"
+        },
+        {
+          "path": "website-docs/es/getting-started/model-config.md",
+          "sha256": "97ebadb1519874bae9b37c880d9d466e30011649ce04ad1628455fa6c0ea1e7f"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/model-config.md",
+      "contentHash": "bff334562d9c7904d141f11f669f9dbf43f1e67c9ce6faf5561428e65004dff8",
+      "literalHash": "73413c23cb28963390582868b878bf27d38ec50571e3d32373d26a2a57588ec6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_73413c23cb28963390582868 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/model-config.md",
+          "sha256": "bca2b940a62b62a665f947a8de5d5916ba81e61e4e81980cf7a777630815693a"
+        },
+        {
+          "path": "website-docs/fr/getting-started/model-config.md",
+          "sha256": "b9afe7d2e4ac9ef74b5909ada766707a6d5e157257882ee331da94e74f381b24"
+        },
+        {
+          "path": "website-docs/de/getting-started/model-config.md",
+          "sha256": "67384440998d670dbd45914f30a28ee3f73d40fcf13088512e06b808dc39cf05"
+        },
+        {
+          "path": "website-docs/it/getting-started/model-config.md",
+          "sha256": "b415de202d50fe458f79fc9945d53edca1de60cd8920f796632f78ed11fc9c46"
+        },
+        {
+          "path": "website-docs/es/getting-started/model-config.md",
+          "sha256": "97ebadb1519874bae9b37c880d9d466e30011649ce04ad1628455fa6c0ea1e7f"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/getting-started/model-config.md",
+      "contentHash": "bff334562d9c7904d141f11f669f9dbf43f1e67c9ce6faf5561428e65004dff8",
+      "literalHash": "fd1dd0b66357fc7d0b4aea92f65d4e4592df3d0acfa769df2f21f535ff37fcbc",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_fd1dd0b66357fc7d0b4aea92 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/getting-started/model-config.md",
+          "sha256": "bca2b940a62b62a665f947a8de5d5916ba81e61e4e81980cf7a777630815693a"
+        },
+        {
+          "path": "website-docs/fr/getting-started/model-config.md",
+          "sha256": "b9afe7d2e4ac9ef74b5909ada766707a6d5e157257882ee331da94e74f381b24"
+        },
+        {
+          "path": "website-docs/de/getting-started/model-config.md",
+          "sha256": "67384440998d670dbd45914f30a28ee3f73d40fcf13088512e06b808dc39cf05"
+        },
+        {
+          "path": "website-docs/it/getting-started/model-config.md",
+          "sha256": "b415de202d50fe458f79fc9945d53edca1de60cd8920f796632f78ed11fc9c46"
+        },
+        {
+          "path": "website-docs/es/getting-started/model-config.md",
+          "sha256": "97ebadb1519874bae9b37c880d9d466e30011649ce04ad1628455fa6c0ea1e7f"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/guides/assistant.md",
+      "contentHash": "3ce4a335427b7e189808198d147f1f0566041bcc65a2c97c09e25da55413c27f",
+      "literalHash": "5f90f7cf3ebc25341763af3e7cbaa3b0b81ac74f3d71ae892338241eff498077",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_5f90f7cf3ebc25341763af3e in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/guides/assistant.md",
+          "sha256": "fa8fd5a86cf67bfdf4a0d68c071316c1c814b31b7288223aa46445c88e5c5580"
+        },
+        {
+          "path": "website-docs/fr/guides/assistant.md",
+          "sha256": "969516a22099f8a49cfcc4d319cb8a129a5da2c6f30bc861edab7a573788972c"
+        },
+        {
+          "path": "website-docs/de/guides/assistant.md",
+          "sha256": "d4fadaee9d9ab7da07a3968c3c80cf8095a1cb46561470670380a2629278d75c"
+        },
+        {
+          "path": "website-docs/it/guides/assistant.md",
+          "sha256": "f74a42367b053538a9a36bdce0090b75de7a76b52fcc9736db8494a7ea2a1201"
+        },
+        {
+          "path": "website-docs/es/guides/assistant.md",
+          "sha256": "17e1036b81a9f50c121a163bcb78df39f23c56e867f9cef64e55036e66773413"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/changelog.md",
+      "contentHash": "00048027ee08584f098abea40bc4c2a8c797963acbc317495d2d732b10b59d3d",
+      "literalHash": "5648faa003dfaf94b072d2ce6f5f37ef1f694e0d41273fb07e619e0666beaee8",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_5648faa003dfaf94b072d2ce in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/changelog.md",
+          "sha256": "b286ce42f2b6baddc8f887dc35af78fd4dfe4b8e874ff784331d27b5d5fdb42a"
+        },
+        {
+          "path": "website-docs/fr/updates/changelog.md",
+          "sha256": "82e3932ce629baf07dedc2a89c90f2d886498193c7e07f00f55af662a979169d"
+        },
+        {
+          "path": "website-docs/de/updates/changelog.md",
+          "sha256": "5149d76ed2a14e033b6af2f98a8167f9dad1b461c9f461faa9fe1f73e651d6cc"
+        },
+        {
+          "path": "website-docs/it/updates/changelog.md",
+          "sha256": "3cc0e0f16f629ba6cb669b8cf1b79e1a2255e8dfb201899893ce26f32fe41071"
+        },
+        {
+          "path": "website-docs/es/updates/changelog.md",
+          "sha256": "5ab614775e53d83990ac88ad380ac4dcf763ea911393b4ba4495437fe85015a7"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/changelog.md",
+      "contentHash": "00048027ee08584f098abea40bc4c2a8c797963acbc317495d2d732b10b59d3d",
+      "literalHash": "8bb3a70c0bc94e993d87e0d22e04444527e46370438def34bae46ae282a04a2a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/changelog.md",
+          "sha256": "b286ce42f2b6baddc8f887dc35af78fd4dfe4b8e874ff784331d27b5d5fdb42a"
+        },
+        {
+          "path": "website-docs/fr/updates/changelog.md",
+          "sha256": "82e3932ce629baf07dedc2a89c90f2d886498193c7e07f00f55af662a979169d"
+        },
+        {
+          "path": "website-docs/de/updates/changelog.md",
+          "sha256": "5149d76ed2a14e033b6af2f98a8167f9dad1b461c9f461faa9fe1f73e651d6cc"
+        },
+        {
+          "path": "website-docs/it/updates/changelog.md",
+          "sha256": "3cc0e0f16f629ba6cb669b8cf1b79e1a2255e8dfb201899893ce26f32fe41071"
+        },
+        {
+          "path": "website-docs/es/updates/changelog.md",
+          "sha256": "5ab614775e53d83990ac88ad380ac4dcf763ea911393b4ba4495437fe85015a7"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/changelog.md",
+      "contentHash": "00048027ee08584f098abea40bc4c2a8c797963acbc317495d2d732b10b59d3d",
+      "literalHash": "0c624b2a80725a8d5d27ee5eb450a9cc8f1319bf61909b9856e6f323bb41e0bd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/changelog.md",
+          "sha256": "b286ce42f2b6baddc8f887dc35af78fd4dfe4b8e874ff784331d27b5d5fdb42a"
+        },
+        {
+          "path": "website-docs/fr/updates/changelog.md",
+          "sha256": "82e3932ce629baf07dedc2a89c90f2d886498193c7e07f00f55af662a979169d"
+        },
+        {
+          "path": "website-docs/de/updates/changelog.md",
+          "sha256": "5149d76ed2a14e033b6af2f98a8167f9dad1b461c9f461faa9fe1f73e651d6cc"
+        },
+        {
+          "path": "website-docs/it/updates/changelog.md",
+          "sha256": "3cc0e0f16f629ba6cb669b8cf1b79e1a2255e8dfb201899893ce26f32fe41071"
+        },
+        {
+          "path": "website-docs/es/updates/changelog.md",
+          "sha256": "5ab614775e53d83990ac88ad380ac4dcf763ea911393b4ba4495437fe85015a7"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/changelog.md",
+      "contentHash": "00048027ee08584f098abea40bc4c2a8c797963acbc317495d2d732b10b59d3d",
+      "literalHash": "9ba699d2d522bfc357b99a5ca85240da67d2ea3fe65ad94ac1d28b7f02e38f8b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/changelog.md",
+          "sha256": "b286ce42f2b6baddc8f887dc35af78fd4dfe4b8e874ff784331d27b5d5fdb42a"
+        },
+        {
+          "path": "website-docs/fr/updates/changelog.md",
+          "sha256": "82e3932ce629baf07dedc2a89c90f2d886498193c7e07f00f55af662a979169d"
+        },
+        {
+          "path": "website-docs/de/updates/changelog.md",
+          "sha256": "5149d76ed2a14e033b6af2f98a8167f9dad1b461c9f461faa9fe1f73e651d6cc"
+        },
+        {
+          "path": "website-docs/it/updates/changelog.md",
+          "sha256": "3cc0e0f16f629ba6cb669b8cf1b79e1a2255e8dfb201899893ce26f32fe41071"
+        },
+        {
+          "path": "website-docs/es/updates/changelog.md",
+          "sha256": "5ab614775e53d83990ac88ad380ac4dcf763ea911393b4ba4495437fe85015a7"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/changelog.md",
+      "contentHash": "00048027ee08584f098abea40bc4c2a8c797963acbc317495d2d732b10b59d3d",
+      "literalHash": "35ccab2e0ea47720d8e78f255922178afa1add67367d05024af68b2dadf9517d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/changelog.md",
+          "sha256": "b286ce42f2b6baddc8f887dc35af78fd4dfe4b8e874ff784331d27b5d5fdb42a"
+        },
+        {
+          "path": "website-docs/fr/updates/changelog.md",
+          "sha256": "82e3932ce629baf07dedc2a89c90f2d886498193c7e07f00f55af662a979169d"
+        },
+        {
+          "path": "website-docs/de/updates/changelog.md",
+          "sha256": "5149d76ed2a14e033b6af2f98a8167f9dad1b461c9f461faa9fe1f73e651d6cc"
+        },
+        {
+          "path": "website-docs/it/updates/changelog.md",
+          "sha256": "3cc0e0f16f629ba6cb669b8cf1b79e1a2255e8dfb201899893ce26f32fe41071"
+        },
+        {
+          "path": "website-docs/es/updates/changelog.md",
+          "sha256": "5ab614775e53d83990ac88ad380ac4dcf763ea911393b4ba4495437fe85015a7"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/changelog.md",
+      "contentHash": "00048027ee08584f098abea40bc4c2a8c797963acbc317495d2d732b10b59d3d",
+      "literalHash": "b131e173c427c424300dc5b52cb15b18b7165dd6699107bda537a9f9ea699fed",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/changelog.md",
+          "sha256": "b286ce42f2b6baddc8f887dc35af78fd4dfe4b8e874ff784331d27b5d5fdb42a"
+        },
+        {
+          "path": "website-docs/fr/updates/changelog.md",
+          "sha256": "82e3932ce629baf07dedc2a89c90f2d886498193c7e07f00f55af662a979169d"
+        },
+        {
+          "path": "website-docs/de/updates/changelog.md",
+          "sha256": "5149d76ed2a14e033b6af2f98a8167f9dad1b461c9f461faa9fe1f73e651d6cc"
+        },
+        {
+          "path": "website-docs/it/updates/changelog.md",
+          "sha256": "3cc0e0f16f629ba6cb669b8cf1b79e1a2255e8dfb201899893ce26f32fe41071"
+        },
+        {
+          "path": "website-docs/es/updates/changelog.md",
+          "sha256": "5ab614775e53d83990ac88ad380ac4dcf763ea911393b4ba4495437fe85015a7"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/compatibility.md",
+      "contentHash": "3b01d8f0af46953a867c81d77b368751f729b7bf33681af2c0b318d293e4acd4",
+      "literalHash": "6ec870055379bc50f66a261e2bd237861923f3841073707df1a8a8423fe84215",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_6ec870055379bc50f66a261e in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/compatibility.md",
+          "sha256": "5f59e3e1f7ccbad411b156fc3e5a4ec6271852946980911d4fe9af659b7dd2c7"
+        },
+        {
+          "path": "website-docs/fr/updates/compatibility.md",
+          "sha256": "1148564700d66416eff2efd8a26db38052eb21b672fbb2d7c42ba5f2fea3d697"
+        },
+        {
+          "path": "website-docs/de/updates/compatibility.md",
+          "sha256": "c650c5f012830ad83ba4722413dbed11453a97a43c65ee7d959d4de8eb8d5d15"
+        },
+        {
+          "path": "website-docs/it/updates/compatibility.md",
+          "sha256": "713299150ced4f23cf54760ff89e6900a5406ac7c8aed4ea173a0481d4509ada"
+        },
+        {
+          "path": "website-docs/es/updates/compatibility.md",
+          "sha256": "74572f510d8f173a1f83918a1a3b892e544f1d2b81807c8e5c1b106ff48fabc8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/compatibility.md",
+      "contentHash": "3b01d8f0af46953a867c81d77b368751f729b7bf33681af2c0b318d293e4acd4",
+      "literalHash": "8f13041c7b1e7cd0d4265a485a13bf3ffd411152040882531a02ccf645231b3c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_8f13041c7b1e7cd0d4265a48 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/compatibility.md",
+          "sha256": "5f59e3e1f7ccbad411b156fc3e5a4ec6271852946980911d4fe9af659b7dd2c7"
+        },
+        {
+          "path": "website-docs/fr/updates/compatibility.md",
+          "sha256": "1148564700d66416eff2efd8a26db38052eb21b672fbb2d7c42ba5f2fea3d697"
+        },
+        {
+          "path": "website-docs/de/updates/compatibility.md",
+          "sha256": "c650c5f012830ad83ba4722413dbed11453a97a43c65ee7d959d4de8eb8d5d15"
+        },
+        {
+          "path": "website-docs/it/updates/compatibility.md",
+          "sha256": "713299150ced4f23cf54760ff89e6900a5406ac7c8aed4ea173a0481d4509ada"
+        },
+        {
+          "path": "website-docs/es/updates/compatibility.md",
+          "sha256": "74572f510d8f173a1f83918a1a3b892e544f1d2b81807c8e5c1b106ff48fabc8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/compatibility.md",
+      "contentHash": "3b01d8f0af46953a867c81d77b368751f729b7bf33681af2c0b318d293e4acd4",
+      "literalHash": "35e96ca5815a0a575a90769671edbc1034f1ce1dd929515136469eaa25837a02",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_35e96ca5815a0a575a907696 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/compatibility.md",
+          "sha256": "5f59e3e1f7ccbad411b156fc3e5a4ec6271852946980911d4fe9af659b7dd2c7"
+        },
+        {
+          "path": "website-docs/fr/updates/compatibility.md",
+          "sha256": "1148564700d66416eff2efd8a26db38052eb21b672fbb2d7c42ba5f2fea3d697"
+        },
+        {
+          "path": "website-docs/de/updates/compatibility.md",
+          "sha256": "c650c5f012830ad83ba4722413dbed11453a97a43c65ee7d959d4de8eb8d5d15"
+        },
+        {
+          "path": "website-docs/it/updates/compatibility.md",
+          "sha256": "713299150ced4f23cf54760ff89e6900a5406ac7c8aed4ea173a0481d4509ada"
+        },
+        {
+          "path": "website-docs/es/updates/compatibility.md",
+          "sha256": "74572f510d8f173a1f83918a1a3b892e544f1d2b81807c8e5c1b106ff48fabc8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
+      "literalHash": "e66b6c5676697e5509405980f0c4a3b1b6879f26868794429c3b0536710234c8",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_e66b6c5676697e5509405980 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/development-status.md",
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
+        },
+        {
+          "path": "website-docs/fr/updates/development-status.md",
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
+        },
+        {
+          "path": "website-docs/de/updates/development-status.md",
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
+        },
+        {
+          "path": "website-docs/it/updates/development-status.md",
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
+        },
+        {
+          "path": "website-docs/es/updates/development-status.md",
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
+      "literalHash": "a6cca1e4609bd2cb88f1cef606364bff75427713a476e05b8f222272254e96b3",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_a6cca1e4609bd2cb88f1cef6 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/development-status.md",
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
+        },
+        {
+          "path": "website-docs/fr/updates/development-status.md",
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
+        },
+        {
+          "path": "website-docs/de/updates/development-status.md",
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
+        },
+        {
+          "path": "website-docs/it/updates/development-status.md",
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
+        },
+        {
+          "path": "website-docs/es/updates/development-status.md",
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
+      "literalHash": "148c2a885ed7bf14882f55243a45f5eee4623b206eecbaa8ee89b42c4b73b99b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/development-status.md",
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
+        },
+        {
+          "path": "website-docs/fr/updates/development-status.md",
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
+        },
+        {
+          "path": "website-docs/de/updates/development-status.md",
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
+        },
+        {
+          "path": "website-docs/it/updates/development-status.md",
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
+        },
+        {
+          "path": "website-docs/es/updates/development-status.md",
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
+      "literalHash": "c6a26004131aeae29b923889613032e051fdcdaaf00b4404845dfc998f6bc481",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/development-status.md",
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
+        },
+        {
+          "path": "website-docs/fr/updates/development-status.md",
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
+        },
+        {
+          "path": "website-docs/de/updates/development-status.md",
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
+        },
+        {
+          "path": "website-docs/it/updates/development-status.md",
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
+        },
+        {
+          "path": "website-docs/es/updates/development-status.md",
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
+      "literalHash": "632ff4252819c5ce469db22a12eb9d28eb0b45dc45a5283e4eeb0a3229d88047",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/development-status.md",
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
+        },
+        {
+          "path": "website-docs/fr/updates/development-status.md",
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
+        },
+        {
+          "path": "website-docs/de/updates/development-status.md",
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
+        },
+        {
+          "path": "website-docs/it/updates/development-status.md",
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
+        },
+        {
+          "path": "website-docs/es/updates/development-status.md",
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
+      "literalHash": "6931ab353c4f3eac5d588f31459ad97eb0cc80f61bec78e171952fca3e2513c3",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/development-status.md",
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
+        },
+        {
+          "path": "website-docs/fr/updates/development-status.md",
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
+        },
+        {
+          "path": "website-docs/de/updates/development-status.md",
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
+        },
+        {
+          "path": "website-docs/it/updates/development-status.md",
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
+        },
+        {
+          "path": "website-docs/es/updates/development-status.md",
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
+      "literalHash": "ea7360a8cfa88a28b07cf498237351737eb96cf54fa5540a79f34be7e4cd18bd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/development-status.md",
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
+        },
+        {
+          "path": "website-docs/fr/updates/development-status.md",
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
+        },
+        {
+          "path": "website-docs/de/updates/development-status.md",
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
+        },
+        {
+          "path": "website-docs/it/updates/development-status.md",
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
+        },
+        {
+          "path": "website-docs/es/updates/development-status.md",
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
+      "literalHash": "05e2c879b5ff8d28cb370e9f1e81d4faea4e23dc27aec814cdbf39f17a8ff4ff",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/development-status.md",
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
+        },
+        {
+          "path": "website-docs/fr/updates/development-status.md",
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
+        },
+        {
+          "path": "website-docs/de/updates/development-status.md",
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
+        },
+        {
+          "path": "website-docs/it/updates/development-status.md",
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
+        },
+        {
+          "path": "website-docs/es/updates/development-status.md",
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
         }
       ]
     }

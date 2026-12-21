@@ -1,0 +1,24 @@
+{
+  "schema": "storyforge.docs.language-settings-capture.v1",
+  "sourceHead": "46f6f89cda4856cd675717acddc82bd1ae7c30dc",
+  "nativeComponent": "src/components/settings/LanguageSelector.tsx",
+  "route": "/storyforge/home/settings",
+  "selectedLocale": "zh-CN",
+  "selectableLocales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "image": {
+    "path": "website-docs/public/images/tutorials/settings/language-settings.png",
+    "sha256": "dabf09fb83b44c819fd80eb2c0d332f470ad4c8aac2b1c7cd290bcba4cdc7257"
+  },
+  "headless": true,
+  "emptyIsolatedBrowser": true,
+  "externalRequestsBlocked": 0,
+  "modelRequests": 0,
+  "authorDataAccessed": false
+}

@@ -6,6 +6,12 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span><span id="kurze-erzahlung" class="project-doc-anchor" aria-hidden="true"></span>Kurze Erzählung {#短篇小说}
 
+## <span id="kapitellangen-bestatigen-und-altes-budget-wiederaufnehmen" class="project-doc-anchor" aria-hidden="true"></span>Kapitellängen bestätigen und altes Budget wiederaufnehmen {#确认章节字数与恢复旧预算}
+
+Vergleichen Sie im Kapitelkarten-Kandidaten die Summe, das Werkziel und die Abweichung; prüfen Sie dann vor der Bestätigung die Aufgabe jedes Kapitels. Gültige positive ganzzahlige Verteilungen werden nicht mehr allein wegen eines Kapitels unter 500 Zeichen oder einer abweichenden Summe abgelehnt. Bei einem Ziel von 8000 Zeichen und vier Kapiteln mit insgesamt 6668 entscheiden Sie, ob die Geschichte erweitert werden soll. Die Verteilung ändert weder das Werkziel noch ergänzt sie Prosa.
+
+Öffnen Sie eine alte, durch ihr Budget blockierte Aufgabe und wählen Sie Zur Budgetbearbeitung zurückkehren. Prüfen Sie den ursprünglichen Kandidaten, bearbeiten und bestätigen Sie ihn erneut; andernfalls wählen Sie Diese Aufgabe beenden. Die Wiederaufnahme erfordert passende Werkidentität, noch ungeschriebene Prosa und ursprüngliche Produktionsnachweise. Behandeln Sie Änderungen gemäß Hinweis, statt das Werk zum Entsperren zu löschen. Die Rückkehr sendet keine neue Modellanfrage; der alte Aufgabennachweis bleibt erhalten.
+
 ## <span id="example-inputs-and-stage-completion-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="eingabebeispiele-und-abschlusskriterien-fur-jede-phase" class="project-doc-anchor" aria-hidden="true"></span>Eingabebeispiele und Abschlusskriterien für jede Phase {#填写示例与每阶段的完成标志}
 
 Du kannst zunächst den gesamten Ablauf mit einer kurzen Geschichte ausprobieren: **„Ein Wolkenbruch droht den alten Bahnsteig zu überfluten. Eine Tochter, die vor Jahren ein Versprechen gebrochen hat, muss vor der Abfahrt des letzten Zugs entscheiden, ob sie bleibt.“** Gib bei der kreativen Absicht an, für wen du schreibst, welches Gefühl du wecken willst, wie lang die Geschichte sein soll und was du vermeiden willst, etwa: „Den Konflikt nicht plötzlich durch die Aufklärung eines Missverständnisses auflösen.“ Das ist konkreter, als nur „eine berührende Geschichte“ einzutragen.

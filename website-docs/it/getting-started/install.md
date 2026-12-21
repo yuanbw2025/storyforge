@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="install-and-launch" class="project-doc-anchor" aria-hidden="true"></span><span id="installazione-e-avvio" class="project-doc-anchor" aria-hidden="true"></span>Installazione e avvio {#安装与启动}
 
+## <span id="cambiare-la-lingua-dell-applicazione" class="project-doc-anchor" aria-hidden="true"></span>Cambiare la lingua dell’applicazione {#切换应用语言}
+
+Il ramo main attuale offre 简体中文, English, Français, Deutsch, Italiano ed Español. Scegli la lingua in fondo alla barra laterale iniziale o in Impostazioni generali → Lingua → Lingua dell’applicazione. Su mobile, apri prima il menu iniziale. Controlla pulsanti e messaggi aggiornati; la scelta resta dopo il ricaricamento. Al primo accesso viene usata la lingua del browser, oppure l’inglese se non supportata.
+
+![Selettore della lingua nelle impostazioni reali, qui in cinese semplificato](/images/tutorials/settings/language-settings.png)
+
+Il cambio non traduce manoscritti, titoli, modelli personalizzati o risposte già ricevute. Un’attività suddivisa in corso mantiene la lingua fissata all’avvio. Per usare una nuova lingua, gestisci prima l’attività originale, poi avviane esplicitamente una nuova. I giochi inclusi e le loro pagine dedicate mantengono le proprie lingue. Il menu superiore della guida offre tutte e sei le versioni.
+
+## <span id="versione-del-database-incompatibile-all-avvio" class="project-doc-anchor" aria-hidden="true"></span>Versione del database incompatibile all’avvio {#启动时提示数据库版本不兼容}
+
+Conserva l’errore e l’ambiente originale. Non svuotare il database, eliminare i dati o cambiare continuamente porta. Se i dati provengono da una versione più recente, usa una versione compatibile all’indirizzo o nella cartella utente originale; conserva le copie di backup originali. Dopo la correzione, ricarica dalla pagina di errore. Se fallisce ancora, segnala versione e diagnostica. La correzione limita la versione di apertura senza aggiungere migrazioni; vedi [compatibilità](/it/updates/compatibility).
+
 ## <span id="collegare-un-agente-locale-dopo-l-avvio-dal-codice-sorgente" class="project-doc-anchor" aria-hidden="true"></span>Collegare un agente locale dopo l’avvio dal codice sorgente {#源码启动后连接本地agent}
 
 Il ramo principale integra ora StoryForge MCP. Dopo l’avvio, apri «Impostazioni generali → StoryForge MCP», scegli l’ambito e copia la configurazione del client. Mantieni online la finestra di autorizzazione. La sola connessione non avvia attività del modello. Segui la [guida pratica a MCP](/it/guides/local-agent-mcp) e consulta le [note sulla compatibilità](/it/updates/compatibility) per sapere quali funzioni include il pacchetto della versione pubblicata.

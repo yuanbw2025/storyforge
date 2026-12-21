@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="install-and-launch" class="project-doc-anchor" aria-hidden="true"></span><span id="installation-and-launch" class="project-doc-anchor" aria-hidden="true"></span>Installation and launch {#安装与启动}
 
+## <span id="change-the-application-language" class="project-doc-anchor" aria-hidden="true"></span>Change the application language {#切换应用语言}
+
+The current main branch offers 简体中文, English, Français, Deutsch, Italiano and Español. Choose a language at the bottom of the home sidebar or under General settings → Language → Application language. On mobile, expand the home menu first. Check that buttons and messages update; your choice survives a refresh. The first visit follows the browser language, falling back to English when unsupported.
+
+![Language selector in the actual settings, shown in Simplified Chinese](/images/tutorials/settings/language-settings.png)
+
+Switching does not translate your manuscripts, work titles, custom templates or existing model replies. An ongoing segmented task keeps the language frozen at its start. To use a new language, handle the original task first, then explicitly start a new one. Bundled games and their dedicated pages keep their own languages. The knowledge base offers all six editions through its top language menu.
+
+## <span id="an-incompatible-database-version-at-startup" class="project-doc-anchor" aria-hidden="true"></span>An incompatible database version at startup {#启动时提示数据库版本不兼容}
+
+Keep the error and original environment. Do not clear the database, remove application data or repeatedly change ports. If a newer application created the data, use a compatible newer version at the original address or user directory; retain original backups. After correcting the application or environment, reload from the error page. If it still fails, report the version and diagnostics. The mainline fix only constrains database opening versions and adds no migration; see [compatibility](/en/updates/compatibility).
+
 ## <span id="connect-a-local-agent-after-source-startup" class="project-doc-anchor" aria-hidden="true"></span>Connect a local Agent after source startup {#源码启动后连接本地agent}
 
 Current mainline includes StoryForge MCP. After starting the app, open General settings → StoryForge MCP, choose a scope and copy client configuration. Keep that authorization window online. Connection does not itself start a model task. Follow [the MCP walkthrough](/en/guides/local-agent-mcp); fixed-package availability remains in [compatibility](/en/updates/compatibility).
