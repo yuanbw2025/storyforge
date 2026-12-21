@@ -878868,7 +878868,7 @@
       "已批准的模型调用预算耗尽。",
       "The approved model-call budget is exhausted.",
       "Le budget alloué pour l'appel de modèles est épuisé.",
-      "Der genehmigte Budget-Zahlungsaufwand für den Modellaufruf ist ausgeschöpft.",
+      "Das genehmigte Budget für Modellaufrufe ist erschöpft.",
       "Il budget previsto per l'invocazione del modello è esaurito.",
       "El presupuesto asignado para llamadas al modelo ha sido agotado."
     ],
@@ -881265,12 +881265,12 @@
     [
       "domain:project-source",
       "/source_ce37ebd54f4db31f8530fb73",
-      "在再次调用模型之前，先解决现有的应用内场景大纲。",
+      "再次调用模型前，请先处理应用内现有的场景细纲任务。",
       "Resolve the existing native scene outline run before calling the model again.",
-      "Résolvez d'abord le plan de scène existant avant d'appeler le modèle à nouveau.",
-      "Lösen Sie die bestehende native Szenengliederung vor dem erneuten Aufruf des Modells.",
-      "Risolvine la scaletta del momento nativo prima di chiamare nuovamente il modello.",
-      "Resuelve el esquema de escena nativo existente antes de llamar nuevamente al modelo."
+      "Traitez la tâche de plan détaillé de scène déjà lancée dans l’application avant de rappeler le modèle.",
+      "Klären Sie den laufenden Auftrag für die detaillierte Szenengliederung in der Anwendung, bevor Sie das Modell erneut aufrufen.",
+      "Prima di richiamare il modello, risolvi l’attività in corso nell’app per la scaletta dettagliata della scena.",
+      "Antes de volver a llamar al modelo, resuelve la tarea de esquema detallado de escena que ya está abierta en la aplicación."
     ],
     [
       "domain:project-source",

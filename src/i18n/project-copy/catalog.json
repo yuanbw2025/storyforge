@@ -56,7 +56,7 @@
         "zh-CN": "16325c9b43609964532ce4d61a7d3178983510de96df50c5421f290747d42a5a",
         "en": "4551c8b17f5b14e99accb8c66dcde4a8f685cf7acbae61891bb93edfc9d26a1d",
         "fr": "620d5ce01e81421e38c05392cff7b04fcd55d4f3d35c67ad8ad4be26cc8ed957",
-        "de": "3e8acef0ee7d13a0dc8b7189b52bd0fee8345ad0455f74cdcb78f2564b444745",
+        "de": "ec1f9be5ba6acfbded2c9a0c25c88908a6ff4adbbfa271f1fb0a60efd27cf9a5",
         "it": "de582948c15f48c281c48387a90fc118bb0562b40ef237d5177788d11ba1ea03",
         "es": "bcce4b5b8452001a6f07bc10db60ab77f47b7d3cf0b8e7eb8459df6ecafbd971"
       }
@@ -170,12 +170,12 @@
       "keyHash": "009e401d492b8b444cb3711068e393197764849998eec6208bf5c89371baa2c0",
       "sourceHash": "d77fb624bd083ccdcd39c3bfaf3f2a0b8d976b0949f54008ffec1ed47ae8db01",
       "resourceHashes": {
-        "zh-CN": "1588e2bf142b85a91c0d3f9a0be160a08b9cdd7f9f1df4dce61fd45109039799",
+        "zh-CN": "3bbc58b1897fe0069f8c04b61e32489505e04d5cdd9b6d8bdd9f92ff2743d17a",
         "en": "58b389fca2f003d265c4ec4e96a507319c702dba7ca9afdc43cb4a88525e7389",
-        "fr": "6c3e94768bdcb63c37a075d3a1491b10b426f41ce86fa601b8f6daa1988641cb",
-        "de": "d8c9d4f4589c63ad54b5d96f549b554a347ecd7914052c6ff56e0b34e516f455",
-        "it": "51a340ac4488c28d593e9fd81b7bc7fe8e831309ca7b1db5b505485395001ac5",
-        "es": "29c60cb159fd10008668bef13c8eb8c2c22c4185ace9944054c438ee4d54f4d9"
+        "fr": "120eeb157d2a99394b29331407a84f6053ff5e4d265c904f356b94b0f6cd8c44",
+        "de": "2f82cd37eb7f3667cac21da87aa84f9836e291cc7fe60ab7320baffbc2e7fa0b",
+        "it": "dc03740d09b4d75fa9c2fdf56013d42ee5391f44ab8b4f140f7412be0469a5cb",
+        "es": "c31ac2485dce117068f0e2838bb40d04e58ca0e06009255aecc400885c87620f"
       }
     },
     "d": {
