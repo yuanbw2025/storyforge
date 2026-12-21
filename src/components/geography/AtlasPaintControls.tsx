@@ -165,18 +165,18 @@ export default function AtlasPaintControls({ geometry, seed, sheet, style = 'pai
   const renderCandidate = useCallback(async (art: AtlasPaintPreview): Promise<Candidate> => {
     const image = new Image(); image.src = art.image; await image.decode()
     const render = (enhance: boolean) => {
-      const terrain = enhance ? art.version === 2 ? drawEnhancedAtlas(geometry, seed, image, style, DEFAULT_ATLAS_LAYERS, sheet)
-        : drawTerrain(geometry, seed, sheet, DEFAULT_ATLAS_LAYERS, image, 'painted')
-        : drawTerrain(geometry, seed, sheet, DEFAULT_ATLAS_LAYERS, undefined, style)
+      const terrain = enhance ? art.version === 2 ? drawEnhancedAtlas(geometry, seed, image, style, DEFAULT_ATLAS_LAYERS, sheet, lang)
+        : drawTerrain(geometry, seed, sheet, DEFAULT_ATLAS_LAYERS, image, 'painted', true, lang)
+        : drawTerrain(geometry, seed, sheet, DEFAULT_ATLAS_LAYERS, undefined, style, true, lang)
       const canvas = document.createElement('canvas'); canvas.width = terrain.width; canvas.height = terrain.height
       const c = canvas.getContext('2d')!; c.drawImage(terrain, 0, 0)
       c.scale(canvas.width / geometry.width, canvas.height / geometry.height)
-      drawLabels(c, geometry, 1, !!sheet, { sheet: style === 'painted' && !enhance ? undefined : sheet,
+      drawLabels(c, geometry, 1, !!sheet, { locale: lang, sheet: style === 'painted' && !enhance ? undefined : sheet,
         fullDetail: true, screenScale: 1, style: style === 'sketch' ? 'sketch' : 'illustrated' })
       return canvas.toDataURL('image/jpeg', 0.9)
     }
     return { art, image, preview: render(true), original: render(false), key }
-  }, [geometry, key, seed, sheet, style])
+  }, [geometry, key, seed, sheet, style, lang])
   useEffect(() => {
     if (!draft) return
     let active = true

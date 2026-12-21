@@ -177,7 +177,7 @@ export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange
         renderAttempt.current++
         try {
           const t0 = performance.now()
-          const data = generateMap(cfg)
+          const data = generateMap(cfg, renderLocale.current)
           console.log(`[WorldMapVoronoi] Generated in ${Math.round(performance.now() - t0)}ms (${data.cells.length} cells)`)
           const resolvedKmPerPixel = data.scaleResolution?.kmPerPixel ?? cfg.kmPerPixel ?? 1
           kmPerPixelRef.current = resolvedKmPerPixel

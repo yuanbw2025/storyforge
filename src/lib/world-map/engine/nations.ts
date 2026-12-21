@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { formatProjectCopyText } from '../../../i18n/project-copy-value'
 /**
  * 国家和城市生成
  * 城市：按适宜度评分放置
@@ -143,9 +145,9 @@ export function generateStates(
   _stateCount: number,
   rng: () => number,
   stateNames?: string[],
-  spatialEntities: MapSpatialEntity[] = [],
+  spatialEntities: MapSpatialEntity[] = [], locale?: LangCode,
 ): State[] {
-  const states: State[] = [{ i: 0, name: '无主之地', color: '#ccc', capital: 0, expansionism: 0, cells: 0, area: 0, totalPopulation: 0 }]
+  const states: State[] = [{ i: 0, name: formatProjectCopyText(locale, '/source_73dc52351312fac83e0b8147', '无主之地'), color: '#ccc', capital: 0, expansionism: 0, cells: 0, area: 0, totalPopulation: 0 }]
 
   // 创建国家（每个首都一个）
   const capitals = burgs.filter(b => b.capital)
@@ -294,9 +296,9 @@ function expandStates(cells: GridCells, states: State[], burgs: Burg[]): void {
 export function generateCultures(
   cells: GridCells,
   count: number,
-  rng: () => number,
+  rng: () => number, locale?: LangCode,
 ): Culture[] {
-  const cultures: Culture[] = [{ i: 0, name: '蛮荒', color: '#ccc', center: 0, type: 'generic', expansionism: 0 }]
+  const cultures: Culture[] = [{ i: 0, name: formatProjectCopyText(locale, '/source_7106d2a9a2d959f4371f2511', '蛮荒'), color: '#ccc', center: 0, type: 'generic', expansionism: 0 }]
 
   // 找到高适宜度的陆地单元格作为文化中心
   const candidates = Array.from({ length: cells.length }, (_, i) => i)
@@ -515,7 +517,7 @@ export function generateRoads(
   cells: GridCells,
   burgs: Burg[],
   _states: State[],
-  rng: () => number,
+  rng: () => number, locale?: LangCode,
 ): Road[] {
   const roads: Road[] = []
   const activeBurgs = burgs.filter(b => b.i > 0)
@@ -578,7 +580,7 @@ export function generateRoads(
 
     roads.push({
       i: roadId++,
-      name: `${town.name}道`,
+      name: ((p0) => formatProjectCopyText(locale, '/source_d160b0eebf4bebf28941622c', `${p0}道`, { p0 }))(`${(town.name)}`),
       type: 'minor',
       cells: path,
       points: path.map(c => [cells.p[c * 2], cells.p[c * 2 + 1]] as [number, number]),
@@ -599,7 +601,7 @@ export function generateRoads(
 
       roads.push({
         i: roadId++,
-        name: `${a.name}—${b.name}航线`,
+        name: ((p0, p1) => formatProjectCopyText(locale, '/source_fdf6a27e7dd0cb1f73ff6a67', `${p0}—${p1}航线`, { p0, p1 }))(`${(a.name)}`, `${(b.name)}`),
         type: 'sea',
         cells: [a.cell, b.cell],
         points: [[a.x, a.y], [b.x, b.y]],

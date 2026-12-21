@@ -87,7 +87,7 @@
     },
     {
       "path": "src/lib/world-map/png-export.ts",
-      "sha256": "1b877159ccdaa14eccc1362f42105df15f2819ec1f4eb65fcf858b3c47151c52"
+      "sha256": "97c1d68031b74e389553aafa5cbea0f3a108dbcc4c716f4cdb5e73a5f747229d"
     },
     {
       "path": "src/lib/character-interaction/action-instructions.ts",
@@ -697,7 +697,7 @@
     },
     {
       "path": "src/components/geography/WorldMapVoronoi.tsx",
-      "sha256": "663ed30d2dbadf3fadad89967c2775cd7f942962ac1f49d8d8d45102ab820be3"
+      "sha256": "49965bdb2caf0fd76bdd313e2390c380d0280355b5fb8ef36cbeb1f5d8bd05d8"
     },
     {
       "path": "src/components/system/AutoBackupStatusNotice.tsx",
@@ -1739,22 +1739,22 @@
       "file": "src/lib/world-map/png-export.ts",
       "reader": "src/i18n/atlas-copy.ts",
       "key": "/source_b7dabfed31b6deca5233464e",
-      "start": 2385,
-      "end": 2391
+      "start": 2445,
+      "end": 2451
     },
     {
       "file": "src/lib/world-map/png-export.ts",
       "reader": "src/i18n/atlas-copy.ts",
       "key": "/source_5f408e73067b64a55b399ea0",
-      "start": 2406,
-      "end": 2412
+      "start": 2466,
+      "end": 2472
     },
     {
       "file": "src/lib/world-map/png-export.ts",
       "reader": "src/i18n/atlas-copy.ts",
       "key": "/source_021dc95517e57b5b2bb63c6c",
-      "start": 2423,
-      "end": 2429
+      "start": 2483,
+      "end": 2489
     },
     {
       "file": "scripts/local-codex/bridge.mjs",

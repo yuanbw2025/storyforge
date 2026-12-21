@@ -1,3 +1,4 @@
+import type { LangCode } from '../../../i18n/catalog'
 import { drawTerrain } from './paint'
 import { along, atlasSurfacePaths, line, watercourse } from './paths'
 import type { AtlasGeometry } from './geometry'
@@ -51,9 +52,9 @@ export function atlasMaterialMask(g: AtlasGeometry, seed: string, kind: Material
 /** Raw image material is used only inside declared feature footprints. Lowland
  * colour comes from a heavily reduced, blurred wash, not unbounded model objects. */
 export function drawEnhancedAtlas(g: AtlasGeometry, seed: string, image: HTMLImageElement,
-  style: AtlasViewStyle, layers: AtlasLayers, sheet?: HTMLImageElement) {
+  style: AtlasViewStyle, layers: AtlasLayers, sheet?: HTMLImageElement, locale?: LangCode) {
   const canvas = drawTerrain(g, seed, sheet, { ...layers,
-    rivers: false, roads: false, borders: false, provinces: false, walls: false, passages: false, rifts: false }, undefined, style)
+    rivers: false, roads: false, borders: false, provinces: false, walls: false, passages: false, rifts: false }, undefined, style, true, locale)
   const c = canvas.getContext('2d')!, sx = canvas.width / g.width, sy = canvas.height / g.height
   c.setTransform(sx, 0, 0, sy, 0, 0)
   const { land, outsideWaters, fillRule } = atlasSurfacePaths(g, seed, layers.waterBodies)

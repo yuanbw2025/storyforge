@@ -460,12 +460,12 @@
     },
     {
       "file": "src/components/geography/WorldAtlasPreview.tsx",
-      "sha256": "0e6e670f7252e8c9d0b8deab7c6962891d7d0b86c1e5deeefc7df35f7a07d3d0",
+      "sha256": "307a72b77690a1363ee3739f04b6cbb76c6fc65429a1b3d984f6ac79e9ff7b72",
       "matches": [
         [
           181,
-          8495,
-          8501,
+          8527,
+          8533,
           "key",
           "ArrayLiteralExpression",
           "3a78695388b38b5cceefaf6796b0137877514593543b91af2752d5a17e3d736c"
