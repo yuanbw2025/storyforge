@@ -20,7 +20,7 @@
   "files": [
     {
       "file": "src/lib/open-world/crafting-economy-catalog-production.ts",
-      "sha256": "2cb809ed7c6707e64253bb42cf50beff7471fd79ff1830834338f1b4b8fffa58",
+      "sha256": "6902635b4f3bcd976ac9f460373fb8812384afff917ad835cf5e0649fd2740d1",
       "matches": [
         [
           244,
@@ -414,7 +414,7 @@
     },
     {
       "file": "src/lib/open-world/npc-runtime-catalog-production.ts",
-      "sha256": "1b3693162dc7b5d643dd4e8cf4102e26feb2e5107362ea144de53f17d0779f90",
+      "sha256": "9eb66ecdfce070295a5c04287fb5fbe78d50ae91502cfc8a0a9bac171c0c2b65",
       "matches": [
         [
           246,
@@ -449,41 +449,41 @@
           "00dc94c64c0582e8ee488f02e544cf55696dc14b19babfe82c86a41d711a7f38"
         ],
         [
-          548,
-          40999,
-          41018,
+          549,
+          41098,
+          41117,
           "compiled-story-content",
           "name",
           "2e94ebd1342b859f518207e66ad2d860386f3ece9ddab96760c02381feeb506a"
         ],
         [
-          548,
-          41031,
-          41072,
+          549,
+          41130,
+          41171,
           "compiled-story-content",
           "biography",
           "2f00436bb33a4e72052c98ab9374c945512a8d11534fcfecfc7aed6e9e1e6006"
         ],
         [
-          549,
-          41091,
-          41123,
+          550,
+          41190,
+          41222,
           "compiled-story-content",
           "portrayal",
           "ba6febc563a09302f380411eb10f449a6a0d07fa92ad103d953ee2e4f6ac1dfe"
         ],
         [
-          562,
-          42148,
-          42160,
+          563,
+          42247,
+          42259,
           "compiled-story-content",
           "ConditionalExpression",
           "ec88a111eb4db6bf419b52390666494730a550167425d96e7300294209364fde"
         ],
         [
-          562,
-          42163,
-          42178,
+          563,
+          42262,
+          42277,
           "compiled-story-content",
           "ConditionalExpression",
           "e96f32a560d7f54da8c00d2a2dcc1c6b50ecd5c43ec3fd8ea1c72c2efaf47267"

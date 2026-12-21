@@ -1493,9 +1493,9 @@ export default function ProductProductionStudio(props: {
     const result = blockerTaskKey === 'p8.catalog.items-rewards'
       ? await readTextOpenWorldItemRewardRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as ItemRewardRepairSectionV1 })
       : blockerTaskKey === 'p8.catalog.crafting-economy'
-        ? await readTextOpenWorldCraftingEconomyRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as CraftingEconomyRepairSectionV1 })
+        ? await readTextOpenWorldCraftingEconomyRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as CraftingEconomyRepairSectionV1, locale: lang })
         : blockerTaskKey === 'p8.catalog.npc-runtime'
-          ? await readTextOpenWorldNpcRuntimeRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as NpcRuntimeRepairSectionV1 })
+          ? await readTextOpenWorldNpcRuntimeRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as NpcRuntimeRepairSectionV1, locale: lang })
           : blockerTaskKey === 'p9.scene-scripts'
             ? await readTextOpenWorldSceneScriptsRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as SceneScriptsRepairSectionV1, locale: lang })
             : await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as QuestFinalizeRepairSectionV1 })
