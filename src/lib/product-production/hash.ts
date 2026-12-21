@@ -1,5 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
-import Dexie from 'dexie'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value.js"
+import { Dexie } from 'dexie'
 
 const HASH_PATTERN = /^[0-9a-f]{64}$/
 

@@ -1,11 +1,11 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value.js"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value.js"
 import type {
   TtrpgDegreeV2,
   TtrpgResolutionOutcomeV2,
   TtrpgResolutionRequestV2,
-} from '../types'
-import { assertTtrpgDieSidesV2 } from './dice'
+} from '../types/ttrpg-product.js'
+import { assertTtrpgDieSidesV2 } from './dice.js'
 
 const DEGREE_RANK_V2: Record<TtrpgDegreeV2, number> = {
   'critical-failure': 0,
