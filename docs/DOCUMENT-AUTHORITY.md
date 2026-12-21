@@ -111,6 +111,7 @@
 - `docs/roadmap/internationalization-ai-manual-manifest.json`
 - `docs/roadmap/internationalization-ai-semantic-guide-manifest.json`
 - `docs/roadmap/internationalization-client-distribution-guide-manifest.json`
+- `docs/roadmap/internationalization-release-4.0.13-manifest.json`
 - `docs/roadmap/internationalization-narration-preview-guide-manifest.json`
 - `docs/roadmap/internationalization-showcase-guide-manifest.json`
 - `docs/roadmap/internationalization-srd-attribution-guide-manifest.json`

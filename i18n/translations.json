@@ -901121,6 +901121,126 @@
       "Die Codex-Anfrage hat sich geändert. Prüfen Sie erneut, welche Verbindung getrennt werden soll.",
       "La richiesta Codex è cambiata. Verifica di nuovo quale connessione interrompere.",
       "La solicitud de Codex ha cambiado. Vuelve a comprobar qué conexión debes desconectar."
+    ],
+    [
+      "domain:project-source",
+      "/source_088bb7af992d5d54456cb794",
+      "# 叙事熔炉 StoryForge v4.0.13",
+      "# StoryForge v4.0.13",
+      "# StoryForge v4.0.13",
+      "# StoryForge v4.0.13",
+      "# StoryForge v4.0.13",
+      "# StoryForge v4.0.13"
+    ],
+    [
+      "domain:project-source",
+      "/source_e8d45bee1f58c18e20bf38ac",
+      "## 新功能",
+      "## New features",
+      "## Nouveautés",
+      "## Neue Funktionen",
+      "## Novità",
+      "## Novedades"
+    ],
+    [
+      "domain:project-source",
+      "/source_a1599267a0836b049519e56d",
+      "**让本机助手操作项目。** 在源码开发版、桌面安装版或便携版打开“设置 → StoryForge MCP”，为 Codex 等客户端授权。你可以让助手导入备份、读取作品、调用项目里的地图工具，回到同一窗口预览结果。授权与窗口绑定，涉及写入、费用等操作时按提示确认。",
+      "**Use a local assistant in your project.** Open Settings → StoryForge MCP in a source checkout, the desktop app or a portable build to authorize a client such as Codex. Ask it to import a backup, read a work or use the project’s map tools. Preview results in the same window. Access is tied to that window. Review prompts for changes and costs.",
+      "**Utilisez un assistant local dans votre projet.** Dans la version source, installée ou portable, ouvrez Paramètres → StoryForge MCP et autorisez un client comme Codex. Demandez-lui d’importer une sauvegarde, de lire une œuvre ou d’utiliser les outils cartographiques du projet. Vérifiez le résultat dans la même fenêtre. L’accès est lié à cette fenêtre. Confirmez les modifications et les frais lorsque vous y êtes invité.",
+      "**Lokale Assistenten im Projekt nutzen.** Öffne in der Quellcode-, Desktop- oder portablen Version Einstellungen → StoryForge MCP und erteile einem Client wie Codex Zugriff. Lass ihn eine Sicherung importieren, ein Werk lesen oder die Kartenwerkzeuge des Projekts verwenden. Prüfe das Ergebnis im selben Fenster. Die Freigabe gilt für dieses Fenster. Bestätige Änderungen und Kosten, wenn du dazu aufgefordert wirst.",
+      "**Usa un assistente locale nel progetto.** Nella versione da sorgente, installata o portatile, apri Impostazioni → StoryForge MCP e autorizza un client come Codex. Chiedigli di importare un backup, leggere un’opera o usare gli strumenti cartografici del progetto. Controlla il risultato nella stessa finestra. L’accesso è legato a quella finestra. Conferma modifiche e costi quando richiesto.",
+      "**Usa un asistente local en tu proyecto.** Abre Ajustes → StoryForge MCP en la versión desde el código fuente, de escritorio o portátil y autoriza un cliente como Codex. Pídele que importe una copia, lea una obra o use las herramientas de mapas del proyecto. Revisa los resultados en la misma ventana. El permiso se limita a esa ventana. Confirma los cambios y gastos cuando se te indique."
+    ],
+    [
+      "domain:project-source",
+      "/source_2f43e3b23ae399bbdeac4bfc",
+      "**从一句构思写长篇。** 在长篇工作台进入“Agent → 炉娘会谈”，用“一键写长篇”生成设定、卷章规划和正文。可调整篇幅、暂停、恢复和导出初稿，最后由你决定是否采纳。百万字目标预计会调用模型数百次，开始前请核对用量，建议先试写短样本。",
+      "**Start a novel from one idea.** Open Agent → Luniang in the novel workspace. One-click drafting prepares the setting, volume and chapter outlines, and prose. Adjust the target length, pause, resume or export the draft, then decide whether to accept it. A million-character target can take hundreds of model calls. Check the estimate and try a short sample first.",
+      "**Partez d’une idée pour écrire un roman.** Dans l’espace roman, ouvrez Agent → Luniang. La rédaction en un clic prépare l’univers, le plan des volumes et chapitres et le texte. Réglez la longueur, faites une pause, reprenez ou exportez le brouillon avant de décider de l’accepter. Un million de caractères peut demander des centaines d’appels au modèle. Vérifiez l’estimation et commencez par un court essai.",
+      "**Vom Einfall zum Romanentwurf.** Öffne im Romanbereich Agent → Luniang. Ein Klick startet den Entwurf mit Schauplatz, Band- und Kapitelplanung sowie Erzähltext. Passe die Länge an, pausiere, setze die Arbeit fort oder exportiere den Entwurf. Du entscheidest über die Übernahme. Eine Million Zeichen kann Hunderte Modellaufrufe erfordern. Prüfe den geschätzten Aufwand und beginne mit einer kurzen Probe.",
+      "**Inizia un romanzo da un’idea.** Nell’area romanzi apri Agent → Luniang. La stesura in un clic prepara ambientazione, scaletta di volumi e capitoli e testo. Regola la lunghezza, metti in pausa, riprendi o esporta la bozza e decidi se accettarla. Un milione di caratteri può richiedere centinaia di chiamate al modello. Verifica la stima e prova prima un breve esempio.",
+      "**Empieza una novela con una idea.** Abre Agent → Luniang en el espacio de novelas. La redacción en un clic prepara la ambientación, el plan de volúmenes y capítulos y el texto. Ajusta la extensión, pausa, reanuda o exporta el borrador y decide si lo aceptas. Un millón de caracteres puede requerir cientos de llamadas al modelo. Revisa la estimación y prueba primero con un texto corto."
+    ],
+    [
+      "domain:project-source",
+      "/source_cbb88c67bee87306d300deb6",
+      "**切换六种语言。** 界面、内置指令、操作提示和帮助支持简体中文、英语、法语、德语、意大利语和西班牙语。切换语言会保留你的原稿和自定义模板。恢复旧任务时沿用任务启动时记录的指令语言。",
+      "**Switch between six languages.** The interface, built-in instructions, prompts and help support Simplified Chinese, English, French, German, Italian and Spanish. Switching preserves your manuscript and custom templates. Resumed tasks use the instruction language recorded when they started.",
+      "**Choisissez parmi six langues.** L’interface, les instructions intégrées, les indications et l’aide sont disponibles en chinois simplifié, anglais, français, allemand, italien et espagnol. Votre manuscrit et vos modèles personnalisés restent intacts. Les tâches reprises utilisent la langue des instructions enregistrée au départ.",
+      "**Zwischen sechs Sprachen wechseln.** Oberfläche, integrierte Anweisungen, Hinweise und Hilfe sind auf vereinfachtem Chinesisch, Englisch, Französisch, Deutsch, Italienisch und Spanisch verfügbar. Manuskripte und eigene Vorlagen bleiben erhalten. Fortgesetzte Aufgaben verwenden die beim Start gespeicherte Anweisungssprache.",
+      "**Scegli fra sei lingue.** Interfaccia, istruzioni predefinite, suggerimenti e guida sono disponibili in cinese semplificato, inglese, francese, tedesco, italiano e spagnolo. I manoscritti e i modelli personalizzati restano invariati. Le attività riprese usano la lingua delle istruzioni registrata all’avvio.",
+      "**Elige entre seis idiomas.** La interfaz, las instrucciones integradas, los avisos y la ayuda están disponibles en chino simplificado, inglés, francés, alemán, italiano y español. Se conservan el manuscrito y las plantillas personalizadas. Las tareas reanudadas usan el idioma de instrucciones guardado al iniciarse."
+    ],
+    [
+      "domain:project-source",
+      "/source_8555fcf4664fe27510780b9c",
+      "## 改进与修复",
+      "## Improvements and fixes",
+      "## Améliorations et correctifs",
+      "## Verbesserungen und Fehlerbehebungen",
+      "## Miglioramenti e correzioni",
+      "## Mejoras y correcciones"
+    ],
+    [
+      "domain:project-source",
+      "/source_5b5ce830dd8e542ef61a4eb2",
+      "- 篇幅偏差改为提示。写完但偏短的稿件可以保留审阅。修复部分短篇章卡卡在采纳步骤的问题。",
+      "- Length differences now trigger a notice. Keep complete shorter drafts for review. Fixed cases where accepting a short story’s chapter cards stalled.",
+      "- Un écart de longueur déclenche un avis. Les brouillons complets mais courts restent disponibles pour relecture. Correction de blocages lors de la validation des fiches de chapitre des nouvelles.",
+      "- Abweichungen von der Ziellänge führen zu einem Hinweis. Vollständige kürzere Entwürfe bleiben zur Prüfung erhalten. Hänger bei der Übernahme von Kapitelkarten für Kurzgeschichten wurden behoben.",
+      "- Le differenze di lunghezza generano un avviso. Le bozze complete più brevi restano disponibili per la revisione. Risolti alcuni blocchi durante l’accettazione delle schede dei capitoli dei racconti.",
+      "- Las diferencias de extensión generan un aviso. Puedes conservar borradores completos más cortos para revisarlos. Se corrigieron bloqueos al aceptar fichas de capítulos de relatos."
+    ],
+    [
+      "domain:project-source",
+      "/source_2d292dc3a4fed0a20a75cb74",
+      "- 确认精细章纲时，目录有变化会提示重新读取。节点被移除后保留断点，并提示如何重新运行。",
+      "- If the chapter list changes while you confirm a detailed outline, you can reload it. If a node is removed, its checkpoint is preserved with instructions for restarting.",
+      "- Si la liste des chapitres change pendant la validation d’un plan détaillé, vous pouvez la recharger. La suppression d’un nœud conserve le point de reprise et affiche la marche à suivre pour relancer la tâche.",
+      "- Ändert sich die Kapitelliste beim Bestätigen eines detaillierten Plans, kannst du sie neu laden. Bei entfernten Knoten bleibt der Zwischenstand mit Hinweisen zum Neustart erhalten.",
+      "- Se l’elenco dei capitoli cambia mentre confermi una scaletta dettagliata, puoi ricaricarlo. Se viene rimosso un nodo, il punto di ripresa resta disponibile con le istruzioni per il riavvio.",
+      "- Si cambia la lista de capítulos al confirmar un esquema detallado, puedes volver a cargarla. Si se elimina un nodo, se conserva el punto de control y se indica cómo reiniciar la tarea."
+    ],
+    [
+      "domain:project-source",
+      "/source_e6f5a1dfe0a4553304b431b3",
+      "- 改进同一台电脑上的登录状态复用和邮箱验证码提示。启动时发现作品库版本不兼容，会先停止写入，避免改动原库。",
+      "- Improved local sign-in reuse and email verification guidance. Startup stops writes before changing an incompatible library.",
+      "- Amélioration de la réutilisation de la session sur le même ordinateur et des indications pour le code reçu par courriel. Au démarrage, toute écriture est bloquée avant de modifier une bibliothèque incompatible.",
+      "- Die Wiederverwendung der Anmeldung auf demselben Computer und die Hinweise zum E-Mail-Code wurden verbessert. Beim Start werden Schreibzugriffe vor jeder Änderung an einer inkompatiblen Bibliothek gestoppt.",
+      "- Migliorati il riutilizzo della sessione sullo stesso computer e le indicazioni per il codice via email. All’avvio le scritture si arrestano prima di modificare una libreria incompatibile.",
+      "- Se mejoraron la reutilización de la sesión en el mismo equipo y las indicaciones del código por correo. Al iniciar, se detiene la escritura antes de modificar una biblioteca incompatible."
+    ],
+    [
+      "domain:project-source",
+      "/source_ec76e7e153a749a2c5d3301f",
+      "- 更新 Word 文档导入组件及客户端打包依赖。补充模型停用和密钥更换提醒，保留已有连接配置。",
+      "- Updated the Word importer and packaging dependencies. New reminders cover retiring models and key rotation while keeping existing connection settings.",
+      "- Mise à jour du module d’importation Word et des dépendances de création des paquets. Des rappels signalent les retraits de modèles et le renouvellement des clés. Les connexions configurées sont conservées.",
+      "- Word-Import und Paketabhängigkeiten wurden aktualisiert. Neue Hinweise informieren über auslaufende Modelle und Schlüsselwechsel. Bestehende Verbindungseinstellungen bleiben erhalten.",
+      "- Aggiornati l’importazione Word e i componenti per la creazione dei pacchetti. Nuovi avvisi segnalano il ritiro dei modelli e la rotazione delle chiavi. Le configurazioni esistenti restano invariate.",
+      "- Se actualizaron el importador de Word y las dependencias de empaquetado. Los nuevos avisos indican la retirada de modelos y la renovación de claves. Se conservan las conexiones configuradas."
+    ],
+    [
+      "domain:project-source",
+      "/source_cc5920cbe9e8f4dbc538d0d3",
+      "提供 Windows x64 安装器、macOS Apple Silicon 和 Intel 两款 DMG、Android 正式签名 APK、Arch Linux x86_64 安装包，以及 Windows、macOS 和 Linux 便携 ZIP。macOS 使用临时签名，未经 Apple 公证。本版暂不提供 iOS。",
+      "Choose the Windows x64 installer, a macOS DMG for Apple Silicon or Intel, the signed Android APK, the Arch Linux x86_64 package or portable ZIPs for Windows, macOS and Linux. macOS builds use ad hoc signatures and have no Apple notarization. This release has no iOS build.",
+      "Choisissez l’installateur Windows x64, le DMG macOS pour Apple Silicon ou Intel, l’APK Android signé, le paquet Arch Linux x86_64 ou les ZIP portables pour Windows, macOS et Linux. Les versions macOS utilisent une signature ad hoc sans notarisation Apple. Cette version ne comprend pas iOS.",
+      "Verfügbar sind das Windows-x64-Installationsprogramm, macOS-DMGs für Apple Silicon und Intel, die signierte Android-APK, das Arch-Linux-Paket für x86_64 und portable ZIPs für Windows, macOS und Linux. Die macOS-Versionen sind ad hoc signiert und haben keine Apple-Notarisierung. Eine iOS-Version ist hier nicht enthalten.",
+      "Sono disponibili l’installer Windows x64, i DMG macOS per Apple Silicon e Intel, l’APK Android firmato, il pacchetto Arch Linux x86_64 e gli ZIP portatili per Windows, macOS e Linux. Le versioni macOS hanno firma ad hoc e non sono autenticate da Apple. Questa versione non include iOS.",
+      "Se ofrecen el instalador para Windows x64, los DMG de macOS para Apple Silicon e Intel, el APK firmado de Android, el paquete de Arch Linux x86_64 y archivos ZIP portátiles para Windows, macOS y Linux. Las versiones de macOS llevan firma ad hoc sin notarización de Apple. Esta versión no incluye iOS."
+    ],
+    [
+      "domain:project-source",
+      "/source_91c8c916e3f446baa05a37b7",
+      "从 v4.0.12 升级前，建议先导出完整作品备份。直接覆盖安装即可，无需卸载或清空数据。下载文件的校验值见 `SHA256SUMS.txt`。\n",
+      "Export a full backup before upgrading from v4.0.12. Install over the existing version without uninstalling or clearing data. See `SHA256SUMS.txt` for download checksums.\n",
+      "Exportez une sauvegarde complète avant de quitter la version v4.0.12. Installez la mise à jour sur la version existante sans désinstaller ni effacer vos données. Vérifiez les fichiers avec `SHA256SUMS.txt`.\n",
+      "Exportiere vor dem Update von v4.0.12 eine vollständige Sicherung. Installiere das Update über die vorhandene Version, ohne sie zu deinstallieren oder Daten zu löschen. Die Prüfsummen stehen in `SHA256SUMS.txt`.\n",
+      "Esporta un backup completo prima di aggiornare dalla versione v4.0.12. Installa sopra la versione esistente senza disinstallarla né cancellare i dati. Le somme di controllo sono in `SHA256SUMS.txt`.\n",
+      "Exporta una copia completa antes de actualizar desde v4.0.12. Instala sobre la versión actual sin desinstalar ni borrar datos. Consulta las sumas de verificación en `SHA256SUMS.txt`.\n"
     ]
   ]
 }

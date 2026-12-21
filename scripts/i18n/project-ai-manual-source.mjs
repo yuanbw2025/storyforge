@@ -9,6 +9,10 @@ export const GENERATED_AI_MANUAL = {
 }
 export const NATIVE_REFERENCE_GUIDES = [
   {
+    source: '.github/release-notes/v4.0.13.md',
+    manifest: 'docs/roadmap/internationalization-release-4.0.13-manifest.json',
+  },
+  {
     source: 'docs/AI-FUNCTIONS-MANUAL.semantic.md',
     manifest: 'docs/roadmap/internationalization-ai-semantic-guide-manifest.json',
   },
