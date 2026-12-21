@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { importCommunityProductDistributionV1, verifyProductDistributionBundleV2, type ProductDistributionBundleV2 } from '../product-platform/distribution-bundle'
@@ -54,7 +55,7 @@ export async function startCommunityTtrpgGameV1(game: CommunityTtrpgGameV1, bund
     let release = await db.productReleases.where('contentHash').equals(verified.productRelease.contentHash)
       .filter(row => row.distributionProvenance?.source === 'community-bundle').first()
     const scope = release ? await resolveScope({ scope: { projectId: release.projectId, workId: release.workId, worldId: release.worldId } })
-      : (await createWorkspaceForProductDistributionV1({ name: `游玩 · ${game.title}`, description: '社区游戏的本地副本与独立存档。', genres: ['interactive-fiction'],
+      : (await createWorkspaceForProductDistributionV1({ name: getProjectCopy().text('/source_660af84ac2e353f0a718b17e', { p0: String(game.title) }), description: getProjectCopy().text('/source_3adfff92ea21734999bef1ea'), genres: ['interactive-fiction'],
         status: 'drafting', targetWordCount: 1 }, { bundle: verified, expectedBundleHash: game.bundleHash, expectedProductType: 'ttrpg' })).workspace.scope
     release ??= await importCommunityProductDistributionV1({ scope, bundle: verified, catalogKey: game.key,
       license: { licenseId: 'MIT', licenseVersion: '1', allowOfflineExport: true, allowRemix: true, commercialReuse: true,

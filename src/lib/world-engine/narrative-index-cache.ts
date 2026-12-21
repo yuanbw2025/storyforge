@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { WorldRelease } from '../types'
@@ -19,7 +19,7 @@ export interface WorldNarrativeIndexReadV1 {
 const memory = new Map<string, { releaseJson: string; verifiedJson: string; bytes: number }>()
 const size = narrativeUtf8ByteLengthV1
 const key = (scope: Scope, releaseId: number) => `${scope.projectId}:${scope.worldId}:${releaseId}`
-class StaleReleaseError extends Error {}
+class StaleReleaseError extends ProjectCopyDiagnosticError {}
 
 async function assertScope(scope: Scope): Promise<void> {
   const world = await db.worlds.get(scope.worldId)
@@ -31,7 +31,7 @@ function releaseMatches(a: WorldRelease | undefined, b: WorldRelease): boolean {
     && a.manifestJson === b.manifestJson
 }
 async function assertCurrent(release: WorldRelease): Promise<void> {
-  if (!releaseMatches(await db.worldReleases.get(release.id!), release)) throw new StaleReleaseError('[narrative-index-cache] 核验期间封存记录已变化或删除')
+  if (!releaseMatches(await db.worldReleases.get(release.id!), release)) throw new StaleReleaseError(new ProjectCopyText('/source_821d026b04f866edc3b49631', '[narrative-index-cache] 核验期间封存记录已变化或删除'))
 }
 async function readRelease(scope: Scope, releaseId: number): Promise<WorldRelease> {
   return db.transaction('r', db.projects, db.worlds, db.worldReleases, async () => {

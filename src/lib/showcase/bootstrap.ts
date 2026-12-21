@@ -1,4 +1,5 @@
-import { isShowcaseAssetRequest, scopedStorage, SHOWCASE_NOTICE, SHOWCASE_STORAGE_PREFIX } from './policy'
+import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
+import { isShowcaseAssetRequest, scopedStorage, SHOWCASE_NOTICE_TEXT, SHOWCASE_STORAGE_PREFIX } from './policy'
 
 /** Runs before importing any stores, router or application module. */
 export function installShowcaseBoundary(options: {
@@ -9,7 +10,7 @@ export function installShowcaseBoundary(options: {
   for (const key of ['localStorage', 'sessionStorage'] as const) {
     Object.defineProperty(window, key, { configurable: true, value: scopedStorage(window[key], options.storagePrefix ?? SHOWCASE_STORAGE_PREFIX) })
   }
-  const reject = (): never => { throw new Error(options.notice ?? SHOWCASE_NOTICE) }
+  const reject = (): never => { throw new ProjectCopyDiagnosticError(options.notice ?? SHOWCASE_NOTICE_TEXT) }
   const originalFetch = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const request = input instanceof Request ? input : new Request(new URL(String(input), location.href), init)

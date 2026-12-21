@@ -2460,440 +2460,440 @@
     },
     {
       "file": "src/lib/registry/field-registry.ts",
-      "sha256": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c",
+      "sha256": "684aef2acb2cc0e73b20caaa75d5fa394280afc0ff2f4d52d5b3af22fd84f56d",
       "role": "Secondary field lookup aliases for matching historical labels. Index zero is the registered caption and remains checked by the caption projection.",
       "matches": [
         [
-          65,
-          2664,
-          2670,
+          66,
+          2771,
+          2777,
           "WORLDVIEW_GENERATABLE_FIELD_SPECS",
           "ed5efef86b347d4def67eadefc608f5d13ab22ced53cdebdbbd9c2c0cbdc516b"
         ],
         [
-          85,
-          4565,
-          4571,
+          86,
+          4672,
+          4678,
           "WORLDVIEW_GENERATABLE_FIELD_SPECS",
           "dd26bb511e65e5885cea53c17357008311b58cac6328c51174b3578660bfaabe"
         ],
         [
-          101,
-          6189,
-          6197,
+          102,
+          6296,
+          6304,
           "WORLDVIEW_GENERATABLE_FIELD_SPECS",
           "30bef70a0136505fab821fe7530228e3382368eed2ff38ca9dc81e982572b60f"
         ],
         [
-          117,
-          7899,
-          7907,
+          118,
+          8006,
+          8014,
           "WORLDVIEW_GENERATABLE_FIELD_SPECS",
           "183835b14f6fe76f9e335c46eb6ee5f5dd6d85e3f98ebe8be2aa6824c64eb82a"
         ],
         [
-          121,
-          8319,
-          8327,
+          122,
+          8426,
+          8434,
           "WORLDVIEW_GENERATABLE_FIELD_SPECS",
           "f09bf670e1cf14d796068b7a4b6686e772d91b914cfb414af940fd3a94f42925"
         ],
         [
-          125,
-          8757,
-          8765,
+          126,
+          8864,
+          8872,
           "WORLDVIEW_GENERATABLE_FIELD_SPECS",
           "965fb509690509d2178c86ba9be16556f1036b135d505e5f6358e4d910c1e644"
         ],
         [
-          163,
-          12207,
-          12213,
+          164,
+          12314,
+          12320,
           "STORY_CORE_GENERATABLE_FIELD_SPECS",
           "74e13e1514cad6ab59e122c606ebdb0ed8b11a4a6755abf3b473f7856e1e775b"
         ],
         [
-          434,
-          25720,
-          25726,
+          435,
+          25848,
+          25854,
           "FIELD_REGISTRY",
           "0e8443093d5f1bd42bfbf9051e9ef716aa7b77bd141ffe5ea6f6c8717d81154d"
         ],
         [
-          434,
-          25728,
-          25734,
+          435,
+          25856,
+          25862,
           "FIELD_REGISTRY",
           "8b4337c86550776f835b4b47b4eb41310fd6d3fa7ea5a0e6b2c499af488deef6"
         ],
         [
-          440,
-          25837,
-          25842,
+          441,
+          25965,
+          25970,
           "FIELD_REGISTRY",
           "de11528c34cea3e12db0e4a7de3a88e707cc0d14fdd14a936c057b705b6113b6"
         ],
         [
-          446,
-          25950,
-          25957,
+          447,
+          26078,
+          26085,
           "FIELD_REGISTRY",
           "fcb10f57e45b6ee473830eb3254fa326fe1fa02ac55b5dce32b53f85b6e1499a"
         ],
         [
-          448,
-          26017,
-          26024,
+          449,
+          26145,
+          26152,
           "FIELD_REGISTRY",
           "f546aff31d13d2489e15919927e30c4383e1c87a8b51ff2e731c580054f56be6"
         ],
         [
-          455,
-          26360,
-          26365,
+          456,
+          26488,
+          26493,
           "FIELD_REGISTRY",
           "6bbb145f21ca9c1ea5fd3006f28c15a1316d4a9b8b6d6dcbc80e56c7032d53d3"
         ],
         [
-          457,
-          26473,
-          26477,
+          458,
+          26601,
+          26605,
           "FIELD_REGISTRY",
           "2db9c88698e56d4b4ee405f0f8e01e6b1b09ae3067dee84178f7a349218bada3"
         ],
         [
-          457,
-          26479,
-          26483,
+          458,
+          26607,
+          26611,
           "FIELD_REGISTRY",
           "289ae58790a76428e4441010bf9f078c5b93274e6738efd77aa1669198cc1fc5"
         ],
         [
-          457,
-          26485,
-          26491,
+          458,
+          26613,
+          26619,
           "FIELD_REGISTRY",
           "e6ff888dce7e993f57297abcd10e788997e1fbbf0b806de64be7ff8202ae8d05"
         ],
         [
-          458,
-          26536,
-          26542,
+          459,
+          26664,
+          26670,
           "FIELD_REGISTRY",
           "15a81b9294c7cefe5df72af1dfc93a3e7c46825cc73e0310986506a388d07cea"
         ],
         [
-          458,
-          26544,
-          26548,
+          459,
+          26672,
+          26676,
           "FIELD_REGISTRY",
           "9ee831fcb82d7223cfefbe847201dd187dabc4ea4724098e325302656d78146b"
         ],
         [
-          458,
-          26550,
-          26554,
+          459,
+          26678,
+          26682,
           "FIELD_REGISTRY",
           "a752a7d8c127ff1554a7ebecdd46eb22982981aadfc1485655dfe64987affa11"
         ],
         [
-          459,
-          26607,
-          26611,
+          460,
+          26765,
+          26769,
           "FIELD_REGISTRY",
           "babc42f10899ba2983c282d2f8342f6be76bc34bf88a966dcd72326d68a1269d"
         ],
         [
-          460,
-          26660,
-          26664,
+          461,
+          26818,
+          26822,
           "FIELD_REGISTRY",
           "bb2b73e2f12b0d44d0f0711473590da2680e2c12c7933bd41d5cdd5713b44755"
         ],
         [
-          461,
-          26714,
-          26718,
+          462,
+          26872,
+          26876,
           "FIELD_REGISTRY",
           "dc5e7c11e612d15992e9a5885d3d21dfe6f6e91d5b9056ad7e1df5adc82a78ac"
         ],
         [
-          461,
-          26720,
-          26726,
+          462,
+          26878,
+          26884,
           "FIELD_REGISTRY",
           "fa4f330340b6017fab310bc153ff3b01f39dd5af433a4495d24d7334d0414a85"
         ],
         [
-          462,
-          26771,
-          26775,
+          463,
+          26929,
+          26933,
           "FIELD_REGISTRY",
           "3be0f33946b6ac9e76946d91764fb0942f5cac178e0a5d61f9c85eabfba78f98"
         ],
         [
-          462,
-          26777,
-          26781,
+          463,
+          26935,
+          26939,
           "FIELD_REGISTRY",
           "03bfece33947986e4ceb6927e1a5fb6073bf8c925ae85d00a5e333c206ffe2c2"
         ],
         [
-          463,
-          26826,
-          26832,
+          464,
+          26984,
+          26990,
           "FIELD_REGISTRY",
           "8a466e45907564fba5554161bbdc758e4d0b9b9e1a43e58797b1e19cb014f7c7"
         ],
         [
-          463,
-          26834,
-          26840,
+          464,
+          26992,
+          26998,
           "FIELD_REGISTRY",
           "21f5a03c01e6c6eeb22e2c5c727a7c29dfaedfa8a98c5e2c2f16126c1b1df7b1"
         ],
         [
-          464,
-          26895,
-          26901,
+          465,
+          27053,
+          27059,
           "FIELD_REGISTRY",
           "7ef4b1fdc853659e06c0be4bf26c3823acbaf373bd52596224c214d2be768be5"
         ],
         [
-          465,
-          26952,
-          26958,
+          466,
+          27110,
+          27116,
           "FIELD_REGISTRY",
           "d6048396e515ddec9dfea312eee61c25d37d538e7c23509f4169f41dc727f1c0"
         ],
         [
-          465,
-          26960,
-          26966,
+          466,
+          27118,
+          27124,
           "FIELD_REGISTRY",
           "fe76cbf46100ae9cb6d48457c1c45aa61abeae91d572c339891b15fbe198ec7c"
         ],
         [
-          466,
-          27014,
-          27018,
+          467,
+          27172,
+          27176,
           "FIELD_REGISTRY",
           "5098c93beddbb6ac1e0de4b51b429ffc2aa1987d0d4054935cf4487f2cc40b0f"
         ],
         [
-          466,
-          27020,
-          27024,
+          467,
+          27178,
+          27182,
           "FIELD_REGISTRY",
           "3377171738070045921208746e4f4b731bd73a6c051bd71e91ff1577486f5687"
         ],
         [
-          466,
-          27026,
-          27030,
+          467,
+          27184,
+          27188,
           "FIELD_REGISTRY",
           "a3a2b9437b323e64be9522424523aa4ea724893a309894496763c75edd907451"
         ],
         [
-          467,
-          27083,
-          27088,
+          468,
+          27241,
+          27246,
           "FIELD_REGISTRY",
           "259f0a09593496100da17b04fd840a4c27b3c2dde756ae7fd7f277700856d7ab"
         ],
         [
-          467,
-          27090,
-          27096,
+          468,
+          27248,
+          27254,
           "FIELD_REGISTRY",
           "9dd3e4312cd2e90c51200416c2cefb37a08b647fbafa5cada2f6c3a76f66623f"
         ],
         [
-          468,
-          27142,
-          27147,
+          469,
+          27300,
+          27305,
           "FIELD_REGISTRY",
           "b44fc972d2dd2f5901b6ad4656848c36fe24f49093a35aff5821970ecdd19ae8"
         ],
         [
-          468,
-          27149,
-          27153,
+          469,
+          27307,
+          27311,
           "FIELD_REGISTRY",
           "663c189aa2573d4b3cb8766f9f73e810f4b0c4cc41e882660b0b12ec1854d5cb"
         ],
         [
-          469,
-          27205,
-          27211,
+          470,
+          27363,
+          27369,
           "FIELD_REGISTRY",
           "6a096f7382a93dbd5c74207e74257c6cee45e89b0db173b2436593c38f571a3c"
         ],
         [
-          469,
-          27213,
-          27218,
+          470,
+          27371,
+          27376,
           "FIELD_REGISTRY",
           "6e29fa94ec405ac387125473aa902920bb055dc0bcff313c39775218d90c236f"
         ],
         [
-          472,
-          27362,
-          27368,
+          473,
+          27520,
+          27526,
           "FIELD_REGISTRY",
           "fc788f35d67e762c303f0c28a48efd6392f9053efae8054e18596a8edb074ae0"
         ],
         [
-          486,
-          28086,
-          28094,
+          487,
+          28244,
+          28252,
           "FIELD_REGISTRY",
           "09c3e2e9cb71f25b9558a20fedb0dc52b8c6c1903ff8f974ff8ebc089148f221"
         ],
         [
-          488,
-          28200,
-          28208,
-          "FIELD_REGISTRY",
-          "097e39c6ac64cb28d4eb4db1e4b51aeaef50747c32e37d815a394e0b35c685af"
-        ],
-        [
-          625,
-          34490,
-          34498,
-          "FIELD_REGISTRY",
-          "097e39c6ac64cb28d4eb4db1e4b51aeaef50747c32e37d815a394e0b35c685af"
-        ],
-        [
           489,
-          28266,
-          28274,
+          28358,
+          28366,
+          "FIELD_REGISTRY",
+          "097e39c6ac64cb28d4eb4db1e4b51aeaef50747c32e37d815a394e0b35c685af"
+        ],
+        [
+          626,
+          34648,
+          34656,
+          "FIELD_REGISTRY",
+          "097e39c6ac64cb28d4eb4db1e4b51aeaef50747c32e37d815a394e0b35c685af"
+        ],
+        [
+          490,
+          28424,
+          28432,
           "FIELD_REGISTRY",
           "1bec61e6a06fa619542978eb4594b2ab1fe4a777a28be94e31836f54e59234f0"
         ],
         [
-          509,
-          28999,
-          29005,
+          510,
+          29157,
+          29163,
           "FIELD_REGISTRY",
           "49d70e0c85a05a29abe3a5680e15b5812c20367e2d386ae580d478e8ba5559e3"
         ],
         [
-          511,
-          29062,
-          29066,
+          512,
+          29220,
+          29224,
           "FIELD_REGISTRY",
           "4cf32c077e30bef4aa661d3be969d8137c90430a557b0343a870390f94b44602"
         ],
         [
-          531,
-          30064,
-          30071,
+          532,
+          30222,
+          30229,
           "FIELD_REGISTRY",
           "8ee502af9e2a936c5a0dd2f421de9b43fd12f39d45d1b68e1c81020a291fe180"
         ],
         [
-          532,
-          30129,
-          30137,
+          533,
+          30287,
+          30295,
           "FIELD_REGISTRY",
           "0199cb7c362378def1f9d20ee2894bf5859c56f243bf3d6369eeb12e13abafd8"
         ],
         [
-          626,
-          34558,
-          34566,
+          627,
+          34716,
+          34724,
           "FIELD_REGISTRY",
           "5789b42910dab8a5e008b7362b761272b6b650490d24bcd31894fcf5233fe4d5"
         ],
         [
-          636,
-          35071,
-          35077,
+          637,
+          35229,
+          35235,
           "FIELD_REGISTRY",
           "7b8b3c7362d865f530b4204e3d7676a5dd57f30b773c976ea203dd1dd6d61685"
         ],
         [
-          638,
-          35188,
-          35194,
+          639,
+          35346,
+          35352,
           "FIELD_REGISTRY",
           "bbaca7e8a7e8c1db3321e3cecbc1f9bb5c8edda5aa39a45923a9251b946335d0"
         ],
         [
-          652,
-          35960,
-          35966,
+          653,
+          36118,
+          36124,
           "FIELD_REGISTRY",
           "ba5062e4d8f2d154e05ab06c7e410d5d6111724946fe5ce8af57919415aa92c0"
         ],
         [
-          654,
-          36080,
-          36086,
+          655,
+          36238,
+          36244,
           "FIELD_REGISTRY",
           "dad72c3bf7d201fccdc4bec363fed134926b628abff23016790e7e42067afd18"
         ],
         [
-          674,
-          36984,
-          36988,
+          675,
+          37142,
+          37146,
           "FIELD_REGISTRY",
           "1e9b3dc5ae015ce6275f03a6fbf32c1724d6f85215f8971675d5c37d349c6ca9"
         ],
         [
-          674,
-          36990,
-          36995,
+          675,
+          37148,
+          37153,
           "FIELD_REGISTRY",
           "6fef07ab0dda836c9e72d9b046cae8b35581654d8d057ae72e856ffae4559a20"
         ],
         [
-          674,
-          36997,
-          37003,
+          675,
+          37155,
+          37161,
           "FIELD_REGISTRY",
           "cf9f69d087b1dc2c272538b877525f260520c7a1f0c37a99be9d231dfc910277"
         ],
         [
-          675,
-          37051,
-          37057,
+          676,
+          37209,
+          37215,
           "FIELD_REGISTRY",
           "4050ab5c0a944704c265cd87ee5ded3b76d1f32d4af0695fc9427b171fe0145a"
         ],
         [
-          684,
-          37412,
-          37417,
+          685,
+          37570,
+          37575,
           "FIELD_REGISTRY",
           "456e1a00e5e4eae25bd547ebd8f6a8b6829d1b98c01d4905591e68027928079e"
         ],
         [
-          685,
-          37473,
-          37479,
+          686,
+          37631,
+          37637,
           "FIELD_REGISTRY",
           "afcbe52e943a220fe9cbc8ca83bdc3e4b9cae359a54659195fe9176a67999c08"
         ],
         [
-          688,
-          37668,
-          37674,
+          689,
+          37826,
+          37832,
           "FIELD_REGISTRY",
           "4ff28c8449f794762186c90cbb97bbe617c0872880892614b246a1ad9fef120c"
         ],
         [
-          691,
-          37870,
-          37874,
+          692,
+          38028,
+          38032,
           "FIELD_REGISTRY",
           "d883c636d3f8913e51a7cbbbd649757dccc142d4b4cc9d9a7cae9c2982826c3b"
         ],
         [
-          832,
-          46141,
-          46146,
+          833,
+          46299,
+          46304,
           "FIELD_REGISTRY",
           "e4d4b6f2402e69bab7e761e184bdb1d55f449af74bb78cb711671e409035142e"
         ]
