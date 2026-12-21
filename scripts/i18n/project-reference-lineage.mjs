@@ -1,4 +1,6 @@
 import fs from 'node:fs'
+import {collectRepositorySource} from './collect-source-text.mjs'
+import {findHan} from './inventory.mjs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
@@ -36,6 +38,21 @@ export function reconcileReferenceLineage(root,indexed){
     const file='public/workshop/'+entry.url
     if(entry.url!=='packages/'+entry.id+'-'+entry.version+'.sfplugin'||digest(bytes(file))!==entry.digest)reject()
     return execFileSync('unzip',['-p',path.join(root,file),'main.js'],{encoding:'utf8'})
+  }
+  // The standalone canonical check has no repository index. Recollect the
+  // original TSX and package members so it validates the same exact spans.
+  if(indexed.length===0){
+    const table=JSON.parse(bytes('i18n/translations.json').toString())
+    const sources=new Map()
+    const inventory=plan.items.map(item=>{
+      const entry=entries.find(e=>e.id===item.plugin&&e.version===item.version)
+      const text=entry?bundle(entry):bytes(item.path).toString()
+      sources.set(item.path,text)
+      return {path:item.path,sha256:digest(text),area:'assets-examples-packages',
+        status:'text-scanned',han:findHan(text)}
+    })
+    const live=collectRepositorySource({table,files:inventory,includeEnglish:true,readFile:file=>sources.get(file)})
+    for(const member of live.indexed)files.set(member.path,member)
   }
   const link={manifest,manifestHash}
   let originals=0,urls=0
