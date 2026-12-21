@@ -439,8 +439,8 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 
 | categoria | File di attivazione |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1074` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1193` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1075` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1194` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:124` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
@@ -485,13 +485,13 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 - `src/lib/agent/run/codex-extraction-durable.ts:873 · chat`
 - `src/lib/agent/run/cultivation-progress-extraction-durable.ts:639 · chat`
 - `src/lib/agent/run/emotion-beat-durable.ts:513 · chat`
-- `src/lib/agent/run/foreshadow-suggestions-durable.ts:623 · chat`
+- `src/lib/agent/run/foreshadow-suggestions-durable.ts:625 · chat`
 - `src/lib/agent/run/history-agent-durable.ts:690 · chat`
 - `src/lib/agent/run/inventory-extraction-durable.ts:1023 · chat`
 - `src/lib/agent/run/reference-derived-durable.ts:724 · chat`
 - `src/lib/agent/run/short-novel-durable.ts:312 · chat`
 - `src/lib/agent/run/story-timeline-extraction-durable.ts:831 · chat`
-- `src/lib/agent/run/world-group-authority.ts:42 · chat`
+- `src/lib/agent/run/world-group-authority.ts:43 · chat`
 - `src/lib/agent/run/world-map-config-durable.ts:533 · chat`
 - `src/lib/agent/story-arc-copilot.ts:1744 · chat`
 - `src/lib/agent/story-core-copilot.ts:627 · chat`
@@ -514,10 +514,10 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 - `src/lib/node-authoring/executor.ts:394 · chat`
 - `src/lib/open-world/evolution-harness.ts:289 · chat`
 - `src/lib/open-world/harness.ts:186 · chat`
-- `src/lib/product-production/authoring-consultation.ts:196 · chat`
+- `src/lib/product-production/authoring-consultation.ts:197 · chat`
 - `src/lib/product-production/capabilities.ts:331 · chat`
 - `src/lib/screenplay/durable-production.ts:550 · chat`
-- `src/lib/ttrpg/decision-harness.ts:162 · chat`
+- `src/lib/ttrpg/decision-harness.ts:163 · chat`
 - `src/lib/ttrpg/gm-actor-harness.ts:499 · chat`
 - `src/lib/ttrpg/gm-harness.ts:565 · chat`
 
@@ -637,4 +637,4 @@ Lo stato dei tre filoni legge soltanto le evidenze formali dello scheduler e deg
 
 ---
 
-Generato dal commit `ab41623f1`
+Generato dal commit `57fe723ec`
