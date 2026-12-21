@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2, isSha256Hash } from '../product-production/hash'
@@ -73,7 +74,7 @@ export async function inspectTextOpenWorldVisualConsistencyV1(assets: TextOpenWo
       || !Number.isSafeInteger(asset.width) || asset.width < 1
       || !Number.isSafeInteger(asset.height) || asset.height < 1
       || !['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'].includes(asset.mimeType)
-      || !asset.source.trim() || !asset.license.trim()) issues.push(`${asset.artifactKey}：图片身份、尺寸或权利信息不完整`)
+      || !asset.source.trim() || !asset.license.trim()) issues.push(getProjectCopy().text('/source_7e861265565e86a679dce7cd', { p0: String(asset.artifactKey) }))
   }
   const characterKeys = [...new Set(assets.flatMap(asset => asset.characterKey ? [asset.characterKey] : []))].sort()
   return {

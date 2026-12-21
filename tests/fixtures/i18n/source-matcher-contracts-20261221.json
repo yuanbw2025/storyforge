@@ -2315,17 +2315,17 @@
     },
     {
       "file": "src/lib/ai/chapter-memory/plan-reconciliation.ts",
-      "sha256": "d0b0eb7c76b5eb936a9293d4c4499c58a3bd77372279b5f6d38266ad74ec50e6",
+      "sha256": "eeca4ef250e9fbd30e9e78205f467501560a3d10fd5f8cb00c0c3561af06f8d2",
       "matches": [
         {
-          "line": 218,
+          "line": 220,
           "owner": "saveChapterPlanReconciliationReview",
           "role": "assertReviewFieldWritten selector 2",
           "group": "schema",
           "digest": "ed6ab312997466d2862112ab8111178d332d7e5f6d1111d259acbb446f0ffc84"
         },
         {
-          "line": 229,
+          "line": 231,
           "owner": "saveChapterPlanReconciliationReview",
           "role": "assertReviewFieldWritten selector 2",
           "group": "schema",

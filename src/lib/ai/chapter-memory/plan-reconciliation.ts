@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import type { LangCode } from '../../../i18n/catalog'
 import { editorUiTextV1 } from '../../../i18n/editor-ui'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
@@ -150,6 +151,7 @@ export async function saveChapterPlanReconciliationReview(input: {
 }): Promise<{ chapter: Chapter; outline: OutlineNode }> {
   const { authority, ...request } = input
   const { scope, expected, outline, actions } = structuredClone(request)
+  const copy = getProjectCopy()
   if (!outline.id) throw new SfProjectCopyError("/source_ca05234e1f93b61046cddd13", '原章纲已不存在，对账未保存。')
   return db.transaction('rw', scopeTransactionTables(
     ...adoptionTransactionTablesV1('outlineNodes', { summary: '' }),
@@ -197,8 +199,8 @@ export async function saveChapterPlanReconciliationReview(input: {
         selected.add(itemKey)
         if (action !== 'apply' || applied.has(itemKey)) continue
         applied.add(itemKey)
-        const prefix = section === 'unfinishedGoals' ? '[待完成]' : section === 'deviations' ? '[补充]'
-          : section === 'newConstraints' ? '[新约束]' : '[更新]'
+        const prefix = section === 'unfinishedGoals' ? copy.text('/source_1197eee557814ca6d9152ab0') : section === 'deviations' ? copy.text('/source_806b9c15ca73e8dd6a59f2a2')
+          : section === 'newConstraints' ? copy.text('/source_7aec7f597f6c93d9b5784335') : copy.text('/source_59e89cebf505d75e73b405fd')
         additions.push(`${prefix} ${item.text}`)
       }
     }
@@ -212,7 +214,7 @@ export async function saveChapterPlanReconciliationReview(input: {
       const additionsText = additions.join('\n')
       // Append only the new governed text, preserving the author's existing
       // summary bytes instead of normalizing the whole prior manuscript.
-      const summary = target.summary ? `[基于对账更新]\n${additionsText}` : additionsText
+      const summary = target.summary ? copy.text('/source_cc6b4e6ee66257efd1b97ba5', { p0: additionsText }) : additionsText
       const result = await Dexie.Promise.resolve(adopt({ projectId: scope.projectId, scope, target: 'outlineNodes',
         recordId: target.id!, data: { summary }, mode: 'append' }, adoptionOwner))
       assertReviewFieldWritten(result, target.id!, 'summary')

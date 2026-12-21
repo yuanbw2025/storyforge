@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -23,7 +24,7 @@ function initial(workspace:AvgAuthorWorkspaceV1,prepared:AvgVisualPlanningScopeV
   if(prepared&&prepared.version!==(version===5?2:1))throw new SfProjectCopyError("/source_9b656c38fa9f7a611b2fedee", '[avg-visual-form] 保存方案与表单版本不一致')
   if(prepared){const {sourceInputHash:_hash,aspectRatio:_ratio,...value}=structuredClone(prepared);return value}
   return {schema:'storyforge.avg.visual-planning-scope',version:version===5?2:1,batchKey:`visual.batch.${crypto.randomUUID()}`,revision:1,
-    templates:[createAvgVisualFormTemplateV4(workspace,'background')],referenceCatalog:[]}
+    templates:[createAvgVisualFormTemplateV4(workspace,'background', {}, getLang())],referenceCatalog:[]}
 }
 
 /** Author intent form only; no provider, formal adoption or media binding. */
@@ -62,7 +63,7 @@ export default function VisualPlanningScopeForm({scope,workspace,view,prepared,v
     const available=workspace.scripts.flatMap(s=>s.lines.map(l=>({sceneKey:s.sceneKey,lineKey:l.lineKey}))).find(beat=>!next.templates.some(t=>t.parameters.consumer.slot===(kind==='character'?'actor':'background')
       &&t.parameters.consumer.subjectKey===(kind==='character'?subject:beat.sceneKey)&&t.parameters.triggerBeatKey===beat.lineKey))
     for(const target of paired?['icon','detail'] as const:[purpose]){
-      const t=createAvgVisualFormTemplateV4(workspace,target,{subjectKey:subject,sceneKey:available?.sceneKey,lineKey:available?.lineKey??null,itemVariantKey:itemTarget?.itemVariantKey})
+      const t=createAvgVisualFormTemplateV4(workspace,target,{subjectKey:subject,sceneKey:available?.sceneKey,lineKey:available?.lineKey??null,itemVariantKey:itemTarget?.itemVariantKey}, getLang())
       const family=next.templates.find(other=>sameFamily(other,t))
       if(family&&kind==='character')Object.assign(t.parameters,{width:family.parameters.width,height:family.parameters.height,resolutionTier:family.parameters.resolutionTier,alpha:family.parameters.alpha})
       const refs=[...(commonStyle?[commonStyle.referenceKey]:[]),...(family?.allowedReferenceKeys.filter(k=>next.referenceCatalog.find(r=>r.referenceKey===k)?.reference.purpose==='identity')??[])]
