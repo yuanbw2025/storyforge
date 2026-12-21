@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -43,19 +45,19 @@ export function ExtensionPublicationReadApproval({ review }: { review: NonNullab
 }
 
 export const EXTENSION_AI_BUTTONS = {
-  start: { zh: '确认开始生成', en: 'Confirm generation' },
-  read: { zh: '披露任务原件', en: 'Disclose original text' },
-  edit: { zh: '保存候选修改', en: 'Save candidate draft' },
-  adopt: { zh: '确认写入插件内容', en: 'Adopt into plugin records' },
-  discard: { zh: '放弃此候选', en: 'Discard this candidate' },
-  stop: { zh: '停止本次请求', en: 'Stop this request' },
+  start: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d6e0c1f04ac02a5ab184a97b'),
+  read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8f85e902585eb6dc01e4d2d5'),
+  edit: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6163a51606f0a2607dcf3c25'),
+  adopt: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_52432d1a4e8312bc1b44a160'),
+  discard: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2c92d1d7426a880f5b08d863'),
+  stop: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8469678bc7615eaa2045e192'),
 }
 
 export const EXTENSION_TOOL_BUTTONS = {
-  start: { zh: '确认执行一次外部工具', en: 'Run the external tool once' },
-  read: { zh: '披露工具结果 JSON', en: 'Disclose tool result JSON' },
-  query: { zh: '查询已有外部任务', en: 'Query the existing external task' },
-  cancel: { zh: '取消已有外部任务', en: 'Cancel the existing external task' },
+  start: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_cec9985205ae46df3401b2d7'),
+  read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9c1ae55927dea69d49181896'),
+  query: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5611b955dcbd54210b039d5e'),
+  cancel: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f615a444ad7efed9ec5bd11d'),
 }
 
 export function ExtensionToolApproval({ review }: { review: NonNullable<McpApproval['extensionTool']>; zh: boolean }) {

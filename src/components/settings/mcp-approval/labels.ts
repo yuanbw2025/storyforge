@@ -22,10 +22,10 @@ export const SHORT_NOVEL_STAGES = {
 export const ADAPTATION_PRODUCTS = { screenplay: '剧本', comic: '漫画', 'motion-drama': '漫剧素材' }
 
 export const EXTENSION_CHANGE_BUTTONS = {
-  enable: { zh: '信任并启用', en: 'Trust and enable' },
-  disable: { zh: '停用插件', en: 'Disable plugin' },
-  upgrade: { zh: '信任并升级', en: 'Trust and upgrade' },
-  restore: { zh: '保留现状并恢复', en: 'Keep current data and restore' },
+  enable: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ae3e9f542587ce805ed4752f'),
+  disable: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_35fb79f04813ac0660e44d13'),
+  upgrade: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d06ef83a1319956f9724ad97'),
+  restore: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2c6c493d33ea574ec3e85816'),
 }
 
 export const PROMPT_ASSET_ACTIONS = {
@@ -73,40 +73,40 @@ export const STYLE_CALIBRATION_ACTIONS = {
 } satisfies Record<string, (locale: LangCode) => string>
 
 export const MODEL_SETTING_NAMES = {
-  'preset-create': { zh: '保存为新预设', en: 'Save as new preset' },
-  'preset-apply': { zh: '切换活动模型预设', en: 'Apply model preset' },
-  'preset-update': { zh: '用当前配置覆盖预设', en: 'Replace preset with current configuration' },
-  'preset-rename': { zh: '重命名预设', en: 'Rename preset' },
-  'preset-delete': { zh: '删除预设', en: 'Delete preset' },
-  'task-route': { zh: '修改任务路由', en: 'Change task routing' },
-  'atlas-image': { zh: '配置地图图片连接', en: 'Configure the map image connection' },
-  'cover-preset': { zh: '修改封面连接预设', en: 'Change the cover connection preset' },
-  temperature: { zh: '修改采样温度', en: 'Change temperature' },
-  'team-budget': { zh: '修改 Agent 团队预算', en: 'Change Agent team budget' },
-  'embedding-enabled': { zh: '设置语义检索连接开关', en: 'Change whether semantic search uses its connection' },
-  'connection-test': { zh: '发送一次最小连接测试', en: 'Send one short connection probe' },
-  'metadata-refresh': { zh: '读取服务元数据', en: 'Read service metadata' },
-  'connection-edit': { zh: '编辑模型连接', en: 'Edit model connection' },
-  'remember-credential': { zh: '设置本机密钥保存期限', en: 'Set local credential retention' },
-  'usage-rate': { zh: '修改消耗统计的换算汇率', en: 'Set the usage display exchange rate' },
-  'codex-control': { zh: '确认本机 Codex 操作', en: 'Confirm local Codex action' },
+  'preset-create': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_386d9ee4d026a2680cafa68c'),
+  'preset-apply': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ecdb443aaf06d11ac71ef39f'),
+  'preset-update': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_fb3aa03d1a5229fdb763e042'),
+  'preset-rename': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1a9d953472f0167c399b0777'),
+  'preset-delete': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_302cb6fe49dede6598449ced'),
+  'task-route': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_66e6141b2a01bf0a17cf2442'),
+  'atlas-image': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_c98942b0a4ca7c1cde9ddf29'),
+  'cover-preset': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_83b6b9e2eee8ec37f690835f'),
+  temperature: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f4dd3afa2255a90b988db491'),
+  'team-budget': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d94da5d9971e50a286f9bfca'),
+  'embedding-enabled': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_0adf2e004f705db11cafa43d'),
+  'connection-test': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2432c94eedd569730fbf2d5d'),
+  'metadata-refresh': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_be689bf70f4939b3798304e1'),
+  'connection-edit': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f9619d1df52e9162f038ef19'),
+  'remember-credential': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d84bc90c4681b453e29ad10d'),
+  'usage-rate': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e75eebcb4764c2d6f75d2f33'),
+  'codex-control': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_85078a503c0c4d90ea386a5f'),
 }
 
 export const APPEARANCE_NAMES = {
-  language: { zh: '语言', en: 'Language' },
-  theme: { zh: '主题外观', en: 'Theme' },
-  workspaceOpacity: { zh: '工作区底板不透明度', en: 'Workspace opacity' },
-  inputArea: { zh: '长篇输入框尺寸偏好', en: 'Longform input size preference' },
-  memoryWorkspace: { zh: '本机所有项目的记忆工作区开关，目录读取、恢复和同步另行确认', en: 'Device-wide memory workspace switch. Reading, restoring and syncing require separate approval.' },
-  openTablePreview: { zh: '开放跑团试用（实验性，仅显示入口）', en: 'Experimental tabletop preview (visibility only)' },
-  narratorVoice: { zh: '新旁白声线', en: 'Voice for new narration' },
-  narrationRate: { zh: '旁白播放语速', en: 'Narration playback speed' },
-  avgReader: { zh: '本机 AVG 阅读偏好', en: 'Local AVG reader preferences' },
-  editorTypography: { zh: '正文编辑器排版', en: 'Editor typography' },
-  fontFamily: { zh: '正文字体', en: 'Editor font family' },
-  fontSize: { zh: '正文字号', en: 'Editor font size' },
-  lineHeight: { zh: '正文行距', en: 'Editor line spacing' },
-  paragraphSpacing: { zh: '正文段距', en: 'Editor paragraph spacing' },
+  language: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_7b4c02e56cafab79d0ec147b'),
+  theme: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_68100dcb71170d5bb46e3f22'),
+  workspaceOpacity: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d29e336e2ead9cb603e74449'),
+  inputArea: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_7c60610cf5350c03106e982e'),
+  memoryWorkspace: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e725f9c81a23a1fbe7547a6c'),
+  openTablePreview: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_82009ae66ea98552c3c0f063'),
+  narratorVoice: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_680511846fe89f79baaaa338'),
+  narrationRate: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_06f7b12ea814be3b0ca17caf'),
+  avgReader: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6c1cd15d9caf4e56cf7a54a8'),
+  editorTypography: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d8ea1dd74a51b7ba2d2b9c27'),
+  fontFamily: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ee420c20bffb371653a96571'),
+  fontSize: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_4129ed2b1dce835d76a4c29c'),
+  lineHeight: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_04dcc64b3a950e30bbd33bf8'),
+  paragraphSpacing: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8573a24c2f5fa88ed3d72482'),
 }
 
 export const FILE_CHOOSERS = {

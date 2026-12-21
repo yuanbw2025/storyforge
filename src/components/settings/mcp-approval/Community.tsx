@@ -1,37 +1,39 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 
 export const FEEDBACK_ACTION_BUTTONS = {
-  'refresh-inbox': { zh: '检查收件箱进展', en: 'Check inbox progress' },
-  refresh: { zh: '检查进展', en: 'Check progress' },
-  'mark-read': { zh: '标为已读', en: 'Mark as read' },
-  'stop-followup': { zh: '停止跟进并移除', en: 'Stop and remove follow-up' },
-  'clear-unavailable': { zh: '清除本机记录', en: 'Clear local record' },
+  'refresh-inbox': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9376a0bbcd46ec016983b0f9'),
+  refresh: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_511008459aec55d305ec34be'),
+  'mark-read': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_81c131d84ca7e310dce65f2b'),
+  'stop-followup': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_858df9a93254efe9457d64bc'),
+  'clear-unavailable': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_4abe33a43d1b9983bca469f0'),
 }
 
 export const COMMUNITY_LFG_ACTIONS = {
-  profile: { zh: '保存社区资料', en: 'Save community profile' },
-  create: { zh: '公开发布招募', en: 'Publish recruitment' },
-  apply: { zh: '向主持人提交申请', en: 'Send application to host' },
-  decide: { zh: '处理招募申请', en: 'Decide application' },
-  close: { zh: '结束招募', en: 'End recruitment' },
-  attendance: { zh: '登记实际出席情况', en: 'Record attendance' },
-  promote: { zh: '将候补补入正式席位', en: 'Promote waitlisted applicant' },
-  bind: { zh: '向正式席位发放在线房间交接', en: 'Assign online handoffs to accepted seats' },
+  profile: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_497bc2d06128376b83b348a4'),
+  create: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3d7ae1484a2ad8ee4b554b38'),
+  apply: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a2dbd4c22de5b206fdd91908'),
+  decide: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ca90d15a1267ded95930ab0b'),
+  close: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_536e89f8a29d385b4bb77e73'),
+  attendance: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_23af030359fc22a64711802f'),
+  promote: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_24d4a240a25f02d5251dfa11'),
+  bind: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_402d792bd45cfb645e861fbd'),
 }
 
 export const ONLINE_SETUP_BUTTONS = {
-  create: { zh: '创建并连接', en: 'Create and connect' },
-  join: { zh: '加入并连接', en: 'Join and connect' },
-  resume: { zh: '恢复账号席位', en: 'Resume account seat' },
+  create: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_072e597ce2665b340575534a'),
+  join: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_afc36413aa1eaa2cfab329d1'),
+  resume: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e946d4974c483863b22713d5'),
 }
 
 export const ONLINE_MANAGEMENT_BUTTONS = {
-  invite: { zh: '签发房间邀请', en: 'Issue room invitation' },
-  'propose-transfer': { zh: '提出主持权移交', en: 'Propose GM handover' },
-  'accept-transfer': { zh: '确认接任主持', en: 'Confirm as new GM' },
-  'cancel-transfer': { zh: '撤销主持权移交', en: 'Cancel GM handover' },
+  invite: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2e83c792bebd93b7b5b14086'),
+  'propose-transfer': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_cbce61ca217f3eb1c1d0af0b'),
+  'accept-transfer': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_eb50f4830f9a69024ba5f88f'),
+  'cancel-transfer': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_c4775f563f0a8a7176cac02c'),
 }
 
 export function CommunityLfgApproval({ review, zh }: { review: NonNullable<McpApproval['communityLfgChange']>; zh: boolean }) {

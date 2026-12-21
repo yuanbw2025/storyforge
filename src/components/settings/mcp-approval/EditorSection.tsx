@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n'
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { PROVIDER_PRESETS } from '../../../lib/types'
 import { ADAPTATION_PRODUCTS } from './labels'
@@ -12,6 +13,7 @@ export function EditorSection({
   modelConnectionDraft, setModelConnectionDraft, archivingDocument, choosingDocument,
   restoringDocumentOriginal,
 }: ApprovalView['editor']) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   return <>
@@ -22,22 +24,22 @@ export function EditorSection({
         : (sfProjectCopy.text('/source_09e75d89b1376c376c6ba3e5'))} · {approval.comparisonClipboard.bytes.toLocaleString()} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
     </div>}
     {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.liveEditor.title} · {EDITOR_MODE_LABELS[approval.liveEditor.mode][zh ? 'zh' : 'en']}</p>
+      <p>{approval.liveEditor.title} · {EDITOR_MODE_LABELS[approval.liveEditor.mode](lang)}</p>
       {chapterContext ? <>
-        <p>{CHAPTER_CONTEXT_LABELS[chapterContext.operation][zh ? 'zh' : 'en']} · {zh
+        <p>{CHAPTER_CONTEXT_LABELS[chapterContext.operation](lang)} · {zh
           ? `包含 ${chapterContext.packet.sourceRefs.length} 条来源引用`
           : `${chapterContext.packet.sourceRefs.length} source references`}</p>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
           aria-label={sfProjectCopy.text('/source_a02f676f76364405e9d426e2')}>{chapterContext.packet.content}</pre>
       </> : approval.liveEditor.targetMode ? <>
-        <p>{sfProjectCopy.text('/source_69bbc493494b45bb0264ae20')} · {EDITOR_MODE_LABELS[approval.liveEditor.targetMode][zh ? 'zh' : 'en']}</p>
+        <p>{sfProjectCopy.text('/source_69bbc493494b45bb0264ae20')} · {EDITOR_MODE_LABELS[approval.liveEditor.targetMode](lang)}</p>
         <p>{sfProjectCopy.text('/source_90d4c24dc582e4ed005e7385')}</p>
         {(approval.liveEditor.mode === 'richtext' || approval.liveEditor.targetMode === 'richtext') &&
           <p>{sfProjectCopy.text('/source_cef138d0d6785a8d2b870497')}</p>}
       </> : editorPosition ? <>
         <p>{editorPosition.kind === 'chapter' && editorPosition.placement === 'select'
           ? (sfProjectCopy.text('/source_73c868aedd2af11125e1e6db'))
-          : EDITOR_POSITION_LABELS[editorPosition.placement][zh ? 'zh' : 'en']}</p>
+          : EDITOR_POSITION_LABELS[editorPosition.placement](lang)}</p>
         {editorPosition.quote && <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
           aria-label={sfProjectCopy.text('/source_6d67eb98835aac9fb0ca19eb')}>{editorPosition.quote.before}<mark
             className="bg-accent/20 text-text-primary">{editorPosition.quote.text}</mark>{editorPosition.quote.after}</pre>}
@@ -50,7 +52,7 @@ export function EditorSection({
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
           aria-label={sfProjectCopy.text('/source_8387a1757c1aeef940949d37')}>{editorInsertion.text}</pre>
       </> : editorFormat ? <>
-        <p>{EDITOR_FORMAT_LABELS[editorFormat.command.kind][zh ? 'zh' : 'en']}
+        <p>{EDITOR_FORMAT_LABELS[editorFormat.command.kind](lang)}
           {editorFormat.command.kind === 'heading' && <> · H{editorFormat.command.level}</>}
           {'color' in editorFormat.command && <> · {editorFormat.command.color === null
             ? (zh ? <SfProjectMessage id="/source_f3de6398b1c81c67417e9b78" /> : 'Clear')

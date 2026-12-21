@@ -34,7 +34,7 @@ export function DeviceSection({
       {approval.metadata.description !== undefined && <p>{approval.metadata.description || (sfDisplayCopy.text('/source_ba9962d8b2d182fcff5f6311'))}</p>}
     </div>}
     {approval.appearance && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{APPEARANCE_NAMES[approval.appearance.typographyProperty ?? approval.appearance.setting][zh ? 'zh' : 'en']}</p>
+      <p>{APPEARANCE_NAMES[approval.appearance.typographyProperty ?? approval.appearance.setting](lang)}</p>
       <p>{zh ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : 'Current'} · {approval.appearance.current}</p>
       <p>{sfDisplayCopy.text('/source_cba20898b637e45270bd6415')} · {approval.appearance.desired ?? (sfDisplayCopy.text('/source_203a2cc01ca692e1b4afa0d1'))}</p>
     </div>}
@@ -183,7 +183,7 @@ export function DeviceSection({
       {approval.styleCalibration.note && <p className="whitespace-pre-wrap">{approval.styleCalibration.note}</p>}
     </div>}
     {approval.modelSettings && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind][zh ? 'zh' : 'en']} · {approval.modelSettings.target}</p>
+      <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind](lang)} · {approval.modelSettings.target}</p>
       {approval.modelSettings.current && <p>{zh ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : 'Current'} · {approval.modelSettings.current}</p>}
       {approval.modelSettings.next && <p>{sfDisplayCopy.text('/source_cba20898b637e45270bd6415')} · {approval.modelSettings.next}</p>}
       {approval.modelSettings.destination && <p>{sfDisplayCopy.text('/source_09db8820bf53db8306c8459b')} · {approval.modelSettings.destination}</p>}

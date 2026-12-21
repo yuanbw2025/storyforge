@@ -1,3 +1,6 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
+import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { McpAvgAudioObservation, McpAvgAudition } from '../../../lib/storyforge-mcp/avg-media-stage'
@@ -127,12 +130,13 @@ export function AvgRecoveryOriginal({ app, operationId, item, onViewed }: {
 }
 
 export function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['coverImageReview']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   const artifact = review.artifact && ({
-    'candidate-image': ['候选原图', 'Original candidate image'], draft: ['封面草稿', 'Cover brief'],
-    'retained-response': ['保存的服务响应原文', 'Retained provider response'],
-    'provider-receipt': ['服务响应凭据', 'Provider response receipt'], 'input-manifest': ['实际输入清单', 'Input manifest'],
-  })[review.artifact][zh ? 0 : 1]
+    'candidate-image': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_33fa9ca2dc205ecfdeb2fa15'), draft: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a4b6796dc53b6d99063b06ae'),
+    'retained-response': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6a8a323960b0dd92491c0dca'),
+    'provider-receipt': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ebe41ac8ab55c3cee33ff61b'), 'input-manifest': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_b84fff8cc14db30e765f1577'),
+  })[review.artifact](lang)
   return <div className="mt-2 space-y-2 break-words text-sm">
     <p>{review.title}{review.runId && ` · #${review.runId}`}{artifact && ` · ${artifact}`}</p>
     {review.connection && <p>{review.connection}</p>}

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n'
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy } from "../../../i18n/project-copy-react"
 import { isTextOpenWorldExperienceFeedbackConfirmedV1 } from '../../../lib/open-world/experience-feedback-form'
 import { creatorQualityChecksComplete } from '../../../lib/storyforge-mcp/open-world-creator-quality-checks'
@@ -9,7 +10,7 @@ import { EXTENSION_AI_BUTTONS, EXTENSION_TOOL_BUTTONS } from './Extensions'
 import type { ApprovalView } from './use-approval'
 
 export function ActionsSection({
-  productionReview, visualInspectionConfirmed, setVisualInspectionConfirmed, zh, otherCharacterWorkReferences,
+  productionReview, visualInspectionConfirmed, setVisualInspectionConfirmed, otherCharacterWorkReferences,
   characterReferencesConfirmed, setCharacterReferencesConfirmed, reading, approval, error, withdraw, dialog,
   onReview, navigate, filePicker, tableAudio, importingBackupFolder, backupFolder, selectedBackups,
   choosingReferenceSource, referenceRightsConfirmed, communityRightsConfirmed, feedbackImages,
@@ -23,6 +24,7 @@ export function ActionsSection({
   setExtensionToolToken, setGitHubConnectionDraft, appending, attachingSource, restoringDocumentOriginal,
   archivingDocument, choosingCover, choosingWorkshopPackage, adventureReplacement,
 }: ApprovalView['actions']) {
+  const { lang } = useTranslation()
   const copy = useProjectCopy()
   return <>
     {productionReview?.visualInspection && <label className="mt-3 flex items-start gap-2 text-sm">
@@ -122,24 +124,24 @@ export function ActionsSection({
             : approval.communitySubmission ? copy.text('/source_89c5966be72572d2e60f1198')
             : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
               ? copy.text('/source_ba6327038470befee2a255ed') : copy.text('/source_066b229bb7b7f4f3faf9b36d'))
-            : approval.communityLfgChange ? COMMUNITY_LFG_ACTIONS[approval.communityLfgChange.action.kind][zh ? 'zh' : 'en']
+            : approval.communityLfgChange ? COMMUNITY_LFG_ACTIONS[approval.communityLfgChange.action.kind](lang)
             : approval.communityLfgRoom ? copy.text('/source_0fe392bb7b2b3dc487d1d344')
-            : approval.onlineSetup ? ONLINE_SETUP_BUTTONS[approval.onlineSetup.mode][zh ? 'zh' : 'en']
+            : approval.onlineSetup ? ONLINE_SETUP_BUTTONS[approval.onlineSetup.mode](lang)
             : approval.onlineCommand ? copy.text('/source_7a95343639b6aa9beeabf574')
             : approval.onlineConnection ? (approval.onlineConnection.action === 'recover'
               ? copy.text('/source_669e625bb6f2939f0f90bb95') : copy.text('/source_94354751ebf8918a3263120b'))
-            : approval.onlineManagement ? ONLINE_MANAGEMENT_BUTTONS[approval.onlineManagement.action.kind][zh ? 'zh' : 'en']
+            : approval.onlineManagement ? ONLINE_MANAGEMENT_BUTTONS[approval.onlineManagement.action.kind](lang)
             : approval.feedbackReport ? copy.text('/source_57fd7e734a9b58a8a2a7dce0')
             : approval.openWorldExperienceFeedback ? copy.text('/source_9a097a07ee4bd31d7bd67141')
             : (approval.name === 'storyforge_geography_image_prompt_copy' || approval.name === 'storyforge_motion_prompt_pack_shot_copy'
               || approval.name === 'storyforge_work_character_revision_plan_copy' || approval.name === 'storyforge_work_markdown_source_copy' || approval.comparisonClipboard)
               ? copy.text('/source_4ef1b0d4611396b0b0739c08')
             : approval.feedbackDiagnostics ? copy.text('/source_d2e3f82d7d5fa348d910dbbc')
-            : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
-            : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
+            : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind](lang)
+            : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind](lang)
             : approval.extensionRecord ? copy.text('/source_ad5cff70fb9a87c0fc2d3483')
-            : approval.extensionTool ? EXTENSION_TOOL_BUTTONS[approval.extensionTool.kind][zh ? 'zh' : 'en']
-            : approval.extensionAi ? EXTENSION_AI_BUTTONS[approval.extensionAi.kind][zh ? 'zh' : 'en']
+            : approval.extensionTool ? EXTENSION_TOOL_BUTTONS[approval.extensionTool.kind](lang)
+            : approval.extensionAi ? EXTENSION_AI_BUTTONS[approval.extensionAi.kind](lang)
             : approval.extensionPublication ? (approval.extensionPublication.kind === 'world-semantics'
               ? copy.text('/source_b08a0f5d09bd6574570641be') : copy.text('/source_081d09b146da4c40b70370e7'))
             : approval.extensionPublicationRead ? copy.text('/source_309a9c215343a31fbf5add42')
@@ -161,13 +163,13 @@ export function ActionsSection({
               undo: copy.text('/source_414e8970e30c9b0d58a4fad0'), redo: copy.text('/source_408d4d2538921500aba07565') })[approval.liveEditor.action]
             : approval.usageClear ? copy.text('/source_d76b8cbc30d10afde70951e4')
             : approval.account?.action === 'sign-out' ? copy.text('/source_e9fc0c4f86b53c780d43e09f')
-            : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
+            : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action](lang)
             : approval.authorText?.entityRename?.snapshotId ? copy.text('/source_3fae11a1da5a6f4e16a8ad21')
             : adventureReplacement ? copy.text('/source_1cbdf5be59874b2657038cfa')
             : adventureVisual ? copy.text('/source_cf22b0572adb2d2acf4061b4')
             : approval.name === 'storyforge_adventure_author_content_revise' ? copy.text('/source_9414da2e7b0c53f78fff35d5')
             : approval.authorText?.replacementUndo ? copy.text('/source_e93bf5ca80bfb562e6c0c83c')
-            : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en']
+            : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.(lang)
               ?? (filePicker || approval.pastedImport || importingBackupFolder
                 ? copy.text('/source_4a8d6841b4023edfd4415685') : copy.text('/source_cd0ecbc89f28ce63194a3a06'))}
       </button>

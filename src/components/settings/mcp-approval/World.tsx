@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -94,10 +96,10 @@ export function LocationChangeReview({ location }: { location: NonNullable<McpAp
 }
 
 const LOCATION_EXTRACTION_ACTIONS = {
-  generate: ['从正文提取地点', 'Extract locations from manuscript'], resume: ['继续原检查点', 'Resume the original checkpoint'],
-  'read-candidate': ['披露地点候选', 'Disclose location candidates'], 'read-response': ['披露模型原答', 'Disclose the original model reply'],
-  adopt: ['采纳选中的地点', 'Adopt the selected locations'], reject: ['拒绝本次地点候选', 'Reject these location candidates'],
-  end: ['结束本次提取', 'End this extraction'],
+  generate: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ad34970014f4832fdcbdbc44'), resume: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f8901a0b3b5bd07d6a1d6f8e'),
+  'read-candidate': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_170f9b1a4c46ae253da7b602'), 'read-response': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f28e9b644bde9c3a180456e0'),
+  adopt: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_49c745b3e0ceb9ca9686e5ee'), reject: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_040759f2019f2d64339b6a28'),
+  end: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a23ccda4b2552363044138bb'),
 } as const
 
 export function GeographyReview({ geography }: { geography: NonNullable<McpApproval['geography']> }) {
@@ -125,13 +127,14 @@ export function GeographyReview({ geography }: { geography: NonNullable<McpAppro
 }
 
 const CODEX_REVIEW_ACTIONS = {
-  read: ['披露词条', 'Disclose entry'], add: ['新增词条', 'Add entry'], edit: ['保存词条', 'Save entry'], remove: ['删除词条', 'Remove entry'],
+  read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f82e043e29f986a369f6d43d'), add: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2c470bcbcdc2cb7217b83bb4'), edit: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_649ef5b880add2e3ebbb2782'), remove: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3019a848b7bcfdbd10fe8c97'),
 } as const
 
-export function CodexReview({ codex, zh }: { codex: NonNullable<McpApproval['codex']>; zh: boolean }) {
+export function CodexReview({ codex }: { codex: NonNullable<McpApproval['codex']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-    <p className="font-medium">{CODEX_REVIEW_ACTIONS[codex.action][zh ? 0 : 1]} · {codex.category} · {codex.name}{codex.groupName && ` · ${codex.groupName}`}</p>
+    <p className="font-medium">{CODEX_REVIEW_ACTIONS[codex.action](lang)} · {codex.category} · {codex.name}{codex.groupName && ` · ${codex.groupName}`}</p>
     {codex.original && <div><p>{consentCopy.text('/source_af22ce9db2433d8e6cfd026a')}</p><pre className="whitespace-pre-wrap">{JSON.stringify(codex.original, null, 2)}</pre></div>}
     {codex.proposed && <div><p>{consentCopy.text('/source_036f357c0f7cd3c3ea42def4')}</p><pre className="whitespace-pre-wrap">{JSON.stringify(codex.proposed, null, 2)}</pre></div>}
     {!!codex.links?.length && <div><p>{consentCopy.text('/source_815baae16db9425f1cb8573e')}</p>
@@ -142,18 +145,18 @@ export function CodexReview({ codex, zh }: { codex: NonNullable<McpApproval['cod
 }
 
 const CODEX_CATEGORY_REVIEW_ACTIONS = {
-  read: ['披露分类原件', 'Disclose category'], add: ['新增分类', 'Add category'], edit: ['保存分类', 'Save category'], remove: ['删除分类及下属内容', 'Remove category and its contents'],
+  read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_963dfcb8b79e86bbfcd85568'), add: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5a2668a1d84946998d2da686'), edit: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2077702228b363ff52e134a0'), remove: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ae2d70d8a5fe636c2adc81d2'),
 } as const
 
 const CODEX_CATEGORY_DOMAINS = {
-  natural: ['自然环境', 'Natural environment'], humanity: ['人文环境', 'Society'], origin: ['世界起源', 'World origins'],
+  natural: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d86ac052ee4168ecd41153f9'), humanity: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_62fb003344f00cbc5e115aa8'), origin: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a6bb2afb4c35f73e38beaffe'),
 } as const
 
-export function CodexCategoryReview({ category, zh }: { category: NonNullable<McpApproval['codexCategory']>; zh: boolean }) {
+export function CodexCategoryReview({ category }: { category: NonNullable<McpApproval['codexCategory']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
-  const language = zh ? 0 : 1
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-    <p className="font-medium">{CODEX_CATEGORY_REVIEW_ACTIONS[category.action][language]} · {CODEX_CATEGORY_DOMAINS[category.domain][language]} · {category.title}</p>
+    <p className="font-medium">{CODEX_CATEGORY_REVIEW_ACTIONS[category.action](lang)} · {CODEX_CATEGORY_DOMAINS[category.domain](lang)} · {category.title}</p>
     {category.parent !== undefined && <p>{consentCopy.text('/source_f1ac2686f63b56967c6745ba')} · {category.parent ?? (consentCopy.text('/source_c8cc1ea47b91a4f674c2bc12'))}</p>}
     {category.original && <div><p>{consentCopy.text('/source_af22ce9db2433d8e6cfd026a')}</p><pre className="whitespace-pre-wrap">{JSON.stringify(category.original, null, 2)}</pre></div>}
     {category.proposed && <div><p>{consentCopy.text('/source_036f357c0f7cd3c3ea42def4')}</p><pre className="whitespace-pre-wrap">{JSON.stringify(category.proposed, null, 2)}</pre></div>}
@@ -188,14 +191,15 @@ export function HistoryAnalysisReview({ analysis, zh }: { analysis: NonNullable<
   </div>
 }
 
-export function CodexProductionReview({ production, zh }: { production: NonNullable<McpApproval['codexProduction']>; zh: boolean }) {
+export function CodexProductionReview({ production }: { production: NonNullable<McpApproval['codexProduction']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
-  const action = { start: ['生成候选', 'Generate candidates'], resume: ['恢复原任务', 'Resume original run'],
-    revise: ['保存作者稿', 'Save author draft'], adopt: ['采纳所选词条', 'Adopt selected entries'],
-    reject: ['拒绝候选', 'Reject candidates'], end: ['结束原任务', 'End original run'], disclose: ['披露原件', 'Disclose original'] }[production.action]
+  const action = { start: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_682a2b21776c75512e811723'), resume: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9ddd3f3fe65473d51198fd45'),
+    revise: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e6caf6e14c0745e218354a0d'), adopt: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_30b0800a86cb1a8a08c25fc4'),
+    reject: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_c3e2832a30ceb4fbb1e1ffa7'), end: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a55f8851d1a695d094574d83'), disclose: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d12045911accb8a31f502552') }[production.action]
   const mode = production.mode === 'extract' ? (consentCopy.text('/source_b62edd67d6aee3b341832d30')) : (consentCopy.text('/source_fb3a199442945debf5e26962'))
   return <div className="space-y-2 text-xs">
-    <p className="font-medium">{action[zh ? 0 : 1]} · {mode} · {production.category ?? `#${production.categoryId}`}
+    <p className="font-medium">{action(lang)} · {mode} · {production.category ?? `#${production.categoryId}`}
       {production.worldGroup && ` · ${production.worldGroup}`}
       {production.runId && ` · #${production.runId}`}
     </p>
@@ -221,9 +225,10 @@ export function CodexProductionReview({ production, zh }: { production: NonNulla
 }
 
 export function LocationExtractionReview({ extraction, zh }: { extraction: NonNullable<McpApproval['locationExtraction']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-    <p>{LOCATION_EXTRACTION_ACTIONS[extraction.action][zh ? 0 : 1]}{extraction.runId !== undefined && <> · #{extraction.runId}</>}</p>
+    <p>{LOCATION_EXTRACTION_ACTIONS[extraction.action](lang)}{extraction.runId !== undefined && <> · #{extraction.runId}</>}</p>
     {extraction.source && <div>
       <p>{consentCopy.text('/source_46f57c49522f76f04978e90b')} · {extraction.source.chapterCount} · {zh ? <SfProjectMessage2 id="/source_3186fef1a2be5f84f805f99c" /> : 'Model requests'} · {extraction.source.callCount}</p>
       <p>{consentCopy.text('/source_7a4c2a407d941bd0aea8c78a')}</p>

@@ -1,3 +1,6 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
+import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -6,11 +9,12 @@ import type { PreparedMcpDocument } from '../../../lib/storyforge-mcp/document-i
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 import { CsvPreviewCardV1, DocxPreviewCardV1 } from '../../system/import/ImportDocOverview'
 
-const STORY_GENERATION_MODE = { expand: ['扩展', 'Expand'], rewrite: ['重写', 'Rewrite'], polish: ['润色', 'Polish'] } as const
+const STORY_GENERATION_MODE = { expand: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_312809a248ac997516bc7019'), rewrite: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_79f96fc8c1d719768808982d'), polish: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f7784012e897b531d004a7c4') } as const
 
-const RENAME_ENTITY_KIND = { character: ['角色', 'Character'], location: ['地点', 'Location'], codexEntry: ['词条', 'Codex entry'] } as const
+const RENAME_ENTITY_KIND = { character: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_dc05d0db78fb1ad51a4751d8'), location: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f26d7488b31d60e97c6f3e50'), codexEntry: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d59f2754b721ab9a45789115') } as const
 
 export function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['authorText']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   const fields = edit.field ? [edit.field] : edit.fields ?? []
   const rename = edit.entityRename
@@ -29,14 +33,14 @@ export function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['
       </div>}
     </div>)}
     {edit.generation && <div>
-      <p>{STORY_GENERATION_MODE[edit.generation.mode][zh ? 0 : 1]}</p>
+      <p>{STORY_GENERATION_MODE[edit.generation.mode](lang)}</p>
       {edit.generation.instruction && <pre className="whitespace-pre-wrap">{edit.generation.instruction}</pre>}
       <p>{consentCopy.text('/source_2f83639b99675a3ba93edf47')}</p>
     </div>}
     {edit.candidateDecision && <p>{edit.candidateDecision === 'adopt' ? (consentCopy.text('/source_27f50e426683b702913b2ffe'))
       : (consentCopy.text('/source_45f9820454fcb393c3b58c88'))}</p>}
     {rename && <div className="space-y-1">
-      <p>{rename.workTitle} · {RENAME_ENTITY_KIND[rename.target.kind][zh ? 0 : 1]} #{rename.target.id}</p>
+      <p>{rename.workTitle} · {RENAME_ENTITY_KIND[rename.target.kind](lang)} #{rename.target.id}</p>
       <p>{rename.oldName} → {rename.newName}</p>
       {rename.impact && <>
         <p>{zh ? `正文命中 ${rename.impact.chapterReplacementCount} 处` : `${rename.impact.chapterReplacementCount} manuscript matches`}</p>
@@ -88,15 +92,16 @@ export function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['
 }
 
 const OUTLINE_ACTION_TITLES = {
-  add: ['新增节点', 'Add node'], edit: ['修改大纲', 'Edit outline'], move: ['移动章节', 'Move chapter'],
-  reorder: ['调整同级顺序', 'Reorder siblings'], remove: ['删除节点及其下级内容', 'Remove node and its descendants'],
-  'clear-volume-chapters': ['清空本卷章节', 'Clear chapters in this volume'],
+  add: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5aea742a11943b953aa5d6fb'), edit: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_689f82e96eeaa6925ea34d0b'), move: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_996e811debd0a9d797baf71e'),
+  reorder: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_0088fe6355753ebee865f79a'), remove: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ec8198f87bafde36fd2fd55f'),
+  'clear-volume-chapters': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1b7846e650dd3572e2977217'),
 } as const
 
 export function OutlineChangeReview({ outline, zh }: { outline: NonNullable<McpApproval['outline']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-    <p className="font-medium">{OUTLINE_ACTION_TITLES[outline.action][zh ? 0 : 1]}</p>
+    <p className="font-medium">{OUTLINE_ACTION_TITLES[outline.action](lang)}</p>
     <p>{consentCopy.text('/source_861ad3124e2a8b7be1e93abc')}</p>
     {outline.volume && <p>{consentCopy.text('/source_a76b71b09dcd35e680a23483')} · {outline.volume.title} · #{outline.volume.nodeId}</p>}
     {outline.parent && <p>{consentCopy.text('/source_dd358c4636524a3850edcea0')} · {outline.parent}</p>}
@@ -118,10 +123,11 @@ export function OutlineChangeReview({ outline, zh }: { outline: NonNullable<McpA
 }
 
 export function DetailedSceneChangeReview({ scene, zh }: { scene: NonNullable<McpApproval['detailedScene']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
-  const actions = { add: ['新增场景', 'Add scene'], edit: ['编辑场景', 'Edit scene'], remove: ['删除场景', 'Remove scene'] } as const
+  const actions = { add: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_4625e09fb88ce1623f96067f'), edit: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_594ba2446dfc02494cb8a322'), remove: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_416f3ff63209a5aaed44a167') } as const
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-    <p>{scene.chapterTitle} · {actions[scene.action][zh ? 0 : 1]}{scene.sceneId && <> · {scene.sceneId}</>}</p>
+    <p>{scene.chapterTitle} · {actions[scene.action](lang)}{scene.sceneId && <> · {scene.sceneId}</>}</p>
     <p>{consentCopy.text('/source_f88ee7d4b3e5cb287b215bdd')}</p>
     {scene.before && <div><p>{zh ? <SfProjectMessage2 id="/source_60912cb15e307c53f6908a44" /> : 'Current scene'}</p>
       <pre className="whitespace-pre-wrap">{JSON.stringify(scene.before, null, 2)}</pre></div>}
@@ -130,46 +136,47 @@ export function DetailedSceneChangeReview({ scene, zh }: { scene: NonNullable<Mc
   </div>
 }
 
-export const LONGFORM_DRAFT_APPROVAL_BUTTONS: Partial<Record<McpApproval['name'], { zh: string; en: string }>> = {
-  storyforge_longform_draft_start: { zh: '确认开始写作', en: 'Authorize drafting' },
-  storyforge_longform_draft_continue: { zh: '确认继续写作', en: 'Authorize continuation' },
-  storyforge_longform_draft_read: { zh: '确认披露初稿原件', en: 'Disclose draft evidence' },
-  storyforge_longform_draft_control: { zh: '确认初稿任务操作', en: 'Confirm draft action' },
-  storyforge_longform_draft_adopt: { zh: '确认采纳为新卷', en: 'Adopt as a new volume' },
-  storyforge_longform_book_start: { zh: '确认开始写全书', en: 'Authorize full-book drafting' },
-  storyforge_longform_book_continue: { zh: '确认继续写全书', en: 'Continue the full-book draft' },
-  storyforge_longform_book_read: { zh: '确认披露全书原件', en: 'Disclose full-book evidence' },
-  storyforge_longform_book_control: { zh: '确认全书任务操作', en: 'Confirm full-book action' },
-  storyforge_longform_book_adopt: { zh: '确认采纳全书', en: 'Adopt the full-book draft' },
-  storyforge_longform_conversation_read: { zh: '确认披露会谈原件', en: 'Disclose conversation record' },
-  storyforge_longform_voice_change: { zh: '确认语音操作', en: 'Confirm voice action' },
-  storyforge_longform_voice_transcript_read: { zh: '共享本次识别文字', en: 'Share this transcript' },
-  storyforge_chat_player_voice_session_control: { zh: '确认语音操作', en: 'Confirm voice action' },
-  storyforge_chat_player_voice_transcript_read: { zh: '共享本次识别文字', en: 'Share this transcript' },
-  storyforge_longform_conversation_send: { zh: '确认发送会谈请求', en: 'Send conversation request' },
-  storyforge_longform_conversation_summary: { zh: '确认保存需求摘要', en: 'Save the requirements summary' },
-  storyforge_longform_conversation_start: { zh: '确认计划并开始', en: 'Approve and start the plan' },
-  storyforge_longform_conversation_stop: { zh: '确认停止当前请求', en: 'Stop the current request' },
-  storyforge_longform_conversation_resume: { zh: '确认继续原执行', en: 'Continue the original run' },
+export const LONGFORM_DRAFT_APPROVAL_BUTTONS: Partial<Record<McpApproval['name'], (locale: LangCode) => string>> = {
+  storyforge_longform_draft_start: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2527bec7cb799dc74ea80326'),
+  storyforge_longform_draft_continue: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6a42934d7594f9bf5c7c7f07'),
+  storyforge_longform_draft_read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_885ab86cffe7d1a704eff6f1'),
+  storyforge_longform_draft_control: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5740780dc2e9681fb12a1fd6'),
+  storyforge_longform_draft_adopt: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_28a0454a170910546df77b67'),
+  storyforge_longform_book_start: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5f86fe9101da688119fe52f7'),
+  storyforge_longform_book_continue: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_06465b83b55907a8e5cf1b9c'),
+  storyforge_longform_book_read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3be05edd3b210cab053bdf4e'),
+  storyforge_longform_book_control: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1e42e5a1dead604c02ab79a7'),
+  storyforge_longform_book_adopt: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_0512f3347bdfa4f23e869121'),
+  storyforge_longform_conversation_read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_eb70a08bfaee3b3d1e0f58e0'),
+  storyforge_longform_voice_change: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_81de08981c7140bb7201c962'),
+  storyforge_longform_voice_transcript_read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_c10c783cd3aadc2b95f5a86e'),
+  storyforge_chat_player_voice_session_control: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_81de08981c7140bb7201c962'),
+  storyforge_chat_player_voice_transcript_read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_c10c783cd3aadc2b95f5a86e'),
+  storyforge_longform_conversation_send: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_b2a234cd4ac1d62f2661008c'),
+  storyforge_longform_conversation_summary: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f30b9311cddcd3b6f52e4a92'),
+  storyforge_longform_conversation_start: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_45e01607366105161ea9d5bf'),
+  storyforge_longform_conversation_stop: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_fb6886d0878510f852d5770a'),
+  storyforge_longform_conversation_resume: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_be78be44a27c3d59105ba0c3'),
 }
 
 const LONGFORM_DRAFT_CONTROL_LABELS = {
-  'pause-after-step': { zh: '本步完成后暂停', en: 'Pause after the current step' },
-  'stop-current-request': { zh: '停止等待当前请求', en: 'Stop waiting for the current request' },
-  end: { zh: '结束初稿任务', en: 'End the draft' },
+  'pause-after-step': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_cc6059dda5e4e0d5005a38aa'),
+  'stop-current-request': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6a428da7f645a79509cde683'),
+  end: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9d56c951ff578154e2f82b68'),
 }
 
 const LONGFORM_MODEL_LABELS = {
-  plan: { zh: '章纲模型', en: 'Outline model' },
-  chapter: { zh: '正文模型', en: 'Prose model' },
-  foundation: { zh: '全书设定', en: 'Book foundation' },
-  volumes: { zh: '全书卷纲', en: 'Volume plan' },
-  outline: { zh: '卷内章纲和细纲', en: 'Chapter and scene outlines' },
-  prose: { zh: '逐章正文', en: 'Chapter prose' },
-  memory: { zh: '章节交接', en: 'Chapter handoffs' },
+  plan: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_21033f7c9d8f63ecbdc83b67'),
+  chapter: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a02131a4bf001e4f03a5e1b4'),
+  foundation: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_0cd713c9123d761745e02feb'),
+  volumes: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f027d599106c796a36908493'),
+  outline: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_4f88b2ff9f2b46fd548d1f0e'),
+  prose: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9274707214c93de23d1c85bf'),
+  memory: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1cf9a7396f0472d275a31c85'),
 }
 
 export function LongformDraftApproval({ review, zh }: { review: NonNullable<McpApproval['longformDraft'] | McpApproval['longformBook']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   const book = 'targetWords' in review ? review : undefined
   return <div className="mt-2 space-y-1 break-words text-sm">
@@ -185,10 +192,10 @@ export function LongformDraftApproval({ review, zh }: { review: NonNullable<McpA
       {' · '}{consentCopy.text('/source_e86b58f34d94c59cad9e5ae5')} {review.maxModelCalls}</p>}
     {'instruction' in review && review.instruction && <p className="max-h-32 overflow-auto whitespace-pre-wrap">{review.instruction}</p>}
     {'models' in review && review.models?.map(model => <p key={model.stage}>
-      {LONGFORM_MODEL_LABELS[model.stage][zh ? 'zh' : 'en']} · {model.model} · {model.destination}
+      {LONGFORM_MODEL_LABELS[model.stage](lang)} · {model.model} · {model.destination}
     </p>)}
     {'artifact' in review && review.artifact && <p>{review.artifact.filename} · {review.artifact.size} B</p>}
-    {'control' in review && review.control && <p>{LONGFORM_DRAFT_CONTROL_LABELS[review.control][zh ? 'zh' : 'en']}</p>}
+    {'control' in review && review.control && <p>{LONGFORM_DRAFT_CONTROL_LABELS[review.control](lang)}</p>}
     {'candidateHash' in review && review.candidateHash && (book
       ? <p>{consentCopy.text('/source_f19f40b61b8df2c2b82d78cc')}</p>
       : <p>{consentCopy.text('/source_97d64f1d3e8910c6eb69671b')}</p>)}
@@ -196,19 +203,20 @@ export function LongformDraftApproval({ review, zh }: { review: NonNullable<McpA
 }
 
 const LONGFORM_DISCUSSION_SOURCES = {
-  none: { zh: '会谈与作品概况', en: 'Conversation and Work overview' },
-  worldview: { zh: '世界观', en: 'Worldview' },
-  characters: { zh: '角色资料', en: 'Characters' },
-  'story-core': { zh: '故事核心', en: 'Story core' },
+  none: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_7753cd30dd9a8bec9e4882d3'),
+  worldview: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5fe0576d381dde2efb8c0ceb'),
+  characters: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_378a060168c110528a26b733'),
+  'story-core': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a4a58c9540e37de957ee30d4'),
 }
 
 export function LongformConversationApproval({ review, zh }: { review: NonNullable<McpApproval['longformConversation']>; zh: boolean }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>{review.conversationId == null ? (consentCopy.text('/source_5c2b9d30ab475ebf5d774ae5')) : `${consentCopy.text('/source_cc75b7ea82972891bb5476fc')} #${review.conversationId}`}</p>
     {'text' in review && <p className="max-h-32 overflow-auto whitespace-pre-wrap">{review.text}</p>}
     {'mode' in review && <p>{review.mode === 'plan' ? (zh ? <SfProjectMessage2 id="/source_6f1a5e201448782bdf753703" /> : 'Discussion and planning') : (consentCopy.text('/source_ffc6de3fbbd4ec0ead4f0e0c'))}
-      {review.source && <> · {LONGFORM_DISCUSSION_SOURCES[review.source][zh ? 'zh' : 'en']}</>}</p>}
+      {review.source && <> · {LONGFORM_DISCUSSION_SOURCES[review.source](lang)}</>}</p>}
     {'artifact' in review && review.artifact && <p>{review.artifact.filename} · {review.artifact.size} B</p>}
     {'runId' in review && review.runId && <p>{consentCopy.text('/source_51c09a0e0c7c12dff0a2f3b2')} #{review.runId}</p>}
     {'tasks' in review && review.tasks && <ol className="max-h-44 list-decimal overflow-auto pl-6">
@@ -219,9 +227,9 @@ export function LongformConversationApproval({ review, zh }: { review: NonNullab
 }
 
 export const LONGFORM_CANDIDATE_BUTTONS = {
-  edit: { zh: '确认保存候选修改', en: 'Save the candidate revision' },
-  adopt: { zh: '确认采纳候选', en: 'Adopt the candidate' },
-  reject: { zh: '确认拒绝候选', en: 'Reject the candidate' },
+  edit: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_13b8064b78d430a9ae0b63bc'),
+  adopt: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_727156ab0dd927c2af1d85de'),
+  reject: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_263ab8e31da0d660626fdd1b'),
 }
 
 export function LongformCandidateApproval({ review }: { review: NonNullable<McpApproval['longformCandidate']>; zh: boolean }) {
@@ -236,42 +244,42 @@ export function LongformCandidateApproval({ review }: { review: NonNullable<McpA
 }
 
 export const EDITOR_MODE_LABELS = {
-  richtext: { zh: '富文本', en: 'Rich text' },
-  preview: { zh: '实时预览', en: 'Live preview' },
-  source: { zh: 'Markdown 源码', en: 'Markdown source' },
+  richtext: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8a3aa1bb105094c9effafa12'),
+  preview: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_61bb35fe5bf6412c42ec762d'),
+  source: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3bb1fb1b2619641ee57a7574'),
 }
 
 export const CHAPTER_CONTEXT_LABELS = {
-  generate: { zh: '生成正文', en: 'Generate prose' },
-  continue: { zh: '续写正文', en: 'Continue prose' },
-  review: { zh: '评审基础材料', en: 'Review materials' },
+  generate: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8e42d1b16393d76a3cfcc9f0'),
+  continue: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a8801067049db1f48e42b97b'),
+  review: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_95a4cb58410974fdace37a94'),
 }
 
 export const EDITOR_POSITION_LABELS = {
-  start: { zh: '将光标移到章首', en: 'Move the caret to the start of the chapter' },
-  end: { zh: '将光标移到章末', en: 'Move the caret to the end of the chapter' },
-  before: { zh: '将光标移到这段文字前', en: 'Move the caret before this quote' },
-  after: { zh: '将光标移到这段文字后', en: 'Move the caret after this quote' },
-  select: { zh: '选择下方标出的文字', en: 'Select the marked text below' },
+  start: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5123f175f574d8cbf7b465a0'),
+  end: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a6e5b560a655f4ef6219b807'),
+  before: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_b159243f17f83f63af28c25a'),
+  after: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_754d8b6d0b12ac75b0ede899'),
+  select: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_590bd2f5ac2e642e40bc6781'),
 }
 
 export const EDITOR_FORMAT_LABELS = {
-  bold: { zh: '切换加粗', en: 'Toggle bold' },
-  italic: { zh: '切换斜体', en: 'Toggle italic' },
-  strike: { zh: '切换删除线', en: 'Toggle strikethrough' },
-  'inline-code': { zh: '切换行内代码', en: 'Toggle inline code' },
-  paragraph: { zh: '设为普通段落', en: 'Set as paragraph' },
-  heading: { zh: '切换标题级别', en: 'Toggle heading level' },
-  'bullet-list': { zh: '切换无序列表', en: 'Toggle bulleted list' },
-  'ordered-list': { zh: '切换有序列表', en: 'Toggle numbered list' },
-  blockquote: { zh: '切换引用', en: 'Toggle block quote' },
-  'code-block': { zh: '切换代码块', en: 'Toggle code block' },
-  'horizontal-rule': { zh: '插入分割线', en: 'Insert divider' },
-  'hard-break': { zh: '插入段内换行', en: 'Insert line break' },
-  'indent-list': { zh: '增加列表缩进', en: 'Indent list item' },
-  'outdent-list': { zh: '减少列表缩进', en: 'Outdent list item' },
-  'text-color': { zh: '字色', en: 'Text color' },
-  'background-color': { zh: '文字背景色', en: 'Text background color' },
+  bold: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_afce0b635d5821dc41748075'),
+  italic: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2b30305ffeb5661e3e344836'),
+  strike: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8e0f4faec83607c0b6b90843'),
+  'inline-code': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2fe0e3a311fbbaed9c02062d'),
+  paragraph: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_97326cb503019648fc7f89ab'),
+  heading: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a003b408d0a420d5f7505c29'),
+  'bullet-list': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_b9b6532492aece6adcfc2886'),
+  'ordered-list': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a7ecd7db12f1621db06aff78'),
+  blockquote: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1a8c093d8e6853b0ced5e6f3'),
+  'code-block': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8fcf87269e4a31311c6e1376'),
+  'horizontal-rule': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_c9d0c15cb33a56932aea7738'),
+  'hard-break': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_24609081957c5cb104b4dc39'),
+  'indent-list': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d460f7be4da413302ed04b28'),
+  'outdent-list': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5d3f6d88260ce523aea2a534'),
+  'text-color': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e934475a22771b45ea4509db'),
+  'background-color': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_cdb1f7fb74640817d05e0f37'),
 }
 
 export function CharacterReferenceList({ records, zh }: { records: NonNullable<NonNullable<McpApproval['character']>['affected']>; zh: boolean }) {
