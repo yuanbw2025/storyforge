@@ -1,5 +1,7 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { describe, expect, it } from 'vitest'
-import { normalizeUnified } from '../../src/lib/import/unified-merge'
+import { buildRollingContext, normalizeUnified } from '../../src/lib/import/unified-merge'
 
 describe('R-GF: golden-finger import classification', () => {
   it('moves a generic golden-finger pseudo character into the only protagonist abilities', () => {
@@ -72,4 +74,22 @@ describe('R-GF: golden-finger import classification', () => {
     expect(normalized.characters).toHaveLength(1)
     expect(normalized.characters?.[0].name).toBe('系统精灵小白')
   })
+})
+
+it.each(SUPPORTED_LOCALES)('keeps original document content in localized concept and rolling context labels (%s)', async locale => {
+  await prepareProjectCopyLocale(locale)
+  const name = '林尘 {p1}', description = 'source · 原文 {p0}'
+  const source = { characters: [
+    { name, roleWeight: 'main', abilities: '基础剑术' },
+    { name: '金手指设定', shortDescription: description },
+  ] }
+  const before = structuredClone(source)
+  const result = normalizeUnified(source, { sourceText: description, chunkIndex: 0, options: [], locale })
+  const copy = projectCopyTranslator(locale)
+  expect(result.characters).toHaveLength(1)
+  expect(result.characters?.[0].name).toBe(name)
+  expect(result.characters?.[0].abilities).toContain(description)
+  expect(result.characters?.[0].abilities).toContain(copy.text('/source_188a5aab40ff7a09a0ed994a'))
+  expect(buildRollingContext(result, locale)).toContain(copy.text('/source_f48f0a031b4758d9db956e52', { p0: 1 }))
+  expect(source).toEqual(before)
 })

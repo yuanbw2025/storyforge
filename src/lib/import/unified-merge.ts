@@ -85,8 +85,9 @@ export function normalizeNonCharacterConcepts(input: UnifiedParseResult, locale?
   const conceptText = conceptTexts.join('\n')
   const protagonists = kept.filter(c => isProtagonistLike(c.roleWeight))
   if (protagonists.length === 1) {
-    protagonists[0].abilities = appendText(protagonists[0].abilities, conceptText)
-    return { ...input, characters: kept }
+    const protagonist = protagonists[0]
+    const updated = { ...protagonist, abilities: appendText(protagonist.abilities, conceptText) }
+    return { ...input, characters: kept.map(row => row === protagonist ? updated : row) }
   }
 
   return {
