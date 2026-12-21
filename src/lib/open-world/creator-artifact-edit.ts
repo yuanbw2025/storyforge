@@ -1817,7 +1817,7 @@ async function assertFrozenCreatorEditAgentExecutionV1(
 ): Promise<FrozenCreatorEditAgentExecutionV1> {
   await assertAgentSkillExecutionBindingIntegrityV2(
     input.executionBinding,
-    '文字开放世界 Creator Artifact 修改 frozen binding',
+    new SfProjectCopyText('/source_3d99af6b21b717351d0c50ed', '文字开放世界 Creator Artifact 修改 frozen binding'),
   )
   const frozenSkill = projectFrozenAgentSkillDefinitionV1(input.executionBinding)
   const formalBinding = await assertFormalAIEntrySnapshotIntegrityV1(

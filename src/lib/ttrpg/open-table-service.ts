@@ -1309,7 +1309,7 @@ export async function previewTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV
     sourceRef: { sessionKey: f.runtime.sessionKey, sequence: f.state.lastSequence + 1 } })
   const question = message.questionKey && run.tableMessages?.find(item => item.messageKey === message.questionKey)
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('讨论读取期间状态已变化，请重新读取')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfProjectCopyText('/source_273dcc6332ae86433f8e0bd0', '讨论读取期间状态已变化，请重新读取'))
   return { head, message, question: question ? { text: question.text, key: question.messageKey } : null }
 }
 export async function readTtrpgOpenTableMessageReceiptV1(input: TtrpgOpenTableInputV1 & { submissionKey: string }) {

@@ -295,7 +295,7 @@ function parseReviewerIdentity(
   )
   if (value.correlatedJudge !== false) throw new SfProjectCopyError("/source_212a84f9160a52fbd62c7c9d", '候选语义终验不得使用相关 judge。')
   const skill = getAgentSkillV1(reviewSkillId(domain), domain)
-  assertAgentSkillExecutionBindingV1(value.executionBinding as any, skill, '候选语义 reviewer execution binding')
+  assertAgentSkillExecutionBindingV1(value.executionBinding as any, skill, new SfProjectCopyText('/source_d91866dd9917d9e93f9dab11', '候选语义 reviewer execution binding'))
   const promptVersion = nonEmptyString(value.promptVersion, new SfProjectCopyText("/source_6c96e7b9b909e1b6b2c200f5",'候选语义 reviewer.promptVersion'), 120)
   if (promptVersion !== skill.promptVersion) throw new SfProjectCopyError("/source_92aa32d56bb192302802497d", '候选语义 reviewer Prompt 版本已变化。')
   return {

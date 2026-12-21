@@ -1,3 +1,4 @@
+import { ProjectCopyText as NativeText } from '../../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { LangCode } from '../../../i18n/catalog'
 import { detailGenerationTranslatorV1 } from '../../../i18n/detail-generation-source'
@@ -246,7 +247,7 @@ export async function buildDetailedOutlineGenerationRunContractV3(input: {
       ...(target.adoptionExtension ? { adoptionExtension: target.adoptionExtension } : {}),
     })),
   })
-  await assertAgentSkillExecutionBindingIntegrityV2(binding, '细纲正式生成 binding')
+  await assertAgentSkillExecutionBindingIntegrityV2(binding, new NativeText('/source_10adad0392eccf6544489de8', '细纲正式生成 binding'))
   return {
     ...baseContract,
     version: 3,
@@ -287,7 +288,7 @@ export function assertDetailedOutlineGenerationExecutionBindingV1(
   assertAgentSkillExecutionBindingV1(
     skillBinding,
     getAgentSkillV1('outline.details', 'outline'),
-    '细纲生成',
+    new NativeText('/source_dd452055696ddcd2f298f7e5', '细纲生成'),
   )
 }
 
@@ -377,7 +378,7 @@ export async function beginDetailedOutlineGenerationGatewayStepV1(input: {
   const frozenSkillBinding = input.snapshot.contract.executionBindings?.[0]
   if (frozenSkillBinding?.version === 2) {
     const { stepId: _stepId, formalEntry: _formalEntry, instructionLocale: _instructionLocale, ...skillBinding } = frozenSkillBinding
-    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, '细纲 required Gateway binding')
+    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, new NativeText('/source_e0926448d152ed5c0fd10b66', '细纲 required Gateway binding'))
   }
   const execution = detailedOutlineGatewayExecutionFromAssemblyV1(input.assembled)
   if (!execution) throw new SfProjectCopyError("/source_489df6310dfcea6ed421e7fb", '正式细纲生成缺少 required Context Gateway 执行结果。')

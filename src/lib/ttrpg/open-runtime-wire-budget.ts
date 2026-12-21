@@ -1,3 +1,4 @@
+import { captureProjectCopyParameter as copyArgument } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
@@ -41,7 +42,7 @@ export function estimateTtrpgOpenRuntimeInputTokensV1(value: unknown): number {
   const messages = p.list(rendered.messages, new SfForwardedCopy3("/source_dddc6859d2fe67baed1d00e3",'runtime request messages'), (value, label) => {
     const message = p.record(value, ['role', 'content'], label)
     p.oneOf(message.role, ['system', 'user', 'assistant'], label + '.role')
-    if (typeof message.content !== 'string') p.fail(label + '.content: 必须是原始文本')
+    if (typeof message.content !== 'string') p.fail(((p0) => new SfForwardedCopy3('/source_a102cb3a97a1bd290340917e', `${p0}.content: 必须是原始文本`, { p0 }))(copyArgument(label)))
     return message
   }, 100, 1)
   // Match the complete visible wire, including JSON/message packaging. The

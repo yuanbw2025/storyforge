@@ -122,7 +122,7 @@ export async function executeTextOpenWorldRuntimeAISkillV1(input: {
   if (!Array.isArray(input.messages) || input.messages.length === 0) fail(new SfProjectCopyText("/source_0202541d0a511a82b892e882",'messages 不能为空'))
   await assertAgentSkillExecutionBindingIntegrityV2(
     input.executionBinding,
-    '文字开放世界运行时 AI frozen binding',
+    new SfProjectCopyText('/source_29286abe5a2ec77f61bf42d9', '文字开放世界运行时 AI frozen binding'),
   )
   const registered = getTextOpenWorldRuntimeAISkillContractV1(input.skillId)
   if (input.executionBinding.skillId !== registered.skillId) fail(new SfProjectCopyText("/source_8b1ab6d2b7e931ef1198d819",'请求的 Skill 与冻结 binding 不匹配'))

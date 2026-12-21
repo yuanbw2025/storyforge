@@ -214,7 +214,7 @@ function assertChapterPostAdoptionExecutionBindingsV1(snapshot: AgentRunSnapshot
         ? { ...ORGANIZATION_SKILL_V1_LEGACY, label: '章节六域证据整理', promptVersion: 'chapter-organization-v1' }
         : ORGANIZATION_SKILL_V1_LEGACY)
       : ORGANIZATION_SKILL_V1
-    assertAgentSkillExecutionBindingV1(organizationBinding, organizationSkill, '章节七域整理执行绑定')
+    assertAgentSkillExecutionBindingV1(organizationBinding, organizationSkill, new ProjectCopyText('/source_a6b4fbfbf1aa4c39411c8cab', '章节七域整理执行绑定'))
   }
   if (selected.has('memory')) {
     if (!memory) throw new SfProjectCopyError("/source_93620c8ef10ec2e5416e8a9c", '正文后处理缺少章节记忆 Skill/Prompt 执行绑定。')
@@ -222,7 +222,7 @@ function assertChapterPostAdoptionExecutionBindingsV1(snapshot: AgentRunSnapshot
     const { stepId: _memoryStepId, instructionLocale: _memoryLocale, promptExecution: _memoryPrompt, ...memoryBinding } = memory
     const memorySkill = memoryBinding.skillId === MEMORY_SKILL_V1_LEGACY.id
       ? MEMORY_SKILL_V1_LEGACY : MEMORY_SKILL_V1
-    assertAgentSkillExecutionBindingV1(memoryBinding, memorySkill, '章节记忆执行绑定')
+    assertAgentSkillExecutionBindingV1(memoryBinding, memorySkill, new ProjectCopyText('/source_c44b380fc087e5071876e20f', '章节记忆执行绑定'))
   }
   const consistency = bindings.get(CHAPTER_POST_ADOPTION_STEP_IDS_V1.consistency)
   const requiresConsistency = selected.has('consistency')
@@ -230,7 +230,7 @@ function assertChapterPostAdoptionExecutionBindingsV1(snapshot: AgentRunSnapshot
   if (consistency) {
     const { stepId: _consistencyStepId, ...consistencyBinding } = consistency
     if (consistencyBinding.version !== 1) throw new SfProjectCopyError("/source_f95c0940bbc540d268291bdc", '正文一致性守卫当前只接受 V1 Skill 执行绑定。')
-    assertAgentSkillExecutionBindingV1(consistencyBinding, CONSISTENCY_SKILL_V1, '正文一致性守卫执行绑定')
+    assertAgentSkillExecutionBindingV1(consistencyBinding, CONSISTENCY_SKILL_V1, new ProjectCopyText('/source_abf91addf5a77e0909db03df', '正文一致性守卫执行绑定'))
   }
 }
 

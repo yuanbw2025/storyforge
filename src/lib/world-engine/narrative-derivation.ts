@@ -76,7 +76,7 @@ export async function deriveNarrativeNovelToWorldV4(input: DeriveNovelToWorldInp
   const source = await captureIndependent(sourceScope, request.selectedTables)
   if (request.expectedSourceRevision) {
     const expected = await verifyWorkspaceContentRevisionV1(request.expectedSourceRevision, { scope: sourceScope, worldGroupId: null })
-    if (!expected.fresh) throw new NovelWorldDerivationConflictError('[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
+    if (!expected.fresh) throw new NovelWorldDerivationConflictError(new SfProjectCopyText('/source_10ad4940b8bec9897360439c', '[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿'))
   }
   const sourceJson = sourceState(source), sourceContentHash = await hashNarrativeValueV1(source.transfer)
   const projection = await projectNarrativeDomainCaptureV1(source.capture, { branchKey: 'canon' })

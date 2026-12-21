@@ -1927,10 +1927,10 @@ async function latestTextAdventureVisualReviewRow(buildId: number, authorOperati
 export async function readTextAdventureHumanVisualReviewWorkspaceV1(input: { scope: WorkspaceScope; productBuildId: number }) {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
-  if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail('Build 不存在或跨 Work')
+  if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText('/source_c2bcd22febfe76cb0b4104fc', 'Build 不存在或跨 Work'))
   const resolved = await resolveTextAdventureHumanVisualInputsV1({ scope, build })
   const latest = await latestTextAdventureVisualReviewRow(build.id!)
-  if (latest && !await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) fail('人工审图回执跨 Work')
+  if (latest && !await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) fail(new SfProjectCopyText('/source_4c9bfe56a7c75838a4b0ef08', '人工审图回执跨 Work'))
   const receipt = latest ? await verifyTextAdventureHumanVisualReviewGateV1(latest, resolved) : null
   return { ...resolved, receipt }
 }
@@ -2265,7 +2265,7 @@ export async function recordProductBuildMainRoutePlaythroughV1(input: {
     if (input.expectedReviewedStreamHash !== undefined) {
       const currentActionEvidence = session.kind === 'text-adventure' ? await createHumanPlaytestActionEvidence(currentEvents) : []
       const currentStream = humanPlaytestEventStreamProjection(await createRouteEvidence(currentRouteEvents), currentActionEvidence)
-      if (await hashProductProductionValueV2(currentStream) !== input.expectedReviewedStreamHash) fail('试玩路线在写入回执前已变化')
+      if (await hashProductProductionValueV2(currentStream) !== input.expectedReviewedStreamHash) fail(new SfProjectCopyText('/source_a3825da20adbfadaaa67ab39', '试玩路线在写入回执前已变化'))
     }
     await assertAvgPrototypeBuildWriteEnabledV1(scope, build.id!, brief)
     if (input.expectedPriorReceiptHash !== undefined) {
