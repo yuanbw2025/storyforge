@@ -1,8 +1,8 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { prepareScreenplayGenerationLocaleV1, screenplayGenerationTextV1, screenplayRoleLabelV1 } from '../../i18n/screenplay-generation'
 import { LocalizedDomainError } from '../../i18n/domain-error'
-import { ScreenplayMessageErrorV1, screenplayDiagnosticTextV1, screenplayDiagnosticLabelV1, screenplayOwnedDiagnosticParamV1 } from '../../i18n/screenplay-diagnostics'
+import { ScreenplayMessageErrorV1, screenplayDiagnosticTextV1, screenplayValidatorLabelV1, screenplayDiagnosticLabelV1, screenplayOwnedDiagnosticParamV1 } from '../../i18n/screenplay-diagnostics'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import Dexie, { type Transaction } from 'dexie'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from '../agent/run/creation-response-evidence'
@@ -182,16 +182,16 @@ interface ScreenplayProfessionalIntentV1 {
 }
 
 const STAGES = {
-  'source-analysis': { skillId: 'adaptation.source-analysis', stepId: 'screenplay-professional:source-analysis', category: 'screenplay.source-analysis', role: '改编资料编辑' },
-  'causal-graph': { skillId: 'adaptation.causal-graph', stepId: 'screenplay-professional:causal-graph', category: 'screenplay.causal-graph', role: '故事分析师' },
-  'adaptation-brief': { skillId: 'screenplay.adaptation-brief', stepId: 'screenplay-professional:adaptation-brief', category: 'screenplay.adaptation-brief', role: '改编编辑' },
-  'decision-pass': { skillId: 'screenplay.decision-pass', stepId: 'screenplay-professional:decision-pass', category: 'screenplay.decision-pass', role: '改编编辑' },
-  'beat-sheet': { skillId: 'screenplay.beat-sheet', stepId: 'screenplay-professional:beat-sheet', category: 'screenplay.beat-sheet', role: '结构编剧' },
-  'scene-card': { skillId: 'screenplay.scene-card', stepId: 'screenplay-professional:scene-card', category: 'screenplay.scene-card', role: '场景设计师' },
-  'scene-draft': { skillId: 'screenplay.scene-draft', stepId: 'screenplay-professional:scene-draft', category: 'screenplay.scene-draft', role: '场景编剧' },
-  'grounding-review': { skillId: 'screenplay.grounding-review', stepId: 'screenplay-professional:grounding-review', category: 'screenplay.grounding-review', role: '改编连续性编辑' },
-  'dramaturgy-review': { skillId: 'screenplay.dramaturgy-review', stepId: 'screenplay-professional:dramaturgy-review', category: 'screenplay.dramaturgy-review', role: '剧本编辑' },
-  'targeted-rewrite': { skillId: 'screenplay.targeted-rewrite', stepId: 'screenplay-professional:targeted-rewrite', category: 'screenplay.targeted-rewrite', role: '修订编剧' },
+  'source-analysis': { skillId: 'adaptation.source-analysis', stepId: 'screenplay-professional:source-analysis', category: 'screenplay.source-analysis' },
+  'causal-graph': { skillId: 'adaptation.causal-graph', stepId: 'screenplay-professional:causal-graph', category: 'screenplay.causal-graph' },
+  'adaptation-brief': { skillId: 'screenplay.adaptation-brief', stepId: 'screenplay-professional:adaptation-brief', category: 'screenplay.adaptation-brief' },
+  'decision-pass': { skillId: 'screenplay.decision-pass', stepId: 'screenplay-professional:decision-pass', category: 'screenplay.decision-pass' },
+  'beat-sheet': { skillId: 'screenplay.beat-sheet', stepId: 'screenplay-professional:beat-sheet', category: 'screenplay.beat-sheet' },
+  'scene-card': { skillId: 'screenplay.scene-card', stepId: 'screenplay-professional:scene-card', category: 'screenplay.scene-card' },
+  'scene-draft': { skillId: 'screenplay.scene-draft', stepId: 'screenplay-professional:scene-draft', category: 'screenplay.scene-draft' },
+  'grounding-review': { skillId: 'screenplay.grounding-review', stepId: 'screenplay-professional:grounding-review', category: 'screenplay.grounding-review' },
+  'dramaturgy-review': { skillId: 'screenplay.dramaturgy-review', stepId: 'screenplay-professional:dramaturgy-review', category: 'screenplay.dramaturgy-review' },
+  'targeted-rewrite': { skillId: 'screenplay.targeted-rewrite', stepId: 'screenplay-professional:targeted-rewrite', category: 'screenplay.targeted-rewrite' },
 } as const
 
 export const screenplayStageModelCategoryV1 = (stage: ScreenplayProfessionalStageV1) => STAGES[stage].category
@@ -202,13 +202,13 @@ const DECISION_KEYS = ['stableKey', 'action', 'sourceFactKeys', 'targetKeys', 'r
 const BRIEF_KEYS = ['version', 'coreTheme', 'dominantEmotion', 'mustKeep', 'mayCut', 'mayMerge', 'mayReorder', 'allowedAdditions', 'audience', 'rating', 'targetScale', 'narrativePerspective', 'timeBudget', 'costLimit', 'deviationNotes', 'unresolvedQuestions', 'assumptions'] as const
 const SCENE_KEYS = ['stableKey', 'planSectionKey', 'episodeNumber', 'sceneNumber', 'intExt', 'location', 'timeOfDay', 'summary', 'estimatedSeconds', 'sourceUnitKeys', 'blocks'] as const
 
-function exact(value: unknown, keys: readonly string[], label: string): asserts value is Record<string, any> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ScreenplayMessageErrorV1('msg_f148b1f768', { p0: screenplayDiagnosticLabelV1(label) })
+function exact(value: unknown, keys: readonly string[], label: string | ProjectCopyText): asserts value is Record<string, any> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ScreenplayMessageErrorV1('msg_f148b1f768', { p0: screenplayValidatorLabelV1(label) })
   const actual = Object.keys(value)
   if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
     const unknown = actual.filter(key => !keys.includes(key))
     const missing = keys.filter(key => !actual.includes(key))
-    throw new ScreenplayMessageErrorV1('msg_b1a6758e1e', { p0: screenplayDiagnosticLabelV1(label), p1: locale=>unknown.length?screenplayDiagnosticTextV1(locale,'unknownFields',{p0:unknown.join('、')}):'', p2: locale=>missing.length?screenplayDiagnosticTextV1(locale,'missingFields',{p0:missing.join('、')}):'' })
+    throw new ScreenplayMessageErrorV1('msg_b1a6758e1e', { p0: screenplayValidatorLabelV1(label), p1: locale=>unknown.length?screenplayDiagnosticTextV1(locale,'unknownFields',{p0:unknown.join('、')}):'', p2: locale=>missing.length?screenplayDiagnosticTextV1(locale,'missingFields',{p0:missing.join('、')}):'' })
   }
 }
 
@@ -244,7 +244,7 @@ function parseEdge(value: unknown): asserts value is AdaptationCausalEdgeCandida
 }
 
 function parseDecision(value: unknown): asserts value is AdaptationDecisionCandidateV1 {
-  exact(value, DECISION_KEYS, 'Decision'); stableKey(value.stableKey, 'Decision.stableKey')
+  exact(value, DECISION_KEYS, new ProjectCopyText('/source_640ae4baf96061fee1798e91', 'Decision')); stableKey(value.stableKey, 'Decision.stableKey')
   if (!['keep', 'cut', 'merge', 'reorder', 'externalize', 'add'].includes(value.action)) throw new ScreenplayMessageErrorV1('msg_ad439fefb6')
   stringArray(value.sourceFactKeys, 'Decision.sourceFactKeys', value.action === 'add'); stringArray(value.targetKeys, 'Decision.targetKeys', true)
   if (typeof value.rationale !== 'string' || !value.rationale.trim()) throw new ScreenplayMessageErrorV1('msg_0461bae1df')
@@ -267,8 +267,8 @@ export function parseScreenplayProfessionalPayloadV1(stage: ScreenplayProfession
   if (stage === 'source-analysis') { assertCandidateBatchV1(value, parseFact, 'SourceFact', false, 500); return structuredClone(value) }
   if (stage === 'causal-graph') { assertCandidateBatchV1(value, parseEdge, 'CausalEdge', false, 1_000); return structuredClone(value) }
   if (stage === 'adaptation-brief') { exact(value, BRIEF_KEYS, 'Brief'); assertAdaptationBriefV1(value as AdaptationBriefV1); return structuredClone(value as AdaptationBriefV1) }
-  if (stage === 'decision-pass') { assertCandidateBatchV1(value, parseDecision, 'Decision', false, 1_000); return structuredClone(value) }
-  if (stage === 'beat-sheet') { assertCandidateBatchV1(value, assertScreenplayBeatCandidateV1, 'Beat', false, 500); return structuredClone(value) }
+  if (stage === 'decision-pass') { assertCandidateBatchV1(value, parseDecision, new ProjectCopyText('/source_640ae4baf96061fee1798e91', 'Decision'), false, 1_000); return structuredClone(value) }
+  if (stage === 'beat-sheet') { assertCandidateBatchV1(value, assertScreenplayBeatCandidateV1, new ProjectCopyText('/source_ecbcc059d8765d6deadb6361', 'Beat'), false, 500); return structuredClone(value) }
   if (stage === 'scene-card') { assertCandidateBatchV1(value, assertScreenplaySceneCardCandidateV1, 'SceneCard', false, 2_000); return structuredClone(value) }
   if (stage === 'scene-draft') { parseScene(value); return structuredClone(value) }
   if (stage === 'grounding-review') { assertCandidateBatchV1<ScreenplayReviewIssueCandidateV1>(value, item => assertScreenplayReviewIssueCandidateV1(item, 'grounding'), 'GroundingIssue', true, 1_000); return structuredClone(value) }

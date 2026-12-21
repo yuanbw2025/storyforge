@@ -1,9 +1,9 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { isLangCode } from '../../i18n/catalog'
 import type { LangCode } from '../../i18n/catalog'
 import { LocalizedDomainError } from '../../i18n/domain-error'
 import { prepareComicGenerationLocaleV1, comicGenerationTextV1, comicRoleLabelV1 } from '../../i18n/comic-generation'
-import { ComicMessageErrorV1, comicDiagnosticLabelV1, comicDiagnosticTextV1 } from '../../i18n/comic-diagnostics'
+import { ComicMessageErrorV1, comicValidatorLabelV1, comicDiagnosticLabelV1, comicDiagnosticTextV1 } from '../../i18n/comic-diagnostics'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import Dexie, { type Transaction } from 'dexie'
 import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from '../agent/run/creation-response-evidence'
@@ -117,18 +117,18 @@ interface ComicProfessionalIntentV1 {
 }
 
 const STAGES = {
-  'source-analysis': { skillId: 'adaptation.source-analysis', role: '改编资料编辑' },
-  'causal-graph': { skillId: 'adaptation.causal-graph', role: '故事因果分析师' },
-  'adaptation-brief': { skillId: 'comic.adaptation-brief', role: '漫画改编编辑' },
-  'decision-pass': { skillId: 'comic.decision-pass', role: '漫画改编编辑' },
-  'script-adaptation': { skillId: 'comic.script-adaptation', role: '漫画脚本师' },
-  'page-rhythm': { skillId: 'comic.page-rhythm', role: '分页节奏编辑' },
-  'panel-plan': { skillId: 'comic.panel-plan', role: '分镜师' },
-  'visual-bible': { skillId: 'comic.visual-bible', role: '美术设定总监' },
-  'image-request': { skillId: 'comic.image-request', role: '图像请求编排师' },
-  'visual-continuity-review': { skillId: 'comic.visual-continuity-review', role: '媒资证据与视觉连续性监修' },
-  'targeted-repair': { skillId: 'comic.targeted-repair', role: '单格修复编排师' },
-  'page-review': { skillId: 'comic.page-review', role: '漫画页审编辑' },
+  'source-analysis': { skillId: 'adaptation.source-analysis' },
+  'causal-graph': { skillId: 'adaptation.causal-graph' },
+  'adaptation-brief': { skillId: 'comic.adaptation-brief' },
+  'decision-pass': { skillId: 'comic.decision-pass' },
+  'script-adaptation': { skillId: 'comic.script-adaptation' },
+  'page-rhythm': { skillId: 'comic.page-rhythm' },
+  'panel-plan': { skillId: 'comic.panel-plan' },
+  'visual-bible': { skillId: 'comic.visual-bible' },
+  'image-request': { skillId: 'comic.image-request' },
+  'visual-continuity-review': { skillId: 'comic.visual-continuity-review' },
+  'targeted-repair': { skillId: 'comic.targeted-repair' },
+  'page-review': { skillId: 'comic.page-review' },
 } as const
 
 const COMIC_MODEL_TIMEOUT_MS = 180_000
@@ -138,11 +138,11 @@ const EDGE_KEYS = ['stableKey', 'fromFactKey', 'toFactKey', 'relation', 'rationa
 const DECISION_KEYS = ['stableKey', 'action', 'sourceFactKeys', 'targetKeys', 'rationale'] as const
 const BRIEF_KEYS = ['version', 'coreTheme', 'dominantEmotion', 'mustKeep', 'mayCut', 'mayMerge', 'mayReorder', 'allowedAdditions', 'audience', 'rating', 'targetScale', 'narrativePerspective', 'timeBudget', 'costLimit', 'deviationNotes', 'unresolvedQuestions', 'assumptions'] as const
 
-function exact(value: unknown, keys: readonly string[], label: string): asserts value is Record<string, any> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ComicMessageErrorV1('msg_e0c6fb2617', { p0: comicDiagnosticLabelV1(label) })
+function exact(value: unknown, keys: readonly string[], label: string | ProjectCopyText): asserts value is Record<string, any> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ComicMessageErrorV1('msg_e0c6fb2617', { p0: comicValidatorLabelV1(label) })
   const actual = Object.keys(value)
   const unknown = actual.filter(key => !keys.includes(key)); const missing = keys.filter(key => !actual.includes(key))
-  if (unknown.length || missing.length) throw new ComicMessageErrorV1('msg_769e0c2adc', { p0: comicDiagnosticLabelV1(label), p1: locale => unknown.length ? unknown.join(locale === 'zh-CN' ? '、' : ', ') : comicDiagnosticTextV1(locale, 'msg_484d556139'), p2: locale => missing.length ? missing.join(locale === 'zh-CN' ? '、' : ', ') : comicDiagnosticTextV1(locale, 'msg_484d556139') })
+  if (unknown.length || missing.length) throw new ComicMessageErrorV1('msg_769e0c2adc', { p0: comicValidatorLabelV1(label), p1: locale => unknown.length ? unknown.join(locale === 'zh-CN' ? '、' : ', ') : comicDiagnosticTextV1(locale, 'msg_484d556139'), p2: locale => missing.length ? missing.join(locale === 'zh-CN' ? '、' : ', ') : comicDiagnosticTextV1(locale, 'msg_484d556139') })
 }
 function stable(value: unknown, label: string): asserts value is string {
   if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/.test(value)) throw new ComicMessageErrorV1('msg_a342fd2f57', { p0: comicDiagnosticLabelV1(label) })
@@ -165,7 +165,7 @@ function parseEdge(value: unknown): asserts value is AdaptationCausalEdgeCandida
   if (typeof value.rationale !== 'string' || !value.rationale.trim()) throw new ComicMessageErrorV1('msg_4a3219ff9f')
 }
 function parseDecision(value: unknown): asserts value is AdaptationDecisionCandidateV1 {
-  exact(value, DECISION_KEYS, 'Decision'); stable(value.stableKey, 'Decision.stableKey'); stableStrings(value.sourceFactKeys, 'sourceFactKeys', value.action === 'add'); stableStrings(value.targetKeys, 'targetKeys', true)
+  exact(value, DECISION_KEYS, new ProjectCopyText('/source_640ae4baf96061fee1798e91', 'Decision')); stable(value.stableKey, 'Decision.stableKey'); stableStrings(value.sourceFactKeys, 'sourceFactKeys', value.action === 'add'); stableStrings(value.targetKeys, 'targetKeys', true)
   if (!['keep', 'cut', 'merge', 'reorder', 'externalize', 'add'].includes(value.action) || typeof value.rationale !== 'string' || !value.rationale.trim()) throw new ComicMessageErrorV1('msg_c117f0db79')
 }
 function parseJson(raw: string): unknown {
@@ -177,14 +177,14 @@ export function parseComicProfessionalPayloadV1(stage: ComicProfessionalStageV1,
   if (stage === 'source-analysis') { assertComicCandidateBatchV1(value, parseFact, 'SourceFact', 500); return structuredClone(value) }
   if (stage === 'causal-graph') { assertComicCandidateBatchV1(value, parseEdge, 'CausalEdge', 1_000); return structuredClone(value) }
   if (stage === 'adaptation-brief') { exact(value, BRIEF_KEYS, 'Brief'); assertAdaptationBriefV1(value as AdaptationBriefV1); return structuredClone(value as AdaptationBriefV1) }
-  if (stage === 'decision-pass') { assertComicCandidateBatchV1(value, parseDecision, 'Decision', 1_000); return structuredClone(value) }
-  if (stage === 'script-adaptation') { assertComicCandidateBatchV1(value, assertComicScriptBeatCandidateV1, 'script beat', 1_000); return structuredClone(value) }
-  if (stage === 'page-rhythm') { assertComicCandidateBatchV1(value, assertComicPagePlanCandidateV1, 'page plan', 1_000); return structuredClone(value) }
-  if (stage === 'panel-plan') { assertComicCandidateBatchV1(value, assertComicPanelPlanCandidateV1, 'panel plan', 20_000); return structuredClone(value) }
+  if (stage === 'decision-pass') { assertComicCandidateBatchV1(value, parseDecision, new ProjectCopyText('/source_640ae4baf96061fee1798e91', 'Decision'), 1_000); return structuredClone(value) }
+  if (stage === 'script-adaptation') { assertComicCandidateBatchV1(value, assertComicScriptBeatCandidateV1, new ProjectCopyText('/source_994751dbb7bf6179d361602d', 'script beat'), 1_000); return structuredClone(value) }
+  if (stage === 'page-rhythm') { assertComicCandidateBatchV1(value, assertComicPagePlanCandidateV1, new ProjectCopyText('/source_e5c794048ee4d3a5e7814768', 'page plan'), 1_000); return structuredClone(value) }
+  if (stage === 'panel-plan') { assertComicCandidateBatchV1(value, assertComicPanelPlanCandidateV1, new ProjectCopyText('/source_bcea1e5755492feb426cc50b', 'panel plan'), 20_000); return structuredClone(value) }
   if (stage === 'visual-bible') { assertComicVisualBibleCandidateV1(value); return structuredClone(value) }
   if (stage === 'image-request') { assertComicImageRequestCandidateV1(value); return structuredClone(value) }
   if (stage === 'targeted-repair') { assertComicRepairRequestCandidateV1(value); return structuredClone(value) }
-  assertComicCandidateBatchV1(value, assertComicReviewIssueCandidateV1, 'review issue', 2_000, true); return structuredClone(value)
+  assertComicCandidateBatchV1(value, assertComicReviewIssueCandidateV1, new ProjectCopyText('/source_b4fdee9afa537defb92d5c37', 'review issue'), 2_000, true); return structuredClone(value)
 }
 
 export function comicProfessionalInstructionV1(stage: ComicProfessionalStageV1, locale: LangCode = 'zh-CN'): string {

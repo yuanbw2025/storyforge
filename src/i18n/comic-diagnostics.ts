@@ -1,3 +1,4 @@
+import { ProjectCopyText } from './project-copy-value'
 import { comicUiTextV1, type ComicUiKeyV1 } from './comic-ui-text'
 import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
@@ -12,7 +13,7 @@ import es from './domains/comic-diagnostics/es.json'
 
 export const COMIC_DIAGNOSTICS = { 'zh-CN': zh, en, fr, de, it, es }
 export type ComicDiagnosticKeyV1 = keyof typeof zh
-export type ComicDiagnosticParamV1 = string | number | ((locale: LangCode) => string)
+export type ComicDiagnosticParamV1 = string | number | ProjectCopyText | ((locale: LangCode) => string)
 export type ComicDiagnosticParamsV1 = Readonly<Record<string, ComicDiagnosticParamV1>>
 const diagnosticSources = Object.entries(zh).map(([key, text]) => [key as ComicDiagnosticKeyV1, text.replace(/\{\{/g, '{').replace(/\}\}/g, '}')] as const)
 const sourceKeys = new Map(diagnosticSources.map(([key, text]) => [text, key]))
@@ -40,16 +41,21 @@ export const comicDiagnosticLabelV1 = (source: string) => (locale: LangCode): st
   }
   return source
 }
+// Keep original field identities in persisted errors. Only the display path
+// needs a prepared catalog, including for a Chinese UI and an English field.
+export function comicValidatorLabelV1(source: string | ProjectCopyText) {
+  return source instanceof ProjectCopyText ? source : comicDiagnosticLabelV1(source)
+}
 export class ComicMessageErrorV1 extends LocalizedDomainError {
   declare readonly key: ComicDiagnosticKeyV1
   declare readonly params: ComicDiagnosticParamsV1 | undefined
   constructor(key: ComicDiagnosticKeyV1, params?: ComicDiagnosticParamsV1) {
-    const resolve = (locale: LangCode) => Object.fromEntries(Object.entries(params ?? {}).map(([key, value]) => [key, typeof value === 'function' ? value(locale) : value]))
+    const resolve = (locale: LangCode) => Object.fromEntries(Object.entries(params ?? {}).map(([key, value]) => [key, value instanceof ProjectCopyText ? value.original : typeof value === 'function' ? value(locale) : value]))
     super(comicDiagnosticTextV1('zh-CN', key, resolve('zh-CN')))
     Object.defineProperties(this, { key: { value: key }, params: { value: params } })
   }
   formatNative(locale: LangCode): string {
-    return comicDiagnosticTextV1(locale, this.key, Object.fromEntries(Object.entries(this.params ?? {}).map(([key, value]) => [key, typeof value === 'function' ? value(locale) : value])))
+    return comicDiagnosticTextV1(locale, this.key, Object.fromEntries(Object.entries(this.params ?? {}).map(([key, value]) => [key, value instanceof ProjectCopyText ? value.formatNative(locale) : typeof value === 'function' ? value(locale) : value])))
   }
 }
 /** A deterministic validation report owns these messages. Captured values are
