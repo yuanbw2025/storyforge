@@ -130,7 +130,7 @@ export function EditorSection({
       </label>}
     </div>}
     {approval.importedAdaptation && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{zh ? ADAPTATION_PRODUCTS[approval.importedAdaptation.target.medium] : approval.importedAdaptation.target.medium}
+      <p>{ADAPTATION_PRODUCTS[approval.importedAdaptation.target.medium](lang)}
         {' · '}{approval.importedAdaptation.title}</p>
       <p>{approval.importedAdaptation.sourceTitle ?? (approval.importedAdaptation.title + ' · 原作')}</p>
       <details>
@@ -143,7 +143,7 @@ export function EditorSection({
       </details>}
     </div>}
     {approval.adaptation && <div className="mt-2 max-h-56 space-y-1 overflow-auto break-words text-sm">
-      <p>{zh ? ADAPTATION_PRODUCTS[approval.adaptation.medium] : approval.adaptation.medium}
+      <p>{ADAPTATION_PRODUCTS[approval.adaptation.medium](lang)}
         {approval.adaptation.title && <> · {approval.adaptation.title}</>}</p>
       <p>{approval.adaptation.unitCount} {sfProjectCopy.text('/source_50fbcd2197e68de40e503135')}
         {approval.adaptation.writtenChapterCount !== undefined && <> · {approval.adaptation.writtenChapterCount} {sfProjectCopy.text('/source_decd6901817507df1b7fcedb')}</>}</p>

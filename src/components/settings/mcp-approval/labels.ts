@@ -2,24 +2,57 @@ import type { LangCode } from '../../../i18n/catalog'
 import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { ACCEPT_ATTR } from '../../../lib/doc-parser'
 
-export const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界',
-  'character-interaction': '角色聊天', 'ai-town': 'AI 小镇', avg: 'AVG', ttrpg: '跑团' }
+export const CREATE_PRODUCT_NAMES: Record<string, (locale: LangCode) => string> = {
+  longform: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_0108b5a3de078bdd104a98f9'),
+  'short-novel': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_16538a4e468ca31b54422139'),
+  'world-engine': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_97f4a29f404287bbf4a44025'),
+  'character-interaction': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_22b735e5c74bb1573b885323'),
+  'ai-town': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_4e29953d0fcc6c7b69d144ab'),
+  avg: () => 'AVG',
+  ttrpg: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_0f6269e3d60e6a02069ccd86'),
+}
 
-export const VIEW_NAMES: Record<string, string> = { workbench: '工作台', settings: '设置', versions: '版本', backups: '数据与备份', map: '地图', geography: '地理设定' }
+export const VIEW_NAMES: Record<string, (locale: LangCode) => string> = {
+  workbench: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f9e02d3c13aaa72c56da7e17'),
+  settings: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_b2eff15c5c4bb3cfe731be39'),
+  versions: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d929451f21796c6e070c05db'),
+  backups: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_11e17ed647028b149cd1409e'),
+  map: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_41ab2e0ecbec6674679cf06c'),
+  geography: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1cc1c0e15a2014c3c0b2a794'),
+}
 
-export const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作品', worlds: '世界草稿', chapters: '正文', characters: '人物', settings: '设定' }
+export const SEARCH_NAMES: Record<string, (locale: LangCode) => string> = {
+  all: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d1be592b3d51d16781c3dee9'),
+  works: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_dcaac95cc3eda978b812277b'),
+  worlds: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_259051106072d7d9b8269197'),
+  chapters: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8ae21d45574370d0f90ee476'),
+  characters: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_666fafff5315f505178076b1'),
+  settings: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d9b0425b985b71f443eaef59'),
+}
 
-export const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档',
-  'delete-adventure-draft': '删除尚未开工的文字冒险制作草稿。保留原作品、世界和其他制作记录。',
-  'revalidate-import': '在当前作品复验导入的制作记录。保留原有用量、未完成任务和阻塞状态，不调用模型。',
+export const PRODUCTION_ACTIONS: Record<string, (locale: LangCode) => string> = {
+  pause: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_61bda4d3799d091b6c3d4903'),
+  stop: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_77ea6ed7612aeb5885e2b21c'),
+  archive: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2052e770b3d9f5e993160759'),
+  restore: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_eb9fe121bc66d11adb8de7ed'),
+  'delete-adventure-draft': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_7242f5edf30be95ba4ae47bb'),
+  'revalidate-import': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_794d6e2d48117f70d4f88335'),
 }
 
 export const SHORT_NOVEL_STAGES = {
-  brief: '创作意图', 'story-design': '故事设计', 'scene-plan': '章节卡', 'chapter-draft': '章节正文',
-  'continuity-review': '连续性审校', 'targeted-rewrite': '按审校问题重写',
+  brief: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_b12047f539ddd8ea7168a722'),
+  'story-design': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a4b297949d88da35cc5df7a5'),
+  'scene-plan': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2f5d8988a80f67e54204b14b'),
+  'chapter-draft': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9ee5668515486982f6711dc3'),
+  'continuity-review': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1dae533e287e75a7d2a205c7'),
+  'targeted-rewrite': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d375e15a3b1114503ae64423'),
 }
 
-export const ADAPTATION_PRODUCTS = { screenplay: '剧本', comic: '漫画', 'motion-drama': '漫剧素材' }
+export const ADAPTATION_PRODUCTS = {
+  screenplay: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_bcae06aed64e106a3210d048'),
+  comic: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_b32111c33ba6c0a2331b2021'),
+  'motion-drama': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_fb775683a6e1b50ed9fd05b8'),
+}
 
 export const EXTENSION_CHANGE_BUTTONS = {
   enable: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ae3e9f542587ce805ed4752f'),
