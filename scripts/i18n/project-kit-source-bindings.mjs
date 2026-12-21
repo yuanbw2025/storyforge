@@ -19,6 +19,11 @@ const originalDocuments=new Map([
   ['references/PLUGIN-DEVELOPMENT.md','docs/guides/PLUGIN-DEVELOPMENT.md'],
   ['references/MCP-BRIDGE.md','tools/mcp-bridge/README.md'],
 ])
+// Older direct links point to the original file. The current client and
+// documentation site serve the six editions from these same two roots.
+const promptName='developer-prompt.txt'
+const promptRoots=['public/workshop','website-docs/public/downloads/workshop']
+const promptDownloads=promptRoots.map(folder=>folder+'/'+promptName)
 const builder='tools/plugin-sdk/build-developer-kit.mjs'
 const projector='tools/plugin-sdk/kit-localization.mjs'
 const docs='scripts/i18n/project-documents.mjs'
@@ -79,7 +84,13 @@ export function bindCheckedKitSources(indexed,plans,manifestHash){
   const selected=new Map();let verifiedOrigins=0,retainedOrigins=0
   for(const plan of plans){
     const archive=prefixes.some(prefix=>plan.path?.startsWith(prefix))
-    const document=[...originalDocuments].find(([,source])=>source===plan.path)
+    const standalone=promptDownloads.includes(plan.path)
+    const document=[...originalDocuments].find(([name,source])=>standalone?name===promptName:source===plan.path)
+    if(standalone){
+      const source=selected.get(originalDocuments.get(promptName)??'')?.plan
+      if(!source||source.sha256!==plan.sha256||!same(source.bindings,plan.bindings)
+        ||!same(source.retained,plan.retained)||!same(source.localeHashes,plan.localeHashes))fail()
+    }
     if(!archive&&(!document||prefixes.some(prefix=>{
       const witness=selected.get(prefix+document[0])?.plan
       return !witness||witness.sha256!==plan.sha256||!same(witness.bindings,plan.bindings)
@@ -163,6 +174,15 @@ function kitPlans(root,source,editions,documents){
     }
     const origins=prefixes.map(prefix=>prefix+name)
     if(originalDocuments.get(name)===original.source&&!first.derivedGuide)origins.push(original.source)
+    if(name===promptName&&originalDocuments.get(name)===original.source&&!first.derivedGuide){
+      for(const folder of promptRoots){
+        if(sha(fs.readFileSync(path.join(root,folder,name)))!==original.sha256)fail()
+        for(const locale of locales){
+          if(sha(fs.readFileSync(path.join(root,folder,locale,name)))!==localeHashes[locale])fail()
+        }
+      }
+      origins.push(...promptDownloads)
+    }
     for(const origin of origins)plans.push({path:origin,sha256:original.sha256,bindings,localeHashes,
       retained:retained.map(item=>({...item,source:text.slice(item.start,item.end)}))})
   }

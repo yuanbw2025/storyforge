@@ -96,3 +96,25 @@ test('the source document needs both matching archives, the same reference and a
   f.plans[2].path='tools/unrelated/SKILL.md'
   assert.throws(()=>bindCheckedKitSources(f.files,f.plans,proofHash),/KIT_SOURCE_BINDING_INVALID/)
 })
+
+test('both standalone prompts require the exact source and archive witnesses for all languages',()=>{
+  const f=fixture(),name='developer-prompt.txt'
+  const paths=[prefix+name,'website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/'+name,
+    'tools/plugin-sdk/authoring/'+name,'public/workshop/'+name,'website-docs/public/downloads/workshop/'+name]
+  const plans=paths.map(path=>({...globalThis.structuredClone(f.plans[0]),path}))
+  const files=paths.slice(3).map(path=>({...globalThis.structuredClone(f.files[0]),path}))
+  const result=bindCheckedKitSources(files,plans,proofHash)
+  assert.equal(result.canonicalBindings,2)
+  assert.ok(files.every(f=>f.occurrences[1].binding==='requires-review'))
+  for(const index of [0,1,2]){
+    assert.throws(()=>bindCheckedKitSources(files,plans.filter((_,i)=>i!==index),proofHash),/KIT_SOURCE_BINDING_INVALID/)
+  }
+  for(const index of [3,4]){
+    const changed=globalThis.structuredClone(plans)
+    changed[index].localeHashes.fr=hash
+    assert.throws(()=>bindCheckedKitSources(files,changed,proofHash),/KIT_SOURCE_BINDING_INVALID/)
+    const copy=globalThis.structuredClone(files)
+    copy[index-3].sha256=proofHash
+    assert.throws(()=>bindCheckedKitSources(copy,plans,proofHash),/KIT_SOURCE_BINDING_INVALID/)
+  }
+})
