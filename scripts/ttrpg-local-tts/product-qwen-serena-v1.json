@@ -67,7 +67,7 @@
       },
       {
         "path": "src/lib/ttrpg/open-voice-execution.ts",
-        "sha256": "edff76b6769e407717c33410c6037ef140b11c2c02b705b2ddd21ffbffbbd0ec"
+        "sha256": "3284d9bf549ae18ea2f45e93bdc4df2b3a82d011cd402f09242052770e0c2c26"
       },
       {
         "path": "scripts/ttrpg-local-tts/qwen-product.py",
@@ -83,7 +83,7 @@
       },
       {
         "path": "src/lib/ttrpg/open-voice-product-profile.ts",
-        "sha256": "cab7b450e3d3a41b8a2bb5620ff11ad3f34ad614e53137817f65c86314880d4a"
+        "sha256": "3be84b40c88b31204c17ccf38029dcc977eccb207b9e000ac0ed9785a0cb0c71"
       }
     ]
   },
