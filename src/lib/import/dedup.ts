@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 /**
  * Phase 30.5 — 导入去重工具
@@ -207,7 +208,7 @@ export interface SameNameConflictInputV1 {
 export const SAME_NAME_CONFLICT_RULES_V1 = Object.freeze({
   characterAppend: '同名角色将按目标世界的既有规则合并字段内容；异名角色不受影响、不会被删除。',
   outlineMerge: '同名大纲将按目标世界的既有规则挂到该节点；异名节点不受影响、不会被删除。',
-  worldviewAppend: '同名字段的内容会按句子去重后追加到现有字段；不会覆盖原文。',
+  worldviewAppend: getProjectCopy().text('/source_157240ddad198c5846364cbd'),
 })
 
 export interface SameNameConflictItemV1 {
@@ -286,7 +287,7 @@ export function detectDocumentOutlineConflictsV1(
 // ── 5. Codex 词条候选同名汇总（032-L1-d-CODEX：只读提示，不改 adopt 语义） ──
 
 /** 与 applyCodexImportCandidates 的合并口径一致：同名已有词条只补空字段。 */
-export const CODEX_SAME_NAME_RULE_V1 = '同名已有词条只补空字段，不覆盖作者的非空内容；异名词条一律保留不动。'
+export const CODEX_SAME_NAME_RULE_V1 = getProjectCopy().text('/source_b0d5618124a43740a57a53d1')
 
 /** 与 codex-classification 的 normalizeName 同口径（NFKC + 去空白 + 小写）。 */
 function normalizeCodexNameV1(value: string): string {

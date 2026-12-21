@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import type { Location } from '../types'
 import { nanoid } from '../utils/id'
@@ -13,7 +14,7 @@ export function parseGeographyLocationsV1(raw: string): Location[] {
 }
 
 export function createGeographyLocationDraftV1(locations: ReadonlyArray<Location>, fields: Partial<LocationFields> = {}, parentId: string | null = null): Location {
-  return { id: nanoid(), name: '新地点', type: 'other', description: '', significance: '', ...fields, parentId, order: locations.length }
+  return { id: nanoid(), name: getProjectCopy().text('/source_89fa1a396d5bf0b997c13371'), type: 'other', description: '', significance: '', ...fields, parentId, order: locations.length }
 }
 
 export function geographySubtreeIdsV1(locations: ReadonlyArray<Location>, id: string): ReadonlySet<string> {

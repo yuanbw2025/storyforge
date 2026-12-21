@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { appendAgentEvent } from '../conversations'
@@ -51,21 +52,21 @@ function targetTableFor(candidate: MasterAgentDurableCandidateV1): string {
 }
 
 function contentForReport(report: MasterAgentImpactReportV1): string {
-  if (report.changed.table === 'agentEvents') return '所选关键词建议已加入独立作者草稿。正式设定和正文均未改变，未自动运行后续生成。'
+  if (report.changed.table === 'agentEvents') return getProjectCopy().text('/source_84f00e2845f33446f89f0ccc')
   const subject = `${report.agentId} → ${report.changed.table}`
   if (report.agentId === 'prose') {
     return [
-      `采纳后影响分析：${subject} 已写入。`,
-      `本章来源事实 ${report.sourceFactIds.length} 条，其中待复核 ${report.staleFactIds.length} 条。`,
-      `后续可能受影响章节 ${report.downstreamChapterIds.length} 章。`,
-      report.impactGraph ? `影响图 ${report.impactGraph.nodes.length} 个节点、${report.impactGraph.edges.length} 条边（${report.impactGraph.graphHash.slice(0, 12)}）。` : '',
-      report.requiresAuthorReview ? '请先复核事实和后续章节，再继续生成。' : '当前没有发现需要额外复核的下游对象。',
+      getProjectCopy().text('/source_f3f622e0f676b536d2929cf7', { p0: `${(subject)}` }),
+      getProjectCopy().text('/source_222dbbe6c57e2cb761b2773a', { p0: `${(report.sourceFactIds.length)}`, p1: `${(report.staleFactIds.length)}` }),
+      getProjectCopy().text('/source_1fd44fd595ee77acd84aadb5', { p0: `${(report.downstreamChapterIds.length)}` }),
+      report.impactGraph ? getProjectCopy().text('/source_558e157376122339b70cf6a7', { p0: `${(report.impactGraph.nodes.length)}`, p1: `${(report.impactGraph.edges.length)}`, p2: `${(report.impactGraph.graphHash.slice(0, 12))}` }) : '',
+      report.requiresAuthorReview ? getProjectCopy().text('/source_d6ab8680cccd3c82405fd128') : getProjectCopy().text('/source_9f774460a4601d8ca4505ab2'),
     ].join('\n')
   }
   return [
-    `采纳后影响分析：${subject} 已写入。`,
-    `本次读取的上游上下文 ${report.upstreamContextSources.length} 类，可能影响后续章节 ${report.downstreamChapterIds.length} 章。`,
-    report.requiresAuthorReview ? '上游设定变化不会自动改写正文，请作者确认影响范围后再继续。' : '当前没有发现需要额外复核的下游对象。',
+    getProjectCopy().text('/source_f3f622e0f676b536d2929cf7', { p0: `${(subject)}` }),
+    getProjectCopy().text('/source_2715073e441500475c3750b3', { p0: `${(report.upstreamContextSources.length)}`, p1: `${(report.downstreamChapterIds.length)}` }),
+    report.requiresAuthorReview ? getProjectCopy().text('/source_7d8ed7fa2c773f88a346902d') : getProjectCopy().text('/source_9f774460a4601d8ca4505ab2'),
   ].join('\n')
 }
 

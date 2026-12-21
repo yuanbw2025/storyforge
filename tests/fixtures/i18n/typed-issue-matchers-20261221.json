@@ -275,10 +275,10 @@
     },
     {
       "file": "src/lib/open-world/checkpoints.ts",
-      "sha256": "bd5a587d70409bffae5621428b73f735b7cc6103e82ed4576ce5e016428aae15",
+      "sha256": "d65a924510f916d5b970136d91b8fdcfc7c8cd4241b99a3c074c6001bf0d599b",
       "matches": [
         {
-          "line": 74,
+          "line": 75,
           "owner": "inspectTextOpenWorldRuntimeHeadV1",
           "role": "includes search",
           "group": "errors",

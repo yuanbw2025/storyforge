@@ -711,12 +711,12 @@
     },
     {
       "file": "src/lib/import/chunker.ts",
-      "sha256": "73818fb14f4e2327de95ff1fc7359c7ac65c8bac2106b430b8b20591be22fba4",
+      "sha256": "5df4a72ec9b66b1047eb56bf0eae943d0ae0cc258a9096a5269b685cbad22aac",
       "matches": [
         [
-          38,
-          1099,
-          1204,
+          39,
+          1164,
+          1269,
           "heading-parser",
           "TaggedTemplateExpression",
           "cccf0202fe0c4b6a2fe0a0880a493290271a8dd63c87c396c2c02fdf9ce05c4d"
@@ -811,12 +811,12 @@
     },
     {
       "file": "src/lib/product-production/media-transport.ts",
-      "sha256": "9d04d09b0a51446d657c1ef378e5c7fe5cd37f64464c9b63d1728aa9a70001bd",
+      "sha256": "ecc0d262ed037ed5ad76f03e567501d85d604d349d6eee9bad4a4b2e8b0c2993",
       "matches": [
         [
-          375,
-          18078,
-          18109,
+          376,
+          18143,
+          18174,
           "auth-header",
           "response.headers.authorization",
           "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"

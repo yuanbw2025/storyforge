@@ -256,108 +256,108 @@
     },
     {
       "file": "src/stores/retired-history-cleanup.ts",
-      "sha256": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "sha256": "20181ee251bb62430ec23bd2a9ef07909247611a4950299317b832ba744769f9",
       "matches": [
         [
-          11,
-          638,
-          644,
+          12,
+          700,
+          706,
           "retired-history-schema",
           "RETIRED.name",
           "9ebcd4b0bd6f0a379ebed9ffbd01ebcdab82708eab4a79569a82f9fbd7b41279"
         ],
         [
-          12,
-          696,
-          703,
+          13,
+          758,
+          765,
           "retired-history-schema",
           "RETIRED.fields.label",
           "5e740d7f83304509cb7fa909da9d0601f14a810864e7782cfce9b8890c96d44f"
         ],
         [
-          13,
-          750,
-          759,
+          14,
+          812,
+          821,
           "retired-history-schema",
           "RETIRED.fields.label",
           "0f4dc16cc0b71c96d2e930b86ae40ce50f2446082b845bd8bc0f0d73dcff8b91"
         ],
         [
-          15,
-          815,
-          821,
+          16,
+          877,
+          883,
           "retired-history-schema",
           "RETIRED.name",
           "d5ec702a7b0d6dac605fdd91263b4815375506d3818047d4f22a1eb6452e5b22"
         ],
         [
-          16,
-          871,
-          875,
+          17,
+          933,
+          937,
           "retired-history-schema",
           "RETIRED.fields.label",
           "ba40014ff496f64e755492a5c6243cc0222a5d3e4b795ecfea7c9bed809adaab"
         ],
         [
-          16,
-          903,
-          907,
+          17,
+          965,
+          969,
           "retired-history-schema",
           "ArrayLiteralExpression",
           "7b29b22454c87f29dabb8ee90142abb5dd0913697cb25ce3c6994c01178d3ecf"
         ],
         [
-          16,
-          909,
-          915,
+          17,
+          971,
+          977,
           "retired-history-schema",
           "ArrayLiteralExpression",
           "bd7e9fc2e2c1118be1b4e69e76837956bb20a49ad89061940c4937805ce23de7"
         ],
         [
-          16,
-          917,
-          921,
+          17,
+          979,
+          983,
           "retired-history-schema",
           "ArrayLiteralExpression",
           "8e2156600c774974e3de233d89f12c0a6a6a9c933ddb1fec7c508b5f426048ee"
         ],
         [
-          16,
-          923,
-          927,
+          17,
+          985,
+          989,
           "retired-history-schema",
           "ArrayLiteralExpression",
           "47ad1de36522104315b5b3dba56a4280eb7464cad165ba28d9d1f544689c25fe"
         ],
         [
-          16,
-          929,
-          933,
+          17,
+          991,
+          995,
           "retired-history-schema",
           "ArrayLiteralExpression",
           "10493d06b90f6b186f60556f8a597819b8e4ba9dcaf18b97f7d467a2e948fc50"
         ],
         [
-          16,
-          935,
-          939,
+          17,
+          997,
+          1001,
           "retired-history-schema",
           "ArrayLiteralExpression",
           "d2909f1647e7c891a8282759b2eaa961e84620ff04cda7b8b5478cb540d74fa4"
         ],
         [
-          17,
-          970,
-          976,
+          18,
+          1032,
+          1038,
           "retired-history-schema",
           "RETIRED.fields.label",
           "81a54d6edff7fb484189e051a43f5233c43934c4d3171ef434ea41cca62b26e5"
         ],
         [
-          18,
-          1022,
-          1026,
+          19,
+          1084,
+          1088,
           "retired-history-schema",
           "RETIRED.fields.label",
           "dfdcd4e5e7bb21697af2dd781e8d2ba43e734b2100eb7e8f74f4061a1051d90c"

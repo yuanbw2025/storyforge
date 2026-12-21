@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgPendingVisualWorldSourceV4 } from './visual-pending-source'
 import { db } from '../db/schema'
@@ -36,7 +37,7 @@ export async function readAvgVisualReuseOptionsV5(input:{scope:WorkspaceScope;pr
   const options=[]
   for(const artifactKey of avgVisualPlanningTargetKeysV4(brief.avgVisualPlanning.scope)){
     const rows=await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!,artifactKey]).filter(r=>r.status==='accepted').toArray()
-    if(rows.length!==1){options.push({artifactKey,available:false as const,reason:'此岗位没有唯一已确认方案'});continue}
+    if(rows.length!==1){options.push({artifactKey,available:false as const,reason:getProjectCopy().text('/source_bd5446a6a0e3e3bb910a6f35')});continue}
     try{
       const history=await sourceHistory(input.scope,build,{artifactKey,version:rows[0].version,contentHash:rows[0].contentHash}),source=avgVisualReuseDescriptorV5(history)
       if((history.candidate.version!==6&&history.candidate.version!==7)||!('visualProposalValidation' in history.candidate))throw new SfProjectCopyError("/source_a7a86e60c5ed3713f00aa6f7", '[avg-visual-reuse] V5 作者版本缺少视觉采用回执')
@@ -44,7 +45,7 @@ export async function readAvgVisualReuseOptionsV5(input:{scope:WorkspaceScope;pr
         modelPayload:(await import('../product-production/model-json-object')).parseProductionModelJsonObjectV1(history.original.rawText,String(history.original.modelRequest.taskKey)),
         authorEdited:history.candidate.visualProposalValidation.authorEdited,
         selection:{buildNumber:build.buildNumber,buildRevision:build.stateRevision,artifact:history.artifact}})
-    }catch(error){options.push({artifactKey,available:false as const,reason:error instanceof Error?error.message:'V5 历史证据不完整'})}
+    }catch(error){options.push({artifactKey,available:false as const,reason:error instanceof Error?error.message:getProjectCopy().text('/source_e4ea0b00c4c7e1f6c16bc548')})}
   }
   return {buildNumber:build.buildNumber,buildRevision:build.stateRevision,options}
 }

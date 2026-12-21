@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { withWorkshopAdoptionFailureV1 } from './workshop-presentation'
 import Dexie, { type Transaction } from 'dexie'
 import type { DetailedOutline, EmotionArc } from '../types'
@@ -30,14 +31,14 @@ export async function adoptChapterOutlineWorkshopResult(input: {
   // 作者确认的是屏幕上这份 JSON；采纳阶段不得悄悄再调用模型改写。
   const parsed = parseEnhancedDetailResult(input.raw)
   if (!parsed) {
-    return withWorkshopAdoptionFailureV1({ ok: false, sceneCount: 0, prohibitionCount: 0, reason: '无法解析场景卡 JSON' }, { kind: 'parse' })
+    return withWorkshopAdoptionFailureV1({ ok: false, sceneCount: 0, prohibitionCount: 0, reason: getProjectCopy().text('/source_9ac399fe4610e23ed4f3c1fb') }, { kind: 'parse' })
   }
   const scenes = normalizeParsedScenes(
     parsed.scenes,
     ids => [...new Set(ids.filter(id => input.validCharacterIds.has(id)))],
   )
   if (scenes.length === 0) {
-    return withWorkshopAdoptionFailureV1({ ok: false, sceneCount: 0, prohibitionCount: 0, reason: '没有可采纳的场景' }, { kind: 'empty' })
+    return withWorkshopAdoptionFailureV1({ ok: false, sceneCount: 0, prohibitionCount: 0, reason: getProjectCopy().text('/source_33c766d3484037748ae1ca69') }, { kind: 'empty' })
   }
   const prohibitions = Array.isArray(parsed.prohibitions)
     ? [...new Set(parsed.prohibitions.map(item => String(item).trim()).filter(Boolean))].slice(0, 40)
@@ -69,10 +70,10 @@ export async function adoptChapterOutlineWorkshopResult(input: {
   }, writer && { transaction: writer.transaction, bindOutlineTransaction: true }))
   if (result.written.length === 0) {
     const reason = [
-      ...result.typeErrors.map(item => `${item.field} 类型错误`),
-      ...result.fkErrors.map(item => `${item.field} 引用失效`),
+      ...result.typeErrors.map(item => getProjectCopy().text('/source_515e5d979bf9ea05f116963a', { p0: `${(item.field)}` })),
+      ...result.fkErrors.map(item => getProjectCopy().text('/source_1802fcdd8a22720558258aae', { p0: `${(item.field)}` })),
       ...result.skipped.map(item => item.reason),
-    ][0] ?? '写入未生效'
+    ][0] ?? getProjectCopy().text('/source_93cbdded8e3817f33324049b')
     return withWorkshopAdoptionFailureV1({ ok: false, sceneCount: 0, prohibitionCount: 0, reason },
       result.typeErrors.length ? { kind: 'type', field: result.typeErrors[0].field }
         : result.fkErrors.length ? { kind: 'reference', field: result.fkErrors[0].field }

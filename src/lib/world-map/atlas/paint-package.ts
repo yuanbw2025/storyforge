@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../../agent/run/hash'
 import type { AtlasGeometry } from './geometry'
@@ -19,7 +20,7 @@ export interface AtlasPaintPackageV2 {
 
 export function createAtlasPaintPackageDownload(pkg: AtlasPaintPreview) {
   return {
-    filename: '世界地图-增强底图.json',
+    filename: getProjectCopy().text('/source_64caa0d718dfc448d8b128d2'),
     blob: new Blob([JSON.stringify(pkg)], { type: 'application/json' }),
   }
 }

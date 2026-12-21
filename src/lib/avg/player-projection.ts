@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { FrozenNarrativeChoice, ProductRuntimeState } from '../types'
 
 export function splitAttributedText(text: string): { speaker: string; text: string } | null {
@@ -8,7 +9,7 @@ export function splitAttributedText(text: string): { speaker: string; text: stri
 export function projectAvgLegacyHistoryV1(state: ProductRuntimeState, speakerNames: Record<string, string>) {
   return (state.narrative?.beats ?? []).filter(beat => state.presentation?.readBeatKeys.includes(beat.beatKey)).map((beat, index) => {
     const attributed = splitAttributedText(beat.text)
-    const speaker = beat.kind === 'dialogue' ? speakerNames[beat.speakerKey ?? ''] ?? attributed?.speaker ?? '未知角色' : attributed?.speaker ?? '旁白'
+    const speaker = beat.kind === 'dialogue' ? speakerNames[beat.speakerKey ?? ''] ?? attributed?.speaker ?? getProjectCopy().text('/source_dac7876083ddd5574db9e56d') : attributed?.speaker ?? getProjectCopy().text('/source_d7ccc83c58b44901a7d25417')
     return { index, kind: 'line' as const, beatKey: beat.beatKey, speaker, text: attributed?.text ?? beat.text }
   })
 }

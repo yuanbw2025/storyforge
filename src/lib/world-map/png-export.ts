@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { generateMap, renderMap, type LayerVisibility, type MapGenConfig, type MapStylePreset, type VoronoiMapData } from './engine'
 import { parseAtlasReference, type AtlasGeometry } from './atlas/geometry'
@@ -51,7 +52,7 @@ export async function createAtlasPng(input: {
     style: style === 'sketch' ? 'sketch' : 'illustrated',
   })
   const labels = { sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }
-  return { blob: await pngFromCanvas(canvas), filename: (input.mapName || '世界') + '-' + labels[style] + '.png' }
+  return { blob: await pngFromCanvas(canvas), filename: (input.mapName || getProjectCopy().text('/source_924a5634fba4c68fd3077293')) + '-' + labels[style] + '.png' }
 }
 
 /** Native deterministic export for the saved project, using its default view. */

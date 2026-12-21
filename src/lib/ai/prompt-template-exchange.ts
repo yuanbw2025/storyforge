@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { assertPromptParameterLabels } from '../../i18n/prompt-contract.mjs'
 import { PROMPT_MODULE_KEYS } from '../types/prompt'
 import type {
@@ -203,7 +204,7 @@ export function readPromptTemplateContent(value: unknown, path = '模板', legac
   return {
     moduleKey: choice(row.moduleKey, `${path}.moduleKey`, PROMPT_MODULE_KEYS),
     promptType: text(row.promptType === undefined && legacy ? 'generate' : row.promptType, `${path}.promptType`),
-    name: text(row.name === undefined && legacy ? '导入的模板' : row.name, `${path}.name`),
+    name: text(row.name === undefined && legacy ? getProjectCopy().text('/source_64c1038042d76db74042ede9') : row.name, `${path}.name`),
     description: text(row.description === undefined && legacy ? '' : row.description, `${path}.description`),
     systemPrompt: text(row.systemPrompt, `${path}.systemPrompt`),
     userPromptTemplate: text(row.userPromptTemplate, `${path}.userPromptTemplate`),

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type {
   Character,
   ImportantLocation,
@@ -54,12 +55,12 @@ export function buildEditorEntityReferences(
       id: `character:${character.id ?? character.name}`,
       name: character.name.trim(),
       kind: 'character',
-      kindLabel: '角色',
+      kindLabel: getProjectCopy().text('/source_acae74bd42b4e88a0af84292'),
       summary: clip(character.shortDescription || character.identity || character.personality),
       details: [
-        { label: '身份', value: clip(character.identity || character.shortDescription, 100) },
-        { label: '性格', value: clip(character.personality, 100) },
-        { label: '当前目标', value: clip(character.goals || character.motivation, 100) },
+        { label: getProjectCopy().text('/source_51126a9c196e1ced015f3f9f'), value: clip(character.identity || character.shortDescription, 100) },
+        { label: getProjectCopy().text('/source_60aa84bb4ccb405283e099ce'), value: clip(character.personality, 100) },
+        { label: getProjectCopy().text('/source_d1672f5617feea027dcbf1cb'), value: clip(character.goals || character.motivation, 100) },
       ].filter(item => item.value),
     })
   }
@@ -71,11 +72,11 @@ export function buildEditorEntityReferences(
       id: `item:${item.itemName.trim().toLocaleLowerCase()}`,
       name: item.itemName.trim(),
       kind: 'item',
-      kindLabel: '物品',
-      summary: item.quantity > 0 ? `当前持有 ${item.quantity}` : '当前未持有',
+      kindLabel: getProjectCopy().text('/source_ab42f07de8c8c114c5faf0ea'),
+      summary: item.quantity > 0 ? getProjectCopy().text('/source_f6a854650c9df149d24aa012', { p0: `${(item.quantity)}` }) : getProjectCopy().text('/source_de9c4dcd970a2547ebcb15e9'),
       details: [
-        { label: '数量', value: String(item.quantity) },
-        { label: '最近记录', value: clip(latest?.chapterTitle || latest?.note, 100) },
+        { label: getProjectCopy().text('/source_177e6515a5d17fdf21a90487'), value: String(item.quantity) },
+        { label: getProjectCopy().text('/source_017a5a89ff26cab3b969bd18'), value: clip(latest?.chapterTitle || latest?.note, 100) },
       ].filter(row => row.value),
     })
   }
@@ -91,11 +92,11 @@ export function buildEditorEntityReferences(
       id: `location:${location.id ?? location.name}`,
       name: location.name.trim(),
       kind: 'location',
-      kindLabel: '地点',
+      kindLabel: getProjectCopy().text('/source_55b8aaed71d132f626a13a11'),
       summary: clip(location.description || location.significance),
       details: [
-        { label: '类型', value: tags },
-        { label: '剧情作用', value: clip(location.significance, 100) },
+        { label: getProjectCopy().text('/source_7b656ed69c4053d6ec19aeb6'), value: tags },
+        { label: getProjectCopy().text('/source_1bb04ed8b98350cf09736c24'), value: clip(location.significance, 100) },
       ].filter(row => row.value),
     })
   }

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { NarrativeCondition, ProductRuntimeState } from '../types'
@@ -22,7 +23,7 @@ function availability(state: ProductRuntimeState, action: AvgInventoryPlanV1['ac
   const owned = action.verb === 'gain' ? current.holder === AVG_UNHELD_V1 && current.quantity === 0 : current.holder === 'player' && current.quantity > 0
   const performed = action.once && values.actions[action.key].performed || action.verb === 'inspect' && current.inspected
   const enabled = isVisible && !state.narrative!.completed && owned && !performed && visible(action.enabledWhen, state)
-  return { visible: isVisible, enabled, reason: performed ? '已完成' : !owned ? '当前未持有该物件' : action.unavailableReason }
+  return { visible: isVisible, enabled, reason: performed ? getProjectCopy().text('/source_07f50d7f3254b209c25788c1') : !owned ? getProjectCopy().text('/source_204fc73aeb43500152853cec') : action.unavailableReason }
 }
 export interface AvgInventoryEntryV1 {
   instanceKey: string; category: 'item' | 'evidence'; name: string; description: string; quantity: number; inspected: boolean

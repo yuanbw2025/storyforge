@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { EditorUiErrorV1 } from '../../i18n/editor-ui'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Chapter } from '../types'
@@ -81,7 +82,7 @@ export async function planFindReplaceChangesV1(
     changes.push({ target: 'chapters', id: target.id, label: target.title,
       before: { content: chapter.content, wordCount: chapter.wordCount },
       after: { content: result.html, wordCount: result.wordCount },
-      baseline: canonicalStringify(chapter), fields: ['正文'], count: result.count })
+      baseline: canonicalStringify(chapter), fields: [getProjectCopy().text('/source_a77a84219ac1f8550683cf98')], count: result.count })
     if (args.mode === 'one') break
   }
   return changes

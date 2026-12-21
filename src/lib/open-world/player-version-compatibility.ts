@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -197,7 +198,7 @@ export async function projectTextOpenWorldPlayerVersionCompatibilityV1(input: {
     return unavailable('build-preview-excluded', {
       code: 'build-preview-excluded',
       releaseVersion: null,
-      message: '制作预览不属于正式版本目录。',
+      message: getProjectCopy().text('/source_b3d163a36767f8cb9675745e'),
     })
   }
 
@@ -206,14 +207,14 @@ export async function projectTextOpenWorldPlayerVersionCompatibilityV1(input: {
     return unavailable('unavailable', {
       code: 'current-release-missing',
       releaseVersion: null,
-      message: '当前存档绑定的正式发布不存在。',
+      message: getProjectCopy().text('/source_0b2aeb0b3e98426ef3b89eb9'),
     })
   }
   if (!await assertRecordInScope(scope, 'productReleases', currentRoot, { owner: 'work' })) {
     return unavailable('unavailable', {
       code: 'current-release-out-of-scope',
       releaseVersion: safeReleaseVersion(currentRoot),
-      message: '当前存档绑定的正式发布不属于当前作品。',
+      message: getProjectCopy().text('/source_01ae4eb291a78891ee7f86e9'),
     })
   }
 
@@ -224,14 +225,14 @@ export async function projectTextOpenWorldPlayerVersionCompatibilityV1(input: {
     return unavailable('unavailable', {
       code: 'current-release-damaged',
       releaseVersion: safeReleaseVersion(currentRoot),
-      message: '当前存档绑定的正式发布未通过完整性核验。',
+      message: getProjectCopy().text('/source_40c64d5847d77aa61dd120ce'),
     })
   }
   if (session.runtimeSourceHash !== pinned.manifest.packageHash) {
     return unavailable('unavailable', {
       code: 'session-release-binding-damaged',
       releaseVersion: pinned.release.version,
-      message: '当前存档与正式发布的冻结运行包不一致。',
+      message: getProjectCopy().text('/source_4666f76d059bbaeb1ea951f0'),
     })
   }
 
@@ -248,7 +249,7 @@ export async function projectTextOpenWorldPlayerVersionCompatibilityV1(input: {
       diagnostics.push({
         code: 'release-damaged',
         releaseVersion: safeReleaseVersion(release),
-        message: '同产品族的一个正式发布未通过完整性核验，已从可用版本中排除。',
+        message: getProjectCopy().text('/source_ddabafa6e843aff5c1c99e9e'),
       })
     }
   }

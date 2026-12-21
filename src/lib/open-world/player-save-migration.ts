@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
@@ -327,8 +328,8 @@ async function prepareMigrationV1(input: {
         stateValidatedAgainstTargetPackage: true,
       },
       warnings: [
-        '迁移会创建绑定新Release的子时间线，不会覆盖原存档。',
-        '旧事件仍只保存在原时间线；新时间线从已验证的迁移快照继续记录。',
+        getProjectCopy().text('/source_49e22bcbcf4b7dc426b1d6e7'),
+        getProjectCopy().text('/source_4f5dc8cbeaae45bd59bc7c0f'),
       ],
     },
   }
@@ -386,7 +387,7 @@ export async function migrateTextOpenWorldSaveToReleaseV1(input: {
     fail(new SfProjectCopyText("/source_e68c2fdf73bec25fd2f4942e",'迁移预演已过期，请重新预演后确认'))
   }
   const title = input.title?.trim()
-    || `${prepared.sourceSession.title} · v${prepared.targetRelease.release.version}迁移分支`
+    || getProjectCopy().text('/source_77452fdfe37ea6af93e0840a', { p0: `${(prepared.sourceSession.title)}`, p1: `${(prepared.targetRelease.release.version)}` })
   if (!title || title.length > 200) fail(new SfProjectCopyText("/source_55cd564d9d9b076e7a536c48",'迁移分支名称无效'))
   const migrationCanon = {
     ...createProductRuntimeCanonSnapshotV1({

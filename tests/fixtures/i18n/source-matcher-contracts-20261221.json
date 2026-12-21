@@ -2415,10 +2415,10 @@
     },
     {
       "file": "src/lib/avg/automatic-checkpoint.ts",
-      "sha256": "8010c169c52e429d35be3819e8de375765ccf5ebf25be783090f9b4832b7efd8",
+      "sha256": "64d93aa1b2a0f79c673ba7e2b0178326b7c4eff8329862ae8e4d41f628bd89ad",
       "matches": [
         {
-          "line": 13,
+          "line": 14,
           "owner": "ensureAvgAutomaticCheckpointV1",
           "role": "startsWith search",
           "group": "legacy",
@@ -2798,10 +2798,10 @@
     },
     {
       "file": "src/lib/import/chunker.ts",
-      "sha256": "73818fb14f4e2327de95ff1fc7359c7ac65c8bac2106b430b8b20591be22fba4",
+      "sha256": "5df4a72ec9b66b1047eb56bf0eae943d0ae0cc258a9096a5269b685cbad22aac",
       "matches": [
         {
-          "line": 37,
+          "line": 38,
           "owner": "CHAPTER_REGEX",
           "role": "regexp",
           "group": "input",
@@ -3046,17 +3046,17 @@
     },
     {
       "file": "src/lib/open-world/creator-production-preflight.ts",
-      "sha256": "b8ef04646f76d41fe6e4886e8fcb1a445227d779089754b04fd315e78ddad633",
+      "sha256": "c476d537c78bb155be08086dc221acb601a2ee6cc7845f5e0ebf61c0d8cd413c",
       "matches": [
         {
-          "line": 925,
+          "line": 926,
           "owner": "describeTextOpenWorldProviderFailureV1",
           "role": "regexp",
           "group": "errors",
           "digest": "6ce30920ab377923cff1b7dbb0fc7b6f5fe6333cbadd445354864a6a92ea0524"
         },
         {
-          "line": 929,
+          "line": 930,
           "owner": "describeTextOpenWorldProviderFailureV1",
           "role": "regexp",
           "group": "errors",
@@ -3340,7 +3340,7 @@
     },
     {
       "file": "src/lib/product-production/context.ts",
-      "sha256": "fa89a82bda66fea9843209202247d83f7e55d2b8d4812416c9096c8f29a6946a",
+      "sha256": "7a3a38d4af5b8b2ee7e1dcab4aeaf983144de33a1ddd256af59d7c95aff3d819",
       "matches": [
         {
           "line": 1176,
@@ -4475,535 +4475,535 @@
     },
     {
       "file": "src/lib/product-production/text-adventure-quality.ts",
-      "sha256": "998ac38fc73a1096f48b3b3cacca90625f76687a41cd030845f1e557ce6b9477",
+      "sha256": "839b25c11a6d03bfdcd237ff0cb0c2b47e5dc6ee6d9e36b8965e6c290731a1d8",
       "matches": [
         {
-          "line": 10,
+          "line": 12,
           "owner": "isTextAdventureReadableGlyphViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "94a2f219a7718e4b4c3d01f50d45e2eb354a718c004db55b1e7d244a759f1744"
         },
         {
-          "line": 11,
+          "line": 13,
           "owner": "isTextAdventureReadableGlyphViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "c84d71742836abda8e7bda7170125c95bdfaf2d122e0b02b04aee440b5aa09ec"
         },
         {
-          "line": 125,
+          "line": 127,
           "owner": "textAdventureSceneSpeakerAuthorityIssuesV1",
           "role": "regexp argument",
           "group": "quality",
           "digest": "93de4b21f717100b17eaaebe430917d371a15fa09bc9bb21c4ddc033d5f0efea"
         },
         {
-          "line": 209,
+          "line": 211,
           "owner": "textAdventureDialogueAttributionIssuesV1",
           "role": "regexp argument",
           "group": "quality",
           "digest": "93de4b21f717100b17eaaebe430917d371a15fa09bc9bb21c4ddc033d5f0efea"
         },
         {
-          "line": 239,
+          "line": 241,
           "owner": "textAdventureDialogueAttributionIssuesV1",
           "role": "regexp argument",
           "group": "quality",
           "digest": "c1162cad7085806c86627c512a39f222c4fe7ecdd61fe8b3ca38bf90b4038ce7"
         },
         {
-          "line": 249,
+          "line": 251,
           "owner": "textAdventureDialogueAttributionIssuesV1",
           "role": "regexp",
           "group": "quality",
           "digest": "1cb00ee4501042ab7d1dd20e1a7d231560b08fa2bed4bc3a4b54bfc46adc3e5d"
         },
         {
-          "line": 250,
+          "line": 252,
           "owner": "textAdventureDialogueAttributionIssuesV1",
           "role": "regexp",
           "group": "quality",
           "digest": "46bfa0ecf1866b3a533f8ae134d3d9f22450f86f9443ae550326267a1cbc55bc"
         },
         {
-          "line": 321,
+          "line": 323,
           "owner": "textAdventureUnauthorizedKinshipIssuesV1",
           "role": "regexp",
           "group": "quality",
           "digest": "a785db246ecfd927d5e3ed951d055cb4492a7996e2262fb9822f3f2b40f4f46c"
         },
         {
-          "line": 323,
+          "line": 325,
           "owner": "textAdventureUnauthorizedKinshipIssuesV1",
           "role": "regexp argument",
           "group": "quality",
           "digest": "b575cf5ca8876b63ae10c1fbd2c897be92af890a09490b03173a4c92a847250b"
         },
         {
-          "line": 349,
+          "line": 351,
           "owner": "isTextAdventureRecomputedQualityIssueV1",
           "role": "includes search",
           "group": "quality",
           "digest": "c8338be2cf5a5842b526d0c82c4459b32e6f0f1418b0eca68f50b216264e1a86"
         },
         {
-          "line": 350,
+          "line": 352,
           "owner": "isTextAdventureRecomputedQualityIssueV1",
           "role": "includes search",
           "group": "quality",
           "digest": "4ba4364ca4f4fc19de8b0e8e327fe11df21a2accb4e1280460821628bb402e0e"
         },
         {
-          "line": 351,
+          "line": 353,
           "owner": "isTextAdventureRecomputedQualityIssueV1",
           "role": "includes search",
           "group": "quality",
           "digest": "af77666f761361e1c44c32b42aa33e7973cc22d76bdc231ebfb79cfc618db36a"
         },
         {
-          "line": 352,
+          "line": 354,
           "owner": "isTextAdventureRecomputedQualityIssueV1",
           "role": "includes search",
           "group": "quality",
           "digest": "43de6c1809e12213016be36ef293b536505bc56e32d5ec68a57f036bd3810855"
         },
         {
-          "line": 353,
+          "line": 355,
           "owner": "isTextAdventureRecomputedQualityIssueV1",
           "role": "includes search",
           "group": "quality",
           "digest": "603f9ae02c40fcd49bca75197f5c91f6847af111252f0d363878e4b89ddd0d22"
         },
         {
-          "line": 354,
+          "line": 356,
           "owner": "isTextAdventureRecomputedQualityIssueV1",
           "role": "includes search",
           "group": "quality",
           "digest": "fdc30b564e5c433243ebf5ad9ac4768fda6aaa713e1e9199087298b9ef690022"
         },
         {
-          "line": 355,
+          "line": 357,
           "owner": "isTextAdventureRecomputedQualityIssueV1",
           "role": "includes search",
           "group": "quality",
           "digest": "497bd1231c84a99ed9d2db43742a212a5dfb00c08bad8e097b9aeeaf751ff7c5"
         },
         {
-          "line": 452,
+          "line": 454,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "f2a9a016f607bf53e89f6dd2fe78f36bd0c9dd82ad6fc883af4eac5a0604e914"
-        },
-        {
-          "line": 453,
-          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
-          "role": "regexp",
-          "group": "quality",
-          "digest": "4882302a9ad2e705628d3c72352058930baf80e8f391e23558965e8751736f4c"
         },
         {
           "line": 455,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
+          "digest": "4882302a9ad2e705628d3c72352058930baf80e8f391e23558965e8751736f4c"
+        },
+        {
+          "line": 457,
+          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
+          "role": "regexp",
+          "group": "quality",
           "digest": "61b0b4787194519c55e7abf5dfe9e04dbf6a8983b2071aa7136b7a9980b77fe8"
         },
         {
-          "line": 456,
+          "line": 458,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "1f307cc479d610651c69278f483b17232afb6fcb435507ff53526aefe0ea48f1"
         },
         {
-          "line": 459,
+          "line": 461,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "cc95247603327df046622259b5c247e45f3986cdcda5c1f20f4ec24d3117c6ad"
         },
         {
-          "line": 460,
+          "line": 462,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "a7de358f8a581a32539ebca27d07ce511fe708e819053c15389573b56c1735a1"
         },
         {
-          "line": 462,
+          "line": 464,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "0fa15de5b65537a8c9259cce477d580014a6e6042820a0e8bb284bec4a09367c"
         },
         {
-          "line": 463,
+          "line": 465,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "96102ff0ecaaff809507aeab9e8b36c3650240d6c979ae0572a53c30d6b9c992"
         },
         {
-          "line": 502,
+          "line": 504,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "074800e6a949b36287d06aae84308b97d5eead05239726b1c38aff81fb9f2999"
         },
         {
-          "line": 505,
+          "line": 507,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "45c678fa870ceb6e5495233addf5c18e440796ade873d73e88dc082ac732352f"
-        },
-        {
-          "line": 512,
-          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
-          "role": "regexp",
-          "group": "quality",
-          "digest": "9339fa7740841b59f73d17b6ea27f304d9a02d0353551d8dd511b80abe0b436a"
-        },
-        {
-          "line": 513,
-          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
-          "role": "regexp",
-          "group": "quality",
-          "digest": "55c4ffc04342f1dc03993283617ca826651bb17d761c8cc9267157ba4f151bd3"
         },
         {
           "line": 514,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
+          "digest": "9339fa7740841b59f73d17b6ea27f304d9a02d0353551d8dd511b80abe0b436a"
+        },
+        {
+          "line": 515,
+          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "55c4ffc04342f1dc03993283617ca826651bb17d761c8cc9267157ba4f151bd3"
+        },
+        {
+          "line": 516,
+          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
+          "role": "regexp",
+          "group": "quality",
           "digest": "2e5e15d257858d1b359455280d3c1cc723fabc159d4bb18e0dd5fed39ae634bf"
-        },
-        {
-          "line": 519,
-          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
-          "role": "regexp",
-          "group": "quality",
-          "digest": "0e9b250820875a508bb9de7663316a7811298076cd895342c1677ce46670c619"
-        },
-        {
-          "line": 520,
-          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
-          "role": "regexp",
-          "group": "quality",
-          "digest": "6339ea67407c348e6a788f9422ca1707f8e71befe4d0960bdbd5256454f0f33d"
         },
         {
           "line": 521,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
-          "digest": "3a58a468d068921c134b5e40f21ba701c8c46e284a02c885d2a9474ba8e86368"
+          "digest": "0e9b250820875a508bb9de7663316a7811298076cd895342c1677ce46670c619"
         },
         {
           "line": 522,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
+          "digest": "6339ea67407c348e6a788f9422ca1707f8e71befe4d0960bdbd5256454f0f33d"
+        },
+        {
+          "line": 523,
+          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "3a58a468d068921c134b5e40f21ba701c8c46e284a02c885d2a9474ba8e86368"
+        },
+        {
+          "line": 524,
+          "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
+          "role": "regexp",
+          "group": "quality",
           "digest": "ca020b454e7b724ddb363e3ea5ffce08f4bcd59f389a3eb7ae755a9d69a4e4bb"
         },
         {
-          "line": 533,
+          "line": 535,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "f62657805d87b63a3ddd0e721cac89bb19ba00c6919a043bd859d1698c53dd17"
         },
         {
-          "line": 536,
+          "line": 538,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "f192ed93bb725d0757b26f4cdb4180c84dd15bf431906985a7e8923c85e8e2a6"
         },
         {
-          "line": 537,
+          "line": 539,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "0eabdb5df4505c5a697a35f6f0977c51e3acf0ea516208b86bb84bfd33226061"
         },
         {
-          "line": 538,
+          "line": 540,
           "owner": "textAdventureQualityIssueOwnerArtifactKeyV1",
           "role": "regexp",
           "group": "quality",
           "digest": "80aeeb4d92bef93d33cc18ba02d300e5078b7523c788862326834be7b0fb541b"
         },
         {
-          "line": 562,
+          "line": 564,
           "owner": "textAdventureQualityArcRepairTaskKeysV1",
           "role": "regexp",
           "group": "quality",
           "digest": "f2a9a016f607bf53e89f6dd2fe78f36bd0c9dd82ad6fc883af4eac5a0604e914"
         },
         {
-          "line": 565,
+          "line": 567,
           "owner": "textAdventureQualityArcRepairTaskKeysV1",
           "role": "regexp",
           "group": "quality",
           "digest": "0e6cc16d85379b455e141301ad921df3601735f10fbe67a913eb21ed5f583fa3"
         },
         {
-          "line": 567,
+          "line": 569,
           "owner": "textAdventureQualityArcRepairTaskKeysV1",
           "role": "regexp",
           "group": "quality",
           "digest": "96102ff0ecaaff809507aeab9e8b36c3650240d6c979ae0572a53c30d6b9c992"
         },
         {
-          "line": 591,
+          "line": 593,
           "owner": "textAdventureQualityIssueSupersededByCompiledEchoV1",
           "role": "regexp",
           "group": "quality",
           "digest": "e2d2f88b9359f50f9f684b9f08980f0adc890d832418315a076cab45e4a86425"
         },
         {
-          "line": 592,
+          "line": 594,
           "owner": "textAdventureQualityIssueSupersededByCompiledEchoV1",
           "role": "regexp",
           "group": "quality",
           "digest": "45c678fa870ceb6e5495233addf5c18e440796ade873d73e88dc082ac732352f"
         },
         {
-          "line": 628,
+          "line": 630,
           "owner": "textAdventureQualityChoiceCopyOnlyRepairV1",
           "role": "regexp",
           "group": "quality",
           "digest": "728448595f2ffc8fbf014f07fa7805b734225f37518e6f33ca79d7383b9a44f4"
         },
         {
-          "line": 629,
+          "line": 631,
           "owner": "textAdventureQualityChoiceCopyOnlyRepairV1",
           "role": "regexp",
           "group": "quality",
           "digest": "6dd751625c7177d514458c194300920ff8b028f6a8d03c4ab8019b01ecf5bc73"
         },
         {
-          "line": 631,
+          "line": 633,
           "owner": "textAdventureQualityChoiceCopyOnlyRepairV1",
           "role": "regexp",
           "group": "quality",
           "digest": "82c5ee2d3699abe1c16f8bbf98dfc49e78392d020c19e2c0e6c5d9788d2e751b"
         },
         {
-          "line": 633,
+          "line": 635,
           "owner": "textAdventureQualityChoiceCopyOnlyRepairV1",
           "role": "regexp",
           "group": "quality",
           "digest": "dd4187d959215233ce3f3967f41659f8612bf0ff3f7c43a5d4aa508eb110e4ff"
         },
         {
-          "line": 649,
+          "line": 651,
           "owner": "textAdventureQualityExecutableRecommendationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "e37baa95a08d7b9eff754df2e33355590abc98bcb61c57288c05c9c6c4c5b11b"
         },
         {
-          "line": 753,
+          "line": 754,
           "owner": "textAdventureQualityReviewBeatClaimContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "0629f7e43f3b24edd9a94e0f1050da359a6d3abfe30b2ba85c3b2bbbcd44bb42"
         },
         {
-          "line": 756,
+          "line": 757,
           "owner": "textAdventureQualityReviewBeatClaimContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "2f574e4a6760b24a3f269b28fb1a50e0b62a5741cf226e78374e8144e120315a"
         },
         {
-          "line": 771,
+          "line": 772,
           "owner": "textAdventureQualityReviewBeatClaimContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "0629f7e43f3b24edd9a94e0f1050da359a6d3abfe30b2ba85c3b2bbbcd44bb42"
         },
         {
-          "line": 776,
+          "line": 777,
           "owner": "textAdventureQualityReviewBeatClaimContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "a0b693243757ab21cc27045fca45549160e5b87bb5d5a338fca90dbd0a517106"
         },
         {
-          "line": 830,
+          "line": 831,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "absenceBefore regexp segment",
           "group": "quality",
           "digest": "e95539a842c6a53a549b916b21842ebdc153e7b019c8aaa465a818c0a48cd0f4"
         },
         {
-          "line": 831,
+          "line": 832,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "outgoingTerm regexp segment",
           "group": "quality",
           "digest": "9d6a9f06b8a2c047a91fa1d093e3328e17ed79c6a33511de7941d405b9b3df90"
         },
         {
-          "line": 832,
+          "line": 833,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "incomingTerm regexp segment",
           "group": "quality",
           "digest": "72a212d8347f7916405ceb08509b10c57647c6ca8c409941bcc7a29d89b5f9e5"
         },
         {
-          "line": 833,
+          "line": 834,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "bad1ac30fec61aab1fc6a9f551af48bd14e0baa7b7af624c21b97e711d86d12c"
         },
         {
-          "line": 843,
+          "line": 844,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "regexp argument",
           "group": "quality",
           "digest": "4cfcd0cae198d14994aef008a2cb7a7774e6801ad56609382962af5fcf745fa4"
         },
         {
-          "line": 879,
+          "line": 880,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "b125eea9f09989041ecaa2ae8a6cef361645941d1b0ebdc375b4faf531231bd1"
         },
         {
-          "line": 898,
+          "line": 899,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "3a9686f3fcd43e44e75a48782baa03ce5a34f6682f65c81ccdff31da6e38178c"
         },
         {
-          "line": 899,
+          "line": 900,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "07b52de2f9ef4a349166e346b33991c6824acb24d624c20c27a6ad5b374c726a"
         },
         {
-          "line": 901,
+          "line": 902,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "ae6842b04d9f5031623ec65258b4bdfc32619a62f907e4788ff371ed76aa2adc"
         },
         {
-          "line": 903,
+          "line": 904,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "1572e9a8b4faeed6545fe2c8f3f951f5f5b2c0a7ac66297db26009907f79fd1a"
         },
         {
-          "line": 904,
+          "line": 905,
           "owner": "textAdventureQualityReviewFactualContradictionV1",
           "role": "regexp",
           "group": "quality",
           "digest": "59c9f7a5808c396f7ea4a34c099eb84fa9cd1f9b947a230c0856133574d381cc"
         },
         {
-          "line": 1383,
+          "line": 1382,
           "owner": "textAdventureQualityReviewReferenceViolationsV1",
           "role": "regexp argument",
           "group": "quality",
           "digest": "258c3d8f6268c9d545208db022d22dff2065928bf56d4f0096cdba99891232ba"
         },
         {
-          "line": 1403,
+          "line": 1402,
           "owner": "textAdventureQualityReviewReferenceViolationsV1",
           "role": "regexp argument",
           "group": "quality",
           "digest": "2cf772aebcaf0388f025728efe683718c20a7f3b5545298dbf8c30736219d2be"
         },
         {
-          "line": 1478,
+          "line": 1477,
           "owner": "textAdventureQualityReviewAuthorityViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "34c5abc0feeb307428e30603a793dbbbe613839147e01c278bcf9894fd998141"
         },
         {
-          "line": 1479,
+          "line": 1478,
           "owner": "textAdventureQualityReviewAuthorityViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "2897ae661380e6e12477130caa87d41beac860e1acadd81d6f4e9f7dc579d304"
         },
         {
-          "line": 1486,
+          "line": 1485,
           "owner": "textAdventureQualityReviewAuthorityViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "43fabc82c57daab1bdcf681b30b7072b01b3d85acb8acf15da5256208783e490"
         },
         {
-          "line": 1495,
+          "line": 1494,
           "owner": "textAdventureQualityReviewAuthorityViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "3d269485782d38af653e2933b37c546198e4a6a41d55fcde4adc49c72b91633a"
         },
         {
-          "line": 1496,
+          "line": 1495,
           "owner": "textAdventureQualityReviewAuthorityViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "ff5755bb60dea02429c283d835325d8384842bac4d88bfaece04ea8da0c1c6a8"
         },
         {
-          "line": 1503,
+          "line": 1502,
           "owner": "textAdventureQualityReviewAuthorityViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "18f30ea6e79a2659d2e231cd738f83aeb6a0302362a6e10106044413c2419390"
         },
         {
-          "line": 1504,
+          "line": 1503,
           "owner": "textAdventureQualityReviewAuthorityViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "45f7b2de742aca093e50578b900a104851f7f312543ae28bfd8f9fcdd102a69c"
         },
         {
-          "line": 1505,
+          "line": 1504,
           "owner": "textAdventureQualityReviewAuthorityViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "2682d4ce96c46b5c671a38347ed6cfc8cdad397183d63b196c69c9e2941e1cf2"
         },
         {
-          "line": 1513,
+          "line": 1512,
           "owner": "textAdventureQualityReviewAuthorityViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "e80548d95e570200ca04f500e2394f7176370a349930aaf102ee461b3a98d8be"
         },
         {
-          "line": 1556,
+          "line": 1555,
           "owner": "textAdventureQualityReviewScopeViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "ea700deaeabed9584b96318e8e55fb9e5c2b3fe9ae6cd0c2fa0e3c427a394e3e"
         },
         {
-          "line": 1557,
+          "line": 1556,
           "owner": "textAdventureQualityReviewScopeViolationV1",
           "role": "regexp",
           "group": "quality",
           "digest": "e27bc6a488627d8175498ca1f4d74e547f4dc07f10ae0a0522598b6dee742700"
         },
         {
-          "line": 1558,
+          "line": 1557,
           "owner": "textAdventureQualityReviewScopeViolationV1",
           "role": "regexp",
           "group": "quality",
@@ -5590,10 +5590,10 @@
     },
     {
       "file": "src/lib/world-map/atlas/paint-package.ts",
-      "sha256": "c9af1b3cc4d0bd15cc09c29a757f1cc5612b23aab630065ab7c234bf1f44fdf0",
+      "sha256": "82f25276981a28d8a441d87d52e85783a8ba4ed1203010b33cada2559ba5ee9d",
       "matches": [
         {
-          "line": 31,
+          "line": 32,
           "owner": "atlasTerrainHash",
           "role": "regexp",
           "group": "terrain",

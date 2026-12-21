@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { FrozenRuntimeMediaAssetV2, ProductBuildRecordV1, WorkspaceScope } from '../types'
@@ -58,7 +59,7 @@ export async function prepareAvgInheritedVoiceDraftV1(input: StageSourceInput & 
     if (voice.sourceWorldContentHash !== input.worldContentHash) throw new SfProjectCopyError("/source_864b01f35d926a35ca2e8e72", '[avg-voice] 配音沿用不能跨冻结世界')
     assertAvgInheritedVoiceBindingV1({ asset, requirement: voice.requirement, scripts: next.scripts, reading: next.presentation.reading })
     entries.push({ assetKey: asset.assetKey, source: voice.source,
-      declaration: '在此编辑草稿中保留准确已采用配音；新版本仍须核对原句、说话人、演出与来源并明确确认采用' })
+      declaration: getProjectCopy().text('/source_911072e12d50a81bfbafc742') })
   }
   if (entries.length) next.presentation.inheritedVoices = entries
   await readAvgInheritedStageVoicesV1({ ...input, payload: next.presentation, scripts: next.scripts })

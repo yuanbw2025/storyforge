@@ -33914,21 +33914,6 @@
       }
     },
     {
-      "identity": "[\"typescript\",\"tests/regression/R-AVG-04A5-visual-planning-harness.test.ts\",\"TS18048\",\"'row.editorJson' is possibly 'undefined'.\",\"ab660143d9c55da61634fdeb24851426a874e62369122e52bd941d825f8f2464\",17,14]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "tests/regression/R-AVG-04A5-visual-planning-harness.test.ts",
-        "code": "TS18048",
-        "message": "'row.editorJson' is possibly 'undefined'.",
-        "anchor": "ab660143d9c55da61634fdeb24851426a874e62369122e52bd941d825f8f2464",
-        "line": 262,
-        "column": 17,
-        "start": 23484,
-        "length": 14
-      }
-    },
-    {
       "identity": "[\"typescript\",\"tests/regression/R-AVG-04A5-visual-planning-harness.test.ts\",\"TS2322\",\"Type 'ProductProductionCapabilityBindingV1[]' is not assignable to type '(Omit<{ requirementKey: string; adapterId: \\\"agnes.image-2.1-flash.v1\\\"; bindingHash: string; endpointRouteHash: string; }, \\\"endpointRouteHash\\\"> | { requirementKey: string; adapterId: \\\"configured-text.v1\\\"; bindingHash: string; provider: string; model: string; })[]'.\\n  Type 'ProductProductionCapabilityBindingV1' is not assignable to type 'Omit<{ requirementKey: string; adapterId: \\\"agnes.image-2.1-flash.v1\\\"; bindingHash: string; endpointRouteHash: string; }, \\\"endpointRouteHash\\\"> | { requirementKey: string; adapterId: \\\"configured-text.v1\\\"; bindingHash: string; provider: string; model: string; }'.\\n    Type 'ProductProductionCapabilityBindingV1' is not assignable to type '{ requirementKey: string; adapterId: \\\"configured-text.v1\\\"; bindingHash: string; provider: string; model: string; }'.\\n      Types of property 'adapterId' are incompatible.\\n        Type 'string' is not assignable to type '\\\"configured-text.v1\\\"'.\",\"8bda184a0590936db38b3fe7300754ae6e646befbb6652e66a84f124dda29ab2\",117,18]",
       "count": 1,
       "diagnostic": {

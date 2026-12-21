@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
@@ -373,9 +374,9 @@ async function readDetails(scope: WorkspaceScope, worldGroupId: number | null, s
     lastFeedback: recoveredFeedback,
     lastDirectionOutcome: null,
     recoveryNotice: recoveredFeedback
-      ? '检测到一项已记录但未完成展示的操作；播放器已沿用原命令完成核对，没有重复提交。'
+      ? getProjectCopy().text('/source_20db120713a2254a5bdd095a')
       : selectedManifest.textOpenWorldVNext?.sourceManifest.kind === 'novel-source-pin'
-        ? '此存档绑定历史小说来源，当前仅供只读核验和回放；没有恢复后台任务或新增互动事件。'
+        ? getProjectCopy().text('/source_bba9a65b7f60453acb419a95')
         : '',
   }
 }
@@ -646,7 +647,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       catch (error) {
         if (!isCurrentProjectionRequest(request)) return
         const detail = error instanceof Error ? error.message : String(error)
-        const diagnostic = `[text-open-world] 存档加载失败，可返回游戏库重试：${detail}`
+        const diagnostic = getProjectCopy().text('/source_05d1bb50743db474afcb0d40', { p0: `${(detail)}` })
         set({
           ...emptySelectionState(diagnostic),
           issue: classifyTextOpenWorldPlayerIssueV1({
@@ -664,7 +665,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       const scope = get().scope
       if (!scope) {
         projectionRequestRevision += 1
-        set({ ...emptySelectionState('[text-open-world] scope 缺失。'), loading: false })
+        set({ ...emptySelectionState(getProjectCopy().text('/source_dc7c5c2b5ee7db334ffaae64')), loading: false })
         return
       }
       const request = beginProjectionRequest(scope, get().worldGroupId)
@@ -691,7 +692,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
       } catch (error) {
         if (!isCurrentProjectionRequest(request)) return
         const detail = error instanceof Error ? error.message : String(error)
-        const diagnostic = `[text-open-world] 存档加载失败，可返回游戏库重试：${detail}`
+        const diagnostic = getProjectCopy().text('/source_05d1bb50743db474afcb0d40', { p0: `${(detail)}` })
         set({
           ...emptySelectionState(diagnostic),
           issue: classifyTextOpenWorldPlayerIssueV1({ error: diagnostic, surface: 'runtime-load' }),
@@ -709,7 +710,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
         })
       }
       const displayTitle = item.manifest.definition.title
-      const requestedTitle = title?.trim() || `${displayTitle} · 新旅程`
+      const requestedTitle = title?.trim() || getProjectCopy().text('/source_104f884023251b20d75b230c', { p0: `${(displayTitle)}` })
       const operationKey = [
         request.scope.projectId,
         request.scope.worldId,
@@ -932,7 +933,7 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
         const child = await branchTextOpenWorldPlayerSaveV1({
           owner: { scope: projection.scope, worldGroupId: projection.worldGroupId },
           checkpointId,
-          title: title?.trim() || '开放世界存档分支',
+          title: title?.trim() || getProjectCopy().text('/source_7e268b8256e13a51510a1739'),
         })
         const childSessionId = child.id
         if (childSessionId == null) throw new SfProjectCopyError("/source_3aee2c3c623eb3583dc270d0", '[text-open-world] 分支Session缺少身份。')
@@ -1069,8 +1070,8 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
           recovery: null,
           ...(feedback ? { lastFeedback: feedback } : {}),
           recoveryNotice: recovery.kind === 'resume-settlement'
-            ? '已从事件时间线核对并续结原操作；没有创建新的命令或重复写入。'
-            : '已核对当前存档并恢复到最新安全状态。',
+            ? getProjectCopy().text('/source_e5e092244b60821463c6123c')
+            : getProjectCopy().text('/source_6b13e8903fb5f0ba5cd5b611'),
         })
       }, mayPublish, {
         surface: 'runtime-load',
@@ -1119,17 +1120,17 @@ export const useTextOpenWorldPlayerStore = create<TextOpenWorldPlayerState>((set
                 throughSequence: request.selectedThroughSequence,
                 purpose: 'system',
                 subjectKey: null,
-                name: title?.trim() || '开放世界分支点',
+                name: title?.trim() || getProjectCopy().text('/source_46f435345667889f6216e8b8'),
               })
               return branchTextOpenWorldSessionFromCheckpointV1({
                 checkpointId: checkpoint.id!,
-                title: title?.trim() || '开放世界分支',
+                title: title?.trim() || getProjectCopy().text('/source_6ca9126b0eaa31b4efa0bb9f'),
               })
             })()
           : await branchProductRuntimeSession({
               parentSessionId: sessionId,
               throughSequence: request.selectedThroughSequence,
-              title: title?.trim() || '开放世界分支',
+              title: title?.trim() || getProjectCopy().text('/source_6ca9126b0eaa31b4efa0bb9f'),
             })
         const childSessionId = child.id
         if (childSessionId == null) throw new SfProjectCopyError("/source_3aee2c3c623eb3583dc270d0", '[text-open-world] 分支Session缺少身份。')

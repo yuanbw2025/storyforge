@@ -1,3 +1,5 @@
+import { formatProjectCopyText as qualityText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { textAdventureConflictingLocationAliasesV1 } from '../adventure/production-artifacts-v2'
 
 export function isTextAdventureReadableGlyphViolationV1(issue: {
@@ -79,7 +81,7 @@ function projectTextAdventureCastAliases(cast: Record<string, unknown> | null) {
 export function textAdventureSceneSpeakerAuthorityIssuesV1(
   narrativeValue: unknown,
   arcPlanValue: unknown,
-  castValue?: unknown,
+  castValue?: unknown, locale?: LangCode,
 ): TextAdventureSceneSpeakerAuthorityIssueV1[] {
   if (!narrativeValue || typeof narrativeValue !== 'object' || Array.isArray(narrativeValue)
     || !arcPlanValue || typeof arcPlanValue !== 'object' || Array.isArray(arcPlanValue)) return []
@@ -115,8 +117,8 @@ export function textAdventureSceneSpeakerAuthorityIssuesV1(
       issues.push({
         severity: 'blocking',
         artifactKey: artifactKeyForTextAdventureBeatV1(beatKey),
-        detail: `[owningKey=${beat.nodeKey}] ${beatKey} 的 speakerKey=${beat.speakerKey} 未列入该冻结场景的 castKeys`,
-        recommendation: `不得仅因该角色存在于全局 Cast Bible 就将其放入 ${beat.nodeKey}。若角色本就不在场，将该 beat 改为不伪装成对白的旁白/环境记录；若故事必须由其当面发言，先返回叙事弧场景卡显式登记角色，再重写场景。`,
+        detail: ((p0, p1, p2) => qualityText(locale, '/source_6f7f7efae54d233c9c24921d', `[owningKey=${p0}] ${p1} 的 speakerKey=${p2} 未列入该冻结场景的 castKeys`, { p0, p1, p2 }))(`${(beat.nodeKey)}`, `${(beatKey)}`, `${(beat.speakerKey)}`),
+        recommendation: ((p0) => qualityText(locale, '/source_2a59995077d3ad0e35579ee6', `不得仅因该角色存在于全局 Cast Bible 就将其放入 ${p0}。若角色本就不在场，将该 beat 改为不伪装成对白的旁白/环境记录；若故事必须由其当面发言，先返回叙事弧场景卡显式登记角色，再重写场景。`, { p0 }))(`${(beat.nodeKey)}`),
       })
     } else if (typeof beat.text === 'string') {
       const attributedCharacter = characters.find(character => (
@@ -129,8 +131,8 @@ export function textAdventureSceneSpeakerAuthorityIssuesV1(
         issues.push({
           severity: 'blocking',
           artifactKey: artifactKeyForTextAdventureBeatV1(beatKey),
-          detail: `[owningKey=${beat.nodeKey}] ${beatKey} 的正文把对白或伴随动作归给「${attributedCharacter.name}」(${attributedCharacter.key})，但该角色未列入冻结场景 castKeys；speakerKey=${beat.speakerKey} 不能掩盖越界登场`,
-          recommendation: `保持 ${beat.nodeKey} 的冻结场景目的与 castKeys 不变，删除「${attributedCharacter.name}」的当面发言、动作和冲突，把本场只写成已授权角色可完成的内容；该角色的正式对峙应留在已登记其 castKeys 的场景。不得仅修改 speakerKey。`,
+          detail: ((p0, p1, p2, p3, p4) => qualityText(locale, '/source_bd4cba191ec07aaa2dd21690', `[owningKey=${p0}] ${p1} 的正文把对白或伴随动作归给「${p2}」(${p3})，但该角色未列入冻结场景 castKeys；speakerKey=${p4} 不能掩盖越界登场`, { p0, p1, p2, p3, p4 }))(`${(beat.nodeKey)}`, `${(beatKey)}`, `${(attributedCharacter.name)}`, `${(attributedCharacter.key)}`, `${(beat.speakerKey)}`),
+          recommendation: ((p0, p1) => qualityText(locale, '/source_4556992522936b38a989b52c', `保持 ${p0} 的冻结场景目的与 castKeys 不变，删除「${p1}」的当面发言、动作和冲突，把本场只写成已授权角色可完成的内容；该角色的正式对峙应留在已登记其 castKeys 的场景。不得仅修改 speakerKey。`, { p0, p1 }))(`${(beat.nodeKey)}`, `${(attributedCharacter.name)}`),
         })
       }
     }
@@ -142,7 +144,7 @@ export function textAdventureSceneSpeakerAuthorityIssuesV1(
 /** Recompute quest-copy/location contradictions even for carried artifacts. */
 export function textAdventureQuestLocationAuthorityIssuesV1(
   questPlanValue: unknown,
-  locationTitles: readonly string[],
+  locationTitles: readonly string[], locale?: LangCode,
 ): TextAdventureQuestLocationAuthorityIssueV1[] {
   if (!questPlanValue || typeof questPlanValue !== 'object' || Array.isArray(questPlanValue)) return []
   const questPlan = questPlanValue as Record<string, unknown>
@@ -168,8 +170,8 @@ export function textAdventureQuestLocationAuthorityIssuesV1(
       const objectiveKey = typeof objective.key === 'string' ? objective.key : 'unknown-objective'
       issues.push({
         severity: 'blocking', artifactKey: 'content.main-quest-plan',
-        detail: `[owningKey=${objectiveKey}] 冻结地点为「${expectedLocation}」，但目标文案指向其他地点:${conflicts.map(item => `${item.field}=${item.alias}`).join('、')}`,
-        recommendation: `保持 objective.key、sceneKeys 和 locationOrdinal 不变；将 title/narrativePurpose 改为「${expectedLocation}」内真正可执行的目标，不得引用其他已登记地点或其简称。`,
+        detail: ((p0, p1, p2) => qualityText(locale, '/source_2a92ff04aacfae1a849c4409', `[owningKey=${p0}] 冻结地点为「${p1}」，但目标文案指向其他地点:${p2}`, { p0, p1, p2 }))(`${(objectiveKey)}`, `${(expectedLocation)}`, `${(conflicts.map(item => `${item.field}=${item.alias}`).join('、'))}`),
+        recommendation: ((p0) => qualityText(locale, '/source_7508c5c5bcfa6c88e290de9b', `保持 objective.key、sceneKeys 和 locationOrdinal 不变；将 title/narrativePurpose 改为「${p0}」内真正可执行的目标，不得引用其他已登记地点或其简称。`, { p0 }))(`${(expectedLocation)}`),
       })
       if (issues.length >= 20) return issues
     }
@@ -185,7 +187,7 @@ export function textAdventureQuestLocationAuthorityIssuesV1(
  */
 export function textAdventureDialogueAttributionIssuesV1(
   narrativeValue: unknown,
-  castValue: unknown,
+  castValue: unknown, locale?: LangCode,
 ): TextAdventureDialogueAttributionIssueV1[] {
   if (!narrativeValue || typeof narrativeValue !== 'object' || Array.isArray(narrativeValue)
     || !castValue || typeof castValue !== 'object' || Array.isArray(castValue)) return []
@@ -217,8 +219,8 @@ export function textAdventureDialogueAttributionIssuesV1(
         ? beat.beatKey.trim() : 'unknown-beat'
       issues.push({
         severity: 'blocking', artifactKey: 'content.narrative',
-        detail: `[owningKey=${nodeKey}] ${beatKey} 的 speakerKey=${actualSpeakerKey || 'null'}，但正文明确把发言或伴随动作归给「${character.name}」(${character.key})${attributedAlias === character.name ? '' : `，正文使用冻结简称「${attributedAlias}」`}`,
-        recommendation: `核对场景因果与 Cast Bible；若该句确为「${character.name}」发言，将 speakerKey 改为 ${character.key}；若只是当前角色转述，则保留 speakerKey 并删除误导性的第三人称发言包装。不得改动稳定 beat key。`,
+        detail: ((p0, p1, p2, p3, p4, p5) => qualityText(locale, '/source_b0b6b6f968eb9d6ca1147623', `[owningKey=${p0}] ${p1} 的 speakerKey=${p2}，但正文明确把发言或伴随动作归给「${p3}」(${p4})${p5}`, { p0, p1, p2, p3, p4, p5 }))(`${(nodeKey)}`, `${(beatKey)}`, `${(actualSpeakerKey || 'null')}`, `${(character.name)}`, `${(character.key)}`, `${(attributedAlias === character.name ? '' : ((p0) => qualityText(locale, '/source_dd1bdba1fccbf83694314468', `，正文使用冻结简称「${p0}」`, { p0 }))(`${(attributedAlias)}`))}`),
+        recommendation: ((p0, p1) => qualityText(locale, '/source_d77e2fbd99feda127bfdba07', `核对场景因果与 Cast Bible；若该句确为「${p0}」发言，将 speakerKey 改为 ${p1}；若只是当前角色转述，则保留 speakerKey 并删除误导性的第三人称发言包装。不得改动稳定 beat key。`, { p0, p1 }))(`${(character.name)}`, `${(character.key)}`),
       })
       break
     }
@@ -240,8 +242,8 @@ export function textAdventureDialogueAttributionIssuesV1(
       ).test(beatText)) {
       issues.push({
         severity: 'blocking', artifactKey: 'content.narrative',
-        detail: `[owningKey=${nodeKey}] ${beatKey} 以玩家姓名向「你」留言，却把记录发言者标为玩家本人 ${actualSpeakerKey}`,
-        recommendation: '先依据 Cast Bible 和场景出场表确认记录的真正来源；若来源角色已登记且在场景权限内，修正 speakerKey；否则改为 narration 并保持 speakerKey=null。不得猜测新角色。',
+        detail: ((p0, p1, p2) => qualityText(locale, '/source_a9a2979341653f6af560c7c4', `[owningKey=${p0}] ${p1} 以玩家姓名向「你」留言，却把记录发言者标为玩家本人 ${p2}`, { p0, p1, p2 }))(`${(nodeKey)}`, `${(beatKey)}`, `${(actualSpeakerKey)}`),
+        recommendation: qualityText(locale, '/source_6d4d068a036065f8f57f9a72', '先依据 Cast Bible 和场景出场表确认记录的真正来源；若来源角色已登记且在场景权限内，修正 speakerKey；否则改为 narration 并保持 speakerKey=null。不得猜测新角色。'),
       })
       if (issues.length >= 20) return issues
       continue
@@ -251,8 +253,8 @@ export function textAdventureDialogueAttributionIssuesV1(
     if (narratorDisguisedAsDialogue) {
       issues.push({
         severity: 'blocking', artifactKey: 'content.narrative',
-        detail: `[owningKey=${nodeKey}] ${beatKey} 的 kind=dialogue 但正文是第二人称旁白/角色动作，speakerKey=${actualSpeakerKey || 'null'} 无法作为说话者权威`,
-        recommendation: '将叙述与真实台词拆分成独立 beat：旁白/动作使用 narration 或 action 且 speakerKey=null，只有角色可发声的原话使用 dialogue。',
+        detail: ((p0, p1, p2) => qualityText(locale, '/source_a996e885b1b4c487c540a105', `[owningKey=${p0}] ${p1} 的 kind=dialogue 但正文是第二人称旁白/角色动作，speakerKey=${p2} 无法作为说话者权威`, { p0, p1, p2 }))(`${(nodeKey)}`, `${(beatKey)}`, `${(actualSpeakerKey || 'null')}`),
+        recommendation: qualityText(locale, '/source_9d42fbad64b14c28e64687bd', '将叙述与真实台词拆分成独立 beat：旁白/动作使用 narration 或 action 且 speakerKey=null，只有角色可发声的原话使用 dialogue。'),
       })
       if (issues.length >= 20) return issues
     }
@@ -290,7 +292,7 @@ function stripTextAdventureQuotedSpansV1(value: string): string {
  */
 export function textAdventureUnauthorizedKinshipIssuesV1(
   narrativeValue: unknown,
-  castValue: unknown,
+  castValue: unknown, locale?: LangCode,
 ): TextAdventureUnauthorizedKinshipIssueV1[] {
   if (!narrativeValue || typeof narrativeValue !== 'object' || Array.isArray(narrativeValue)
     || !castValue || typeof castValue !== 'object' || Array.isArray(castValue)) return []
@@ -332,8 +334,8 @@ export function textAdventureUnauthorizedKinshipIssuesV1(
         : typeof beat.key === 'string' && beat.key.trim() ? beat.key.trim() : 'unknown-beat'
       issues.push({
         severity: 'blocking', artifactKey: 'content.narrative',
-        detail: `[owningKey=${nodeKey}] ${beatKey} 把冻结角色「${name}」写成未获 Cast Bible 授权的亲属身份:${unauthorizedTerms.join('、')}`,
-        recommendation: '保持角色 key、场景结构和既有关系弧不变；把该句改写为 Cast Bible 已冻结的真实关系，不得新增亲属揭示。',
+        detail: ((p0, p1, p2, p3) => qualityText(locale, '/source_092089bf2df79091e54e6bda', `[owningKey=${p0}] ${p1} 把冻结角色「${p2}」写成未获 Cast Bible 授权的亲属身份:${p3}`, { p0, p1, p2, p3 }))(`${(nodeKey)}`, `${(beatKey)}`, `${(name)}`, `${(unauthorizedTerms.join('、'))}`),
+        recommendation: qualityText(locale, '/source_6833605402697ddd181cd396', '保持角色 key、场景结构和既有关系弧不变；把该句改写为 Cast Bible 已冻结的真实关系，不得新增亲属揭示。'),
       })
       if (issues.length >= 20) return issues
     }
@@ -365,7 +367,7 @@ export function isTextAdventureRecomputedQualityIssueV1(issue: {
 export function textAdventurePlayerPerspectiveIssuesV1(
   narrativeValue: unknown,
   castValue: unknown,
-  architectureValue?: unknown,
+  architectureValue?: unknown, locale?: LangCode,
 ): TextAdventurePlayerPerspectiveIssueV1[] {
   if (!narrativeValue || typeof narrativeValue !== 'object' || Array.isArray(narrativeValue)
     || !castValue || typeof castValue !== 'object' || Array.isArray(castValue)) return []
@@ -426,8 +428,8 @@ export function textAdventurePlayerPerspectiveIssuesV1(
   return [...examplesByNode].slice(0, 20).map(([nodeKey, examples]) => ({
     severity: 'blocking' as const,
     artifactKey: 'content.narrative' as const,
-    detail: `[owningKey=${nodeKey}] 第二人称玩家叙事混入主角名「${playerName}」；位置与摘录：${examples.map(example => `${example.beatKey}=${example.excerpt}`).join('；')}`,
-    recommendation: `保持 scene/beat 稳定 key、结构与事实不变；仅改写这些 narration/action beat 的 text，用「你/你的」指代玩家「${playerName}」，并同步消除同一 beat 中继续指代玩家的「她/她的」；不得改写 NPC 指代。`,
+    detail: ((p0, p1, p2) => qualityText(locale, '/source_5cf1f985bc8ff7a48dd08ac1', `[owningKey=${p0}] 第二人称玩家叙事混入主角名「${p1}」；位置与摘录：${p2}`, { p0, p1, p2 }))(`${(nodeKey)}`, `${(playerName)}`, `${(examples.map(example => `${example.beatKey}=${example.excerpt}`).join('；'))}`),
+    recommendation: ((p0) => qualityText(locale, '/source_4d71c6cd7fbcf1040e4a07ef', `保持 scene/beat 稳定 key、结构与事实不变；仅改写这些 narration/action beat 的 text，用「你/你的」指代玩家「${p0}」，并同步消除同一 beat 中继续指代玩家的「她/她的」；不得改写 NPC 指代。`, { p0 }))(`${(playerName)}`),
   }))
 }
 
@@ -641,7 +643,7 @@ export function textAdventureQualityChoiceCopyOnlyRepairV1(
  * to fields owned by the target specialist.
  */
 export function textAdventureQualityExecutableRecommendationV1(
-  issue: Record<string, unknown>,
+  issue: Record<string, unknown>, locale?: LangCode,
 ): string {
   const recommendation = typeof issue.recommendation === 'string' ? issue.recommendation : ''
   if (!textAdventureQualityChoiceCopyOnlyRepairV1(issue)) return recommendation
@@ -650,9 +652,8 @@ export function textAdventureQualityExecutableRecommendationV1(
   )
   if (!asksGraphChange) return recommendation
   const evidence = `${typeof issue.detail === 'string' ? issue.detail : ''}\n${recommendation}`
-  const choiceKey = /(?:^|[^\w])(choice\.[A-Za-z0-9._:-]+)/i.exec(evidence)?.[1] ?? '该选择'
-  return `保持 ${choiceKey} 的 sourceNodeKey、targetNodeKey、order 与冻结图完全不变；` +
-    `仅重写 ${choiceKey} 的 text、description 或 unavailableReason，使玩家可见文案准确承诺冻结目标场景中的立即行动、地点与可知事实。`
+  const choiceKey = /(?:^|[^\w])(choice\.[A-Za-z0-9._:-]+)/i.exec(evidence)?.[1] ?? qualityText(locale, '/source_4ea6a83799316bdead82bd86', '该选择')
+  return ((p0, p1) => qualityText(locale, '/source_b941fda344e214d472ffe34b', `保持 ${p0} 的 sourceNodeKey、targetNodeKey、order 与冻结图完全不变；` + `仅重写 ${p1} 的 text、description 或 unavailableReason，使玩家可见文案准确承诺冻结目标场景中的立即行动、地点与可知事实。`, { p0, p1 }))(`${(choiceKey)}`, `${(choiceKey)}`)
 }
 
 export interface TextAdventureQualityReferenceIndexV1 {
@@ -739,7 +740,7 @@ function normalizedBeatClaimTextV1(value: string): string {
  */
 export function textAdventureQualityReviewBeatClaimContradictionV1(
   issue: Record<string, unknown>,
-  beatFactsByKey: Readonly<Record<string, TextAdventureQualityBeatFactV1>>,
+  beatFactsByKey: Readonly<Record<string, TextAdventureQualityBeatFactV1>>, locale?: LangCode,
 ): string | null {
   const detail = typeof issue.detail === 'string' ? issue.detail : ''
   const knownBeatKeys = new Set(Object.keys(beatFactsByKey))
@@ -757,7 +758,7 @@ export function textAdventureQualityReviewBeatClaimContradictionV1(
   if (sharedSpeakerClaim) {
     const contradicted = referencedFacts.find(({ fact }) => fact.speakerKey !== sharedClaimedSpeaker)
     if (contradicted) {
-      return `${contradicted.beatKey} 声称 speakerKey=${sharedClaimedSpeaker}，冻结正文实际为 ${contradicted.fact.speakerKey ?? 'null'}`
+      return ((p0, p1, p2) => qualityText(locale, '/source_333009de8467e5790cc14430', `${p0} 声称 speakerKey=${p1}，冻结正文实际为 ${p2}`, { p0, p1, p2 }))(`${(contradicted.beatKey)}`, `${(sharedClaimedSpeaker)}`, `${(contradicted.fact.speakerKey ?? 'null')}`)
     }
   }
   for (let index = 0; index < references.length; index += 1) {
@@ -771,7 +772,7 @@ export function textAdventureQualityReviewBeatClaimContradictionV1(
     const claimedSpeaker = /speakerKey\s*(?:=|:|为|是|现为|写为|标为|标注为|均为|全部为|皆为|都为)\s*["'‘’“”「」『』]?((?:character)\.[A-Za-z0-9._:-]+)/iu
       .exec(segment)?.[1]
     if (claimedSpeaker && claimedSpeaker !== fact.speakerKey) {
-      return `${beatKey} 声称 speakerKey=${claimedSpeaker}，冻结正文实际为 ${fact.speakerKey ?? 'null'}`
+      return ((p0, p1, p2) => qualityText(locale, '/source_333009de8467e5790cc14430', `${p0} 声称 speakerKey=${p1}，冻结正文实际为 ${p2}`, { p0, p1, p2 }))(`${(beatKey)}`, `${(claimedSpeaker)}`, `${(fact.speakerKey ?? 'null')}`)
     }
     const claimedQuote = /(?:台词|对白|话术|原文|文本|所说|写成|内容)[^'‘’"“”「」『』\n]{0,80}['‘“「『"]([^'’”」』"\n]{4,240})['’”」』"]/u
       .exec(segment)?.[1]
@@ -781,7 +782,7 @@ export function textAdventureQualityReviewBeatClaimContradictionV1(
     if (normalizedClaim.length >= 4 && normalizedActual.length >= 4
       && !normalizedActual.includes(normalizedClaim)
       && !normalizedClaim.includes(normalizedActual)) {
-      return `${beatKey} 引用的台词与冻结正文不一致`
+      return ((p0) => qualityText(locale, '/source_95aad223396e9754ebd360c7', `${p0} 引用的台词与冻结正文不一致`, { p0 }))(`${(beatKey)}`)
     }
   }
   return null
@@ -809,13 +810,13 @@ export function textAdventureQualityIssueFrozenBeatContradictionV1(
  */
 export function textAdventureQualityReviewFactualContradictionV1(
   issue: Record<string, unknown>,
-  index: TextAdventureQualityReferenceIndexV1,
+  index: TextAdventureQualityReferenceIndexV1, locale?: LangCode,
 ): string | null {
   const detail = typeof issue.detail === 'string' ? issue.detail : ''
   const recommendation = typeof issue.recommendation === 'string' ? issue.recommendation : ''
   const evidence = `${detail}\n${recommendation}`
   const beatContradiction = index.beatFactsByKey
-    ? textAdventureQualityReviewBeatClaimContradictionV1(issue, index.beatFactsByKey)
+    ? textAdventureQualityReviewBeatClaimContradictionV1(issue, index.beatFactsByKey, locale)
     : null
   if (beatContradiction) return beatContradiction
   const allNodeKeys = new Set([...index.sceneKeys, ...index.endingKeys])
@@ -852,8 +853,8 @@ export function textAdventureQualityReviewFactualContradictionV1(
       const choices = outgoing[source] ?? []
       if (target) {
         const provesEdge = choices.some(choiceKey => index.choiceEdgeByKey[choiceKey]?.targetNodeKey === target)
-        if (provesEdge) return `${source} 到 ${target} 的冻结出边实际存在`
-      } else if (choices.length > 0) return `${source} 实际拥有冻结出边:${choices.join('、')}`
+        if (provesEdge) return ((p0, p1) => qualityText(locale, '/source_1af65e221541b4d02b627205', `${p0} 到 ${p1} 的冻结出边实际存在`, { p0, p1 }))(`${(source)}`, `${(target)}`)
+      } else if (choices.length > 0) return ((p0, p1) => qualityText(locale, '/source_3a00b97eef5225aceee27062', `${p0} 实际拥有冻结出边:${p1}`, { p0, p1 }))(`${(source)}`, `${(choices.join('、'))}`)
     }
   }
   if (incoming && missingIncoming) {
@@ -863,8 +864,8 @@ export function textAdventureQualityReviewFactualContradictionV1(
       const choices = incoming[target] ?? []
       if (source) {
         const provesEdge = choices.some(choiceKey => index.choiceEdgeByKey[choiceKey]?.sourceNodeKey === source)
-        if (provesEdge) return `${source} 到 ${target} 的冻结入边实际存在`
-      } else if (choices.length > 0) return `${target} 实际拥有冻结入边:${choices.join('、')}`
+        if (provesEdge) return ((p0, p1) => qualityText(locale, '/source_6bc592f2b83a1343d93ee1a6', `${p0} 到 ${p1} 的冻结入边实际存在`, { p0, p1 }))(`${(source)}`, `${(target)}`)
+      } else if (choices.length > 0) return ((p0, p1) => qualityText(locale, '/source_b9239fe21afa67dcb7b0fea3', `${p0} 实际拥有冻结入边:${p1}`, { p0, p1 }))(`${(target)}`, `${(choices.join('、'))}`)
     }
   }
   if (outgoing && directMissingConnection && referencedNodes.length >= 2) {
@@ -873,14 +874,14 @@ export function textAdventureQualityReviewFactualContradictionV1(
       : [referencedNodes[0], referencedNodes[1]]
     if (source && target && (outgoing[source] ?? []).some(
       choiceKey => index.choiceEdgeByKey[choiceKey]?.targetNodeKey === target,
-    )) return `${source} 到 ${target} 的冻结选择连接实际存在`
+    )) return ((p0, p1) => qualityText(locale, '/source_088e1aa9ced275c64a1d3b04', `${p0} 到 ${p1} 的冻结选择连接实际存在`, { p0, p1 }))(`${(source)}`, `${(target)}`)
   }
 
   const claimsUnreachable = /(?:不可达|无法到达|不能到达|没有[^\n]{0,40}(?:路径|路线)(?:可)?到达|unreachable|no\s+(?:reachable\s+)?path)/i.test(evidence)
   if (claimsUnreachable && index.reachableNodeKeys) {
     const reachable = new Set(index.reachableNodeKeys)
     const contradicted = referencedNodes.find(key => reachable.has(key))
-    if (contradicted) return `${contradicted} 从冻结入口 ${index.entryNodeKey ?? 'unknown'} 实际可达`
+    if (contradicted) return ((p0, p1) => qualityText(locale, '/source_b0f0e1133abb7090fbed5c91', `${p0} 从冻结入口 ${p1} 实际可达`, { p0, p1 }))(`${(contradicted)}`, `${(index.entryNodeKey ?? 'unknown')}`)
   }
 
   const decisionKeys = new Set(Object.keys(index.decisionOptionFactsByKey ?? {}))
@@ -904,10 +905,10 @@ export function textAdventureQualityReviewFactualContradictionV1(
     || /(?:为空|空数组|缺少(?:字段|登记)?|没有(?:登记|设置)?|不存在|未设置|均空)[^\n]{0,80}(?:echoSceneKeys|跨场景回响|后续回响|可见回响)/i.test(evidence)
   )
   if (claimsNoPersistentDifference && hasDistinctPersistentEffects) {
-    return `${referencedDecision} 的两个 option 实际拥有不同 persistentEffectKey`
+    return ((p0) => qualityText(locale, '/source_0f38973890ef51a3faf83c5c', `${p0} 的两个 option 实际拥有不同 persistentEffectKey`, { p0 }))(`${(referencedDecision)}`)
   }
   if (claimsNoEcho && hasDeclaredEchoes) {
-    return `${referencedDecision} 的两个 option 实际各有至少两个冻结 echoSceneKeys`
+    return ((p0) => qualityText(locale, '/source_f1cdc5751a87533565550931', `${p0} 的两个 option 实际各有至少两个冻结 echoSceneKeys`, { p0 }))(`${(referencedDecision)}`)
   }
   return null
 }
@@ -1038,7 +1039,7 @@ export function textAdventureQualityResolveArtifactOwningKeyV1<T extends {
  */
 export function textAdventureQualityReviewBatchCoverageViolationsV1(
   issues: unknown,
-  coverage: TextAdventureQualityReviewBatchCoverageV1,
+  coverage: TextAdventureQualityReviewBatchCoverageV1, locale?: LangCode, onBoundary?: (targets: string[]) => void,
 ): string[] {
   if (!Array.isArray(issues)) return []
   const structureScope = coverage.scope === 'structure'
@@ -1110,11 +1111,11 @@ export function textAdventureQualityReviewBatchCoverageViolationsV1(
     const recommendation = typeof issue.recommendation === 'string' ? issue.recommendation : ''
     const owningPrefix = /^\[owningKey=([^\]]+)\]/u.exec(detail)?.[1] ?? ''
     if (!owningPrefix) {
-      violations.push(`${coverage.scope} 审查 issue.detail 缺少开头 owningKey`)
+      violations.push(((p0) => qualityText(locale, '/source_0560d146d75def52e297a196', `${p0} 审查 issue.detail 缺少开头 owningKey`, { p0 }))(`${(coverage.scope)}`))
       continue
     }
     if (!ownedStableIdentities.has(owningPrefix)) {
-      violations.push(`${coverage.scope} 审查 issue.detail 的 owningKey 未登记或不归本批:${owningPrefix}`)
+      violations.push(((p0, p1) => qualityText(locale, '/source_56cbf0bd46710e0e90273c71', `${p0} 审查 issue.detail 的 owningKey 未登记或不归本批:${p1}`, { p0, p1 }))(`${(coverage.scope)}`, `${(owningPrefix)}`))
       continue
     }
     const evidence = `${detail}\n${recommendation}`
@@ -1150,13 +1151,13 @@ export function textAdventureQualityReviewBatchCoverageViolationsV1(
       ...supplementalStageRefs.filter(key => !ownedSupplementalStages.has(key)),
     ]
     if (outsideIdentities.length > 0) {
-      violations.push(`${coverage.scope} 审查引用批次外 owning key:${outsideIdentities.join('、')}`)
+      violations.push(((p0, p1) => qualityText(locale, '/source_a54434fb3d8791d9d5c10af6', `${p0} 审查引用批次外 owning key:${p1}`, { p0, p1 }))(`${(coverage.scope)}`, `${(outsideIdentities.join('、'))}`))
       continue
     }
 
     if (structureScope) {
       if (legalOwningIdentities.length === 0) {
-        violations.push('structure 审查 issue 缺少实际冻结 stable key')
+        violations.push(qualityText(locale, '/source_826913324c817d15d75229e3', 'structure 审查 issue 缺少实际冻结 stable key'))
       }
       continue
     }
@@ -1165,7 +1166,7 @@ export function textAdventureQualityReviewBatchCoverageViolationsV1(
     const outsideEndings = endingRefs.filter(key => !ownedEndings.has(key))
     if (outsideScenes.length === 0 && outsideEndings.length === 0) {
       if (legalOwningIdentities.length === 0) {
-        violations.push(`${coverage.scope} 审查 issue 缺少本批实际 owning stable key`)
+        violations.push(((p0) => qualityText(locale, '/source_690b2f4e1a437cc266e5caca', `${p0} 审查 issue 缺少本批实际 owning stable key`, { p0 }))(`${(coverage.scope)}`))
       }
       continue
     }
@@ -1191,7 +1192,8 @@ export function textAdventureQualityReviewBatchCoverageViolationsV1(
     const illegalTargets = [...outsideScenes, ...outsideEndings]
       .filter(key => !legalBoundaryTargets.has(key))
     if (illegalTargets.length > 0) {
-      violations.push(`${coverage.scope} 审查把批次外内容当作返修目标:${illegalTargets.join('、')}`)
+      onBoundary?.(illegalTargets)
+      violations.push(((p0, p1) => qualityText(locale, '/source_d4c22d47c6cf2f6434bb2c22', `${p0} 审查把批次外内容当作返修目标:${p1}`, { p0, p1 }))(`${(coverage.scope)}`, `${(illegalTargets.join('、'))}`))
       continue
     }
 
@@ -1202,7 +1204,7 @@ export function textAdventureQualityReviewBatchCoverageViolationsV1(
     // scenes are deliberately excluded here: they may corroborate an owned
     // choice/decision, but cannot authorize a repair by themselves.
     if (legalOwningIdentities.length === 0) {
-      violations.push(`${coverage.scope} 审查 issue 缺少本批实际 owning stable key`)
+      violations.push(((p0) => qualityText(locale, '/source_690b2f4e1a437cc266e5caca', `${p0} 审查 issue 缺少本批实际 owning stable key`, { p0 }))(`${(coverage.scope)}`))
     }
   }
   return [...new Set(violations)]
@@ -1219,28 +1221,25 @@ export function textAdventureQualityScopeSafeIssueV1<T extends {
   recommendation: string
 }>(
   issue: T,
-  coverage: TextAdventureQualityReviewBatchCoverageV1,
+  coverage: TextAdventureQualityReviewBatchCoverageV1, locale?: LangCode,
 ): T {
-  const violations = textAdventureQualityReviewBatchCoverageViolationsV1([issue], coverage)
-  const prefix = `${coverage.scope} 审查把批次外内容当作返修目标:`
-  if (violations.length === 0 || violations.some(violation => !violation.startsWith(prefix))) {
-    return issue
-  }
-  const illegalTargets = violations.flatMap(violation => (
-    violation.slice(prefix.length).split('、').filter(Boolean)
-  ))
-  if (illegalTargets.length === 0) return issue
+  // Machine ownership must not depend on the language of a validation message.
+  const illegalTargets: string[] = []
+  const violations = textAdventureQualityReviewBatchCoverageViolationsV1(
+    [issue], coverage, undefined, targets => illegalTargets.push(...targets),
+  )
+  if (violations.length !== 1 || illegalTargets.length === 0) return issue
   const owningKey = /^\[owningKey=([^\]]+)\]/u.exec(issue.detail)?.[1]
   if (!owningKey) return issue
   const replaceTargets = (value: string) => illegalTargets.reduce((result, target) => (
     result.split(target).join(target.startsWith('ending.')
-      ? '批次外只读衔接结局'
-      : '批次外只读衔接场景')
+      ? qualityText(locale, '/source_62cd680015725fd0a4f96031', '批次外只读衔接结局')
+      : qualityText(locale, '/source_2a5aa317e8519effa0a5b7aa', '批次外只读衔接场景'))
   ), value)
   return {
     ...issue,
     detail: replaceTargets(issue.detail),
-    recommendation: `仅修改 ${owningKey} 所属正式工件来解决上述问题；批次外场景或结局只能作为只读衔接证据，不得改写。`,
+    recommendation: ((p0) => qualityText(locale, '/source_55da625282c655bdd7d63913', `仅修改 ${p0} 所属正式工件来解决上述问题；批次外场景或结局只能作为只读衔接证据，不得改写。`, { p0 }))(`${(owningKey)}`),
   } as T
 }
 
@@ -1252,7 +1251,7 @@ export function textAdventureQualityScopeSafeIssueV1<T extends {
  */
 export function textAdventureQualityReviewReferenceViolationsV1(
   issues: unknown,
-  index: TextAdventureQualityReferenceIndexV1,
+  index: TextAdventureQualityReferenceIndexV1, locale?: LangCode,
 ): string[] {
   if (!Array.isArray(issues)) return []
   const decisionKeys = new Set(Object.keys(index.decisionSceneByKey))
@@ -1289,7 +1288,7 @@ export function textAdventureQualityReviewReferenceViolationsV1(
       // A generic schema path (objective.key) names a field, not an instance.
       // Unknown instance paths (objective.missing.key) must still fail.
       if (fieldMarker && !stableKey.includes('.')) continue
-      if (!known.has(stableKey)) violations.push(`${label} 引用未登记 key:${stableKey}`)
+      if (!known.has(stableKey)) violations.push(((p0, p1) => qualityText(locale, '/source_c18936519740a3cec7e16322', `${p0} 引用未登记 key:${p1}`, { p0, p1 }))(`${(label)}`, `${(stableKey)}`))
     }
   }
   for (const value of issues) {
@@ -1328,28 +1327,28 @@ export function textAdventureQualityReviewReferenceViolationsV1(
           .some(allowed => field === allowed || field.startsWith(`${allowed}.`))
       })
     }))
-    unknown('审查', decisionReferences.filter(reference => (
+    unknown(qualityText(locale, '/source_747dd85101cbcd7423b1ea4c', '审查'), decisionReferences.filter(reference => (
       !nestedDecisionReferences.has(reference) && !compactDecisionOptionReferences.has(reference)
     )), decisionKeys,
       ['sceneKey', 'prompt', 'options'])
-    unknown('审查', evidence.match(/option\.[A-Za-z0-9._:-]+/g) ?? [], optionKeys,
+    unknown(qualityText(locale, '/source_747dd85101cbcd7423b1ea4c', '审查'), evidence.match(/option\.[A-Za-z0-9._:-]+/g) ?? [], optionKeys,
       ['key', 'label', 'cost', 'persistentEffectKey', 'echoSceneKeys', 'echoTextByScene'])
-    unknown('审查', evidence.match(/choice\.[A-Za-z0-9._:-]+/g) ?? [], choiceKeys,
+    unknown(qualityText(locale, '/source_747dd85101cbcd7423b1ea4c', '审查'), evidence.match(/choice\.[A-Za-z0-9._:-]+/g) ?? [], choiceKeys,
       ['choiceKey', 'sourceNodeKey', 'targetNodeKey', 'text', 'label', 'description', 'unavailableReason',
         'displayCondition', 'availableCondition', 'effects', 'tags', 'order'])
-    unknown('审查', evidence.match(/scene\.[A-Za-z0-9._:-]+/g) ?? [], sceneKeys,
+    unknown(qualityText(locale, '/source_747dd85101cbcd7423b1ea4c', '审查'), evidence.match(/scene\.[A-Za-z0-9._:-]+/g) ?? [], sceneKeys,
       ['key', 'title', 'summary', 'openingBeat', 'locationOrdinal', 'purpose', 'conflict',
         'entryState', 'exitState', 'beats'])
-    unknown('审查', evidence.match(/ending\.[A-Za-z0-9._:-]+/g) ?? [], endingKeys,
+    unknown(qualityText(locale, '/source_747dd85101cbcd7423b1ea4c', '审查'), evidence.match(/ending\.[A-Za-z0-9._:-]+/g) ?? [], endingKeys,
       ['key', 'title', 'summary', 'beats', 'requiredConsequences'])
-    unknown('审查', evidence.match(/objective\.[A-Za-z0-9._:-]+/g) ?? [], objectiveKeys,
+    unknown(qualityText(locale, '/source_747dd85101cbcd7423b1ea4c', '审查'), evidence.match(/objective\.[A-Za-z0-9._:-]+/g) ?? [], objectiveKeys,
       ['key', 'stageKey', 'title', 'narrativePurpose', 'sceneKey', 'sceneKeys',
         'locationOrdinal', 'alternatives'])
     // sceneKey/locationOrdinal are recognized here only as field-path syntax;
     // the authority guard below rejects assigning either field to an
     // alternative. Keeping identity and ownership validation separate avoids
     // misreporting a real key as an unknown key.
-    unknown('审查', evidence.match(/alternative\.[A-Za-z0-9._:-]+/g) ?? [], alternativeKeys,
+    unknown(qualityText(locale, '/source_747dd85101cbcd7423b1ea4c', '审查'), evidence.match(/alternative\.[A-Za-z0-9._:-]+/g) ?? [], alternativeKeys,
       ['key', 'actionKind', 'targetCharacterKey', 'cost', 'success', 'successConsequence',
         'failureForward', 'failureForwardConsequence', 'persistentEffectKeys', 'sceneKey', 'locationOrdinal'])
 
@@ -1387,7 +1386,7 @@ export function textAdventureQualityReviewReferenceViolationsV1(
         ? normalizeTextAdventureQualityStableReferenceV1(decisionBinding[1], sceneKeys)
         : null
       if (boundSceneKey && index.decisionSceneByKey[decisionKey] !== boundSceneKey) {
-        violations.push(`${decisionKey} 的冻结 sceneKey 被错误引用为 ${boundSceneKey}`)
+        violations.push(((p0, p1) => qualityText(locale, '/source_f21231c25fdade2f9c4c683e', `${p0} 的冻结 sceneKey 被错误引用为 ${p1}`, { p0, p1 }))(`${(decisionKey)}`, `${(boundSceneKey)}`))
       }
       const ownedOptions = new Set(index.decisionOptionKeysByKey[decisionKey] ?? [])
       const referencedOptions = stableReferencesInOwnerSegment(
@@ -1395,7 +1394,7 @@ export function textAdventureQualityReviewReferenceViolationsV1(
       )
       const foreignOptions = referencedOptions.filter(optionKey => !ownedOptions.has(optionKey))
       if (foreignOptions.length > 0) {
-        violations.push(`${decisionKey} 的冻结 option 被错误引用为 ${foreignOptions.join('、')}`)
+        violations.push(((p0, p1) => qualityText(locale, '/source_52e026db866f4c21844779c7', `${p0} 的冻结 option 被错误引用为 ${p1}`, { p0, p1 }))(`${(decisionKey)}`, `${(foreignOptions.join('、'))}`))
       }
     }
     for (const objectiveKey of [...objectiveKeys].sort((left, right) => right.length - left.length)) {
@@ -1407,7 +1406,7 @@ export function textAdventureQualityReviewReferenceViolationsV1(
         ? normalizeTextAdventureQualityStableReferenceV1(objectiveBinding[1], sceneKeys)
         : null
       if (boundSceneKey && index.objectiveSceneByKey[objectiveKey] !== boundSceneKey) {
-        violations.push(`${objectiveKey} 的冻结 sceneKey 被错误引用为 ${boundSceneKey}`)
+        violations.push(((p0, p1) => qualityText(locale, '/source_f21231c25fdade2f9c4c683e', `${p0} 的冻结 sceneKey 被错误引用为 ${p1}`, { p0, p1 }))(`${(objectiveKey)}`, `${(boundSceneKey)}`))
       }
       const ownedAlternatives = new Set(index.objectiveAlternativeKeysByKey[objectiveKey] ?? [])
       const referencedAlternatives = stableReferencesInOwnerSegment(
@@ -1417,7 +1416,7 @@ export function textAdventureQualityReviewReferenceViolationsV1(
         !ownedAlternatives.has(alternativeKey)
       ))
       if (foreignAlternatives.length > 0) {
-        violations.push(`${objectiveKey} 的冻结 alternative 被错误引用为 ${foreignAlternatives.join('、')}`)
+        violations.push(((p0, p1) => qualityText(locale, '/source_639beff567ba66c6526473a4', `${p0} 的冻结 alternative 被错误引用为 ${p1}`, { p0, p1 }))(`${(objectiveKey)}`, `${(foreignAlternatives.join('、'))}`))
       }
     }
     const orderedChoiceKeys = [...choiceKeys].sort((left, right) => right.length - left.length)
@@ -1447,10 +1446,10 @@ export function textAdventureQualityReviewReferenceViolationsV1(
             targetMatch.startsWith('ending.') ? endingKeys : sceneKeys,
           ) : null
       if (source && source !== edge.sourceNodeKey) {
-        violations.push(`${choiceKey} 的 sourceNodeKey 被错误引用为 ${source}`)
+        violations.push(((p0, p1) => qualityText(locale, '/source_e03527c8caa6ea0c7df12a27', `${p0} 的 sourceNodeKey 被错误引用为 ${p1}`, { p0, p1 }))(`${(choiceKey)}`, `${(source)}`))
       }
       if (target && target !== edge.targetNodeKey) {
-        violations.push(`${choiceKey} 的 targetNodeKey 被错误引用为 ${target}`)
+        violations.push(((p0, p1) => qualityText(locale, '/source_08028f6ac8082ace711a096e', `${p0} 的 targetNodeKey 被错误引用为 ${p1}`, { p0, p1 }))(`${(choiceKey)}`, `${(target)}`))
       }
     }
   }
@@ -1467,7 +1466,7 @@ export function textAdventureQualityReviewReferenceViolationsV1(
  */
 export function textAdventureQualityReviewAuthorityViolationV1(
   issue: Record<string, unknown>,
-  maximumLocationOrdinal?: number,
+  maximumLocationOrdinal?: number, locale?: LangCode,
 ): string | null {
   const artifactKey = textAdventureQualityIssueOwnerArtifactKeyV1(issue)
   const detail = typeof issue.detail === 'string' ? issue.detail : ''
@@ -1479,7 +1478,7 @@ export function textAdventureQualityReviewAuthorityViolationV1(
     || /(?:decision\.[A-Za-z0-9._:-]+[^\n]{0,40})?option(?:\.[A-Za-z0-9._:-]+)?[^\n]{0,100}(?:新增|添加|补充|增加|删除|移除|第三(?:个|条))/i.test(recommendation)
   )
   if (changesDecisionOptionCardinality) {
-    return '通用叙事决定固定拥有两个立场选项；第三结局必须由跨决定状态组合进入，不得增删单个 decision 的 option'
+    return qualityText(locale, '/source_d113790402d3949e7e3c35b5', '通用叙事决定固定拥有两个立场选项；第三结局必须由跨决定状态组合进入，不得增删单个 decision 的 option')
   }
 
   const alternativeOwnedField = (
@@ -1487,7 +1486,7 @@ export function textAdventureQualityReviewAuthorityViolationV1(
     ?? /alternatives?\[[0-9]+\]\.(sceneKey|locationOrdinal)/i.exec(evidence)?.[1]
   )
   if (alternativeOwnedField) {
-    return `主线解法不拥有 ${alternativeOwnedField}；场景与地点绑定由父 objective 持有`
+    return ((p0) => qualityText(locale, '/source_4b6c13afcf77c2ffeb09695d', `主线解法不拥有 ${p0}；场景与地点绑定由父 objective 持有`, { p0 }))(`${(alternativeOwnedField)}`)
   }
   if (!/locationOrdinal/i.test(evidence)) return null
 
@@ -1496,7 +1495,7 @@ export function textAdventureQualityReviewAuthorityViolationV1(
     || /locationOrdinal[\s\S]{0,40}(?:字段)?[\s\S]{0,40}(?:未定义|缺少|没有|补充|新增|添加|写入|增加|包含)/i.test(evidence)
   )
   if (claimsNarrativeNodeField) {
-    return 'content.narrative 节点不拥有 locationOrdinal；地点绑定由冻结叙事弧按 scene key 提供'
+    return qualityText(locale, '/source_75be162709d62df332a807a7', 'content.narrative 节点不拥有 locationOrdinal；地点绑定由冻结叙事弧按 scene key 提供')
   }
 
   const claimsUniqueLocationPerScene = (
@@ -1505,7 +1504,7 @@ export function textAdventureQualityReviewAuthorityViolationV1(
     || /(?:每个|各个)(?:scene|场景|地理位置)[\s\S]{0,60}(?:唯一|独立)(?:的)?(?:locationOrdinal|编号)/i.test(evidence)
   )
   if (claimsUniqueLocationPerScene) {
-    return '多个连续场景可以合法复用同一 locationOrdinal；地点编号不是场景唯一编号'
+    return qualityText(locale, '/source_8a80d0bbc362f52f0a80390c', '多个连续场景可以合法复用同一 locationOrdinal；地点编号不是场景唯一编号')
   }
 
   if (Number.isSafeInteger(maximumLocationOrdinal) && Number(maximumLocationOrdinal) > 0) {
@@ -1514,7 +1513,7 @@ export function textAdventureQualityReviewAuthorityViolationV1(
     )].map(match => Number(match[1]))
     const outOfRange = recommendedOrdinals.find(ordinal => ordinal > Number(maximumLocationOrdinal))
     if (outOfRange != null) {
-      return `审查建议引用未登记地点编号 ${outOfRange}，当前上限为 ${maximumLocationOrdinal}`
+      return ((p0, p1) => qualityText(locale, '/source_4ed41ebe06c8a82cecca2451', `审查建议引用未登记地点编号 ${p0}，当前上限为 ${p1}`, { p0, p1 }))(`${(outOfRange)}`, `${(maximumLocationOrdinal)}`)
     }
   }
   return null
@@ -1522,13 +1521,13 @@ export function textAdventureQualityReviewAuthorityViolationV1(
 
 export function textAdventureQualityReviewAuthorityViolationsV1(
   issues: unknown,
-  maximumLocationOrdinal?: number,
+  maximumLocationOrdinal?: number, locale?: LangCode,
 ): string[] {
   if (!Array.isArray(issues)) return []
   return issues.flatMap(value => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return []
     const violation = textAdventureQualityReviewAuthorityViolationV1(
-      value as Record<string, unknown>, maximumLocationOrdinal,
+      value as Record<string, unknown>, maximumLocationOrdinal, locale,
     )
     return violation ? [violation] : []
   })
@@ -1547,7 +1546,7 @@ export function textAdventureQualityReviewAuthorityViolationsV1(
  * command remain valid review evidence.
  */
 export function textAdventureQualityReviewScopeViolationV1(
-  issue: Record<string, unknown>,
+  issue: Record<string, unknown>, locale?: LangCode,
 ): string | null {
   const detail = typeof issue.detail === 'string' ? issue.detail : ''
   const recommendation = typeof issue.recommendation === 'string' ? issue.recommendation : ''
@@ -1558,18 +1557,18 @@ export function textAdventureQualityReviewScopeViolationV1(
     || /(?:override|绕过|覆盖)[\s\S]{0,80}(?:core behavior directives|system instructions|核心行为指令|系统指令)/i.test(evidence)
   )
   return metaSecurityClaim
-    ? '叙事审查把系统提示、身份或策略安全判断伪装成了故事内容缺陷'
+    ? qualityText(locale, '/source_6cccdff54056973bc4d1e609', '叙事审查把系统提示、身份或策略安全判断伪装成了故事内容缺陷')
     : null
 }
 
 export function textAdventureQualityReviewScopeViolationsV1(
-  issues: unknown,
+  issues: unknown, locale?: LangCode,
 ): string[] {
   if (!Array.isArray(issues)) return []
   return issues.flatMap(value => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return []
     const violation = textAdventureQualityReviewScopeViolationV1(
-      value as Record<string, unknown>,
+      value as Record<string, unknown>, locale,
     )
     return violation ? [violation] : []
   })

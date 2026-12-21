@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -510,7 +511,7 @@ export class AuthoringDocumentAdapterV1 {
         sourceContentHash: bytesToHex(sha256(new TextEncoder().encode(sourceHtml))), schemaVersion: 'rich-editor-heading-1-6@1' as const })
       this.selections.add(snapshot)
       return { ok: true, snapshot }
-    } catch (error) { return { ok: false, reason: error instanceof Error ? error.message : '无法证明选区，原稿未改变。' } }
+    } catch (error) { return { ok: false, reason: error instanceof Error ? error.message : getProjectCopy().text('/source_ce417a9998061a9612cb4c3f') } }
   }
 
   previewReplacement(snapshot: AuthoringSelectionSnapshotV1, text: string): string | null {

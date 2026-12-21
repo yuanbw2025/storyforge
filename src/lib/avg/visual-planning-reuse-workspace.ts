@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgPendingVisualWorldSourceV4 } from './visual-pending-source'
 import { db } from '../db/schema'
@@ -40,7 +41,7 @@ export async function readAvgVisualReuseOptionsV4(input:{scope:WorkspaceScope;pr
   const options=[]
   for(const artifactKey of avgVisualPlanningTargetKeysV4(brief.avgVisualPlanning.scope)){
     const rows=await db.productBuildArtifacts.where('[buildId+artifactKey]').equals([build.id!,artifactKey]).filter(r=>r.status==='accepted').toArray()
-    if(rows.length!==1){options.push({artifactKey,available:false as const,reason:'此岗位没有唯一已确认方案'});continue}
+    if(rows.length!==1){options.push({artifactKey,available:false as const,reason:getProjectCopy().text('/source_bd5446a6a0e3e3bb910a6f35')});continue}
     try{
       const history=await sourceHistory(input.scope,build,{artifactKey,version:rows[0].version,contentHash:rows[0].contentHash})
       if((history.candidate.version!==6&&history.candidate.version!==7)||!('visualProposalValidation' in history.candidate))throw new SfProjectCopyError("/source_45aa1f39f085eabb535e8848", '[avg-visual-reuse] 作者版本缺少视觉采用回执')
@@ -48,7 +49,7 @@ export async function readAvgVisualReuseOptionsV4(input:{scope:WorkspaceScope;pr
       options.push({artifactKey,available:true as const,source,payload:history.payload,
         modelPayload:parseProductionModelJsonObjectV1(history.original.rawText,String(history.original.modelRequest.taskKey)),authorEdited:history.candidate.visualProposalValidation.authorEdited,
         selection:{buildNumber:build.buildNumber,buildRevision:build.stateRevision,artifact:history.artifact}})
-    }catch(error){options.push({artifactKey,available:false as const,reason:error instanceof Error?error.message:'历史证据不完整'})}
+    }catch(error){options.push({artifactKey,available:false as const,reason:error instanceof Error?error.message:getProjectCopy().text('/source_d456f4e25ecefa866ffe8c44')})}
   }
   return {buildNumber:build.buildNumber,buildRevision:build.stateRevision,options}
 }

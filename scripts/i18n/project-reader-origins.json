@@ -63,7 +63,7 @@
     },
     {
       "path": "src/lib/product-production/media-transport.ts",
-      "sha256": "9d04d09b0a51446d657c1ef378e5c7fe5cd37f64464c9b63d1728aa9a70001bd"
+      "sha256": "ecc0d262ed037ed5ad76f03e567501d85d604d349d6eee9bad4a4b2e8b0c2993"
     },
     {
       "path": "src/lib/product-production/service.ts",
@@ -87,7 +87,7 @@
     },
     {
       "path": "src/lib/world-map/png-export.ts",
-      "sha256": "814c93236e4bdb1c765f2ce8ee226b98abadd5393331d54404739ad38aaac695"
+      "sha256": "1b877159ccdaa14eccc1362f42105df15f2819ec1f4eb65fcf858b3c47151c52"
     },
     {
       "path": "src/lib/character-interaction/action-instructions.ts",
@@ -175,7 +175,7 @@
     },
     {
       "path": "src/lib/ttrpg/viewer-projection.ts",
-      "sha256": "a9e95d9d238925227c98e63c73e1541b70527642f32132847fd0dcf26300b4eb"
+      "sha256": "310a290e58653739ff6b587aa56f07ef786dc15d34194ccddced7f92a8938681"
     },
     {
       "path": "src/lib/adventure/runtime-commands.ts",
@@ -255,7 +255,7 @@
     },
     {
       "path": "src/lib/open-world/player-save-migration.ts",
-      "sha256": "2e6ab818e7f69a27b93bbf9aed0b1bd19ff386575b20edc2cc4b6f3482e45c52"
+      "sha256": "42f2db7bbc23be0fcadfd799adeb691df6cfec24fbd1d3508bcdd142db8b6141"
     },
     {
       "path": "src/lib/open-world/presentation-profile.ts",
@@ -403,7 +403,7 @@
     },
     {
       "path": "src/lib/editor/find-replace-operation.ts",
-      "sha256": "338e2954ba5f771b3fd8d1be6607ed8df365fcd49b365cf40407d9490601e470"
+      "sha256": "bf2ebebf2f11842bac18bdecd6cd8596578fe54a6597353a26d485db04bf6f7c"
     },
     {
       "path": "src/lib/home/catalog.ts",
@@ -411,7 +411,7 @@
     },
     {
       "path": "src/lib/import/dedup.ts",
-      "sha256": "cba875dd0b1e90182181bad59f44e43ecea8b159f97d467d7b3ef9b9b6c1e235"
+      "sha256": "75a4e93f86c68e27747a4478ed9cf3fdbc63afb8c3eee2a530549bd0b89f986c"
     },
     {
       "path": "src/lib/open-world/production-contract.ts",
@@ -1410,29 +1410,29 @@
       "file": "src/lib/product-production/media-transport.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_2c7fe2a355b00ef8c9a1ed3a",
-      "start": 14347,
-      "end": 14382
+      "start": 14412,
+      "end": 14447
     },
     {
       "file": "src/lib/product-production/media-transport.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_b88302bdb5d9c35ca411e898",
-      "start": 14584,
-      "end": 14599
+      "start": 14649,
+      "end": 14664
     },
     {
       "file": "src/lib/product-production/media-transport.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_25f7c43c1366e3ef995c6dbd",
-      "start": 37860,
-      "end": 37879
+      "start": 38012,
+      "end": 38031
     },
     {
       "file": "src/lib/product-production/media-transport.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_c4771499c54519f6fc3afe40",
-      "start": 38343,
-      "end": 38358
+      "start": 38495,
+      "end": 38510
     },
     {
       "file": "src/lib/product-production/service.ts",
@@ -1739,22 +1739,22 @@
       "file": "src/lib/world-map/png-export.ts",
       "reader": "src/i18n/atlas-copy.ts",
       "key": "/source_b7dabfed31b6deca5233464e",
-      "start": 2320,
-      "end": 2326
+      "start": 2385,
+      "end": 2391
     },
     {
       "file": "src/lib/world-map/png-export.ts",
       "reader": "src/i18n/atlas-copy.ts",
       "key": "/source_5f408e73067b64a55b399ea0",
-      "start": 2341,
-      "end": 2347
+      "start": 2406,
+      "end": 2412
     },
     {
       "file": "src/lib/world-map/png-export.ts",
       "reader": "src/i18n/atlas-copy.ts",
       "key": "/source_021dc95517e57b5b2bb63c6c",
-      "start": 2358,
-      "end": 2364
+      "start": 2423,
+      "end": 2429
     },
     {
       "file": "scripts/local-codex/bridge.mjs",
@@ -3683,29 +3683,29 @@
       "file": "src/lib/ttrpg/viewer-projection.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_64cf026d437dc7b16704b92b",
-      "start": 38710,
-      "end": 38731
+      "start": 39042,
+      "end": 39063
     },
     {
       "file": "src/lib/ttrpg/viewer-projection.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_b44a5415bfa66223f4b56547",
-      "start": 38817,
-      "end": 38832
+      "start": 39149,
+      "end": 39164
     },
     {
       "file": "src/lib/ttrpg/viewer-projection.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_41e4486c1b98a2b208cd070d",
-      "start": 38905,
-      "end": 38920
+      "start": 39237,
+      "end": 39252
     },
     {
       "file": "src/lib/ttrpg/viewer-projection.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_b7657eef60717d63daf130a4",
-      "start": 38993,
-      "end": 39008
+      "start": 39325,
+      "end": 39340
     },
     {
       "file": "src/lib/adventure/runtime-commands.ts",
@@ -3984,15 +3984,15 @@
       "file": "src/lib/open-world/player-save-migration.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_f72bf4cf79445d6844bb0d93",
-      "start": 8706,
-      "end": 8718
+      "start": 8771,
+      "end": 8783
     },
     {
       "file": "src/lib/open-world/player-save-migration.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_fa629a8e47ab2b2a0d59c0ee",
-      "start": 8797,
-      "end": 8807
+      "start": 8862,
+      "end": 8872
     },
     {
       "file": "src/lib/open-world/presentation-profile.ts",
@@ -4670,8 +4670,8 @@
       "file": "src/lib/editor/find-replace-operation.ts",
       "reader": "src/components/editor/FindReplacePanel.tsx",
       "key": "/source_f5f5223f1623e0a2e07d7d0d",
-      "start": 3855,
-      "end": 3898
+      "start": 3973,
+      "end": 4016
     },
     {
       "file": "src/lib/home/catalog.ts",
@@ -4719,15 +4719,15 @@
       "file": "src/lib/import/dedup.ts",
       "reader": "src/components/system/import/ImportReportModal.tsx",
       "key": "/source_f2c05b386b39c8819527cd06",
-      "start": 5291,
-      "end": 5330
+      "start": 5356,
+      "end": 5395
     },
     {
       "file": "src/lib/import/dedup.ts",
       "reader": "src/components/system/import/ImportReportModal.tsx",
       "key": "/source_22ea92b5b7c421ab2fd9fe23",
-      "start": 5348,
-      "end": 5386
+      "start": 5413,
+      "end": 5451
     },
     {
       "file": "src/lib/open-world/production-contract.ts",
