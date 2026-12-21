@@ -1,3 +1,5 @@
+import { appendIssue } from '../../i18n/validation-issues'
+import { ProjectCopyText as IssueText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgOnceAudioStateV1 } from './once-audio-runtime'
@@ -115,17 +117,17 @@ export function validateAvgPresentation(input: {
   const orphanCueKeys: string[] = []
   const longWaitCueKeys: string[] = []
   for (const cue of input.content.cues) {
-    if (cueKeys.has(cue.cueKey)) errors.push(`[avg] cueKey 重复:${cue.cueKey}`)
+    if (cueKeys.has(cue.cueKey)) appendIssue(errors, ((p0) => new IssueText("/source_31523046f040eb9b05961150", `[avg] cueKey 重复:${p0}`, { p0: p0 }))(String(cue.cueKey)))
     cueKeys.add(cue.cueKey)
     if (!beatKeys.has(cue.beatKey)) orphanCueKeys.push(cue.cueKey)
     if (cue.assetKey && !assetByKey.has(cue.assetKey)) missingAssetKeys.add(cue.assetKey)
     if (cue.type === 'wait' && cue.durationMs > 10_000) longWaitCueKeys.push(cue.cueKey)
     const asset = cue.assetKey ? assetByKey.get(cue.assetKey) : null
-    if (asset && cue.type === 'set-background' && asset.kind !== 'background') errors.push(`[avg] 背景 Cue 引用了错误类型:${cue.cueKey}`)
-    if (asset && cue.type === 'set-overlay' && asset.kind !== 'ui') errors.push(`[avg] 覆盖层 Cue 引用了错误类型:${cue.cueKey}`)
-    if (asset && cue.type === 'show-cg' && asset.kind !== 'cg') errors.push(`[avg] CG Cue 引用了错误类型:${cue.cueKey}`)
-    if (asset && cue.type === 'show-actor' && !['character-pose', 'character-expression'].includes(asset.kind)) errors.push(`[avg] 角色 Cue 引用了错误类型:${cue.cueKey}`)
-    if (asset && cue.type === 'play-audio' && !AUDIO_KINDS.has(asset.kind)) errors.push(`[avg] 音频 Cue 引用了错误类型:${cue.cueKey}`)
+    if (asset && cue.type === 'set-background' && asset.kind !== 'background') appendIssue(errors, ((p0) => new IssueText("/source_d351884c2ce6355d6f8a92c0", `[avg] 背景 Cue 引用了错误类型:${p0}`, { p0: p0 }))(String(cue.cueKey)))
+    if (asset && cue.type === 'set-overlay' && asset.kind !== 'ui') appendIssue(errors, ((p0) => new IssueText("/source_61a62d92cdc8587bb14842f1", `[avg] 覆盖层 Cue 引用了错误类型:${p0}`, { p0: p0 }))(String(cue.cueKey)))
+    if (asset && cue.type === 'show-cg' && asset.kind !== 'cg') appendIssue(errors, ((p0) => new IssueText("/source_65b152a173778f0950ac157c", `[avg] CG Cue 引用了错误类型:${p0}`, { p0: p0 }))(String(cue.cueKey)))
+    if (asset && cue.type === 'show-actor' && !['character-pose', 'character-expression'].includes(asset.kind)) appendIssue(errors, ((p0) => new IssueText("/source_9c989d4192632cd5212cbc63", `[avg] 角色 Cue 引用了错误类型:${p0}`, { p0: p0 }))(String(cue.cueKey)))
+    if (asset && cue.type === 'play-audio' && !AUDIO_KINDS.has(asset.kind)) appendIssue(errors, ((p0) => new IssueText("/source_1e7713c72945d0e8b9bcd119", `[avg] 音频 Cue 引用了错误类型:${p0}`, { p0: p0 }))(String(cue.cueKey)))
   }
   const referenced = new Set(input.content.cues.flatMap(cue => cue.assetKey ? [cue.assetKey] : []))
   const orphanAssetKeys = (input.allWorkAssets ?? input.assets).map(asset => asset.assetKey).filter(key => !referenced.has(key)).sort()
@@ -133,12 +135,12 @@ export function validateAvgPresentation(input: {
     .some(prefix => asset.mimeType.startsWith(prefix))).map(asset => asset.assetKey).sort()
   const missingAltTextAssetKeys = input.assets.filter(asset => VISUAL_KINDS.has(asset.kind) && !asset.altText.trim())
     .map(asset => asset.assetKey).sort()
-  if (orphanCueKeys.length) errors.push(`[avg] Cue 绑定不存在 Beat:${orphanCueKeys.join(',')}`)
-  if (missingAssetKeys.size) errors.push(`[avg] 缺失媒资:${[...missingAssetKeys].join(',')}`)
-  if (unsupportedMimeAssetKeys.length) errors.push(`[avg] 不支持的媒资格式:${unsupportedMimeAssetKeys.join(',')}`)
-  if (missingAltTextAssetKeys.length) errors.push(`[avg] 视觉媒资缺少替代文本:${missingAltTextAssetKeys.join(',')}`)
-  if (longWaitCueKeys.length) warnings.push(`[avg] 等待超过 10 秒:${longWaitCueKeys.join(',')}`)
-  if (orphanAssetKeys.length) warnings.push(`[avg] 未被引用的媒资:${orphanAssetKeys.join(',')}`)
+  if (orphanCueKeys.length) appendIssue(errors, ((p0) => new IssueText("/source_f61f36ae52ba24445fe84a2c", `[avg] Cue 绑定不存在 Beat:${p0}`, { p0: p0 }))(String(orphanCueKeys.join(','))))
+  if (missingAssetKeys.size) appendIssue(errors, ((p0) => new IssueText("/source_122dc22745f12c45b534cde0", `[avg] 缺失媒资:${p0}`, { p0: p0 }))(String([...missingAssetKeys].join(','))))
+  if (unsupportedMimeAssetKeys.length) appendIssue(errors, ((p0) => new IssueText("/source_4f2b38685d173679f086495a", `[avg] 不支持的媒资格式:${p0}`, { p0: p0 }))(String(unsupportedMimeAssetKeys.join(','))))
+  if (missingAltTextAssetKeys.length) appendIssue(errors, ((p0) => new IssueText("/source_f4c2d1a1f4c4e3079a51ae76", `[avg] 视觉媒资缺少替代文本:${p0}`, { p0: p0 }))(String(missingAltTextAssetKeys.join(','))))
+  if (longWaitCueKeys.length) appendIssue(warnings, ((p0) => new IssueText("/source_ef5e38bfd1ec410edc87036a", `[avg] 等待超过 10 秒:${p0}`, { p0: p0 }))(String(longWaitCueKeys.join(','))))
+  if (orphanAssetKeys.length) appendIssue(warnings, ((p0) => new IssueText("/source_f2c615e0823d370dffc9b6dc", `[avg] 未被引用的媒资:${p0}`, { p0: p0 }))(String(orphanAssetKeys.join(','))))
   return { valid: errors.length === 0, errors, warnings, missingAssetKeys: [...missingAssetKeys].sort(), orphanAssetKeys, orphanCueKeys: orphanCueKeys.sort(), unsupportedMimeAssetKeys, missingAltTextAssetKeys, longWaitCueKeys: longWaitCueKeys.sort() }
 }
 

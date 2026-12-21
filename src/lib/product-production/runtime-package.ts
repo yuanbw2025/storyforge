@@ -1,3 +1,4 @@
+import { joinIssues } from '../../i18n/validation-issues'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {parseChatVisualDesignV1} from '../character-interaction/visual-design'
@@ -449,7 +450,7 @@ export function parseProductRuntimePackageV1(
   })
   if (chatInteraction?.chatNarrative) {
     if (!isChatNarrativeShellV1(narrative, chatInteraction.chatNarrative)) fail(new SfProjectCopyText("/source_50e59decf6972f30547c08fd",'主动叙事情境导航不匹配，不能混入预设未来或秘密'))
-  } else if (!graph.valid) fail(((sfDetailP016)=>new SfProjectCopyText("/source_c06b9b8e392ad7ee9c096763",`narrative 图无效:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(graph.errors.join('；'))))
+  } else if (!graph.valid) fail(((sfDetailP016)=>new SfProjectCopyText("/source_c06b9b8e392ad7ee9c096763",`narrative 图无效:${sfDetailP016}`,{p0:sfDetailP016}))(sfCopyParameter(joinIssues(graph.errors))))
 
   const parsed: ProductRuntimePackageWithTtrpgV2 = {
     schema: 'storyforge.product-runtime-package',
@@ -498,7 +499,7 @@ export function parseProductRuntimePackageV1(
     })
     if (new Set(assets.map(asset => asset.assetKey)).size !== assets.length) fail(new SfProjectCopyText("/source_3318366d298a5441aed161ef",'presentation assetKey 重复'))
     const report = validateAvgPresentation({ content, beats: narrative.beats, assets })
-    if (!report.valid) fail(((sfDetailP020)=>new SfProjectCopyText("/source_187b156828a632aa438b05d8",`presentation 无效:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(report.errors.join('；'))))
+    if (!report.valid) fail(((sfDetailP020)=>new SfProjectCopyText("/source_187b156828a632aa438b05d8",`presentation 无效:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(joinIssues(report.errors))))
     parsed.presentation = { ...content, assets }
   }
   if (selectedProduct === 'character-interaction' && (chatMedia !== undefined || parsed.presentation)) {
@@ -521,7 +522,7 @@ export function parseProductRuntimePackageV1(
       content: openWorldEvolution,
       narrativeNodeKeys: narrative.nodes.map(node => node.key),
     })
-    if (!report.valid) fail(((sfDetailP021)=>new SfProjectCopyText("/source_3a9d3de35732d7b713ee4633",`openWorldEvolution 无效:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(report.errors.join('；'))))
+    if (!report.valid) fail(((sfDetailP021)=>new SfProjectCopyText("/source_3a9d3de35732d7b713ee4633",`openWorldEvolution 无效:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(joinIssues(report.errors))))
     parsed.openWorldEvolution = openWorldEvolution
   }
   if (selectedProduct === 'text-open-world' && (!hasTextOpenWorldVNext || hasTextOpenWorldLegacy)) {
@@ -536,7 +537,7 @@ export function parseProductRuntimePackageV1(
       openWorldEvolution: parsed.openWorldEvolution!,
       narrativeNodeKeys: narrative.nodes.map(node => node.key),
     })
-    if (!report.valid) fail(((sfDetailP022)=>new SfProjectCopyText("/source_65c8a274f8080600f059a6b3",`openWorld 无效:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(report.errors.join('；'))))
+    if (!report.valid) fail(((sfDetailP022)=>new SfProjectCopyText("/source_65c8a274f8080600f059a6b3",`openWorld 无效:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(joinIssues(report.errors))))
     parsed.openWorld = openWorld
   }
   if (hasTextOpenWorldVNext) {
@@ -607,7 +608,7 @@ export function parseProductRuntimePackageV2(value: string | unknown): ProductRu
   const graph = validateNarrativeContentGraph({
     entryNodeKey: narrative.entryNodeKey, nodes: narrative.nodes, beats: narrative.beats, choices: narrative.choices,
   })
-  if (!graph.valid) fail(((sfDetailP024)=>new SfProjectCopyText("/source_c06b9b8e392ad7ee9c096763",`narrative 图无效:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(graph.errors.join('；'))))
+  if (!graph.valid) fail(((sfDetailP024)=>new SfProjectCopyText("/source_c06b9b8e392ad7ee9c096763",`narrative 图无效:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(joinIssues(graph.errors))))
   const beatsByKey = new Map(narrative.beats.map(beat => [beat.beatKey, beat]))
   for (const module of modules) {
     if (module.version === 2) {

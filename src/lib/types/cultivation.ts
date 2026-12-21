@@ -1,3 +1,5 @@
+import { appendIssue, uniqueIssues } from '../../i18n/validation-issues'
+import { ProjectCopyText as IssueText } from '../../i18n/project-copy-value'
 export interface CultivationStage {
   id: string
   name: string
@@ -58,15 +60,15 @@ export function validateCultivationStages(stages: readonly CultivationStage[]): 
   const errors: string[] = []
   const ids = new Set<string>()
   for (const stage of stages) {
-    if (!stage.id.trim()) errors.push('存在缺少 ID 的境界')
-    else if (ids.has(stage.id)) errors.push(`境界 ID 重复：${stage.id}`)
+    if (!stage.id.trim()) appendIssue(errors, new IssueText("/source_6f47641d89f4c72a8e9e462f", '存在缺少 ID 的境界'))
+    else if (ids.has(stage.id)) appendIssue(errors, ((p0) => new IssueText("/source_467850525aee3896e009951c", `境界 ID 重复：${p0}`, { p0: p0 }))(String(stage.id)))
     ids.add(stage.id)
-    if (!stage.name.trim()) errors.push(`境界 ${stage.id || '（未命名）'} 缺少名称`)
+    if (!stage.name.trim()) appendIssue(errors, ((p0) => new IssueText("/source_2bf6c231edbf99d4f35c2084", `境界 ${p0} 缺少名称`, { p0: p0 }))(stage.id || new IssueText("/source_89a7d926bd0eab54f8fb6008", '（未命名）')))
   }
   for (const stage of stages) {
     for (const parentId of stage.parentStageIds) {
-      if (parentId === stage.id) errors.push(`境界「${stage.name}」不能以自身为前置`)
-      else if (!ids.has(parentId)) errors.push(`境界「${stage.name}」引用了不存在的前置 ${parentId}`)
+      if (parentId === stage.id) appendIssue(errors, ((p0) => new IssueText("/source_582f9e51e22ebdad496e11ea", `境界「${p0}」不能以自身为前置`, { p0: p0 }))(String(stage.name)))
+      else if (!ids.has(parentId)) appendIssue(errors, ((p0, p1) => new IssueText("/source_100349f6d0717c62a19c3c07", `境界「${p0}」引用了不存在的前置 ${p1}`, { p0: p0, p1: p1 }))(String(stage.name), String(parentId)))
     }
   }
 
@@ -84,8 +86,8 @@ export function validateCultivationStages(stages: readonly CultivationStage[]): 
     visited.add(id)
     return false
   }
-  if (stages.some(stage => visit(stage.id))) errors.push('境界关系中存在有向环，修炼路径必须是 DAG')
-  return { valid: errors.length === 0, errors: [...new Set(errors)] }
+  if (stages.some(stage => visit(stage.id))) appendIssue(errors, new IssueText("/source_a30aa25d645d03d7b20ccbd6", '境界关系中存在有向环，修炼路径必须是 DAG'))
+  return { valid: errors.length === 0, errors: uniqueIssues(errors) }
 }
 
 /** 计算稳定层级：根节点为 0，后续节点为所有父节点最大层级 + 1。 */

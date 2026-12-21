@@ -1,3 +1,5 @@
+import { joinIssues } from '../../i18n/validation-issues'
+import { ProjectCopyText as IssueText } from '../../i18n/project-copy-value'
 import { getLang, type LangCode } from '../../i18n'
 import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -158,7 +160,7 @@ export async function readCultivationProgressExtractionBaselineV1(input: {
       const stages = parseCultivationStages(row.stages)
       const validation = validateCultivationStages(stages)
       if (!validation.valid || !stages.length) {
-        throw ((sfErrorP09, sfErrorP1) => new SfProjectCopyError("/source_48f8c48ad5f5b7f918d1c446", `修炼体系「${sfErrorP09}」的境界 DAG 无效：${sfErrorP1}`, {p0: sfErrorP09, p1: sfErrorP1}))(`${(row.name)}`, `${(validation.errors.join('；') || '没有境界')}`)
+        throw ((sfErrorP09, sfErrorP1) => new SfProjectCopyError("/source_48f8c48ad5f5b7f918d1c446", `修炼体系「${sfErrorP09}」的境界 DAG 无效：${sfErrorP1}`, {p0: sfErrorP09, p1: sfErrorP1}))(`${(row.name)}`, joinIssues(validation.errors) || new IssueText("/source_0f8860dcbde1d9b0924df113", '没有境界'))
       }
       return {
         id: row.id,

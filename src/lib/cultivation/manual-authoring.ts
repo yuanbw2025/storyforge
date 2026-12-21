@@ -1,3 +1,5 @@
+import { joinIssues } from '../../i18n/validation-issues'
+import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import { powerTranslator } from '../../i18n/power-authoring'
@@ -13,7 +15,7 @@ export interface PowerRecordWriteAuthorityV1 {
 
 function writeGraph(stages: CultivationStage[]) {
   const validation = validateCultivationStages(stages)
-  if (!validation.valid) throw new Error(validation.errors.join('；'))
+  if (!validation.valid) throw new ProjectCopyDiagnosticError(joinIssues(validation.errors))
   return stringifyCultivationStages(stages)
 }
 

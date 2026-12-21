@@ -34,7 +34,7 @@ import { describeMcpNodePromptControl, prepareMcpNodePromptChange, requireMcpNod
 import { describeMcpNodeQualityRevision, prepareMcpNodeQualityRevisionSelection, requireMcpNodeQualityRevision } from './node-quality'
 import { assertMcpOriginalAppendOwner } from './original-import'
 import { describeMcpRegisteredCascade, readMcpRegisteredCascade, verifyMcpRegisteredCascade, type McpCascadeReview } from './registered-cascade'
-import { inspectPromptWorkflow } from './prompt-workflows'
+import { inspectPromptWorkflow, workflowDisplayName } from './prompt-workflows'
 
 type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_node_flow_read']
@@ -161,12 +161,12 @@ async function planLegacyWorkflowCopy(owner: Owner, input: WorkflowPreview) {
   const { graph, mappings, issues } = previewLegacyWorkflowMigrationV1(workflow)
   const previewHash = await hashCanonicalValue({ workflowRevision: input.workflowRevision, scope: owner.scope, group, graph, mappings, issues })
   return { workflow, group, graph, mappings, issues, previewHash,
-    review: { label: workflow.name, group: group?.name, action: 'copy-legacy-workflow', after: mappings } satisfies NodeFlowReview }
+    review: { label: workflowDisplayName(workflow), group: group?.name, action: 'copy-legacy-workflow', after: mappings } satisfies NodeFlowReview }
 }
 
 export async function previewMcpLegacyWorkflowCopy(owner: Owner, input: WorkflowPreview) {
   const { workflow, group, previewHash, mappings, issues } = await planLegacyWorkflowCopy(owner, input)
-  return { workflowId: workflow.id, name: workflow.name, previewHash, worldGroupId: group?.id ?? null, mappings, issues }
+  return { workflowId: workflow.id, name: workflowDisplayName(workflow), previewHash, worldGroupId: group?.id ?? null, mappings, issues }
 }
 
 const legacyWorkflowChanged = () => new McpActionError('conflict', new ProjectCopyText('/source_609623fe3d00ee5fb59f96ac', 'The reviewed workflow, target Work, or node mapping changed.'))
