@@ -1,3 +1,4 @@
+import { actionReasonText } from './action-reason'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfCombatText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -375,7 +376,7 @@ function safeActionReasons(input: {
       }
       return
     }
-    if (reason.code === 'condition-failed') reasons.push(reason.message || sfCombatText(locale,"/source_315caee86240752fe221c368",'当前条件不允许执行该行动。'))
+    if (reason.code === 'condition-failed') reasons.push(actionReasonText(reason, locale) || sfCombatText(locale,"/source_315caee86240752fe221c368",'当前条件不允许执行该行动。'))
     else if (reason.code === 'condition-unknown') reasons.push(sfCombatText(locale,"/source_5c466477115aea47b62a9244",'行动条件仍在核对。'))
     else if (reason.code === 'item-unavailable') reasons.push(sfCombatText(locale,"/source_523c0eaf804b8b223b7a947f",'背包中没有可使用的该道具。'))
     else if (reason.code === 'no-valid-target') reasons.push(sfCombatText(locale,"/source_e8c80b31541414eebee5cd7b",'当前没有可选择的有效目标。'))

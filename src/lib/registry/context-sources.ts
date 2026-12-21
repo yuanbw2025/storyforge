@@ -1419,7 +1419,7 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
     const recentCommandIds = [...new Set((await db.productRuntimeEvents.where('sessionId').equals(session.id!).sortBy('sequence'))
       .filter(event => event.type === 'text-open-world.command.committed' && event.commandId)
       .map(event => event.commandId!))].slice(-8)
-    const feedback = await Promise.all(recentCommandIds.map(commandId => feedbackModule.readTextOpenWorldFeedbackV1({ sessionId: session.id!, commandId })))
+    const feedback = await Promise.all(recentCommandIds.map(commandId => feedbackModule.readFeedbackForContext({ sessionId: session.id!, commandId }, sfRuntimeContextLocale)))
     const life = lifeModule.deriveTextOpenWorldLifeProjectionV1({
       runtimePackage, state: runtime,
       checkpoints: await db.productRuntimeCheckpoints.where('sessionId').equals(session.id!).toArray(),

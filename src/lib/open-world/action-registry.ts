@@ -1,3 +1,4 @@
+import { actionReason } from './action-reason'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -250,34 +251,34 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
         const cost = effectByKey.get(effectKey)
         if (cost?.operation === 'remove-item' && cost.payload.reason === 'fulfillment'
           && modules.items.items.find(item => item.key === cost.payload.itemKey)?.stackPolicy === 'instanced'
-          && removableQuantity(cost.payload.itemKey) < cost.payload.quantity) unavailableReasons.push({ code: 'item-unavailable', message: '交付前需卸下所需装备，并保留足够的可交付实例。', conditionKey: null })
+          && removableQuantity(cost.payload.itemKey) < cost.payload.quantity) unavailableReasons.push(actionReason({ code: 'item-unavailable', message: new SfProjectCopyText('/source_5445e2706dc3492096e39a7e', '交付前需卸下所需装备，并保留足够的可交付实例。'), conditionKey: null }))
       }
       const defeated = context.playerHealth === 0 || context.combatStatus === 'defeat'
       const modernCombatAction = modules.actions.version >= 10
         && ['combat-basic-attack', 'combat-skill', 'combat-item', 'escape'].includes(action.category)
       const legacyCombatAction = modules.actions.version < 10 && ['continue-combat', 'escape'].includes(action.category)
       if (context.actorKey === 'player' && context.reachedEndingKey != null) {
-        unavailableReasons.push({
+        unavailableReasons.push(actionReason({
           code: 'ending-reached',
-          message: '这条时间线已经抵达结局；你仍可查看记录、存档，或从结局前存档建立分支。',
+          message: new SfProjectCopyText('/source_4b76f385a9f60e7126252bfc', '这条时间线已经抵达结局；你仍可查看记录、存档，或从结局前存档建立分支。'),
           conditionKey: null,
-        })
+        }))
       }
-      if (context.actorKey === 'player' && defeated && !['respawn', 'load-branch'].includes(action.category)) unavailableReasons.push({ code: 'defeated', message: '战败后只能选择战前重试、读档或复活点恢复。', conditionKey: null })
-      if (action.category === 'respawn' && context.combatStatus !== 'defeat') unavailableReasons.push({ code: 'combat-state', message: '只有战败后才能在复活点恢复。', conditionKey: null })
+      if (context.actorKey === 'player' && defeated && !['respawn', 'load-branch'].includes(action.category)) unavailableReasons.push(actionReason({ code: 'defeated', message: new SfProjectCopyText('/source_58b4eb8b03f9c5008b004782', '战败后只能选择战前重试、读档或复活点恢复。'), conditionKey: null }))
+      if (action.category === 'respawn' && context.combatStatus !== 'defeat') unavailableReasons.push(actionReason({ code: 'combat-state', message: new SfProjectCopyText('/source_8723e5efdf508b3dc577f6e9', '只有战败后才能在复活点恢复。'), conditionKey: null }))
       const allowedDuringCombat = modules.actions.version >= 10
         ? ['combat-basic-attack', 'combat-skill', 'combat-item', 'escape']
         : ['continue-combat', 'escape', 'use']
-      if (context.actorKey === 'player' && !defeated && context.combatStatus === 'active' && !allowedDuringCombat.includes(action.category)) unavailableReasons.push({ code: 'combat-state', message: '战斗中只能选择普通攻击、技能、战斗道具或逃跑。', conditionKey: null })
-      if ((modernCombatAction || legacyCombatAction) && context.combatStatus !== 'active') unavailableReasons.push({ code: 'combat-state', message: '当前没有进行中的战斗。', conditionKey: null })
-      if (modernCombatAction && (context.combatPhase !== 'actor-turn' || context.activeCombatantKey !== 'player')) unavailableReasons.push({ code: 'combat-state', message: '当前不是玩家的行动回合。', conditionKey: null })
-      if (action.category === 'combat-enemy-skill' && (context.combatStatus !== 'active' || context.combatPhase !== 'actor-turn' || context.activeCombatantKey === 'player')) unavailableReasons.push({ code: 'combat-state', message: '当前不是敌人的行动回合。', conditionKey: null })
-      if (action.actorScope !== context.actorKey) unavailableReasons.push({ code: 'actor-scope', message: '当前操作者不能执行该行动。', conditionKey: null })
-      if (action.locationKeys.length && !action.locationKeys.includes(context.currentLocationKey)) unavailableReasons.push({ code: 'wrong-location', message: '该行动不能在当前位置执行。', conditionKey: null })
+      if (context.actorKey === 'player' && !defeated && context.combatStatus === 'active' && !allowedDuringCombat.includes(action.category)) unavailableReasons.push(actionReason({ code: 'combat-state', message: new SfProjectCopyText('/source_401b5a445ec3f9ef7d7680f6', '战斗中只能选择普通攻击、技能、战斗道具或逃跑。'), conditionKey: null }))
+      if ((modernCombatAction || legacyCombatAction) && context.combatStatus !== 'active') unavailableReasons.push(actionReason({ code: 'combat-state', message: new SfProjectCopyText('/source_7a98333f8d501e90310a51f0', '当前没有进行中的战斗。'), conditionKey: null }))
+      if (modernCombatAction && (context.combatPhase !== 'actor-turn' || context.activeCombatantKey !== 'player')) unavailableReasons.push(actionReason({ code: 'combat-state', message: new SfProjectCopyText('/source_c6fd3ef0d9e19e68fb69a2c1', '当前不是玩家的行动回合。'), conditionKey: null }))
+      if (action.category === 'combat-enemy-skill' && (context.combatStatus !== 'active' || context.combatPhase !== 'actor-turn' || context.activeCombatantKey === 'player')) unavailableReasons.push(actionReason({ code: 'combat-state', message: new SfProjectCopyText('/source_3a90f46b8b4b73cd548016a4', '当前不是敌人的行动回合。'), conditionKey: null }))
+      if (action.actorScope !== context.actorKey) unavailableReasons.push(actionReason({ code: 'actor-scope', message: new SfProjectCopyText('/source_9a0c76e599510a59a1231a5f', '当前操作者不能执行该行动。'), conditionKey: null }))
+      if (action.locationKeys.length && !action.locationKeys.includes(context.currentLocationKey)) unavailableReasons.push(actionReason({ code: 'wrong-location', message: new SfProjectCopyText('/source_e5268d0fe9e20922af4e7099', '该行动不能在当前位置执行。'), conditionKey: null }))
       for (const conditionKey of action.requirementConditionKeys) {
         const result = context.conditionResults[conditionKey]
-        if (!result) unavailableReasons.push({ code: 'condition-unknown', message: '行动条件尚未完成校验。', conditionKey })
-        else if (!result.satisfied) unavailableReasons.push({ code: 'condition-failed', message: result.publicReason || '当前条件不允许执行该行动。', conditionKey })
+        if (!result) unavailableReasons.push(actionReason({ code: 'condition-unknown', message: new SfProjectCopyText('/source_b0d259632a750cbb886ab396', '行动条件尚未完成校验。'), conditionKey }))
+        else if (!result.satisfied) unavailableReasons.push(actionReason({ code: 'condition-failed', message: result.publicReason || new SfProjectCopyText('/source_315caee86240752fe221c368', '当前条件不允许执行该行动。'), conditionKey }))
       }
       const reachesEnding = action.successEffectKeys.some(effectKey => (
         effectByKey.get(effectKey)?.operation === 'reach-ending'
@@ -291,11 +292,11 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
         const finalQuest = ownerQuestKeys.length === 1
           ? modules.quests.quests.find(quest => quest.key === ownerQuestKeys[0]) ?? null
           : null
-        if (modules.actions.version >= 18 && !finalQuest) unavailableReasons.push({
+        if (modules.actions.version >= 18 && !finalQuest) unavailableReasons.push(actionReason({
           code: 'scene-unavailable',
-          message: '最终选择尚未绑定到可核验的主线收束场景。',
+          message: new SfProjectCopyText('/source_7d5b21d21b3c9e005c173dc3', '最终选择尚未绑定到可核验的主线收束场景。'),
           conditionKey: null,
-        })
+        }))
         const hasUnclaimedMainlineReward = modules.actions.version >= 18
           && finalQuest?.type === 'mainline'
           && finalQuest.rewardContractKey != null
@@ -304,16 +305,16 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
             && context.questStatusByInstanceKey[instanceKey] === 'completed'
             && context.questRewardClaimKeyByInstanceKey[instanceKey] == null
           ))
-        if (hasUnclaimedMainlineReward) unavailableReasons.push({
+        if (hasUnclaimedMainlineReward) unavailableReasons.push(actionReason({
           code: 'reward-unclaimed',
-          message: '请先领取已完成的主线任务奖励，再作出最终选择。',
+          message: new SfProjectCopyText('/source_d1e521a1a2b2b354a21bd05d', '请先领取已完成的主线任务奖励，再作出最终选择。'),
           conditionKey: null,
-        })
+        }))
       }
-      if (action.repeatPolicy === 'once' && context.completedOnceActionKeys.includes(action.key)) unavailableReasons.push({ code: 'once-consumed', message: '该行动已经执行过。', conditionKey: null })
+      if (action.repeatPolicy === 'once' && context.completedOnceActionKeys.includes(action.key)) unavailableReasons.push(actionReason({ code: 'once-consumed', message: new SfProjectCopyText('/source_0c7b531b4a32254b5d143689', '该行动已经执行过。'), conditionKey: null }))
       const cooldownUntil = context.cooldownUntilWorldMinuteByActionKey[action.key] ?? 0
       const cooldownRemainingMinutes = Math.max(0, cooldownUntil - context.worldMinute)
-      if (action.repeatPolicy === 'cooldown' && cooldownRemainingMinutes > 0) unavailableReasons.push({ code: 'cooldown', message: `该行动还需等待${cooldownRemainingMinutes}分钟。`, conditionKey: null })
+      if (action.repeatPolicy === 'cooldown' && cooldownRemainingMinutes > 0) unavailableReasons.push(actionReason({ code: 'cooldown', message: ((p0) => new SfProjectCopyText('/source_cf023977605e3303a31971bf', `该行动还需等待${p0}分钟。`, { p0 }))(sfCopyParameter(cooldownRemainingMinutes)), conditionKey: null }))
       const owningScenes = narrativeV2?.scenes.filter(scene => scene.actionKeys.includes(action.key)) ?? []
       // Scene ownership constrains player quest decisions, including fallback
       // requirement Actions whose category is observe but whose target is a
@@ -334,11 +335,11 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
         }))
         : []
       if (sceneExclusivePlayerAction && eligibleOwningScenes.length === 0) {
-          unavailableReasons.push({
+          unavailableReasons.push(actionReason({
             code: 'scene-unavailable',
-            message: '该任务行动所属场景当前不可用。',
+            message: new SfProjectCopyText('/source_850ff67c893aaf2f75282789', '该任务行动所属场景当前不可用。'),
             conditionKey: null,
-          })
+          }))
       }
       const transitionDefinitionsForTarget = action.targetScope === 'quest'
         ? [...action.costEffectKeys, ...action.successEffectKeys]
@@ -407,7 +408,7 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
         const start = action.successEffectKeys.map(effectKey => effectByKey.get(effectKey))
           .find((effect): effect is Extract<TextOpenWorldEffectDefinitionV1, { operation: 'start-travel' }> => effect?.operation === 'start-travel')
         if (!start || !context.openEdgeKeys.includes(start.payload.edgeKey)) {
-          unavailableReasons.push({ code: 'route-closed', message: '这条道路当前不能通行。', conditionKey: null })
+          unavailableReasons.push(actionReason({ code: 'route-closed', message: new SfProjectCopyText('/source_45bbaacd198d56b5d7cfc135', '这条道路当前不能通行。'), conditionKey: null }))
           validTargetKeys = []
         } else validTargetKeys = validTargetKeys.filter(locationKey => locationKey === start.payload.destinationLocationKey)
       } else if (action.targetScope === 'location' && action.category === 'fast-travel') {
@@ -422,7 +423,7 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
           destinationLocationKey: locationKey,
           openEdgeKeys: context.openEdgeKeys,
         }) != null)
-        if (eligibleTargetKeys.length && !validTargetKeys.length) unavailableReasons.push({ code: 'route-closed', message: '当前没有通往已解锁地点的开放路线。', conditionKey: null })
+        if (eligibleTargetKeys.length && !validTargetKeys.length) unavailableReasons.push(actionReason({ code: 'route-closed', message: new SfProjectCopyText('/source_c16715ef927c98d53301baf1', '当前没有通往已解锁地点的开放路线。'), conditionKey: null }))
       } else if (action.targetScope === 'location') {
         validTargetKeys = validTargetKeys.filter(locationKey => locationKey === context.currentLocationKey)
       }
@@ -437,7 +438,7 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
           : []
         if (boundTargetWasPresent && removal?.operation === 'remove-item'
           && removableQuantity(removal.payload.itemKey) < removal.payload.quantity) {
-          unavailableReasons.push({ code: 'item-unavailable', message: '当前没有足够的未装备物品可执行该行动。', conditionKey: null })
+          unavailableReasons.push(actionReason({ code: 'item-unavailable', message: new SfProjectCopyText('/source_c6647cf10b392886219a81ec', '当前没有足够的未装备物品可执行该行动。'), conditionKey: null }))
         }
       }
       if (action.targetScope === 'vendor' && ['buy', 'sell'].includes(action.category) && modules.actions.version >= 13) {
@@ -453,11 +454,11 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
         const recipe = marker ? modules.crafting.recipes.find(item => item.key === marker.payload.recipeKey) : null
         validTargetKeys = recipe ? validTargetKeys.filter(recipeKey => recipeKey === recipe.key) : []
         if (recipe && !context.knownRecipeKeys.includes(recipe.key)) {
-          unavailableReasons.push({ code: 'recipe-unavailable', message: '该配方尚未学习。', conditionKey: null })
+          unavailableReasons.push(actionReason({ code: 'recipe-unavailable', message: new SfProjectCopyText('/source_d51d36560150c24f5f6b1521', '该配方尚未学习。'), conditionKey: null }))
           validTargetKeys = []
         }
         if (recipe && recipe.ingredients.some(ingredient => (context.inventoryQuantities[ingredient.itemKey] ?? 0) < ingredient.quantity)) {
-          unavailableReasons.push({ code: 'materials-insufficient', message: '当前材料不足以制作该配方。', conditionKey: null })
+          unavailableReasons.push(actionReason({ code: 'materials-insufficient', message: new SfProjectCopyText('/source_32bc451bdaaeb4a5ff7fb7e0', '当前材料不足以制作该配方。'), conditionKey: null }))
           validTargetKeys = []
         }
         if (recipe && recipe.outputs.some(output => {
@@ -465,7 +466,7 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
           const before = context.inventoryQuantities[output.itemKey] ?? 0
           return item.stackPolicy === 'stacked' ? before + output.quantity > item.maximumStack! : item.unique && before > 0
         })) {
-          unavailableReasons.push({ code: 'item-unavailable', message: '背包无法容纳该配方的产物。', conditionKey: null })
+          unavailableReasons.push(actionReason({ code: 'item-unavailable', message: new SfProjectCopyText('/source_7868d1164fae3a7973fb8c97', '背包无法容纳该配方的产物。'), conditionKey: null }))
           validTargetKeys = []
         }
       }
@@ -478,7 +479,7 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
           ? validTargetKeys.filter(itemKey => itemKey === marker.payload.itemKey && itemKey === removal.payload.itemKey
             && removableQuantity(itemKey) >= removal.payload.quantity)
           : []
-        if (!validTargetKeys.length) unavailableReasons.push({ code: 'item-unavailable', message: '当前没有可使用的该战斗道具。', conditionKey: null })
+        if (!validTargetKeys.length) unavailableReasons.push(actionReason({ code: 'item-unavailable', message: new SfProjectCopyText('/source_51bdd5e3f077b97cb6849d09', '当前没有可使用的该战斗道具。'), conditionKey: null }))
       }
       if (['combat-basic-attack', 'combat-skill'].includes(action.category)) {
         const marker = action.successEffectKeys.map(effectKey => effectByKey.get(effectKey))
@@ -490,11 +491,11 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
           cooldownRemainingTurnsBySkillKey: context.combatSkillCooldownRemainingTurnsBySkillKey,
           conditionResults: Object.fromEntries(Object.entries(context.conditionResults).map(([key, result]) => [key, result.satisfied])),
         }).find(item => item.skill.key === skillKey) : null
-        if (!skill?.available) unavailableReasons.push({ code: 'skill-unavailable', message: `技能当前不可用：${skill?.unavailableReasons.join('、') || '定义无效'}`, conditionKey: null })
+        if (!skill?.available) unavailableReasons.push(actionReason({ code: 'skill-unavailable', message: ((p0) => new SfProjectCopyText('/source_9a7f8db7246e7c53a7549f04', `技能当前不可用：${p0}`, { p0 }))(sfCopyParameter(skill?.unavailableReasons.join('、') || new SfProjectCopyText('/source_d28c9eaf3fdd652a7a7d9521', '定义无效'))), conditionKey: null }))
       }
       if (action.category === 'escape' && context.combatEncounterKey) {
         const encounter = modules.combat.encounters.find(item => item.key === context.combatEncounterKey)
-        if (!encounter?.escapePolicy.allowed) unavailableReasons.push({ code: 'combat-state', message: '该遭遇不允许逃跑。', conditionKey: null })
+        if (!encounter?.escapePolicy.allowed) unavailableReasons.push(actionReason({ code: 'combat-state', message: new SfProjectCopyText('/source_a2664320a74a48cbc4caddca', '该遭遇不允许逃跑。'), conditionKey: null }))
       }
       if (action.targetScope === 'item' && ['equip', 'unequip'].includes(action.category)) {
         const equipment = action.successEffectKeys.map(effectKey => effectByKey.get(effectKey))
@@ -507,7 +508,7 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
           : []
         if (action.category === 'equip' && boundTargetWasPresent && equipment?.operation === 'equip-item'
           && removableQuantity(equipment.payload.itemKey) < 1) {
-          unavailableReasons.push({ code: 'item-unavailable', message: '当前没有未装备的该物品实例。', conditionKey: null })
+          unavailableReasons.push(actionReason({ code: 'item-unavailable', message: new SfProjectCopyText('/source_7ba76cf3babbce81bb56cd92', '当前没有未装备的该物品实例。'), conditionKey: null }))
         }
       }
       if (action.targetScope === 'actor' && (action.category === 'attack-actor' || action.category === 'actor-state-action')) {
@@ -619,7 +620,7 @@ export function createTextOpenWorldActionRegistryV1(value: TextOpenWorldRuntimeP
           validTargetKeys = context.primaryTrackedQuestInstanceKey ? [context.primaryTrackedQuestInstanceKey] : []
         } else validTargetKeys = [...context.pinnedQuestInstanceKeys]
       }
-      if (action.targetScope !== 'none' && validTargetKeys.length === 0) unavailableReasons.push({ code: 'no-valid-target', message: '当前没有可作用的目标。', conditionKey: null })
+      if (action.targetScope !== 'none' && validTargetKeys.length === 0) unavailableReasons.push(actionReason({ code: 'no-valid-target', message: new SfProjectCopyText('/source_97ac3c6afd5ab4a88e7637e6', '当前没有可作用的目标。'), conditionKey: null }))
       return {
         ...cloneEntry(entry),
         available: unavailableReasons.length === 0,

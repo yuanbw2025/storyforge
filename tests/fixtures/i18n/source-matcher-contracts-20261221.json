@@ -3066,24 +3066,24 @@
     },
     {
       "file": "src/lib/open-world/player-combat.ts",
-      "sha256": "5c61c3d78e7235a6b2ae4d6c5ce4dae87cbe674abb29067ef8931920a68d7b33",
+      "sha256": "e23be5631064008bc8b1b2267c8bc3238ccfa5627c0de1fdc9b934029c477b7a",
       "matches": [
         {
-          "line": 500,
+          "line": 501,
           "owner": "logForAction",
           "role": "regexp",
           "group": "legacy",
           "digest": "b14b3ae6ded1ee3daaadd6db49c2d11340220e9e882a06dcf12b9a77c66cae8d"
         },
         {
-          "line": 500,
+          "line": 501,
           "owner": "logForAction",
           "role": "regexp",
           "group": "legacy",
           "digest": "61a4d61b29737e8e84ef3e84396f52deed2cee974dac6fc72a3661e200c45518"
         },
         {
-          "line": 504,
+          "line": 505,
           "owner": "logForAction",
           "role": "regexp",
           "group": "legacy",

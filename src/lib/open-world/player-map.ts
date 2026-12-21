@@ -1,3 +1,4 @@
+import { actionReasonText } from './action-reason'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfPlayerText } from "../../i18n/project-copy-value"
 import type {
@@ -54,20 +55,20 @@ export interface TextOpenWorldPlayerMapProjectionV1 {
 }
 
 function cloneReasons(
-  reasons: readonly TextOpenWorldActionUnavailableReasonV1[],
+  reasons: readonly TextOpenWorldActionUnavailableReasonV1[], locale?: LangCode,
 ): TextOpenWorldActionUnavailableReasonV1[] {
-  return reasons.map(reason => ({ ...reason }))
+  return reasons.map(reason => ({ ...reason, message: actionReasonText(reason, locale) }))
 }
 
-function cloneOrdinaryOption(option: TextOpenWorldTravelOptionV1): TextOpenWorldTravelOptionV1 {
-  return { ...option, unavailableReasons: cloneReasons(option.unavailableReasons) }
+function cloneOrdinaryOption(option: TextOpenWorldTravelOptionV1, locale?: LangCode): TextOpenWorldTravelOptionV1 {
+  return { ...option, unavailableReasons: cloneReasons(option.unavailableReasons, locale) }
 }
 
-function cloneFastOption(option: TextOpenWorldFastTravelOptionV1): TextOpenWorldFastTravelOptionV1 {
+function cloneFastOption(option: TextOpenWorldFastTravelOptionV1, locale?: LangCode): TextOpenWorldFastTravelOptionV1 {
   return {
     ...option,
     routeEdgeKeys: [...option.routeEdgeKeys],
-    unavailableReasons: cloneReasons(option.unavailableReasons),
+    unavailableReasons: cloneReasons(option.unavailableReasons, locale),
   }
 }
 
@@ -95,13 +96,13 @@ export function projectTextOpenWorldPlayerMapScreenV1(
   const ordinaryByDestination = new Map<string, TextOpenWorldTravelOptionV1[]>()
   ordinaryOptions.forEach(option => {
     const options = ordinaryByDestination.get(option.destinationLocationKey) ?? []
-    options.push(cloneOrdinaryOption(option))
+    options.push(cloneOrdinaryOption(option, locale))
     ordinaryByDestination.set(option.destinationLocationKey, options)
   })
   const fastByDestination = new Map(fastOptions.map(option => [
     option.destinationLocationKey,
     {
-      ...cloneFastOption(option),
+      ...cloneFastOption(option, locale),
       // A shortest fast-travel path may cross undiscovered intermediate
       // locations. Only disclosed edges may leave this player projector.
       routeEdgeKeys: option.routeEdgeKeys.filter(edgeKey => visibleEdgeKeys.has(edgeKey)),
@@ -141,7 +142,7 @@ export function projectTextOpenWorldPlayerMapScreenV1(
       || (edge.bidirectional && edge.toLocationKey === projection.state.map.currentLocationKey),
     ordinaryTravelOptions: ordinaryOptions
       .filter(option => option.edgeKey === edge.edgeKey)
-      .map(cloneOrdinaryOption),
+      .map(option => cloneOrdinaryOption(option, locale)),
   }))
   const regions = map.regions.map(region => ({
     ...region,
@@ -162,7 +163,7 @@ export function projectTextOpenWorldPlayerMapScreenV1(
     listFallback: locations.map(location => ({
       ...location,
       functions: location.functions ? [...location.functions] : null,
-      ordinaryTravelOptions: location.ordinaryTravelOptions.map(cloneOrdinaryOption),
+      ordinaryTravelOptions: location.ordinaryTravelOptions.map(option => cloneOrdinaryOption(option, locale)),
       fastTravelOption: location.fastTravelOption ? cloneFastOption(location.fastTravelOption) : null,
     })),
   }
