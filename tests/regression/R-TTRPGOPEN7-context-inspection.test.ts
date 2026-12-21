@@ -1,4 +1,4 @@
-import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { displayTtrpgOpenContextInspectionV1 } from '../../src/lib/ttrpg/open-context-inspection'
 import { beforeEach, afterEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -40,7 +40,7 @@ describe('R-TTRPGOPEN7 retained context inspection', { timeout: 60000 }, () => {
     await Promise.all(locales.map(prepareProjectCopyLocale))
     const original = JSON.stringify(trace)
     for (const locale of locales) {
-      const { tiers, ...display } = displayTtrpgOpenContextInspectionV1(trace.inspection, projectCopyTranslator(locale))
+      const { tiers, ...display } = displayTtrpgOpenContextInspectionV1(trace.inspection, locale)
       expect(display.resources.map(row => row.tokens)).toEqual(trace.inspection.resources.map(row => row.tokens))
       expect(JSON.stringify(display)).not.toMatch(/SECRET-AUTHORED-KEY|SECRET-INJECTION-TEXT|fact:ttrpg-open:/)
       if (locale === 'zh-CN') expect(display).toEqual(trace.inspection)
