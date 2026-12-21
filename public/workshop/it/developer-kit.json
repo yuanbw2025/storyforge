@@ -12,7 +12,7 @@
     "src/lib/extensions/language.ts": "cc8bddce877d527ea83ebf77c5eac077d23c93a7cc82c8a1be234b47f0269a56",
     "src/lib/extensions/reference-copy.ts": "13459d48fd4d665e15fc54389f50648b2e9c3c744247b6c48e54ee9878d32b34",
     "src/i18n/reference-plugin-copy.json": "f992197989e171c656ff0311296154cbb31d9074d2e03352bac8e4abb6c01522",
-    "tools/plugin-sdk/cli.mjs": "a951f3d92f24d8b1ed9adfc9d1db264ca5ffcacf27863f375e3b9cc15ca56730"
+    "tools/plugin-sdk/cli.mjs": "9b7985ad6905733eee8840084b392d1065c13a74e6b595349b2847ba0f3a653d"
   },
   "sources": {
     "SKILL.md": {

@@ -877,7 +877,7 @@
     },
     {
       "path": "src/lib/character-interaction/narrative-contract.ts",
-      "sha256": "aaf41ce60428596d1366e0d3acd86e0b5c46cd251214da816cb6fe8604977aaf"
+      "sha256": "be295b8fadd68cec003ed85111052e364f4bb9885fe16a5a242c2b12793e3a96"
     },
     {
       "path": "src/lib/character-interaction/narrative-conversation-evidence.ts",

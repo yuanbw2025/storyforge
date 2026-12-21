@@ -153,11 +153,11 @@ function validateSituation(value: unknown, boundary: ChatNarrativeBoundaryV1, in
     if (!runtimeFact && fact.sourceEventSequence !== 0) fail(new SfProjectCopyText("/source_61b879f54a16520a141d8dbb",'初始事实不能伪造运行事件来源'))
   }
   const factKeys = facts.map(fact => String(fact.factKey))
-  const evidence = (item: Row, audiences: string[], label: string) => {
+  const evidence = (item: Row, audiences: string[], label: string | SfProjectCopyFragment) => {
     const selected = members(item.evidenceFactKeys, factKeys, ((sfDetailP09)=>new SfProjectCopyText("/source_a512772e4f6d38cad1222473",`${sfDetailP09}依据`,{p0:sfDetailP09}))(sfCopyParameter(label)))
     if (selected.some(id => audiences.some(viewer => !(facts.find(f => f.factKey === id)!.audienceKeys as string[]).includes(viewer)))) fail(((sfDetailP010)=>new SfProjectCopyText("/source_7464932ea53e07342bb46620",`${sfDetailP010}引用了视角不可知的事实`,{p0:sfDetailP010}))(sfCopyParameter(label)))
   }
-  const actor = (item: Row, label: string) => {
+  const actor = (item: Row, label: string | SfProjectCopyFragment) => {
     if (!boundary.participantKeys.includes(String(item.actorKey))) fail(((sfDetailP011)=>new SfProjectCopyText("/source_b996803460661acfa696c451",`${sfDetailP011}不能替玩家或包外角色设定内心`,{p0:sfDetailP011}))(sfCopyParameter(label)))
     evidence(item, [String(item.actorKey)], label)
   }
@@ -167,7 +167,7 @@ function validateSituation(value: unknown, boundary: ChatNarrativeBoundaryV1, in
   if (!goals.length) fail(new SfProjectCopyText("/source_bffa17ba3c2de33f425dbdf1",'情境缺少角色自身目标'))
   unique(goals, 'goalKey', new SfProjectCopyText("/source_21d3b9dca61a942aeb76e0f5",'目标标识'))
   for (const goal of goals) {
-    actor(goal, '角色目标')
+    actor(goal, new SfProjectCopyText('/source_42196118985fe0842321011b', '角色目标'))
     for (const field of ['desire', 'concern', 'boundary']) text(goal[field], ((sfDetailP012)=>new SfProjectCopyText("/source_7410f266d86da141b520d4dc",`目标 ${sfDetailP012}`,{p0:sfDetailP012}))(sfCopyParameter(field)))
     if (!['active', 'paused', 'fulfilled', 'abandoned'].includes(String(goal.status)) || initial && goal.status !== 'active') fail(new SfProjectCopyText("/source_e098fd06b4d9e29b604c1f34",'目标状态无效'))
     sequence(goal.updatedSequence, initial, new SfProjectCopyText("/source_a1e5b6b77dc4a3345d7a8af0",'目标事件'))
@@ -176,14 +176,14 @@ function validateSituation(value: unknown, boundary: ChatNarrativeBoundaryV1, in
   }
   const beliefs = list(situation.beliefs, new SfProjectCopyText("/source_c80addd06e507da47f2aac98",'角色猜测'), 64).map(item => row(item, 'beliefKey,actorKey,text,evidenceFactKeys,updatedSequence', new SfProjectCopyText("/source_c80addd06e507da47f2aac98",'角色猜测')))
   unique(beliefs, 'beliefKey', new SfProjectCopyText("/source_c621139ab7c0c8b6333785b4",'猜测标识'))
-  for (const belief of beliefs) { actor(belief, '角色猜测'); text(belief.text, new SfProjectCopyText("/source_d945ba1f41bc37e2cf2064f6",'猜测')); sequence(belief.updatedSequence, initial, new SfProjectCopyText("/source_145d0d322c386c41a3940961",'猜测事件')) }
+  for (const belief of beliefs) { actor(belief, new SfProjectCopyText('/source_c80addd06e507da47f2aac98', '角色猜测')); text(belief.text, new SfProjectCopyText("/source_d945ba1f41bc37e2cf2064f6",'猜测')); sequence(belief.updatedSequence, initial, new SfProjectCopyText("/source_145d0d322c386c41a3940961",'猜测事件')) }
   const threads = list(situation.threads, new SfForwardedCopy("/source_131a8cbc72bdbe2fb8f062f2",'剧情线'), initial ? 64 : CHAT_HISTORY_CAPACITY_V1.threads).map(item => row(item, 'threadKey,title,question,audienceKeys,participantKeys,evidenceFactKeys,closureSignals,status,updatedSequence', new SfForwardedCopy("/source_131a8cbc72bdbe2fb8f062f2",'剧情线')))
   unique(threads, 'threadKey', new SfProjectCopyText("/source_e80e406def498601e5f932e6",'剧情线标识'))
   for (const thread of threads) {
     text(thread.title, new SfProjectCopyText("/source_bc75d5e93f90234bec321943",'剧情线标题'), 1000); text(thread.question, new SfProjectCopyText("/source_d0b690815bb48671c454d5fd",'未解决问题'))
     const audience = members(thread.audienceKeys, viewers, new SfProjectCopyText("/source_c080cb25b5ea5bf812b6f100",'剧情线知情者'))
     members(thread.participantKeys, boundary.participantKeys, new SfProjectCopyText("/source_738b0b9861f72baf4bf1260a",'剧情线涉及角色'), true)
-    evidence(thread, audience, '剧情线')
+    evidence(thread, audience, new SfProjectCopyText('/source_131a8cbc72bdbe2fb8f062f2', '剧情线'))
     const signals = list(thread.closureSignals, new SfProjectCopyText("/source_928c13a67271253e7bd86d72",'收束条件'), 8)
     if (!signals.length) fail(new SfProjectCopyText("/source_f639bcbff7f90e6281eee5ab",'剧情线缺少可收束条件'))
     signals.forEach(item => text(item, new SfProjectCopyText("/source_928c13a67271253e7bd86d72",'收束条件'), 1000))
@@ -195,7 +195,7 @@ function validateSituation(value: unknown, boundary: ChatNarrativeBoundaryV1, in
   if (seed.origin === 'continued-thread' && !threads.some(t => t.threadKey === seed.sourceThreadKey)) fail(new SfProjectCopyText("/source_0c6c1627db9c3e15799095c9",'种子引用了不存在的剧情线'))
   for (const possibility of list(situation.possibilities, new SfProjectCopyText("/source_9cb0fd2471965288aaaafd04",'发展可能'), 32)) {
     const item = row(possibility, 'actorKey,text,evidenceFactKeys', new SfProjectCopyText("/source_9cb0fd2471965288aaaafd04",'发展可能'))
-    actor(item, '发展可能'); text(item.text, new SfProjectCopyText("/source_9cb0fd2471965288aaaafd04",'发展可能'))
+    actor(item, new SfProjectCopyText('/source_9cb0fd2471965288aaaafd04', '发展可能')); text(item.text, new SfProjectCopyText("/source_9cb0fd2471965288aaaafd04",'发展可能'))
   }
 }
 

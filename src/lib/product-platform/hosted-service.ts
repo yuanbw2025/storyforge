@@ -1,3 +1,5 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
   CommercialPlatformAuthorityV1,
@@ -521,7 +523,7 @@ export function createHostedProductPlatformBootstrapV1(input: HostedProductPlatf
       if (resolved) return resolved.fetch(request)
       const url = new URL(request.url)
       if (url.pathname === '/healthz/platform' && request.method.toUpperCase() !== 'GET') {
-        return bootstrapJson(405, { code: 'method_not_allowed', message: '平台健康检查只支持 GET' })
+        return bootstrapJson(405, { code: 'method_not_allowed', ...serviceMessageFields(new ServiceText('/source_a252ec3537a49dc23acca409', '平台健康检查只支持 GET')) })
       }
       if (url.pathname === '/healthz/platform') {
         return bootstrapJson(503, {
@@ -533,7 +535,7 @@ export function createHostedProductPlatformBootstrapV1(input: HostedProductPlatf
       }
       return bootstrapJson(503, {
         code: 'platform_bootstrap_unavailable',
-        message: '平台托管服务正在等待生产依赖',
+        ...serviceMessageFields(new ServiceText('/source_ffd1f69d71bf9cbcc94cc472', '平台托管服务正在等待生产依赖')),
       }, retryBackoffMs)
     },
     current: () => service,

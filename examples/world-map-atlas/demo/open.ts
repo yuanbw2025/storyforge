@@ -1,9 +1,17 @@
+import { atlasExampleMessages } from '../../../src/i18n/atlas-example'
+import { prepareStartupLocale } from '../../../src/i18n/browser-locale'
+import { prepareProjectCopyLocale } from '../../../src/i18n/project-copy'
 import { db } from '../../../src/lib/db/schema'
 import { importProjectJSON } from '../../../src/lib/export/json-export'
 
 // This branch-only Vite example restores a user-owned workspace in each browser.
 async function openSample() {
-  if (!import.meta.env.DEV) throw Error('请使用本机地图工作树打开示例。')
+  const locale = await prepareStartupLocale()
+  await prepareProjectCopyLocale(locale)
+  document.documentElement.lang = locale
+  const copy = atlasExampleMessages(locale)
+  document.querySelector('[role=status]')!.textContent = copy.opening
+  if (!import.meta.env.DEV) throw Error(copy.localOnly)
   const key = 'storyforge-local-demo-world-atlas-layers-20261118'
   await navigator.locks.request(key, async () => {
     const saved = JSON.parse(localStorage.getItem(key) || 'null')
@@ -11,7 +19,7 @@ async function openSample() {
     let id = previous && previous.workspaceUid === saved.uid ? previous.id : undefined
     if (!id) {
       const response = await fetch(new URL('./project.json.gz', import.meta.url))
-      if (!response.ok || !response.body) throw Error('本机示例备份读取失败。')
+      if (!response.ok || !response.body) throw Error(copy.readFailed)
       const bytes = new Uint8Array(await response.arrayBuffer())
       const archive =
         bytes[0] === 0x1f && bytes[1] === 0x8b

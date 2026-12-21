@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { hostCopy, commandLanguage } from './project-copy.mjs'
 import process from 'node:process'
 import console from 'node:console'
 import fs from 'node:fs/promises'
@@ -51,19 +52,20 @@ if (manifest.entry) {
         return { contents: `export default ${name}; ${exports.map(key => `export const ${key}=${name}.${key};`).join('\n')}`, loader: 'js' }
       })
       builder.onResolve({ filter: /.*/ }, args => {
-        if (args.kind === 'dynamic-import') throw new Error('Runtime imports are not supported; bundle dependencies and use SDK resources')
-        if (args.path.includes('storyforge/src') || (args.path.startsWith('.') && !path.resolve(args.resolveDir, args.path).startsWith(folder + path.sep))) throw new Error('Plugin cannot import private host files or files outside its source folder')
+        if (args.kind === 'dynamic-import') throw new Error(hostCopy(commandLanguage(), 'en').text('/source_508502358f69c8e9bac18f07'))
+        if (args.path.includes('storyforge/src') || (args.path.startsWith('.') && !path.resolve(args.resolveDir, args.path).startsWith(folder + path.sep))) throw new Error(hostCopy(commandLanguage(), 'en').text('/source_11c1a5f5a683e809b91c9400'))
+        return undefined
       })
     },
   }] })
   const imports = Object.values(result.metafile.outputs).flatMap(output => output.imports)
-  if (imports.some(entry => entry.external)) throw new Error('External runtime dependency is not allowed')
+  if (imports.some(entry => entry.external)) throw new Error(hostCopy(commandLanguage(), 'en').text('/source_9495200e08a09580e9b1acf2'))
   const sourceRoot = await fs.realpath(folder)
   for (const source of Object.keys(result.metafile.inputs)) {
     if (source.startsWith('sf-runtime:')) continue
     const actual = await fs.realpath(path.resolve(source))
     if (!actual.startsWith(sourceRoot + path.sep) && !actual.split(path.sep).includes('node_modules')) {
-      throw new Error('Plugin cannot bundle private host files or source outside its own folder')
+      throw new Error(hostCopy(commandLanguage(), 'en').text('/source_a13cf9a755d9114d5d998d54'))
     }
   }
   const code = `export default function(__sfRuntime){\nconst __sfReact=__sfRuntime.react,__sfJSX=__sfRuntime.jsxRuntime;\n${result.outputFiles[0].text}\nreturn __sfPlugin.default;\n}\n`
@@ -71,9 +73,10 @@ if (manifest.entry) {
 }
 try {
   const assets = path.join(folder, 'assets')
-  async function addFiles(dir) { for (const entry of await fs.readdir(dir, { withFileTypes: true })) { const filename = path.join(dir, entry.name); if (entry.isSymbolicLink()) throw new Error('Symlinks are not permitted'); if (entry.isDirectory()) await addFiles(filename); else zip.file(`assets/${path.relative(assets, filename).split(path.sep).join('/')}`, await fs.readFile(filename), { date, createFolders: false }) } }
+  /** @param {string} dir */
+  async function addFiles(dir) { for (const entry of await fs.readdir(dir, { withFileTypes: true })) { const filename = path.join(dir, entry.name); if (entry.isSymbolicLink()) throw new Error(hostCopy(commandLanguage(), 'en').text('/source_5630cd6e29614da3bd7025a7')); if (entry.isDirectory()) await addFiles(filename); else zip.file(`assets/${path.relative(assets, filename).split(path.sep).join('/')}`, await fs.readFile(filename), { date, createFolders: false }) } }
   await addFiles(assets)
-} catch (error) { if (error.code !== 'ENOENT') throw error }
+} catch (error) { if (!error || typeof error !== 'object' || !('code' in error) || error.code !== 'ENOENT') throw error }
 const bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE', compressionOptions: { level: 6 } })
 // Validate the actual archive too: missing declared assets and package limits
 // must fail here, rather than surprising an author only after installation.

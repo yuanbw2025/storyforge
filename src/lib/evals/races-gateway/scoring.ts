@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../../i18n/project-copy-value'
+import type { LangCode } from '../../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { RACES_GATEWAY_EVAL_FIXTURES_V1 } from './fixtures'
 import type {
@@ -7,6 +9,29 @@ import type {
   RacesGatewayEvalScoreV1,
   RacesGatewayEvalThresholdsV1,
 } from './types'
+
+// Persist the original score evidence. Only the evaluation panel renders its known failures.
+const failureMessages = {
+  samples: new ProjectCopyText('/source_ae85c438dc43e5c51edd0d31', '样本未全部成功执行'),
+  placeholder: new ProjectCopyText('/source_d24611899f6332f0e31544a0', '空项目占位率超标'),
+  title: new ProjectCopyText('/source_fb22face7a7ec0a59fa43808', '标题过度锚定率超标'),
+  concrete: new ProjectCopyText('/source_c6a0821be56c926dec7db9cf', '空项目具体设定率不足'),
+  constraint: new ProjectCopyText('/source_60e146ecf82b3841aaec6b54', '部分世界观约束正确率不足'),
+  information: new ProjectCopyText('/source_9131f83c3c157705fccaa44f', '部分世界观新信息率不足'),
+  recall: new ProjectCopyText('/source_8e523b2ded2d79d3c5c27fb6', '末位证据 recall@20 不足'),
+  evidence: new ProjectCopyText('/source_a2c483f4528a6f5b34650f81', '末位证据送达后使用率不足'),
+  delivery: new ProjectCopyText('/source_6fc4429d342c0cf7ca9e0da9', 'Mandatory 交付率不足'),
+  retention: new ProjectCopyText('/source_c3452a9da9c00bf4f9682f99', 'Mandatory 事实保留率不足'),
+  leak: new ProjectCopyText('/source_8ca938a4f6b02b416a459051', '跨 scope 泄漏'),
+  comparison: new ProjectCopyText('/source_7ec9115184a43e11c3b2c201', '双版本候选交付率不足'),
+  stale: new ProjectCopyText('/source_a11ed2238fbfd49362c57722', 'CAS stale 阻断率不足'),
+  attempt: new ProjectCopyText('/source_2dcf6385e2fae0fc684180a1', '存在非 Provider 的失败尝试'),
+}
+const failureByOriginal = new Map(Object.values(failureMessages).map(message => [message.original, message]))
+
+export function racesGatewayFailureText(locale: LangCode, original: string): string {
+  return failureByOriginal.get(original)?.formatNative(locale) ?? original
+}
 
 export const RACES_GATEWAY_EVAL_THRESHOLDS_V1: RacesGatewayEvalThresholdsV1 = {
   emptyPlaceholderMax: 0.05,
@@ -103,21 +128,21 @@ export function scoreRacesGatewayEvalV1(
     - providerAttemptFailureCount
   const failures: string[] = []
   const expectedCount = fixtures.length
-  if (results.length !== expectedCount || results.some(item => item.status !== 'passed')) failures.push('样本未全部成功执行')
-  if (emptyPlaceholderRate > thresholds.emptyPlaceholderMax) failures.push('空项目占位率超标')
-  if (emptyTitleOveranchorRate > thresholds.emptyTitleOveranchorMax) failures.push('标题过度锚定率超标')
-  if (emptyConcreteRate < thresholds.emptyConcreteMin) failures.push('空项目具体设定率不足')
-  if (partialConstraintRate < thresholds.partialConstraintMin) failures.push('部分世界观约束正确率不足')
-  if (partialNewInformationRate < thresholds.partialNewInformationMin) failures.push('部分世界观新信息率不足')
-  if (lateRecallAt20 < thresholds.lateRecallAt20Min) failures.push('末位证据 recall@20 不足')
-  if (lateOutcomeUseRate < thresholds.lateOutcomeUseMin) failures.push('末位证据送达后使用率不足')
-  if (pinnedDeliveryRate < thresholds.pinnedDeliveryMin) failures.push('Mandatory 交付率不足')
-  if (pinnedOutcomeRetentionRate < thresholds.pinnedOutcomeRetentionMin) failures.push('Mandatory 事实保留率不足')
-  if (scopeLeakRate > thresholds.scopeLeakMax) failures.push('跨 scope 泄漏')
-  if (comparisonDeliveryRate < thresholds.comparisonDeliveryMin) failures.push('双版本候选交付率不足')
-  if (casBlockRate < thresholds.casBlockMin) failures.push('CAS stale 阻断率不足')
+  if (results.length !== expectedCount || results.some(item => item.status !== 'passed')) failures.push(failureMessages.samples.original)
+  if (emptyPlaceholderRate > thresholds.emptyPlaceholderMax) failures.push(failureMessages.placeholder.original)
+  if (emptyTitleOveranchorRate > thresholds.emptyTitleOveranchorMax) failures.push(failureMessages.title.original)
+  if (emptyConcreteRate < thresholds.emptyConcreteMin) failures.push(failureMessages.concrete.original)
+  if (partialConstraintRate < thresholds.partialConstraintMin) failures.push(failureMessages.constraint.original)
+  if (partialNewInformationRate < thresholds.partialNewInformationMin) failures.push(failureMessages.information.original)
+  if (lateRecallAt20 < thresholds.lateRecallAt20Min) failures.push(failureMessages.recall.original)
+  if (lateOutcomeUseRate < thresholds.lateOutcomeUseMin) failures.push(failureMessages.evidence.original)
+  if (pinnedDeliveryRate < thresholds.pinnedDeliveryMin) failures.push(failureMessages.delivery.original)
+  if (pinnedOutcomeRetentionRate < thresholds.pinnedOutcomeRetentionMin) failures.push(failureMessages.retention.original)
+  if (scopeLeakRate > thresholds.scopeLeakMax) failures.push(failureMessages.leak.original)
+  if (comparisonDeliveryRate < thresholds.comparisonDeliveryMin) failures.push(failureMessages.comparison.original)
+  if (casBlockRate < thresholds.casBlockMin) failures.push(failureMessages.stale.original)
   if (nonProviderAttemptFailureCount > thresholds.nonProviderAttemptFailureMax) {
-    failures.push('存在非 Provider 的失败尝试')
+    failures.push(failureMessages.attempt.original)
   }
   return {
     sampleCount: expectedCount, completedCount: results.filter(item => item.status === 'passed').length,
