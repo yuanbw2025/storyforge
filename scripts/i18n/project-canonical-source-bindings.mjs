@@ -1,3 +1,4 @@
+import { reconcileNativeViews } from './project-native-views.mjs'
 import { reconcileWorkflowOrigins } from './project-workflow-origins.mjs'
 import { reconcileIssueForms } from './project-issue-forms.mjs'
 import { reconcileRegisteredReaders } from './project-reader-bindings.mjs'
@@ -354,6 +355,7 @@ export function reconcileCanonicalSourceBindings(root,indexed) {
  }
  result.referencePlugins=reconcileReferenceSourceBindings(root,indexed)
  result.issueForms=reconcileIssueForms(root,indexed)
+ result.nativeViews=reconcileNativeViews(root,indexed)
  result.workflowOrigins=reconcileWorkflowOrigins(root,indexed)
  result.registeredReaders=reconcileRegisteredReaders(root,indexed)
  result.mcpApprovalTitles=reconcileApprovalTitleBindings(root,indexed)
