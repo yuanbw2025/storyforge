@@ -1,3 +1,7 @@
+import { CANON_CONTEXT_CATALOGS } from '../../src/i18n/canon-context-catalogs'
+import { canonContextError, localizeCanonContextError } from '../../src/i18n/canon-context-error'
+import { canonContextTranslator, prepareCanonContextLocale } from '../../src/i18n/canon-context'
+import { assertWorkspaceContentRevisionFreshV1 } from '../../src/lib/authoring/content-revision'
 import { renderProjectUiMessage } from '../../src/i18n/project-message-state'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -378,4 +382,63 @@ it.each(['en'] as const)('%s uses native final requests for all four actual manu
     if (request.kind === 'single-chapter') expect(text).toContain('Original target')
   }
   expect(ai.start).toHaveBeenCalledTimes(4)
+})
+
+describe('fine-grained outline confirmation', () => {
+  const request = { kind: 'chapters', volumeId: 1 } as const
+
+  it.each(['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const)('retains the request and localized catalog rejection in %s until a fresh read', async locale => {
+    await prepareCanonContextLocale(locale)
+    const failure = localizeCanonContextError(canonContextError('catalog-mutated', 'errorCatalogMutated'), canonContextTranslator(locale))
+    const assembleContext = vi.fn(async () => assembled('confirmed'))
+    const { ai } = await mount({ assembleContext })
+    await act(async () => controller.prepare(request))
+    assembleContext.mockRejectedValueOnce(failure)
+    await act(async () => { expect(await controller.prepareChunkedStart(1)).toBeNull() })
+    expect(controller.contextError).toContain(CANON_CONTEXT_CATALOGS[locale].errorCatalogMutated)
+    expect(controller.contextLoading).toBe(false)
+    expect(controller.pendingRequest).toBe(request)
+    expect(controller.preparedContext).toBeNull()
+    await act(async () => { expect(await controller.prepareChunkedStart(1)).toBeNull() })
+    expect(assembleContext).toHaveBeenCalledTimes(2)
+    await act(async () => controller.prepare(request))
+    expect(controller.contextError).toBe('')
+    expect(controller.pendingRequest).toBe(request)
+    await act(async () => { expect(await controller.prepareChunkedStart(1)).toMatchObject({
+      assembled: { text: 'confirmed' }, expectedContentRevision: revisionMocks.revision,
+    }) })
+    expect(controller.pendingRequest).toBeNull()
+    expect(controller.contextLoading).toBe(false)
+    expect(ai.start).not.toHaveBeenCalled()
+  })
+
+  it('ignores a different target and a late read after cancellation', async () => {
+    const gate = deferred<AssembleContextResult>()
+    const entered = deferred<void>()
+    const assembleContext = vi.fn(async () => assembled('current'))
+    await mount({ assembleContext })
+    await act(async () => controller.prepare(request))
+    await act(async () => { expect(await controller.prepareChunkedStart(2)).toBeNull() })
+    expect(assembleContext).toHaveBeenCalledTimes(1)
+    assembleContext.mockImplementationOnce(() => { entered.resolve(); return gate.promise })
+    let pending!: ReturnType<typeof controller.prepareChunkedStart>
+    await act(async () => { pending = controller.prepareChunkedStart(1); await entered.promise })
+    expect(controller.contextLoading).toBe(true)
+    await act(async () => { controller.cancel() })
+    await act(async () => { await controller.prepare({ kind: 'chapters', volumeId: 2 }) })
+    await act(async () => { gate.resolve(assembled('obsolete')); expect(await pending).toBeNull() })
+    expect(controller.pendingRequest).toEqual({ kind: 'chapters', volumeId: 2 })
+    expect(controller.preparedContext?.assembled.text).toBe('current')
+    expect(controller.contextError).toBe('')
+  })
+
+  it('does not silently replace a prepared revision if the content changed before confirmation', async () => {
+    await mount()
+    await act(async () => controller.prepare(request))
+    vi.mocked(assertWorkspaceContentRevisionFreshV1).mockRejectedValueOnce(new Error('STALE_PREVIEW'))
+    await act(async () => { expect(await controller.prepareChunkedStart(1)).toBeNull() })
+    expect(controller.pendingRequest).toBe(request)
+    expect(controller.preparedContext).toBeNull()
+    expect(controller.contextError).toBe('STALE_PREVIEW')
+  })
 })

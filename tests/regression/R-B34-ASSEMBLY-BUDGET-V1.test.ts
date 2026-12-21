@@ -22,6 +22,7 @@ const unknown: AIConfig = { provider: 'custom', model: 'unknown-conservative-mod
 describe('B34 · 扩写/世界地图装配预算跟随实际路由的已证实容量', () => {
   let previous: Pick<ReturnType<typeof useAIConfigStore.getState>, 'config' | 'presets' | 'taskRoutes'>
   beforeEach(() => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-19T00:00:00Z'))
     const state = useAIConfigStore.getState()
     previous = { config: state.config, presets: state.presets, taskRoutes: state.taskRoutes }
     useAIConfigStore.setState({ config: unknown, presets: [], taskRoutes: {} })
@@ -55,6 +56,18 @@ describe('B34 · 扩写/世界地图装配预算跟随实际路由的已证实�
       .toBe(WORLD_MAP_DEFAULT_INPUT_TOKENS_V1)
     expect(frozenWorldMapInputBudgetV1({ contract: { budget: { maxInputTokens: 919_600 } } } as never))
       .toBe(919_600)
+  })
+
+  it('容量证据到期后新请求回到各自缺省预算，已冻结的合同保持原值', async () => {
+    const record = getModelCapacityV1(evidenced)
+    expect(record.confidence).toBe('official')
+    vi.mocked(Date.now).mockReturnValue(record.expiresAt)
+    const input = { aiConfig: evidenced, projectId: 1, outputReservation: 8_000 }
+    expect(await worldviewExpandInputBudgetV1(input)).toBe(WORLDVIEW_EXPAND_DEFAULT_INPUT_TOKENS_V1)
+    expect(await worldMapInputBudgetV1(input)).toBe(WORLD_MAP_DEFAULT_INPUT_TOKENS_V1)
+    const frozen = { contract: { budget: { maxInputTokens: 919_600 } } } as never
+    expect(frozenWorldviewExpandInputBudgetV1(frozen)).toBe(919_600)
+    expect(frozenWorldMapInputBudgetV1(frozen)).toBe(919_600)
   })
 
   it.each([

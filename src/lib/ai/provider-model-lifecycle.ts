@@ -23,7 +23,13 @@ export function targetsOfficialProvider(config: ModelTarget): boolean {
   }
 }
 
+const OPENAI_DEPRECATIONS = 'https://developers.openai.com/api/docs/deprecations'
+
 const RETIRED_MODELS: ReadonlyArray<{ provider: AIProvider; model: string; retiredOn: string; sourceUrl: string }> = [
+  // OpenAI text models retired on the earlier April 22 notice.
+  ...['gpt-4o-2024-05-13', 'gpt-4.1-nano', 'gpt-4.1-nano-2025-04-14'].map(model => ({
+    provider: 'openai' as const, model, retiredOn: '2026-10-23', sourceUrl: OPENAI_DEPRECATIONS,
+  })),
   // The official notice specifies August 2026, without an exact shutdown day.
   { provider: 'kimi', model: 'moonshot-v1-8k', retiredOn: '2026-08', sourceUrl: 'https://platform.kimi.com/docs/changelog' },
   { provider: 'kimi', model: 'moonshot-v1-32k', retiredOn: '2026-08', sourceUrl: 'https://platform.kimi.com/docs/changelog' },
@@ -47,15 +53,23 @@ export function getModelRetirement(config: ModelTarget) {
   return RETIRED_MODELS.find(item => item.provider === config.provider && item.model === config.model)
 }
 
-// Reviewed 2026-12-08: announced 2026-11-30; all regions unless explicitly excluded.
 // Plans are advisory: they never disable a model or migrate author-owned settings.
-const MODEL_RETIREMENT_PLANS = [{
-  provider: 'qwen',
-  model: 'qwen-max',
-  stopsNewPurchasesOn: '2026-12-30',
-  retiresOn: '2027-03-01',
-  sourceUrl: 'https://help.aliyun.com/zh/model-studio/model-depreciation',
-}] as const
+const MODEL_RETIREMENT_PLANS = [
+  // Qwen notice dated November 30, 2026 applies to all regions unless explicitly excluded.
+  {
+    provider: 'qwen',
+    model: 'qwen-max',
+    stopsNewPurchasesOn: '2026-12-30',
+    retiresOn: '2027-03-01',
+    sourceUrl: 'https://help.aliyun.com/zh/model-studio/model-depreciation',
+  },
+  // OpenAI's October 14 notice names both aliases and individual snapshots.
+  ...[
+    'gpt-4o', 'gpt-4o-2024-08-06', 'gpt-4o-2024-11-20',
+    'gpt-4o-mini', 'gpt-4o-mini-2024-07-18',
+    'gpt-4.1', 'gpt-4.1-2025-04-14', 'gpt-4.1-mini', 'gpt-4.1-mini-2025-04-14',
+  ].map(model => ({ provider: 'openai' as const, model, retiresOn: '2027-01-14', sourceUrl: OPENAI_DEPRECATIONS })),
+] as const
 
 export function getModelRetirementPlan(config: ModelTarget) {
   if (!targetsOfficialProvider(config)) return undefined

@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from '../../i18n'
 
-export default function StartupFailure({ message, onRetry, children }: {
+export default function StartupFailure({ message, versionMismatch, onRetry, children }: {
   message: string
+  versionMismatch?: boolean
   onRetry: () => void
   children?: ReactNode
 }) {
@@ -10,7 +11,7 @@ export default function StartupFailure({ message, onRetry, children }: {
   return <main className="min-h-screen bg-bg-base p-8 text-text-primary" role="alert">
     <div className="mx-auto max-w-2xl rounded-xl border border-error/40 bg-bg-surface p-6">
       <h1 className="text-lg font-semibold text-error">{t('startup.title')}</h1>
-      <p className="mt-3 text-sm leading-6">{t('startup.blocked')}</p>
+      <p className="mt-3 text-sm leading-6">{versionMismatch ? t('startup.versionMismatch') : t('startup.blocked')}</p>
       <button type="button" className="lf-action mt-4" onClick={onRetry}>{t('startup.reload')}</button>
       <details className="mt-4">
         <summary>{t('startup.diagnostics')}</summary>

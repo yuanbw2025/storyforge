@@ -1,5 +1,5 @@
 import { seedModelAllocationFixtureV1 } from '../helpers/model-capacity-fixture'
-import { getModelCapacityV1 } from '../../src/lib/ai/model-capacity'
+import { getModelCapacityV1, resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { readPendingDocumentImportV1, runSession, registerChunkTexts, clearChunkTexts, retryFailedChunks } from '../../src/lib/import/pipeline'
@@ -17,6 +17,7 @@ let sessionId: number
 let projectId: number
 
 beforeEach(async () => {
+  resetModelCapacityForTestsV1()
   await db.delete(); await db.open()
   usePromptStore.setState({ loaded: false, templates: [] })
   await usePromptStore.getState().init()
@@ -37,7 +38,7 @@ beforeEach(async () => {
   })
   registerChunkTexts(sessionId, source.map((text, index) => ({ index, text })))
 })
-afterEach(() => { clearChunkTexts(sessionId); vi.unstubAllGlobals(); db.close() })
+afterEach(() => { clearChunkTexts(sessionId); vi.unstubAllGlobals(); vi.restoreAllMocks(); resetModelCapacityForTestsV1(); db.close() })
 
 describe('Feedback #56: bounded, diagnosable import failures', () => {
   it('does not dispatch a default prompt when library initialization failed and retains the unsent source', async () => {
@@ -56,7 +57,14 @@ describe('Feedback #56: bounded, diagnosable import failures', () => {
     expect(after?.chunks.every(chunk => !chunk.durableParse)).toBe(true)
     expect(after?.merged).toEqual(before?.merged)
   })
-  it.each(['non-json', 'empty', 'truncated', '401', '429', 'network'])('stops %s after one request and leaves remaining chunks untouched', async problem => {
+  const officialAt = Date.parse('2026-11-19T00:00:00Z')
+  const problems = ['non-json', 'empty', 'truncated', '401', '429', 'network']
+  it.each(problems.flatMap(problem => [
+    { problem, source: 'official' }, { problem, source: 'policy' },
+  ]))('stops $problem with $source capacity after one request and leaves remaining chunks untouched', async ({ problem, source }) => {
+    const record = getModelCapacityV1(useAIConfigStore.getState().config, officialAt)
+    expect(record.confidence).toBe('official')
+    vi.spyOn(Date, 'now').mockReturnValue(source === 'official' ? officialAt : record.expiresAt)
     const fetch = vi.fn().mockImplementation(async () => {
       if (problem === 'network') throw new TypeError('Failed to fetch')
       if (problem === '401' || problem === '429') return new Response('service rejected request', { status: Number(problem) })
@@ -83,11 +91,10 @@ describe('Feedback #56: bounded, diagnosable import failures', () => {
     const body = JSON.parse(fetch.mock.calls[0][1].body)
     const capacity = getModelCapacityV1(useAIConfigStore.getState().config)
     expect(capacity.outputLimit).toBeGreaterThan(0)
-    expect(capacity.outputLimitSource).not.toBe('policy')
+    expect(capacity.outputLimitSource).toBe(source)
     // prepareDocumentParseRequestConfigV1 reserves input from service metadata but leaves output provider-managed.
     expect(body).toMatchObject({ response_format: { type: 'json_object' }, thinking: { type: 'disabled' } })
     expect(body).not.toHaveProperty('max_tokens')
-    expect(useAIConfigStore.getState().config.maxTokens).toBe(4096)
     expect(useAIConfigStore.getState().config.maxTokens).toBe(4096)
   })
 

@@ -267,7 +267,11 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
 
   const chunkedGen = useChunkedGeneration(project)
   const startChunkedGeneration = chunkedGen.start
-  const [, setPendingChunkedMode] = useState<{ mode: GenerationMode; config: ChunkedGenerationConfig } | null>(null)
+  const pendingVolume = generation.pendingRequest?.kind === 'chapters' ? generation.pendingRequest.volumeId : null
+  const cancelRequest = generation.cancel
+  useEffect(() => {
+    if (pendingVolume != null && pendingVolume !== selectedVol?.id) cancelRequest()
+  }, [pendingVolume, selectedVol?.id, cancelRequest])
 
   const handleAIVolumes = () => { void generation.prepare({ kind: 'volumes' }) }
   const handleAIChapters = () => {
@@ -275,21 +279,10 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   }
 
   const handleChunkedConfirm = async (mode?: GenerationMode, chunkedConfig?: ChunkedGenerationConfig) => {
-    // 对于批量生成卷级大纲，直接调用 generation.confirm()
-    // 因为不需要选中具体的卷
-    if (!selectedVol?.id) {
-      void generation.confirm(mode, chunkedConfig)
-      return
-    }
-
     if (mode === 'chunked' && chunkedConfig) {
-      generation.cancel()
-      setPendingChunkedMode({ mode, config: chunkedConfig })
-      const assembled = await buildOutlineAssembledContext(
-        { kind: 'chapters', volumeId: selectedVol.id },
-        selectedVol.worldGroupId ?? null,
-        selectedVol.id,
-      )
+      if (!selectedVol?.id) return
+      const prepared = await generation.prepareChunkedStart(selectedVol.id)
+      if (!prepared) return
       const targetChapters = Number(parameterValues.chaptersPerVolume) || 20
       const storyArcContext = storyArcStore()  // 获取故事线上下文
       await startChunkedGeneration({
@@ -300,12 +293,11 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
         totalChapters: targetChapters,
         config: { ...chunkedConfig, wordsPerChapter: Number(parameterValues.wordsPerChapter) || 3000 },
         authorHint: [hint, systemOverride, userOverride].filter(Boolean).join('\n\n'),
-        assembled,
+        ...prepared,
         storyArcContext: storyArcContext || undefined,  // 传入故事线上下文
         onInfo: message => toast.info({ render: renderSfFeedback(message) }),
         onError: message => toast.error({ render: renderSfFeedback(message) }),
       })
-      setPendingChunkedMode(null)
     } else {
       void generation.confirm(mode, chunkedConfig)
     }

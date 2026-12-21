@@ -14,7 +14,7 @@ import { DialogProvider } from './components/shared/Dialog'
 import { ToastProvider } from './components/shared/Toast'
 import { usePromptStore } from './stores/prompt'
 import { useWorkflowStore } from './stores/workflow'
-import { openCurrentSchema } from './lib/db/ensure-schema'
+import { openCurrentSchema, SchemaVersionMismatchError } from './lib/db/ensure-schema'
 import { validateRegistry } from './lib/registry/validate'
 import { applyStoryForgeTheme, resolveStoryForgeTheme } from './lib/theme-bootstrap'
 import { registerStoryForgeServiceWorker } from './lib/pwa/register-service-worker'
@@ -136,7 +136,11 @@ void bootstrap().catch((error: unknown) => {
   const root = document.getElementById('root')
   if (!root) return
   ReactDOM.createRoot(root).render(
-    <StartupFailure message={message} onRetry={() => window.location.reload()}>
+    <StartupFailure
+      message={message}
+      versionMismatch={error instanceof SchemaVersionMismatchError}
+      onRetry={() => window.location.reload()}
+    >
       {!IS_SHOWCASE && <FailureFeedbackPanel />}
     </StartupFailure>,
   )
