@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
 import type { AvgAuthorWorkspaceV1 } from './author-workspace-contract'
@@ -11,7 +13,8 @@ export type AvgVisualFormPurposeV4 = 'background' | 'pose' | 'expression' | 'ico
 /** Unsaved author form values only. The public preparation service validates
  * source, slots, references and authority before saving the reviewable Brief. */
 export function createAvgVisualFormTemplateV4(workspace: AvgAuthorWorkspaceV1, purpose: AvgVisualFormPurposeV4,
-  target: { subjectKey?: string; sceneKey?: string; lineKey?: string | null; itemVariantKey?: string | null } = {}): AvgVisualRequirementTemplateV1 {
+  target: { subjectKey?: string; sceneKey?: string; lineKey?: string | null; itemVariantKey?: string | null } = {},
+  locale?: LangCode): AvgVisualRequirementTemplateV1 {
   const scene=workspace.systemPlan.scenes.find(s=>s.key===(target.sceneKey??workspace.systemPlan.entrySceneKey))
   const items=workspace.systemPlan.version===2?workspace.systemPlan.inventory.items:[]
   const kind=purpose==='background'?'environment':purpose==='pose'||purpose==='expression'?'character':'prop'
@@ -21,8 +24,8 @@ export function createAvgVisualFormTemplateV4(workspace: AvgAuthorWorkspaceV1, p
   if(!subject||kind!=='prop'&&!scene)throw new SfProjectCopyError("/source_2fa5f3751e1d3f4ff623b611", '[avg-visual-form] 请选择已保存的场景、人物或物件')
   const id=crypto.randomUUID(),key=`visual.${purpose}.${id}`,stage=kind!=='prop'
   const name='displayName' in subject?subject.displayName:'title' in subject?subject.title:subject.name
-  const suffix={background:'背景',pose:'姿态',expression:'表情',icon:'图标',detail:'详情图'}[purpose]
-  return {subjectKind:kind,requiredDetails:[],forbiddenDepictions:['不得新增未确认的剧情秘密'],allowedReferenceKeys:[],requiredReferenceKeys:[],parameters:{
+  const suffix={background:formatProjectCopyText(locale, '/source_86e680b4050db8a4c104b5cd', '背景'),pose:formatProjectCopyText(locale, '/source_c8228f7c40cd1384d00b6abd', '姿态'),expression:formatProjectCopyText(locale, '/source_c762ed73d49bee83bae7d83a', '表情'),icon:formatProjectCopyText(locale, '/source_8e33c86adf3b57726413392b', '图标'),detail:formatProjectCopyText(locale, '/source_5c967e6033ff72b8d1994cc3', '详情图')}[purpose]
+  return {subjectKind:kind,requiredDetails:[],forbiddenDepictions:[formatProjectCopyText(locale, '/source_ca04afa0a57dc2688a764254', '不得新增未确认的剧情秘密')],allowedReferenceKeys:[],requiredReferenceKeys:[],parameters:{
     requirementKey:key,revision:1,assetKey:`avg.visual.${id}`,name:`${name}${suffix}`,altText:`${name}${suffix}`,
     family:{subjectKey:subject.key,familyKey:`visual.${kind}.${subject.key}`,variantKey:`${purpose}.${id}`,revision:1},
     consumer:{consumerKey:key,domain:stage?'stage':purpose==='icon'?'inventory':'evidence',slot:kind==='character'?'actor':purpose==='background'?'background':purpose==='icon'?'icon':'detail',

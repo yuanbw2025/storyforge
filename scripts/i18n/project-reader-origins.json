@@ -371,7 +371,7 @@
     },
     {
       "path": "src/lib/avg/visual-planning-form.ts",
-      "sha256": "ede93e09e87c45005712abc0b4dc6fe660b6c9be76bb0a36af0c665d05f971c3"
+      "sha256": "e5e97359b39b13241f6e1a97ccb2fe8dffb54f381bc19336bb752403bd87ecb5"
     },
     {
       "path": "src/lib/character-interaction/consultation-candidate.ts",
@@ -4586,8 +4586,8 @@
       "file": "src/lib/avg/visual-planning-form.ts",
       "reader": "src/components/avg/AssemblyWorkbench.tsx",
       "key": "/source_5c967e6033ff72b8d1994cc3",
-      "start": 2009,
-      "end": 2014
+      "start": 2485,
+      "end": 2490
     },
     {
       "file": "src/lib/character-interaction/consultation-candidate.ts",
