@@ -488,7 +488,7 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 - `src/lib/agent/run/foreshadow-suggestions-durable.ts:625 · chat`
 - `src/lib/agent/run/history-agent-durable.ts:690 · chat`
 - `src/lib/agent/run/inventory-extraction-durable.ts:1023 · chat`
-- `src/lib/agent/run/reference-derived-durable.ts:724 · chat`
+- `src/lib/agent/run/reference-derived-durable.ts:726 · chat`
 - `src/lib/agent/run/short-novel-durable.ts:312 · chat`
 - `src/lib/agent/run/story-timeline-extraction-durable.ts:831 · chat`
 - `src/lib/agent/run/world-group-authority.ts:43 · chat`
@@ -637,4 +637,4 @@ Lo stato dei tre filoni legge soltanto le evidenze formali dello scheduler e deg
 
 ---
 
-Generato dal commit `fe6473b32`
+Generato dal commit `786a70673`
