@@ -1093,7 +1093,7 @@
     },
     {
       "file": "src/lib/adventure/production-artifacts-v2.ts",
-      "sha256": "5b6eb287a185c5644d45a2d9b63632c5139a194d8b23cd17a50bceae1b6190d4",
+      "sha256": "91142da3c24ad1071f50f56246ebbf55e034155254e84b30297362a113919a57",
       "matches": [
         {
           "line": 1272,

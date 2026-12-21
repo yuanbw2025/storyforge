@@ -1,3 +1,4 @@
+import { captureProjectCopyParameter as copyArgument } from '../../../i18n/project-copy-value'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1 } from '../../../i18n/prose-authoring-source'
@@ -299,7 +300,7 @@ export async function buildProseGenerationRunContractV2(
   const baseContract = buildProseGenerationRunContractV1(input)
   const expectedGeneration = await resolveProseGenerationExecutionBindingV2(input)
   const generationBinding = input.generationBinding ?? expectedGeneration
-  await assertAgentSkillExecutionBindingIntegrityV2(generationBinding, '正文生成 binding')
+  await assertAgentSkillExecutionBindingIntegrityV2(generationBinding, new ProjectCopyText('/source_90454747c64104541217f719', '正文生成 binding'))
   if (await hashCanonicalValue(generationBinding) !== await hashCanonicalValue(expectedGeneration)) {
     throw new SfProjectCopyError("/source_fbd55767847869fdf52ce09a", '正文生成 binding 与本轮 Skill/视角边界不一致。')
   }
@@ -446,7 +447,7 @@ export function assertProseGenerationExecutionBindingsV1(snapshot: AgentRunSnaps
     if (!skill) throw ((sfErrorP08) => new SfProjectCopyError("/source_8f0b1a4706adc7a00f726eea", `正文生成 RunContract 包含未知 execution binding：${sfErrorP08}`, {p0: sfErrorP08}))(`${(binding.stepId)}`)
     const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = binding
     if (skillBinding.version === 1) {
-      assertAgentSkillExecutionBindingV1(skillBinding, skill, `正文生成 ${binding.stepId}`)
+      assertAgentSkillExecutionBindingV1(skillBinding, skill, ((p0) => new ProjectCopyText('/source_302103d2b628b7ea7ad6e63b', `正文生成 ${p0}`, { p0 }))(copyArgument(binding.stepId)))
     } else if (skillBinding.skillId !== skill.id) {
       throw ((sfErrorP07) => new SfProjectCopyError("/source_ea8136c8aabec022570618a5", `正文生成 ${sfErrorP07} 与冻结 Skill 身份不一致`, {p0: sfErrorP07}))(`${(binding.stepId)}`)
     }
@@ -700,7 +701,7 @@ export async function beginProseGenerationGatewayStepV1(input: {
   const frozen = input.snapshot.contract.executionBindings?.find(item => item.stepId === PROSE_GENERATION_STEP_ID_V1)
   if (frozen?.version === 2) {
     const { stepId: _stepId, formalEntry: _formalEntry, ...skillBinding } = frozen
-    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, '正文 required Gateway binding')
+    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, new ProjectCopyText('/source_ab6e06a033c1d05872b6af09', '正文 required Gateway binding'))
   }
   const execution = taskRequestV2 ? input.frozenContextV2 : proseGatewayExecutionFromAssemblyV1(input.assembled)
   if (!execution) throw new SfProjectCopyError("/source_35abdc7cfde608a8b78717e2", '正式正文生成缺少 required Context Gateway 执行结果。')

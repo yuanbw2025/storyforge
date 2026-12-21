@@ -935,7 +935,7 @@ export async function acceptAgentRunContractV2(value: unknown): Promise<Accepted
   const contract = parseAgentRunContractV2(value)
   for (const binding of contract.executionBindings) {
     const { stepId: _stepId, ...skillBinding } = binding
-    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, `Run step ${binding.stepId}`)
+    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, ((p0) => new SfForwardedCopy2('/source_739a826583eb816e0ddf99ad', `Run step ${p0}`, { p0 }))(sfForwardedParameter(binding.stepId)))
   }
   return { contract, contractHash: await hashCanonicalValue(contract) }
 }
@@ -944,7 +944,7 @@ export async function acceptAgentRunContractV3(value: unknown): Promise<Accepted
   const contract = parseAgentRunContractV3(value)
   for (const binding of contract.executionBindings) {
     const { stepId: _stepId, ...skillBinding } = binding
-    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, `Run step ${binding.stepId}`)
+    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, ((p0) => new SfForwardedCopy2('/source_739a826583eb816e0ddf99ad', `Run step ${p0}`, { p0 }))(sfForwardedParameter(binding.stepId)))
   }
   return { contract, contractHash: await hashCanonicalValue(contract) }
 }

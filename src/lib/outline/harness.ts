@@ -1,3 +1,4 @@
+import { ProjectCopyText as NativeText, captureProjectCopyParameter as copyArgument } from '../../i18n/project-copy-value'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -130,7 +131,7 @@ async function outlineRunContract(input: {
     priorOutlineCandidateText: input.priorOutlineCandidateText,
     executionBoundary: input.executionBoundary,
   })
-  assertAgentSkillBindingMatchesAssemblyV2(binding, input.assembled, `大纲 ${stepId}`)
+  assertAgentSkillBindingMatchesAssemblyV2(binding, input.assembled, ((p0) => new NativeText('/source_bcbfea9c532a3f713bd732e6', `大纲 ${p0}`, { p0 }))(copyArgument(stepId)))
   return {
     version: 3,
     executionBoundary: input.executionBoundary,
@@ -421,7 +422,7 @@ export async function createOutlineGenerationTraceV1(input: {
 }): Promise<OutlineGenerationTraceV1> {
   const executionBoundary = input.executionBoundary ?? 'formal'
   const binding = await resolveOutlineGenerationExecutionBindingV2({ ...input, executionBoundary })
-  assertAgentSkillBindingMatchesAssemblyV2(binding, input.assembled, `大纲 ${encodeGenerationOperation(input.request)}`)
+  assertAgentSkillBindingMatchesAssemblyV2(binding, input.assembled, ((p0) => new NativeText('/source_bcbfea9c532a3f713bd732e6', `大纲 ${p0}`, { p0 }))(copyArgument(encodeGenerationOperation(input.request))))
   const shadow = await createOutlineGenerationShadowTraceV1({ ...input, executionBoundary, binding })
   const durableEnabled = input.durable ?? true
   if (!durableEnabled) {

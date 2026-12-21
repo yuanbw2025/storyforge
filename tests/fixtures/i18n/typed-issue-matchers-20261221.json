@@ -175,17 +175,17 @@
     },
     {
       "file": "src/lib/agent/run/prose-generation-durable.ts",
-      "sha256": "9c4746c1b3f2ab5e0f0e996fc266b70beb18cec4c87ef6e62a28a1da8579b42f",
+      "sha256": "952e68cf0b938d3c212e4bdd12205d97e23ab9957b345a260d3d1fc0db121112",
       "matches": [
         {
-          "line": 431,
+          "line": 432,
           "owner": "assertProseGenerationExecutionBindingsV1",
           "role": "startsWith search",
           "group": "legacy",
           "digest": "dd3f651056583f28c5554144c3afea3564d6712e9c1ba8c8a34029948a9c2b12"
         },
         {
-          "line": 1351,
+          "line": 1352,
           "owner": "readLatestInterruptedProseGenerationV1",
           "role": "startsWith search",
           "group": "legacy",
@@ -478,7 +478,7 @@
     },
     {
       "file": "src/lib/ttrpg/gm-harness.ts",
-      "sha256": "afdfeeca88d99bfcf0a8c13463b60e2276a5cf1d59fce442595b4555788f2c09",
+      "sha256": "22298955858afd98f73b428dc8c9fd625dab986d754a32d845d5c6a06109a22a",
       "matches": [
         {
           "line": 393,

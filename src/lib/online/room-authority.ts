@@ -746,7 +746,7 @@ export class AuthoritativeOnlineRoomV1 {
 
   private async readNewerSnapshot() {
     const snapshot = await this.persistence?.load(this.roomId);
-    if (this.persistence && !snapshot) fail('room_not_found', '在线房间不存在');
+    if (this.persistence && !snapshot) fail('room_not_found', new SfForwardedCopy('/source_102c568095aed73b0ba1b83e', '在线房间不存在'));
     if (!snapshot || snapshot.revision === this.revision) return undefined;
     await verifyOnlineRoomSnapshotV1(snapshot, this.roomId);
     return snapshot;
@@ -1429,7 +1429,7 @@ export class AuthoritativeOnlineRoomV1 {
     if (!review) return;
     key(review.requestId, "requestId");
     if (review.expectedSequence !== this.sequence)
-      fail("stale_cursor", `房间已推进到 #${this.sequence}`);
+      fail("stale_cursor", ((p0) => new SfForwardedCopy('/source_aa0877ffa2946ad7ea36e2aa', `房间已推进到 #${p0}`, { p0 }))(sfForwardedParameter(this.sequence)));
   }
 
   private async appendAuthorityEvent(

@@ -491,7 +491,7 @@ export function parseTtrpgOracleResolutionV1(value: unknown, rulePack: RulePackV
   const total = p.integer(d.total, new SfForwardedCopy2("/source_69b28c14dbe53824885968b6",'oracle total'), -1000, 1_000_000)
   const nonce = p.text(r.nonce, new SfForwardedCopy2("/source_5ca1209e29013be088e5f6ee",'oracle nonce'), 2000)
   const commandId = p.key(r.commandId, new SfForwardedCopy3("/source_75fe96072f0aa8c0550beb4e",'oracle command'))
-  const chaosBefore = parseChaos(r.chaosBefore, 'oracle chaos')
+  const chaosBefore = parseChaos(r.chaosBefore, new SfForwardedCopy4('/source_4e18a0bab93af86b93286f0b', 'oracle chaos'))
   const likelihoodTierKey = p.nullable(r.likelihoodTierKey, p.key, new SfForwardedCopy4("/source_3f1aea1bd8733b3f403dac5a",'oracle tier'))
   const entrySelection = r.entrySelection === null ? null : (() => {
     const e = p.record(r.entrySelection, ['nonce', 'weightTotal', 'consumedSamples', 'rejectedSamples', 'index'], new SfForwardedCopy2("/source_61a2e163401d2227d3aed504",'oracle entry selection'))

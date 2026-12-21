@@ -283,7 +283,7 @@ function writeTargetsEqual(left: readonly AgentRunWriteTargetV1[], right: readon
 /** Verify a frozen V2 binding without consulting the mutable live registry. */
 export async function assertAgentSkillExecutionBindingIntegrityV2(
   binding: AgentSkillExecutionBindingV2,
-  label = 'Agent Skill execution binding v2',
+  label: string | SfProjectCopyFragment = new SfProjectCopyText('/source_81192eae2d85c34aaf77d5ed', 'Agent Skill execution binding v2'),
 ): Promise<void> {
   if (binding.version !== 2 || binding.skillVersion !== 2) failV2(((sfDetailP019)=>new SfProjectCopyText("/source_bc84f7ed1a192047f5924ac7",`${sfDetailP019} 版本无效`,{p0:sfDetailP019}))(sfCopyParameter(label)))
   if (!binding.toolSchemaVersion.trim() || !/^[a-f0-9]{64}$/.test(binding.toolSchemaHash)) {
@@ -333,7 +333,7 @@ export async function assertAgentSkillExecutionBindingIntegrityV2(
 export function assertAgentSkillBindingMatchesAssemblyV2(
   binding: AgentSkillExecutionBindingV2,
   assembled: AssembleContextResult,
-  label = 'Agent Skill binding/assembly',
+  label: string | SfProjectCopyFragment = new SfProjectCopyText('/source_1f849b7c1e233d057ea7f04b', 'Agent Skill binding/assembly'),
 ): void {
   const observed = assembled.sourceEvidence?.map(item => item.key)
     ?? [...new Set([...assembled.included, ...assembled.omitted, ...assembled.trimmed])]
@@ -360,7 +360,7 @@ export function createAgentSkillExecutionBindingV1(
 export function assertAgentSkillExecutionBindingV1(
   binding: AgentSkillExecutionBindingV1,
   skill: AgentSkillDefinitionV1,
-  label: string | SfProjectCopyFragment = 'Agent execution binding',
+  label: string | SfProjectCopyFragment = new SfProjectCopyText('/source_bba44ffd986fa3321aa9a15b', 'Agent execution binding'),
 ): void {
   const exactKeys = [
     'version',

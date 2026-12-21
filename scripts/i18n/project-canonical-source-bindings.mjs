@@ -10,6 +10,7 @@ import process from 'node:process'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {reconcileReferenceLineage} from './project-reference-lineage.mjs'
 import {reconcileReferenceSourceBindings} from './project-reference-source-bindings.mjs'
 import {reconcileKitSourceBindings} from './project-kit-source-bindings.mjs'
 import { PROVIDER_MODEL_COPY_CONSUMERS } from './project-provider-model-copy.mjs'
@@ -112,7 +113,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   },
   {
     "path": "src/lib/agent/master-candidate-semantic-review.ts",
-    "sha256": "a4cb72e59482696141ce3331938a8f6948f2297c728ec8d25e64fd67ae0676be"
+    "sha256": "b5a6f743d0f39e7e026f06c6b59fe495322b65aa66c5b49af506f1e4d29a51cc"
   }
 ],
   playerIssues: [
@@ -354,6 +355,7 @@ export function reconcileCanonicalSourceBindings(root,indexed) {
   result[name]={...bindCheckedCanonicalSources(indexed,name,manifest,hash(bytes)),reviewedConsumers:reviewedConsumers[name]}
  }
  result.referencePlugins=reconcileReferenceSourceBindings(root,indexed)
+ result.referenceLineage=reconcileReferenceLineage(root,indexed)
  result.issueForms=reconcileIssueForms(root,indexed)
  result.nativeViews=reconcileNativeViews(root,indexed)
  result.workflowOrigins=reconcileWorkflowOrigins(root,indexed)

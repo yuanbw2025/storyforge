@@ -299,7 +299,7 @@ export async function configureTtrpgSessionParticipantV2(input: {
       if (requestedBy !== current.viewerKey && requestedBy !== gm.viewerKey)
         fail(new SfProjectCopyText("/source_3ad6f538d7f5f2e0ee81c155","只有席位本人或 GM 可以配置该席位"));
       if (current.revision !== input.expectedRevision) {
-        if (authority) throw new TtrpgOpenReadConflictV1('席位已被其他配置更新，请刷新');
+        if (authority) throw new TtrpgOpenReadConflictV1(new SfProjectCopyText('/source_e27ea560f09d85e54041bb26', '席位已被其他配置更新，请刷新'));
         fail(new SfProjectCopyText("/source_e27ea560f09d85e54041bb26","席位已被其他配置更新，请刷新"));
       }
       const controller = input.controller ?? current.controller;

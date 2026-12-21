@@ -28,7 +28,7 @@ export function assertTtrpgOpenSourceFieldProvenanceV1(input: {
   const resources = new Map(input.resources.map(resource => [resource.descriptor.resourceKey, resource]))
   const fields: TtrpgOpenSourceFieldRef[] = []
   for (const raw of input.facts) {
-    const fact = frozenFact(raw, 'confirmed source fact')
+    const fact = frozenFact(raw, new SfForwardedCopy2('/source_44b76f2aad5a1ea21503716f', 'confirmed source fact'))
     for (const field of fact.sourceFieldRefs) {
       const resource = resources.get(field.resourceKey)
       if (!resource || resource.descriptor.sourceKey !== 'worldRelease'
@@ -46,7 +46,7 @@ export function assertTtrpgOpenSourceFieldProvenanceV1(input: {
 export async function verifyTtrpgOpenAuthoringSourceProvenanceV1(input: {
   sourcePlan: ProductSourcePlanV1; facts: readonly TtrpgOpenFrozenFactV1[]
 }): Promise<TtrpgOpenSourceFieldRef[]> {
-  const facts = input.facts.map(fact => frozenFact(fact, 'source fact'))
+  const facts = input.facts.map(fact => frozenFact(fact, new SfForwardedCopy2('/source_0783e35bad61252429edbbbd', 'source fact')))
   return verifyTtrpgOpenSourceClaimsV1({ sourcePlan: input.sourcePlan, claims: facts.map(fact => ({
     label: fact.factKey, sourceResourceRefs: fact.sourceResourceRefs, sourceFieldRefs: fact.sourceFieldRefs,
   })) })
