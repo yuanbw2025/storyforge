@@ -124890,6 +124890,1294 @@
           "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
         }
       ]
+    },
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "contentHash": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "literalHash": "8d7aff5a595f8c792d2cbfe0adc5f91d5b382f9cbda52fcbb3b8de758358aff5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Accepted command and action spellings for the adventure player parser. Saved input and users typing these aliases must resolve regardless of display language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "contentHash": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "literalHash": "144a327039fee815aaee248148a83b5553e8277e73a96440e91c2a6100efd6d4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Accepted command and action spellings for the adventure player parser. Saved input and users typing these aliases must resolve regardless of display language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/candidate-version-history.ts",
+      "contentHash": "d9d29823068754ad1d2408034f47ffa387b5f79944afcaeafa469331c794fe03",
+      "literalHash": "4d8c1c5b42830791a4ce99f630fb9f02ba08c67c5299d46d6cf76661bfd03584",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The compatibility classifier detects unusable execution bindings. Its callers use truthiness for read-only policy. Version warnings are presented by readOnlyCandidateMessageV1 using the typed version reason.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/creation-response-evidence.ts",
+      "contentHash": "f1a3ff1a43a49cdcdb26325ecfd44a73de0918afa9558bfce3231f233df0d2c2",
+      "literalHash": "fb16cde8172706c54de838a32117b37fe14102eb7904af45ffda67197b8f3365",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Type invariant for recording exact raw model bytes. Invalid non-string provider responses must fail before they can become completion evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/prose-generation-durable.ts",
+      "contentHash": "5f724166f741570e815367b3423b3d88d54eb4c5488c27142eb4fe564bf32e43",
+      "literalHash": "1400149eef920366e33a68498d91ab7398b1ea58c648d4ddd0e0dbb93a4b558d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Named assertion inputs for verifying the original review, second review and revision execution bindings against their exact skill identities. These names identify which historical binding failed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/prose-generation-durable.ts",
+      "contentHash": "5f724166f741570e815367b3423b3d88d54eb4c5488c27142eb4fe564bf32e43",
+      "literalHash": "6ce1dac9d751d66c3d4decbe08dd193f2682397f383f3a89693d73f9fcaad643",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Named assertion inputs for verifying the original review, second review and revision execution bindings against their exact skill identities. These names identify which historical binding failed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/prose-generation-durable.ts",
+      "contentHash": "5f724166f741570e815367b3423b3d88d54eb4c5488c27142eb4fe564bf32e43",
+      "literalHash": "3917e60f017da54f7ce409f70623f3dad02b9f56221c5c7281bd72f45ea562f1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Named assertion inputs for verifying the original review, second review and revision execution bindings against their exact skill identities. These names identify which historical binding failed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-expansion-contract.ts",
+      "contentHash": "86b3dbc8b18ca8d7a5f8fed6f941a41f1994444f0ef331ea1bffd8741e0b2a4a",
+      "literalHash": "dc016f13377b4d29cf1060219fddb5a6fbb7667471d374df6461c48db19e5b95",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable error name and machine code from the pure expansion protocol. Keep the error wire identifier independent of UI language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seed-params.ts",
+      "contentHash": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8",
+      "literalHash": "967f79b470d88761dd8d452376077923dbffac54d1aa8b1146501a8ec809f8f1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical volume seed controls. Stored options, defaults and parameter descriptors contribute to the stock prompt identity. The verified translated template supplies labels, descriptions and optionLabels while retaining actual option values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seed-params.ts",
+      "contentHash": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8",
+      "literalHash": "42269e2627f4916c9bbe3c79fb3990ee7fb3f4af262364af36af2d186cadca92",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical volume seed controls. Stored options, defaults and parameter descriptors contribute to the stock prompt identity. The verified translated template supplies labels, descriptions and optionLabels while retaining actual option values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seed-params.ts",
+      "contentHash": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8",
+      "literalHash": "a567bdaa11367f260f0708391f4d10766b5962f565d9e432f17981a3584fe1e2",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Canonical volume seed controls. Stored options, defaults and parameter descriptors contribute to the stock prompt identity. The verified translated template supplies labels, descriptions and optionLabels while retaining actual option values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seed-params.ts",
+      "contentHash": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8",
+      "literalHash": "2846d630557545178ae24585e720e03643d5c86d4c84d27c68f6fd875fed4f96",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical volume seed controls. Stored options, defaults and parameter descriptors contribute to the stock prompt identity. The verified translated template supplies labels, descriptions and optionLabels while retaining actual option values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seed-params.ts",
+      "contentHash": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8",
+      "literalHash": "2c58210274572a8c988fb20125d70da3d4090937fbe2a69ce8d59d8a5a89c194",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical volume seed controls. Stored options, defaults and parameter descriptors contribute to the stock prompt identity. The verified translated template supplies labels, descriptions and optionLabels while retaining actual option values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seed-params.ts",
+      "contentHash": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8",
+      "literalHash": "f6c6380713ff26b75e55964c70c519f914599a96a511b7c37178451be0f12fd7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical volume seed controls. Stored options, defaults and parameter descriptors contribute to the stock prompt identity. The verified translated template supplies labels, descriptions and optionLabels while retaining actual option values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seed-params.ts",
+      "contentHash": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8",
+      "literalHash": "dec226690b7eca647c224461defdba9d96187134c5d5012ff2b82ac5a94547da",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical volume seed controls. Stored options, defaults and parameter descriptors contribute to the stock prompt identity. The verified translated template supplies labels, descriptions and optionLabels while retaining actual option values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seed-params.ts",
+      "contentHash": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8",
+      "literalHash": "a7051c8021be58d5acb48b194102df6f56c64fea8179501b3c703686b4b3c189",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical volume seed controls. Stored options, defaults and parameter descriptors contribute to the stock prompt identity. The verified translated template supplies labels, descriptions and optionLabels while retaining actual option values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/authoring/save-errors.ts",
+      "contentHash": "a97a8d572efe2e2db178d6057c8b43d9e03201e44bec49489c48506e791e1943",
+      "literalHash": "e4cfe06f843bb9b91b02a796cfb2a0bb29ae85583b21205bfa4571033e648a67",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Legacy Error.message for the edit flush guard. Author-save and history failure readers independently localize the typed failure array, preserving nested causes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-export.ts",
+      "contentHash": "9a50444f8c971a98c269b4f3cb8d0f5853523a24479249d1708f9d7664cf285c",
+      "literalHash": "483448fbe4def2e586acbdd1f6f7683dd7d38627253ee544e54323cf9295f21d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned HTML boundary comment embedded in author markdown export. This exact comment distinguishes markup that must survive the export round trip.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/import/xlsx-text.ts",
+      "contentHash": "603f63a528d378347cc06a03094b676157c8acfd9bb127b19815de6af1a993b1",
+      "literalHash": "b26a40c05181b90b4d02af977d0dd6756b8b84ea4466a2428606548de5b78550",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The XLSX v1 projection header identifies the serialized source used to derive text offsets and import evidence. Changing it would shift all stored positions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/narrative/blueprint.ts",
+      "contentHash": "6ef4b8e27a08073bf183a92f3beb267fcb24ccf4bdf1382fb44467843df07a1b",
+      "literalHash": "bd832a7643c0ec5f191dc07f6bc3761d10e482016acfef00f03d2942aef23707",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Structural diagnostics in the narrative reachability report, produced from stable module, node, entry and choice keys. These unmodified report records are for deterministic graph validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/narrative/blueprint.ts",
+      "contentHash": "6ef4b8e27a08073bf183a92f3beb267fcb24ccf4bdf1382fb44467843df07a1b",
+      "literalHash": "1dd64dbd4ac36e927985ecd082aaf3e835355adcfdf8f7f6037d1c7fe6f5a287",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Structural diagnostics in the narrative reachability report, produced from stable module, node, entry and choice keys. These unmodified report records are for deterministic graph validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/narrative/blueprint.ts",
+      "contentHash": "6ef4b8e27a08073bf183a92f3beb267fcb24ccf4bdf1382fb44467843df07a1b",
+      "literalHash": "5c252c3afd705e0841a81acc89de8bc7921adce1876222368267e346b7ca7e9c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Structural diagnostics in the narrative reachability report, produced from stable module, node, entry and choice keys. These unmodified report records are for deterministic graph validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/narrative/blueprint.ts",
+      "contentHash": "6ef4b8e27a08073bf183a92f3beb267fcb24ccf4bdf1382fb44467843df07a1b",
+      "literalHash": "3977cb062c43362301da36a704d08762a916e0717860cdd61def30870da30dbd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Structural diagnostics in the narrative reachability report, produced from stable module, node, entry and choice keys. These unmodified report records are for deterministic graph validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/narrative/blueprint.ts",
+      "contentHash": "6ef4b8e27a08073bf183a92f3beb267fcb24ccf4bdf1382fb44467843df07a1b",
+      "literalHash": "ec59cd5a0a0b1dde22f098f3401163861a56d3b643d3399db372ceadd26aea2d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Structural diagnostics in the narrative reachability report, produced from stable module, node, entry and choice keys. These unmodified report records are for deterministic graph validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/narrative/blueprint.ts",
+      "contentHash": "6ef4b8e27a08073bf183a92f3beb267fcb24ccf4bdf1382fb44467843df07a1b",
+      "literalHash": "613edb35cbf4641c7c3cb8fef3c241fd9917574e5527502bab57c8f5959d23cf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Structural diagnostics in the narrative reachability report, produced from stable module, node, entry and choice keys. These unmodified report records are for deterministic graph validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/narrative/blueprint.ts",
+      "contentHash": "6ef4b8e27a08073bf183a92f3beb267fcb24ccf4bdf1382fb44467843df07a1b",
+      "literalHash": "b0b39b59627dc6c35e071b450a7a4c63b967088b85f51e4a1f30c279657954f2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Structural diagnostics in the narrative reachability report, produced from stable module, node, entry and choice keys. These unmodified report records are for deterministic graph validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/narrative/blueprint.ts",
+      "contentHash": "6ef4b8e27a08073bf183a92f3beb267fcb24ccf4bdf1382fb44467843df07a1b",
+      "literalHash": "e9606aa3700e8871d12b5bb80c66924e43c1d4f347846124277e6f8830d876fa",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Structural diagnostics in the narrative reachability report, produced from stable module, node, entry and choice keys. These unmodified report records are for deterministic graph validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/canonical-outline-walk.ts",
+      "contentHash": "e3f6c874a105cd75dbdec5dcf4860c11888e36bc7bcc5f7b6615e224fcd89b33",
+      "literalHash": "40154db4dd615d237e7aedfcfb1d971be0ab69cc8f994870fff6bfecaf2ef9fc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Parent and node identity, order and cycle details for the canonical chapter walk. These diagnostics accompany structural conflict codes used for exact graph reconciliation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/canonical-outline-walk.ts",
+      "contentHash": "e3f6c874a105cd75dbdec5dcf4860c11888e36bc7bcc5f7b6615e224fcd89b33",
+      "literalHash": "8a235ce7b7ee7765d9c1136da95019c8c13cde0d65bc02050e9fc026d3d5b6e1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Parent and node identity, order and cycle details for the canonical chapter walk. These diagnostics accompany structural conflict codes used for exact graph reconciliation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/canonical-outline-walk.ts",
+      "contentHash": "e3f6c874a105cd75dbdec5dcf4860c11888e36bc7bcc5f7b6615e224fcd89b33",
+      "literalHash": "551e65cc1465cac98e23fe7e7d1fb6b364988d6d06a220fbd87fae759f14b49e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Parent and node identity, order and cycle details for the canonical chapter walk. These diagnostics accompany structural conflict codes used for exact graph reconciliation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "contentHash": "d06905c1a6a06cc16f16a19d7142d1909de5c829fc3099333090e56f9c0a71ff",
+      "literalHash": "b07f030fd9933e4b0fe0f5234d28e7bb5563e05349f0e457b8b73daf7a9bc633",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Purpose of two conditional reads in the product requirement adapter. These form the source rule contract for continuity and cross-world resources.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "contentHash": "d06905c1a6a06cc16f16a19d7142d1909de5c829fc3099333090e56f9c0a71ff",
+      "literalHash": "8b338f31f7b1937dff99ac3fbd2a2955194ac977dd2828e196253d203751b162",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Purpose of two conditional reads in the product requirement adapter. These form the source rule contract for continuity and cross-world resources.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/reference-analysis/pipeline.ts",
+      "contentHash": "7f8595239ec217f8be91a2af35a83c1a5ee45fd9f3c65a887f9aa32aca6e671c",
+      "literalHash": "462af0d376e347111587bcf6459e0627a8bab0113b355367b7dbfd1bf2d83e2c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact v1 multi-passage citation marker used to slice the archived evidence before verbatim range verification. The stored text is never translated by this matcher.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storage/folder-handle-store.ts",
+      "contentHash": "3b2eeea1648d660dc52455011c5f1738d9436282c049c1b47c55f251a0790a8a",
+      "literalHash": "853f3a8c8389ce6696b7623e78d5ba64b84e4dc8ea42046dc22557a3636b185e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Native directory binding conflict exception identifier. A changed handle must block a stale folder update even across language switches.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/continuity-state.ts",
+      "contentHash": "b6975b24c5356956b1c1da1aceac8b9f386bf312145036bea24e43e3c8fc51e0",
+      "literalHash": "5eaf8f1a1900ebc69085b59a06179f44e25b052e0ff46741e31867768b0ec7dd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original roster provenance and first-session note embedded in migrated runtime state. The continuation plan binds these bytes in migratedStateHash before author approval.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/continuity-state.ts",
+      "contentHash": "b6975b24c5356956b1c1da1aceac8b9f386bf312145036bea24e43e3c8fc51e0",
+      "literalHash": "1251892bd0de3e34615fcc8e896b28e607267d610f250624ec8ada6900baa990",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original roster provenance and first-session note embedded in migrated runtime state. The continuation plan binds these bytes in migratedStateHash before author approval.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/continuity-state.ts",
+      "contentHash": "b6975b24c5356956b1c1da1aceac8b9f386bf312145036bea24e43e3c8fc51e0",
+      "literalHash": "d435a8fbba74e3c09f9d3fff8905389a69e4a38659a31baba2ccdc96651914ba",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original roster provenance and first-session note embedded in migrated runtime state. The continuation plan binds these bytes in migratedStateHash before author approval.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/creator-sdk.ts",
+      "contentHash": "312facd5e9185dd31cd1c9b7561c2d84b772176fa387ca78bab5230659ffefde",
+      "literalHash": "ba3747eac7b794c016d1bbe7ad72abb4d6b879a5c16e545046b96c1a0cf9fd96",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "RulePack SDK fixture comparison records. Each record binds a derived or resource key and exact expected and observed test values to the rule fixture.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/creator-sdk.ts",
+      "contentHash": "312facd5e9185dd31cd1c9b7561c2d84b772176fa387ca78bab5230659ffefde",
+      "literalHash": "a93140fb20d1a8431ba676c92680d2d1618c1369f12399e669f1325778771437",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "RulePack SDK fixture comparison records. Each record binds a derived or resource key and exact expected and observed test values to the rule fixture.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-actor-harness.ts",
+      "contentHash": "7f15d55eca255b5d70764945bf60e9dc4adf7c4039f5c4434771d262398066a0",
+      "literalHash": "aa4a48d4f21e836ad3eab0a7bc73618ddfa614f7e079fc25cc7f2bc58333cdc1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Default rejection reasons for declined actor suggestions. They are recorded only if no custom reason was supplied, in the original rejection and cancellation history.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-adoption.ts",
+      "contentHash": "8f520b21ad7673f87b2d248f38651d4e347dc9d9ab9328ced69fd30c15c7021c",
+      "literalHash": "6139b5888779f83a12d4d315e06a4c21752b49c58fcfb2587e158601bfa44500",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-brief-service.ts",
+      "contentHash": "67c4f979cc8b257a68da637bfd3cac8043513d84ab0317e12253ec76ed3909a9",
+      "literalHash": "3cc61cf45fb79990f2b5236503ee388987356b0227e6c6d3eca1c4871a6d76b4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-brief-service.ts",
+      "contentHash": "67c4f979cc8b257a68da637bfd3cac8043513d84ab0317e12253ec76ed3909a9",
+      "literalHash": "33cb4b1dca3b774609313d117d7fb942507a301b30f494d45f55641933ef6e6f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-archive.ts",
+      "contentHash": "2c24f2f44c7535576d99120c828749aae9b721a817617408da824572ba67b00e",
+      "literalHash": "e32d3755eba9b8ff8e55082536bf2e8b79496083311f5a2c99fdb77aacabc588",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-close.ts",
+      "contentHash": "59d599a2ddebb7dc0e026a7f5b79b26b2ac4bc1576ddceafa007661eebb455ab",
+      "literalHash": "7019a3e89fe3f8099c63c5613babe873d9bc5d9a007729ace55ae6a72049f6a7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-window.ts",
+      "contentHash": "efd7ea7c99027867706759ac6e65ce2aa9a188f228457941808ddadbf20a1e27",
+      "literalHash": "8a221c91e079ba9fd0d8085b6398f265abd376b4d69514b88ed26299002abb12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-window.ts",
+      "contentHash": "efd7ea7c99027867706759ac6e65ce2aa9a188f228457941808ddadbf20a1e27",
+      "literalHash": "8f0139367c80bea2ca778dd47c8b1aea9896864835d2e9d3482d588c0067c01d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-consultation-desk.ts",
+      "contentHash": "9dca1c54263e71620bdbe760168217b38d2ad905a95d73eef446c5c9b4b01a8e",
+      "literalHash": "7e850a571d896dc64dcbc4467e7f1e9a5f5ac399204a9fd10121948aefa9a061",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-consultation-desk.ts",
+      "contentHash": "9dca1c54263e71620bdbe760168217b38d2ad905a95d73eef446c5c9b4b01a8e",
+      "literalHash": "2774a9da46c7d635a49d5c52cca4bc2528b8c228c7a4ca52945bfacc8eb7f3a0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "contentHash": "2319f62b8b1cafa64a7f78f3fce15b1db3b2af77e647b76df638ff3057006646",
+      "literalHash": "1123245d1bed08b2722d430d047b79df26b7d70fb23b5e31be6263865b2785b5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Source label of the rules inspection tier. The registered inspection renderer maps canonical tier labels to localized names using the tier keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+      "contentHash": "dd97bff6fd879354cd5e1f80e6f83651f0b430057396f6a3f2aea6cac6b96c23",
+      "literalHash": "ffc94142fc8fed86fd5f72710ae4119f0f760ab4608a9427a7d57177d220367a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "contentHash": "7e4b31727e0a33b9570a812a5af28639605ff89b1b4d70cb2fce72f204fc9c05",
+      "literalHash": "4a558371f938b01d790207375865ed101b0826bdbda2e46b552b7910337d527a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical fact vocabulary keyed by the stored predicate and kind. The fact label reader and typed fact copy select each current-language label using these keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "contentHash": "7e4b31727e0a33b9570a812a5af28639605ff89b1b4d70cb2fce72f204fc9c05",
+      "literalHash": "45e7a9a2d6f8645856be91745ea7920df94f8ea2201ec060b430a4fd8211990c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical fact vocabulary keyed by the stored predicate and kind. The fact label reader and typed fact copy select each current-language label using these keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "contentHash": "7e4b31727e0a33b9570a812a5af28639605ff89b1b4d70cb2fce72f204fc9c05",
+      "literalHash": "253aaff19a3946210734a03d3915257033c5760ccfbfd54d0d6d639aca83d81c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical fact vocabulary keyed by the stored predicate and kind. The fact label reader and typed fact copy select each current-language label using these keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "contentHash": "7e4b31727e0a33b9570a812a5af28639605ff89b1b4d70cb2fce72f204fc9c05",
+      "literalHash": "6320b4a8722a851fb99566e4eac1cfd4b93bc684b3a33d9f5cae37a116b8c734",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical fact vocabulary keyed by the stored predicate and kind. The fact label reader and typed fact copy select each current-language label using these keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "contentHash": "7e4b31727e0a33b9570a812a5af28639605ff89b1b4d70cb2fce72f204fc9c05",
+      "literalHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical fact vocabulary keyed by the stored predicate and kind. The fact label reader and typed fact copy select each current-language label using these keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "contentHash": "7e4b31727e0a33b9570a812a5af28639605ff89b1b4d70cb2fce72f204fc9c05",
+      "literalHash": "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical fact vocabulary keyed by the stored predicate and kind. The fact label reader and typed fact copy select each current-language label using these keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-gate-recovery.ts",
+      "contentHash": "4f4f30cd9d5276d06ed55ceb1e33497aa34c13e1a0e604ac9b46f3eae5161179",
+      "literalHash": "18e038ee623993616c4f2c7ec3e9b0a6219a67bb860d06bf3732e50cf40c3220",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-gates.ts",
+      "contentHash": "ed820491d9d79928d9e304834d45f716aa72088060ff944cc0d009777d27f91d",
+      "literalHash": "6e0304837ee737e859232520fcfcfefeb1f53c90b08264ee896d22b593659de2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable diagnostic tokens for absent predicates, absent predicateContext and duplicate planKey. A gate report binds the machine key and failing trigger to this validation outcome.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-gates.ts",
+      "contentHash": "ed820491d9d79928d9e304834d45f716aa72088060ff944cc0d009777d27f91d",
+      "literalHash": "241209d65c7046436937ea148163b960580663aa5765d32d78afa995c360ba7f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable diagnostic tokens for absent predicates, absent predicateContext and duplicate planKey. A gate report binds the machine key and failing trigger to this validation outcome.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-gates.ts",
+      "contentHash": "ed820491d9d79928d9e304834d45f716aa72088060ff944cc0d009777d27f91d",
+      "literalHash": "96a2d6c37bc76dcbfb4b2dafa337522816d2c277f6ed6b0f0581b52c00706122",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable diagnostic tokens for absent predicates, absent predicateContext and duplicate planKey. A gate report binds the machine key and failing trigger to this validation outcome.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-gates.ts",
+      "contentHash": "ed820491d9d79928d9e304834d45f716aa72088060ff944cc0d009777d27f91d",
+      "literalHash": "357c44e0b1e72cd78be06060412d5be7273bebb111c9dfc914a5be3b6ecb3167",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable diagnostic tokens for absent predicates, absent predicateContext and duplicate planKey. A gate report binds the machine key and failing trigger to this validation outcome.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-stop.ts",
+      "contentHash": "1a62d36884637c332c534b21bd03cc9f2dc6b238654174d37f0e9424c8e33924",
+      "literalHash": "22bdc117ebce7cc81c93e015924b5ce28bb9816053e595acfd9c3396249ba77c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "44cf3ffd8ab93748de476fa36a1349244c7890ba2546fc4922ce330422cc2392",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "07d91912e96970731ef15f04d7d71a8405c52cfeeb57e37fa106d18d22b3f422",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "a9c39730be56fdd4c4f576df0dfea59976cf137d0544b640f49736884428f53f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "f4e097af2d193de423c4e4452863aec73773a7d4943dbedb398789eeb35934d3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "e1070e0a31d5ddc2c9c33b985946a9c3fc7602e40054688f6e6b494d193d1dd9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "90d02f74cc35b0c8a87c1ea3027365e2448e640bbc4fe8a353a2f914f602ba7d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "519d0f25954fa662b8eb82a9f686d3a5f0b1cd163de71d9af01c78616a0e8417",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "8be4e3e945007fbae957b8cbe8a56de62279858cdb58818e47742535ec92f350",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "44583af028681cf28910b0e309aa2b69622f38b349f7bca6cc570b10e63257c2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "contentHash": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "literalHash": "f2eea52de263eaac5fd24158ea56d5c69a3c72f12658a4c8124bb6383ba504e7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-content-revision-service.ts",
+      "contentHash": "0617c92bd07a00ade60f08a5f0be14d8d9c684e307692e6c161b44b82c12ef2e",
+      "literalHash": "9539934afcd7fc613d85ff1117a99aaf9ed291285644222be65e394959f34ad8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The service enumerates stable artifact keys via Object.keys. The content revision screen separately renders its localized LABELS by taskKey.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-content-revision-service.ts",
+      "contentHash": "0617c92bd07a00ade60f08a5f0be14d8d9c684e307692e6c161b44b82c12ef2e",
+      "literalHash": "e6e2f9c5bbd11a00005edaa3e38b419f71428666bcb93d4406ccda83a36805b1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The service enumerates stable artifact keys via Object.keys. The content revision screen separately renders its localized LABELS by taskKey.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-content-revision-service.ts",
+      "contentHash": "0617c92bd07a00ade60f08a5f0be14d8d9c684e307692e6c161b44b82c12ef2e",
+      "literalHash": "f52c655be9dd605b037d90c2c5c9e9c99bdbfa8a4ef67aa5fc37f2e04d2bee2c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The service enumerates stable artifact keys via Object.keys. The content revision screen separately renders its localized LABELS by taskKey.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-wire-budget.ts",
+      "contentHash": "da72ae64c0b2e03892c2e2d28522d40b7d19fc370af7c3aeaa2218263ad52782",
+      "literalHash": "7fc8bf67f27d55102baeaa047360f97444ee5ba3e9df421eb0679b6b7fb4266f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fixed wire sample for the versioned zh-json-full-wire-conservative-v1 token estimate. It is measured with the overhead reserve and never submitted as a model request by this estimator.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-stop.ts",
+      "contentHash": "f03be317249bf52174f5486207ac2170be63650aecc16b142a738ebea9e596cf",
+      "literalHash": "df384e432fc528c7dd2beaface34b31e4908f6f4ae2ab989b004fa2cbb6bb539",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-draft-stop.ts",
+      "contentHash": "453b3ecc4dd75ce9208cbed3a9f37c119f48a09cbdce409c3c76196c92429d52",
+      "literalHash": "d04708235d7d72a6c24fed6c7daa63880e3a27297e6c7661d7f74dc227988f54",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-draft-stop.ts",
+      "contentHash": "453b3ecc4dd75ce9208cbed3a9f37c119f48a09cbdce409c3c76196c92429d52",
+      "literalHash": "de8022b9c0b7f9567815ed2f0ba7a76a78a05b84a92c9917fb3edd015b804f32",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+      "contentHash": "ce42c17273264707c86da0967afce63b1828b1c6ca1ed4ab2d3ef42e15711694",
+      "literalHash": "7f45b2680e6e5f453691074f91d413dba1ea2c89ca0553c9a01257a51afaf08d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-table-service.ts",
+      "contentHash": "08cbcbd280f793ddfdedc27d4d89d199ab585d8be51f7a455a64ac3bbb207193",
+      "literalHash": "53379e386cf6f3ee81316775b5b374bba666080064b9e829011d1f6b2093a57d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-table-service.ts",
+      "contentHash": "08cbcbd280f793ddfdedc27d4d89d199ab585d8be51f7a455a64ac3bbb207193",
+      "literalHash": "6ced0a4045f8d3f9b3a4e5a22885efbc28aa1f6a4067c25ecc2f6ee91b95345d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-table-service.ts",
+      "contentHash": "08cbcbd280f793ddfdedc27d4d89d199ab585d8be51f7a455a64ac3bbb207193",
+      "literalHash": "e938d1b62b9fc2eaf93b52be97b2dfddc705f71c569f22f454a372a2329b8a82",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-table-service.ts",
+      "contentHash": "08cbcbd280f793ddfdedc27d4d89d199ab585d8be51f7a455a64ac3bbb207193",
+      "literalHash": "bcc6767470af0b863ed09a19bfb65911b4f0f233a6e9724c7492e6f8d4403ea9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-voice-generation-verification.ts",
+      "contentHash": "e1b9cb6ef4fe6ec969feabedd6b5d23120c79bfeced989037f0b9e43f4a1ac20",
+      "literalHash": "b7f72f3ab2cc77c386c73298a2c82d3551ec4265d4abf6f131d350f2173edddf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Scope of a personal listening acknowledgement recorded against the original voice candidate. It is a quality receipt and does not attest adoption or publication.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/player-harness.ts",
+      "contentHash": "ff9e95924885e84818e3c472c96c9f1ab35f782f3bf129e8827c7f17427ec34e",
+      "literalHash": "0cc36d3b565e8c9041a30a9bff18c3bbb4a1e380b9e18d0a9b11be91995888ad",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Default rejection reasons for declined actor suggestions. They are recorded only if no custom reason was supplied, in the original rejection and cancellation history.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-event-reducer.ts",
+      "contentHash": "c327ab372da603a0e6193d050b0925d5e9480eba8e0dd383af48992d958ee22d",
+      "literalHash": "1ee7032758a2abd9bd44a5b0e9bc44340a8aeeb54626ff02f6d7ff5d7ee60b3a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Recorded session summary frame and the origin detail of a frozen source fact. Reducer replay must reconstruct the same session state and fact identity in every UI language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/session-facts.ts",
+      "contentHash": "9c2d4d56767beeede91ffffffd79e189480367ca82f80aa87e07cf01322c0e6c",
+      "literalHash": "babb6967fda6cb7f0a91e9eb41ab2077cf63cc7738aebb13e92ef1d1e281755e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Recorded session summary frame and the origin detail of a frozen source fact. Reducer replay must reconstruct the same session state and fact identity in every UI language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/narrative-release-worker.ts",
+      "contentHash": "23efe9070fb3df3a820d71384d6438e1a727f40a1bf61f47911f4382f25d4c8c",
+      "literalHash": "40762080aec6695e118869dfdbee90c812e33b8d2c5f522814af2692e359ae8e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fixed worker and capture or commit phase prefixes on the original error. The failed step and underlying error are kept intact across worker handoff and release recovery.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "contentHash": "7cc437be39edb945a818605166e759d8edaca2fe9ee65f3e35d5cb70f32b9498",
+      "literalHash": "7cfe30aefb8ef4b31cb7ebc53cacdbe58a3a76e6d0286fd897962dbdab002a5b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fixed worker and capture or commit phase prefixes on the original error. The failed step and underlying error are kept intact across worker handoff and release recovery.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "contentHash": "7cc437be39edb945a818605166e759d8edaca2fe9ee65f3e35d5cb70f32b9498",
+      "literalHash": "02fc47fcc6dcccf17d285f505a6ae361f7d0f4e02e5cf534b54228aa7d46e8ec",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Fixed worker and capture or commit phase prefixes on the original error. The failed step and underlying error are kept intact across worker handoff and release recovery.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-contracts-20261222.json",
+          "sha256": "eb7648082cee6b48f783d0b8407cf413c1ff1ed9567a933e3d92dffd7c05b96e"
+        }
+      ]
     }
   ]
 }
