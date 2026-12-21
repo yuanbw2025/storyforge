@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { characterSupplementCandidateMatchesBusinessStateV1, parseCharacterSupplementCandidateDraftV1, parseCharacterSupplementTaskInputV1,
@@ -21,7 +22,7 @@ type Source = McpToolArguments['storyforge_character_supplement_source']
 type Start = McpToolArguments['storyforge_character_supplement_start']
 type Read = McpToolArguments['storyforge_character_supplement_read']
 type Change = McpToolArguments['storyforge_character_supplement_change']
-const changed = () => new McpActionError('conflict', 'The original character source or candidate changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_09ce0211913c13f6fdb67c36', 'The original character source or candidate changed.'))
 
 async function sourceFor(owner: Owner, input: Source) {
   assertCharacterOwner(owner)
@@ -103,7 +104,7 @@ export async function previewMcpCharacterSupplementDecision(owner: Owner, input:
     try {
       const parsed = parseCharacterSupplementCandidateDraftV1(change.draft, request)
       draft = serializeCharacterSupplementCandidateV1(parsed, request)
-      if (draft === candidate.draft) throw new Error('The revised field values match the current candidate.')
+      if (draft === candidate.draft) throw new ProjectCopyError('/source_576e92bb0df227fb12a695e1', 'The revised field values match the current candidate.')
       proposed = parsed.patch
     } catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the selected fields.') }
   }
@@ -160,7 +161,7 @@ export async function decideMcpCharacterSupplement(owner: Owner, auth: McpAuthor
     } else if (input.change.kind === 'adopt') await commitMasterAgentCandidateAdoptionV1(ref)
     else await rejectMasterAgentCandidateV1(ref)
     const result = await recoverMcpCharacterSupplementDecision(owner, input.runId, operationId)
-    if (!result) throw new Error('无法核对角色补全的原生决定。')
+    if (!result) throw new ProjectCopyError('/source_f9cb1879c7f54392a7456e9d', '无法核对角色补全的原生决定。')
     return result
   })
 }

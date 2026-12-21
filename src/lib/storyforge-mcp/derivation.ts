@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath } from '../../components/world-engine/navigation'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -24,7 +25,7 @@ export async function previewMcpNovelWorld(owner: WorkspaceOwnershipResolution, 
 export async function checkMcpNovelWorldPreview(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, sourcePreviewHash: string) {
   const preview = await previewMcpNovelWorld(owner, auth)
   if (preview.publicPreview.sourcePreviewHash !== sourcePreviewHash) {
-    throw new McpActionError('conflict', 'The saved novel changed. Preview its current revision before deriving a world.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_cf2cafe602b4587154bcb038', 'The saved novel changed. Preview its current revision before deriving a world.'))
   }
   return preview
 }
@@ -51,7 +52,7 @@ export async function deriveMcpNovelWorld(
     })
     const actual = await readMcpDerivedWorld(owner, targetWorkspaceUid, publish)
     if (actual?.workspace.projectId !== derived.targetProjectId || actual.derivation.id !== derived.derivation.id) {
-      throw new Error('The native world derivation could not be verified.')
+      throw new ProjectCopyError('/source_ff3e2621da0090b70b28cf9e', 'The native world derivation could not be verified.')
     }
     return actual
   } catch (error) {

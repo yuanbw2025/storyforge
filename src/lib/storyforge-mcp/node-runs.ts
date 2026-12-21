@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -101,7 +102,7 @@ async function describeNodeDetailSource(owner: Owner, worldGroupId: number | nul
   if (owner.project.enableMultiWorld && worldGroupId == null) throw mcpUnavailable()
   const { targets, configuredTitle } = await readDetailAuthoringTargetsV1(owner.scope, worldGroupId, node)
   if (!targets.length || configuredTitle && targets.length !== 1) {
-    throw new McpActionError('conflict', 'Select one existing native chapter outline for the detail node.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_f982c77ed52e0036f12183bf', 'Select one existing native chapter outline for the detail node.'))
   }
   const revision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })
   return { worldGroupId, targets: targets.map(row => ({ outlineNodeId: row.id!, title: row.title })),
@@ -113,7 +114,7 @@ async function describeNodeSavedChapterSource(owner: Owner, worldGroupId: number
   const title = configuredChapterNodeTitleV1(node)
   const candidates = await readChapterContinuityTargetsV1(owner.scope, worldGroupId, title)
   const targets = candidates.filter(({ chapter }) => normalizeChapterText(chapter.content ?? ''))
-  if (!targets.length || title && candidates.length !== 1) throw new McpActionError('conflict', 'Select a unique saved chapter with native manuscript text.')
+  if (!targets.length || title && candidates.length !== 1) throw new McpActionError('conflict', new ProjectCopyText('/source_a9ed400726f4ca9504bedb99', 'Select a unique saved chapter with native manuscript text.'))
   const [revision, chapters] = await Promise.all([captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId }),
     Promise.all(targets.map(async ({ chapter }) => ({ chapterId: chapter.id!, title: chapter.title,
       sourceTextHash: await hashChapterText(chapter.content ?? '') })))])
@@ -128,7 +129,7 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
   const flow = await readMcpNodeFlow(owner, input)
   let graph: AuthoringNodeGraph
   try { graph = parseAuthoringGraph(flow.graphJson) }
-  catch { throw new McpActionError('conflict', 'Open the original malformed graph in StoryForge.') }
+  catch { throw new McpActionError('conflict', new ProjectCopyText('/source_c6de5f91a9199c4311011b08', 'Open the original malformed graph in StoryForge.')) }
   if (input.targetNodeId !== undefined && !graph.nodes.some(node => node.id === input.targetNodeId)) throw mcpUnavailable()
   const branch = authoringExecutionSubgraph(graph, input.targetNodeId)
   const issues = validateAuthoringGraph(branch)
@@ -137,7 +138,7 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
   let plan = issues.length ? undefined : buildAuthoringExecutionPlan({ graph, targetNodeId: input.targetNodeId })
   if (plan && input.rerun) {
     const choice = input.rerun
-    if (choice.mode === 'target' && !input.targetNodeId) throw new McpActionError('invalid_input', 'Pick the target node for this rerun.')
+    if (choice.mode === 'target' && !input.targetNodeId) throw new McpActionError('invalid_input', new ProjectCopyText('/source_bb5ec0c1fceeb81f7b836ef9', 'Pick the target node for this rerun.'))
     const { row } = await readMcpNodeRun(owner, { ...choice, flowId: input.flowId })
     const prepared = await prepareAuthoringRerunV1({ scope: owner.scope, flow, base: row, graph, targetNodeId: input.targetNodeId,
       selection: choice.mode }).catch(error => {
@@ -170,7 +171,7 @@ function plannedModelControls(graph: AuthoringNodeGraph, node: AuthoringNodeInst
     const port = source?.outputs.find(port => port.id === edge.sourcePortId)
     if (!source || !port || !controls.includes(port.semantic)) continue
     if (source.templateId !== port.semantic || (source.binding?.mode === 'live' && source.binding.ref)) {
-      throw new McpActionError('conflict', 'Select fixed native controls before authorizing the branch model.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_b8b74bd153bffebf3b4c5510', 'Select fixed native controls before authorizing the branch model.'))
     }
     const content = String(source.config.value ?? source.config.presetId ?? '')
     inputs.push({ ...edge, cardinality: port.cardinality, semantic: port.semantic, state: port.state, content, tokens: estimateTokens(content) })
@@ -209,12 +210,12 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
       const target = { projectId: owner.scope.projectId, scope: owner.scope, worldGroupId, node }
       const { chapter } = await resolveQualityAuthoringChapterV1(target).catch(() => { throw mcpUnavailable() })
       const { expectedRevision, sourceTextHash, hasManuscript } = await readMcpQualitySourceRevision(owner, { chapterId: chapter.id!, mode })
-      if (!hasManuscript) throw new McpActionError('invalid_input', 'Save the selected chapter before running its native review node.')
+      if (!hasManuscript) throw new McpActionError('invalid_input', new ProjectCopyText('/source_15f1207f87d0daa62643e888', 'Save the selected chapter before running its native review node.'))
       qualitySource = { chapterId: chapter.id!, mode, expectedRevision, title: chapter.title, sourceTextHash }
       roles = [{ category: wholeChapterQualityReviewCategoryV1(mode) }]
       if (usesQualityRevision(node)) {
         const { report } = await readMcpNodeQualityTarget(target)
-        if (!report?.current || report.report.artifactHash !== node.config.reportHash) throw new McpActionError('conflict', 'Select the current native whole-chapter report before revision.')
+        if (!report?.current || report.report.artifactHash !== node.config.reportHash) throw new McpActionError('conflict', new ProjectCopyText('/source_319ff5d2913b339a745c5cd3', 'Select the current native whole-chapter report before revision.'))
         const { plan } = await freezeQualityAuthoringRevisionV1({ ...target, chapter, report, authorRequest: qualityAuthoringRequestV1(node, []) }).catch(error => {
           throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Choose valid native revision issues.')
         })
@@ -226,9 +227,9 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
     if (usesRelationshipService(node)) {
       const source = await describeMcpRelationExtractionSource(owner, worldGroupId ?? undefined)
       if (!source.expectedRevision || (source.characterCount ?? 0) < 2) {
-        throw new McpActionError('invalid_input', 'Select a native World group with at least two owned characters.')
+        throw new McpActionError('invalid_input', new ProjectCopyText('/source_dff8c258aa95978531ed2c0b', 'Select a native World group with at least two owned characters.'))
       }
-      if (source.pendingRunId) throw new McpActionError('conflict', 'Review or resolve the current native relationship candidate first.')
+      if (source.pendingRunId) throw new McpActionError('conflict', new ProjectCopyText('/source_ea833efac8f2bfba805bafb3', 'Review or resolve the current native relationship candidate first.'))
       relationshipSource = { worldGroupId, expectedRevision: source.expectedRevision, groupName: source.group?.name, characters: source.characters }
       roles = [{ category: characterRelationModelCategory }]
     }
@@ -246,7 +247,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
       else if (detailSource) route = detailAuthoringModelRouteV1(projectId, node, controls)
       else if (savedChapterSource) route = chapterContinuityAuthoringModelRouteV1(projectId, node, controls)
       const resolved = resolveRequestConfig(configured, route).config
-      if (!isAIConfigReady(resolved)) throw new McpActionError('conflict', 'Configure the native node model in StoryForge.')
+      if (!isAIConfigReady(resolved)) throw new McpActionError('conflict', new ProjectCopyText('/source_54798a6286c4fe7c2825833e', 'Configure the native node model in StoryForge.'))
       let destination: string = resolved.provider
       try { destination = new URL(resolved.baseUrl).origin } catch { /* A native provider may use a local bridge. */ }
       approvals.push({ nodeId: node.id, node: label ? `${node.title} · ${label}` : node.title, provider: resolved.provider, model: resolved.model, destination,
@@ -266,70 +267,70 @@ function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: Nod
     await assertWorkspaceCommitAuthority(auth)
     const model = models.find(item => item.nodeId === node.id && (item.callIndex === undefined || item.callIndex === index))
     if (!model || await (usesCapacityService(node) ? hashMcpModelConfig(config) : modelConnectionHash(config)) !== model.hash) {
-      throw new McpActionError('conflict', 'The frozen native request no longer matches the approved model.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_cea402ec678ca17958892569', 'The frozen native request no longer matches the approved model.'))
     }
     if (model.qualitySource && (await readMcpQualitySourceRevision(owner, model.qualitySource)).expectedRevision !== model.qualitySource.expectedRevision) {
-      throw new McpActionError('conflict', 'The original chapter or review sources changed before dispatch.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_06256686c813f6deb5cd47b4', 'The original chapter or review sources changed before dispatch.'))
     }
     if (model.qualitySource?.report) {
       const latest = await readLatestWholeChapterQualityReviewV1({ scope: owner.scope, chapterId: model.qualitySource.chapterId, mode: model.qualitySource.mode })
       if (!latest?.current || latest.runId !== model.qualitySource.report.runId || latest.report.artifactHash !== model.qualitySource.report.hash) {
-        throw new McpActionError('conflict', 'The original scoped revision report changed before dispatch.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_390f597f1e594e4d3057dcbd', 'The original scoped revision report changed before dispatch.'))
       }
     }
     if (model.relationshipSource) {
       const current = await describeMcpRelationExtractionSource(owner, model.relationshipSource.worldGroupId ?? undefined)
       if (current.expectedRevision !== model.relationshipSource.expectedRevision || current.pendingRunId) {
-        throw new McpActionError('conflict', 'The original World roster or relationship request changed before dispatch.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_d418baccd47e96a2b652a9ae', 'The original World roster or relationship request changed before dispatch.'))
       }
     }
     if (model.characterDimensionSource) {
       const current = await describeMcpCharacterDimensionModelSource(owner.scope, model.characterDimensionSource.worldGroupId, node)
       if (current.expectedRevision !== model.characterDimensionSource.expectedRevision) {
-        throw new McpActionError('conflict', 'The bound character or formal sources changed before dispatch.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_96fc5e90f03311894812bc92', 'The bound character or formal sources changed before dispatch.'))
       }
     }
     if (model.characterProfileSource) {
       const current = await describeMcpCharacterProfileModelSource(owner.scope, model.characterProfileSource.worldGroupId)
       if (current.expectedRevision !== model.characterProfileSource.expectedRevision) {
-        throw new McpActionError('conflict', 'The original character roster or formal sources changed before dispatch.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_69855b5c91feb63b6b00663c', 'The original character roster or formal sources changed before dispatch.'))
       }
     }
     if (model.storyArcSource) {
       const current = await getMcpStoryArcSource(owner, model.storyArcSource.worldGroupId ?? undefined)
-      if (current.sourceHash !== model.storyArcSource.expectedRevision) throw new McpActionError('conflict', 'The original story arc sources changed before dispatch.')
+      if (current.sourceHash !== model.storyArcSource.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_d697f0d9240f14ce9eaded50', 'The original story arc sources changed before dispatch.'))
     }
     if (model.outlineSource) {
       if (target?.kind !== 'outline' || target.mode !== model.outlineSource.mode || target.parentVolumeId !== model.outlineSource.parentVolumeId) {
-        throw new McpActionError('conflict', 'The original outline target differs from the author-approved target.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_c3fe17d6de445c5f251fe60a', 'The original outline target differs from the author-approved target.'))
       }
       const current = await describeNodeOutlineSource(owner, model.outlineSource.worldGroupId, node)
-      if (current.expectedRevision !== model.outlineSource.expectedRevision) throw new McpActionError('conflict', 'The original outline sources changed before dispatch.')
+      if (current.expectedRevision !== model.outlineSource.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_77b19cb6184ee561b274f33b', 'The original outline sources changed before dispatch.'))
     }
     if (model.proseSource) {
       if (target?.kind !== 'prose' || target.operation !== model.proseSource.operation || target.outlineNodeId !== model.proseSource.outlineNodeId
-        || target.chapterId !== model.proseSource.chapterId) throw new McpActionError('conflict', 'The original prose target differs from the author-approved target.')
+        || target.chapterId !== model.proseSource.chapterId) throw new McpActionError('conflict', new ProjectCopyText('/source_2e1705246ab4c28a8add702e', 'The original prose target differs from the author-approved target.'))
       const current = await describeNodeProseSource(owner, model.proseSource.worldGroupId, node)
-      if (current.expectedRevision !== model.proseSource.expectedRevision) throw new McpActionError('conflict', 'The original chapter or its sources changed before dispatch.')
+      if (current.expectedRevision !== model.proseSource.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_79dea784761c1ea810920b24', 'The original chapter or its sources changed before dispatch.'))
     }
     if (model.detailSource) {
       if (target?.kind !== 'detail' || !model.detailSource.targets.some(row => row.outlineNodeId === target.outlineNodeId)) {
-        throw new McpActionError('conflict', 'The original scene-plan target differs from the author-approved targets.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_3e4dc94788c34ef55ea66b84', 'The original scene-plan target differs from the author-approved targets.'))
       }
       const current = await describeNodeDetailSource(owner, model.detailSource.worldGroupId, node)
-      if (current.expectedRevision !== model.detailSource.expectedRevision) throw new McpActionError('conflict', 'The original detail sources changed before dispatch.')
+      if (current.expectedRevision !== model.detailSource.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_4f4a68251d890ae249ea1da3', 'The original detail sources changed before dispatch.'))
     }
     if (model.savedChapterSource) {
       if (target?.kind !== 'saved-chapter' || !model.savedChapterSource.chapters.some(row => row.chapterId === target.chapterId)) {
-        throw new McpActionError('conflict', 'The original manuscript target differs from the author-approved targets.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_bb0db1c2211ec421dcca7b8b', 'The original manuscript target differs from the author-approved targets.'))
       }
       const current = await describeNodeSavedChapterSource(owner, model.savedChapterSource.worldGroupId, node)
-      if (current.expectedRevision !== model.savedChapterSource.expectedRevision) throw new McpActionError('conflict', 'The original manuscript or scope changed before dispatch.')
+      if (current.expectedRevision !== model.savedChapterSource.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_82c4c23dbf6908d6c9c4bb97', 'The original manuscript or scope changed before dispatch.'))
     }
     if (model.draftSource && (await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId: model.draftSource.worldGroupId })).vectorHash
-      !== model.draftSource.expectedRevision) throw new McpActionError('conflict', 'The original draft node sources changed before dispatch.')
+      !== model.draftSource.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_0b62c68f05ee3f7db5cdd27a', 'The original draft node sources changed before dispatch.'))
     const key = node.id + ':' + index
-    if (!requests.has(key) && requests.size >= maxCalls) throw new McpActionError('conflict', 'The approved model-call budget is exhausted.')
+    if (!requests.has(key) && requests.size >= maxCalls) throw new McpActionError('conflict', new ProjectCopyText('/source_3459b27156054891a14ec457', 'The approved model-call budget is exhausted.'))
     requests.add(key)
     await assertWorkspaceCommitAuthority(auth)
   }
@@ -337,7 +338,7 @@ function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: Nod
 
 export async function previewMcpNodeRun(owner: Owner, input: Start, modelExecution: boolean) {
   const prepared = await getMcpNodeRunPlan(owner, input)
-  if (prepared.detail.planHash !== input.planHash) throw new McpActionError('conflict', 'Read the exact native node execution plan again.')
+  if (prepared.detail.planHash !== input.planHash) throw new McpActionError('conflict', new ProjectCopyText('/source_1824645ebacc10295c3e2caa', 'Read the exact native node execution plan again.'))
   if (!prepared.plan) throw new McpActionError('invalid_input', prepared.detail.issues[0]?.message ?? 'The selected native graph cannot run.')
   if (modelExecution ? !prepared.detail.authorizedModelExecution : !prepared.detail.localExecution) {
     throw new McpActionError('conflict', modelExecution ? 'Select a branch with supported native model nodes.'
@@ -377,7 +378,7 @@ export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, inpu
   const modelExecution = approved !== undefined
   const prepared = await previewMcpNodeRun(owner, input, modelExecution)
   if (modelExecution && await hashCanonicalValue(prepared.models) !== await hashCanonicalValue(approved)) {
-    throw new McpActionError('conflict', 'The approved node model connections changed.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_f31aa272eb4596f0c4030e3f', 'The approved node model connections changed.'))
   }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '运行节点前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
@@ -386,19 +387,19 @@ export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, inpu
     assertCurrent: async (flow, transaction) => {
       guardMcpTransaction(auth, transaction)
       await assertWorkspaceCommitAuthority(auth, transaction)
-      if (hashCanonicalValueInTransactionV1(flow) !== input.expectedRevision) throw new McpActionError('conflict', 'The original graph changed before execution.')
+      if (hashCanonicalValueInTransactionV1(flow) !== input.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_736509eee7fe0c3a92cfc5aa', 'The original graph changed before execution.'))
     },
     ...(rerun && { rerun: { selection: rerun.mode, assertReviewed(base, checked) {
       if (hashCanonicalValueInTransactionV1(base) !== rerun.expectedRevision
         || JSON.stringify(describeRerun(rerun, checked)) !== JSON.stringify(prepared.detail.rerun)) {
-        throw new McpActionError('conflict', 'The original run or native rerun selection changed before execution.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_427d4f27b8aa74cb38f091ce', 'The original run or native rerun selection changed before execution.'))
       }
     } } }),
     recordStarted: async (saved, transaction) => {
       const actualPlan = parseAuthoringExecutionPlan(saved.executionPlanJson)
       if (saved.id === undefined || saved.flowId !== input.flowId || saved.graphSnapshotJson !== safeAuthoringGraphJson(prepared.flow.graphJson)
         || !actualPlan || JSON.stringify(actualPlan) !== JSON.stringify({ ...prepared.plan, createdAt: actualPlan.createdAt })) {
-        throw Error('The original native node execution plan could not be verified.')
+        throw new ProjectCopyError('/source_50744f7563eb459f2740128d', 'The original native node execution plan could not be verified.')
       }
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash: input.planHash,
         nodeRunStarted: { flowId: input.flowId, runId: saved.id, planHash: input.planHash, ...(modelExecution && { modelExecution }), ...(rerun && { rerun }) } }, transaction)
@@ -410,11 +411,11 @@ export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, inpu
     },
   } })
   const proof = await recoverMcpLocalNodeRun(owner, operationId)
-  if (!proof || !proof.result || !('runId' in proof.result) || proof.result.runId !== result.run.id) throw Error('The original node run could not be verified.')
+  if (!proof || !proof.result || !('runId' in proof.result) || proof.result.runId !== result.run.id) throw new ProjectCopyError('/source_1b8c90222a19bff5cf7b175b', 'The original node run could not be verified.')
   return proof
 }
 
-const recoveryChanged = () => new McpActionError('conflict', 'The original node canvas or saved run changed. Review the latest revision.')
+const recoveryChanged = () => new McpActionError('conflict', new ProjectCopyText('/source_4e4bc9bc22ac25aeac93fe44', 'The original node canvas or saved run changed. Review the latest revision.'))
 
 export async function previewMcpNodeRunRecovery(owner: Owner, input: Recover) {
   const { flow, row } = await readMcpNodeRun(owner, input)
@@ -455,11 +456,11 @@ export async function recoverMcpNodeRun(owner: Owner, auth: McpAuthorization, in
           pendingNodeIds: parseAuthoringExecutionPlan(run.executionPlanJson)?.pendingNodeIds ?? [], changed } }, transaction)
     },
   } }).catch(error => {
-    if (error instanceof AuthoringFlowBusyError) throw new McpActionError('conflict', 'The original node run is still active in StoryForge.')
+    if (error instanceof AuthoringFlowBusyError) throw new McpActionError('conflict', new ProjectCopyText('/source_9ada58fbefb53086babbe131', 'The original node run is still active in StoryForge.'))
     throw error
   })
   const result = await recoverMcpNodeRecoveryReceipt(owner, operationId)
-  if (!result || result.expectedRevision !== await hashCanonicalValue(recovered)) throw new Error('The native node recovery receipt could not be verified.')
+  if (!result || result.expectedRevision !== await hashCanonicalValue(recovered)) throw new ProjectCopyError('/source_46f6b9ec986d1add4be75b0b', 'The native node recovery receipt could not be verified.')
   const store = useNodeFlowStore.getState()
   if (store.projectId === scope.projectId && store.workId === scope.workId) await store.loadRuns(scope, input.flowId)
   return result
@@ -492,7 +493,7 @@ export async function getMcpNodeResumePlan(owner: Owner, input: ResumePlan) {
 export async function previewMcpNodeRunResume(owner: Owner, input: Resume) {
   const prepared = await getMcpNodeResumePlan(owner, input)
   if (prepared.detail.planHash !== input.planHash || (!prepared.detail.localExecution && !prepared.detail.authorizedModelExecution)) {
-    throw new McpActionError('conflict', 'Review the current native continuation with its supported nodes.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4a03fbdd862cba16b2de3b5b', 'Review the current native continuation with its supported nodes.'))
   }
   const models = await planNodeModelApprovals(owner, prepared.flow.worldGroupId ?? null, prepared.graph, prepared.pending.ordered)
   const review: NodeFlowReview = { label: prepared.flow.name, action: 'resume', after: { ...prepared.detail,
@@ -535,10 +536,10 @@ export async function resumeMcpNodeRun(owner: Owner, auth: McpAuthorization, inp
       return assertWorkspaceCommitAuthority(auth, transaction)
     },
   } }).catch(error => {
-    if (error instanceof AuthoringFlowBusyError) throw new McpActionError('conflict', 'The original node run is still active in StoryForge.')
+    if (error instanceof AuthoringFlowBusyError) throw new McpActionError('conflict', new ProjectCopyText('/source_9ada58fbefb53086babbe131', 'The original node run is still active in StoryForge.'))
     throw error
   })
   const proof = await recoverMcpLocalNodeRun(owner, operationId)
-  if (!proof || !proof.result || !('runId' in proof.result) || proof.result.runId !== result.run.id) throw new Error('The native node continuation could not be verified.')
+  if (!proof || !proof.result || !('runId' in proof.result) || proof.result.runId !== result.run.id) throw new ProjectCopyError('/source_b74f50b7f27a91d1d7f6d1f3', 'The native node continuation could not be verified.')
   return proof
 }

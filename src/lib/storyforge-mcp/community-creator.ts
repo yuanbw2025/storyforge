@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue, canonicalStringify } from '../agent/run/hash'
 import type { CommercialListingV1 } from '../commercial/authority'
@@ -18,7 +19,7 @@ type Submit = McpToolArguments['storyforge_community_creator_submit']
 type Change = Submit | McpToolArguments['storyforge_community_creator_withdraw']
 export type CreatorPanel = { baseUrl: string; accessToken?: string; scope: WorkspaceScope; panel: AbortSignal }
 export type McpCreatorGrant = CreatorPanel & { workspaceUid: string; workCode: string; worldCode: string }
-const conflict = () => new McpActionError('conflict', 'The release, package or creator listing changed. Refresh the original Work and review again.')
+const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_636d87f8c2f9514ae9326178', 'The release, package or creator listing changed. Refresh the original Work and review again.'))
 
 function checkPanel(panel: CreatorPanel) {
   if (panel.panel.aborted || !evaluateCurrentProductEntryV1('platform.marketplace').enterable ||
@@ -243,6 +244,6 @@ export async function sendMcpCreatorChange(auth: McpAuthorization, input: Change
   } else throw mcpUnavailable()
   const result = await verifiedResult(rows.find(row => row.listingId === receipt.listingId), receipt, release)
   await assertMcpCreatorAccess(auth)
-  if (!result) throw new Error('Verify the original creator listing before continuing.')
+  if (!result) throw new ProjectCopyError('/source_f875aac151ea3e311c73fd1a', 'Verify the original creator listing before continuing.')
   return result
 }

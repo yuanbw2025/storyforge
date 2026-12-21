@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -22,7 +23,7 @@ type Action = Mutation['action']
 type Claim = McpToolArguments['storyforge_community_lfg_prepare_room']
 export type McpCommunityRecruitmentReceipt = { digest: string; requestId: string; createdAt: number }
 
-const stopped = () => new McpActionError('conflict', 'The recruitment, attached Work, or application changed. Review the original record in StoryForge.')
+const stopped = () => new McpActionError('conflict', new ProjectCopyText('/source_5ce53886ae9783bad7282514', 'The recruitment, attached Work, or application changed. Review the original record in StoryForge.'))
 const accountScopes = new Set<CommunityRecruitmentScope>(['community-lfg-discovery', 'community-lfg-account'])
 
 export function isCommunityRecruitmentScope(capability: string): capability is CommunityRecruitmentScope {
@@ -74,9 +75,9 @@ function safeServiceFailure(error: unknown): never {
   if (error instanceof McpActionError) throw error
   if (error instanceof CommunityHttpErrorV1 && error.status && error.status < 500) {
     const state = error.status === 409 ? 'conflict' : error.status === 422 ? 'invalid_input' : 'not_available'
-    throw new McpActionError(state, 'The native community service refused this request.')
+    throw new McpActionError(state, new ProjectCopyText('/source_cc59bb430d942b1444115f1e', 'The native community service refused this request.'))
   }
-  throw new Error('Check the original recruitment result before sending another request.')
+  throw new ProjectCopyError('/source_15fb306b7ae90b526c60475d', 'Check the original recruitment result before sending another request.')
 }
 
 async function request<T>(auth: McpAuthorization, operation: Promise<T>) {
@@ -189,7 +190,7 @@ async function sendChange(auth: McpAuthorization, action: Action, retained: McpC
         releaseHash: action.releaseHash, bindings: action.bindings, expiresAt: retained.createdAt + 24 * 60 * 60_000 }))
       if (bindings.length !== action.bindings.length || bindings.some(row => row.postId !== action.postId || row.roomId !== action.roomId
         || row.releaseHash !== action.releaseHash || !action.bindings.some(item => item.actorKey === row.actorKey && item.applicationId === row.applicationId))) {
-        throw new Error('The native room binding receipt does not match the reviewed request.')
+        throw new ProjectCopyError('/source_de28d3101ae4b38e29a3801f', 'The native room binding receipt does not match the reviewed request.')
       }
       return { bindings }
     }

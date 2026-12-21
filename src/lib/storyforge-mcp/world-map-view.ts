@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { flushSync } from 'react-dom'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -23,7 +24,7 @@ function instanceKey(instance: object | undefined) {
 }
 
 function changedView() {
-  return new McpActionError('conflict', 'The visible map changed. Read the current map view before requesting this action again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_a5b081e690868ce9736b4a3b', 'The visible map changed. Read the current map view before requesting this action again.'))
 }
 
 function viewControls(render: MapRenderView | null) {
@@ -99,7 +100,7 @@ async function prepareChange(auth: McpAuthorization, owner: Owner, input: Change
     return { ...opened, apply: () => opened.panel.selectMode(change.mode), proposed: '切换地图视图 · ' + modeLabel(change.mode) }
   }
   const apply = opened.renderer?.prepare(change)
-  if (!apply) throw new McpActionError('invalid_input', 'The current map renderer does not have this view control available.')
+  if (!apply) throw new McpActionError('invalid_input', new ProjectCopyText('/source_a25f55884201b7c790e1db30', 'The current map renderer does not have this view control available.'))
   return { ...opened, apply, proposed: describeChange(change) }
 }
 

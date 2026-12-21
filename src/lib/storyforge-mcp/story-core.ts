@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -33,15 +34,15 @@ export async function listMcpStoryCoreFields(owner: Owner) {
 export async function readMcpStoryCoreField(owner: Owner, input: Read) {
   assertMcpNarrativeWorkbenchOwner(owner)
   const spec = STORY_CORE_GENERATABLE_FIELD_SPECS.find(spec => spec.field === input.field)
-  if (!spec) throw new McpActionError('invalid_input', 'Select a registered story core field.')
+  if (!spec) throw new McpActionError('invalid_input', new ProjectCopyText('/source_b720ddf9c6513502d55a7267', 'Select a registered story core field.'))
   const witness = await readStoryCoreTextWitnessV1(owner.scope, spec.field)
-  if (input.expectedRevision !== await fieldRevision(witness)) throw new McpActionError('conflict', 'Read the current saved story core field revision.')
+  if (input.expectedRevision !== await fieldRevision(witness)) throw new McpActionError('conflict', new ProjectCopyText('/source_7ac666b5ebf69e4afe5af687', 'Read the current saved story core field revision.'))
   return { witness, field: spec.field, label: spec.aiGeneration.label, path: workPath(owner, 'story-design') }
 }
 
 export async function previewMcpStoryCoreSave(owner: Owner, input: Save) {
   const current = await readMcpStoryCoreField(owner, input)
-  if (current.witness.recordId === null && input.value === '') throw new McpActionError('invalid_input', 'Enter a value to create the story core.')
+  if (current.witness.recordId === null && input.value === '') throw new McpActionError('invalid_input', new ProjectCopyText('/source_daa8bb14055953c293db6b43', 'Enter a value to create the story core.'))
   return current
 }
 
@@ -63,7 +64,7 @@ export async function saveMcpStoryCoreField(owner: Owner, auth: McpAuthorization
       { kind: 'natural-field-local-save-v1', expected: witness, session: operationId, generation: 0 }, {
         assertCommitAuthority,
         record: async (checked) => {
-          if (checked.recordId === null || checked.value !== input.value) throw Error('The exact saved field could not be verified.')
+          if (checked.recordId === null || checked.value !== input.value) throw new ProjectCopyError('/source_e8a531ab6c92a72a8237c1e9', 'The exact saved field could not be verified.')
           const revision = await Dexie.waitFor(fieldRevision(checked))
           await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1,
             postStateHash: revision, storyCoreChange: { field, recordId: checked.recordId, valueHash: checked.valueHash } })

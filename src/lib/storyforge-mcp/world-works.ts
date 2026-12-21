@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { worldModulePath } from '../../components/world-engine/navigation'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -52,7 +53,7 @@ export async function prepareMcpWorldWorkSelection(auth: McpAuthorization, selec
   if (selection.kind === 'activate') {
     const target = state.works.find(work => work.id === selection.workId)
     if (!target) throw mcpUnavailable()
-    if (target.id === active.id) throw new McpActionError('conflict', 'This work is already active.')
+    if (target.id === active.id) throw new McpActionError('conflict', new ProjectCopyText('/source_6d3d569ccfb8fd0fbf75f74b', 'This work is already active.'))
     targetTitle = target.title
   } else {
     targetTitle = selection.title
@@ -65,7 +66,7 @@ export async function prepareMcpWorldWorkSelection(auth: McpAuthorization, selec
 export type McpWorldWorkSelectionReview = Awaited<ReturnType<typeof prepareMcpWorldWorkSelection>>
 
 function staleSelection() {
-  return new McpActionError('conflict', 'The world or its works changed. Read the current list before requesting a change.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_3075f4bdb6bbd54f43a8e340', 'The world or its works changed. Read the current list before requesting a change.'))
 }
 
 async function worldWorkActorKey(auth: McpAuthorization) {
@@ -106,7 +107,7 @@ export async function commitMcpWorldWorkSelection(
     recordAfter: async (selected, transaction) => {
       const project = await db.projects.get(projectId)
       if (project?.activeWorldId !== worldId || project.activeWorkId !== selected.id) {
-        throw new Error('The native world work selection could not be verified.')
+        throw new ProjectCopyError('/source_359e0839c7bffb866da1d8bb', 'The native world work selection could not be verified.')
       }
       const receipts = transaction.table<WorldWorkSelectionReceiptV1, number>(db.worldWorkSelectionReceipts.name)
       const committedAt = Date.now()
@@ -118,6 +119,6 @@ export async function commitMcpWorldWorkSelection(
     },
   })
   const result = await readMcpWorldWorkSelection(auth, operation.id, true)
-  if (!result) throw new Error('The native world work selection receipt could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_086b67354c9fa774064ec47e', 'The native world work selection receipt could not be verified.')
   return result
 }

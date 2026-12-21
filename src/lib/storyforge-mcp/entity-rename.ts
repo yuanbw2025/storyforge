@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -19,7 +20,7 @@ import { assertMcpTextReplacementOwner } from './author-text'
 type Owner = WorkspaceOwnershipResolution
 type RenameInput = Pick<McpToolArguments['storyforge_work_entity_rename_preview'], 'entity' | 'newName'>
 type UndoInput = McpToolArguments['storyforge_work_entity_rename_undo']
-const changed = () => new McpActionError('conflict', 'The native entity rename preview changed. Request a new preview.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_0398f720d8a7f74ff546c8d2', 'The native entity rename preview changed. Request a new preview.'))
 
 function nativeRenameError(error: unknown): never {
   if (error instanceof EntityRenameTargetUnavailable) throw mcpUnavailable()
@@ -146,18 +147,18 @@ export async function applyMcpEntityRename(
         const snapshots = transaction.table<Snapshot, number>(db.snapshots.name)
         const snapshot = await snapshots.get(result.snapshotId)
         if (snapshot?.type !== 'manual' || snapshot.projectId !== owner.scope.projectId
-          || snapshot.authorEditReceipt || snapshot.entityRename) throw Error('The native entity rename snapshot could not be verified.')
+          || snapshot.authorEditReceipt || snapshot.entityRename) throw new ProjectCopyError('/source_5a9fe0dda0843b3562dc712c', 'The native entity rename snapshot could not be verified.')
         const { undoPatch: patch } = result
         if (await snapshots.update(result.snapshotId, {
           authorEditReceipt: { operationId, worldId: owner.scope.worldId, workId: owner.scope.workId,
             changedRecords: result.changedRecords, changeCount: result.chapterReplacements, postStateHash: fieldsHash(patch, 'after') },
           entityRename: { version: 1, patch, patchHash: hash(patch), chapterReplacements: result.chapterReplacements },
-        }) !== 1) throw Error('The native entity rename receipt could not be saved.')
+        }) !== 1) throw new ProjectCopyError('/source_7e4bc95478d4b8076f781715', 'The native entity rename receipt could not be saved.')
       },
     },
   }).catch(nativeRenameError)
   const result = await recoverMcpEntityRename(owner, operationId)
-  if (!result || result.snapshotId !== applied.snapshotId) throw Error('The saved entity rename could not be read back.')
+  if (!result || result.snapshotId !== applied.snapshotId) throw new ProjectCopyError('/source_7965a055c9376e5f273397da', 'The saved entity rename could not be read back.')
   await refreshEntityRenameStoresV1(owner.scope).catch(() => undefined)
   return result
 }
@@ -168,7 +169,7 @@ function requireUndoPatch(owner: Owner, row: Snapshot | undefined, postStateHash
   const { receipt, rename, patch } = saved
   if (receipt.postStateHash !== postStateHash || rename.undo || hash(patch) !== rename.patchHash
     || fieldsHash(patch, 'after') !== receipt.postStateHash) {
-    throw new McpActionError('conflict', 'The original entity rename receipt is changed or already undone.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_6ab14bddad1aa44ea748d258', 'The original entity rename receipt is changed or already undone.'))
   }
   return saved
 }
@@ -213,12 +214,12 @@ export async function undoMcpEntityRename(owner: Owner, auth: McpAuthorization, 
       const { table, current } = await readReviewedSnapshot(transaction)
       const undo = { operationId, savedAt: Date.now(), postStateHash: fieldsHash(current.patch, 'before') }
       if (await table.update(input.snapshotId, { entityRename: { ...current.rename, undo } }) !== 1) {
-        throw Error('The native entity rename undo receipt could not be saved.')
+        throw new ProjectCopyError('/source_e47f2b811362aba72b124f56', 'The native entity rename undo receipt could not be saved.')
       }
     },
   }).catch(nativeRenameError)
   const result = await recoverMcpEntityRenameUndo(owner, input.snapshotId, operationId)
-  if (!result) throw Error('The restored entity rename receipt could not be read back.')
+  if (!result) throw new ProjectCopyError('/source_5984a9fbed48281679b033e2', 'The restored entity rename receipt could not be read back.')
   await refreshEntityRenameStoresV1(owner.scope).catch(() => undefined)
   return result
 }

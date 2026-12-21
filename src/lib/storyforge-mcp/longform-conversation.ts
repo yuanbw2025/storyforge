@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { getAIConfigPresetApiKeyV1, useAIConfigStore } from '../../stores/ai-config'
 import { flushCandidateDraftsV1 } from '../agent/candidate-draft-coordinator'
@@ -34,7 +35,7 @@ export type McpLongformConversationCommand = Extract<ParsedMcpTool, { name:
 type ConversationOperation = { operationFingerprint?: string; phase?: 'request' | 'reply' | 'started' | 'run' | 'finished' | 'stopped' | 'failed';
   type?: string; proposalEventId?: number; runId?: number }
 
-const changed = () => new McpActionError('conflict', 'The author conversation or production run changed. Review its current state again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_e978bfc40f93cb0c1c405170', 'The author conversation or production run changed. Review its current state again.'))
 const fingerprintFor = (operationId: string) => hashCanonicalValue({ purpose: 'longform-conversation', operationId })
 const eventPayload = (event: AgentEvent) => parseAgentEventPayload<ConversationOperation>(event, {})
 const CONVERSATION_PAGE_SIZE = 30
@@ -147,12 +148,12 @@ export async function prepareMcpLongformConversation(auth: McpAuthorization, own
   if (command.name === 'storyforge_longform_conversation_summary') {
     if (source.candidates.length) throw changed()
     const summary = command.args.summary.trim()
-    if (!summary) throw new McpActionError('invalid_input', 'Enter an author summary.')
+    if (!summary) throw new McpActionError('invalid_input', new ProjectCopyText('/source_39e6520c1a27e12ac5741bc5', 'Enter an author summary.'))
     return { action: 'summary' as const, review: { ...review, text: summary } }
   }
   if (command.name === 'storyforge_longform_conversation_send') {
     const request = command.args.request.trim()
-    if (request.length < 2) throw new McpActionError('invalid_input', 'Enter at least two characters for the author request.')
+    if (request.length < 2) throw new McpActionError('invalid_input', new ProjectCopyText('/source_7950ee6814eb5459a3f51f67', 'Enter at least two characters for the author request.'))
     const model = await captureMcpModel(AGENT_ROLE_CATEGORIES.orchestrator, owner.scope.projectId)
     const content = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId: source.worldGroupId })
     return { action: 'send' as const, model, content, review: { ...review, text: request, mode: command.args.mode.kind,
@@ -253,7 +254,7 @@ export async function executeMcpLongformConversation(input: { auth: McpAuthoriza
           planningSignal.throwIfAborted()
           await authority.assertCommitAuthority(transaction)
         } }, fingerprint)
-        if (!drafted.published) throw new Error('The native discussion did not return a saved reply.')
+        if (!drafted.published) throw new ProjectCopyError('/source_0eb0c70a1c982ab9a542e2bb', 'The native discussion did not return a saved reply.')
       } catch (error) {
         await assertWorkspaceCommitAuthority(auth)
         const stopped = planningSignal.aborted
@@ -306,6 +307,6 @@ export async function executeMcpLongformConversation(input: { auth: McpAuthoriza
   }
   const result = await recoverMcpLongformConversationOperation(owner, groupId, input.operationId)
   await assertWorkspaceCommitAuthority(auth)
-  if (!result) throw new Error('The native conversation proof is unavailable.')
+  if (!result) throw new ProjectCopyError('/source_f4cdd348d6617404aa6a78fa', 'The native conversation proof is unavailable.')
   return result
 }

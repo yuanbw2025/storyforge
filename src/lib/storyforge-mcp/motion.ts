@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -50,7 +51,7 @@ export function assertMcpMotionRevision(roots: Pick<MotionDramaDraftSnapshotV1, 
   expected: Pick<Generate, 'episodeNumber' | 'adaptationRevision' | 'productionRevision' | 'manifestHash'>) {
   if (roots.adaptation.revision !== expected.adaptationRevision || roots.adaptation.activeSourceManifestHash !== expected.manifestHash
     || roots.production.revision !== expected.productionRevision || roots.production.currentEpisodeNumber !== expected.episodeNumber) {
-    throw new McpActionError('conflict', 'Read the current motion-drama revision, frozen source and active episode.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_016560aa259d5b7f65fda12d', 'Read the current motion-drama revision, frozen source and active episode.'))
   }
 }
 
@@ -65,7 +66,7 @@ export async function readMcpMotionStatus(owner: Owner) {
     loadMotionDramaStudioV1(owner.scope), readMcpAdaptation(owner), listMotionMaterialTasks(owner.scope),
   ])
   if ((await motionRoot(owner)).production.revision !== studio.production.revision || source.revision !== studio.adaptation.revision) {
-    throw new McpActionError('conflict', 'The motion-drama production changed while reading its saved state.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_60bf83082129a0c05d6746b9', 'The motion-drama production changed while reading its saved state.'))
   }
   return { ...source, productionId: studio.production.id, productionRevision: studio.production.revision,
     episodeNumber: studio.production.currentEpisodeNumber, phase: studio.production.phase, sourceFreshness: studio.sourceFreshness.status,
@@ -83,9 +84,9 @@ export async function readMcpMotionStatus(owner: Owner) {
 
 export async function prepareMcpMotionEpisode(owner: Owner, args: Episode) {
   const roots = await motionRoot(owner)
-  if (roots.production.revision !== args.productionRevision) throw new McpActionError('conflict', 'Read the current motion-drama production revision.')
+  if (roots.production.revision !== args.productionRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_a7e5fc6d8a65a9a7c1d94371', 'Read the current motion-drama production revision.'))
   if (args.episodeNumber > (roots.adaptation.targetSpec as MotionDramaTargetSpecV1).episodeCount) {
-    throw new McpActionError('invalid_input', 'The selected episode is outside the native series.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_f5ea22826e6311d816166467', 'The selected episode is outside the native series.'))
   }
   return roots
 }
@@ -105,7 +106,7 @@ export async function setMcpMotionEpisode(owner: Owner, auth: McpAuthorization, 
   await setCurrentMotionDramaEpisodeV1({ scope: owner.scope, episodeNumber: args.episodeNumber, expectedRevision: args.productionRevision,
     recordSelection: async production => {
       if (production.currentEpisodeNumber !== args.episodeNumber || production.revision !== args.productionRevision + 1) {
-        throw Error('The selected motion-drama episode was not saved.')
+        throw new ProjectCopyError('/source_12ab9685ede2301f1b089948', 'The selected motion-drama episode was not saved.')
       }
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
         operationId, changedRecords: 1, changeCount: 1, postStateHash: await Dexie.waitFor(hashCanonicalValue(production)),
@@ -114,7 +115,7 @@ export async function setMcpMotionEpisode(owner: Owner, auth: McpAuthorization, 
     },
   })
   const result = await recoverMcpMotionEpisode(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The selected native episode could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_18f528dadc3f1703badea42b', 'The selected native episode could not be verified.')
   return result
 }
 
@@ -123,7 +124,7 @@ export async function prepareMcpMotionGeneration(owner: Owner, input: Generate) 
   const roots = await motionRoot(owner)
   assertMcpMotionRevision(roots, input)
   const native = await previewMotionDramaGenerationV1(owner.scope, input.stage, input.episodeNumber)
-    .catch(() => { throw new McpActionError('conflict', 'The complete frozen novel or native stage prerequisites are unavailable.') })
+    .catch(() => { throw new McpActionError('conflict', new ProjectCopyText('/source_5a6075a207668d20a5e42e1d', 'The complete frozen novel or native stage prerequisites are unavailable.')) })
   assertMcpMotionRevision(native, input)
   const authorInstruction = input.authorInstruction ?? await readMotionAuthorDraft(owner.scope, motionInstructionDraftKeyV1(input.stage, input.episodeNumber)) ?? undefined
   const reviewHash = await hashCanonicalValue({ input, authorInstruction, promptVersionHash: native.promptVersionHash, sourceUnitKeys: native.sourceUnitKeys })
@@ -150,7 +151,7 @@ export async function readMcpMotionTask(owner: Owner, runId: number) {
 export async function previewMcpMotionStop(owner: Owner, args: Stop) {
   const current = await nativeMotionTask(owner, args.runId)
   if (!current.task.canStopWaiting || current.task.generation !== args.generation || current.task.lastSequence !== args.lastSequence) {
-    throw new McpActionError('conflict', 'This native task advanced or cannot stop waiting. Read its current sequence.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_efd531c94301a2841adb5a93', 'This native task advanced or cannot stop waiting. Read its current sequence.'))
   }
   return current.metadata
 }
@@ -164,7 +165,7 @@ export async function stopMcpMotionTask(owner: Owner, auth: McpAuthorization, ar
   await previewMcpMotionStop(owner, args)
   await stopWaitingMotionDramaTaskV1(owner.scope, args.runId, args, getLang(), { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const outcome = await recoverMcpMotionStop(owner, args.runId, operationId)
-  if (!outcome) throw Error('The native decision to stop waiting could not be verified.')
+  if (!outcome) throw new ProjectCopyError('/source_73302d36a1cc02696b83b2cf', 'The native decision to stop waiting could not be verified.')
   return outcome
 }
 
@@ -172,7 +173,7 @@ export async function previewMcpMotionRecoveredCandidate(owner: Owner, args: Rec
   const current = await nativeMotionTask(owner, args.runId)
   if (!current.task.canRecoverCandidate || current.task.generation !== args.generation || current.task.lastSequence !== args.lastSequence
     || current.candidate?.candidateHash !== args.candidateHash) {
-    throw new McpActionError('conflict', 'Read the original saved candidate, checkpoint and current run sequence before restoring it.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_2eb4a271b514105996160f55', 'Read the original saved candidate, checkpoint and current run sequence before restoring it.'))
   }
   return current.metadata
 }
@@ -193,7 +194,7 @@ export async function restoreMcpMotionCandidate(owner: Owner, auth: McpAuthoriza
   }
   await recoverMotionDramaCandidateV1(owner.scope, args.runId, args, { operationId, assertCommitAuthority })
   const outcome = await readMcpMotionCandidateRecovery(owner, args.runId, operationId)
-  if (!outcome || outcome.candidateHash !== args.candidateHash) throw Error('The native candidate recovery receipt could not be verified.')
+  if (!outcome || outcome.candidateHash !== args.candidateHash) throw new ProjectCopyError('/source_07ca29a13c12feecc34891e4', 'The native candidate recovery receipt could not be verified.')
   return outcome
 }
 
@@ -203,11 +204,11 @@ export async function generateMcpMotion(
 ) {
   const active = await listMotionMaterialTasks(owner.scope)
   if (active.some(task => task.resuming || (!task.stoppedWaiting && ['planned', 'running', 'awaiting_confirmation', 'verifying', 'paused'].includes(task.status)))) {
-    throw new McpActionError('conflict', 'Complete the existing native motion-drama task before sending another model request.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4674579170150bee56d89e59', 'Complete the existing native motion-drama task before sending another model request.'))
   }
   const ensureApprovedDispatch = async () => {
     const actual = await prepareMcpMotionGeneration(await readAuthorizedWorkspace(auth), input)
-    if (actual.reviewHash !== expectedReview) throw new McpActionError('conflict', 'The selected episode, prompt or saved source changed after review.')
+    if (actual.reviewHash !== expectedReview) throw new McpActionError('conflict', new ProjectCopyText('/source_f9ef1fb8644ae3901dc81f40', 'The selected episode, prompt or saved source changed after review.'))
     await assertMcpModelUnchanged(model)
     return actual.authorInstruction
   }
@@ -231,7 +232,7 @@ export async function requireMcpMotionCandidate(owner: Owner, args: Pick<Candida
   const detail = await nativeMotionTask(owner, args.runId)
   const candidate = detail.candidate
   if (!candidate) throw mcpUnavailable()
-  if (candidate.candidateHash !== args.candidateHash) throw new McpActionError('conflict', 'Read the native motion-drama candidate identity.')
+  if (candidate.candidateHash !== args.candidateHash) throw new McpActionError('conflict', new ProjectCopyText('/source_3b35f2d1fdc8ca2f5b4bba08', 'Read the native motion-drama candidate identity.'))
   return { ...detail, candidate }
 }
 
@@ -252,7 +253,7 @@ export async function prepareMcpMotionCandidateRead(owner: Owner, args: Candidat
 
 export async function readMcpMotionResponse(owner: Owner, args: Response) {
   const { task, snapshot } = await nativeMotionTask(owner, args.runId)
-  if (task.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current native run sequence before requesting its answer.')
+  if (task.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', new ProjectCopyText('/source_299a620787e38433dac014b9', 'Read the current native run sequence before requesting its answer.'))
   const stepId = 'motion-drama:' + task.stage
   const ref = snapshot.events.filter(event => event.type === 'evidence.artifact.recorded'
     && event.payload.artifactKind === 'raw-response' && event.payload.stepId === stepId && event.payload.attempt === args.attempt)
@@ -272,13 +273,13 @@ export async function previewMcpMotionDecision(owner: Owner, input: Decide) {
   const current = await requireMcpMotionCandidate(owner, input)
   const editsDraft = input.authorPayload !== undefined || input.workingDraftHash !== undefined
   if (input.decision === 'reject' && (editsDraft || input.recoverOperationId || input.allowReplaceDownstream !== undefined)) {
-    throw new McpActionError('invalid_input', 'Reject only the selected candidate and leave its saved draft intact.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_0e0de59fccea6ca5a4d2eba3', 'Reject only the selected candidate and leave its saved draft intact.'))
   }
   if (input.recoverOperationId !== undefined) {
     if (current.decisionOperationId !== input.recoverOperationId) throw mcpUnavailable()
-    if (editsDraft || input.allowReplaceDownstream !== undefined) throw new McpActionError('invalid_input', 'Recover using the original frozen author intent.')
+    if (editsDraft || input.allowReplaceDownstream !== undefined) throw new McpActionError('invalid_input', new ProjectCopyText('/source_050a89685453b9ec69418fb4', 'Recover using the original frozen author intent.'))
   } else if (!current.task.controlVerified || current.task.stoppedWaiting || current.task.status !== 'awaiting_confirmation' || current.task.candidateState === 'intent') {
-    throw new McpActionError('conflict', 'The selected native candidate has advanced or requires recovery.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_7b0998c26bf60e98dbb8f311', 'The selected native candidate has advanced or requires recovery.'))
   }
   let replaceDownstream = false
   let workingDraft: Awaited<ReturnType<typeof readWorkingMotionDraft>> = null
@@ -289,25 +290,25 @@ export async function previewMcpMotionDecision(owner: Owner, input: Decide) {
     if (studio.production.revision !== candidate.productionRevision || studio.adaptation.revision !== candidate.adaptationRevision
       || studio.production.currentEpisodeNumber !== candidate.episodeNumber || studio.adaptation.activeSourceManifestHash !== candidate.sourceManifestHash
       || studio.sourceFreshness.status !== 'unchanged') {
-      throw new McpActionError('conflict', 'The source or production changed since the selected candidate was generated.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_36d97119231ce987abe3d5f7', 'The source or production changed since the selected candidate was generated.'))
     }
     replaceDownstream = motionDramaRebuildsDownstreamV1(studio, candidate.stage, candidate.episodeNumber)
     if (replaceDownstream && !input.allowReplaceDownstream) {
-      throw new McpActionError('conflict', 'Explicitly approve a downstream rebuild before asking the author to confirm this adoption.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_8a6f5588ac67c39552b638ba', 'Explicitly approve a downstream rebuild before asking the author to confirm this adoption.'))
     }
     workingDraft = await readWorkingMotionDraft(owner, input.runId)
     if (input.workingDraftHash !== undefined && input.authorPayload !== undefined) {
-      throw new McpActionError('invalid_input', 'Choose one adoption source: the saved working draft or a JSON proposal.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_1fdfe4dd3fc841ae23584d7f', 'Choose one adoption source: the saved working draft or a JSON proposal.'))
     }
     if (input.workingDraftHash !== undefined && workingDraft?.draftHash !== input.workingDraftHash) {
-      throw new McpActionError('conflict', 'Read the current saved motion-drama candidate draft again.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_e4df8e5a74331006c33dde3d', 'Read the current saved motion-drama candidate draft again.'))
     }
     const proposed = input.authorPayload ?? workingDraft?.text
     if (proposed !== undefined) {
       try { payload = parseMotionDramaCandidatePayloadV1(candidate.stage, JSON.parse(proposed)) }
-      catch { throw new McpActionError('invalid_input', 'Use valid JSON for the original motion-drama stage contract.') }
+      catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_34bb3b8366472501c340295e', 'Use valid JSON for the original motion-drama stage contract.')) }
       if (!editsDraft && canonicalStringify(payload) !== canonicalStringify(candidate.payload)) {
-        throw new McpActionError('conflict', 'Read and explicitly select the author’s saved working draft before adoption.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_52921ec7aae12e2b7d5ebafb', 'Read and explicitly select the author’s saved working draft before adoption.'))
       }
     }
   }
@@ -328,7 +329,7 @@ export async function recoverMcpMotionDecision(owner: Owner, runId: number, oper
 
 export async function decideMcpMotion(owner: Owner, auth: McpAuthorization, args: Decide, id: string, reviewHash: string) {
   const reviewed = await previewMcpMotionDecision(owner, args)
-  const changed = () => new McpActionError('conflict', 'The selected motion-drama candidate or draft changed during author review.')
+  const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_e6801dd39ce8e1e69468c33e', 'The selected motion-drama candidate or draft changed during author review.'))
   if (reviewed.reviewHash !== reviewHash) throw changed()
   const operationId = args.recoverOperationId ?? id
   const authority = { operationId, expectedLastSequence: reviewed.current.task.lastSequence,
@@ -346,7 +347,7 @@ export async function decideMcpMotion(owner: Owner, auth: McpAuthorization, args
     })
   } else await rejectMotionDramaProfessionalCandidateV1(owner.scope, args.runId, { ...authority, candidateHash: args.candidateHash })
   const result = await recoverMcpMotionDecision(owner, args.runId, operationId)
-  if (!result) throw Error('The original native motion-drama candidate decision could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_7562598ff1fe98cf23caf33a', 'The original native motion-drama candidate decision could not be verified.')
   return result
 }
 
@@ -354,7 +355,7 @@ export async function prepareMcpMotionPack(owner: Owner, args: Compile) {
   const roots = await prepareMcpMotionEpisode(owner, args)
   if (args.providerProfileId !== undefined && (args.provider !== 'seedance'
     || !SEEDANCE_PROVIDER_PROFILE_IDS.some(id => id === args.providerProfileId))) {
-    throw new McpActionError('invalid_input', 'Choose a Seedance profile from the current native motion-drama status.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_4d58f39f22ea09c45f4881ce', 'Choose a Seedance profile from the current native motion-drama status.'))
   }
   const providerProfile = resolveMotionDramaProviderProfileV1(args.provider, args.providerProfileId)
   const studio = await loadMotionDramaStudioV1(owner.scope)
@@ -362,7 +363,7 @@ export async function prepareMcpMotionPack(owner: Owner, args: Compile) {
   if (roots.production.revision !== studio.production.revision || studio.adaptation.revision !== roots.adaptation.revision
     || studio.sourceFreshness.status !== 'unchanged' || !shots.length
     || shots.some(shot => !shot.imagePrompt.trim() || !shot.videoPrompt.trim())) {
-    throw new McpActionError('conflict', 'Confirm the episode’s image and video prompts before compiling a native pack.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4191a315d1809e60fbd990cb', 'Confirm the episode’s image and video prompts before compiling a native pack.'))
   }
   const review = { shots: shots.map(shot => shot.stableKey), manifestHash: roots.adaptation.activeSourceManifestHash, providerProfile }
   return { ...review, reviewHash: await hashCanonicalValue(review) }
@@ -373,7 +374,7 @@ export async function readMcpMotionPack(owner: Owner, args: Pack) {
   const pack = await db.motionDramaPromptPacks.get(args.packId)
   if (!pack || pack.adaptationProjectId !== roots.adaptation.id
     || !await assertRecordInScope(owner.scope, 'motionDramaPromptPacks', pack, { owner: 'work' })) throw mcpUnavailable()
-  if (pack.contentHash !== args.contentHash) throw new McpActionError('conflict', 'Read the current native provider pack identity.')
+  if (pack.contentHash !== args.contentHash) throw new McpActionError('conflict', new ProjectCopyText('/source_615548ac92139848d464f49c', 'Read the current native provider pack identity.'))
   const manifest = await verifyMotionDramaPromptPackV1(pack)
   const { contentHash, provider, version, episodeNumber, maturity, sourceRevision } = pack
   return { content: pack.manifestJson, metadata: { packId: args.packId, contentHash, provider, version, episodeNumber, maturity,
@@ -388,11 +389,11 @@ function readCurrentSeedancePack(owner: Owner, args: Pack, auth?: McpAuthorizati
       || !await assertRecordInScope(owner.scope, 'motionDramaPromptPacks', pack, { owner: 'work' })) throw mcpUnavailable()
     const episode = production.currentEpisodeNumber
     if (pack.provider !== 'seedance' || pack.episodeNumber !== episode || pack.contentHash !== args.contentHash) {
-      throw new McpActionError('conflict', 'Read the current episode’s native Seedance pack before copying a shot.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_c62def645323c7baafacc1f0', 'Read the current episode’s native Seedance pack before copying a shot.'))
     }
     const packs = await db.motionDramaPromptPacks.where('adaptationProjectId').equals(adaptation.id).toArray()
     if (selectLatestMotionDramaPromptPacksV1(packs, episode).get('seedance')?.id !== pack.id) {
-      throw new McpActionError('conflict', 'The workbench shows a newer Seedance pack for this episode.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_2004379a65d424d8f6a5fb23', 'The workbench shows a newer Seedance pack for this episode.'))
     }
     if (auth) await assertWorkspaceCommitAuthority(auth, transaction)
     return pack
@@ -414,7 +415,7 @@ export async function prepareMcpMotionPackShotCopy(owner: Owner, args: CopyPackS
     async assertCurrent(auth: McpAuthorization) {
       const current = await readCurrentSeedancePack(owner, args, auth)
       if (current.version !== pack.version || current.sourceRevision !== pack.sourceRevision || current.manifestJson !== pack.manifestJson) {
-        throw new McpActionError('conflict', 'The reviewed Seedance pack changed before copying the shot.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_5288b56ec2f62fce1b1e0261', 'The reviewed Seedance pack changed before copying the shot.'))
       }
     },
   }
@@ -430,7 +431,7 @@ export async function recoverMcpMotionPack(owner: Owner, operationId: string) {
 
 export async function compileMcpMotionPack(owner: Owner, auth: McpAuthorization, args: Compile, operationId: string, reviewHash: string) {
   const reviewed = await prepareMcpMotionPack(owner, args)
-  if (reviewed.reviewHash !== reviewHash) throw new McpActionError('conflict', 'The selected native episode or provider profile changed during author review.')
+  if (reviewed.reviewHash !== reviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_b29193186071b7eabc3912d4', 'The selected native episode or provider profile changed during author review.'))
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '编译漫剧制作包前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await compileMotionDramaPromptPackV1({ scope: owner.scope, episodeNumber: args.episodeNumber, provider: args.provider,
@@ -442,7 +443,7 @@ export async function compileMcpMotionPack(owner: Owner, auth: McpAuthorization,
     }),
   })
   const result = await recoverMcpMotionPack(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native compiled motion-drama pack could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_7e029ad0fa61c79743b7bd09', 'The native compiled motion-drama pack could not be verified.')
   return result
 }
 
@@ -455,15 +456,15 @@ export async function previewMcpMotionRelease(owner: Owner, args: ReleasePreview
   const roots = await motionRoot(owner)
   const count = (roots.adaptation.targetSpec as MotionDramaTargetSpecV1).episodeCount
   if (args.episodeNumbers.some(episode => episode > count) || args.episodeNumbers.length !== new Set(args.episodeNumbers).size
-    || args.providers.length !== new Set(args.providers).size) throw new McpActionError('invalid_input', 'Choose distinct saved episodes and provider packs.')
-  if (roots.production.revision !== args.productionRevision) throw new McpActionError('conflict', 'Read the current native motion-drama production revision first.')
+    || args.providers.length !== new Set(args.providers).size) throw new McpActionError('invalid_input', new ProjectCopyText('/source_c4e618df0d398871d2018e5e', 'Choose distinct saved episodes and provider packs.'))
+  if (roots.production.revision !== args.productionRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_6edf75aeae1a748a276480f8', 'Read the current native motion-drama production revision first.'))
   return previewMotionDramaReleaseV1(motionReleaseInput(owner, args))
-    .catch(() => { throw new McpActionError('conflict', 'The selected episodes, provider packs or references do not pass native release checks.') })
+    .catch(() => { throw new McpActionError('conflict', new ProjectCopyText('/source_e0bb1f665b21bbcf58ebc944', 'The selected episodes, provider packs or references do not pass native release checks.')) })
 }
 
 export async function checkMcpMotionRelease(owner: Owner, args: Publish) {
   const draft = await previewMcpMotionRelease(owner, args)
-  if (draft.previewHash !== args.previewHash) throw new McpActionError('conflict', 'Review the current motion-drama material release preview.')
+  if (draft.previewHash !== args.previewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_384c35d0dae16388f52e46f8', 'Review the current motion-drama material release preview.'))
   return draft
 }
 
@@ -491,6 +492,6 @@ export async function publishMcpMotion(owner: Owner, auth: McpAuthorization, arg
     }),
   })
   const result = await recoverMcpMotionRelease(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native motion-drama publication could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_c1bf8bbe931fefbfc3b63425', 'The native motion-drama publication could not be verified.')
   return result
 }

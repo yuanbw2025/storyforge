@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { listMountedTextComparisons, type TextComparisonSide } from '../editor/mounted-text-comparison'
@@ -35,7 +36,7 @@ export interface McpTextComparisonCopyReview {
 export function readMcpTextComparisonCopy(owner: Owner, args: Copy) {
   const comparison = mounted(owner).find(item => item.id === args.comparisonId)
   if (!comparison || revision(comparison) !== args.expectedRevision) {
-    throw new McpActionError('conflict', 'This comparison changed or closed. Read the currently open comparisons again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_90637b5637c7f8fe0ae74434', 'This comparison changed or closed. Read the currently open comparisons again.'))
   }
   return comparison
 }

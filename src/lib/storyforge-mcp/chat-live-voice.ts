@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -16,7 +17,7 @@ type Native = Awaited<ReturnType<typeof readChat>>
 type Status = McpToolArguments['storyforge_chat_player_voice_session_get']
 type Control = McpToolArguments['storyforge_chat_player_voice_session_control']
 type TranscriptRead = McpToolArguments['storyforge_chat_player_voice_transcript_read']
-const changed = () => new McpActionError('conflict', 'Review the current chat save, voice session and draft again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_d07f8a0c1e243f35f7adbdc6', 'Review the current chat save, voice session and draft again.'))
 
 function transcriptRef(text: string) {
   return { characters: text.length, transcriptHash: bytesToHex(sha256(new TextEncoder().encode(text))) }
@@ -130,7 +131,7 @@ export async function controlMcpChatVoiceSession(auth: McpAuthorization, prepare
         throw error
       })
       const actual = await recoverMcpChatDraftSave(await readAuthorizedWorkspace(auth), status.sessionId, operationId)
-      if (saved.mcpOperationId !== operationId || actual?.revision !== saved.revision) throw new Error('Verify the saved native chat draft.')
+      if (saved.mcpOperationId !== operationId || actual?.revision !== saved.revision) throw new ProjectCopyError('/source_8d99fb8d855920bfa2365b6a', 'Verify the saved native chat draft.')
       return { state: 'committed' as const, result: actual }
     }
   }

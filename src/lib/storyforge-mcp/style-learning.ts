@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useUserStyleStore } from '../../stores/user-style'
@@ -29,7 +30,7 @@ export interface McpStyleReview {
   digest: string
 }
 
-const changed = () => new McpActionError('conflict', 'The authorized Work’s style-learning input or run changed. Inspect it again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_5f8ca69deebd207a81e7c16e', 'The authorized Work’s style-learning input or run changed. Inspect it again.'))
 
 export async function readMcpStyleStatus(owner: Owner) {
   assertMcpNarrativeWorkbenchOwner(owner)
@@ -98,7 +99,7 @@ export async function startMcpStyle(owner: Owner, auth: McpAuthorization, input:
   const native = await generateStyleLearningCandidateV1({ scope: owner.scope, chapterIds: input.chapterIds, expectedInputHash: input.inputHash,
     aiConfig: useAIConfigStore.getState().config, signal: auth.signal, assertBeforeModel, onRunCreated })
   const result = await readMcpStyleRun(await readAuthorizedWorkspace(auth), native.snapshot.run.id)
-  if (result.candidateHash !== native.candidate.candidateHash) throw new Error('The native style candidate could not be read back.')
+  if (result.candidateHash !== native.candidate.candidateHash) throw new ProjectCopyError('/source_9ca05804bd8b98d3ccfb73e8', 'The native style candidate could not be read back.')
   return result
 }
 

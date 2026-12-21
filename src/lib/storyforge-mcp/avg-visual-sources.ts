@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { avgMediaProductionEnabledV2 } from '../avg/assembly-contract'
 import { readAvgHistoricalImageCandidatesV5 } from '../avg/media-candidate-preview-v5'
@@ -24,7 +25,7 @@ type Owner = WorkspaceOwnershipResolution
 type Reference = McpToolArguments['storyforge_avg_authoring_reference_read']
 type History = McpToolArguments['storyforge_avg_authoring_visual_history_read']
 type Change = McpToolArguments['storyforge_avg_authoring_visual_plan_change']
-const changed = () => new McpActionError('conflict', 'Review the original AVG visual source, image binding and current Brief again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_72251bfb55506400580391a6', 'Review the original AVG visual source, image binding and current Brief again.'))
 
 export async function listMcpAvgReferences(owner: Owner, beforeId?: number) {
   if (!avgMediaProductionEnabledV2()) throw mcpUnavailable()
@@ -145,6 +146,6 @@ export async function saveMcpAvgVisualChange(owner: Owner, auth: McpAuthorizatio
   if (preview.unchanged && result.brief?.briefHash === hash) return { state: 'completed' as const, result: {
     productionId: input.productionId, briefHash: hash, briefRevision: result.brief.revision, sourcePlanHash: result.brief.sourcePlanHash, unchanged: true } }
   const receipt = await recoverMcpAvgVisualPreparation(authorized, operationId)
-  if (!receipt || receipt.productionId !== input.productionId || receipt.briefHash !== hash) throw new Error('The revised AVG visual Brief could not be verified.')
+  if (!receipt || receipt.productionId !== input.productionId || receipt.briefHash !== hash) throw new ProjectCopyError('/source_23da979ee5f148da682da5bd', 'The revised AVG visual Brief could not be verified.')
   return { state: 'committed' as const, result: receipt }
 }

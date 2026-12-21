@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -25,7 +26,7 @@ export interface McpStyleCalibrationReview {
   verdict?: 'closer' | 'needs-adjustment'
 }
 
-const changed = () => new McpActionError('conflict', 'The reviewed style calibration or its active profile changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_b0e0aedb09e454a485a0cef4', 'The reviewed style calibration or its active profile changed.'))
 
 async function calibrationPlan(owner: Owner, input: Preview) {
   const profile = await currentStyleProfile(owner, input.profileRevision)
@@ -93,7 +94,7 @@ export class McpStyleCalibrationDrafts {
     const draft = this.read(owner, input)
     await currentStyleProfile(owner, input.profileRevision)
     const result = (input.resultText ?? draft.draft).trim()
-    if (!result) throw new McpActionError('invalid_input', 'Enter a calibration result before saving.')
+    if (!result) throw new McpActionError('invalid_input', new ProjectCopyText('/source_de6f87c1c3f8a13a08cc222c', 'Enter a calibration result before saving.'))
     return { action: input.save.kind, digest: draft.draftHash, source: draft.sourceText, result,
       note: input.save.note, ...(input.save.kind === 'feedback' && { verdict: input.save.verdict }) }
   }
@@ -108,7 +109,7 @@ export class McpStyleCalibrationDrafts {
     }
     const pair = createStyleRevisionPair({ chapterTitle: '互动校准样本', beforeText: review.source!,
       afterText: review.result!, authorNote: input.save.note })
-    if (!pair) throw new McpActionError('invalid_input', 'Choose a result that differs from the original source before saving a sample.')
+    if (!pair) throw new McpActionError('invalid_input', new ProjectCopyText('/source_addb682503ccd62c1301eba1', 'Choose a result that differs from the original source before saving a sample.'))
     return commitMcpStyleProfileEdit(owner, auth, profile, { kind: 'capture-pair', pair }, operationId)
   }
 }

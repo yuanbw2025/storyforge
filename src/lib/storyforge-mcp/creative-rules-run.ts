@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { usePromptStore } from '../../stores/prompt'
@@ -23,7 +24,7 @@ type Start = McpToolArguments['storyforge_work_creative_rules_run_start']
 type Read = McpToolArguments['storyforge_work_creative_rules_run_read']
 type Change = McpToolArguments['storyforge_work_creative_rules_run_change']
 const skillId = 'world-origin.creative-rules' as const
-const changed = () => new McpActionError('conflict', 'The native creative rules source, selected group, prompt or candidate changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_70711339d45b873f7bd7fdaa', 'The native creative rules source, selected group, prompt or candidate changed.'))
 export const creativeRulesMcpModelCategory = AGENT_ROLE_CATEGORIES['world-origin'] + '.creative-rules'
 
 export async function describeMcpCreativeRulesSource(owner: Owner, input: Source) {
@@ -33,7 +34,7 @@ export async function describeMcpCreativeRulesSource(owner: Owner, input: Source
 
 export async function previewMcpCreativeRulesRun(owner: Owner, input: Start) {
   const [rules, source] = await Promise.all([readMcpCreativeRules(owner), readMcpMasterAuthoringSource(owner, skillId, input.worldGroupId)])
-  if (source.requiresGroup) throw new McpActionError('invalid_input', 'Select the native World group for this Work model request.')
+  if (source.requiresGroup) throw new McpActionError('invalid_input', new ProjectCopyText('/source_904e2fc1714cb8bd2da9ed65', 'Select the native World group for this Work model request.'))
   if (rules.expectedRevision !== input.expectedRevision || source.sourceHash !== input.sourceHash || source.pendingRunId || source.pendingOtherCandidate) throw changed()
   const worldGroupId = source.group?.id ?? null
   const prompts = usePromptStore.getState()
@@ -95,7 +96,7 @@ export async function previewMcpCreativeRulesCandidate(owner: Owner, input: Chan
     const draft = input.change.kind === 'revise' ? input.change.draft : candidate.draft
     try {
       if (parseCreativeRulesCandidateDraftV1(draft).field !== summary.field || (input.change.kind === 'revise' && draft === candidate.draft)) throw changed()
-    } catch { throw new McpActionError('invalid_input', 'Revise only the original creative rules field using its registered shape.') }
+    } catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_dc91144694bfac296eda99bc', 'Revise only the original creative rules field using its registered shape.')) }
   }
   const review: McpCreativeRulesApproval = { title: owner.work.title, action: input.change.kind, recordId: base.id,
     before: { field: summary.field, value: base.values[summary.field] }, originalText: candidate.draft,
@@ -146,7 +147,7 @@ export async function decideMcpCreativeRulesRun(owner: Owner, auth: McpAuthoriza
     } else if (input.change.kind === 'adopt') await commitMasterAgentCandidateAdoptionV1(ref)
     else await rejectMasterAgentCandidateV1(ref)
     const result = await recoverMcpCreativeRulesDecision(owner, input.runId, operationId)
-    if (!result) throw new Error('The native creative rules decision could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_acfccfdaf5d3a2b7ddb32b7d', 'The native creative rules decision could not be verified.')
     return result
   })
 }

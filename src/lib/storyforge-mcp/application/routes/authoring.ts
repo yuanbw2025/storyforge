@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import {
   assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable,
   readAuthorizedWorkspace,
@@ -339,7 +340,7 @@ export const authoringActions: readonly ActionRoute[] = [
     const native = await import('../../inspiration')
     const artifact = command.name === 'storyforge_work_inspiration_read'
       ? await native.readMcpInspirationItem(owner, command.args.item) : await native.readMcpInspirationRunArtifact(owner, command.args)
-    if ('previewHash' in artifact && artifact.previewHash !== pending.inspirationApprovalHash) throw new McpActionError('conflict', 'The exact inspiration attachment changed. Review the new source.')
+    if ('previewHash' in artifact && artifact.previewHash !== pending.inspirationApprovalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_7b886ac8dcb42116e9e374e7', 'The exact inspiration attachment changed. Review the new source.'))
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(new Blob([artifact.content], { type: artifact.type }), artifact.filename, app.auth.signal)
     return { state: 'completed', result: { attachment } }
@@ -347,7 +348,7 @@ export const authoringActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_work_inspiration_version_export', async ({ app, owner, pending }, command) => {
     const { exportMcpInspirationVersion } = await import('../../inspiration')
     const original = await exportMcpInspirationVersion(owner, command.args)
-    if (original.previewHash !== pending.inspirationApprovalHash) throw new McpActionError('conflict', 'The native inspiration export changed. Review the new file.')
+    if (original.previewHash !== pending.inspirationApprovalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_a8dd15bf389a969f517638bf', 'The native inspiration export changed. Review the new file.'))
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(new Blob([original.content], { type: original.type }), original.filename, app.auth.signal)
     return { state: 'completed', result: { attachment } }
@@ -460,7 +461,7 @@ export const authoringActions: readonly ActionRoute[] = [
     const { preview, previewHash } = await previewMcpEntityRename(owner, app.auth, command.args)
     const approved = pending.authorText?.entityRename
     if (!approved || preview.entity.name !== approved.oldName || preview.newName !== approved.newName) {
-      throw new McpActionError('conflict', 'The selected entity changed after the author reviewed it.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_9497a72f6ba5352adb411853', 'The selected entity changed after the author reviewed it.'))
     }
     const { baseline: _baseline, ...details } = preview
     const result = { previewHash, entity: preview.entity, newName: preview.newName, blockers: preview.blockers,

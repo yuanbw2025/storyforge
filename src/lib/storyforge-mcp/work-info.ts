@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify } from '../agent/run/hash'
 import { WORK_INFO_WORD_TARGET, type WorkInfoFields } from '../authoring/work-info'
@@ -23,7 +24,7 @@ const fieldLabels: Record<InfoField, string> = {
 function requireNativeWorkInfo(work: Work, expectedUpdatedAt?: number) {
   if (effectiveWorkKind(work) !== 'novel' || effectiveNovelProfile(work) !== 'long') throw mcpUnavailable()
   if (expectedUpdatedAt !== undefined && work.updatedAt !== expectedUpdatedAt) {
-    throw new McpActionError('conflict', 'The original Work changed. Read its current information before requesting a new review.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_0af1ad18a0b644f531fbc3d7', 'The original Work changed. Read its current information before requesting a new review.'))
   }
   return work
 }
@@ -57,7 +58,7 @@ function validateNewGenres(current: string[], proposed: string[]) {
   for (const genre of proposed) {
     const count = (selected.get(genre) ?? 0) + 1
     if (count > Math.max(genreLabels.has(genre) ? 1 : 0, allowance.get(genre) ?? 0)) {
-      throw new McpActionError('invalid_input', 'Choose new genres from the native list and select each new genre once.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_0f3cb4f1d8df86fc021459d3', 'Choose new genres from the native list and select each new genre once.'))
     }
     selected.set(genre, count)
   }
@@ -66,12 +67,12 @@ function validateNewGenres(current: string[], proposed: string[]) {
 function requestedFields(work: Work, { expectedUpdatedAt, patch }: InfoChange) {
   requireNativeWorkInfo(work, expectedUpdatedAt)
   const fields = (Object.keys(fieldLabels) as InfoField[]).filter(key => patch[key] !== undefined)
-  if (!fields.length) throw new McpActionError('invalid_input', 'Choose at least one Work information field.')
+  if (!fields.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_1c775b5538f8f539e5f9b8c9', 'Choose at least one Work information field.'))
   if (patch.genres !== undefined) validateNewGenres(work.genres, patch.genres)
   const target = patch.targetWordCount
   const { min, max, step } = WORK_INFO_WORD_TARGET
   if (target !== undefined && target !== work.targetWordCount && (target < min || target > max || (target - min) % step !== 0)) {
-    throw new McpActionError('invalid_input', 'Use a word target selectable in the native Work information form.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_df9a880218868b40db71f6bd', 'Use a word target selectable in the native Work information form.'))
   }
   return fields
 }
@@ -103,7 +104,7 @@ export async function commitMcpWorkInfo(auth: McpAuthorization, owner: Owner, in
       tables: [db.workNoteOperationReceipts],
       record(saved, transaction) {
         const written = Object.fromEntries(fields.map(key => [key, saved[key]])) as Partial<WorkInfoFields>
-        if (canonicalStringify(written) !== canonicalStringify(input.patch)) throw Error('The original Work information could not be verified.')
+        if (canonicalStringify(written) !== canonicalStringify(input.patch)) throw new ProjectCopyError('/source_3748170188f8d6fb866c8889', 'The original Work information could not be verified.')
         return recordMcpWorkEdit(auth, transaction, operation, { change: 'set-work-info', work: describeWorkInfo(saved), written })
       },
     })

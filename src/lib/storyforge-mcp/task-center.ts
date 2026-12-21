@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { matchesHomeTaskFilter, runSummary, runWorkPath } from '../home/catalog'
@@ -36,7 +37,7 @@ export async function readMcpWorkTask(owner: Owner, input: McpToolArguments['sto
   const { runId, beforeSequence } = input
   const run = await readWorkRun(owner, runId)
   if (beforeSequence !== undefined && beforeSequence > run.lastSequence) {
-    throw new McpActionError('conflict', 'The requested cursor is ahead of this native task.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_93c7ab927e629b96cef46b80', 'The requested cursor is ahead of this native task.'))
   }
   const last = beforeSequence === undefined ? run.lastSequence : beforeSequence - 1
   const rows = last > 0 ? await db.agentRunEvents.where('[runId+sequence]').between([runId, 1], [runId, last], true, true)
@@ -48,7 +49,7 @@ export async function readMcpWorkTask(owner: Owner, input: McpToolArguments['sto
 
 export async function previewMcpOpenWorkTask(owner: Owner, input: McpToolArguments['storyforge_work_task_center_open']) {
   const task = await readWorkRun(owner, input.runId)
-  if (task.lastSequence !== input.expectedLastSequence) throw new McpActionError('conflict', 'The native task advanced. Read its current sequence.')
+  if (task.lastSequence !== input.expectedLastSequence) throw new McpActionError('conflict', new ProjectCopyText('/source_2b89111ea6d96c9003b16a86', 'The native task advanced. Read its current sequence.'))
   const path = input.view === 'workbench' ? runWorkPath(owner, task) : '/home/tasks?run=' + input.runId
   return { path, task: summarizeRun(task), title: runSummary(task).title }
 }

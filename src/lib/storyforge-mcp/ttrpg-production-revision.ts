@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -19,7 +20,7 @@ type Source = McpToolArguments['storyforge_ttrpg_production_revision_source']
 type Preview = McpToolArguments['storyforge_ttrpg_production_revision_preview']
 type Apply = McpToolArguments['storyforge_ttrpg_production_revision_apply']
 type Kind = Preview['change']['kind']
-const changed = () => new McpActionError('conflict', 'Read the current tabletop revision choices and exact proposal again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_0ee74750fba17884d328c69e', 'Read the current tabletop revision choices and exact proposal again.'))
 
 async function readRevisionTarget(owner: Owner, input: Options) {
   const production = await requireMcpProduction(owner, input.productionId)

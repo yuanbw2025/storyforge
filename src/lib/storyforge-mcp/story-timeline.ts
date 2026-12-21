@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -22,7 +23,7 @@ type Saved = StoryTimelineEvent & { id: number }
 export type StoryTimelineReview = { title: string; action: Write['change']['action'] | 'read'; before?: object; after?: object;
   chapter?: { id: number; title: string }; affected?: McpCascadeReview }
 
-const changed = () => new McpActionError('conflict', 'The native story timeline item or chapter changed. Read the latest revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_b4f7bcc28b36fc932d14fe84', 'The native story timeline item or chapter changed. Read the latest revision.'))
 const defaultEvent = { title: '新事件', importance: 2 }
 
 async function timelineRows(owner: Owner) {
@@ -114,7 +115,7 @@ export async function writeMcpStoryTimeline(owner: Owner, auth: McpAuthorization
       const actual = await db.storyTimelineEvents.get(row.id)
       if (change.action === 'remove' ? actual !== undefined : !actual || !await assertRecordInScope(scope, 'storyTimelineEvents', actual, { owner: 'work' }) ||
         Object.entries(plan.patch ?? {}).some(([key, value]) => Reflect.get(actual, key) !== value)) {
-        throw Error('The original story timeline result could not be verified.')
+        throw new ProjectCopyError('/source_a8bd49a6cb4ff846e662718f', 'The original story timeline result could not be verified.')
       }
       const affected = await verifyMcpRegisteredCascade(plan.cascade)
       const postStateHash = await Dexie.waitFor(hashCanonicalValue(actual ?? { removedEventId: row.id, affected }))
@@ -128,6 +129,6 @@ export async function writeMcpStoryTimeline(owner: Owner, auth: McpAuthorization
   else if (change.action === 'edit') await store.updateEvent(change.eventId, plan.patch!, authority)
   else await store.deleteEvent(change.eventId, authority)
   const result = await recoverMcpStoryTimelineChange(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original story timeline receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_75e4dbdfe67213aad87b0562', 'The original story timeline receipt could not be verified.')
   return result
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { recoverTtrpgOpenTableGatesV1, recoverTtrpgOpenTableResponseV1, repairTtrpgOpenTableHumanNarrationV1,
@@ -8,7 +9,7 @@ import { assertOpenViewCurrent, listMcpTtrpgOpenSeats, readMcpTtrpgOpenTable, ta
 
 type Args = McpToolArguments['storyforge_ttrpg_open_table_recover']
 function stale(): never {
-  throw new McpActionError('conflict', 'Reopen the current seat’s pending repairs and select the exact original.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_c5888f64814334fff594e9f7', 'Reopen the current seat’s pending repairs and select the exact original.'))
 }
 
 // A run ID or a candidate digest is not authority. Only an entry returned by this

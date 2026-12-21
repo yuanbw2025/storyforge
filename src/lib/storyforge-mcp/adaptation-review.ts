@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -30,7 +31,7 @@ async function readIssue(owner: Owner, input: IssueReference, transaction: Trans
   const root = await readMcpAdaptationRoot(owner, transaction)
   if (root.medium !== 'comic' && root.medium !== 'screenplay') throw mcpUnavailable()
   if (root.revision !== input.adaptationRevision || root.activeSourceManifestHash !== input.manifestHash) {
-    throw new McpActionError('conflict', 'Read the current production state before reviewing this finding.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_5f32c579016de40790d8ea6c', 'Read the current production state before reviewing this finding.'))
   }
   const table = transaction.table<ComicReviewIssueV1 | ScreenplayReviewIssueV1, number>(
     root.medium === 'comic' ? db.comicReviewIssues.name : db.screenplayReviewIssues.name)
@@ -39,7 +40,7 @@ async function readIssue(owner: Owner, input: IssueReference, transaction: Trans
     || found.adaptationProjectId !== root.id || found.manifestVersion !== root.activeSourceManifestVersion) throw mcpUnavailable()
   const issue = { ...found, id: found.id }
   const issueHash = hashCanonicalValueInTransactionV1(issue)
-  if (issueHash !== input.issueHash) throw new McpActionError('conflict', 'The finding changed. Read its current reference from the production status.')
+  if (issueHash !== input.issueHash) throw new McpActionError('conflict', new ProjectCopyText('/source_e0ba6f72b2402767fcb4287d', 'The finding changed. Read its current reference from the production status.'))
   const authorReason = root.medium === 'screenplay' ? await readScreenplayAuthorDraft(owner.scope, reasonKey(issue), transaction) : null
   const evidence = { adaptationId: root.id, adaptationRevision: root.revision, manifestHash: input.manifestHash,
     medium: root.medium, issueHash, issue, authorReason }
@@ -48,13 +49,13 @@ async function readIssue(owner: Owner, input: IssueReference, transaction: Trans
 
 function checkDismissal(current: Awaited<ReturnType<typeof readIssue>>, input: Dismiss) {
   if (current.root.status === 'complete' || current.evidence.issue.status !== 'open') {
-    throw new McpActionError('conflict', 'Only an open finding in an editable production draft can be dismissed.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_7fd45de1996bdbfe5f8ef284', 'Only an open finding in an editable production draft can be dismissed.'))
   }
   if (current.root.medium === 'comic' && input.reason !== undefined) {
-    throw new McpActionError('invalid_input', 'Dismiss this comic finding using its native issue reference.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_2ab64be883e4c756c6936cca', 'Dismiss this comic finding using its native issue reference.'))
   }
   if (current.root.medium === 'screenplay' && !input.reason?.trim()) {
-    throw new McpActionError('invalid_input', 'Enter the reason the screenplay author keeps the current scene.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_4b856bb6db38227dbd59e879', 'Enter the reason the screenplay author keeps the current scene.'))
   }
 }
 
@@ -74,7 +75,7 @@ export async function recoverMcpAdaptationDismissal(owner: Owner, operationId: s
 }
 
 export async function dismissMcpAdaptationIssue(owner: Owner, auth: McpAuthorization, input: Dismiss, reviewHash: string, operationId: string) {
-  const stale = () => new McpActionError('conflict', 'The native review finding or its author reason changed during approval.')
+  const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_2b742e04c7886551f9920d99', 'The native review finding or its author reason changed during approval.'))
   if ((await prepareMcpAdaptationIssue(owner, input, true)).reviewHash !== reviewHash) throw stale()
   const { scope, project } = owner
   const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '改编审查问题驳回前', 'manual', project.workspaceUid,
@@ -94,7 +95,7 @@ export async function dismissMcpAdaptationIssue(owner: Owner, auth: McpAuthoriza
     const updated = await Dexie.waitFor<ScreenplayReviewIssueV1 | ComicReviewIssueV1>(update({ scope, issueId: issue.id, status: 'dismissed' }, transaction))
     const actual = await Dexie.waitFor(readIssue(owner, { ...input, issueHash: hashCanonicalValueInTransactionV1(updated) }, transaction))
     if (actual.evidence.issue.status !== 'dismissed' || actual.evidence.authorReason !== (input.reason ?? null)) {
-      throw Error('The native finding and author dismissal could not be verified.')
+      throw new ProjectCopyError('/source_2c94354998ec3ad1370cca80', 'The native finding and author dismissal could not be verified.')
     }
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1,
       postStateHash: actual.reviewHash, adaptationDismissal: { adaptationId: current.root.id, medium, issueId: issue.id,
@@ -103,6 +104,6 @@ export async function dismissMcpAdaptationIssue(owner: Owner, auth: McpAuthoriza
     }, transaction)
   })
   const result = await recoverMcpAdaptationDismissal(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native review dismissal receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_52958bda0eee6de1d6d20f39', 'The native review dismissal receipt could not be verified.')
   return result
 }

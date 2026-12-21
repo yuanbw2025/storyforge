@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
@@ -31,12 +32,12 @@ type Candidate = McpToolArguments['storyforge_character_lifecycle_candidate_read
 type Revise = McpToolArguments['storyforge_character_lifecycle_revise']
 type Decide = McpToolArguments['storyforge_character_lifecycle_decide']
 
-const changed = () => new McpActionError('conflict', 'Read the current native character status, evidence or candidate revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_0678190b2d72ebfb33dec088', 'Read the current native character status, evidence or candidate revision.'))
 
 export async function getMcpCharacterLifecycleSource(owner: Owner, input: Source) {
   assertMcpNarrativeWorkbenchOwner(owner)
   if (input.evidenceChapterId == null && input.evidenceStoryArcId == null) {
-    throw new McpActionError('invalid_input', 'Select a native chapter or story arc as evidence.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_4707a2f180b3b305e26a57fa', 'Select a native chapter or story arc as evidence.'))
   }
   const source = await readMcpMasterAuthoringSource(owner, skill, input.worldGroupId)
   if (source.requiresGroup) return { ...source, review: null }
@@ -67,7 +68,7 @@ export async function previewMcpCharacterLifecycle(owner: Owner, input: Generate
   const native = await getMcpCharacterLifecycleSource(owner, input)
   if (!native.review || native.sourceHash !== input.sourceHash || native.pendingRunId || native.pendingOtherCandidate) throw changed()
   const model = resolveRequestConfig(useAIConfigStore.getState().config, { category: CHARACTER_LIFECYCLE_MCP_MODEL })
-  if (!isAIConfigReady(model.config)) throw new McpActionError('conflict', 'Set the native character lifecycle model in StoryForge.')
+  if (!isAIConfigReady(model.config)) throw new McpActionError('conflict', new ProjectCopyText('/source_eff76fdcafa8d49d45b87fcd', 'Set the native character lifecycle model in StoryForge.'))
   return { ...native, review: native.review }
 }
 
@@ -98,7 +99,7 @@ export async function startMcpCharacterLifecycle(owner: Owner, auth: McpAuthoriz
       characterLifecycleModelAuthority: { config, assertMayDispatch },
       onDurableBoundary: async boundary => { if (boundary.type === 'step.scheduled') await onRun(boundary.runId) } })
     const current = await readMcpCharacterLifecycleRun(await readAuthorizedWorkspace(auth), generated.runId)
-    if (current.summary.stepState !== 'awaiting_confirmation' || !current.candidate) throw new Error('The native lifecycle candidate could not be read back.')
+    if (current.summary.stepState !== 'awaiting_confirmation' || !current.candidate) throw new ProjectCopyError('/source_8a8b00ad018ee79bf509e721', 'The native lifecycle candidate could not be read back.')
     return current.summary
   })
 }
@@ -127,9 +128,9 @@ export async function previewMcpCharacterLifecycleDecision(owner: Owner, input: 
     const proposed = { ...current.draft, ...input.fields }
     let serialized
     try { serialized = serializeCharacterLifecycleCandidateV1(proposed, current.base) }
-    catch { throw new McpActionError('invalid_input', 'The proposed text does not satisfy the native lifecycle candidate contract.') }
+    catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_7264167c6f6fcf936c2e4c0f', 'The proposed text does not satisfy the native lifecycle candidate contract.')) }
     if (serialized === serializeCharacterLifecycleCandidateV1(current.draft, current.base)) {
-      throw new McpActionError('invalid_input', 'Provide a change to the saved candidate text.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_f6a06eff7ca4c7e0dbb445d1', 'Provide a change to the saved candidate text.'))
     }
     return { ...current, proposed: parseCharacterLifecycleCandidateV1(serialized, current.base), serialized }
   }
@@ -150,7 +151,7 @@ export async function reviseMcpCharacterLifecycle(owner: Owner, auth: McpAuthori
       }) },
     })
     const proof = await recoverMcpCharacterLifecycleRevision(owner, operationId)
-    if (!proof || proof.snapshotId !== snapshotId || proof.candidateHash !== candidateHash) throw new Error('The original lifecycle revision could not be verified.')
+    if (!proof || proof.snapshotId !== snapshotId || proof.candidateHash !== candidateHash) throw new ProjectCopyError('/source_9872e4dfc78cd8aebad1fcc5', 'The original lifecycle revision could not be verified.')
     return proof
   })
 }
@@ -178,7 +179,7 @@ export async function decideMcpCharacterLifecycle(owner: Owner, auth: McpAuthori
     const result = await recoverMcpCharacterLifecycleRun(await readAuthorizedWorkspace(auth), input.runId, input.decision)
     if (result?.state === 'committed') await useCharacterStore.getState().loadAll(owner.scope).catch(() => undefined)
     if (result?.state === 'committed' || result?.state === 'cancelled') return result
-    throw new Error('The native lifecycle decision could not be verified.')
+    throw new ProjectCopyError('/source_e6eb9616c99fbd41d51e290f', 'The native lifecycle decision could not be verified.')
   })
 }
 

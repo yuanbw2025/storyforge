@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { readInstanceAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
@@ -190,9 +191,9 @@ export async function recordMcpChatMemoryCandidate(owner: Owner, auth: McpAuthor
       assertSameChatSave(session, native.session)
     } })
   const { event } = committed
-  if (event?.type !== 'interaction.memory.proposed' || event.commandId !== candidate.commandId) throw Error('The original memory proposal could not be verified.')
+  if (event?.type !== 'interaction.memory.proposed' || event.commandId !== candidate.commandId) throw new ProjectCopyError('/source_c2c619029c8a04d684c1c1fd', 'The original memory proposal could not be verified.')
   const result = await getMcpChatMemoryRun(await readAuthorizedWorkspace(auth), input.sessionId, input.runId)
-  if (result.state !== 'committed') throw Error('The original memory proposal receipt could not be verified.')
+  if (result.state !== 'committed') throw new ProjectCopyError('/source_80de63053aa2a41ae6f5eb0f', 'The original memory proposal receipt could not be verified.')
   return result
 }
 

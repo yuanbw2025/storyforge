@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -39,7 +40,7 @@ function authoringTables() {
 }
 
 function staleAuthoring() {
-  return new McpActionError('conflict', 'Review the current short-novel manuscript, production and working draft again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_556ac5f688fc29259a96b4f1', 'Review the current short-novel manuscript, production and working draft again.'))
 }
 
 async function readAuthoringSource({ scope }: Owner) {
@@ -57,7 +58,7 @@ type AuthoringSource = Awaited<ReturnType<typeof readAuthoringSource>>
 function prepareChange(owner: Owner, change: Write['change'], { production, manuscript }: AuthoringSource) {
   const target = { scope: owner.scope, expectedRevision: production.revision }
   if ((change.type === 'reopen') !== (production.phase === 'complete')) {
-    throw new McpActionError('conflict', 'This action requires the matching editable or completed short novel.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_538b311383145c8cca42515c', 'This action requires the matching editable or completed short novel.'))
   }
   switch (change.type) {
     case 'brief': {
@@ -66,12 +67,12 @@ function prepareChange(owner: Owner, change: Write['change'], { production, manu
       return { proposed: brief, apply: () => confirmShortNovelBriefV1({ ...target, brief }) }
     }
     case 'story-design': {
-      if (!production.briefConfirmedAt) throw new McpActionError('conflict', 'Confirm creative intent in this short novel first.')
+      if (!production.briefConfirmedAt) throw new McpActionError('conflict', new ProjectCopyText('/source_a81d2181549beb857aa612b0', 'Confirm creative intent in this short novel first.'))
       const storyDesign = parseShortNovelStoryDesignV1(change.value)
       return { proposed: storyDesign, apply: () => confirmShortNovelStoryDesignV1({ ...target, storyDesign }) }
     }
     case 'scene-plan': {
-      if (!production.designConfirmedAt) throw new McpActionError('conflict', 'Confirm story design in this short novel first.')
+      if (!production.designConfirmedAt) throw new McpActionError('conflict', new ProjectCopyText('/source_4e4708999478b7259497a81d', 'Confirm story design in this short novel first.'))
       const plan = parseShortNovelChapterPlanV1(change.value)
       assertShortNovelPlanTargetsV1(plan, manuscript)
       return { proposed: plan, apply: () => adoptShortNovelChapterPlanV1({ ...target, plan }) }
@@ -84,7 +85,7 @@ function prepareChange(owner: Owner, change: Write['change'], { production, manu
     case 'decide-issue': {
       const issue = production.latestReview?.issues.find(item => item.stableKey === change.issueKey)
       if (!issue) throw mcpUnavailable()
-      if (issue.status !== 'open') throw new McpActionError('conflict', 'This review issue is already closed.')
+      if (issue.status !== 'open') throw new McpActionError('conflict', new ProjectCopyText('/source_2aee93e72456cce3c2b03ba1', 'This review issue is already closed.'))
       return { proposed: { ...issue, status: change.decision }, apply: () => resolveShortNovelReviewIssueV1({ ...target, ...change }) }
     }
     case 'reopen':
@@ -154,13 +155,13 @@ export async function writeMcpShortNovelAuthoring(owner: Owner, auth: McpAuthori
     const { production, manuscript, sourceHash } = await readAuthoringSource(owner)
     if (production.id !== applied.id || production.revision !== plan.source.production.revision + 1
       || production.revision !== applied.revision || production.currentReleaseId !== plan.source.production.currentReleaseId) {
-      throw Error('The native short-novel edit could not be verified.')
+      throw new ProjectCopyError('/source_110747adcbb17acb34455778', 'The native short-novel edit could not be verified.')
     }
     const change = args.change
     const issue = change.type === 'decide-issue' ? production.latestReview?.issues.find(item => item.stableKey === change.issueKey) : undefined
     if ((change.type === 'decide-issue' && issue?.status !== change.decision)
       || (change.type === 'reopen' && (production.phase !== 'review' || manuscript.work.status !== 'drafting'))) {
-      throw Error('The native short-novel action could not be verified.')
+      throw new ProjectCopyError('/source_1b87c150dc1d34301c4a61b1', 'The native short-novel action could not be verified.')
     }
     let changedRecords = 2 // The production root and the Work status are written by each native action.
     if (change.type === 'scene-plan') {
@@ -177,6 +178,6 @@ export async function writeMcpShortNovelAuthoring(owner: Owner, auth: McpAuthori
     }, transaction)
   })
   const saved = await recoverMcpShortNovelAuthoring(owner, operationId)
-  if (!saved || saved.snapshotId !== snapshotId) throw Error('The native short-novel receipt could not be verified.')
+  if (!saved || saved.snapshotId !== snapshotId) throw new ProjectCopyError('/source_04288b5019f0a4484117264a', 'The native short-novel receipt could not be verified.')
   return saved
 }

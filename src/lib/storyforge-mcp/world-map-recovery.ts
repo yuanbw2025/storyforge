@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import {
   applyWorldMapConfigRecoveryV1, readWorldMapConfigRecoveryReceiptV1, type WorldMapConfigCandidateV1,
@@ -18,7 +19,7 @@ export type McpWorldMapRecoveryReview = {
 }
 
 function changed() {
-  return new McpActionError('conflict', 'The native map run or its target changed. Read its current recovery status again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_1cfc830b32e22bc74551bf00', 'The native map run or its target changed. Read its current recovery status again.'))
 }
 
 export async function prepareMcpWorldMapRecovery(owner: Owner, input: Input): Promise<McpWorldMapRecoveryReview> {

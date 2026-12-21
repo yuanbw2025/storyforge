@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
 import { type QueryRoute, type ActionRoute, query, workspaceAction } from '../routing'
@@ -192,7 +193,7 @@ export const chatActions: readonly ActionRoute[] = [
     const { readMcpChatContext } = await import('../../chat-narrative')
     const { title, blob, hash } = await readMcpChatContext(owner, command.args, app.auth.signal)
     if (pending.target !== title || pending.chatPlayer?.context?.hash !== hash) {
-      throw new McpActionError('conflict', 'The historical player view changed during confirmation.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_32226c77cacd6011a104f08f', 'The historical player view changed during confirmation.'))
     }
     const { sessionId, runId } = command.args
     const attachment = await app.attachments.add(blob, 'chat-context-' + sessionId + '-' + runId + '.json',

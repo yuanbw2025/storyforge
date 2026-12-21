@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -21,7 +22,7 @@ type Edit = McpToolArguments['storyforge_document_reference_edit']
 type Remove = McpToolArguments['storyforge_document_reference_remove'] | McpToolArguments['storyforge_document_reference_analysis_discard']
 
 function conflict() {
-  return new McpActionError('conflict', 'The native bookshelf record or selected analysis changed. Read its current revision.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_1a858b4d1ac50fa799e3dac9', 'The native bookshelf record or selected analysis changed. Read its current revision.'))
 }
 
 function visible(reference: Reference) {
@@ -48,7 +49,7 @@ export async function readMcpImportedReferenceRecord(owner: Owner, args: McpTool
 }
 
 export async function prepareMcpReferenceRecordEdit(owner: Owner, args: Edit) {
-  if (!Object.keys(args.changes).length) throw new McpActionError('invalid_input', 'Choose at least one native bookshelf field to edit.')
+  if (!Object.keys(args.changes).length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_2409ae62e9a60f72cff0a307', 'Choose at least one native bookshelf field to edit.'))
   const before = await readMcpReferenceRecord(owner, args)
   return { ...before, reviewHash: hashCanonicalValueInTransactionV1({ value: before.value, changes: args.changes }) }
 }
@@ -85,7 +86,7 @@ export async function editMcpReferenceRecord(owner: Owner, auth: McpAuthorizatio
     } },
   })
   const result = await recoverMcpReferenceRecord(owner, operationId, 'edit')
-  if (!result || result.snapshotId !== snapshotId) throw Error('The saved bookshelf edit could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_8a9fd747b5d9a0228634c03b', 'The saved bookshelf edit could not be verified.')
   return result
 }
 
@@ -141,7 +142,7 @@ export async function removeMcpReferenceRecord(owner: Owner, auth: McpAuthorizat
   if ('runId' in args) await discardReferenceAnalysisRun(args.runId, review)
   else await deleteReferenceWithAnalysis(args.referenceId, review)
   const result = await recoverMcpReferenceRecord(owner, operationId, 'remove')
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native bookshelf removal could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_0f982894ee4d192fac7030fc', 'The native bookshelf removal could not be verified.')
   const store = useReferenceStore.getState()
   if (!('runId' in args) && store.loadedScope?.projectId === owner.scope.projectId && store.loadedScope.workId === owner.scope.workId) {
     await store.loadAll(owner.scope).catch(() => undefined)

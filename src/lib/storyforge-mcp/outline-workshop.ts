@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import { flushSync } from 'react-dom'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -24,8 +25,8 @@ type Read = McpToolArguments['storyforge_work_scene_outline_workshop_read']
 type Change = McpToolArguments['storyforge_work_scene_outline_workshop_change']
 type Operation = { id: string; expiresAt: number }
 
-const conflict = () => new McpActionError('conflict', 'The native outline workshop, chapter or its saved sources changed.')
-const invalid = () => new McpActionError('invalid_input', 'This action is unavailable at the current native workshop step.')
+const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_cf6e807f68bbec1a222732d6', 'The native outline workshop, chapter or its saved sources changed.'))
+const invalid = () => new McpActionError('invalid_input', new ProjectCopyText('/source_b0b92c893e7e166800058e86', 'This action is unavailable at the current native workshop step.'))
 
 function textParts(snapshot: OutlineWorkshopSnapshot) {
   const stage = snapshot.stage
@@ -63,7 +64,7 @@ async function checked(owner: Owner, input: { nodeId: number; expectedRevision: 
   const outline = await getMcpSceneOutline(owner, input.nodeId)
   const view = readMounted(owner, outline)
   if (view.summary.revision !== input.expectedRevision) throw conflict()
-  if (!view.view) throw new McpActionError('conflict', 'Open the original chapter editor in the authorizing StoryForge window.')
+  if (!view.view) throw new McpActionError('conflict', new ProjectCopyText('/source_b118a37502ca8772fb3768cf', 'Open the original chapter editor in the authorizing StoryForge window.'))
   return { ...view, outline, view: view.view }
 }
 

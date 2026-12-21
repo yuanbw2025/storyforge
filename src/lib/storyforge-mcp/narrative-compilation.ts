@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
@@ -70,7 +71,7 @@ export async function previewMcpNarrativeCompilation(owner: Owner, auth: McpAuth
   assertPreview(owner, auth)
   const plan = selection(owner, input)
   const base = input.base ? await checkedRevision(owner, input.base) : undefined
-  if (base && JSON.parse(base.manifestJson).version !== 4) throw new McpActionError('invalid_input', 'The comparison baseline must be a frozen narrative v4 revision.')
+  if (base && JSON.parse(base.manifestJson).version !== 4) throw new McpActionError('invalid_input', new ProjectCopyText('/source_7b5675262b1ed475644e22b5', 'The comparison baseline must be a frozen narrative v4 revision.'))
   const { checkpoint } = await captureNarrativeCompilationSelectionV1(plan).catch(translateConflict)
   return { inputHash: checkpoint.inputHash, compilerVersion: checkpoint.input.compilerVersion,
     modelCalls: 0 as const, sections: plan.sections, selectedTables: checkpoint.selectedTables,

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { describeMcpWorkspace, McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { importMcpBackup } from '../../backup'
 import { type QueryRoute, type ActionRoute, query, action, workspaceAction } from '../routing'
@@ -257,7 +258,7 @@ export const projectsActions: readonly ActionRoute[] = [
     const { resolveMcpProjectSection, verifyMcpProjectSection } = await import('../../project-sections')
     const section = resolveMcpProjectSection(owner, command.args.sectionId)
     if (section.label !== pending.target) {
-      throw new McpActionError('conflict', 'The requested project section changed. Request a new author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_a84d004847a9be8ccad863b2', 'The requested project section changed. Request a new author review.'))
     }
     await readAuthorizedWorkspace(app.auth)
     await app.navigateToNativeView(section.path)

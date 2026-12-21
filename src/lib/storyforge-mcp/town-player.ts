@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { startAiTownInitialSceneV1 } from '../ai-town/launch'
 import {
@@ -23,7 +24,7 @@ type Head = Pick<Action, 'baseSequence' | 'baseStateHash' | 'sessionId'>
 export type TownPlayerConsent = { title: string; day: number; slot: string; baseSequence: number; action: string;
   target?: string; note?: string; detail?: string; days?: number; digestCount?: number; messageCount?: number; branchCount?: number }
 
-const moved = () => new McpActionError('conflict', 'This AI town save advanced. Read its current player screen first.')
+const moved = () => new McpActionError('conflict', new ProjectCopyText('/source_a668303e6fcd18c2f17aaa0d', 'This AI town save advanced. Read its current player screen first.'))
 
 export async function readTown(owner: Owner, sessionId: number) {
   if (!evaluateCurrentProductEntryV1('upper.ai-town').enterable) throw mcpUnavailable()
@@ -103,7 +104,7 @@ export async function checkMcpTownAction(owner: Owner, input: Action) {
     }
     case 'offline':
       if (!summary.offline.enabled || action.days > summary.offline.maximumDays) {
-        throw new McpActionError('invalid_input', 'Choose an offline duration allowed by this town’s frozen rules.')
+        throw new McpActionError('invalid_input', new ProjectCopyText('/source_2edccb86a488ca4cfd388f2c', 'Choose an offline duration allowed by this town’s frozen rules.'))
       }
       review.days = action.days
       break
@@ -167,7 +168,7 @@ export async function applyMcpTownAction(owner: Owner, auth: McpAuthorization, i
   }
   const result = await recoverMcpTownAction(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
   if (!result || result.eventType !== expectedEventType(action) || result.eventSequence !== input.baseSequence + 1) {
-    throw new Error('The original AI town event could not be verified.')
+    throw new ProjectCopyError('/source_1a4a48d076c988f4b822838c', 'The original AI town event could not be verified.')
   }
   return result
 }
@@ -197,7 +198,7 @@ export async function saveMcpTownCheckpoint(owner: Owner, auth: McpAuthorization
     },
   })
   const result = await recoverMcpTownCheckpoint(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.checkpointId !== checkpoint.id) throw new Error('The original AI town checkpoint could not be verified.')
+  if (!result || result.checkpointId !== checkpoint.id) throw new ProjectCopyError('/source_be07cbd8d726a70f99c9b543', 'The original AI town checkpoint could not be verified.')
   return result
 }
 
@@ -243,6 +244,6 @@ export async function forkMcpTownSave(owner: Owner, auth: McpAuthorization, inpu
     } else if (await readLatestSessionEventSequenceV1(input.sessionId) !== throughSequence) throw moved()
   })
   const result = await recoverMcpTownFork(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.sessionId !== child.id || result.parentThroughSequence !== throughSequence) throw new Error('The original AI town branch could not be verified.')
+  if (!result || result.sessionId !== child.id || result.parentThroughSequence !== throughSequence) throw new ProjectCopyError('/source_a731bd774dc31263988c1376', 'The original AI town branch could not be verified.')
   return result
 }

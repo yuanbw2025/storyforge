@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -70,7 +71,7 @@ export async function listMcpHistory(owner: Owner, kind: HistoryKind, afterItemI
 
 export async function readMcpHistory(owner: Owner, input: Pick<Read, 'kind' | 'itemId' | 'expectedRevision'>) {
   const row = await requireHistoryItem(owner, input.kind, input.itemId)
-  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the original history record revision.')
+  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_3a9de57770597e56786c805a', 'Read the original history record revision.'))
   return row
 }
 
@@ -106,12 +107,12 @@ export async function previewMcpHistoryChange(owner: Owner, input: Create | Edit
   const action: 'edit' | 'remove' | 'create' = 'itemId' in input ? (entry ? 'edit' : 'remove') : 'create'
   const old = 'itemId' in input ? await readMcpHistory(owner, { ...input, kind }) : undefined
   if (!old && await hashCanonicalValue(await historyRows(owner, kind)) !== input.expectedRevision) {
-    throw new McpActionError('conflict', 'Read the current native history roster revision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_2cfba4a6e71dc33c3c33b7e0', 'Read the current native history roster revision.'))
   }
   const group = await historyGroup(owner, old?.worldGroupId ?? ('worldGroupId' in input ? input.worldGroupId : null))
   const fields = entry?.fields
   const name = fields && ('title' in fields ? fields.title : 'keyword' in fields ? fields.keyword : undefined)
-  if (typeof name === 'string' && !name.trim()) throw new McpActionError('invalid_input', 'Enter a history event or keyword name.')
+  if (typeof name === 'string' && !name.trim()) throw new McpActionError('invalid_input', new ProjectCopyText('/source_dbd07bd27e874bdd17c54a38', 'Enter a history event or keyword name.'))
   const chapters = await historyChapters(owner, fields?.relatedChapterIds)
   const changes = action === 'remove' && old ? await readMcpRegisteredCascade(owner.scope, tables[kind], old.id) : []
   const review: HistoryReview = { kind, action, label: name ?? (old ? historyName(old) : ''), group: group?.name, chapters,
@@ -132,7 +133,7 @@ export async function recoverMcpHistoryChange(owner: Owner, operationId: string)
 
 export async function applyMcpHistoryChange(owner: Owner, auth: McpAuthorization, input: Create | Edit | Read, operationId: string, approvalHash: string) {
   const plan = await previewMcpHistoryChange(owner, input)
-  const conflict = () => new McpActionError('conflict', 'The native history record or references changed after review.')
+  const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_f2558d1620ea0c80d04e25ac', 'The native history record or references changed after review.'))
   if (plan.approvalHash !== approvalHash) throw conflict()
   if (!plan.changed) return { changed: false, itemId: plan.old?.id, expectedRevision: input.expectedRevision }
   const { scope } = owner
@@ -155,12 +156,12 @@ export async function applyMcpHistoryChange(owner: Owner, auth: McpAuthorization
     },
     record: async saved => {
       const itemId = saved.id
-      if (itemId === undefined) throw Error('The native history identity could not be verified.')
+      if (itemId === undefined) throw new ProjectCopyError('/source_cbca965293bf935858c96cf6', 'The native history identity could not be verified.')
       const actual = await table.get(itemId)
       if (action === 'remove' ? actual !== undefined : !actual || !await assertRecordInScope(scope, tables[kind], actual, { owner: 'world' })
         || (actual.worldGroupId ?? null) !== (plan.group?.id ?? null)
         || Object.entries(fields ?? {}).some(([field, value]) => canonicalStringify(actual[field]) !== canonicalStringify(value))) {
-        throw Error('The original history result could not be verified.')
+        throw new ProjectCopyError('/source_ed763b092e0e9af32f430db8', 'The original history result could not be verified.')
       }
       const affected = await verifyMcpRegisteredCascade(plan.changes)
       const postStateHash = await Dexie.waitFor(hashCanonicalValue(actual ?? { removedItemId: itemId, affected }))
@@ -179,6 +180,6 @@ export async function applyMcpHistoryChange(owner: Owner, auth: McpAuthorization
   } else if (input.kind === 'event') await store.deleteEvent(input.itemId, authority)
   else await store.deleteKeyword(input.itemId, authority)
   const result = await recoverMcpHistoryChange(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original history receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_c2721bc8ff709015aac97714', 'The original history receipt could not be verified.')
   return result
 }

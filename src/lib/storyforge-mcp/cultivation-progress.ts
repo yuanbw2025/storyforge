@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -40,7 +41,7 @@ type ContextSetting = McpToolArguments['storyforge_work_cultivation_progress_con
 export type CultivationProgressConsent = { title: string; chapterTitle?: string; sources?: readonly string[]; event?: CultivationProgress;
   decision?: 'adopt' | 'reject' | 'abandon' | 'remove'; rows?: object[]; revision?: string; context?: { enabled: boolean; requested: boolean } }
 
-const changed = () => new McpActionError('conflict', 'The native cultivation source, event, or run changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_3ad64f431538faf278fe3505', 'The native cultivation source, event, or run changed. Read its current revision.'))
 
 function nativeError(error: unknown): never {
   const cause = error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error
@@ -111,7 +112,7 @@ export async function removeMcpCultivationProgress(owner: Owner, auth: McpAuthor
     },
   })
   const result = await recoverMcpCultivationProgressRemove(await readAuthorizedWorkspace(auth), operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original cultivation progress removal receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_ef22784f841861a16987ec84', 'The original cultivation progress removal receipt could not be verified.')
   await refreshCultivationProgressForScopeV1(owner.scope).catch(() => undefined)
   return result
 }
@@ -139,14 +140,14 @@ export async function saveMcpCultivationProgressContext(owner: Owner, auth: McpA
     await Dexie.Promise.resolve(assertCommitAuthority())
     if (current.updatedAt !== input.expectedUpdatedAt || Boolean(current.includeCultivationProgressInAI) !== context!.enabled) throw changed()
   }, { tables: [db.snapshots], record: async (saved, transaction) => {
-    if (saved.includeCultivationProgressInAI !== input.enabled) throw Error('The original Work writing setting did not persist.')
+    if (saved.includeCultivationProgressInAI !== input.enabled) throw new ProjectCopyError('/source_50a124ef588428fbb586fa97', 'The original Work writing setting did not persist.')
     const actual = { enabled: saved.includeCultivationProgressInAI, updatedAt: saved.updatedAt }
     const postStateHash = await Dexie.waitFor(hashCanonicalValue(actual))
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash, changedRecords: 1, changeCount: 1,
       cultivationProgressContext: actual }, transaction)
   } })
   const result = await recoverMcpCultivationProgressContext(await readAuthorizedWorkspace(auth), operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original Work writing setting receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_9c1fe4e9a367b069c82dddc9', 'The original Work writing setting receipt could not be verified.')
   return result
 }
 
@@ -164,7 +165,7 @@ export async function previewMcpCultivationProgressGeneration(owner: Owner, inpu
   if (source.sourceHash !== input.sourceHash || source.unfinishedRunIds.length) throw changed()
   const config = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(config, { category: CULTIVATION_PROGRESS_MODEL_CATEGORY, projectId: owner.scope.projectId }).config)) {
-    throw new McpActionError('conflict', 'Set an available model connection for cultivation progress in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_2bec89779115bf90f47c8e79', 'Set an available model connection for cultivation progress in StoryForge.'))
   }
   return source
 }
@@ -225,7 +226,7 @@ export async function previewMcpCultivationProgressDecision(owner: Owner, input:
   const indexes = [...input.decision.selectedIndexes].sort((left, right) => left - right)
   if (new Set(indexes).size !== indexes.length || indexes.some(index => index >= run.candidate.events.length) ||
     (!indexes.length && run.candidate.events.length) || (run.selectedIndexes && canonicalStringify(indexes) !== canonicalStringify(run.selectedIndexes))) {
-    throw new McpActionError('invalid_input', 'Choose exact candidate rows or reuse the original frozen selection during recovery.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_20a8c4d4228e1147e4323b40', 'Choose exact candidate rows or reuse the original frozen selection during recovery.'))
   }
   return { ...run, rows: indexes.map(index => {
     const event = run.candidate.events[index]

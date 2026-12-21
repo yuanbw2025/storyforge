@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { historyEventModelCategoryV1, historyEventPromptModuleV1 } from '../agent/history-events-copilot'
 import type { PinnedMasterAgentTaskV1 } from '../agent/orchestrator'
@@ -12,7 +13,7 @@ import { getMcpHistoryPartition } from './history'
 type Owner = WorkspaceOwnershipResolution
 type Source = McpToolArguments['storyforge_history_event_run_source']
 type Start = McpToolArguments['storyforge_history_event_run_start']
-export const staleHistoryEvents = () => new McpActionError('conflict', 'The native timeline changed. Read the current history partition again.')
+export const staleHistoryEvents = () => new McpActionError('conflict', new ProjectCopyText('/source_696ac101965738ba3880df5d', 'The native timeline changed. Read the current history partition again.'))
 
 export async function readMcpHistoryEventSource(owner: Owner, worldGroupId: number | null) {
   const partition = await getMcpHistoryPartition(owner, worldGroupId)
@@ -23,7 +24,7 @@ export async function readMcpHistoryEventSource(owner: Owner, worldGroupId: numb
 export async function describeMcpHistoryEventSource(owner: Owner, input: Source) {
   const { partition, baseline, revision } = await readMcpHistoryEventSource(owner, input.worldGroupId ?? null)
   if (input.afterItemId !== undefined && input.expectedRevision === undefined) {
-    throw new McpActionError('invalid_input', 'Use the exact timeline revision when requesting the next page.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_58ece0e5353aba33b27e5e87', 'Use the exact timeline revision when requesting the next page.'))
   }
   if (input.expectedRevision !== undefined && input.expectedRevision !== revision) throw staleHistoryEvents()
   const events = baseline.events.map(row => ({ itemId: Number(row.id), name: String(row.title), era: String(row.era), date: row.date ?? null }))
@@ -57,7 +58,7 @@ export function prepareMcpHistoryEventTask(input: Start, source: Awaited<ReturnT
   const generation = input.generation
   const { mode } = generation
   const events = source.baseline.events
-  if (mode === 'from-empty' && events.length) throw new McpActionError('conflict', 'The timeline already contains events. Review its current generation options.')
+  if (mode === 'from-empty' && events.length) throw new McpActionError('conflict', new ProjectCopyText('/source_e04cc9581b763417cb07265a', 'The timeline already contains events. Review its current generation options.'))
   const count = generation.mode === 'refine' ? 1 : generation.count
   const draftIds = allocateHistoryEventDraftIdsV1(count)
   const historyEventRequest = parseHistoryEventCreationRequestV1({ mode, draftIds,

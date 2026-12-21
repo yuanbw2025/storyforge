@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -16,7 +17,7 @@ type Native = Awaited<ReturnType<typeof readTown>>
 type Delete = McpToolArguments['storyforge_town_player_save_delete']
 type Media = McpToolArguments['storyforge_town_player_media_read']
 
-const changed = () => new McpActionError('conflict', 'The native town save, branch links, or immutable media revision changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_47a3e626a61fe0b4b08d15a8', 'The native town save, branch links, or immutable media revision changed.'))
 
 function consent(native: Native, action: string, extra?: Partial<TownPlayerConsent>): TownPlayerConsent {
   const { title, day, slot, baseSequence } = native.summary
@@ -78,7 +79,7 @@ export async function removeMcpTownSave(owner: Owner, auth: McpAuthorization, in
     },
   })
   const result = await recoverMcpTownSaveRemoval(await readAuthorizedWorkspace(auth), operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native town save removal receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_077823ef766c55b636814640', 'The native town save removal receipt could not be verified.')
   return result
 }
 

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -45,7 +46,7 @@ type DraftAction = Extract<ParsedMcpTool, { name:
 }>
 
 function changed() {
-  return new McpActionError('conflict', 'The tabletop draft, its title or its frozen source changed. Review it again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_7a9ebed1f967d980a9fbea3d', 'The tabletop draft, its title or its frozen source changed. Review it again.'))
 }
 
 function checkEntry() {
@@ -55,11 +56,11 @@ function checkEntry() {
 export function checkMcpTtrpgCreation(input: Create) {
   checkEntry()
   if (input.tabletopFormat === 'open' && !readTtrpgOpenPreviewEnabledV1()) {
-    throw new McpActionError('not_available', 'Enable the native open tabletop preview in this browser before creating an open campaign.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_8a93d23b8c1bfe9e4acae1c9', 'Enable the native open tabletop preview in this browser before creating an open campaign.'))
   }
   if (input.product !== 'ttrpg' || input.description !== undefined || input.targetWordCount !== undefined ||
     input.chatMode !== undefined || input.title.length > 200) {
-    throw new McpActionError('invalid_input', 'Create a tabletop draft with its title, then save its native settings.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_dbb5b6fc0fbadec13ada3698', 'Create a tabletop draft with its title, then save its native settings.'))
   }
 }
 
@@ -119,7 +120,7 @@ async function reviewSource(input: McpToolArguments['storyforge_ttrpg_authoring_
 }
 
 async function sourceWitness(owner: Owner, draft: TtrpgAuthoringDraftV1) {
-  if (!draft.worldReleaseId) throw new McpActionError('conflict', 'Select a frozen world before preparing the campaign.')
+  if (!draft.worldReleaseId) throw new McpActionError('conflict', new ProjectCopyText('/source_fd0aeb08a50e8ad71d1155c1', 'Select a frozen world before preparing the campaign.'))
   return prepareWorldSourcePurposeCasV1({
     worldReleaseId: draft.worldReleaseId, expectedProjectId: owner.scope.projectId, expectedWorldId: owner.scope.worldId,
     purpose: 'ttrpg', proof: draft.sourcePurpose,
@@ -128,7 +129,7 @@ async function sourceWitness(owner: Owner, draft: TtrpgAuthoringDraftV1) {
 
 function readSettings(input: unknown) {
   try { return parseTtrpgSettings(input) }
-  catch { throw new McpActionError('invalid_input', 'The proposed campaign settings do not match the native form.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_5af69320383f3e8e24a238f0', 'The proposed campaign settings do not match the native form.')) }
 }
 
 async function campaignRules(owner: Owner, saved: McpToolArguments['storyforge_ttrpg_authoring_rules']['saved']) {
@@ -150,7 +151,7 @@ async function campaignRules(owner: Owner, saved: McpToolArguments['storyforge_t
 
 function parseOpenRule(rule: McpToolArguments['storyforge_ttrpg_authoring_rule_import']['rule']) {
   try { return parseRulePackV2(rule === 'standard' ? createStoryForgeOpenRulePackV2() : rule) }
-  catch { throw new McpActionError('invalid_input', 'Choose a native open campaign rule pack with its license.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_ba0dfb3575072bc9a025fb9e', 'Choose a native open campaign rule pack with its license.')) }
 }
 
 export async function reviewMcpTtrpgDraft(owner: Owner, command: DraftAction) {

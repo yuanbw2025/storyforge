@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -22,7 +23,7 @@ type Stop = McpToolArguments['storyforge_scene_verify_stop']
 export type SceneVerificationReview = { title: string; worldGroup: string | null; action: 'generate' | 'read' | 'stop';
   input?: Source; description?: string; sources?: string[]; reportState?: string }
 
-const changed = () => new McpActionError('conflict', 'The current native scene research or its sources changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_c5fb6a42071ea21a6a3c9dfe', 'The current native scene research or its sources changed. Read its current revision.'))
 
 async function verificationTarget(owner: Owner, args: Status) {
   const multiWorld = Boolean(owner.project.enableMultiWorld)
@@ -51,7 +52,7 @@ export async function previewMcpSceneVerification(owner: Owner, input: Generate)
   if (prepared.summary.sourceHash !== input.sourceHash || currentSceneVerificationRun(prepared.context.target)?.state === 'running') throw changed()
   const config = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(config, { category: SCENE_VERIFY_CATEGORY, projectId: owner.scope.projectId }).config))
-    throw new McpActionError('conflict', 'Set an available connection for StoryForge scene research.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4704d8cb279ccb41dfb35e1c', 'Set an available connection for StoryForge scene research.'))
   const { requestKey: _requestKey, sourceHash: _sourceHash, ...request } = input
   const { title, worldGroup, sources } = prepared.summary
   const review: SceneVerificationReview = { title, worldGroup, action: 'generate', input: request, sources }

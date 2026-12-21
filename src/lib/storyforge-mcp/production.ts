@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readAvgDraftV1 } from '../avg/draft-service'
 import { readAvgOptionalImageDefinitionV3 } from '../avg/media-production-definition'
@@ -65,7 +66,7 @@ export async function checkMcpProductSource(owner: WorkspaceOwnershipResolution,
     worldReleaseId: args.releaseId, expectedProjectId: owner.scope.projectId, expectedWorldId: owner.scope.worldId,
     purpose: args.productType, sourceDeclarationHash: args.sourceDeclarationHash,
   })
-  if (proof.selectedRelease.releaseHash !== args.releaseHash) throw new McpActionError('conflict', 'The native frozen source changed.')
+  if (proof.selectedRelease.releaseHash !== args.releaseHash) throw new McpActionError('conflict', new ProjectCopyText('/source_1bca7ee7d50d7bfe074ad739', 'The native frozen source changed.'))
   return { selected, proof }
 }
 
@@ -75,17 +76,17 @@ export async function consultMcpProduction(owner: WorkspaceOwnershipResolution, 
   const result = await consultProductProductionStartV1({
     scope: owner.scope, worldReleaseId: args.releaseId, productType: args.productType,
   })
-  if (result.worldContentHash !== args.releaseHash) throw new McpActionError('conflict', 'The native suggestions belong to a different source.')
+  if (result.worldContentHash !== args.releaseHash) throw new McpActionError('conflict', new ProjectCopyText('/source_d45484a6ca41196c1ac68fce', 'The native suggestions belong to a different source.'))
   await readAuthorizedWorkspace(auth)
   return { ...result, sourcePurposeHash: proof.evidenceHash }
 }
 
 async function readProductSetup(owner: WorkspaceOwnershipResolution, args: ProductBrief): Promise<Partial<ProductProductionBriefDraftInputV3>> {
   const { setup } = args
-  if (setup.product !== args.productType) throw new McpActionError('invalid_input', 'Select the setting form for this product.')
+  if (setup.product !== args.productType) throw new McpActionError('invalid_input', new ProjectCopyText('/source_bf034b028ca22211cb2cec52', 'Select the setting form for this product.'))
   if (setup.product === 'ttrpg') return { confirmTtrpgDefaultMappings: setup.confirmDefaultMappings }
   if (setup.product === 'text-adventure') return { textAdventure: { ...setup.design, confirmAll: setup.confirmDesign } }
-  const badDraft = () => new McpActionError('conflict', 'Save this product’s setup for the authorized work in StoryForge first.')
+  const badDraft = () => new McpActionError('conflict', new ProjectCopyText('/source_771edc6dfcb386cd3d847d09', 'Save this product’s setup for the authorized work in StoryForge first.'))
   if (setup.product === 'character-interaction') {
     const { readChatDraftV1 } = await import('../character-interaction/draft-service')
     const { parseChatAuthoringSettings } = await import('../character-interaction/authoring-contract')
@@ -122,10 +123,10 @@ export async function previewMcpProductionBrief(owner: WorkspaceOwnershipResolut
     visualLevel: args.visualLevel ?? settings.visualLevel, audioLevel: args.audioLevel ?? settings.audioLevel,
     playerRole: args.playerRole ?? settings.playerRole, openingSituation: args.openingSituation ?? settings.openingSituation,
     requiredFacts: args.requiredFacts, forbiddenChanges: args.forbiddenChanges, contentBoundaries: args.contentBoundaries,
-  }).catch(() => { throw new McpActionError('invalid_input', 'The selected source and settings do not satisfy this product’s native Brief.') })
+  }).catch(() => { throw new McpActionError('invalid_input', new ProjectCopyText('/source_d438130f46db3a16417d1763', 'The selected source and settings do not satisfy this product’s native Brief.')) })
   const { createProductProductionSourcePlanV1 } = await import('../product-production/source-contracts')
   await createProductProductionSourcePlanV1({ scope: owner.scope, productionKey: 'productprod.mcp-preview', brief }).catch(() => {
-    throw new McpActionError('invalid_input', 'The native SourcePlan cannot be built from these exact selections.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_8b9820b8602a3577cdeeca3b', 'The native SourcePlan cannot be built from these exact selections.'))
   })
   const briefHash = await hashProductProductionValueV2(brief)
   const previewHash = await hashProductProductionValueV2({ title: args.title, briefHash })
@@ -134,12 +135,12 @@ export async function previewMcpProductionBrief(owner: WorkspaceOwnershipResolut
 
 export async function checkMcpProductionBriefSave(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ProductBriefSave) {
   const draft = await previewMcpProductionBrief(owner, auth, args)
-  if (draft.previewHash !== args.previewHash) throw new McpActionError('conflict', 'Review the current native Brief and title again.')
+  if (draft.previewHash !== args.previewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_51d7aee5db36302db464fdd2', 'Review the current native Brief and title again.'))
   if (!args.existing) return { draft }
   const { productionId, expectedStateRevision } = args.existing
   const production = await requireMcpProduction(owner, productionId)
   if (production.stateRevision !== expectedStateRevision || production.productType !== args.productType || production.title !== args.title) {
-    throw new McpActionError('conflict', 'The current production, product, title or revision changed.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_6b4f1041eb6d2b1b46fea638', 'The current production, product, title or revision changed.'))
   }
   return { draft, production }
 }
@@ -178,7 +179,7 @@ export async function saveMcpProductionBrief(owner: WorkspaceOwnershipResolution
       type: 'create-intent', productType: args.productType, worldReleaseId: args.releaseId, userText: args.title,
       productionKey: briefProductionKey(operationId), commandId: operationId + '.intent',
     } })
-    if (!intent.ok) throw new McpActionError('conflict', 'The native production intent could not be created.')
+    if (!intent.ok) throw new McpActionError('conflict', new ProjectCopyText('/source_745d0876d26d4a00baaec94f', 'The native production intent could not be created.'))
     production = await requireMcpProduction(owner, intent.productionId)
   }
   const { draft } = await checkMcpProductionBriefSave(await readAuthorizedWorkspace(auth), auth, args)
@@ -189,7 +190,7 @@ export async function saveMcpProductionBrief(owner: WorkspaceOwnershipResolution
     },
   })
   const result = await recoverMcpProductionBrief(owner, operationId, production.id)
-  if (!result) throw new Error('The saved native Brief and SourcePlan could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_26855843ac1dec6d0aa3093e', 'The saved native Brief and SourcePlan could not be verified.')
   return result
 }
 
@@ -227,7 +228,7 @@ export async function checkMcpProductionStart(owner: WorkspaceOwnershipResolutio
   const { details, start } = await inspectMcpProductionStart(owner, input.productionId)
   if (!details.brief || !start.ready || details.production.stateRevision !== input.expectedStateRevision
     || details.brief.briefHash !== input.briefHash || details.brief.sourcePlanHash !== input.sourcePlanHash) {
-    throw new McpActionError('conflict', 'Read the current native production eligibility, revision, Brief and SourcePlan before starting.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_6385edffe750da54477c848e', 'Read the current native production eligibility, revision, Brief and SourcePlan before starting.'))
   }
   return { details, start }
 }
@@ -264,12 +265,12 @@ export async function authorizeMcpProductionStart(
     assertMayCommit: async () => {
       await assertWorkspaceCommitAuthority(auth)
       if (!(await db.projects.get(owner.scope.projectId))?.productPlatformOptIns?.productProductionV3) {
-        throw new McpActionError('conflict', 'The authoring workspace disabled native production automation.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_bdc94e93dd52fa5e980c632d', 'The authoring workspace disabled native production automation.'))
       }
     },
   } })
   const result = await recoverMcpProductionStart(owner, input.productionId, operationId)
-  if (!result) throw new Error('The authorized native Build could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_ce6c0ecfb79d087370781f60', 'The authorized native Build could not be verified.')
   return result
 }
 
@@ -325,17 +326,17 @@ export async function checkMcpProductionRun(owner: WorkspaceOwnershipResolution,
   if ((!avgBrief && !owner.project.productPlatformOptIns?.productProductionV3) || production.status !== 'producing'
     || production.stateRevision !== args.expectedStateRevision || brief?.status !== 'authorized'
     || !brief?.confirmedBriefHash || brief.briefHash !== args.briefHash || build?.id !== args.buildId || !executionBrief) {
-    throw new McpActionError('conflict', 'Choose the current author-authorized Build and its exact revision in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_69698a3eeeac0d2e17a91ef0', 'Choose the current author-authorized Build and its exact revision in StoryForge.'))
   }
   if (avgBrief && (!build.planHash || !['authorized', 'building', 'integrating'].includes(build.status) || build.briefRevision !== brief.revision ||
       build.briefHash !== brief.briefHash || (await readAvgDraftV1(owner.scope)).productionId !== args.productionId)) {
-    throw new McpActionError('conflict', 'Open the authorized AVG workbench Build with its current frozen production plan.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_f7c9c525c9d76d7736af4028', 'Open the authorized AVG workbench Build with its current frozen production plan.'))
   }
   if (revision && (row.productType !== 'avg' || !['authorized', 'building', 'integrating'].includes(build.status) ||
     build.briefRevision !== brief.revision || build.briefHash !== brief.briefHash ||
     executionBrief.productionBudget.maximumModelCalls !== 0 || executionBrief.productionBudget.maximumMediaCalls !== 0 ||
     executionBrief.capabilityRequirements.length || executionBrief.avgAssembly || executionBrief.avgVisualPlanning || executionBrief.avgSoundPlanning)) {
-    throw new McpActionError('conflict', 'The selected Build is not a deterministic AVG author revision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_11f55b219c3a844b76127627', 'The selected Build is not a deterministic AVG author revision.'))
   }
   const revisionBuild = revision && { buildId: args.buildId, buildNumber: build.buildNumber, controlEpoch: build.controlEpoch,
     stateRevision: build.stateRevision, basePackageHash: revision.basePackageHash }
@@ -355,7 +356,7 @@ export async function runMcpProduction(
   model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, confirmedProviderHash?: string,
 ) {
   const prior = await checkMcpProductionRun(owner, args)
-  if (prior.providerHash !== confirmedProviderHash) throw new McpActionError('conflict', 'The production media configuration changed after approval.')
+  if (prior.providerHash !== confirmedProviderHash) throw new McpActionError('conflict', new ProjectCopyText('/source_d1fd0206640a8cb602de853b', 'The production media configuration changed after approval.'))
   const assertMayRunTask = async () => {
     const authorized = await readAuthorizedWorkspace(auth)
     if (!prior.avgBuild && !authorized.project.productPlatformOptIns?.productProductionV3) throw mcpUnavailable()
@@ -370,7 +371,7 @@ export async function runMcpProduction(
     if (prior.avgBuild && (await readAvgDraftV1(authorized.scope)).productionId !== args.productionId) throw mcpUnavailable()
     await assertMcpModelUnchanged(model)
     if ((await readMcpProductionRoutes(authorized.scope.projectId, prior.avgBrief)).hash !== prior.routeHash) {
-      throw new McpActionError('conflict', 'The production media configuration changed after approval.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_d1fd0206640a8cb602de853b', 'The production media configuration changed after approval.'))
     }
   }
   await assertMayRunTask()
@@ -399,7 +400,7 @@ export async function previewMcpProductPublication(
   if (row.productType === 'text-open-world') throw mcpUnavailable()
   const { prepareProductProductionAdoption } = await import('../product-production/adoption')
   const prepared = await prepareProductProductionAdoption({ scope: owner.scope, productionId: args.productionId })
-    .catch(() => { throw new McpActionError('conflict', 'This native Build has not passed publication review in StoryForge.') })
+    .catch(() => { throw new McpActionError('conflict', new ProjectCopyText('/source_904e2fd2384c2c87d288a53a', 'This native Build has not passed publication review in StoryForge.')) })
   if (prepared.intent.buildId !== args.buildId || prepared.creatorRelease) throw mcpUnavailable()
   const { title, productType, releaseVersion, adoptionIntentHash, intent, mediaAssetKeys } = prepared
   return {
@@ -413,7 +414,7 @@ export async function previewMcpProductPublication(
 export async function checkMcpProductPublication(owner: WorkspaceOwnershipResolution, args: ProductPublish) {
   const preview = await previewMcpProductPublication(owner, args)
   if (preview.adoptionIntentHash !== args.adoptionIntentHash || preview.packageHash !== args.expectedPackageHash) {
-    throw new McpActionError('conflict', 'Review the current Build and frozen package before publishing.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_05dc14750aa8ada7b19cfaea', 'Review the current Build and frozen package before publishing.'))
   }
   return preview
 }
@@ -479,7 +480,7 @@ export async function publishMcpProduct(owner: WorkspaceOwnershipResolution, aut
     },
   })
   const result = await recoverMcpProductPublication(owner, args.productionId, operationId)
-  if (!result) throw new Error('The immutable native ProductRelease could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_83e5f415f84f900119029b32', 'The immutable native ProductRelease could not be verified.')
   return result
 }
 
@@ -542,7 +543,7 @@ export async function checkMcpProductionRevision(
 ) {
   const row = await requireMcpProduction(owner, args.productionId)
   if (row.stateRevision !== args.expectedStateRevision) {
-    throw new McpActionError('conflict', 'Read the current production state before requesting this change.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a8e50b5fb0caf2343474d0e8', 'Read the current production state before requesting this change.'))
   }
   if (args.action === 'delete-adventure-draft' && (row.productType !== 'text-adventure'
     || !['consulting', 'brief-ready'].includes(row.status) || row.currentBuildNumber || row.currentProductReleaseId
@@ -649,7 +650,7 @@ export async function controlMcpProduction(
     scope: owner.scope, productionId: args.productionId, command, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
   })
   const result = await readMcpProductionControl(owner, args.productionId, operationId)
-  if (!result) throw new Error('The native product command receipt could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_fe388307b27ae3a27a9f55bb', 'The native product command receipt could not be verified.')
   return result
 }
 
@@ -685,8 +686,8 @@ export async function checkMcpProductRelease(owner: WorkspaceOwnershipResolution
   const row = await db.productReleases.get(args.releaseId)
   if (!row?.id || row.worldId !== owner.scope.worldId || !await assertRecordInScope(owner.scope, 'productReleases', row, { owner: 'work' })
     || row.distributionProvenance || !productEnterable(row.productType)) throw mcpUnavailable()
-  if (row.contentHash !== args.releaseHash) throw new McpActionError('conflict', 'The product release hash does not match the selected version.')
-  if (!releaseCanUseGameBundle(row)) throw new McpActionError('not_available', 'Use the native full-workspace backup to disclose this release and its media.')
+  if (row.contentHash !== args.releaseHash) throw new McpActionError('conflict', new ProjectCopyText('/source_995ee9d789ca7b5129cdfd53', 'The product release hash does not match the selected version.'))
+  if (!releaseCanUseGameBundle(row)) throw new McpActionError('not_available', new ProjectCopyText('/source_cc22f678230610bce1e32f1b', 'Use the native full-workspace backup to disclose this release and its media.'))
   return { ...row, id: row.id }
 }
 
@@ -695,7 +696,7 @@ export async function exportMcpProductRelease(owner: WorkspaceOwnershipResolutio
   const { exportProductDistributionBundleV2 } = await import('../product-platform/distribution-bundle')
   const bundle = await exportProductDistributionBundleV2({ scope: owner.scope, productReleaseId: release.id })
   if (bundle.productRelease.contentHash !== release.contentHash) {
-    throw new McpActionError('conflict', 'The native distribution bundle no longer matches the approved product version.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_7bb05a3c4d3fa3e08c6f3e2b', 'The native distribution bundle no longer matches the approved product version.'))
   }
   return {
     release: releaseSummary(release), bundleHash: bundle.bundleHash, filename: release.productionKey + '.game.json',

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -30,7 +31,7 @@ type Native = Awaited<ReturnType<typeof readAdventurePlayer>>
 const intentSkill = 'prose.adventure-intent-parser' as const
 const narrationSkill = 'prose.adventure-result-narrator' as const
 const terminal = new Set(['completed', 'cancelled', 'failed'])
-const changed = () => new McpActionError('conflict', 'Read the current adventure save and native model run before confirming this operation.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_407f6a9afac28ff83eab6df9', 'Read the current adventure save and native model run before confirming this operation.'))
 
 function nativeSkill(contract: AgentRunContract) {
   return contract.executionBindings?.find(({ skillId }) => skillId === intentSkill || skillId === narrationSkill)?.skillId as AdventureRuntimeSkillIdV1 | undefined
@@ -44,13 +45,13 @@ export async function previewMcpAdventureModelStart(owner: Owner, input: Start, 
   const native = await readAdventurePlayer(owner, input.sessionId)
   if (!isSameAdventureHead(native.summary, input) || native.session.status !== 'active') throw changed()
   const last = native.state.adventure?.actionHistory.slice(-1)[0]
-  if (input.task.type === 'narration' && !last) throw new McpActionError('conflict', 'Resolve an adventure rule action before requesting narration.')
+  if (input.task.type === 'narration' && !last) throw new McpActionError('conflict', new ProjectCopyText('/source_07f88c9d095ec8e7c4d05b3b', 'Resolve an adventure rule action before requesting narration.'))
   if (input.task.type === 'intent' && !native.actions.some(row => row.available)) throw changed()
   const skillId = input.task.type === 'intent' ? intentSkill : narrationSkill
   const pending = await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId)
     .filter(row => row.id !== ownRunId && row.projectId === owner.scope.projectId && !terminal.has(row.status)).toArray()
   if (pending.some(row => nativeSkill(JSON.parse(row.contractJson) as AgentRunContract) === skillId)) {
-    throw new McpActionError('conflict', 'Resolve the existing native adventure model run before starting another run of this type.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_0b0be2752cd71b17a3f8cfe4', 'Resolve the existing native adventure model run before starting another run of this type.'))
   }
   const objective = input.task.type === 'intent' ? input.task.text : `润色行动 ${last!.actionKey} 的已发生结果，不改变规则事实。`
   const review = { ...modelReview(native, input.baseSequence, input.task.type === 'intent' ? input.task.text : last!.actionKey), modelTask: input.task.type }
@@ -103,7 +104,7 @@ export async function startMcpAdventureModel(owner: Owner, auth: McpAuthorizatio
   await assertMcpModelUnchanged(model)
   const aiConfig = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(aiConfig, { category, projectId: owner.scope.projectId }).config)) {
-    throw new McpActionError('conflict', 'Configure the selected adventure model connection in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_fb69f986ec3c311ddc97da4f', 'Configure the selected adventure model connection in StoryForge.'))
   }
   let runId: number | undefined
   try {
@@ -180,7 +181,7 @@ export async function decideMcpAdventureModel(owner: Owner, auth: McpAuthorizati
       },
     })
     if (adopted.candidate.candidateHash !== candidate.candidateHash ||
-      (candidate.kind === 'adventure-intent-candidate' && adopted.event == null)) throw Error('The original native adventure decision could not be verified.')
+      (candidate.kind === 'adventure-intent-candidate' && adopted.event == null)) throw new ProjectCopyError('/source_851355c925bd89f547ddbe4a', 'The original native adventure decision could not be verified.')
     if (candidate.kind === 'adventure-intent-candidate') {
       const current = await readAdventurePlayer(await readAuthorizedWorkspace(auth), input.sessionId)
       await saveAutomaticAdventureCheckpointV1(input.sessionId, { throughSequence: current.summary.baseSequence,

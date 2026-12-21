@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { describeChatBuildMediaV1, describeChatMediaUsesV1, readChatAuthorBuildV1, readChatBuildOpeningChoicesV1 } from '../character-interaction/author-build'
@@ -36,7 +37,7 @@ export interface ChatBuildConsent {
   pictures?: Array<{ asset: FrozenRuntimeMediaAssetV2; original: Blob; uses: ReturnType<typeof describeChatMediaUsesV1> }>
 }
 
-const changed = () => new McpActionError('conflict', 'Read the current character chat Build and its exact author decision before proceeding.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_df318a9932f402b818da0a41', 'Read the current character chat Build and its exact author decision before proceeding.'))
 
 function assertChatWork(owner: Owner) {
   if (owner.work.kind !== 'character-interaction') throw mcpUnavailable()
@@ -123,7 +124,7 @@ export async function previewMcpChatOpeningConfirmation(owner: Owner, input: Ope
   const gate = await readMcpChatOpeningGate(owner, input)
   if (gate.data.sourceHash !== input.sourceHash || gate.data.candidatesHash !== input.candidatesHash) throw changed()
   const option = gate.data.options.find(candidate => candidate.optionKey === input.selectedOptionKey)
-  if (!option?.selectable) throw new McpActionError('invalid_input', 'Choose an original opening that the current Build permits.')
+  if (!option?.selectable) throw new McpActionError('invalid_input', new ProjectCopyText('/source_c7cc7968b7bd798f8f81761b', 'Choose an original opening that the current Build permits.'))
   return { ...gate, consent: { ...gate.consent, opening: option } }
 }
 
@@ -183,6 +184,6 @@ export async function confirmMcpChatBuildDecision(owner: Owner, auth: McpAuthori
     await confirmChatMediaDecisionV1({ scope: owner.scope, details, decision, authority })
   }
   const actual = await recoverMcpChatBuildDecision(await readAuthorizedWorkspace(auth), input.productionId, operationId, action)
-  if (actual?.buildId !== input.buildId) throw Error('The confirmed native character chat Build decision could not be verified.')
+  if (actual?.buildId !== input.buildId) throw new ProjectCopyError('/source_077703afd61d00583375bb05', 'The confirmed native character chat Build decision could not be verified.')
   return actual
 }

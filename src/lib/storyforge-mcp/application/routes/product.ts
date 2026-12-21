@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { canonicalStringify } from '../../../agent/run/hash'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { type QueryRoute, type ActionRoute, query, workspaceAction } from '../routing'
@@ -89,7 +90,7 @@ export const productActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_product_production_brief_preview', async ({ app, owner, pending }, command) => {
     const { previewMcpProductionBrief } = await import('../../production')
     const { brief, briefHash, previewHash } = await previewMcpProductionBrief(owner, app.auth, command.args)
-    if (previewHash !== pending.productBrief?.previewHash) throw new McpActionError('conflict', 'The native Brief changed after review.')
+    if (previewHash !== pending.productBrief?.previewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_9a6080e04e21a13ffeafa89b', 'The native Brief changed after review.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify(brief, null, 2)], { type: 'application/json' })
     return { state: 'completed', result: { briefHash, previewHash,
@@ -142,7 +143,7 @@ export const productActions: readonly ActionRoute[] = [
     const { readMcpProductionTaskEvidence } = await import('../../production-evidence')
     const { blob, filename, review } = await readMcpProductionTaskEvidence(owner, command.args, app.auth.signal)
     if (!pending.productTaskEvidence || canonicalStringify(review) !== canonicalStringify(pending.productTaskEvidence))
-      throw new McpActionError('conflict', 'The native task evidence changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_b898e9e6e4cc64ea53324e7c', 'The native task evidence changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(blob, filename, app.auth.signal, review.contentHash)
     return { state: 'completed', result: { ...review, attachment } }
@@ -151,7 +152,7 @@ export const productActions: readonly ActionRoute[] = [
     const { readMcpProductionQualityReceipt } = await import('../../production-quality')
     const { blob, filename, review } = await readMcpProductionQualityReceipt(owner, command.args, app.auth.signal)
     if (!pending.productQuality || canonicalStringify(review) !== canonicalStringify(pending.productQuality)) {
-      throw new McpActionError('conflict', 'The native quality receipt changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_3b5a20ff62e920d6d879b9c6', 'The native quality receipt changed after author review.'))
     }
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(blob, filename, app.auth.signal, review.contentHash)

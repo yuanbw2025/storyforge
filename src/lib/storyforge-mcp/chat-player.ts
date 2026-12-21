@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readPendingChatNarrativeRunsV1 } from '../character-interaction/narrative-turn'
 import { characterChatPath } from '../character-interaction/navigation'
@@ -86,7 +87,7 @@ export async function readMcpChatPlayer(owner: Owner, sessionId: number) {
   return (await readChat(owner, sessionId)).view
 }
 
-const moved = () => new McpActionError('conflict', 'This character chat save advanced. Read its current player screen first.')
+const moved = () => new McpActionError('conflict', new ProjectCopyText('/source_983bd472d5c9cdedff2c3459', 'This character chat save advanced. Read its current player screen first.'))
 
 export async function checkMcpChatSaveHead(owner: Owner, input: SaveHead) {
   const current = await readChat(owner, input.sessionId)
@@ -118,12 +119,12 @@ export async function readMcpChatHistory(owner: Owner, input: ChatHistory) {
 
 export async function checkMcpChatSend(owner: Owner, input: ChatSend) {
   const { session, view, interaction } = await checkMcpChatSaveHead(owner, input)
-  if (!view.canSend) throw new McpActionError('conflict', 'This player cannot send a new message in the current scene.')
+  if (!view.canSend) throw new McpActionError('conflict', new ProjectCopyText('/source_67a4dc0d93e8d734474062bf', 'This player cannot send a new message in the current scene.'))
   if (input.audienceKeys?.some(key => !view.participants.some(participant => participant.key === key))) {
-    throw new McpActionError('invalid_input', 'Select recipients present in the current scene.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_18183a6aa89ab4482c432687', 'Select recipients present in the current scene.'))
   }
   if ((await readPendingChatNarrativeRunsV1(owner.scope, input.sessionId, interaction)).length) {
-    throw new McpActionError('conflict', 'Resolve the current character chat run before sending a new message from MCP.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e70d3e05110b71ce8de60f78', 'Resolve the current character chat run before sending a new message from MCP.'))
   }
   const review: ChatPlayerReview = { action: 'send', scene: view.scene?.title, baseSequence: view.baseSequence, text: input.text,
     privateConversation: input.audienceKeys !== null,
@@ -152,7 +153,7 @@ export async function applyMcpChatSend(owner: Owner, auth: McpAuthorization, inp
   })
   await readAuthorizedWorkspace(auth)
   const result = await recoverMcpChatSend(owner, input.sessionId, operationId)
-  if (!result || result.message.text !== input.text) throw Error('The original player message could not be verified.')
+  if (!result || result.message.text !== input.text) throw new ProjectCopyError('/source_2d526d21d8a7300952d7ff24', 'The original player message could not be verified.')
   return result
 }
 
@@ -183,7 +184,7 @@ export async function saveMcpChatCheckpoint(owner: Owner, auth: McpAuthorization
   })
   await readAuthorizedWorkspace(auth)
   const result = await recoverMcpChatCheckpoint(owner, input.sessionId, operationId)
-  if (!result || result.checkpointId !== row.id) throw Error('The original chat checkpoint could not be verified.')
+  if (!result || result.checkpointId !== row.id) throw new ProjectCopyError('/source_0c615ba7330cc709bab5cb36', 'The original chat checkpoint could not be verified.')
   return result
 }
 
@@ -235,7 +236,7 @@ export async function forkMcpChatSave(owner: Owner, auth: McpAuthorization, inpu
   await readAuthorizedWorkspace(auth)
   const result = await recoverMcpChatFork(owner, input.sessionId, operationId)
   if (!result || result.sessionId !== child.id || result.parentThroughSequence !== throughSequence) {
-    throw Error('The original character chat branch could not be verified.')
+    throw new ProjectCopyError('/source_ca7ae39837439ca0ecd6c6ac', 'The original character chat branch could not be verified.')
   }
   return result
 }

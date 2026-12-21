@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readAgentRunV1 } from '../agent/run/event-store'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -18,7 +19,7 @@ export type DesignWitness = { runId: number; kind: 'generate' | 'dismiss' | 'rec
   | { runId: number; kind: 'adopt'; intentHash: string }
 
 function stale(): never {
-  throw new McpActionError('conflict', 'The open campaign design, source, or selection changed. Read the original request again.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_9a240298aaa9e09983a50a66', 'The open campaign design, source, or selection changed. Read the original request again.'))
 }
 
 async function readRun(owner: Owner, runId: number) {

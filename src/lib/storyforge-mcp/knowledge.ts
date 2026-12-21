@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { hashExtractionValueV1 as hashRevision } from '../agent/run/extraction-adoption'
@@ -30,7 +31,7 @@ export type KnowledgeReview = {
   details?: object
 }
 
-const changed = () => new McpActionError('conflict', 'The saved knowledge event, source, or chapter projection changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_30fa378591e056ae7c2fc8b2', 'The saved knowledge event, source, or chapter projection changed. Read its current revision.'))
 
 async function findKnowledgeCharacter(owner: Owner, id: number) {
   const row = await db.characters.get(id)
@@ -87,7 +88,7 @@ export async function previewMcpKnowledgeWrite(owner: Owner, input: Create | Dec
     return { approvalHash: await hashRevision({ action: input.decision, revision: meta.expectedRevision, character, chapter, fact }),
       review: { ...review, action: input.decision, character: character?.name ?? event.characterName, chapter: chapter?.title } satisfies KnowledgeReview }
   }
-  if (input.action === 'mislearn' && !input.belief?.trim()) throw new McpActionError('invalid_input', 'Provide the character’s actual false belief.')
+  if (input.action === 'mislearn' && !input.belief?.trim()) throw new McpActionError('invalid_input', new ProjectCopyText('/source_78a3d058f04caa02bb490748', 'Provide the character’s actual false belief.'))
   const prepared = await prepareManualKnowledgeCandidate(owner.scope, input)
   if (!prepared) throw mcpUnavailable()
   return { approvalHash: await hashRevision(prepared), review: { action: 'create', character: prepared.candidate.characterName,
@@ -114,15 +115,15 @@ export async function writeMcpKnowledge(owner: Owner, auth: McpAuthorization, in
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: KnowledgeWriteAuthority = { assertCurrent, record: async event => {
     if (event.status !== status || !await assertRecordInScope(owner.scope, 'knowledgeLedger', event, { owner: 'work' }))
-      throw Error('The original knowledge event could not be verified.')
+      throw new ProjectCopyError('/source_25d0f788199d6c8e09e9e4b5', 'The original knowledge event could not be verified.')
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash: await hashRevision(event),
       knowledgeChange: { eventId: event.id, action, status } })
   } }
   const saved = 'decision' in input ? await (input.decision === 'confirm' ? confirmKnowledgeCandidate : rejectKnowledgeCandidate)(input.eventId, owner.scope, authority)
     : await createManualKnowledgeCandidate(owner.scope, input, authority)
-  if (!saved) throw new McpActionError('conflict', 'The native knowledge event already exists or cannot be changed at this revision.')
+  if (!saved) throw new McpActionError('conflict', new ProjectCopyText('/source_99bd503d3dc6bf232c69c4dd', 'The native knowledge event already exists or cannot be changed at this revision.'))
   const result = await recoverMcpKnowledgeWrite(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original knowledge event receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_865b770216a28bfa2711e30a', 'The original knowledge event receipt could not be verified.')
   return result
 }
 

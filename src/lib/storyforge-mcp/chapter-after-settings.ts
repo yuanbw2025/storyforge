@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -29,7 +30,7 @@ export function getMcpChapterAfterSettings(owner: Owner) {
 
 function assertReviewedSettings(work: Work | undefined, input: Change) {
   if (!work || describeSettings(work).expectedRevision !== input.expectedRevision) {
-    throw new McpActionError('conflict', 'The Work’s after-chapter policy changed. Read the saved settings and request a new review.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_73a8237dd3f2c25cd503beac', 'The Work’s after-chapter policy changed. Read the saved settings and request a new review.'))
   }
 }
 
@@ -48,7 +49,7 @@ export function prepareMcpChapterAfterSettings(owner: Owner, input: Change) {
   assertReviewedSettings(owner.work, input)
   const proposed = normalizePostAdoptionSettingsV1(input.settings)
   if (canonicalStringify(proposed) === canonicalStringify(settings)) {
-    throw new McpActionError('invalid_input', 'The Work already has these after-chapter settings.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_b206069cf2679325d6d886fc', 'The Work already has these after-chapter settings.'))
   }
   return [
     { label: `${owner.work.title} · 正文采纳后的运行方式`, value: policyLabels[settings.policy], proposed: policyLabels[proposed.policy] },

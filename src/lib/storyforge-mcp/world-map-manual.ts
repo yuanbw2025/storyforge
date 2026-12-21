@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -29,7 +30,7 @@ export type McpWorldMapManualReview = {
 }
 
 function stale() {
-  return new McpActionError('conflict', 'The saved map, its tree or the reviewed portal references changed. Review the current version.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_c013bd98b27d925c2afa211b', 'The saved map, its tree or the reviewed portal references changed. Review the current version.'))
 }
 
 function nodeSummary({ id, name }: SavedWorldNode) { return { id, name } }
@@ -75,7 +76,7 @@ async function planChange(owner: Owner, { expectedRevision, change }: Input, tra
     review.portalSources = removal.portals.map(({ source }) => nodeSummary(source))
     nativeChange = { kind: 'delete', id: node.id }
   } else if (action === 'rename-node') {
-    if (change.name === node.name) throw new McpActionError('invalid_input', 'The world node already has that name.')
+    if (change.name === node.name) throw new McpActionError('invalid_input', new ProjectCopyText('/source_869478b0e5c622fc6392ca2c', 'The world node already has that name.'))
     review.priorName = node.name
     review.name = change.name
     nativeChange = { kind: 'update', id: node.id, patch: { name: change.name } }
@@ -83,7 +84,7 @@ async function planChange(owner: Owner, { expectedRevision, change }: Input, tra
     if (change.action === 'scale') {
       review.previousScale = readWorldMapConfiguration(node)?.kmPerPixel
       review.kmPerPixel = change.kmPerPixel
-      if (review.previousScale === review.kmPerPixel) throw new McpActionError('invalid_input', 'The saved map already has that manual scale.')
+      if (review.previousScale === review.kmPerPixel) throw new McpActionError('invalid_input', new ProjectCopyText('/source_7f6332a6ee5da4f323038cba', 'The saved map already has that manual scale.'))
     }
     nativeChange = { kind: 'config', id: node.id, change: change.action === 'scale'
       ? { action: 'scale', kmPerPixel: change.kmPerPixel } : { action: 'regenerate' } }
@@ -121,30 +122,30 @@ export async function applyMcpWorldMapManual(owner: Owner, auth: McpAuthorizatio
       const affected = new Set(deletedNodeIds)
       const node = tree.visible.find(row => row.id === nodeId)
       if (action === 'remove-node' ? node || !affected.has(nodeId) || tree.all.some(row => affected.has(row.id)) : !node) {
-        throw Error('The native world map change could not be read back.')
+        throw new ProjectCopyError('/source_1ebc47104fee606d006fb68f', 'The native world map change could not be read back.')
       }
       if (plan.nativeChange.kind === 'create' && node) {
         const { parentId, name, sortOrder } = plan.nativeChange.data
         if (node.parentId !== parentId || node.name !== name || node.sortOrder !== sortOrder
-          || (node.worldGroupId ?? null) !== plan.worldGroupId) throw Error('The created world node differs from the approved node.')
+          || (node.worldGroupId ?? null) !== plan.worldGroupId) throw new ProjectCopyError('/source_9a8feb6ab3fa4d4532c88583', 'The created world node differs from the approved node.')
       }
       if (input.change.action === 'rename-node' && node?.name !== input.change.name) {
-        throw Error('The native world node name could not be read back.')
+        throw new ProjectCopyError('/source_2271effbf191a2ed52182410', 'The native world node name could not be read back.')
       }
       if (plan.removal && (plan.removal.subtree.length !== deletedNodeIds.length
         || plan.removal.subtree.some(source => !affected.has(source.id)) || plan.removal.portals.length !== updatedPortalNodeIds.length
         || plan.removal.portals.some(({ source, portalsJSON }) =>
           tree.all.find(item => item.id === source.id)?.portalsJSON !== portalsJSON))) {
-        throw Error('The native world subtree or its incoming portals could not be read back.')
+        throw new ProjectCopyError('/source_b40a9a478ae944fcb7c7b7de', 'The native world subtree or its incoming portals could not be read back.')
       }
       const config = node && readWorldMapConfiguration(node)
       const receipt: MapReceipt = { action, worldNodeId: nodeId, worldGroupId: plan.worldGroupId, deletedNodeIds, updatedPortalNodeIds }
       if (action === 'regenerate') {
-        if (!config?.seed) throw Error('The native procedural seed could not be read back.')
+        if (!config?.seed) throw new ProjectCopyError('/source_baee9ed01ec5c9cd9d72272e', 'The native procedural seed could not be read back.')
         receipt.seed = config.seed
       }
       if (input.change.action === 'scale') {
-        if (config?.kmPerPixel !== input.change.kmPerPixel) throw Error('The native map scale could not be read back.')
+        if (config?.kmPerPixel !== input.change.kmPerPixel) throw new ProjectCopyError('/source_46804b403c53191e60df5551', 'The native map scale could not be read back.')
         receipt.kmPerPixel = config.kmPerPixel
       }
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId,
@@ -153,7 +154,7 @@ export async function applyMcpWorldMapManual(owner: Owner, auth: McpAuthorizatio
     },
   })
   const saved = await recoverMcpWorldMapManual(owner, operationId)
-  if (saved?.snapshotId !== snapshotId) throw Error('The native world map change receipt could not be verified.')
+  if (saved?.snapshotId !== snapshotId) throw new ProjectCopyError('/source_24e8316e0eba4ceb952c2697', 'The native world map change receipt could not be verified.')
   indicateMapChanged(owner.scope.projectId)
   return saved
 }

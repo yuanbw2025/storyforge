@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
 import { ensureMapRevision, readMcpMapNode, readNativeMapCandidate, worldMapMcpPath } from '../../world-map'
@@ -30,7 +31,7 @@ export async function prepareMapAndReleaseReview(app: McpSession, command: Reque
     if (command.name === 'storyforge_world_map_reject' || command.name === 'storyforge_world_map_adopt') {
       const current = await readNativeMapCandidate(owner, node)
       if (current?.snapshot.run.id !== command.args.runId || current.candidate.candidateHash !== command.args.candidateHash) {
-        throw new McpActionError('conflict', 'Read the exact pending map candidate before asking for an author decision.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_c62269aacceb582b4fed8569', 'Read the exact pending map candidate before asking for an author decision.'))
       }
       if (command.name === 'storyforge_world_map_adopt') pending.mapAdoptionOrigin = current.adoptionOperationId ?? pending.receipt.id
     }
@@ -68,7 +69,7 @@ export async function prepareMapAndReleaseReview(app: McpSession, command: Reque
     const current = await api.describeMcpPaintState(owner, target)
     if (command.name === 'storyforge_world_map_paint_remove' && current.artHash !== command.args.artHash
       && current.temporaryArtwork?.artHash !== command.args.artHash) {
-      throw new McpActionError('conflict', 'The selected artwork changed. Read the atlas again.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_d74bb8995779d9ed7f9e2e0f', 'The selected artwork changed. Read the atlas again.'))
     }
     pending.atlasPaint = { ...target, oldArtHash: current.artHash }
     if (command.name === 'storyforge_world_map_paint_generate') pending.model = await api.captureMcpAtlasImageModel()
@@ -84,7 +85,7 @@ export async function prepareMapAndReleaseReview(app: McpSession, command: Reque
       image: command.name === 'storyforge_world_map_paint_adopt' ? candidate.art.image : undefined,
       temporary: candidate.art.version === 1 }
     if (command.name === 'storyforge_world_map_paint_adopt') {
-      if (candidate.staleAtReceipt) throw new McpActionError('conflict', 'The original map changed while the image provider was generating.')
+      if (candidate.staleAtReceipt) throw new McpActionError('conflict', new ProjectCopyText('/source_d3d2da9271bbd84b1bb508a1', 'The original map changed while the image provider was generating.'))
       const { checkMcpPaintBasis } = await import('../../atlas-paint')
       await checkMcpPaintBasis(owner, candidate.target, candidate.oldArtHash)
     }

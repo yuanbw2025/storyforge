@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -19,7 +20,7 @@ export async function readMcpActiveNodeWorkspace(owner: Owner) {
   if (state.flow?.id == null) return { ...base, path: workPath(owner, 'visual-workflows'), flowId: null }
   const flow = await describeMcpNodeFlowView(owner, state.flow.id)
   if (findMountedNodeWorkspace(owner.scope) !== workspace || workspace.read().flow?.id !== flow.flowId) {
-    throw new McpActionError('conflict', 'The displayed node graph changed. Read the native canvas again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_9a314fe613e7dccddcdbae74', 'The displayed node graph changed. Read the native canvas again.'))
   }
   return { ...base, ...flow }
 }
@@ -34,7 +35,7 @@ async function waitForNodeWorkspace(owner: Owner, isCurrent: () => boolean, read
   }
 }
 
-const busyWorkspace = () => new McpActionError('conflict', 'Pause, cancel or finish the native node run before switching graphs.')
+const busyWorkspace = () => new McpActionError('conflict', new ProjectCopyText('/source_43e485752037aa1ab2e99e15', 'Pause, cancel or finish the native node run before switching graphs.'))
 
 export async function openMcpNodeWorkspace(owner: Owner, auth: McpAuthorization, input: OpenFlow,
   navigate: (path: string) => Promise<void>, isOpen: (path: string) => boolean) {
@@ -57,7 +58,7 @@ export async function openMcpNodeWorkspace(owner: Owner, auth: McpAuthorization,
       || groups.loadedScope?.projectId !== owner.scope.projectId
       || groups.loadedScope.worldId !== owner.scope.worldId || !groups.groups.some(group => group.id === groupId)) return pending()
     if (workspace.read().busy) throw busyWorkspace()
-    if (workspace.read().dirty) throw new McpActionError('conflict', 'The author edited the current canvas before the world group could be changed.')
+    if (workspace.read().dirty) throw new McpActionError('conflict', new ProjectCopyText('/source_c9a6e519ee161a1e917b14e3', 'The author edited the current canvas before the world group could be changed.'))
     groups.setActiveGroup(groupId)
   }
   const target = await waitForNodeWorkspace(owner, isCurrent, entry => entry.worldGroupId === groupId)
@@ -66,9 +67,9 @@ export async function openMcpNodeWorkspace(owner: Owner, auth: McpAuthorization,
     await describeMcpNodeFlowView(owner, input.flowId, input.expectedRevision)
     await assertWorkspaceCommitAuthority(auth)
     if (!isCurrent() || findMountedNodeWorkspace(owner.scope) !== target) {
-      throw new McpActionError('conflict', 'The authoring window changed before the requested graph was selected.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_1e1aa34a1c4434c2c2c6c33f', 'The authoring window changed before the requested graph was selected.'))
     }
-    if (target.read().dirty) throw new McpActionError('conflict', 'The author edited the current canvas before the requested graph could be selected.')
+    if (target.read().dirty) throw new McpActionError('conflict', new ProjectCopyText('/source_eb8e4401d776350271baf2d3', 'The author edited the current canvas before the requested graph could be selected.'))
   })
   const hasRequestedGraph = (entry: MountedNodeWorkspace) => {
     const state = entry.read()

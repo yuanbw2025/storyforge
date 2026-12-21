@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useChapterStore } from '../../stores/chapter'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -16,7 +17,7 @@ export type ChapterPerspectiveCharacter = { characterId: number; name: string }
 const perspectiveTables = [db.chapters, db.outlineNodes, db.characters]
 
 function changedPerspective() {
-  return new McpActionError('conflict', 'The chapter or the reviewed character changed. Read the current perspective and request a new review.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_d06099ec42f5d0e9628d6452', 'The chapter or the reviewed character changed. Read the current perspective and request a new review.'))
 }
 
 async function readPerspective(owner: WorkspaceOwnershipResolution, chapter: Chapter, proposedId = chapter.perspectiveCharacterId ?? null) {
@@ -63,7 +64,7 @@ export async function prepareMcpChapterPerspective(auth: McpAuthorization, owner
     await assertMcpEditableNovel(auth, owner, transaction)
     const { chapter } = await readMcpChapter(owner, input)
     if ((chapter.perspectiveCharacterId ?? null) === input.characterId) {
-      throw new McpActionError('invalid_input', 'The chapter already has this perspective.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_b1b85b1040b931967507c9f0', 'The chapter already has this perspective.'))
     }
     const perspective = await readPerspective(owner, chapter, input.characterId)
     if (input.characterId !== null && !perspective.proposed) throw mcpUnavailable()

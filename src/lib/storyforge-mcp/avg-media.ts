@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { avgCueTimeline } from '../avg/cue-timeline'
 import { avgRuntimeStage } from '../avg/executable-module'
@@ -14,7 +15,7 @@ type Read = McpToolArguments['storyforge_avg_player_media_read']
 type Owner = WorkspaceOwnershipResolution
 type Player = Awaited<ReturnType<typeof readBoundAvgPlayer>>
 
-const changed = () => new McpActionError('conflict', 'The selected AVG save or frozen media identity changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_6fab64f77be44e255d858b85', 'The selected AVG save or frozen media identity changed.'))
 
 function selectMedia({ source, state, view, inventory }: Player, historyIndex?: number) {
   const { runtimePackage } = source

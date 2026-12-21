@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import { readAgentRunArtifactExactV1 } from '../memory/artifact-store'
@@ -31,7 +32,7 @@ export interface McpCreatorEditIntakeClosure {
   intakeHash: string
 }
 
-const changed = () => new McpActionError('conflict', 'Select the verified Creator edit target and its exact current hashes.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_2765a128beca572457ea6bab', 'Select the verified Creator edit target and its exact current hashes.'))
 
 async function selectTarget(owner: Owner, input: Target & { baseDraftHash?: string }) {
   await requireReadableCreatorBuild(owner, input)

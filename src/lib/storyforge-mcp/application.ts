@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { parseMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { allowsMcpWorkshopTools, isMcpWorkshopToolName, parseMcpWorkshopToolArgs } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, readAuthorizedWorkspace } from './authorization'
@@ -169,7 +170,7 @@ export class McpApplication {
     if (!request?.feedbackReport || this.session.executing.has(id) || request.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) throw mcpUnavailable()
     const previous = request.feedbackImages ?? []
     if (previous.length + files.length > request.feedbackReport.screenshotCount) {
-      throw new McpActionError('invalid_input', 'Select the number of screenshots shown in the feedback request.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_d5905091ccd06cb3e3a0b82b', 'Select the number of screenshots shown in the feedback request.'))
     }
     const { readFeedbackImages } = await import('../feedback/attachments')
     const added = await readFeedbackImages(files, previous)

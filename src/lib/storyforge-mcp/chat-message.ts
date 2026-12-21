@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { forkChatMessageEditV1, readChatMessageContinuationPlanV1, readChatMessageEditPlanV1 } from '../character-interaction/narrative-edit'
@@ -15,7 +16,7 @@ type Owner = WorkspaceOwnershipResolution
 type Plan = McpToolArguments['storyforge_chat_player_message_plan']
 type Change = McpToolArguments['storyforge_chat_player_message_change']
 type Apply = McpToolArguments['storyforge_chat_player_edit_apply']
-export const editChanged = () => new McpActionError('conflict', 'The original chat message, save or edit evidence changed. Review the current plan.')
+export const editChanged = () => new McpActionError('conflict', new ProjectCopyText('/source_9b51c99c0c2f860887df29fe', 'The original chat message, save or edit evidence changed. Review the current plan.'))
 
 async function loadPlan(owner: Owner, input: Plan | Change | Apply, target: Plan['target']) {
   const { view, session, interaction } = await checkMcpChatSaveHead(owner, input)
@@ -107,7 +108,7 @@ export async function changeChatMessage(owner: Owner, auth: McpAuthorization, in
     const saved = await applyChatMessageRetrievalPlanV1(owner.scope, plan.retrieval, { commandId: id, assertMayCommit: assertSaveAuthority(auth, session) })
     const result = await recoverChatMessageChange(await readAuthorizedWorkspace(auth), input.sessionId, id, false)
     if (!result || !('excluded' in result) || action.kind !== 'retrieval' || result.excluded !== action.excluded ||
-      result.messageId !== action.messageId || result.eventSequence !== saved.sequence) throw Error('The retrieval event could not be verified.')
+      result.messageId !== action.messageId || result.eventSequence !== saved.sequence) throw new ProjectCopyError('/source_1786e1386ced58e6e8985154', 'The retrieval event could not be verified.')
     return result
   }
   const edit = plan.kind === 'option' ? plan.choice.edit : plan.edit
@@ -127,6 +128,6 @@ export async function changeChatMessage(owner: Owner, auth: McpAuthorization, in
   const saved = (await readProductRuntimeState(child.id!, 0)).interaction?.chatNarrative?.pendingEdit
   if (!result || result.sessionId !== child.id || result.parentThroughSequence !== edit.sourceSequence - 1 || !saved ||
     saved.sourceMessageId !== edit.messageId || saved.role !== edit.role || (action.kind === 'option' ? saved.sourceOption?.optionKey !== action.optionKey :
-      saved.text !== (action.kind === 'edit' ? action.text : edit.text) || saved.mode !== edit.mode)) throw Error('The native edit branch could not be verified.')
+      saved.text !== (action.kind === 'edit' ? action.text : edit.text) || saved.mode !== edit.mode)) throw new ProjectCopyError('/source_1bd2d252fc872c9e959d6829', 'The native edit branch could not be verified.')
   return result
 }

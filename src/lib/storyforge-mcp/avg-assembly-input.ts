@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { confirmAvgWorkspaceInputV1, previewAvgWorkspaceInputV1, readAvgAssemblyWorkspaceV1, stageAvgWorkspaceInputV1 } from '../avg/assembly-service'
 import { verifyAvgAuthorCandidateRecordV1 } from '../avg/author-artifacts'
@@ -20,7 +21,7 @@ type Adopt = McpToolArguments['storyforge_avg_authoring_assembly_candidate_adopt
 const isInput = (key: string) => key === 'avg.system.plan' || key === 'avg.author.stage' || key.startsWith('avg.content.scene-script.')
 const isDesignInput = (key: string) => key === AVG_SOUND_PLAN_KEY_V1 || key === 'avg.media.visual-bible' || /^avg\.media\.(character|environment|prop)-brief\./.test(key)
 const isAuthorArtifact = (key: string) => isInput(key) || isDesignInput(key) || /^avg\.(review\.(visual|audio)|(media|voice|sound)\.choice)\./.test(key)
-const changed = () => new McpActionError('conflict', 'The native AVG Build, saved input, or selected candidate changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_43157e3ad116f733cd9a21c8', 'The native AVG Build, saved input, or selected candidate changed.'))
 
 export async function readMcpAvgAuthorPlan(owner: Owner, input: InputList) {
   const current = await readMcpAvgDraft(owner)
@@ -81,7 +82,7 @@ export async function stageMcpAvgAssemblyInput(owner: Owner, auth: McpAuthorizat
   await readAuthorizedWorkspace(auth)
   const actual = artifact.id === undefined ? undefined : await db.productBuildArtifacts.get(artifact.id)
   if (!actual || actual.contentHash !== expectedContentHash || actual.buildId !== input.buildId ||
-    !await assertRecordInScope(owner.scope, 'productBuildArtifacts', actual, { owner: 'work' })) throw new Error('The native AVG candidate could not be verified.')
+    !await assertRecordInScope(owner.scope, 'productBuildArtifacts', actual, { owner: 'work' })) throw new ProjectCopyError('/source_a2f6692a85a5884f14ee2263', 'The native AVG candidate could not be verified.')
   return readMcpAvgCandidateStageReceipt(actual)
 }
 
@@ -138,6 +139,6 @@ export async function adoptMcpAvgAssemblyCandidate(owner: Owner, auth: McpAuthor
     if (newer) throw changed()
   } })
   const actual = await recoverMcpAvgAssemblyAdoption(await readAuthorizedWorkspace(auth), input.productionId, input.buildId, operationId)
-  if (!actual) throw new Error('The native AVG author adoption receipt could not be verified.')
+  if (!actual) throw new ProjectCopyError('/source_e43060788f13acc2a83b6e04', 'The native AVG author adoption receipt could not be verified.')
   return actual
 }

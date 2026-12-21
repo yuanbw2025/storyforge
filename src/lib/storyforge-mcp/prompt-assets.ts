@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { usePromptStore, type PromptTemplateWriteAuthority } from '../../stores/prompt'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -10,7 +11,7 @@ type List = McpToolArguments['storyforge_device_prompt_asset_list']
 type Read = McpToolArguments['storyforge_device_prompt_asset_read']
 type Change = McpToolArguments['storyforge_device_prompt_asset_change']
 
-const changed = () => new McpActionError('conflict', 'The native prompt template or its module changed. Inspect the module again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_cb36b9c12ad7ff6d017e06a1', 'The native prompt template or its module changed. Inspect the module again.'))
 
 export function assertPromptAuthority(auth: McpAuthorization) {
   assertMcpAuthorization(auth)
@@ -71,7 +72,7 @@ export async function readMcpPromptAsset(auth: McpAuthorization, input: Read) {
 function checkedContent(value: unknown): PromptTemplateContent {
   let content: PromptTemplateContent
   try { content = readPromptTemplateContent(value, '模板', false) }
-  catch { throw new McpActionError('invalid_input', 'Provide a template that matches the native StoryForge prompt exchange format.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_5cf14d21cc252111c58944f9', 'Provide a template that matches the native StoryForge prompt exchange format.')) }
   if (isRetiredPromptModuleKey(content.moduleKey)) throw mcpUnavailable()
   return content
 }
@@ -138,7 +139,7 @@ export async function changeMcpPromptAsset(auth: McpAuthorization, input: Change
     throw error
   }
   const actual = await recoverMcpPromptAssetChange(auth, operationId)
-  if (!actual) throw new Error('The exact native prompt template acknowledgement could not be verified.')
+  if (!actual) throw new ProjectCopyError('/source_43f9d423597f3d5ca93a0878', 'The exact native prompt template acknowledgement could not be verified.')
   return actual
 }
 

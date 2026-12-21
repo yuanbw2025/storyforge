@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { assertProductBuildArtifactContentHashV1 } from '../product-production/artifact-store'
@@ -34,7 +35,7 @@ export interface AdventureAuthorReviewConsent {
   replacementRights?: Omit<Upload, 'kind' | 'expectedSha256'>
 }
 
-const changed = () => new McpActionError('conflict', 'Read the current native artifact or image identity before sharing it.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_4580d14c4d42fc403759841e', 'Read the current native artifact or image identity before sharing it.'))
 const PAGE_SIZE = 25
 
 export async function readMcpAdventureAuthorBuild(owner: Owner, input: Pick<List, 'productionId' | 'buildId'>) {
@@ -120,7 +121,7 @@ export async function previewMcpAdventureMediaRevision(owner: Owner, input: Revi
     if (!commercialUse || !redistribution) {
       const details = await readProductProductionDetailsV1(owner.scope, input.productionId, ['text-adventure'])
       if (details.executionBrief?.qualityProfile === 'commercial-candidate') {
-        throw new McpActionError('invalid_input', 'Replacement images for a commercial Build require commercial and redistribution rights.')
+        throw new McpActionError('invalid_input', new ProjectCopyText('/source_7eb2ba9ddd32aa234e21d547', 'Replacement images for a commercial Build require commercial and redistribution rights.'))
       }
     }
     review.replacementRights = { license, declaration, attribution, altText, commercialUse, redistribution }
@@ -134,12 +135,12 @@ export async function prepareMcpAdventureMediaReplacement(owner: Owner, input: R
   const { change } = input
   if (change.kind !== 'upload-replacement') throw mcpUnavailable()
   const { revision } = await previewMcpAdventureMediaRevision(owner, input)
-  if (!file.name.trim() || file.name.length > 500) throw new McpActionError('invalid_input', 'Select a named image for the replacement.')
+  if (!file.name.trim() || file.name.length > 500) throw new McpActionError('invalid_input', new ProjectCopyText('/source_8ad51c26051441951a8bd553', 'Select a named image for the replacement.'))
   const { data, mimeType, width, height } = await inspectTextAdventureMediaReplacementV1(file)
-    .catch(() => { throw new McpActionError('invalid_input', 'Select a decodable PNG, JPEG or WebP within the native media size limit.') })
+    .catch(() => { throw new McpActionError('invalid_input', new ProjectCopyText('/source_92cc7b1ab9cab4a4d55a6529', 'Select a decodable PNG, JPEG or WebP within the native media size limit.')) })
   const digest = await sha256MediaData(data)
   if (change.expectedSha256 && change.expectedSha256 !== digest) throw changed()
-  if (digest === input.contentHash) throw new McpActionError('invalid_input', 'This file is already the original image for this slot.')
+  if (digest === input.contentHash) throw new McpActionError('invalid_input', new ProjectCopyText('/source_56db35e3b40a7d8b9bb7705a', 'This file is already the original image for this slot.'))
   return { kind: 'adventure-media-replacement' as const, fileName: file.name, byteSize: file.size, digest, revision, file,
     preview: { width, height, mimeType } }
 }
@@ -202,7 +203,7 @@ export async function applyMcpAdventureMediaRevision(owner: Owner, auth: McpAuth
   })
   const actual = await recoverMcpAdventureMediaRevision(await readAuthorizedWorkspace(auth), input.productionId, operationId, selected?.digest)
   if (!actual || actual.buildNumber !== result.buildNumber || actual.parentBuildNumber !== result.parentBuildNumber) {
-    throw new Error('The native Text Adventure image revision could not be verified.')
+    throw new ProjectCopyError('/source_e75182b9ddaeb6a8a460bd45', 'The native Text Adventure image revision could not be verified.')
   }
   return actual
 }

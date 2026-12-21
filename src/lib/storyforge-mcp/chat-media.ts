@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { chatMediaFrameV1 } from '../character-interaction/media-contract'
 import { readChatVisualPausedV1 } from '../character-interaction/runtime-visual-preferences'
@@ -21,7 +22,7 @@ type ChatFrameImage = {
   assetKey: string; name: string; mimeType: string; byteSize: number; assetHash: string; altText: string
   usage: Placement; participantKey?: string; runtimeAsset?: ProductMediaAsset
 }
-const moved = () => new McpActionError('conflict', 'The current chat frame or its original image changed.')
+const moved = () => new McpActionError('conflict', new ProjectCopyText('/source_e95c0539a3dcee11148b91b2', 'The current chat frame or its original image changed.'))
 
 async function frameImages(owner: Owner, { interaction, view, messages }: Native, { runtimePackage: pkg }: Resolved) {
   if (pkg.version !== 1) throw mcpUnavailable()

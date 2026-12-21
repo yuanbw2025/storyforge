@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useOutlineStore } from '../../stores/outline'
@@ -115,7 +116,7 @@ export async function prepareMcpChunkedOutlineStart(owner: Owner, input: Start) 
   const config = { ...DEFAULT_CHUNKED_CONFIG, blockCount: input.blockCount ?? DEFAULT_CHUNKED_CONFIG.blockCount,
     wordsPerChapter: input.wordsPerChapter ?? DEFAULT_CHUNKED_CONFIG.wordsPerChapter,
     enableNarrativeEngine: input.enableNarrativeEngine ?? DEFAULT_CHUNKED_CONFIG.enableNarrativeEngine }
-  if (input.totalChapters < config.blockCount) throw new McpActionError('invalid_input', 'The target chapter count must cover all selected blocks.')
+  if (input.totalChapters < config.blockCount) throw new McpActionError('invalid_input', new ProjectCopyText('/source_d11b05ec8179124fcb3b04c9', 'The target chapter count must cover all selected blocks.'))
   assertModelReady(owner, directionCategory)
   const revision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId: volume.worldGroupId ?? null })
   const review: McpChunkedOutlineReview = { action: 'start', volume: volume.title, chapters: input.totalChapters, blockCount: config.blockCount,

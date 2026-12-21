@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -24,7 +25,7 @@ type Selection = Omit<Review['selections'][number], 'action'> & { action: Review
 export type ChapterMemoryConsent = { title: string; hasSummary: boolean; hasHandoff: boolean; hasReconciliation: boolean;
   outlineSummary?: string; selections?: Array<Selection & { text: string }>; existingForeshadow?: boolean }
 
-const changed = () => new McpActionError('conflict', 'The chapter memory or native reconciliation changed. Read the current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_48db07c45943edc3ae5efab2', 'The chapter memory or native reconciliation changed. Read the current revision.'))
 
 export async function readMcpChapterMemory(owner: Owner, chapterId: number) {
   const chapter = await chapterFor(owner, chapterId)
@@ -74,7 +75,7 @@ export async function previewMcpChapterReconciliation(owner: Owner, args: Omit<R
   const selections = args.selections.map(selection => {
     const key = `${selection.section}:${selection.index}`
     const item = report[selection.section]?.[selection.index]
-    if (selected.has(key) || !item) throw new McpActionError('invalid_input', 'Each selected row must occur once in the native chapter reconciliation.')
+    if (selected.has(key) || !item) throw new McpActionError('invalid_input', new ProjectCopyText('/source_f03e6d4db3322dcc8cde30dc', 'Each selected row must occur once in the native chapter reconciliation.'))
     selected.add(key)
     entries.set(key, selection)
     return { ...selection, text: item.text }
@@ -106,7 +107,7 @@ export async function saveMcpChapterReconciliation(owner: Owner, auth: McpAuthor
       assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
       record: async ({ chapter, outline, outlineChanged }, transaction) => {
         const report = chapter.planReconciliation
-        if (!report || canonicalStringify(report.actions) !== canonicalStringify(current.actions)) throw Error('The native reconciliation write could not be verified.')
+        if (!report || canonicalStringify(report.actions) !== canonicalStringify(current.actions)) throw new ProjectCopyError('/source_6054b18b853b848e4a5c10a1', 'The native reconciliation write could not be verified.')
         const reviewedReportHash = await Dexie.waitFor(hashCanonicalValue(report))
         const postStateHash = await Dexie.waitFor(hashCanonicalValue({ reviewedReportHash, outline: outline.summary }))
         await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash,
@@ -115,7 +116,7 @@ export async function saveMcpChapterReconciliation(owner: Owner, auth: McpAuthor
       },
     } })
   const result = await recoverMcpChapterReconciliation(await readAuthorizedWorkspace(auth), operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original native reconciliation receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_9ae684158fb34d475bac7971', 'The original native reconciliation receipt could not be verified.')
   publishChapterReconciliationReviewV1(owner.scope, saved)
   return result
 }
@@ -152,7 +153,7 @@ export async function saveMcpChapterReconciliationForeshadow(owner: Owner, auth:
         const row = existing ?? await Dexie.Promise.resolve(persistForeshadowCreationV1(owner.scope, current.draft, transaction))
         const report = chapter.planReconciliation
         const recorded = report?.actions?.[`${args.section}:foreshadow`]
-        if (!report || recorded?.action !== 'foreshadow' || !recorded.indices.includes(args.index)) throw Error('The original reconciliation decision did not persist.')
+        if (!report || recorded?.action !== 'foreshadow' || !recorded.indices.includes(args.index)) throw new ProjectCopyError('/source_5a9e4372717b297d648dd2c7', 'The original reconciliation decision did not persist.')
         const reviewedReportHash = await Dexie.waitFor(hashCanonicalValue(report))
         const postStateHash = await Dexie.waitFor(hashCanonicalValue({ reviewedReportHash, outline: outline.summary, row }))
         await Dexie.Promise.resolve(writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash,
@@ -165,7 +166,7 @@ export async function saveMcpChapterReconciliationForeshadow(owner: Owner, auth:
     },
   })
   const result = await recoverMcpChapterReconciliation(await readAuthorizedWorkspace(auth), operationId)
-  if (!committedRow || !result || result.snapshotId !== snapshotId || result.foreshadowId !== committedRow.id) throw Error('The original reconciliation foreshadowing receipt could not be verified.')
+  if (!committedRow || !result || result.snapshotId !== snapshotId || result.foreshadowId !== committedRow.id) throw new ProjectCopyError('/source_bb52a96d7ad24ef8c086c0e0', 'The original reconciliation foreshadowing receipt could not be verified.')
   publishForeshadowCreationV1(owner.scope, committedRow)
   publishChapterReconciliationReviewV1(owner.scope, saved)
   return result

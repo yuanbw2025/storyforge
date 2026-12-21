@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -23,7 +24,7 @@ type Start = McpToolArguments['storyforge_world_structure_generation_start']
 type Status = McpToolArguments['storyforge_world_structure_generation_status']['target']
 type Read = McpToolArguments['storyforge_world_structure_generation_read']
 type Decide = McpToolArguments['storyforge_world_structure_generation_change']
-const changed = () => new McpActionError('conflict', 'The native world source, candidate or run sequence changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_11e597798b24916ef8541d21', 'The native world source, candidate or run sequence changed.'))
 const fingerprint = (operationId: string) => hash({ worldGroupDecision: operationId })
 const targetLabel = (target: Target) => target.kind === 'suggest' ? '世界建议' : '六字段扩写'
 
@@ -138,7 +139,7 @@ function withWorldGroupRun<T>(owner: Owner, target: Target, work: () => Promise<
   const { projectId, worldId, workId } = owner.scope
   const targetId = target.kind === 'suggest' ? 'suggest' : target.worldGroupId
   return locks.request(`storyforge:world-group:${projectId}:${worldId}:${workId}:${targetId}`, { ifAvailable: true }, async lock => {
-    if (!lock) throw new McpActionError('conflict', 'This native world task is already active.')
+    if (!lock) throw new McpActionError('conflict', new ProjectCopyText('/source_74b6dd9e3b64f4afdaf9370f', 'This native world task is already active.'))
     return await work()
   })
 }
@@ -203,7 +204,7 @@ export async function readMcpWorldGroupGenerationPart(owner: Owner, input: Read)
 function checkedWorldIndexes(run: Extract<Run, { kind: 'suggest' }>, selection: readonly number[] | undefined) {
   if (!run.candidate || !selection?.length || new Set(selection).size !== selection.length
     || selection.some(index => !run.candidate?.worlds[index])) {
-    throw new McpActionError('invalid_input', 'Select distinct existing entries from the original world suggestion candidate.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_2470f7db71eb13411dae9f1f', 'Select distinct existing entries from the original world suggestion candidate.'))
   }
   return selection
 }
@@ -238,7 +239,7 @@ export async function previewMcpWorldGroupGenerationDecision(owner: Owner, input
     const entries = indexes.map(index => run.candidate!.worlds[index])
     return { run, target, title, indexes, fields: entries.map(world => ({ label: world.name, proposed: JSON.stringify(world, null, 2) })) }
   }
-  if (change.kind === 'adopt' && change.selectedIndexes !== undefined) throw new McpActionError('invalid_input', 'Review the native six-field candidate as a whole.')
+  if (change.kind === 'adopt' && change.selectedIndexes !== undefined) throw new McpActionError('invalid_input', new ProjectCopyText('/source_04af5263503031215508d1be', 'Review the native six-field candidate as a whole.'))
   const { candidate } = run
   return { run, target, title, fields: WORLDVIEW_EXPAND_FIELDS_V1.map(field => ({ label: fieldLabels[field],
     value: String(candidate.worldviewBaseline.fields[field] ?? ''), proposed: candidate.values[field] })) }

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { activeAuthoringRunExecution, stopActiveAuthoringRun } from '../node-authoring/run-control'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -10,7 +11,7 @@ type Control = McpToolArguments['storyforge_node_run_control']
 type Execution = Pick<Control, 'flowId' | 'runId' | 'executionId'>
 type Owner = WorkspaceOwnershipResolution
 
-const changed = () => new McpActionError('conflict', 'The selected native node execution is no longer active in this StoryForge window.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_3b1895d4ad23c7f7ee0a45b6', 'The selected native node execution is no longer active in this StoryForge window.'))
 
 export async function getMcpNodeRunControl(owner: Owner, input: Status) {
   const { flow, row } = await readMcpNodeRunIdentity(owner, input)

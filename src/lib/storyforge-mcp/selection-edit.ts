@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useChapterStore } from '../../stores/chapter'
@@ -98,8 +99,8 @@ export async function prepareMcpSelectionStart(owner: Owner, auth: McpAuthorizat
   if (active.has(lockId(owner, input.chapterId)) || (await findRuns(owner, input.chapterId, true)).length) {
     throw conflict('Decide or recover the existing selection operation for this chapter.')
   }
-  if (input.target.kind === 'chapter' && input.action !== 'deai') throw new McpActionError('invalid_input', 'Choose a saved excerpt for this action.')
-  if (input.instruction !== undefined && !['polish', 'expand'].includes(input.action)) throw new McpActionError('invalid_input', 'Author guidance applies to polish and expand.')
+  if (input.target.kind === 'chapter' && input.action !== 'deai') throw new McpActionError('invalid_input', new ProjectCopyText('/source_b659671fb8c24869f2f956cf', 'Choose a saved excerpt for this action.'))
+  if (input.instruction !== undefined && !['polish', 'expand'].includes(input.action)) throw new McpActionError('invalid_input', new ProjectCopyText('/source_f64074d87089c3af1c1a34a5', 'Author guidance applies to polish and expand.'))
   const action = input.target.kind === 'chapter' ? 'deai-full' as const : input.action
   const instruction = input.instruction?.trim() || undefined
   let selection

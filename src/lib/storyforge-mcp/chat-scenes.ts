@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readPendingChatNarrativeRunsV1 } from '../character-interaction/narrative-turn'
 import { applyChatFixedRelationshipActionV1, endInteractionScene, joinInteractionParticipant, leaveInteractionParticipant, startInteractionScene } from '../character-interaction/runtime-commands'
@@ -124,6 +125,6 @@ export async function changeMcpChatScene(owner: Owner, auth: McpAuthorization, i
   }
   const event = await commit()
   const result = await recoverMcpChatSceneChange(await readAuthorizedWorkspace(auth), sessionId, operationId)
-  if (!result || result.eventSequence !== event.sequence) throw Error('The original chat scene event could not be verified.')
+  if (!result || result.eventSequence !== event.sequence) throw new ProjectCopyError('/source_2ba0355adf633d423bf17dc0', 'The original chat scene event could not be verified.')
   return result
 }

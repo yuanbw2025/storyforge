@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { createNarrativeSha256V1 } from '../narrative-domain/sha256'
@@ -45,9 +46,9 @@ export async function importMcpAtlasReference(
   const saved = await saveAtlasReferenceV1(
     owner.scope, { id: node.id, mapConfigJSON: node.mapConfigJSON }, file.layout, () => assertWorkspaceCommitAuthority(auth),
   )
-  if (!saved) throw new McpActionError('conflict', 'The saved map changed before the reference layout could be applied.')
+  if (!saved) throw new McpActionError('conflict', new ProjectCopyText('/source_cf5496325d823556066e372b', 'The saved map changed before the reference layout could be applied.'))
   indicateMapChanged(owner.scope.projectId)
   const actual = await readMcpAtlasReference(owner, node.id, file.preview.referenceHash)
-    .catch(() => { throw Error('The saved map reference could not be verified after commit.') })
+    .catch(() => { throw new ProjectCopyError('/source_ffa84e35529b0b7c94143ade', 'The saved map reference could not be verified after commit.') })
   return { ...actual, sourceSha256: file.digest }
 }

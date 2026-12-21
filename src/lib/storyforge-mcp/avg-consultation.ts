@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -20,7 +21,7 @@ type Adopt = McpToolArguments['storyforge_avg_authoring_consult_adopt']
 type Generate = McpToolArguments['storyforge_avg_authoring_consult_generate']
 export const AVG_CONSULT_CATEGORY = 'authoring.avg-consult'
 const step = 'avg:consult'
-const changed = () => new McpActionError('conflict', 'Read the current AVG planning draft, conversation and run revision again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_8e02bc3f109392c7e6086bf4', 'Read the current AVG planning draft, conversation and run revision again.'))
 
 export async function avgConversation(owner: Owner, input?: { expectedRevision: string }) {
   const current = await readMcpAvgDraft(owner, input)

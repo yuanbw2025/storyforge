@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { usePromptStore } from '../../stores/prompt'
@@ -59,7 +60,7 @@ type RunRequest = { kind: 'text'; request: HistoryTextRequestV1 } | { kind: 'eve
 const textSkill = 'world-origin.history-text'
 const openStates = ['planned', 'running', 'paused', 'recovering', 'awaiting_confirmation', 'verifying']
 const interruptibleStates = ['planned', 'running', 'paused', 'recovering']
-const changed = () => new McpActionError('conflict', 'The native run or author draft changed. Review its current state again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_d84d45e09771e2097a08aa82', 'The native run or author draft changed. Review its current state again.'))
 const operationFingerprintKeys = { text: 'historyTextOperation', event: 'historyEventOperation', keyword: 'historyKeywordOperation', power: 'powerAuthoringOperation' }
 const fingerprint = (operationId: string, kind: WorldOriginRunKind) => hashCanonicalValue({ [operationFingerprintKeys[kind]]: operationId })
 
@@ -221,7 +222,7 @@ async function readSource(owner: Owner, input: Start) {
   const channel = await channelFor(owner, selected.source.partition.worldGroupId, selected.kind)
   const events = channel.conversationId === undefined ? [] : await readAgentEvents(channel.conversationId, channel.scope)
   if (masterConversationPendingCandidatesV1(events).length || (await channelRuns(channel)).some(row => openStates.includes(row.status))) {
-    throw new McpActionError('conflict', 'Resolve the original run or pending candidate before starting another.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4851879c6cf5c71e332977f5', 'Resolve the original run or pending candidate before starting another.'))
   }
   return { selected, channel, head: events[events.length - 1]?.sequence ?? 0 }
 }
@@ -253,7 +254,7 @@ export async function prepareMcpWorldOriginRunStart(owner: Owner, input: Start) 
     throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The native authoring request is invalid.')
   }
   const { config } = resolveRequestConfig(useAIConfigStore.getState().config, { category: setup.modelCategory })
-  if (!isAIConfigReady(config)) throw new McpActionError('conflict', 'Set a model for this native drafting task in StoryForge.')
+  if (!isAIConfigReady(config)) throw new McpActionError('conflict', new ProjectCopyText('/source_e1cc07fe9b3a66b5993b029f', 'Set a model for this native drafting task in StoryForge.'))
   if (!usePromptStore.getState().loaded) await usePromptStore.getState().init()
   const plan = await createMasterAgentPlan({ projectId: channel.scope.projectId, scope: channel.scope, worldGroupId: channel.worldGroupId,
     conversationId: channel.conversationId, request: setup.authorRequest, pinnedTask: setup.task }).catch(error => {
@@ -359,7 +360,7 @@ async function readChange(owner: Owner, kind: WorldOriginRunKind, input: Change)
     if (!run.candidate || run.step?.candidateHash !== change.candidateHash
       || (run.step.status !== 'awaiting_confirmation' && !(change.kind === 'reject' && run.step.status === 'stale'))) throw changed()
     if (change.kind === 'edit') {
-      if (change.draft === run.candidate.draft) throw new McpActionError('invalid_input', 'Enter a changed candidate.')
+      if (change.draft === run.candidate.draft) throw new McpActionError('invalid_input', new ProjectCopyText('/source_1b5e119951697fc1d5904f3f', 'Enter a changed candidate.'))
       try {
         if (run.selection.kind === 'event') parseHistoryEventCandidatesV1(change.draft, run.selection.request)
         else if (run.selection.kind === 'keyword') validateMcpHistoryKeywordDraft(run.selection.request, change.draft)
@@ -387,7 +388,7 @@ async function readChange(owner: Owner, kind: WorldOriginRunKind, input: Change)
   if (change.kind === 'stop' && !stopToken) throw changed()
   if (change.kind === 'resume' && (unknownResponse(run.snapshot)
     || await findResumableMasterAgentRunV1({ scope: run.channel.scope, conversationId: run.channel.conversationId! }) !== input.runId)) {
-    throw new McpActionError('conflict', 'The original model request cannot be safely resumed. Check the run evidence or end it.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_5106d54d9ff1ee50b0017ce3', 'The original model request cannot be safely resumed. Check the run evidence or end it.'))
   }
   return { run, stopToken, review: await runReview(run, change.kind), powerEffectsHash: undefined }
 }

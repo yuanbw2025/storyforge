@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { listTextOpenWorldPausedRevisionTargetsV1, prepareTextOpenWorldPausedRevisionV1 } from '../open-world/production-content-revision'
 import { parseProductProductionCommandV1 } from '../product-production/contracts'
@@ -63,7 +64,7 @@ export async function checkMcpCreatorResume(owner: Owner, input: Resume) {
         type: 'resume', commandId: 'mcp-review', expectedStateRevision: context.production.stateRevision,
         openWorldContentRevision: { ...selected.target, note: change.note, authorDraftJson: change.authorDraftJson },
       })
-      if (command.type !== 'resume' || !command.openWorldContentRevision) throw new Error('Missing native revision')
+      if (command.type !== 'resume' || !command.openWorldContentRevision) throw new ProjectCopyError('/source_7d331aee7cda7abaad1c7d4c', 'Missing native revision')
       revision = command.openWorldContentRevision
     } catch { throw changed('Provide one complete task draft as a JSON object.') }
   }

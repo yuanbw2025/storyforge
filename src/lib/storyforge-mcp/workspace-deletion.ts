@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -13,7 +14,7 @@ import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
 import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, guardMcpTransaction, isMcpProjectWork, McpActionError, mcpUnavailable, readMcpAccount, type McpAuthorization } from './authorization'
 
-const stale = () => new McpActionError('conflict', 'The workspace changed since the deletion preview. Review its current state again.')
+const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_c01c6418c42fc57a3efd3d37', 'The workspace changed since the deletion preview. Review its current state again.'))
 
 async function readLinkedAdaptations(source: Work & { id: number }, works: Work[], transaction: Transaction) {
   const roots = await transaction.table<AdaptationProject, number>(db.adaptationProjects.name)
@@ -23,7 +24,7 @@ async function readLinkedAdaptations(source: Work & { id: number }, works: Work[
     if (!root.id || !target?.id || root.lineageMode !== 'linked' || target.id === source.id
       || root.projectId !== source.projectId || root.worldId !== source.worldId
       || target.worldId !== source.worldId || target.kind !== root.medium || !isMcpProjectWork(target)) {
-      throw new McpActionError('conflict', 'A source reference has an invalid owner. Review the linked works in StoryForge.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_d3497c4c46dca1d42b96d9c4', 'A source reference has an invalid owner. Review the linked works in StoryForge.'))
     }
     return {
       adaptationId: root.id, workId: target.id, code: target.code, title: target.title,
@@ -52,7 +53,7 @@ async function captureDeletion(auth: McpAuthorization, target: WorkspaceDeletion
     }
     await resolveHistoryWorkAuthorScopeV1({ ...scope, workId: work.id, worldId: work.worldId }, transaction).catch(() => { throw mcpUnavailable() })
     if (project.workspacePurpose === 'world-engine' && works.filter(item => item.worldId === scope.worldId).length <= 1) {
-      throw new McpActionError('conflict', 'The world must retain one work. The world workspace can be reviewed separately for deletion.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_cfdae6f5677da2dfb7d713f7', 'The world must retain one work. The world workspace can be reviewed separately for deletion.'))
     }
   }
   const deleted = target.kind === 'workspace' || (project.workspacePurpose === 'independent-work' && work?.kind === 'novel' && works.length === 1)
@@ -125,7 +126,7 @@ export async function runMcpWorkspaceDeletion(auth: McpAuthorization, review: Mc
   if (decision === 'cancel') return undefined
   assertMcpAuthorization(auth)
   const backup = decision === 'downloaded' ? downloaded : { decision }
-  if (!backup) throw new Error('The native backup download has no matching file evidence.')
+  if (!backup) throw new ProjectCopyError('/source_6a70aed3203af1763ce23cfe', 'The native backup download has no matching file evidence.')
   const boundary: WorkspaceDeletionBoundaryV1 = {
     tables: [db.workspaceDeletionReceipts],
     assertBefore: async transaction => {
@@ -137,12 +138,12 @@ export async function runMcpWorkspaceDeletion(auth: McpAuthorization, review: Mc
       const project = await db.projects.get(bound.projectId)
       if (review.deleted === 'workspace' ? project !== undefined : project?.workspaceUid !== bound.workspaceUid
         || (review.target.kind === 'work' && await db.works.get(review.target.workId) !== undefined)) {
-        throw new Error('The native deletion could not be verified.')
+        throw new ProjectCopyError('/source_d85b48e03cb1f993008474f8', 'The native deletion could not be verified.')
       }
       if (project?.activeWorkId != null) {
         const activeWork = await db.works.get(project.activeWorkId)
         if (activeWork?.projectId !== bound.projectId || activeWork.worldId !== project.activeWorldId) {
-          throw new Error('The surviving work is outside the native workspace scope.')
+          throw new ProjectCopyError('/source_34f046534b3ccd7ad694b2e0', 'The surviving work is outside the native workspace scope.')
         }
       }
       for (const retained of review.linkedAdaptations) {
@@ -153,7 +154,7 @@ export async function runMcpWorkspaceDeletion(auth: McpAuthorization, review: Mc
           || !root || root.projectId !== bound.projectId || root.worldId !== work.worldId || root.workId !== work.id
           || root.sourceWorkId !== null || root.activeSourceManifestVersion !== retained.manifestVersion
           || root.activeSourceManifestHash !== retained.manifestHash) {
-          throw new Error('The original adaptation and its detached source reference could not be verified.')
+          throw new ProjectCopyError('/source_938ecf47e4248ca5d914a3d9', 'The original adaptation and its detached source reference could not be verified.')
         }
       }
       assertMcpAuthorization(auth)
@@ -171,6 +172,6 @@ export async function runMcpWorkspaceDeletion(auth: McpAuthorization, review: Mc
   else if (review.target.kind === 'work') await deleteWork(review.target.workId, { boundary })
   else throw mcpUnavailable()
   const result = await findMcpWorkspaceDeletion(auth, operation.id)
-  if (!result) throw new Error('The native deletion receipt could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_cb5da995c568dfa68edcfe22', 'The native deletion receipt could not be verified.')
   return result
 }

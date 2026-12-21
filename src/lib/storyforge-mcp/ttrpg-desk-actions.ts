@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import * as facts from '../ttrpg/open-fact-desk'
 import * as entities from '../ttrpg/open-entity-desk'
@@ -95,7 +96,7 @@ export async function prepareDeskAction(address: Seat, change: Change, submissio
       const { operationKey, planHash } = change
       const display = (await entities.readTtrpgOpenEntityDeskV1(address))?.pending
       if (!display || display.operationKey !== operationKey || display.planHash !== planHash) {
-        throw new McpActionError('conflict', 'Read the current entity plan and review its effects again.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_0b1786c2125595d3400a0d2c', 'Read the current entity plan and review its effects again.'))
       }
       const step = change.kind === 'review-entities' ? 'entity.approval.' + change.actorKey
         : change.kind === 'create-entities' ? 'entity.materialize' : 'entity.dispose'

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readLatestConsistencyAgentRun } from '../agent/consistency-agent'
 import { CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1, readDurableConsistencyAuditV1, resumeDurableConsistencyAuditV1,
@@ -22,7 +23,7 @@ type Start = McpToolArguments['storyforge_work_consistency_start']
 type Get = McpToolArguments['storyforge_work_consistency_get']
 type Read = McpToolArguments['storyforge_work_consistency_read']
 type Resume = McpToolArguments['storyforge_work_consistency_resume']
-const changed = () => new McpActionError('conflict', 'The original audit, selected chapter or its sources changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_6669b3566ebf358f45820fe6', 'The original audit, selected chapter or its sources changed.'))
 
 export interface McpConsistencyAuditReview {
   chapterId: number
@@ -58,7 +59,7 @@ export async function describeMcpConsistencyAuditSource(owner: Owner, input: Sou
 
 export async function previewMcpConsistencyAuditStart(owner: Owner, input: Start) {
   const source = await sourceFor(owner, input)
-  if (!normalizeChapterText(source.chapter.content ?? '')) throw new McpActionError('invalid_input', 'Save chapter text before requesting its native consistency audit.')
+  if (!normalizeChapterText(source.chapter.content ?? '')) throw new McpActionError('invalid_input', new ProjectCopyText('/source_8257fecf60ee6e2a5c09e1d9', 'Save chapter text before requesting its native consistency audit.'))
   if (source.expectedRevision !== input.expectedRevision) throw changed()
   const review: McpConsistencyAuditReview = { chapterId: input.chapterId, title: source.chapter.title, mode: input.mode,
     action: 'start', worldGroup: source.worldGroup, contentHash: source.sourceTextHash }

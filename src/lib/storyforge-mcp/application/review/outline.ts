@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
 import type { RequestedCommand } from '../commands'
@@ -194,7 +195,7 @@ export async function prepareOutlineReview(app: McpSession, command: RequestedCo
     const { outline, candidate, status } = await requireMcpSceneCandidate(await readAuthorizedWorkspace(app.auth), command.args)
     pending.target = [pending.target, outline.chapterTitle].filter(Boolean).join(' / ')
     const decision = command.name === 'storyforge_work_scene_outline_candidate_decide' ? command.args.decision : undefined
-    if (decision === 'adopt' && !status.adoptable) throw new McpActionError('invalid_input', 'Repair the native candidate before adopting it.')
+    if (decision === 'adopt' && !status.adoptable) throw new McpActionError('invalid_input', new ProjectCopyText('/source_4541de8f15f11155bf2a5601', 'Repair the native candidate before adopting it.'))
     pending.sceneGeneration = { mode: candidate.operation, decision, draft: decision ? candidate.output : undefined }
   }
   if (command.name === 'storyforge_work_scene_outline_candidate_revise') {

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -45,7 +46,7 @@ export async function listMcpExtensionRecords(auth: McpAuthorization, input: Lis
 }
 
 function changedRecord() {
-  return new McpActionError('conflict', 'The saved Workshop record or its plugin generation changed. List its current revision and request a new review.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_a8bc06367a04791bb57d19bd', 'The saved Workshop record or its plugin generation changed. List its current revision and request a new review.'))
 }
 
 async function readRecord(auth: McpAuthorization, input: ReadRequest) {

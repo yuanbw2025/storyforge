@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -26,7 +27,7 @@ type Response = McpToolArguments['storyforge_work_foreshadow_response_read']
 type Decide = McpToolArguments['storyforge_work_foreshadow_candidate_decide']
 type Abandon = McpToolArguments['storyforge_work_foreshadow_abandon']
 
-const changed = () => new McpActionError('conflict', 'The native foreshadowing source, run or candidate changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_8cd25e65014e4649136a88d6', 'The native foreshadowing source, run or candidate changed. Read its current revision.'))
 
 export async function getMcpForeshadowSuggestionSource(owner: Owner) {
   assertMcpNarrativeWorkbenchOwner(owner)
@@ -39,7 +40,7 @@ export async function previewMcpForeshadowGeneration(owner: Owner, input: Genera
   if (input.sourceHash !== source.sourceHash || source.unfinishedRunIds.length > 0) throw changed()
   const config = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(config, { category: FORESHADOW_MODEL_CATEGORY, projectId: owner.scope.projectId }).config)) {
-    throw new McpActionError('conflict', 'Set an available connection for foreshadowing suggestions in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_89a032d66bf0a1375b9f5121', 'Set an available connection for foreshadowing suggestions in StoryForge.'))
   }
   return source
 }
@@ -62,7 +63,7 @@ export async function generateMcpForeshadowSuggestions(owner: Owner, auth: McpAu
   })
   const native = await getMcpForeshadowSuggestionRun(await readAuthorizedWorkspace(auth), result.snapshot.run.id)
   if (!native.candidate || native.candidate.candidateHash !== result.candidate.candidateHash || !native.summary.candidateReady) {
-    throw Error('The original foreshadowing candidate could not be verified.')
+    throw new ProjectCopyError('/source_ed7b97f280a71086d7dbf4c6', 'The original foreshadowing candidate could not be verified.')
   }
   return { state: 'candidate_ready' as const, result: native.summary }
 }
@@ -109,7 +110,7 @@ export async function previewMcpForeshadowDecision(owner: Owner, input: Decide) 
   if ((!run.summary.candidateReady && !run.selectedIndexes) || run.step?.status === 'stale' || run.summary.receiptHash) throw changed()
   if (new Set(indexes).size !== indexes.length || indexes.some(index => index >= run.candidate.suggestions.length) ||
     (indexes.length === 0 && run.candidate.suggestions.length > 0) || (run.selectedIndexes && canonicalStringify(indexes) !== canonicalStringify(run.selectedIndexes))) {
-    throw new McpActionError('invalid_input', 'Select valid candidate rows, or reuse the exact frozen selection when recovering adoption.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_57dd05bcd7d3f9242d7cf4fe', 'Select valid candidate rows, or reuse the exact frozen selection when recovering adoption.'))
   }
   return { ...run, selected: indexes.map(index => run.candidate.suggestions[index]) }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
@@ -35,7 +36,7 @@ async function readRun(owner: Owner, runId: number, expectedLastSequence?: numbe
   assertMcpNarrativeWorkbenchOwner(owner)
   const run = await readLocationExtractionRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   if (expectedLastSequence !== undefined && run.snapshot.projection.lastSequence !== expectedLastSequence) {
-    throw new McpActionError('conflict', 'Read the current native extraction sequence.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_01ed241b5dfd41ca4bfa1a36', 'Read the current native extraction sequence.'))
   }
   return run
 }
@@ -64,19 +65,19 @@ export async function getMcpLocationExtraction(owner: Owner, runId?: number) {
 export async function previewMcpLocationExtraction(owner: Owner, input: Generate): Promise<LocationExtractionReview> {
   assertMcpNarrativeWorkbenchOwner(owner)
   const source = await previewLocationExtractionSourceV1(owner.scope).catch(() => undefined)
-  if (!source || source.sourceHash !== input.sourceHash) throw new McpActionError('conflict', 'Read and select the current native manuscript source.')
+  if (!source || source.sourceHash !== input.sourceHash) throw new McpActionError('conflict', new ProjectCopyText('/source_16f3628ff667c487ce54292c', 'Read and select the current native manuscript source.'))
   const config = resolveRequestConfig(useAIConfigStore.getState().config, { category: 'location.extract' }).config
-  if (!isAIConfigReady(config)) throw new McpActionError('conflict', 'Set a model for location extraction in StoryForge.')
+  if (!isAIConfigReady(config)) throw new McpActionError('conflict', new ProjectCopyText('/source_1142f89dfc415b7d95490713', 'Set a model for location extraction in StoryForge.'))
   const unfinished = await readRecoverableLocationExtractionV1({ scope: owner.scope })
   if ('runId' in input) {
     await readRun(owner, input.runId, input.expectedLastSequence)
     if (unfinished?.snapshot.run.id !== input.runId || !unfinished.safeToResume) {
-      throw new McpActionError('conflict', 'This checkpoint cannot resume without repeating an uncertain model request.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_b8eb07648d055c125f6d7d46', 'This checkpoint cannot resume without repeating an uncertain model request.'))
     }
     return { action: 'resume', runId: input.runId, source: { ...source, callCount: unfinished.totalCalls - unfinished.nextCallIndex } }
   }
   const pending = await readPendingLocationExtractionCandidateV1({ scope: owner.scope })
-  if (unfinished || pending) throw new McpActionError('conflict', 'Resolve the original extraction or candidate before starting another.')
+  if (unfinished || pending) throw new McpActionError('conflict', new ProjectCopyText('/source_581050546e52f43cea14cb73', 'Resolve the original extraction or candidate before starting another.'))
   return { action: 'generate', source }
 }
 
@@ -101,7 +102,7 @@ export async function runMcpLocationExtraction(owner: Owner, auth: McpAuthorizat
 export async function readMcpExtractedLocations(owner: Owner, input: Selection) {
   const run = await readRun(owner, input.runId, input.expectedLastSequence)
   const candidate = run.candidate
-  if (!candidate || candidate.candidateHash !== input.candidateHash) throw new McpActionError('conflict', 'Read the current native location candidate identity.')
+  if (!candidate || candidate.candidateHash !== input.candidateHash) throw new McpActionError('conflict', new ProjectCopyText('/source_bd4be680995bb9cc1275ce58', 'Read the current native location candidate identity.'))
   const rows = candidate.locations.map((row, index) => ({ index, ...row }))
   return { run, rows, candidate }
 }
@@ -117,14 +118,14 @@ export async function previewMcpLocationDecision(owner: Owner, input: Decide): P
   const indices = input.selectedIndexes
   if (input.decision === 'reject' ? indices !== undefined
     : !indices?.length || new Set(indices).size !== indices.length || indices.some(index => !rows[index])) {
-    throw new McpActionError('invalid_input', 'Choose distinct indices from the disclosed candidate for adoption.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_da74baabef9a071171ad9a29', 'Choose distinct indices from the disclosed candidate for adoption.'))
   }
   const { state, steps } = run.snapshot.projection
   const recoveringAdoption = input.decision === 'adopt' && ['running', 'verifying'].includes(state)
     && steps[LOCATION_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt'
     && run.selectedIndexes?.length === indices?.length
     && run.selectedIndexes?.every(index => indices?.includes(index)) === true
-  if (state !== 'awaiting_confirmation' && !recoveringAdoption) throw new McpActionError('conflict', 'The candidate is no longer awaiting this decision.')
+  if (state !== 'awaiting_confirmation' && !recoveringAdoption) throw new McpActionError('conflict', new ProjectCopyText('/source_428b5c443783a858841a6265', 'The candidate is no longer awaiting this decision.'))
   return { action: input.decision, runId: input.runId, recoveringAdoption,
     rows: indices ? rows.filter(row => indices.includes(row.index)) : rows }
 }
@@ -132,7 +133,7 @@ export async function previewMcpLocationDecision(owner: Owner, input: Decide): P
 export async function previewMcpLocationEnd(owner: Owner, input: End): Promise<LocationExtractionReview> {
   const run = await readRun(owner, input.runId, input.expectedLastSequence)
   if (!['running', 'paused'].includes(run.snapshot.projection.state) || run.candidate) {
-    throw new McpActionError('conflict', 'Select an unfinished extraction without a ready candidate.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_5224e848642e028886aeb213', 'Select an unfinished extraction without a ready candidate.'))
   }
   return { action: 'end', runId: input.runId }
 }
@@ -144,12 +145,12 @@ export async function decideMcpLocationExtraction(owner: Owner, auth: McpAuthori
   if (review.action === 'adopt' && 'selectedIndexes' in input && input.selectedIndexes) {
     await adoptLocationExtractionCandidateV1({ ...parameters, selectedIndexes: input.selectedIndexes })
     const verified = await verifyLocationExtractionAdoptionV1(owner.scope, input.runId)
-    if (!verified) throw Error('The native location adoption needs verification.')
+    if (!verified) throw new ProjectCopyError('/source_72cf2db18fc049c9b726de85', 'The native location adoption needs verification.')
     return { state: 'committed' as const, result: { ...describeRun(await readRun(owner, input.runId)), ...verified } }
   }
   await abandonLocationExtractionV1(parameters)
   const run = describeRun(await readRun(owner, input.runId))
-  if (run.runState !== 'cancelled') throw Error('The native location extraction could not be ended.')
+  if (run.runState !== 'cancelled') throw new ProjectCopyError('/source_a9e25618774f6bfbb5b51a2d', 'The native location extraction could not be ended.')
   return { state: 'cancelled' as const, result: run }
 }
 

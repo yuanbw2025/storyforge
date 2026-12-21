@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { createTextOpenWorldPlayerPreferencesStoreV1, DEFAULT_TEXT_OPEN_WORLD_PLAYER_PREFERENCES_V1 } from '../open-world/player-preferences'
@@ -9,7 +10,7 @@ import type { McpResult } from './receipts'
 
 type Change = McpToolArguments['storyforge_open_world_player_preferences_change']
 type Product = Awaited<ReturnType<typeof readMcpOpenWorldPreferenceProduct>>
-const stale = () => new McpActionError('conflict', 'Refresh the selected Work and its local display preferences.')
+const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_f9f191aad73ee7e82c034498', 'Refresh the selected Work and its local display preferences.'))
 
 function snapshot({ productKey, runtime }: Product) {
   const settings = createTextOpenWorldPlayerPreferencesStoreV1({ productionKey: productKey }).getSnapshot()
@@ -36,7 +37,7 @@ export async function previewMcpOpenWorldPreferences(owner: WorkspaceOwnershipRe
   if (before.revision !== input.expectedRevision) throw stale()
   const { change } = input
   if (change.setting === 'volume' && before.settings.muted) {
-    throw new McpActionError('conflict', 'Unmute this Work before changing its volume.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a2f818d97d0c6b1dbbc95d75', 'Unmute this Work before changing its volume.'))
   }
   const desired = change.setting === 'reset'
     ? { settings: DEFAULT_TEXT_OPEN_WORLD_PLAYER_PREFERENCES_V1, directionEnabled: false }

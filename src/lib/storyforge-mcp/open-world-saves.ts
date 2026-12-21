@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -26,7 +27,7 @@ type RepairRuntimeHead = McpToolArguments['storyforge_open_world_player_head_rep
 type DeleteSave = McpToolArguments['storyforge_open_world_player_save_delete']
 type NativeSave = Awaited<ReturnType<typeof readOpenWorldSession>>
 
-const saveChanged = () => new McpActionError('conflict', 'Refresh the exact native save or checkpoint before requesting this operation.')
+const saveChanged = () => new McpActionError('conflict', new ProjectCopyText('/source_b01f31c67686e6fc45b19853', 'Refresh the exact native save or checkpoint before requesting this operation.'))
 
 function samePlayerScope(left: ProductRuntimeSession, right: ProductRuntimeSession) {
   return left.projectId === right.projectId && left.worldId === right.worldId && left.workId === right.workId
@@ -106,7 +107,7 @@ export async function recoverMcpOpenWorldRuntimeHeadRepair(owner: Owner, session
   if (receipt?.operationId !== operationId) return undefined
   const state = await readProductRuntimeState(sessionId, receipt.sequence)
   if (state.lastSequence !== receipt.sequence || await hashProductRuntimeStateV1(state) !== receipt.stateHash) {
-    throw new Error('The native cache repair acknowledgement could not be verified.')
+    throw new ProjectCopyError('/source_7021507ef818e86fbfc4b012', 'The native cache repair acknowledgement could not be verified.')
   }
   return { sessionId, ...receipt, health: 'available' as const }
 }
@@ -174,7 +175,7 @@ export async function saveMcpOpenWorldCheckpoint(owner: Owner, auth: McpAuthoriz
     commandId: operationId, expectedStateHash: input.baseStateHash, assertCurrent: session => assertSaveAuthority(auth, session, save.session),
   })
   const actual = await recoverMcpOpenWorldCheckpoint(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!actual || actual.checkpointId !== checkpoint.id) throw new Error('The exact native open world checkpoint could not be verified.')
+  if (!actual || actual.checkpointId !== checkpoint.id) throw new ProjectCopyError('/source_6c8a940d7420b0205f32acf7', 'The exact native open world checkpoint could not be verified.')
   return actual
 }
 
@@ -185,7 +186,7 @@ export async function previewMcpOpenWorldFork(owner: Owner, input: Fork) {
   const proof = await inspectMcpOpenWorldCheckpoint(owner, input.sessionId, input.checkpointId)
   if (!proof.valid || row.stateHash !== input.checkpointHash || proof.checkpointHash !== input.checkpointHash) throw saveChanged()
   const state = await readProductRuntimeState(input.sessionId, row.throughSequence)
-  if (state.textOpenWorld?.state.endings.reachedKey != null) throw new McpActionError('conflict', 'Choose a native checkpoint before the ending.')
+  if (state.textOpenWorld?.state.endings.reachedKey != null) throw new McpActionError('conflict', new ProjectCopyText('/source_e345664474b1bde8c2d39e80', 'Choose a native checkpoint before the ending.'))
   return { save, checkpoint: row, review: { ...saveReview(save, input.title, row.throughSequence), description: row.name } }
 }
 
@@ -210,14 +211,14 @@ export async function forkMcpOpenWorldSave(owner: Owner, auth: McpAuthorization,
     await assertSaveAuthority(auth, parent, save.session)
   })
   const actual = await recoverMcpOpenWorldFork(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!actual || actual.sessionId !== child.id) throw new Error('The exact native open world branch could not be verified.')
+  if (!actual || actual.sessionId !== child.id) throw new ProjectCopyError('/source_56209f167fe0ac40674a5be3', 'The exact native open world branch could not be verified.')
   return actual
 }
 
 export async function previewMcpOpenWorldCheckpointChange(owner: Owner, input: ChangeCheckpoint, operation: 'repair' | 'remove') {
   const current = await readCheckpointInspection(owner, input.sessionId, input.checkpointId)
   if (current.summary.expectedRevision !== input.expectedRevision) throw saveChanged()
-  if (operation === 'repair' && current.summary.valid) throw new McpActionError('conflict', 'The original checkpoint already verifies against the native event history.')
+  if (operation === 'repair' && current.summary.valid) throw new McpActionError('conflict', new ProjectCopyText('/source_80cc227fb18955a5b3bd823a', 'The original checkpoint already verifies against the native event history.'))
   if (operation === 'remove' && normalizeProductRuntimeCheckpointPurposeV1(current.checkpoint).purpose !== 'manual') throw mcpUnavailable()
   return { ...current, review: saveReview(current.save, current.checkpoint.name, current.checkpoint.throughSequence) }
 }
@@ -239,7 +240,7 @@ export async function repairMcpOpenWorldCheckpoint(owner: Owner, auth: McpAuthor
       await assertSaveAuthority(auth, session, save.session)
     } })
   const actual = await recoverMcpOpenWorldCheckpointRepair(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!actual || actual.checkpointId !== input.checkpointId) throw new Error('The exact native checkpoint repair could not be verified.')
+  if (!actual || actual.checkpointId !== input.checkpointId) throw new ProjectCopyError('/source_fe2ce71d96baabe63bd970ef', 'The exact native checkpoint repair could not be verified.')
   return actual
 }
 
@@ -271,7 +272,7 @@ async function backupBeforeSaveDeletion(owner: Owner, auth: McpAuthorization) {
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   } catch {
     await readAuthorizedWorkspace(auth)
-    throw new McpActionError('conflict', 'StoryForge could not create a verified workspace backup. The original save remains available.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e540e816c8be53adce7a6c41', 'StoryForge could not create a verified workspace backup. The original save remains available.'))
   }
 }
 
@@ -297,7 +298,7 @@ export async function deleteMcpOpenWorldCheckpoint(owner: Owner, auth: McpAuthor
     },
   })
   const actual = await recoverMcpOpenWorldSaveDeletion(await readAuthorizedWorkspace(auth), operationId)
-  if (!actual || actual.snapshotId !== snapshotId || !('checkpointId' in actual)) throw new Error('The native checkpoint deletion receipt could not be verified.')
+  if (!actual || actual.snapshotId !== snapshotId || !('checkpointId' in actual)) throw new ProjectCopyError('/source_8134ff96ae1a79afe8e145b1', 'The native checkpoint deletion receipt could not be verified.')
   return actual
 }
 
@@ -317,6 +318,6 @@ export async function deleteMcpOpenWorldSave(owner: Owner, auth: McpAuthorizatio
     },
   })
   const actual = await recoverMcpOpenWorldSaveDeletion(await readAuthorizedWorkspace(auth), operationId)
-  if (!actual || actual.snapshotId !== snapshotId || !('detachedSessionIds' in actual)) throw new Error('The native save deletion receipt could not be verified.')
+  if (!actual || actual.snapshotId !== snapshotId || !('detachedSessionIds' in actual)) throw new ProjectCopyError('/source_9d27b7ad4036cde7ced5dec9', 'The native save deletion receipt could not be verified.')
   return actual
 }

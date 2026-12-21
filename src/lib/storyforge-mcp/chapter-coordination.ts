@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -24,7 +25,7 @@ type Direction = { priority: 'outline'; before: EmotionBeat[]; after: EmotionBea
   | { priority: 'beats'; before: DetailedScene[]; after: DetailedScene[] }
 
 const sources = [db.chapters, db.outlineNodes, db.worldGroups, db.detailedOutlines, db.emotionBeatCards]
-const conflict = () => new McpActionError('conflict', 'The scene outline or emotion beat card changed. Review the current coordination.')
+const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_121f0cfbfbb5aa4acae5ce6d', 'The scene outline or emotion beat card changed. Review the current coordination.'))
 
 async function readCoordination(owner: Owner, chapterId: number) {
   const emotion = await readMcpEmotionBeatStatus(owner, chapterId)
@@ -32,7 +33,7 @@ async function readCoordination(owner: Owner, chapterId: number) {
   const detail = scene.detail && { ...scene.detail, scenes: normalizeDetailedScenes(scene.detail.scenes) }
   const card = emotion.card && { ...emotion.card, beats: parseBeats(emotion.card.beats) }
   if (card?.beats.some(beat => !beat || typeof beat.emotionTone !== 'string')) {
-    throw new McpActionError('conflict', 'Review the saved emotion beat card in StoryForge before applying coordination.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4d9393c390c47378280a422b', 'Review the saved emotion beat card in StoryForge before applying coordination.'))
   }
   const conflicts = detectOutlineBeatConflicts(detail, card ?? undefined, getLang())
   const detailRevision = scene.meta.expectedRevision
@@ -57,13 +58,13 @@ export async function prepareMcpChapterCoordination(owner: Owner, args: Apply) {
   const { card, detail, summary, title } = await db.transaction('r', scopeTransactionTables(...sources), async () => readCoordination(owner, args.chapterId))
   if (summary.expectedRevision !== args.expectedRevision) throw conflict()
   if (card?.id == null || detail?.id == null || !summary.priorities.length) {
-    throw new McpActionError('invalid_input', 'The native editor has no scene and beat adjustment available for this chapter.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_939c2df38ec61c4a06fab91d', 'The native editor has no scene and beat adjustment available for this chapter.'))
   }
   const direction: Direction = args.priority === 'outline'
     ? { priority: args.priority, before: card.beats, after: adaptBeatToOutline(card, detail).beats }
     : { priority: args.priority, before: detail.scenes, after: adaptOutlineToBeat(detail, card).scenes }
   if (canonicalStringify(direction.before) === canonicalStringify(direction.after)) {
-    throw new McpActionError('invalid_input', 'The target already matches this adjustment.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_c73cf0fb3458af1c5d4b7221', 'The target already matches this adjustment.'))
   }
   return { direction, detailId: detail.id, cardId: card.id, label: title + (args.priority === 'outline' ? ' · 细纲优先，调整节拍' : ' · 节拍优先，调整细纲') }
 }
@@ -97,7 +98,7 @@ export function applyMcpChapterCoordination(owner: Owner, auth: McpAuthorization
       const actual = direction.priority === 'outline' ? saved.card?.beats : saved.detail?.scenes
       if (saved.summary.detailId !== detailId || saved.summary.cardId !== cardId
         || canonicalStringify(actual) !== canonicalStringify(direction.after)) {
-        throw Error('The reviewed native coordination result could not be verified.')
+        throw new ProjectCopyError('/source_77d07cdb2c0bc6dd3c071f17', 'The reviewed native coordination result could not be verified.')
       }
       await recordMcpWorkEdit(auth, transaction, operation, {
         ...saved.summary, change: 'align-outline-and-beats', priority: direction.priority, snapshotId,
@@ -108,7 +109,7 @@ export function applyMcpChapterCoordination(owner: Owner, auth: McpAuthorization
         scope: owner.scope, additionalUpdateTables: tables,
         assertCurrent: () => before(Dexie.currentTransaction!),
         record: row => {
-          if (row.beats !== stringifyBeats(direction.after)) throw Error('The reviewed emotion beat card was not saved.')
+          if (row.beats !== stringifyBeats(direction.after)) throw new ProjectCopyError('/source_c94b18a983dc4931b340a61a', 'The reviewed emotion beat card was not saved.')
           return record(Dexie.currentTransaction!)
         },
       })

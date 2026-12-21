@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { createProjectJSONBlob } from '../export/json-file'
 import type { CreationReleaseV1, WorkspaceScope } from '../types'
@@ -64,7 +65,7 @@ export async function authorizeMcpWorkExport(owner: WorkspaceOwnershipResolution
   const release = releases.find(row => row.id === input.releaseId)
   if (!release) throw mcpUnavailable()
   if (release.contentHash !== input.releaseHash) {
-    throw new McpActionError('conflict', 'The release hash does not match the selected work version.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4e8dc972a8623b74596c5d19', 'The release hash does not match the selected work version.'))
   }
   return { release, kind }
 }

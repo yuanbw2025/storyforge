@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -25,7 +26,7 @@ type Generate = McpToolArguments['storyforge_open_world_creator_consultation_gen
 type Change = McpToolArguments['storyforge_open_world_creator_consultation_change']
 
 export const MCP_CREATOR_CONSULTATION_CATEGORY = TEXT_OPEN_WORLD_CREATOR_BRIEF_MODEL_CATEGORY_V1
-const changed = () => new McpActionError('conflict', 'Read the current Creator consultation, draft and original Run again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_0a018889ecbd5f884c74c198', 'Read the current Creator consultation, draft and original Run again.'))
 
 async function readSession(owner: Owner, conversationId?: number) {
   const session = conversationId === undefined ? await recoverLatestTextOpenWorldCreatorBriefSessionV1([owner.scope])
@@ -178,7 +179,7 @@ export async function generateMcpCreatorConsultation(owner: Owner, auth: McpAuth
     },
   })
   const actual = await recoverMcpCreatorConsultation(await readAuthorizedWorkspace(auth), input.conversationId, operationId)
-  if (actual?.state !== 'candidate_ready') throw new Error('The original Creator consultation candidate could not be verified.')
+  if (actual?.state !== 'candidate_ready') throw new ProjectCopyError('/source_ddff987f4bc0967dcb1ba807', 'The original Creator consultation candidate could not be verified.')
   return actual
 }
 
@@ -203,12 +204,12 @@ export async function applyMcpCreatorConsultationChange(owner: Owner, auth: McpA
     await saveTextOpenWorldCreatorBriefDraftV1({ session: current.session, draft: current.proposedDraft }, { ...authority, expectedSequence: input.sequence })
     const actual = await recoverMcpCreatorConsultation(await readAuthorizedWorkspace(auth), input.conversationId, operationId)
     if (actual?.state !== 'committed' || actual.result.draftHash !== await hashCanonicalValue(current.proposedDraft)) {
-      throw new Error('The original Creator draft adoption could not be verified.')
+      throw new ProjectCopyError('/source_4d297e4231971ec50f8ea4ec', 'The original Creator draft adoption could not be verified.')
     }
     return actual
   }
   await restoreTextOpenWorldCreatorBriefCandidateV1(current.restore, authority)
   const actual = await recoverMcpCreatorConsultation(await readAuthorizedWorkspace(auth), input.conversationId, operationId)
-  if (actual?.state !== 'candidate_ready') throw new Error('The restored Creator consultation candidate could not be verified.')
+  if (actual?.state !== 'candidate_ready') throw new ProjectCopyError('/source_8aff852ce2bb309d7d6b4687', 'The restored Creator consultation candidate could not be verified.')
   return actual
 }

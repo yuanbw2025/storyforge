@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { adoptImpactPatchCandidateV1, createImpactPatchCandidateV1, IMPACT_PATCH_STEP_ID_V1, readImpactPatchCandidateRunV1,
   readLatestImpactPatchCandidateV1, rejectImpactPatchCandidateV1 } from '../agent/run/impact-patch-durable'
@@ -18,7 +19,7 @@ type Status = McpToolArguments['storyforge_work_impact_patch_status']
 export type ImpactPatchConsent = { title: string; target: string; action: 'create' | 'read' | 'adopt' | 'reject';
   before?: string; summary: string; reason: string }
 
-const changed = () => new McpActionError('conflict', 'The downstream repair target, source or native candidate changed. Read the current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_8d72cd7092a0ae61b1d1470a', 'The downstream repair target, source or native candidate changed. Read the current revision.'))
 
 export async function readMcpImpactPatchTarget(owner: Owner, args: Target) {
   const source = await readMcpChapterImpact(owner, args.chapterId)

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { type ClientBridge, type ClientUpdateState } from '../platform/client-updates'
@@ -15,7 +16,7 @@ function validVersion(value: unknown): value is string {
 }
 
 function changedUpdateOffer() {
-  return new McpActionError('conflict', 'The native update offer changed or is busy. Read the current status again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_d4737fe908a6a1c9e68cb2f5', 'The native update offer changed or is busy. Read the current status again.'))
 }
 
 function requireUpdateBridge(auth: McpAuthorization, token: string | undefined): UpdateBridge {
@@ -85,7 +86,7 @@ export async function executeMcpClientUpdate(auth: McpAuthorization, token: stri
   assertMcpAuthorization(auth)
   const native: ClientUpdateState = await bridge[action]({ browserToken: token, operationId, expected })
   if (action === 'install' && native.updateOutcome === 'busy') {
-    throw new McpActionError('conflict', 'StoryForge is still saving edits or waiting for an approved operation. Review your work before installing.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a9de038290a25b1b4d13a9c0', 'StoryForge is still saving edits or waiting for an approved operation. Review your work before installing.'))
   }
   if (native.updateOutcome === 'changed' || native.updateOutcome === 'busy') throw changedUpdateOffer()
   return await readMcpClientUpdateReceipt(auth, token, operationId) ?? unverifiedUpdate()

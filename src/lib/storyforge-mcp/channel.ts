@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { WORKSHOP_TOOL_CHUNK_SIZE, type WorkshopTool } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import type { CommunityGalleryRequest } from './community-gallery'
@@ -57,7 +58,7 @@ async function requestRemoteWindow(url: string, message: McpWindowMessage, signa
     referrerPolicy: 'no-referrer', keepalive: message.operation === 'revoke',
     headers, body: JSON.stringify(message.input), signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   })
-  if (!response.ok) throw Error('StoryForge MCP remote pairing or window authorization is unavailable.')
+  if (!response.ok) throw new ProjectCopyError('/source_0658b3a6eafdf1697ee310fa', 'StoryForge MCP remote pairing or window authorization is unavailable.')
   return response.json()
 }
 
@@ -72,7 +73,7 @@ async function hostRequest(message: McpWindowMessage, signal?: AbortSignal, conn
     headers, body: JSON.stringify(message.input), signal,
   })
   const value: unknown = await response.json()
-  if (!response.ok) throw Error('StoryForge MCP connection is unavailable.')
+  if (!response.ok) throw new ProjectCopyError('/source_87de6a84fc0108a3566a3bed', 'StoryForge MCP connection is unavailable.')
   return value
 }
 
@@ -85,25 +86,25 @@ function validGrantExpiry(value: unknown): value is number | null {
 export async function openMcpWindow(scope: McpGrantScope, product?: string, pairing?: McpRemotePairing, narrativePreview = false): Promise<McpWindowConnection> {
   const grant = { scope, product, ...(narrativePreview && { narrativePreview }) }
   if (pairing) {
-    if (!canPairRemoteStoryForgeMcp() || !/^[A-Za-z0-9_-]{43}$/.test(pairing.code)) throw Error('Invalid StoryForge pairing code.')
+    if (!canPairRemoteStoryForgeMcp() || !/^[A-Za-z0-9_-]{43}$/.test(pairing.code)) throw new ProjectCopyError('/source_2ffb6f3aa2854db9e607bcf2', 'Invalid StoryForge pairing code.')
     const resource = new URL(pairing.url.trim())
     if (resource.protocol !== 'https:' || resource.username || resource.password || resource.search || resource.hash) {
-      throw Error('Use the exact HTTPS MCP URL.')
+      throw new ProjectCopyError('/source_094ea1b46be71a80b53c7ea5', 'Use the exact HTTPS MCP URL.')
     }
     const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pairing.code)))
     const pairingId = Array.from(bytes.subarray(0, 16), byte => byte.toString(16).padStart(2, '0')).join('')
-    if (!resource.pathname.endsWith('/' + pairingId)) throw Error('The pairing code does not match this MCP URL.')
+    if (!resource.pathname.endsWith('/' + pairingId)) throw new ProjectCopyError('/source_4ccdec8651ee689c3c34321d', 'The pairing code does not match this MCP URL.')
     const result = await requestRemoteWindow(resource.href, { operation: 'open', input: { ...grant, pairingCode: pairing.code } })
     const window = result as Partial<RemoteMcpWindowConnection> | null
     if (window?.remoteUrl !== resource.href || typeof window.browserToken !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(window.browserToken)
       || !validGrantExpiry(window.expiresAt)) {
-      throw Error('Invalid StoryForge MCP pairing response.')
+      throw new ProjectCopyError('/source_68445c8141dedd051d972f90', 'Invalid StoryForge MCP pairing response.')
     }
     return { remoteUrl: resource.href, browserToken: window.browserToken, expiresAt: window.expiresAt }
   }
-  if (!canConnectStoryForgeMcp()) throw Error('StoryForge MCP connection is unavailable.')
+  if (!canConnectStoryForgeMcp()) throw new ProjectCopyError('/source_87de6a84fc0108a3566a3bed', 'StoryForge MCP connection is unavailable.')
   const connection = await hostRequest({ operation: 'open', input: grant }) as LocalMcpWindowConnection
-  if (!validGrantExpiry(connection?.expiresAt)) throw Error('Invalid StoryForge MCP window authorization.')
+  if (!validGrantExpiry(connection?.expiresAt)) throw new ProjectCopyError('/source_e479600cfd8e76e495591ded', 'Invalid StoryForge MCP window authorization.')
   return connection
 }
 

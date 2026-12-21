@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -443,7 +444,7 @@ function verifiedOperationResult(run: Run, receipt: CodexRunOperationReceiptV1):
 
 async function readCodexOperationResult(owner: Owner, operation: Operation, runId: number): Promise<McpResult> {
   const result = await recoverMcpCodexProduction(owner, operation, runId, false)
-  if (!result) throw new Error('The native Codex operation receipt is not verifiable.')
+  if (!result) throw new ProjectCopyError('/source_6e23a704f4a2bd7098fd38b5', 'The native Codex operation receipt is not verifiable.')
   return result
 }
 

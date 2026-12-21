@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -65,7 +66,7 @@ async function readWorldviewRecord(owner: Owner, worldGroupId: number | null, tr
     ? await readWorkContentRevisionRowsInTransactionV1<Worldview>(transaction, owner.scope, 'worldviews', { owner: 'world' })
     : await readOwnedRows<Worldview>(owner.scope, 'worldviews', { owner: 'world' })
   const records = rows.filter(row => (row.worldGroupId ?? null) === worldGroupId)
-  if (records.length > 1) throw new McpActionError('conflict', 'Resolve the duplicate native worldview records before editing this World.')
+  if (records.length > 1) throw new McpActionError('conflict', new ProjectCopyText('/source_9de92ac8c21dda5b97385695', 'Resolve the duplicate native worldview records before editing this World.'))
   return records[0]
 }
 
@@ -98,26 +99,26 @@ export async function listMcpWorldviewFields(owner: Owner, args: McpToolArgument
 
 export async function readMcpWorldviewField(owner: Owner, input: FieldRequest) {
   const { selected, needsGroup } = await selectGroup(owner, input.worldGroupId)
-  if (needsGroup) throw new McpActionError('invalid_input', 'Choose a group from the authorized World before continuing.')
+  if (needsGroup) throw new McpActionError('invalid_input', new ProjectCopyText('/source_a98ce95bc15e99b62ff4e46f', 'Choose a group from the authorized World before continuing.'))
   const spec = WORLDVIEW_GENERATABLE_FIELD_SPECS.find(item => item.field === input.field)
-  if (!spec) throw new McpActionError('invalid_input', 'Choose a registered worldview field.')
+  if (!spec) throw new McpActionError('invalid_input', new ProjectCopyText('/source_9dbb60655d1dad4cdeaff41f', 'Choose a registered worldview field.'))
   const worldGroupId = selected?.id ?? null
   const { baseline, sourceHash } = await readSources(owner, worldGroupId)
-  if (sourceHash !== input.sourceHash) throw new McpActionError('conflict', 'The worldview sources changed. Read them again.')
+  if (sourceHash !== input.sourceHash) throw new McpActionError('conflict', new ProjectCopyText('/source_d1cb35e9ce12b8b7646a1e75', 'The worldview sources changed. Read them again.'))
   return { spec, sourceHash, worldGroupId, worldGroupName: selected?.name, value: baseline.values[spec.field] }
 }
 
 export async function previewMcpWorldviewSave(owner: Owner, input: FieldSave) {
   const { selected, needsGroup } = await selectGroup(owner, input.worldGroupId)
-  if (needsGroup) throw new McpActionError('invalid_input', 'Choose a group from the authorized World before editing.')
+  if (needsGroup) throw new McpActionError('invalid_input', new ProjectCopyText('/source_f4420a5f0a7d8250f53c654e', 'Choose a group from the authorized World before editing.'))
   const spec = WORLDVIEW_GENERATABLE_FIELD_SPECS.find(item => item.field === input.field)
   if (!spec || (spec.aiGeneration.kind === 'text') !== (typeof input.value === 'string')) {
-    throw new McpActionError('invalid_input', 'Supply the author value for the registered worldview field.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_7d684c1da60a478aa8aef3d8', 'Supply the author value for the registered worldview field.'))
   }
   const worldGroupId = selected?.id ?? null
   const row = await readWorldviewRecord(owner, worldGroupId)
   if (input.expectedRevision !== worldviewRecordRevision(owner, worldGroupId, row)) {
-    throw new McpActionError('conflict', 'The saved World record changed. Read its current record revision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_1ebeb575eca189cb66598895', 'The saved World record changed. Read its current record revision.'))
   }
   const { field } = spec
   const before = row?.[field]
@@ -154,7 +155,7 @@ export async function saveMcpWorldviewField(owner: Owner, auth: McpAuthorization
         await assertWorkspaceCommitAuthority(auth, transaction)
         const currentProject = await transaction.table('projects').get(scope.projectId)
         if (Boolean(currentProject?.enableMultiWorld) !== (worldGroupId !== null)) {
-          throw new McpActionError('conflict', 'The World’s group settings changed during author review.')
+          throw new McpActionError('conflict', new ProjectCopyText('/source_1e7bc460d0375f609a485923', 'The World’s group settings changed during author review.'))
         }
         if (worldGroupId !== null) {
           const group = await transaction.table('worldGroups').get(worldGroupId)
@@ -164,13 +165,13 @@ export async function saveMcpWorldviewField(owner: Owner, auth: McpAuthorization
         }
         const actual = await readWorldviewRecord(owner, worldGroupId, transaction)
         if (worldviewRecordRevision(owner, worldGroupId, actual) !== input.expectedRevision) {
-          throw new McpActionError('conflict', 'The saved World record changed during author review.')
+          throw new McpActionError('conflict', new ProjectCopyText('/source_c57c946dc12f74e2bcf408e9', 'The saved World record changed during author review.'))
         }
       },
       async record(recordId, transaction) {
         const saved = await readWorldviewRecord(owner, worldGroupId, transaction)
         if (saved?.id !== recordId || hashCanonicalValueInTransactionV1(saved[field]) !== valueHash) {
-          throw new Error('The exact saved worldview field could not be verified.')
+          throw new ProjectCopyError('/source_e2a2d40e8227c04b6e37f150', 'The exact saved worldview field could not be verified.')
         }
         await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
           operationId, changedRecords: 1, changeCount: 1, postStateHash: worldviewRecordRevision(owner, worldGroupId, saved),
@@ -184,7 +185,7 @@ export async function saveMcpWorldviewField(owner: Owner, auth: McpAuthorization
 export async function prepareMcpWorldviewGeneration(owner: Owner, input: Generate) {
   const current = await readMcpWorldviewField(owner, input)
   const { field, aiGeneration } = current.spec
-  if (!aiGeneration.modes.includes(input.mode)) throw new McpActionError('invalid_input', 'The registered field does not support this mode.')
+  if (!aiGeneration.modes.includes(input.mode)) throw new McpActionError('invalid_input', new ProjectCopyText('/source_46114efe0d28a751e8de309d', 'The registered field does not support this mode.'))
   const request = formatWorldviewFieldGenerationRequestV2({ field, mode: input.mode, hint: input.authorInstruction })
   let authorLengthIntent
   try {
@@ -192,7 +193,7 @@ export async function prepareMcpWorldviewGeneration(owner: Owner, input: Generat
       basis: input.mode === 'expand' ? 'additional-text' : 'final-text', instruction: input.authorInstruction,
     })
   } catch {
-    throw new McpActionError('invalid_input', 'The author’s length requirement could not be interpreted.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_0a3ba4f57f7848d02317b35c', 'The author’s length requirement could not be interpreted.'))
   }
   const plan = await createMasterAgentPlan({
     projectId: owner.scope.projectId, scope: owner.scope, worldGroupId: current.worldGroupId, request,
@@ -218,7 +219,7 @@ export async function generateMcpWorldviewCandidate(
     const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId, purpose: CONVERSATION, title: '创作总控' })
     const conversationId = conversation.id!
     if (await findEndableWorldviewRunV2({ scope, conversationId })) {
-      throw new McpActionError('conflict', 'Resolve the current worldview run before starting another.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_0e48ab7eb49bec9d619aae27', 'Resolve the current worldview run before starting another.'))
     }
     await appendAgentEvent({ projectId: scope.projectId, conversationId, scope, kind: 'message', role: 'user', content: prepared.request })
     await appendAgentEvent({ projectId: scope.projectId, conversationId, scope, kind: 'plan', content: prepared.plan.summary, payload: prepared.plan })
@@ -226,7 +227,7 @@ export async function generateMcpWorldviewCandidate(
       scope, worldGroupId, conversationId, plan: prepared.plan, signal: auth.signal,
       authority: { onRunPrepared, assertMayDispatch },
     })
-    if (!candidates.length) throw new Error('The original run has no candidate. Read its native status before taking another action.')
+    if (!candidates.length) throw new ProjectCopyError('/source_89157e412570efb3927d8183', 'The original run has no candidate. Read its native status before taking another action.')
     return (await getMcpWorldviewCandidate(owner, runId)).status
   })
 }
@@ -250,11 +251,11 @@ export async function getMcpWorldviewCandidate(owner: Owner, runId: number) {
 
 export async function checkMcpWorldviewRun(owner: Owner, ref: RunRef, requireEndable: boolean) {
   const current = await getMcpWorldviewCandidate(owner, ref.runId)
-  if (current.status.lastSequence !== ref.expectedLastSequence) throw new McpActionError('conflict', 'The native run advanced. Read the current status.')
+  if (current.status.lastSequence !== ref.expectedLastSequence) throw new McpActionError('conflict', new ProjectCopyText('/source_27477dc2e08b6ae1072ee33e', 'The native run advanced. Read the current status.'))
   const { selected, needsGroup } = await selectGroup(owner, current.status.worldGroupId ?? undefined)
   if (needsGroup) throw mcpUnavailable()
   if (requireEndable && !['planned', 'running', 'paused', 'recovering'].includes(current.status.runState)) {
-    throw new McpActionError('conflict', 'This run is no longer eligible for ending.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_f2821aa643232534b19ebe7a', 'This run is no longer eligible for ending.'))
   }
   return { ...current, worldGroupName: selected?.name }
 }
@@ -280,7 +281,7 @@ export async function endMcpWorldviewRun(owner: Owner, auth: McpAuthorization, r
       authority: { operationId, assertMayCommit: () => assertWorkspaceCommitAuthority(auth) },
     })
     const result = await recoverMcpWorldviewEnd(owner, ref.runId, operationId)
-    if (!result) throw new Error('The exact native end receipt could not be read.')
+    if (!result) throw new ProjectCopyError('/source_0d431f825cbd615449bf27de', 'The exact native end receipt could not be read.')
     return result
   })
 }
@@ -300,7 +301,7 @@ export async function recoverMcpWorldviewEnd(owner: Owner, runId: number, operat
 export async function checkMcpWorldviewCandidate(owner: Owner, ref: CandidateRef) {
   const { run, candidate, status } = await getMcpWorldviewCandidate(owner, ref.runId)
   if (!candidate || candidate.event.id == null) throw mcpUnavailable()
-  if (status.candidateHash !== ref.candidateHash) throw new McpActionError('conflict', 'Read the current native candidate again.')
+  if (status.candidateHash !== ref.candidateHash) throw new McpActionError('conflict', new ProjectCopyText('/source_4e7a8971df3dd2263692906c', 'Read the current native candidate again.'))
   const { selected, needsGroup } = await selectGroup(owner, status.worldGroupId ?? undefined)
   if (needsGroup) throw mcpUnavailable()
   return { run, candidate, eventId: candidate.event.id, status, worldGroupName: selected?.name }
@@ -308,12 +309,12 @@ export async function checkMcpWorldviewCandidate(owner: Owner, ref: CandidateRef
 
 export function checkMcpWorldviewRevision(current: Awaited<ReturnType<typeof checkMcpWorldviewCandidate>>, draft: string) {
   try {
-    if (current.candidate.draft === draft) throw new Error('Draft is unchanged.')
+    if (current.candidate.draft === draft) throw new ProjectCopyError('/source_d6122b917cb635eb90e311d2', 'Draft is unchanged.')
     const proposed = readWorldviewCandidateV2(current.run.root, draft)
-    if (proposed.field !== current.status.field) throw new Error('The native target field changed.')
+    if (proposed.field !== current.status.field) throw new ProjectCopyError('/source_fb073579eed9da4fdd045469', 'The native target field changed.')
     return proposed
   } catch {
-    throw new McpActionError('invalid_input', 'Supply a changed native JSON draft for this exact worldview field.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_d93cfdecc0f68ee069096b06', 'Supply a changed native JSON draft for this exact worldview field.'))
   }
 }
 
@@ -325,7 +326,7 @@ export async function decideMcpWorldviewCandidate(
     const current = await checkMcpWorldviewCandidate(await readAuthorizedWorkspace(auth), input)
     const assertSaved = () => assertDraftSaved(current.run.root.conversationId, current.eventId)
     assertSaved()
-    if (current.status.runState !== 'awaiting_confirmation') throw new McpActionError('conflict', 'This candidate is no longer awaiting author review.')
+    if (current.status.runState !== 'awaiting_confirmation') throw new McpActionError('conflict', new ProjectCopyText('/source_5c715e96e744c9cf14db6cf4', 'This candidate is no longer awaiting author review.'))
     const authority = {
       candidateHash: input.candidateHash, operationId,
       assertMayCommit: async () => { await assertWorkspaceCommitAuthority(auth); assertSaved() },
@@ -336,14 +337,14 @@ export async function decideMcpWorldviewCandidate(
       await reviseWorldviewMasterCandidateV2({ scope: owner.scope, eventId: current.eventId, draft, authority })
     } else if (action === 'adopt') {
       if (current.status.disposition === 'needs-attention') {
-        throw new McpActionError('conflict', 'Edit or reject this incomplete candidate before adopting it.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_20a431c4d97c0ebca4773697', 'Edit or reject this incomplete candidate before adopting it.'))
       }
       await adoptWorldviewMasterCandidateV2(nativeRef)
     } else {
       await rejectWorldviewMasterCandidateV2(nativeRef)
     }
     const receipt = await recoverMcpWorldviewDecision(owner, input.runId, operationId, action)
-    if (!receipt) throw new Error('The original candidate result could not be verified.')
+    if (!receipt) throw new ProjectCopyError('/source_df444b55599f7f80d1f98ea7', 'The original candidate result could not be verified.')
     return receipt
   })
 }

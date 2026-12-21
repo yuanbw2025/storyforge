@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../../i18n/project-copy-value'
 import type { ProjectCopyFragment } from '../../../i18n/project-copy-value'
 import { isProjectMcpTool, listMcpTools, type McpToolArguments, type ParsedMcpTool } from '../../../../scripts/storyforge-mcp/catalog.mjs'
 import type { ClientAccountWindow } from '../../account/client-account'
@@ -56,7 +57,7 @@ export class McpSession {
       return { state: 'completed', result: { ...identity, ...transcript } }
     }
     const done = finish().then(async outcome => {
-      if (!await update(outcome)) throw Error('The original voice receipt could not be written.')
+      if (!await update(outcome)) throw new ProjectCopyError('/source_565ca9659f837454bf75c6fa', 'The original voice receipt could not be written.')
     })
     this.voiceActivities.set(id, { read: activity.read, stop: activity.stop, done })
     try { await done } finally { this.voiceActivities.delete(id) }
@@ -64,7 +65,7 @@ export class McpSession {
 
   approvedCreatorPreflight(operationId: string) {
     const reviewed = this.creatorPreflights.get(operationId)
-    if (!reviewed) throw new McpActionError('conflict', 'Confirm the native model and budget in this authorized window before previewing a Build.')
+    if (!reviewed) throw new McpActionError('conflict', new ProjectCopyText('/source_9a41181e1ab82820357c103a', 'Confirm the native model and budget in this authorized window before previewing a Build.'))
     return reviewed
   }
 
@@ -82,7 +83,7 @@ export class McpSession {
   }
 
   async withProseStream(action: (stream: Pick<UseAIStreamReturn, 'start'>) => Promise<McpResult>) {
-    if (this.proseStreamActive) throw new McpActionError('conflict', 'This authorized window already has an active model stream.')
+    if (this.proseStreamActive) throw new McpActionError('conflict', new ProjectCopyText('/source_350f12e7bdae0f206b35f207', 'This authorized window already has an active model stream.'))
     this.proseStreamActive = true
     try { return await action(this.proseStream) }
     finally { this.proseStreamActive = false }
@@ -90,11 +91,11 @@ export class McpSession {
 
   async withProductPerformanceLab(owner: Awaited<ReturnType<typeof readAuthorizedWorkspace>>,
     input: McpToolArguments['storyforge_product_production_performance_start'], reviewed: ProductPerformanceConsent, operationId: string) {
-    if (this.performanceLab) throw new McpActionError('conflict', 'This window already has an active browser performance lab.')
+    if (this.performanceLab) throw new McpActionError('conflict', new ProjectCopyText('/source_56b6774b07306f58702e7ade', 'This window already has an active browser performance lab.'))
     const host = this.performanceSurface?.getHost()
     if (!host?.isConnected) throw mcpUnavailable()
     if (this.auth.expiresAt !== null && Date.now() + reviewed.durationMs >= this.auth.expiresAt) {
-      throw new McpActionError('conflict', 'Authorize the StoryForge window again to give the full browser measurement time to finish.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_8867a3c72e0fb099d7bf9ef2', 'Authorize the StoryForge window again to give the full browser measurement time to finish.'))
     }
     const controller = new AbortController()
     const revoke = () => controller.abort()
@@ -361,7 +362,7 @@ export class McpSession {
     assertMcpAuthorization(this.auth)
     await this.navigate(path, options)
     if (!this.isNativeViewOpen(path)) {
-      throw new McpActionError('conflict', 'The connected window did not open the requested application view.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_2cce94e117a518e5cf78bb87', 'The connected window did not open the requested application view.'))
     }
   }
 

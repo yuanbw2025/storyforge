@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { createTextOpenWorldExperienceFeedbackV1, readTextOpenWorldExperienceV1,
   textOpenWorldExperienceFeedbackFileV1 } from '../open-world/experience-feedback'
@@ -15,14 +16,14 @@ export async function readMcpOpenWorldExperience(owner: Owner, { sessionId }: Ta
   const session = await assertInstanceBinding(sessionId, owner.scope).catch(() => { throw mcpUnavailable() })
   if (session.kind !== 'text-open-world') throw mcpUnavailable()
   const summary = await readTextOpenWorldExperienceV1({ scope: owner.scope, sessionId }).catch(() => {
-    throw new McpActionError('conflict', 'The current save has no verified player experience summary. Refresh the save and try again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_68a67208406797994af7cb57', 'The current save has no verified player experience summary. Refresh the save and try again.'))
   })
   return { sessionId, title: session.title, summaryHash: await hashProductProductionValueV2(summary), summary }
 }
 
 async function currentFeedback(owner: Owner, input: Export) {
   const { summary, summaryHash, title, sessionId } = await readMcpOpenWorldExperience(owner, input)
-  if (summaryHash !== input.summaryHash) throw new McpActionError('conflict', 'Read and select the current player experience summary again.')
+  if (summaryHash !== input.summaryHash) throw new McpActionError('conflict', new ProjectCopyText('/source_ecbdf7ccda88fef4d72bfd04', 'Read and select the current player experience summary again.'))
   return { summary, review: { sessionId, title, summaryHash, throughSequence: summary.throughSequence } }
 }
 

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
@@ -59,7 +60,7 @@ export async function readMcpSceneResponse(owner: Owner, args: Response) {
   assertDetailedOutlineGenerationExecutionBindingV1(snapshot)
   if (snapshot.contract.scope.outlineNodeIds?.[0] !== args.nodeId) throw mcpUnavailable()
   const checkSequence = (lastSequence: number) => {
-    if (lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current native run sequence before requesting the response.')
+    if (lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', new ProjectCopyText('/source_ab0b786afd7000136d43868c', 'Read the current native run sequence before requesting the response.'))
   }
   checkSequence(snapshot.projection.lastSequence)
   const stepId = DETAILED_OUTLINE_GENERATION_STEP_ID_V1
@@ -89,7 +90,7 @@ export async function requireMcpSceneCandidate(owner: Owner, args: CandidateRef)
   const found = await latestCandidate(owner, args.nodeId)
   if (!found || found.snapshot.run.id !== args.runId) throw mcpUnavailable()
   if (found.status.candidateHash !== args.candidateHash || found.status.state !== 'awaiting_confirmation') {
-    throw new McpActionError('conflict', 'Review the current native scene outline candidate.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_ab77a4987ca00fd314e476f9', 'Review the current native scene outline candidate.'))
   }
   return { ...found, outline }
 }
@@ -98,11 +99,11 @@ export async function previewMcpSceneRevision(owner: Owner, input: Revise) {
   const current = await requireMcpSceneCandidate(owner, input)
   const { candidate } = current
   if (!candidate.creativeArtifact || !candidate.narrativeBrief || input.draft === candidate.output) {
-    throw new McpActionError('invalid_input', 'Provide a changed draft for a native candidate with structure evidence.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_9ad01ad68b7f10d9cfcaac46', 'Provide a changed draft for a native candidate with structure evidence.'))
   }
   const creativeArtifact = revalidateDetailedOutlineCreativeDraftV1({ raw: input.draft, operation: candidate.operation,
     narrativeBrief: candidate.narrativeBrief, previousArtifact: candidate.creativeArtifact })
-  if (!creativeArtifactCanAdoptV1(creativeArtifact)) throw new McpActionError('invalid_input', 'Repair the scene outline structure before requesting a revision.')
+  if (!creativeArtifactCanAdoptV1(creativeArtifact)) throw new McpActionError('invalid_input', new ProjectCopyText('/source_dfb7c7f51447899abbf3f4fb', 'Repair the scene outline structure before requesting a revision.'))
   return { ...current, creativeArtifact }
 }
 
@@ -136,7 +137,7 @@ export async function reviseMcpSceneCandidate(owner: Owner, auth: McpAuthorizati
   const stored = await recoverMcpSceneRevision(owner, operationId)
   const saved = await latestCandidate(owner, input.nodeId)
   if (!stored || saved?.status.candidateHash !== stored.candidateHash || saved.candidate.output !== input.draft) {
-    throw Error('The revised native candidate could not be read back.')
+    throw new ProjectCopyError('/source_7626b663e9756972f688fe2c', 'The revised native candidate could not be read back.')
   }
   return stored
 }
@@ -145,7 +146,7 @@ export async function previewMcpSceneGeneration(owner: Owner, input: Generate) {
   const current = await readMcpSceneOutlineRevision(owner, input.nodeId, input.expectedRevision)
   await assertDetailedOutlineTargetsUnwrittenFutureV1({
     scope: owner.scope, outlineNodeId: input.nodeId, worldGroupId: current.node.worldGroupId ?? null,
-  }).catch(() => { throw new McpActionError('conflict', 'StoryForge’s native scene generation requires an unwritten future chapter.') })
+  }).catch(() => { throw new McpActionError('conflict', new ProjectCopyText('/source_c5c8e5fe7c2c3405baf4f85d', 'StoryForge’s native scene generation requires an unwritten future chapter.')) })
   await assertNoOtherRun(owner, input.nodeId)
   return current
 }
@@ -159,7 +160,7 @@ async function assertNoOtherRun(owner: Owner, nodeId: number) {
   for (const row of active) {
     const snapshot = await readAgentRunV1(owner.scope, row.id!)
     if (snapshot.contract.scope.outlineNodeIds?.includes(nodeId)) {
-      throw new McpActionError('conflict', 'Resolve the existing native scene outline run before calling the model again.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_ce37ebd54f4db31f8530fb73', 'Resolve the existing native scene outline run before calling the model again.'))
     }
   }
 }
@@ -183,7 +184,7 @@ export async function generateMcpSceneCandidate(
     },
   })
   const currentCandidate = await latestCandidate(owner, input.nodeId)
-  if (currentCandidate?.snapshot.run.id !== result.snapshot.run.id) throw Error('The native scene outline candidate could not be read back.')
+  if (currentCandidate?.snapshot.run.id !== result.snapshot.run.id) throw new ProjectCopyError('/source_54e0579dacb84f1dfa3edeb6', 'The native scene outline candidate could not be read back.')
   return currentCandidate.status
 }
 
@@ -221,7 +222,7 @@ export async function recoverMcpSceneDecision(owner: Owner, operationId: string)
 export async function decideMcpSceneCandidate(owner: Owner, auth: McpAuthorization, input: Decide, operationId: string) {
   const { candidate, outline, status } = await requireMcpSceneCandidate(owner, input)
   const scope = owner.scope
-  if (input.decision === 'adopt' && !status.adoptable) throw new McpActionError('invalid_input', 'Repair the native candidate before adopting it.')
+  if (input.decision === 'adopt' && !status.adoptable) throw new McpActionError('invalid_input', new ProjectCopyText('/source_4541de8f15f11155bf2a5601', 'Repair the native candidate before adopting it.'))
   const current = await readMcpSceneOutlineRevision(owner, input.nodeId, outline.expectedRevision)
   const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '场景细纲候选确认前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
@@ -250,7 +251,7 @@ export async function decideMcpSceneCandidate(owner: Owner, auth: McpAuthorizati
       adopt: async () => {
         const writes = await adopt({ projectId: scope.projectId, scope, target: 'detailedOutlines', mode: 'add', data: { outlineNodeId: input.nodeId, ...patch } })
         if (!writes.written.length || writes.unknown.length || writes.typeErrors.length || writes.fkErrors.length || writes.skipped.length) {
-          throw Error('The exact scene outline patch could not be adopted through the field registry.')
+          throw new ProjectCopyError('/source_3db060580633a5c2afbf02dc', 'The exact scene outline patch could not be adopted through the field registry.')
         }
       },
       postState: () => db.detailedOutlines.where('outlineNodeId').equals(input.nodeId).first(),
@@ -259,6 +260,6 @@ export async function decideMcpSceneCandidate(owner: Owner, auth: McpAuthorizati
     await useDetailedOutlineStore.getState().loadAll(scope)
   }
   const stored = await recoverMcpSceneDecision(owner, operationId)
-  if (!stored) throw Error('The native scene outline decision could not be read back.')
+  if (!stored) throw new ProjectCopyError('/source_71b3cba18a2852d785b96767', 'The native scene outline decision could not be read back.')
   return stored
 }

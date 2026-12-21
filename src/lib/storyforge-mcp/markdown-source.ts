@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { flushSync } from 'react-dom'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -33,7 +34,7 @@ export function listMcpMarkdownSources(owner: Owner) {
 }
 
 function changedSource() {
-  return new McpActionError('conflict', 'The Markdown reader changed or closed. Find the current source in this StoryForge window.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_349b9ca04d2a210e1e6e0204', 'The Markdown reader changed or closed. Find the current source in this StoryForge window.'))
 }
 
 export function readMcpMarkdownSource(owner: Owner, selection: Selection) {

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useChapterStore } from '../../stores/chapter'
@@ -27,7 +28,7 @@ type CandidateRun = Awaited<ReturnType<typeof readChapterMemoryCandidateRunV1>>
 export type ChapterMemoryGenerationConsent = { title: string; action: 'generate' | 'candidate' | 'response' | 'adopt' | 'reject' | 'abandon';
   sourceKeys?: string[]; nextOutlineRead?: boolean; draft?: NonNullable<CandidateRun['candidate']>['memory'] }
 
-const changed = () => new McpActionError('conflict', 'The saved chapter memory sources or original candidate changed. Read their current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_96312135eea74dfe19ac760b', 'The saved chapter memory sources or original candidate changed. Read their current revision.'))
 
 function actionError(error: unknown): never {
   const cause = error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error
@@ -38,7 +39,7 @@ function actionError(error: unknown): never {
 function withChapterMemoryLock<T>(owner: Owner, chapterId: number, run: () => Promise<T>) {
   return navigator.locks.request(`storyforge:mcp:chapter-memory:${owner.scope.projectId}:${owner.scope.workId}:${chapterId}`,
     { ifAvailable: true }, lock => {
-      if (!lock) throw new McpActionError('conflict', 'An original chapter memory request is still executing.')
+      if (!lock) throw new McpActionError('conflict', new ProjectCopyText('/source_b8ddb21ad7da6ba6873bc3cc', 'An original chapter memory request is still executing.'))
       return run()
     })
 }
@@ -55,7 +56,7 @@ export async function previewMcpChapterMemoryGeneration(owner: Owner, args: Gene
   if (source.sourceHash !== args.sourceHash || source.unfinishedRunIds.length) throw changed()
   const config = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(config, { category: CHAPTER_MEMORY_CATEGORY, projectId: owner.scope.projectId }).config))
-    throw new McpActionError('conflict', 'Set an available model connection for the current chapter memory.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_c6a5a62b68c40ddc507b4e11', 'Set an available model connection for the current chapter memory.'))
   return { title: source.title, sourceKeys: source.sources, nextOutlineRead: source.nextOutlineRead, action: 'generate' } satisfies ChapterMemoryGenerationConsent
 }
 

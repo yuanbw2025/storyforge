@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
 import { candidateDraftSaveTools } from '../commands'
@@ -186,7 +187,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_comic_quality_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpComicQualityRead } = await import('../../comic')
     const { root, report, reviewHash } = await prepareMcpComicQualityRead(owner, command.args)
-    if (reviewHash !== pending.comicQualityReviewHash) throw new McpActionError('conflict', 'The native quality report changed during author review.')
+    if (reviewHash !== pending.comicQualityReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_6753e873cf3fc7867c6e103c', 'The native quality report changed during author review.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })
     return { state: 'completed', result: { adaptationRevision: root.revision, pageCount: report.pageCount, issueCount: report.issues.length,
@@ -209,7 +210,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_comic_visual_subject_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpComicVisualSubjectRead } = await import('../../comic-subjects')
     const { evidence, reviewHash } = await prepareMcpComicVisualSubjectRead(owner, command.args)
-    if (reviewHash !== pending.comicSubjectReviewHash) throw new McpActionError('conflict', 'The native visual subjects or their source choices changed during author review.')
+    if (reviewHash !== pending.comicSubjectReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_03e4db5ed054299d09ca5fa8', 'The native visual subjects or their source choices changed during author review.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' })
     const { adaptationRevision, manifestHash, subjects, selected } = evidence
@@ -245,7 +246,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_comic_candidate_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpComicCandidateRead } = await import('../../comic')
     const { metadata, candidate, authorPayload, workingDraft, reviewHash } = await prepareMcpComicCandidateRead(owner, command.args)
-    if (reviewHash !== pending.comicReviewHash) throw new McpActionError('conflict', 'The native comic candidate or working draft changed during disclosure.')
+    if (reviewHash !== pending.comicReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_3b91772b7ec14caf87d380eb', 'The native comic candidate or working draft changed during disclosure.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify({ candidate, authorPayload, ...(command.args.includeWorkingDraft && { workingDraft }) })], { type: 'application/json' })
     return { state: 'completed', result: { ...metadata,
@@ -286,7 +287,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_motion_candidate_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpMotionCandidateRead } = await import('../../motion')
     const { metadata, candidate, authorPayload, workingDraft, reviewHash } = await prepareMcpMotionCandidateRead(owner, command.args)
-    if (reviewHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', 'The native motion-drama candidate or draft changed during disclosure approval.')
+    if (reviewHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_31549dc7013a091dc8703e6a', 'The native motion-drama candidate or draft changed during disclosure approval.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify({ candidate, authorPayload, ...(command.args.includeWorkingDraft && { workingDraft }) })], { type: 'application/json' })
     return { state: 'completed', result: { ...metadata,
@@ -333,7 +334,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_motion_manual_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpMotionManualReview } = await import('../../motion-manual')
     const { result, reviewHash } = await prepareMcpMotionManualReview(owner, command.args)
-    if (reviewHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', 'The native motion-drama stage changed during author review.')
+    if (reviewHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_9e53d3b2c65083c3e782b87c', 'The native motion-drama stage changed during author review.'))
     await readAuthorizedWorkspace(app.auth)
     const { editable: _editable, authorDraft: _draft, records, ...summary } = result
     const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })
@@ -360,7 +361,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_motion_quality_report', async ({ app, owner, pending }, command) => {
     const { readMcpMotionQuality } = await import('../../motion-review')
     const result = await readMcpMotionQuality(owner, command.args)
-    if (result.reportHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', 'The native motion-drama quality report changed during approval.')
+    if (result.reportHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_1fd305d271cf1f06ab9d35b3', 'The native motion-drama quality report changed during approval.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })
     return { state: 'completed', result: { reportHash: result.reportHash, episodeNumber: result.report.episodeNumber,
@@ -374,7 +375,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_motion_prompt_read', async ({ app, owner, pending }, command) => {
     const { readMcpMotionPrompt } = await import('../../motion-prompt')
     const { output, promptHash } = await readMcpMotionPrompt(owner, command.args)
-    if (promptHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', 'The native motion-drama prompt changed during approval.')
+    if (promptHash !== pending.motionNativeReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_63d70097fba8d21b4683f75f', 'The native motion-drama prompt changed during approval.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify({ ...output, promptHash }, null, 2)], { type: 'application/json' })
     return { state: 'completed', result: { promptHash, resolvedFrom: output.resolved.source, historyCount: output.history.length,
@@ -393,7 +394,7 @@ export const adaptationActions: readonly ActionRoute[] = [
     const { prepareMcpShortNovelAuthoring } = await import('../../short-novel-authoring')
     const { data, review, reviewHash } = await prepareMcpShortNovelAuthoring(owner, command.args)
     if (reviewHash !== pending.shortNovelAuthoringHash) {
-      throw new McpActionError('conflict', 'The short-novel form or draft changed during author approval.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_ce2c34d64a061c80cdf982e7', 'The short-novel form or draft changed during author approval.'))
     }
     await assertWorkspaceCommitAuthority(app.auth)
     const blob = new Blob([review.detail], { type: 'application/json' })
@@ -420,7 +421,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_short_novel_candidate_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpShortNovelCandidateRead } = await import('../../short-novel')
     const { candidate, metadata, workingDraft, reviewHash } = await prepareMcpShortNovelCandidateRead(owner, command.args)
-    if (reviewHash !== pending.shortNovelReviewHash) throw new McpActionError('conflict', 'The candidate draft changed during author approval.')
+    if (reviewHash !== pending.shortNovelReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_d3033321e9a8c07f9930df2c', 'The candidate draft changed during author approval.'))
     await assertWorkspaceCommitAuthority(app.auth)
     const blob = new Blob([JSON.stringify(candidate, null, 2)], { type: 'application/json' })
     const attachment = await app.attachments.add(blob, 'short-novel-candidate-' + metadata.runId + '.json', app.auth.signal)
@@ -469,7 +470,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_adaptation_planning_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpAdaptationPlanning } = await import('../../adaptation-planning')
     const { result, reviewHash } = await prepareMcpAdaptationPlanning(owner, command.args)
-    if (reviewHash !== pending.adaptationPlanningReviewHash) throw new McpActionError('conflict', 'The selected native planning changed during author review.')
+    if (reviewHash !== pending.adaptationPlanningReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_92cbb4eb8d40737ad9daabfe', 'The selected native planning changed during author review.'))
     await readAuthorizedWorkspace(app.auth)
     const { value: _value, records, authorDraft: _authorDraft, ...summary } = result
     const blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' })
@@ -485,7 +486,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_adaptation_issue_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpAdaptationIssue } = await import('../../adaptation-review')
     const { evidence, reviewHash } = await prepareMcpAdaptationIssue(owner, command.args)
-    if (reviewHash !== pending.adaptationIssueReviewHash) throw new McpActionError('conflict', 'The selected native finding changed during author review.')
+    if (reviewHash !== pending.adaptationIssueReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_f010bb35d84870059ead2a78', 'The selected native finding changed during author review.'))
     await readAuthorizedWorkspace(app.auth)
     const { issue, issueHash, medium } = evidence
     const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' })
@@ -501,7 +502,7 @@ export const adaptationActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_comic_page_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpComicPageRead } = await import('../../comic-editor')
     const { evidence, reviewHash } = await prepareMcpComicPageRead(owner, command.args)
-    if (reviewHash !== pending.comicEditorReviewHash) throw new McpActionError('conflict', 'The state of the selected comic page changed during author review.')
+    if (reviewHash !== pending.comicEditorReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_c8df09912f36a9c9a596cd4c', 'The state of the selected comic page changed during author review.'))
     await readAuthorizedWorkspace(app.auth)
     const { page, panels, adaptationId, adaptationRevision, manifestHash } = evidence
     const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' })

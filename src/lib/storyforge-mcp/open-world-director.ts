@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readInstanceAgentRunV1 } from '../agent/run/event-store'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -18,7 +19,7 @@ type Owner = WorkspaceOwnershipResolution
 type Change = McpToolArguments['storyforge_open_world_player_director_change']
 export const openWorldDirectorModelCategory = getTextOpenWorldRuntimeAISkillContractV1('prose.text-open-world-runtime-direction').model.routeCategory
 
-const changed = () => new McpActionError('conflict', 'The open world’s local narrative director permission changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_5ae09479f64a373c6a90d1d7', 'The open world’s local narrative director permission changed.'))
 
 export async function readMcpOpenWorldDirectorPreference(owner: Owner, sessionId: number) {
   const { runtime, productKey } = await readMcpOpenWorldPreferenceProduct(owner, sessionId)
@@ -48,7 +49,7 @@ export async function saveMcpOpenWorldDirectorPreference(owner: Owner, auth: Mcp
 export async function requireMcpOpenWorldDirectorPreference(owner: Owner, sessionId: number, runtimeSourceHash: string) {
   const pref = await readMcpOpenWorldDirectorPreference(owner, sessionId)
   if (pref.runtimeSourceHash !== runtimeSourceHash) throw changed()
-  if (!pref.enabled) throw new McpActionError('conflict', 'Enable the native narrative director for this product before requesting its model.')
+  if (!pref.enabled) throw new McpActionError('conflict', new ProjectCopyText('/source_890e1682f0a2c0ba68d4c884', 'Enable the native narrative director for this product before requesting its model.'))
 }
 
 export async function prepareMcpOpenWorldDirectorAction(owner: Owner, auth: McpAuthorization,

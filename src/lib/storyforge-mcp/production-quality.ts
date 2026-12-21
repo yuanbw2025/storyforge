@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { avgRuntimeStage } from '../avg/executable-module'
 import { db } from '../db/schema'
@@ -36,10 +37,10 @@ const readers = {
   'human-playtest': readLatestTextAdventureHumanPlaytestGateV1,
   'human-visual': readLatestTextAdventureHumanVisualReviewGateV1,
 }
-const changed = () => new McpActionError('conflict', 'Read the current verified receipt for this Build and quality gate.')
-const changedPlaytest = () => new McpActionError('conflict', 'Review the current native preview playthrough and its receipts again.')
-const changedPerformance = () => new McpActionError('conflict', 'Review the current commercial preview and browser performance gate again.')
-const changedMedia = () => new McpActionError('conflict', 'Review the current frozen preview media and its technical quality receipt again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_467f6bb714afa62fcfd54732', 'Read the current verified receipt for this Build and quality gate.'))
+const changedPlaytest = () => new McpActionError('conflict', new ProjectCopyText('/source_dd8385a199820987c9942be6', 'Review the current native preview playthrough and its receipts again.'))
+const changedPerformance = () => new McpActionError('conflict', new ProjectCopyText('/source_98e839413b35b3da234f24eb', 'Review the current commercial preview and browser performance gate again.'))
+const changedMedia = () => new McpActionError('conflict', new ProjectCopyText('/source_c501fb8289b758f096c57abf', 'Review the current frozen preview media and its technical quality receipt again.'))
 
 async function locateBuild(owner: Owner, { productionId, buildId }: Target) {
   const [production, build] = await Promise.all([requireMcpProduction(owner, productionId), db.productBuilds.get(buildId)])
@@ -105,7 +106,7 @@ async function currentMedia(owner: Owner, input: Media) {
   if (preview.runtimePackage.version !== 1 || preview.previewHash !== build.previewHash
     || preview.packageHash !== build.packageHash || preview.packageHash !== input.packageHash) throw changedMedia()
   const assetCount = avgRuntimeStage(preview.runtimePackage)?.assets.length ?? 0
-  if (!assetCount) throw new McpActionError('not_available', 'This Build has no frozen media catalog to verify.')
+  if (!assetCount) throw new McpActionError('not_available', new ProjectCopyText('/source_8e94e6f16788d14fb6561355', 'This Build has no frozen media catalog to verify.'))
   const prior = await readLatestProductMediaRuntimeGateV1(address)
   return { address, preview, review: { title: production.title, buildId: input.buildId, buildNumber: build.buildNumber,
     productionRevision: production.stateRevision, buildRevision: build.stateRevision, previewHash: preview.previewHash,
@@ -250,7 +251,7 @@ export async function runMcpProductionPerformance(owner: Owner, auth: McpAuthori
   const { ProductBrowserPerformanceLabBusy, runInAppBrowserPerformanceLabV1 } = await import('../product-production/in-app-browser-performance-lab')
   const measurement = await runInAppBrowserPerformanceLabV1({ ...address, host, signal: auth.signal, onProgress }).catch(error => {
     if (auth.signal.aborted) throw error
-    if (error instanceof ProductBrowserPerformanceLabBusy) throw new McpActionError('conflict', 'This Build already has an active browser performance lab.')
+    if (error instanceof ProductBrowserPerformanceLabBusy) throw new McpActionError('conflict', new ProjectCopyText('/source_2d4721428aa960167039d501', 'This Build already has an active browser performance lab.'))
     return undefined
   })
   if (!measurement) return { state: 'failed', message: 'The native browser measurement ended before a quality receipt was saved.' }

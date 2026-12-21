@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { runAvgAssemblyV1 } from '../avg/assembly-service'
 import { db } from '../db/schema'
@@ -27,14 +28,14 @@ async function currentBuild(owner: Owner, input: BuildKey) {
 export async function previewMcpAvgAssemblyCompile(owner: Owner, input: Compile) {
   const { authoring, build, brief } = await currentBuild(owner, input)
   if (build.stateRevision !== input.expectedBuildRevision || build.planHash !== input.planHash || !['authorized', 'building', 'integrating'].includes(build.status)) {
-    throw new McpActionError('conflict', 'Read the native AVG workbench’s current Build and plan before compiling.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_498f35a905a86d3b1141624e', 'Read the native AVG workbench’s current Build and plan before compiling.'))
   }
   if (brief.avgAssembly?.version !== 1 || brief.avgVisualPlanning || brief.avgSoundPlanning ||
     brief.productionBudget.maximumModelCalls !== 0 || brief.productionBudget.maximumMediaCalls !== 0) {
-    throw new McpActionError('conflict', 'This compile action requires a local assembly Brief and zero provider requests in the frozen plan.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a72ce9a318c3178e9a789a8a', 'This compile action requires a local assembly Brief and zero provider requests in the frozen plan.'))
   }
   const { inputs } = await listMcpAvgAssemblyInputs(owner, input)
-  if (!inputs.length || inputs.some(row => !row.accepted)) throw new McpActionError('conflict', 'Confirm each required native author input before assembly.')
+  if (!inputs.length || inputs.some(row => !row.accepted)) throw new McpActionError('conflict', new ProjectCopyText('/source_dff034f102f6f2e321afd408', 'Confirm each required native author input before assembly.'))
   return { review: { ...authoring.review, assemblyBuild: { buildNumber: build.buildNumber, hash: build.planHash, acceptedInputs: inputs.length } } }
 }
 
@@ -89,7 +90,7 @@ export async function playMcpAvgAssemblyPreview(owner: Owner, auth: McpAuthoriza
   })
   const actual = await recoverMcpAvgAssemblyPreviewPlay(await readAuthorizedWorkspace(auth), input, operationId)
   if (!actual || actual.sessionId !== native.sessionId || actual.runtimeSourceHash !== current.verified.runtimeSourceHash) {
-    throw new Error('The original AVG preview player save could not be verified.')
+    throw new ProjectCopyError('/source_cbd705691515c05708298bcd', 'The original AVG preview player save could not be verified.')
   }
   return actual
 }

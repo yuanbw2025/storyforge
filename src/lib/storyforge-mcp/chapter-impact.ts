@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -29,7 +30,7 @@ export type ChapterImpactReview = {
   invalidatedFacts?: { factId: number; subject: string; predicate: string; quote: string }[]
 }
 
-const changed = () => new McpActionError('conflict', 'The native chapter impact plan or author reviews changed. Read their current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_7babede0e1410e9d9c26e468', 'The native chapter impact plan or author reviews changed. Read their current revision.'))
 
 export async function readMcpChapterImpact(owner: Owner, chapterId: number) {
   const chapter = await chapterFor(owner, chapterId)
@@ -60,14 +61,14 @@ export async function previewMcpChapterImpact(owner: Owner, args: Read) {
 export async function previewMcpImpactReview(owner: Owner, args: Review) {
   const state = await previewMcpChapterImpact(owner, args)
   const item = state.plan.items.find(candidate => candidate.id === args.itemId && candidate.mode === 'author-confirmed')
-  if (!item) throw new McpActionError('invalid_input', 'Select an author review item from the original impact plan.')
+  if (!item) throw new McpActionError('invalid_input', new ProjectCopyText('/source_946c772229f96d7c5d6e8a5a', 'Select an author review item from the original impact plan.'))
   const previous = state.reviews.find(candidate => candidate.output.itemId === args.itemId)
   const reused = previous?.output.decision === args.decision ? previous
     : await readCompletedImpactAuthorDecisionV1(owner.scope, state.plan, item.id, args.decision)
   if (reused && reused.output.note !== args.note)
-    throw new McpActionError('conflict', 'StoryForge already recorded that decision with a different author note.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_1f38d64315e834a7b6f7962b', 'StoryForge already recorded that decision with a different author note.'))
   if (reused && previous?.runId !== reused.runId)
-    throw new McpActionError('conflict', 'That review is historical. Read the current native review before submitting another decision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e5534fd0706332a08b70793e', 'That review is historical. Read the current native review before submitting another decision.'))
   const binding: FrozenImpactAuthorReviewV1 = { chapterId: args.chapterId, planHash: state.plan.planHash, graphHash: state.graph.graphHash,
     sourceTextHash: state.graph.source.sourceTextHash, itemId: item.id, decision: args.decision, noteHash: await hashCanonicalValue(args.note) }
   const review: ChapterImpactReview = { ...state.review, item, decision: args.decision, note: args.note, previousNote: previous?.output.note }
@@ -129,13 +130,13 @@ export async function applyMcpImpactStale(owner: Owner, auth: McpAuthorization, 
     },
     record: async affectedFactIds => {
       const facts = await db.temporalFacts.bulkGet(affectedFactIds)
-      if (facts.some(fact => fact?.status !== 'stale')) throw Error('The original facts could not be verified after marking them for review.')
+      if (facts.some(fact => fact?.status !== 'stale')) throw new ProjectCopyError('/source_6fafaf57bdc009940903e0a7', 'The original facts could not be verified after marking them for review.')
       const postStateHash = await Dexie.waitFor(hashCanonicalValue(facts))
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, postStateHash, changedRecords: facts.length, changeCount: facts.length,
         impactStaleChange: { chapterId: args.chapterId, affectedFactIds } })
     },
   })
   const result = await recoverMcpImpactStale(await readAuthorizedWorkspace(auth), operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original fact invalidation receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_9510f60a4e79b3c3f78096ba', 'The original fact invalidation receipt could not be verified.')
   return result
 }

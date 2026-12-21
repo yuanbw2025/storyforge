@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { getOrCreateAgentConversation, readActiveAgentConversationV1 } from '../agent/conversation-channel'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -30,7 +31,7 @@ export type McpLongformBookCommand = Extract<ParsedMcpTool, { name: 'storyforge_
 
 const defaults = { targetWords: DEFAULT_BOOK_WORDS, chapterWords: DEFAULT_BOOK_CHAPTER_WORDS }
 const evidencePageSize = 30
-const changed = () => new McpActionError('conflict', 'The full-book revision, conversation, or approved model changed. Review the current state again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_213dd06657800f5b00d65f6f', 'The full-book revision, conversation, or approved model changed. Review the current state again.'))
 const readConversation = (owner: Owner, worldGroupId: number | null) => readActiveAgentConversationV1(owner.scope, LONGFORM_AUTHOR_CONVERSATION_PURPOSE, worldGroupId)
 const modelReviews = () => Promise.all((Object.keys(LONGFORM_BOOK_MODELS) as BookModelStage[]).map(stage => describeLongformDraftModelV1(stage)))
 
@@ -90,7 +91,7 @@ async function prepareStart(owner: Owner, input: Start) {
   const targetWords = input.targetWords ?? defaults.targetWords, chapterWords = input.chapterWords ?? defaults.chapterWords
   let size: ReturnType<typeof planBookSize>
   try { size = planBookSize(targetWords, chapterWords) }
-  catch { throw new McpActionError('invalid_input', 'Use the native full-book word and volume limits.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_d56e934c6f106563cc08db9e', 'Use the native full-book word and volume limits.')) }
   const worldGroupId = input.worldGroupId ?? null
   await checkMcpLongformGroup(owner, worldGroupId)
   const conversation = await readConversation(owner, worldGroupId)
@@ -99,7 +100,7 @@ async function prepareStart(owner: Owner, input: Start) {
     hashCanonicalValue(owner.work), modelReviews(),
   ])
   const instruction = input.instruction?.trim() ?? ''
-  if (!instruction && !dialogue.hasAuthorMessage) throw new McpActionError('invalid_input', 'Add an instruction or use an existing author conversation.')
+  if (!instruction && !dialogue.hasAuthorMessage) throw new McpActionError('invalid_input', new ProjectCopyText('/source_95fbba79409844a65c38b309', 'Add an instruction or use an existing author conversation.'))
   const review = { title: owner.work.title, conversationId: conversation?.id ?? null, worldGroupId, instruction,
     chapterCount: size.chapterCount, volumeCount: size.volumes.length, targetWords, wordsPerChapter: chapterWords,
     plannedCalls: size.expectedCalls, maxModelCalls: (size.expectedCalls + BOOK_PROSE_EXPANSIONS * size.chapterCount) * MAX_DRAFT_ATTEMPTS,
@@ -256,14 +257,14 @@ export async function executeMcpLongformBook(input: {
     }
     await endLongformBookV1(prepared.target, runId, { operationId, expectedRevision: control.expectedRevision, assertAuthority })
     const result = await recoverMcpLongformBookOperation(owner, runId, operationId)
-    if (!result) throw new Error('The native full-book end receipt is unavailable.')
+    if (!result) throw new ProjectCopyError('/source_19fdb254897173b20076c9a3', 'The native full-book end receipt is unavailable.')
     return result
   }
   if (command.name === 'storyforge_longform_book_adopt' && prepared.action === 'adopt') {
     const { runId, candidateHash, expectedRevision } = command.args
     await adoptLongformBookV1(prepared.target, runId, candidateHash, { operationId, expectedRevision, assertAuthority })
     const result = await recoverMcpLongformBookOperation(owner, runId, operationId)
-    if (!result) throw new Error('The native full-book adoption receipt is unavailable.')
+    if (!result) throw new ProjectCopyError('/source_c9a1776618880007889cd179', 'The native full-book adoption receipt is unavailable.')
     return result
   }
   throw mcpUnavailable()

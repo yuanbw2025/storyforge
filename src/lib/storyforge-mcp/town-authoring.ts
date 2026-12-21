@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { readMcpAuthorWorld } from './author-worlds'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -36,12 +37,12 @@ export interface TownAuthoringConsent {
   turnCount?: number
 }
 
-const changed = () => new McpActionError('conflict', 'Read the current native town title and draft before confirming this change.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_1c8233be0aad22acb0876ff2', 'Read the current native town title and draft before confirming this change.'))
 
 export function checkMcpTownCreation(input: McpToolArguments['storyforge_workspace_create']) {
   if (!evaluateCurrentProductEntryV1('upper.ai-town').enterable) throw mcpUnavailable()
   if (input.description !== undefined || input.targetWordCount !== undefined || input.title.length > 200) {
-    throw new McpActionError('invalid_input', 'Create a native town with its title, then save its own author settings.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_0ff16cb32cca3cd3a348ad66', 'Create a native town with its title, then save its own author settings.'))
   }
 }
 
@@ -59,7 +60,7 @@ export async function createMcpTownWorkspace(input: McpToolArguments['storyforge
   const result = await createAiTownDraft(input.title, undefined, { workspaceUid, assertCurrent: () => assertMcpAuthorization(auth) })
   assertMcpAuthorization(auth)
   const actual = await recoverMcpTownCreation(workspaceUid)
-  if (!actual || actual.workspace.projectId !== result.scope.projectId) throw Error('The native town draft and work could not be verified.')
+  if (!actual || actual.workspace.projectId !== result.scope.projectId) throw new ProjectCopyError('/source_956b0344868c7fb5665e1f4e', 'The native town draft and work could not be verified.')
   return actual
 }
 
@@ -95,7 +96,7 @@ export async function previewMcpTownDraftSave(owner: Owner, input: Save) {
   const current = await readMcpTownDraft(owner, input)
   let settings: AiTownAuthoringSettingsV1
   try { settings = parseAiTownSettings(input.settings) } catch {
-    throw new McpActionError('invalid_input', 'The town settings do not pass the native S2 form validation.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_eef4c99799f7871790fbc3d8', 'The town settings do not pass the native S2 form validation.'))
   }
   return { ...current, review: { ...current.review, title: input.title, settings } }
 }
@@ -133,7 +134,7 @@ export async function prepareMcpTownDraftCommit(owner: Owner, auth: McpAuthoriza
 
 export async function readCommittedMcpTownDraft(auth: McpAuthorization, operationId: string, snapshotId: number) {
   const actual = await recoverMcpTownDraftChange(await readAuthorizedWorkspace(auth), operationId)
-  if (!actual || actual.snapshotId !== snapshotId) throw Error('The native town draft receipt could not be verified.')
+  if (!actual || actual.snapshotId !== snapshotId) throw new ProjectCopyError('/source_876aa8d17e3997407beeb762', 'The native town draft receipt could not be verified.')
   return actual
 }
 
@@ -174,7 +175,7 @@ export async function selectMcpTownWorld(owner: Owner, auth: McpAuthorization, i
 async function requireMcpTownSource(owner: Owner, input: Read) {
   const current = await readMcpTownDraft(owner, input)
   const { worldReleaseId, worldReleaseHash } = current.summary
-  if (!worldReleaseId || !worldReleaseHash) throw new McpActionError('conflict', 'Choose a frozen world for this town first.')
+  if (!worldReleaseId || !worldReleaseHash) throw new McpActionError('conflict', new ProjectCopyText('/source_4e5bcf2fe5dc32c1c7533774', 'Choose a frozen world for this town first.'))
   await revalidateWorldSourcePurposeV1({ worldReleaseId, expectedProjectId: owner.scope.projectId, expectedWorldId: owner.scope.worldId,
     purpose: 'ai-town', proof: current.draft.sourcePurpose })
   return { ...current, worldReleaseId, worldReleaseHash }
@@ -191,7 +192,7 @@ export async function readMcpTownSourceChoices(owner: Owner, input: Read) {
 export async function previewMcpTownSourceSelection(owner: Owner, input: SelectResources) {
   const current = await requireMcpTownSource(owner, input)
   const { suggestion, selectedLabels } = await checkAiTownSourceSelectionV1(owner.scope, current.worldReleaseId, input.suggestionKey, input.selection)
-    .catch(() => { throw new McpActionError('invalid_input', 'The choices are unavailable in this town’s frozen world source.') })
+    .catch(() => { throw new McpActionError('invalid_input', new ProjectCopyText('/source_ce3719ce0f5ace80b7025511', 'The choices are unavailable in this town’s frozen world source.')) })
   return { ...current, review: { ...current.review, selection: { label: suggestion.title, selectedLabels } } }
 }
 
@@ -207,7 +208,7 @@ export async function saveMcpTownSourceSelection(owner: Owner, auth: McpAuthoriz
 export async function previewMcpTownBrief(owner: Owner, input: Read & { briefHash?: string }) {
   const current = await requireMcpTownSource(owner, input)
   const native = await previewAiTownBriefV1(owner.scope, current.draft.revision).catch(() => {
-    throw new McpActionError('conflict', 'The selected town setup and frozen source cannot be compiled into a native Brief.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_c9345f66a1b553b425ab319e', 'The selected town setup and frozen source cannot be compiled into a native Brief.'))
   })
   const { brief } = native
   if (native.title !== current.summary.title || brief.source.worldContentHash !== current.worldReleaseHash) throw changed()
@@ -243,7 +244,7 @@ export async function prepareMcpTownBrief(owner: Owner, auth: McpAuthorization, 
   } })
   const actual = await recoverMcpTownBrief(await readAuthorizedWorkspace(auth), operationId)
   if (actual?.snapshotId !== snapshotId || actual.briefHash !== input.briefHash) {
-    throw Error('The native Town Brief and SourcePlan receipt could not be verified.')
+    throw new ProjectCopyError('/source_d9b10420aa2ebeb56090dc62', 'The native Town Brief and SourcePlan receipt could not be verified.')
   }
   return actual
 }
