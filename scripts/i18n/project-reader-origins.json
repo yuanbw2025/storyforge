@@ -665,7 +665,7 @@
     },
     {
       "path": "src/components/home/home-labels.ts",
-      "sha256": "fb2ecf7fb42e8c52f36911314c0e8ac55232fecf28cbc2dbd549bbb07af517d7"
+      "sha256": "2c7ce47121639d1fd93fd64f75ffd48b9a74a8d9598728dd1bb79e7dcc075e65"
     },
     {
       "path": "src/components/system/import/ImportReportModal.tsx",

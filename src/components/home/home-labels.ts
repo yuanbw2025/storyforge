@@ -1,3 +1,4 @@
+import { homeRunTitle } from './run-title'
 import { useProjectCopy } from '../../i18n/project-copy-react'
 import { workLabel as legacyWorkLabel, runSummary } from '../../lib/home/catalog'
 import type { AgentRunRecord, Work } from '../../lib/types'
@@ -28,5 +29,5 @@ export function useHomeLabels(){
   recovery_required:copy.text("/source_c6c39053f9d26836fb049f2e")
  }
  return {workKindLabels,runLabels,workLabel:(work:Work)=>workKindLabels[legacyWorkLabel(work)],
-  runTitle:(run:AgentRunRecord)=>runSummary(run,{missingObjective:copy.text("/source_0aa9fe578e13e6469d13e725"),invalidRecord:copy.text("/source_d269670d10e1900c72c03462")}).title}
+  runTitle:(run:AgentRunRecord)=>homeRunTitle(copy, runSummary(run,{missingObjective:copy.text("/source_0aa9fe578e13e6469d13e725"),invalidRecord:copy.text("/source_d269670d10e1900c72c03462")}))}
 }

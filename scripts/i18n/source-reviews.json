@@ -120196,6 +120196,538 @@
           "sha256": "74f3471cb6b23bbb0621e6ddc3c4d440542b777c1850abcb89f3806a4f82fdc9"
         }
       ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "f3136dedc57bfe9b8e7b7f0aa1362544f0e5eb6d3d82c868caa2240ea5496005",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "e84d313839701740272e06df24cf38c960389a6a480237ff0c55722628f6446e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "d3188b6c21229c468887887c33ff421738b2f92008c6238c0d4855cbc325985b",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "696d1238a65e0eb588b7e44ef232355e2eda145322672238720f209fa5329d6d",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "6b94703885d651ed39e78c13a614e1f6de91f3cb6be39620f48e6832f97087b8",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "aed0c4eb076eec8725f255347a09279b8ddd77c13fbdedd2bcb9e78cdf1f3ebe",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "1ae94e1c540faa9d3d4af0510fab42fa153a7b80a1b39afe487db396e2dc67a5",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "d362714fbcacff581a1b6ef896971ba32daa4cd382283faf283766ee048400ee",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "3c2168904d93bafe587718135ab2252bbfcb79c8e0d756c2e4b8b6ec00d8a0c4",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "a64d0c97b241a82e40c66a0386971414cf7b0018b45b2d2c9ebde18c2f8dc21d",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "6ed24ccc2167cdf32c1ebfdf74d9a880b99eea3dec46c14953134530f18c5fa1",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "e8d6f1743ca996cd09d2da0dfac9699d798cb0d8eb6dfb04ce6c2a6906f9f970",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "61cb52917918ebebfc93502f3650f89336ea728829fb8f5b3678ad42d289b93a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "feeed3f309dd420550506e84b1283f661f56a93a48d066377e8e0477d7802541",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "ac85e48ab7775a6fd2d6b5224789f43ae00fee51769e2e4f08573a8a8e524644",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "5f9e8074c4dd1f3297cd8b2929590ebd3f0a1b8cbc97e40d228a1db7ba876dd8",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "bdef1bcc8d03f81a0147c20f4c4696651195e9ce933e95c1b0eb71697dba658b",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "b272bedb981eb2b236521f462a566f6670fe4d17c956ac04f89a40cd43948f02",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Anchored reader for a registered AgentRun objective, gated on contract version and workflow kind. Captures existing IDs and hashes only. Visible titles are reconstructed through the selected project copy without changing the stored objective. Unrecognized and extended titles are returned verbatim.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "df6f87a88e953cef6858da4a81505e9a42bbcb3de1bbfee63dc86765e2e489f7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Strict equality operand matching the exact operation or historical contract objective on the home page. The visible value comes from copy.text, with dedicated tests for all six locales and lookalike author content.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "a632565e0b5f75729993bff026ba0a2ebcc27a21f068b095f776c18cc8c80924",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Strict equality operand matching the exact operation or historical contract objective on the home page. The visible value comes from copy.text, with dedicated tests for all six locales and lookalike author content.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "ff1e15bd0c6b52b480ca4193d9bc46d4f52f8f06220365e3fe6acee155cdd7e2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Strict equality operand matching the exact operation or historical contract objective on the home page. The visible value comes from copy.text, with dedicated tests for all six locales and lookalike author content.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "803fb219f900661451a81b4d74d512cff06fe6a7c5632f3090fd1283fd5e4196",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Strict equality operand matching the exact operation or historical contract objective on the home page. The visible value comes from copy.text, with dedicated tests for all six locales and lookalike author content.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "e84a100298abbf1037a70e015cfc676c24d07fc26d03995b7ba68c1b3104f62b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Strict equality operand matching the exact operation or historical contract objective on the home page. The visible value comes from copy.text, with dedicated tests for all six locales and lookalike author content.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/components/home/run-title.ts",
+      "contentHash": "6e4df96970fc0db26b94b2af0877b76d9a4d906dbf762b7fda8737c3fda089d4",
+      "literalHash": "0242e1487b36f50f3019f63e36416ac4eef8a5409602c32105cca55fb18f04af",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Strict equality operand matching the exact operation or historical contract objective on the home page. The visible value comes from copy.text, with dedicated tests for all six locales and lookalike author content.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-home-objectives.test.ts",
+          "sha256": "1682bbd1321691146298c189a145c47b6419fc06aea50caab0c41e77043bc16b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "69cf88f686f9a2aca984e1430ecd602180d63b75f70a6999c88535ff5c3f330c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable category selector used for filtering and as a key in useHomeLabels.workKindLabels. The visible labels are translated there by the selected locale. Translating the selector itself would break the home results filter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "9ae8694ffbd7d587d51834b53a8272e8afc6d9811c8dda18e05e75a13b25daa0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable category selector used for filtering and as a key in useHomeLabels.workKindLabels. The visible labels are translated there by the selected locale. Translating the selector itself would break the home results filter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "0f83503407ff90dbb87a3f080c65690cae7b3830fd6d6f02425623ff780d8ed1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable category selector used for filtering and as a key in useHomeLabels.workKindLabels. The visible labels are translated there by the selected locale. Translating the selector itself would break the home results filter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "8447fb0532d16687bebe7947f907803697130be1fd667f3d938626dbae1d2250",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable category selector used for filtering and as a key in useHomeLabels.workKindLabels. The visible labels are translated there by the selected locale. Translating the selector itself would break the home results filter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "d12372882d9edf2e674b1144f99900ea5acad68827c2ba2af8eacf732c390328",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable category selector used for filtering and as a key in useHomeLabels.workKindLabels. The visible labels are translated there by the selected locale. Translating the selector itself would break the home results filter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "b5bdf5e04e803cd055c4a88d4a608f74635445704ce5d30527c52ec7b9905c53",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable category selector used for filtering and as a key in useHomeLabels.workKindLabels. The visible labels are translated there by the selected locale. Translating the selector itself would break the home results filter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "af605184a6557deab2852ee38bcf57b5667a48a37b7c55de51c4bfb72aa8ce45",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable category selector used for filtering and as a key in useHomeLabels.workKindLabels. The visible labels are translated there by the selected locale. Translating the selector itself would break the home results filter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "fb674cd2e0f2afbc43ebd615dbb8298b0ad3fbbe0d1ea794bfe758d685b9277e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable category selector used for filtering and as a key in useHomeLabels.workKindLabels. The visible labels are translated there by the selected locale. Translating the selector itself would break the home results filter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "a8b0bd9c65f7fad55d929dcf0af3f2ad39544abf96bf6949c58ab32c875a6f7a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Compatibility constants for run status metadata, keyed by the run state. The home task display reads the corresponding translated runLabels from useHomeLabels. The localized source and the stored status are checked independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "f28461bb49c8564716309d575f90f72cf15b5c4667e40c2d037434bedb54a01a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Compatibility constants for run status metadata, keyed by the run state. The home task display reads the corresponding translated runLabels from useHomeLabels. The localized source and the stored status are checked independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "eb0c326b60ae897a19080c0b21565029be8da614a7dd6ecad97da24f4cb8fc90",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Compatibility constants for run status metadata, keyed by the run state. The home task display reads the corresponding translated runLabels from useHomeLabels. The localized source and the stored status are checked independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "21de2814fbcd9e10726af98adf224935b4689bdc1ddebf01ae050922fa7123e8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Compatibility constants for run status metadata, keyed by the run state. The home task display reads the corresponding translated runLabels from useHomeLabels. The localized source and the stored status are checked independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "28384d7afd2e4fa66084f6803b9d3cb3b1c1ebb0a4ecc4cc97706745405e5df4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Compatibility constants for run status metadata, keyed by the run state. The home task display reads the corresponding translated runLabels from useHomeLabels. The localized source and the stored status are checked independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
+      "literalHash": "a37778f17c5f3ee5e7c3561c4a7e82f3e8936aca7161071add9c2adac6123564",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Compatibility constants for run status metadata, keyed by the run state. The home task display reads the corresponding translated runLabels from useHomeLabels. The localized source and the stored status are checked independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/home-lookup-20261222.json",
+          "sha256": "3ca9b822abf4f70106a8a0c27413ef0b8de1d33a40c5113fac1010c20544f639"
+        }
+      ]
     }
   ]
 }
