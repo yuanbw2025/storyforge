@@ -3181,6 +3181,8 @@ export interface TextOpenWorldMainlineRecognitionSelectionV1 {
 }
 
 export interface TextOpenWorldQuestDesignDocumentsV1 {
+  /** Compiler-generated action labels only. Omitted by legacy and Chinese builds. */
+  compiledLabelLocale?: Exclude<import('../../i18n/catalog').LangCode, 'zh-CN'>
   schema: 'storyforge.text-open-world-quest-design-documents'
   version: 1
   productType: 'text-open-world'

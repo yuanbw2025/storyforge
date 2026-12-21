@@ -1,21 +1,23 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+
 type StudioView = 'confirm' | 'production' | 'review' | 'release'
 export type PageMode = 'play' | 'production'
 
 export const ADVENTURE_PAGE: Record<string, { label: string; mode: PageMode; studioView?: StudioView }> = {
-  library: { label: '作品与试玩', mode: 'play' },
-  vision: { label: '产品定向', mode: 'production', studioView: 'confirm' },
-  systems: { label: '玩法与资源', mode: 'production', studioView: 'confirm' },
-  production: { label: '自动制作', mode: 'production', studioView: 'production' },
-  map: { label: '地点与地图', mode: 'production', studioView: 'production' },
-  actions: { label: '物品、能力与行动', mode: 'production', studioView: 'production' },
-  quests: { label: '任务与结局', mode: 'production', studioView: 'production' },
-  review: { label: '质量验收', mode: 'production', studioView: 'review' },
-  'media-all': { label: '素材总览', mode: 'production', studioView: 'review' },
-  release: { label: '发布与导出', mode: 'production', studioView: 'release' },
-  play: { label: '开始冒险', mode: 'play' },
-  playmap: { label: '探索地图', mode: 'play' },
-  history: { label: '冒险与存档', mode: 'play' },
-  runtime: { label: '制作与试玩', mode: 'play' },
+  library: { get label() { return getProjectCopy().text('/source_6ab5652fbfff81843dc2bf57') }, mode: 'play' },
+  vision: { get label() { return getProjectCopy().text('/source_d7bd687377a48355dbbb6926') }, mode: 'production', studioView: 'confirm' },
+  systems: { get label() { return getProjectCopy().text('/source_1fa2d34fd604e87f8c0f14da') }, mode: 'production', studioView: 'confirm' },
+  production: { get label() { return getProjectCopy().text('/source_ec4f5ed75dbb4999ee011c6c') }, mode: 'production', studioView: 'production' },
+  map: { get label() { return getProjectCopy().text('/source_91aaf06885b8006009139da3') }, mode: 'production', studioView: 'production' },
+  actions: { get label() { return getProjectCopy().text('/source_3abd7d43e08ff0fcde313c8a') }, mode: 'production', studioView: 'production' },
+  quests: { get label() { return getProjectCopy().text('/source_71afec48f7eb4638c402b6bd') }, mode: 'production', studioView: 'production' },
+  review: { get label() { return getProjectCopy().text('/source_2ee6b1b555b6058bff91bfdc') }, mode: 'production', studioView: 'review' },
+  'media-all': { get label() { return getProjectCopy().text('/source_510ec32a3e89dce4aeef37a1') }, mode: 'production', studioView: 'review' },
+  release: { get label() { return getProjectCopy().text('/source_644617290bd69c33dff723e5') }, mode: 'production', studioView: 'release' },
+  play: { get label() { return getProjectCopy().text('/source_63659616a8117949d9b35659') }, mode: 'play' },
+  playmap: { get label() { return getProjectCopy().text('/source_e0b21549b37a930e90df16de') }, mode: 'play' },
+  history: { get label() { return getProjectCopy().text('/source_b99bfe596bb3b285467e94b5') }, mode: 'play' },
+  runtime: { get label() { return getProjectCopy().text('/source_7cab2814af6027be3e6ad9ba') }, mode: 'play' },
 }
 
 export const ADVENTURE_AUTHOR_PAGES = Object.entries(ADVENTURE_PAGE)

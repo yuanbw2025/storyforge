@@ -368,7 +368,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
   // These are cheap, deterministic render projections. Recompute rather than
   // caching by object identity so an externally restored mutable snapshot can
   // never leave stale HUD facts on screen.
-  const hud = projection ? projectTextOpenWorldPlayerHudV1(projection) : null
+  const hud = projection ? projectTextOpenWorldPlayerHudV1(projection, notificationLocale) : null
   const notificationProjection = useMemo((): {
     ready: boolean
     entries: ReturnType<typeof projectTextOpenWorldPlayerNotificationsV1>

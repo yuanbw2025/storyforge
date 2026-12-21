@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -77,6 +78,7 @@ function projectQuest(
   instance: TextOpenWorldQuestInstanceV1,
   modules: ReturnType<typeof parseTextOpenWorldModulesV1>,
   worldMinute: number,
+  locale?: LangCode,
 ): TextOpenWorldPlayerHudQuestV1 | null {
   if (!isHudTrackableQuestStatus(instance.status)) return null
   const definition = modules.quests.quests.find(candidate => candidate.key === instance.definitionKey)
@@ -104,7 +106,7 @@ function projectQuest(
           status: instance.objectiveStatusByKey[nextRequiredObjective.key],
         }
       : null,
-    deadline: projectTextOpenWorldQuestDeadlineV1(instance, worldMinute),
+    deadline: projectTextOpenWorldQuestDeadlineV1(instance, worldMinute, locale),
   }
 }
 
@@ -115,6 +117,7 @@ function projectQuest(
  */
 export function projectTextOpenWorldPlayerHudV1(
   value: TextOpenWorldSessionProjectionV1 | unknown,
+  locale?: LangCode,
 ): TextOpenWorldPlayerHudProjectionV1 {
   const projection = parseTextOpenWorldSessionProjectionV1(value)
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
@@ -132,9 +135,9 @@ export function projectTextOpenWorldPlayerHudV1(
     ? null
     : state.quests.instancesByKey[instanceKey] ?? fail(((sfDetailP06)=>new SfProjectCopyText("/source_b03cb9399720f59a460ec0f2",`任务追踪引用未知实例:${sfDetailP06}`,{p0:sfDetailP06}))(sfCopyParameter(instanceKey)))
   const primaryInstance = instanceFor(state.quests.tracking.primaryInstanceKey)
-  const primaryQuest = primaryInstance ? projectQuest(primaryInstance, modules, state.time.worldMinute) : null
+  const primaryQuest = primaryInstance ? projectQuest(primaryInstance, modules, state.time.worldMinute, locale) : null
   const pinnedQuests = state.quests.tracking.pinnedInstanceKeys
-    .map(instanceKey => projectQuest(instanceFor(instanceKey)!, modules, state.time.worldMinute))
+    .map(instanceKey => projectQuest(instanceFor(instanceKey)!, modules, state.time.worldMinute, locale))
     .filter((quest): quest is TextOpenWorldPlayerHudQuestV1 => quest != null)
     .slice(0, 3)
 

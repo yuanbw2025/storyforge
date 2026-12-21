@@ -666,7 +666,7 @@ function projectEntry(input: {
     tracking: trackingFor(instance, projection),
     currentStage: currentStage ? { stageKey: currentStage.key, title: currentStage.title, order: currentStage.order } : null,
     stages,
-    deadline: projectTextOpenWorldQuestDeadlineV1(instance, projection.state.time.worldMinute),
+    deadline: projectTextOpenWorldQuestDeadlineV1(instance, projection.state.time.worldMinute, locale),
     lifecycle: {
       lifecyclePolicy: definition.lifecyclePolicy,
       timePolicy: definition.timePolicy,
@@ -732,7 +732,7 @@ export function projectTextOpenWorldPlayerQuestLogV1(input: {
   const mapView = projectTextOpenWorldPlayerMapV1({ runtimePackage: projection.runtimePackage, state: projection.state })
   const eventPrefix = visibleEventPrefix({ sessionId: input.sessionId, projection, events: input.events })
   const history = eventPrefix.status === 'ready'
-    ? projectTextOpenWorldQuestHistoryV1({ runtimePackage: projection.runtimePackage, events: eventPrefix.events })
+    ? projectTextOpenWorldQuestHistoryV1({ runtimePackage: projection.runtimePackage, events: eventPrefix.events }, locale)
     : []
   const filter = parseFilter(input.filter)
   const allEntries = projectTextOpenWorldQuestInstancesV1(modules, projection.state.quests)

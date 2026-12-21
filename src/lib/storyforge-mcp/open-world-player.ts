@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useWorldGroupStore } from '../../stores/world-group'
@@ -157,16 +158,17 @@ export async function readMcpOpenWorldPlayer(owner: Owner, args: PlayerView, vis
   const rules = projection.runtimePackage.sourceManifest.kind === 'world-release' ? 'current' : 'historical'
   const events = () => eventsThrough(sessionId, runtime.baseSequence)
   const response = { ...runtime, rules, view }
+  const locale = getLang()
   switch (view) {
     case 'scene': {
       const scenes = projectTextOpenWorldScenesV1(projection)
-      return { ...response, data: { hud: projectTextOpenWorldPlayerHudV1(projection), scenes,
+      return { ...response, data: { hud: projectTextOpenWorldPlayerHudV1(projection, locale), scenes,
         actions: sceneOffers(scenes, projectActionAvailability(projection)),
         ending: projectTextOpenWorldPlayerEndingV1({ projection, sessionStatus: session.status }) } }
     }
     case 'map': return { ...response, data: projectTextOpenWorldPlayerMapScreenV1(projection) }
     case 'quests': {
-      const quests = projectTextOpenWorldPlayerQuestLogV1({ sessionId, projection, events: await events() })
+      const quests = projectTextOpenWorldPlayerQuestLogV1({ sessionId, projection, events: await events() }, locale)
       return { ...response, data: { ...quests, actions: questOffers(quests.entries, projectActionAvailability(projection)) } }
     }
     case 'character': return { ...response, data: projectTextOpenWorldPlayerCharacterV1(projection) }

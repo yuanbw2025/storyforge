@@ -16848,7 +16848,7 @@
     {
       "file": "src/lib/open-world/player-quest-log.ts",
       "literalHash": "6d12f4bc4b519c85f41561f5b92d313761c3ba761b873657742b18e2e5ec23e6",
-      "contentHash": "9f68f46b8d688987c1625261d8f14dd3657b63f4b0b3ea7ca27ff764bbeab044",
+      "contentHash": "fa13ab0900690d699e96f08a7f18a9baa57580d99f0d76e1198db5de8c05a332",
       "count": 1,
       "category": "canonical-source",
       "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
@@ -16862,7 +16862,7 @@
     {
       "file": "src/lib/open-world/player-quest-log.ts",
       "literalHash": "27724e515861ebb41933d69817743813c524239669c644c65da9ed50acb1b5c0",
-      "contentHash": "9f68f46b8d688987c1625261d8f14dd3657b63f4b0b3ea7ca27ff764bbeab044",
+      "contentHash": "fa13ab0900690d699e96f08a7f18a9baa57580d99f0d76e1198db5de8c05a332",
       "count": 1,
       "category": "canonical-source",
       "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
@@ -16876,7 +16876,7 @@
     {
       "file": "src/lib/open-world/player-quest-log.ts",
       "literalHash": "210256b8ea5012ae932647c224ac64e0472b9b3bb19fb10f61cebfd82413811e",
-      "contentHash": "9f68f46b8d688987c1625261d8f14dd3657b63f4b0b3ea7ca27ff764bbeab044",
+      "contentHash": "fa13ab0900690d699e96f08a7f18a9baa57580d99f0d76e1198db5de8c05a332",
       "count": 1,
       "category": "canonical-source",
       "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
@@ -16890,7 +16890,7 @@
     {
       "file": "src/lib/open-world/player-quest-log.ts",
       "literalHash": "03f481e8d32d517372e6a26617e7e3154534be5f97c10e1c866526d9a5ab9765",
-      "contentHash": "9f68f46b8d688987c1625261d8f14dd3657b63f4b0b3ea7ca27ff764bbeab044",
+      "contentHash": "fa13ab0900690d699e96f08a7f18a9baa57580d99f0d76e1198db5de8c05a332",
       "count": 1,
       "category": "canonical-source",
       "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
@@ -77937,7 +77937,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -77951,7 +77951,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -77965,7 +77965,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -77979,7 +77979,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -77993,7 +77993,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78007,7 +78007,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78021,7 +78021,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78035,7 +78035,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78049,7 +78049,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78063,7 +78063,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78077,7 +78077,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78091,7 +78091,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78105,7 +78105,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78119,7 +78119,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78133,7 +78133,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78147,7 +78147,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78161,7 +78161,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78175,7 +78175,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78189,7 +78189,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78203,7 +78203,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78217,7 +78217,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78231,7 +78231,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78245,7 +78245,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78259,7 +78259,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78273,7 +78273,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78287,7 +78287,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78301,7 +78301,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78315,7 +78315,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78329,7 +78329,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78343,7 +78343,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78357,7 +78357,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78371,7 +78371,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78385,7 +78385,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78399,7 +78399,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78413,7 +78413,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78427,7 +78427,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78441,7 +78441,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78455,7 +78455,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78469,7 +78469,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78483,7 +78483,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78497,7 +78497,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78511,7 +78511,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78525,7 +78525,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78539,7 +78539,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78553,7 +78553,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78567,7 +78567,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78581,7 +78581,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78595,7 +78595,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78609,7 +78609,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78623,7 +78623,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78637,7 +78637,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78651,7 +78651,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78665,7 +78665,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78679,7 +78679,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78693,7 +78693,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78707,7 +78707,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78721,7 +78721,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78735,7 +78735,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78749,7 +78749,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78763,7 +78763,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78777,7 +78777,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78791,7 +78791,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78805,7 +78805,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78819,7 +78819,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78833,7 +78833,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78847,7 +78847,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78861,7 +78861,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78875,7 +78875,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78889,7 +78889,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78903,7 +78903,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78917,7 +78917,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78931,7 +78931,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78945,7 +78945,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78959,7 +78959,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78973,7 +78973,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -78987,7 +78987,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79001,7 +79001,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79015,7 +79015,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79029,7 +79029,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79043,7 +79043,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79057,7 +79057,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79071,7 +79071,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79085,7 +79085,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79099,7 +79099,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79113,7 +79113,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79127,7 +79127,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79141,7 +79141,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79155,7 +79155,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79169,7 +79169,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79183,13 +79183,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/project-sections.ts",
-      "contentHash": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a",
+      "contentHash": "56997d4c728ccf8915c19bad90db9392d57b88b2acd0d6face38e6b976470e6e",
       "literalHash": "ae2b7e10aa6a7a3d78da279749e30292ad8f16081046300d68f9008298794b2e",
       "count": 1,
       "category": "machine-contract",
@@ -79197,7 +79197,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79211,7 +79211,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79225,7 +79225,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79239,7 +79239,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79253,7 +79253,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79267,7 +79267,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79281,7 +79281,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79295,7 +79295,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79309,7 +79309,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79323,7 +79323,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79337,7 +79337,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79351,7 +79351,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79365,7 +79365,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79379,7 +79379,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79393,7 +79393,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79407,7 +79407,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79421,7 +79421,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79435,7 +79435,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79449,7 +79449,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -79463,7 +79463,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "41351c1fb6fb43a71528a7379298c8a6a8b2930cd56763783eb3a51b1370d031"
+          "sha256": "9c3a3f87e401314f7fbedfc453947988774f6fb54dbcec016f997534a9308e67"
         }
       ]
     },
@@ -114982,6 +114982,678 @@
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
           "sha256": "2b177413f2112003ef3f97338869ff3308caff7661bc209c3a8f57c914d5d0bb"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "9903eb370a4c5f03d76efb69a26453b4716fcaa66eebc54f1465d187cfb13981",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "34dac54c8c4da99ee972dc7b6074aae579ef38a64d64c5809bb14626d26e3280",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "2db6678382c3b509eb17d0f011f421f3aef0b89869e6243484d9546e79163480",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "3e63e2b27e0af73f5909294b9c9797667689e97243b9700c5bbdb599de0fd62a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "e6ff69080852d9b5a61c4b4b38e48eca627b94007c4e7c5e9a57501c979f9164",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "1df699429120dddcd3bb7d329886d881e561760df31613be4a35e6f52e6e84cd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "c1abe4da8b90d4f739b8c66e0e547348323526f68cf174fef28d4d4d31405c2d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "486b74a01e943ab9e49ec230ba7503355739e28dad7249954a32ca4e72f42ffb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "bec77f1876565fdfae0c1aa69ccef555d0112e13ad5ca151861b76cfc01751f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "7355a03257c5031a6b455f8bfc02dd6f223cd91f5b9ec089bfb36067d1ab13ba",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "907b2d504a5182ec4e8d120227fa4032cc4a569231c42cb03498a8bbe3dada96",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/story-core-seed-history.ts",
+      "contentHash": "21d69c7fef8a6bce3f713c113ef07edfcee2c39ee4833c5a09a2d1068a8e0dd2",
+      "literalHash": "448ac8eb343b82dba90441743de8b3ecf687dfd8be4b5da437fa6d56d43571bb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Verbatim pre-upgrade system and user templates. The prompt store uses them for exact equality to detect author edits and preserve the active historical version. They are never displayed or submitted as active built-ins.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "04e637d72bbe71ad349c8abb0e327edaa1010dc50e6c5b1033ca29748b82bebc",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "bbb57d0f248f3a539e18c7945336236679b631b5ff857a9a71c6a1cb43547d9f",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "ebb3105c43220607ca10c5dca0ce32a7c6915d40a7b1ad3dd34aa3e9a7b81605",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "17599cb0a40dfdb700cd59859f27b690fb22cab9121c0616a318ea1b3744cbd4",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "90d484c65b24ad5a67caffb5ce087de7c2fabb7d8725b1da9620fb6a18ee4996",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "598791c00c316e110400416c20a0b5b49338f20e4a858cd99ac8cc15e927b6aa",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "37b85b30b9cdb5eaa91055c385472370d26529baa7f5c612bff8bbda6b94c216",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "fd076d2edbf8f54e373ae8c35a4cc3926f56d321e2f23c4a59185cb3516daacf",
+      "count": 2,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "615e6bd696fb4c722afa57457d068bc6ed74f3bb0247038e8ffc1fb91386a50c",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "9ab5de5816e97c9846a6e52b21e1d4c7009b513170b5ccd88117c71d1a54c963",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "1083c8fdea511a1f5786a08a911cd26bb98e205b5e8f827de3a9daee21336201",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "0e13113cdb28d2900241be43e8ffff8ccfa3cd0a5fe46760a97d2ecc399bcc3d",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "70ee28d117b8b2fda64a83fffd114007440695c8176a48c7b8e5c5e763aa07ae",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "8a999d0c6238c3105b4146700b09c63d1bee3501608f7a71305aef05cfbd0eab",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "7fdbbcaa24c82bba5a6c38bafb5eef98f20c3a57ca3651a00d798ffc5503b27a",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "78e16bc3b19c8222dad63de3ca3d89e8bb5a7d81dcf74c96863bdf7aa5459404",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "79f437bb2d2a91eb3b0a6fc47540f5fde0153259562d28edbccfe1046fa32d91",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "578c0e11eb2d71f36493837a839c05712c594b1206cc6cea4c7e20fe52f68cab",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "346695233e3e424e33c2b0c302eb73d6090c658fc4b08aff056d9ab2dcbb790f",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "62d092e7238f9af0e2a40b14c9709e04d5b686de3045972f2dd51cc11980cb8b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "7fb25e9becc1bd5a016b2a0ce24910ccbde1f68f8149e340e28f4d471e0650b0",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "4d005807347e21233a8323d39acc90e2273ccde4aa77492ed57922954294d424",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "02566c1bc34e2e5fbb46d8932e986be76ca7a55be6c08960720fbf8477ec9c86",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "3ff552942e93a3ba41b122b7b2fcd02eac9a150cad1923d8d4c231adf758d8ea",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "7ddcf32e832bca1ad0afde94b2db240adf1aedc2fd5627a6763e78606510b73f",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/authoring-presets.ts",
+      "contentHash": "fb7c387a2bb5b029f65b3b36d1844cbe08483892e036ce266d02130bb30c3ac1",
+      "literalHash": "264c2b3764aa08b46a25d8df914b9a5194f1ec0fc82a57df129abc286f42c7b9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original dialogue, characters, scene text and choices inside the two authored calibration works. AssemblyWorkbench translates both selector labels separately and never translates the sample content or saved author edits.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "06b90732b7fe71c03cf8fcc0a664c4594e41452c391c4bcde491fa323d89237a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese search operands for literal matches against the original frozen story beats. They rank candidate illustrations and detect repeated items in scene source data. They are never translated into another search language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "00d8dfac58c5f8bac49e2d859e4d550debecc94898da72d116881ea33217b638",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Chinese search operands for literal matches against the original frozen story beats. They rank candidate illustrations and detect repeated items in scene source data. They are never translated into another search language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "162f11bcd2cef7b6acadc309bf15d4ec6f08cc5abb1fdeb1ef95ad288563b81d",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Chinese search operands for literal matches against the original frozen story beats. They rank candidate illustrations and detect repeated items in scene source data. They are never translated into another search language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "35add49a0644a343ff9767c22e16543e2e3aacdaff1877e7bfd691f394d928fa",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Chinese search operands for literal matches against the original frozen story beats. They rank candidate illustrations and detect repeated items in scene source data. They are never translated into another search language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "9a283ff54ef8a0a3ef7d19b08599cf55a9265cd251229d399a43d9704b67e9c6",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Chinese search operands for literal matches against the original frozen story beats. They rank candidate illustrations and detect repeated items in scene source data. They are never translated into another search language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "6d132744a95cf3949f3ce1bef02a521aa4cee217e4e18033f96014e9f3e4ac00",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Chinese search operands for literal matches against the original frozen story beats. They rank candidate illustrations and detect repeated items in scene source data. They are never translated into another search language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "050b8dcfaf78299f5545f6fb96a08566cad889358b73a56db01c6c562142e65c",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Chinese search operands for literal matches against the original frozen story beats. They rank candidate illustrations and detect repeated items in scene source data. They are never translated into another search language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "e6cc826824af63aa5a635285d382b6c3430a92aab7f5598a58b21fc9b3b6e6b8",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Chinese search operands for literal matches against the original frozen story beats. They rank candidate illustrations and detect repeated items in scene source data. They are never translated into another search language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "467d6a749e06b07a374c32aa8a58c5d5cebdcddf375607949865a91116df692e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical Chinese replacement operands in the story beat duplication comparator. They normalize two deictic variants solely within equality checks and do not rewrite the manuscript.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "contentHash": "8c3fd131e8b7c29c26529a6b1b312513afff1176654f759a13b2236708a34458",
+      "literalHash": "ebdef08347f3dfaabe37403f26b49e61dd7ef692ba33473a49793f22389cbea5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical Chinese replacement operands in the story beat duplication comparator. They normalize two deictic variants solely within equality checks and do not rewrite the manuscript.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/retained-calibration-20261221.json",
+          "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
         }
       ]
     }

@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import { METHOD_SITES, methodProperty, methodStarts } from './project-builtin-method-sites.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { bindCheckedBuiltinPromptSources } from './project-builtin-prompt-source-bindings.mjs'
@@ -67,6 +69,20 @@ function assemblyFixture(){
  manifest.sources[0].bindings[0].projections[0].valueRole='compiled-native-field'
  manifest.sources[0].superseded=[{start:12,end:20,textHash,references:[['prompts','/SF.TEST']],replacement:{assetId:'SF.TEST',property:'/systemPrompt',localeValueHashes:Object.fromEntries(locales.map(l=>[l,hash]))}}]
  manifest.sources[2].captions=[{start:24,end:30,textHash,references:[['domain:prompt-library','/genre_general']],caption:{id:'general',catalog:'domain:prompt-library',key:'/genre_general',localeValueHashes:Object.fromEntries(locales.map(l=>[l,hash]))}}]
+ for (const [source, site] of Object.entries(METHOD_SITES)) {
+  const bindings = methodStarts(source).map(start => {
+   const property = methodProperty(source, start)
+   assert.ok(property)
+   const binding = structuredClone(manifest.sources[0].bindings[0])
+   binding.start = start
+   binding.end = start + 1
+   binding.projections[0].property = property
+   return binding
+  })
+  trace.tracedOrigins += bindings.length
+  trace.compiledOrigins += bindings.length
+  manifest.sources.push({source, sourceHash: site.hash, assemblyTrace: trace, bindings})
+ }
  return manifest
 }
 test('assembled bodies, superseded definitions and finite captions keep distinct witnessed roles',()=>{
@@ -98,4 +114,31 @@ test('new proof roles preserve prior flat resource availability without claiming
  bindCheckedBuiltinPromptSources(indexed,assemblyFixture(),proofHash)
  assert.equal(indexed[0].occurrences[0].lookupKey,key)
  assert.equal(indexed[0].occurrences[0].binding,'bound-native-prompt-projection')
+})
+
+test('compiled method sites require the exact module, position, prompt field and all six locales', () => {
+  /** @type {PromptManifest} */
+  const proof = JSON.parse(fs.readFileSync(new URL('../../docs/roadmap/internationalization-builtin-prompt-manifest.json', import.meta.url), 'utf8'))
+  const methods = proof.sources.filter(s => Object.hasOwn(METHOD_SITES, s.source))
+  assert.equal(methods.length, 5)
+  assert.equal(methods.flatMap(s => s.bindings).length, 80)
+  assert.doesNotThrow(() => bindCheckedBuiltinPromptSources([], proof, proofHash))
+  for (const source of methods) {
+    /** @type {((s: typeof source) => void)[]} */
+    const corruptions = [
+      s => { s.sourceHash = hash },
+      s => { s.bindings[0].start++ },
+      s => { s.bindings[0].projections[0].property = '/moduleKey' },
+      s => { delete s.bindings[0].projections[0].localeValueHashes.it },
+      s => { delete s.assemblyTrace },
+    ]
+    for (const change of corruptions) {
+      const edited = structuredClone(source)
+      change(edited)
+      const sources = proof.sources.map(s => s === source ? edited : s)
+      assert.throws(() => bindCheckedBuiltinPromptSources([], {...proof, sources}, proofHash), /PROOF_INVALID/)
+    }
+    const sources = proof.sources.filter(s => s !== source)
+    assert.throws(() => bindCheckedBuiltinPromptSources([], {...proof, sources}, proofHash), /PROOF_INVALID/)
+  }
 })

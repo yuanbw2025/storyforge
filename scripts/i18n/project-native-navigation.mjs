@@ -27,7 +27,7 @@ export const NATIVE_NAVIGATION_SOURCES = [
 export const NATIVE_NAVIGATION_CONSUMERS = [
   {
     "path": "src/lib/storyforge-mcp/project-sections.ts",
-    "sha256": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a"
+    "sha256": "56997d4c728ccf8915c19bad90db9392d57b88b2acd0d6face38e6b976470e6e"
   },
   {
     "path": "src/components/world-engine/world-engine-presentation.ts",
@@ -39,7 +39,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/i18n/longform-navigation.ts",
-    "sha256": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b"
+    "sha256": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6"
   },
   {
     "path": "src/components/longform/LongformLayout.tsx",
@@ -142,7 +142,8 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
 /** @typedef {{label: string; pages: NavigationRow[]}} WorkbenchGroup */
 /** @typedef {{id: string; modules: NavigationRow[]}} WorldPage */
 /** @typedef {{
- * WORLD_PAGES?: WorldPage[]; LONGFORM_SECTIONS?: NavigationRow[]; LONGFORM_STEPS?: {modules: NavigationRow[]}[];
+ * WORLD_PAGES?: WorldPage[]; LONGFORM_VERSIONS?: NavigationRow[]; LONGFORM_SETTINGS?: NavigationRow[];
+ * LONGFORM_SECTIONS?: NavigationRow[]; LONGFORM_STEPS?: {modules: NavigationRow[]}[];
  * AVG_WORKBENCH_GROUPS?: WorkbenchGroup[]; AVG_PRIMARY_NAV?: NavigationRow[]; AVG_PAGES?: NavigationRow[];
  * }} CanonicalReferences */
 /** @typedef {{path: string; source: string; names: string[]; reexport?: boolean; dynamic?: boolean}} NavigationImport */
@@ -155,7 +156,7 @@ const ownedDomains = { comic: 'comic-ui', motion: 'motion-ui', 'short-fields': '
 /** @type {readonly NavigationDefinition[]} */
 const definitions = [
   { roots: { WORLD_PAGES: 'pages' }, reader: 'src/components/world-engine/world-engine-presentation.ts', name: 'world' },
-  { roots: { LONGFORM_SECTIONS: 'sections', LONGFORM_STEPS: 'steps' }, reader: 'src/i18n/longform-navigation.ts', name: 'longform' },
+  { roots: { LONGFORM_SECTIONS: 'sections', LONGFORM_STEPS: 'steps', LONGFORM_VERSIONS: 'versions', LONGFORM_SETTINGS: 'settings' }, reader: 'src/i18n/longform-navigation.ts', name: 'longform' },
   { roots: { COMIC_PAGES: 'pages', COMIC_GROUPS: 'groups', COMIC_CONTENT_GROUPS: 'contentGroups', comicPageDescription: 'descriptions' }, reader: 'src/components/comic/navigation.ts', name: 'comic' },
   { roots: { MOTION_PAGES: 'pages', MOTION_GROUPS: 'groups', MOTION_CONTENT_GROUPS: 'contentGroups', motionDescription: 'descriptions' }, reader: 'src/components/motion-drama/navigation.ts', name: 'motion' },
   { reader: 'src/i18n/upper-product-navigation.ts', name: 'avg' },
@@ -236,6 +237,10 @@ export function actualNavigationReference(definition, slot, record, canonical, r
   if (definition.name === 'longform') {
     const [section, index, field, moduleIndex] = slot.path ?? []
     if (typeof index !== 'number') throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+    if (section === 'versions' || section === 'settings') {
+      const source = { versions: canonical?.LONGFORM_VERSIONS, settings: canonical?.LONGFORM_SETTINGS }[section]
+      return { key: keyOf(property(variables.get(section), source?.[index]?.[0])) }
+    }
     const group = section === 'sections' ? 'sections' : field === 'label' ? 'steps' : 'modules'
     const modules = canonical?.LONGFORM_STEPS?.[index]?.modules
     const id = group === 'sections' ? canonical?.LONGFORM_SECTIONS?.[index]?.[0]
@@ -477,7 +482,8 @@ export async function generateNativeNavigation(projectRoot = root, write = false
             view = { pages: reader.getWorldNavigation(locale).pages }; expected = { pages: canonical.WORLD_PAGES }; break
           }
           case 'longform': {
-            view = reader.getLongformNavigation(); expected = { sections: canonical.LONGFORM_SECTIONS, steps: canonical.LONGFORM_STEPS }; break
+            view = reader.getLongformNavigation(); expected = { versions: canonical.LONGFORM_VERSIONS, settings: canonical.LONGFORM_SETTINGS,
+              sections: canonical.LONGFORM_SECTIONS, steps: canonical.LONGFORM_STEPS }; break
           }
           case 'comic': case 'motion': {
             const comic = definition.name === 'comic', prefix = comic ? 'COMIC' : 'MOTION'
