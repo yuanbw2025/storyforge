@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { CREATOR_QUALITY_CHECKS } from '../../../lib/storyforge-mcp/open-world-creator-quality-checks'
@@ -144,7 +145,7 @@ export function CreatorSection({
       {approval.openWorldPlayer.price && <p>{approval.openWorldPlayer.price.amount} {approval.openWorldPlayer.price.currency}</p>}
       {approval.openWorldPlayer.branchCount != null && <p>{consentCopy.text('/source_f597f0b7c771abe7ce395adf')} {approval.openWorldPlayer.branchCount}</p>}
       {approval.openWorldPlayer.description && <p>{approval.openWorldPlayer.description}</p>}
-      {approval.openWorldPlayer.media && <p>{approval.openWorldPlayer.media.mimeType} · {approval.openWorldPlayer.media.byteSize} bytes · <code>{approval.openWorldPlayer.media.assetHash}</code></p>}
+      {approval.openWorldPlayer.media && <p><SfProjectMessage2 id="/source_5987db18f58774867731e23a" params={{p0: (approval.openWorldPlayer.media.mimeType), p1: (approval.openWorldPlayer.media.byteSize), p2: (<code>{approval.openWorldPlayer.media.assetHash}</code>)}} /></p>}
     </div>}
     {approval.avgAction && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.avgAction.scene}</p>

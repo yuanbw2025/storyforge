@@ -129,7 +129,7 @@ export function EditorSection({
     {approval.importedAdaptation && <div className="mt-2 space-y-2 break-words text-sm">
       <p>{ADAPTATION_PRODUCTS[approval.importedAdaptation.target.medium](lang)}
         {' · '}{approval.importedAdaptation.title}</p>
-      <p>{approval.importedAdaptation.sourceTitle ?? (approval.importedAdaptation.title + ' · 原作')}</p>
+      <p>{approval.importedAdaptation.sourceTitle ?? sfProjectCopy.text('/source_15b613986bdd39f35fe3c0b5', { p0: approval.importedAdaptation.title })}</p>
       <details>
         <summary>{sfProjectCopy.text('/source_00bd509f13dba730b1969f5e')}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.importedAdaptation.target.targetSpec, null, 2)}</pre>

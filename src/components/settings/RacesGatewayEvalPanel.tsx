@@ -65,7 +65,7 @@ export default function RacesGatewayEvalPanel() {
   const dialog = useDialog()
   const [checkpoint, setCheckpoint] = useState<RacesGatewayEvalCheckpointV1 | null>(null)
   const [running, setRunning] = useState(false)
-  const [progress, setProgress] = useState('')
+  const [progress, setProgress] = useSfProjectMessageState('')
   const [error, setError] = useSfProjectMessageState('')
   const [generatorPresetId, setGeneratorPresetId] = useState('')
   const [graderPresetId, setGraderPresetId] = useState('')
@@ -143,7 +143,7 @@ export default function RacesGatewayEvalPanel() {
       setCheckpoint(stored)
       setProgress(`${stored.nextIndex}/100`)
     })
-  }, [setError])
+  }, [setError, setProgress])
 
   const refreshGraderModels = async () => {
     setDiscoveringModels(true)
@@ -235,7 +235,7 @@ export default function RacesGatewayEvalPanel() {
       }
       let graderPreflight = checkpoint?.graderPreflight
       if (!graderPreflight) {
-        setProgress('grader schema preflight')
+        setProgress(new SfProjectCopyText('/source_f50fcb14b582bdcd75caf257', 'grader schema preflight'))
         graderPreflight = (await grade(RACES_GATEWAY_GRADER_PREFLIGHT_INPUT_V3)).evidence
       }
       const next = await runRacesGatewayEvalV1({

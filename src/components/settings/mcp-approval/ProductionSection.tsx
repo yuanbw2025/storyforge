@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -121,12 +122,11 @@ export function ProductionSection({
       <p>{approval.name === 'storyforge_product_production_run'
         ? (consentCopy.text('/source_b33594838ed3b47909aecaa7'))
         : (consentCopy.text('/source_52033cabc087ca807959213f'))}</p>
-      <p className="break-all">Brief · <code>{approval.productStart.briefHash}</code></p>
+      <p className="break-all"><SfProjectMessage2 id="/source_70af95af2bf8d1ee390b0430" params={{p0: (<code>{approval.productStart.briefHash}</code>)}} /></p>
       <p className="break-all">{consentCopy.text('/source_6abd2eb8e9dad4e0263df606')} · <code>{approval.productStart.sourcePlanHash}</code></p>
       {approval.productStart.revisionBaseHash && <p>{consentCopy.text('/source_04c25190cca4c1f286ad7b96')}
         {' · '}<code>{approval.productStart.revisionBaseHash}</code></p>}
-      {approval.productStart.avgBuild && <p>Build #{approval.productStart.avgBuild.buildId} · {consentCopy.text('/source_30a531f5b8a637a4ea738294')} {approval.productStart.avgBuild.expectedBuildRevision}
-        {' · '}<code>{approval.productStart.avgBuild.planHash}</code></p>}
+      {approval.productStart.avgBuild && <p><SfProjectMessage2 id="/source_e33da05fd62802b1e2eaa0c7" params={{p0: (approval.productStart.avgBuild.buildId), p1: (consentCopy.text('/source_30a531f5b8a637a4ea738294')), p2: (approval.productStart.avgBuild.expectedBuildRevision), p3: (' · '), p4: (<code>{approval.productStart.avgBuild.planHash}</code>)}} /></p>}
       {approval.productStart.publicProviders?.image && <p>{approval.productStart.publicProviders.image.model} · {approval.productStart.publicProviders.image.destination}</p>}
       {approval.productStart.publicProviders?.voice && <p>{approval.productStart.publicProviders.voice.model} · {approval.productStart.publicProviders.voice.destination}</p>}
       {approval.productStart.publicProviders?.music && <p>{approval.productStart.publicProviders.music.model} · {approval.productStart.publicProviders.music.destination}</p>}
@@ -134,7 +134,7 @@ export function ProductionSection({
       {approval.productStart.budget && <pre className="whitespace-pre-wrap break-words">{JSON.stringify(approval.productStart.budget, null, 2)}</pre>}
     </div>}
     {approval.productPublish && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>Build #{approval.productPublish.buildNumber} · v{approval.productPublish.releaseVersion}</p>
+      <p><SfProjectMessage2 id="/source_67cbf5f0b14872d9a5c0cc14" params={{p0: (approval.productPublish.buildNumber), p1: (approval.productPublish.releaseVersion)}} /></p>
       {approval.productPublish.label && <p>{approval.productPublish.label}</p>}
       <p className="break-all">{consentCopy.text('/source_1cfcdaa84bee0b58608dd919')} · <code>{approval.productPublish.packageHash}</code></p>
       <p className="break-all">{consentCopy.text('/source_e039226f4753b60967f09d0d')} · <code>{approval.productPublish.adoptionIntentHash}</code></p>

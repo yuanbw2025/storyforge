@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import type { LangCode } from '../../../i18n/catalog'
 import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { useTranslation } from '../../../i18n'
@@ -87,9 +88,8 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         {approval.chatPlayer.historyEdit.previous && <pre className="whitespace-pre-wrap break-words">{approval.chatPlayer.historyEdit.previous}</pre>}
         {approval.chatPlayer.text && <pre className="whitespace-pre-wrap break-words">{approval.chatPlayer.text}</pre>}
         {approval.chatPlayer.audience && <p>{sfDisplayCopy.text('/source_46f87c32f7ade2cc628a25ca')} · {approval.chatPlayer.audience.join('、')}</p>}
-        {approval.chatPlayer.maxOutputTokens && <p>{sfDisplayCopy.text('/source_6efd3507332e6b9c6a1530e3')} · {approval.chatPlayer.maxOutputTokens} tokens</p>}
-        {approval.chatPlayer.narrativeReviewer && <p>{sfDisplayCopy.text('/source_f268c4210a335d968e7b792d')} · {approval.chatPlayer.narrativeReviewer.model}
-          {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
+        {approval.chatPlayer.maxOutputTokens && <p><SfProjectMessage2 id="/source_1b11f72abea5c6580605e189" params={{p0: (sfDisplayCopy.text('/source_6efd3507332e6b9c6a1530e3')), p1: (approval.chatPlayer.maxOutputTokens)}} /></p>}
+        {approval.chatPlayer.narrativeReviewer && <p><SfProjectMessage2 id="/source_81e504031fd19cabd03beea5" params={{p0: (sfDisplayCopy.text('/source_f268c4210a335d968e7b792d')), p1: (approval.chatPlayer.narrativeReviewer.model), p2: (' · '), p3: (approval.chatPlayer.narrativeReviewer.destination), p4: (approval.chatPlayer.narrativeReviewer.maxOutputTokens)}} /></p>}
       </>}
       {approval.chatPlayer.action === 'history' && <p>{sfDisplayCopy.text('/source_4ef571ef26a4a1b67c357c5d')} · {approval.chatPlayer.messageCount}</p>}
       {approval.chatPlayer.action === 'checkpoint' && <p>{sfDisplayCopy.text('/source_a9ba27e74ab5a0b7374806b4')} · {approval.chatPlayer.saveName}</p>}
@@ -107,7 +107,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
       </>}
       {approval.chatPlayer.media && <>
-        <p>{approval.chatPlayer.media.name} · {approval.chatPlayer.media.mimeType} · {approval.chatPlayer.media.byteSize} bytes</p>
+        <p><SfProjectMessage2 id="/source_a0aea72dea58763e64783002" params={{p0: (approval.chatPlayer.media.name), p1: (approval.chatPlayer.media.mimeType), p2: (approval.chatPlayer.media.byteSize)}} /></p>
         <p>{approval.chatPlayer.media.assetHash}</p>
       </>}
       {approval.chatPlayer.visuals?.slots && <>
@@ -124,7 +124,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         {approval.chatPlayer.voice.local === false && ` · ${sfDisplayCopy.text('/source_7bea126f11b5917f0ac59a78')}`}</p>}
       {approval.chatPlayer.action === 'generate-reply' && <>
         <p>{sfDisplayCopy.text('/source_5bc816f25c4bc0b547cefe53')} · {approval.chatPlayer.audience?.join('、')}</p>
-        <p>{sfDisplayCopy.text('/source_3d18b3d2836ea726b68a8dd8')} · {approval.chatPlayer.maxOutputTokens} tokens</p>
+        <p><SfProjectMessage2 id="/source_1b11f72abea5c6580605e189" params={{p0: (sfDisplayCopy.text('/source_3d18b3d2836ea726b68a8dd8')), p1: (approval.chatPlayer.maxOutputTokens)}} /></p>
         <p>{approval.chatPlayer.text}</p>
       </>}
       {approval.chatPlayer.action === 'review-reply' && <>
@@ -139,14 +139,13 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
           return: sfDisplayCopy.text('/source_ab8e5f3cf7934c5ae02296d2'), resume: sfDisplayCopy.text('/source_e2b7d6516e0baea7d9ba4c6c') })[approval.chatPlayer.narrativeSource] ?? approval.chatPlayer.narrativeSource)}</p>}
         <p>{sfDisplayCopy.text('/source_8d2b0aa43465cd316ecbefab')} · {approval.chatPlayer.audience?.join('、')}</p>
         {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
-        <p>{sfDisplayCopy.text('/source_6efd3507332e6b9c6a1530e3')} · {approval.chatPlayer.maxOutputTokens} tokens</p>
-        {approval.chatPlayer.narrativeReviewer && <p>{sfDisplayCopy.text('/source_f268c4210a335d968e7b792d')} · {approval.chatPlayer.narrativeReviewer.model} · {approval.chatPlayer.narrativeReviewer.provider}
-          {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
+        <p><SfProjectMessage2 id="/source_1b11f72abea5c6580605e189" params={{p0: (sfDisplayCopy.text('/source_6efd3507332e6b9c6a1530e3')), p1: (approval.chatPlayer.maxOutputTokens)}} /></p>
+        {approval.chatPlayer.narrativeReviewer && <p><SfProjectMessage2 id="/source_d9670870800ab2bfdb55c08b" params={{p0: (sfDisplayCopy.text('/source_f268c4210a335d968e7b792d')), p1: (approval.chatPlayer.narrativeReviewer.model), p2: (approval.chatPlayer.narrativeReviewer.provider), p3: (' · '), p4: (approval.chatPlayer.narrativeReviewer.destination), p5: (approval.chatPlayer.narrativeReviewer.maxOutputTokens)}} /></p>}
       </>}
       {approval.chatPlayer.narrativeActor && approval.chatPlayer.narrativeOptions && <p>{approval.chatPlayer.narrativeActor}</p>}
       {approval.chatPlayer.narrativeOptions?.map(option => <p key={option.key}>{option.key} · {option.text}</p>)}
       {approval.chatPlayer.context && <>
-        <p>{approval.chatPlayer.narrativeActor} · {approval.chatPlayer.context.inputTokens} tokens · {approval.chatPlayer.context.hash}</p>
+        <p><SfProjectMessage2 id="/source_794443a0e1c88747d33c067b" params={{p0: (approval.chatPlayer.narrativeActor), p1: (approval.chatPlayer.context.inputTokens), p2: (approval.chatPlayer.context.hash)}} /></p>
         <details><summary>{sfDisplayCopy.text('/source_f8839560a059cd917707e9a7')}</summary>
           <pre className="whitespace-pre-wrap break-words">{approval.chatPlayer.context.preview}</pre>
         </details>
@@ -155,9 +154,8 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       {approval.chatPlayer.memoryRunId !== undefined && <p>{sfDisplayCopy.text('/source_20fde2df5948d74842ae239a')} #{approval.chatPlayer.memoryRunId}</p>}
       {approval.chatPlayer.action === 'memory-generate' && <>
         <p>{sfDisplayCopy.text('/source_e6fbe7d6cf659a0e2e32f38f')} · {approval.chatPlayer.audience?.join('、')}</p>
-        <p>{sfDisplayCopy.text('/source_6efd3507332e6b9c6a1530e3')} · {approval.chatPlayer.maxOutputTokens} tokens</p>
-        {approval.chatPlayer.narrativeReviewer && <p>{sfDisplayCopy.text('/source_f268c4210a335d968e7b792d')} · {approval.chatPlayer.narrativeReviewer.model} · {approval.chatPlayer.narrativeReviewer.provider}
-          {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
+        <p><SfProjectMessage2 id="/source_1b11f72abea5c6580605e189" params={{p0: (sfDisplayCopy.text('/source_6efd3507332e6b9c6a1530e3')), p1: (approval.chatPlayer.maxOutputTokens)}} /></p>
+        {approval.chatPlayer.narrativeReviewer && <p><SfProjectMessage2 id="/source_d9670870800ab2bfdb55c08b" params={{p0: (sfDisplayCopy.text('/source_f268c4210a335d968e7b792d')), p1: (approval.chatPlayer.narrativeReviewer.model), p2: (approval.chatPlayer.narrativeReviewer.provider), p3: (' · '), p4: (approval.chatPlayer.narrativeReviewer.destination), p5: (approval.chatPlayer.narrativeReviewer.maxOutputTokens)}} /></p>}
       </>}
       {(approval.chatPlayer.action === 'narrative-resume-review' || approval.chatPlayer.action === 'memory-resume-review') && <p>{approval.chatPlayer.maxOutputTokens
         ? `${sfDisplayCopy.text('/source_09ba81b87c48488c2faa195c')} · ${approval.chatPlayer.maxOutputTokens} tokens`
@@ -423,7 +421,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         </div>)}
       </div>}
       {approval.ttrpgOpen.modelCancellation && <div className="space-y-1 break-all">
-        <p>{approval.ttrpgOpen.modelCancellation.purpose} · Run #{approval.ttrpgOpen.modelCancellation.runId}</p>
+        <p><SfProjectMessage2 id="/source_0ee238cf5b5d12a91f3e9087" params={{p0: (approval.ttrpgOpen.modelCancellation.purpose), p1: (approval.ttrpgOpen.modelCancellation.runId)}} /></p>
         <p>{sfDisplayCopy.text('/source_3d710e6b2d98adf248d65dfa')} · <code>{approval.ttrpgOpen.modelCancellation.requestHash}</code></p>
         {approval.ttrpgOpen.modelCancellation.receipt
           ? <p>{sfDisplayCopy.text('/source_a6af2bc5712de5940d42923a')} · #{approval.ttrpgOpen.modelCancellation.receipt.eventSequence}</p>

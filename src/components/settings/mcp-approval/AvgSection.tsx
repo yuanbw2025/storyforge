@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { Suspense } from 'react'
@@ -32,7 +33,7 @@ export function AvgSection({
       </>}
       {approval.avgAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.settings, null, 2)}</pre>}
       {approval.avgAuthoring.revisionSource && <div>
-        <p>{consentCopy.text('/source_106979d5beb17e2372173044')} #{approval.avgAuthoring.revisionSource.productionId} · Build #{approval.avgAuthoring.revisionSource.buildId}</p>
+        <p><SfProjectMessage2 id="/source_64b3e4ba74162650bdacfada" params={{p0: (consentCopy.text('/source_106979d5beb17e2372173044')), p1: (approval.avgAuthoring.revisionSource.productionId), p2: (approval.avgAuthoring.revisionSource.buildId)}} /></p>
         <p>{consentCopy.text('/source_0754893162e73f22e6b3bf8d')} · <code>{approval.avgAuthoring.revisionSource.previewHash}</code></p>
         {approval.avgAuthoring.revisionSource.replacesPrior && <p>{consentCopy.text('/source_08646e6a445ca1de20cbc430')}</p>}
         {!approval.avgAuthoring.revisionSource.valid && <p>{consentCopy.text('/source_472561796b3b53d5068d4bde')}</p>}
@@ -47,7 +48,7 @@ export function AvgSection({
         {approval.avgAuthoring.assembly.productionId != null && <p>{consentCopy.text('/source_761fd6ca19de38ea53e61b53')} #{approval.avgAuthoring.assembly.productionId}</p>}
         <p>{consentCopy.text('/source_4b45223f8f6ec14eca4bc941')} <code className="text-xs">{approval.avgAuthoring.assembly.sourceHash}</code></p>
         {approval.avgAuthoring.assembly.editorHash && <p>{consentCopy.text('/source_9bfca665658290b2bd8dd59f')} <code className="text-xs">{approval.avgAuthoring.assembly.editorHash}</code></p>}
-        {approval.avgAuthoring.assembly.briefHash && <p>Brief <code className="text-xs">{approval.avgAuthoring.assembly.briefHash}</code></p>}
+        {approval.avgAuthoring.assembly.briefHash && <p><SfProjectMessage2 id="/source_91179b6dcfcb7d3ccf582ca5" params={{p0: (<code className="text-xs">{approval.avgAuthoring.assembly.briefHash}</code>)}} /></p>}
         {approval.avgAuthoring.assembly.sourcePlanHash && <p>{consentCopy.text('/source_72dc45419de71eb9195b6dc7')} <code className="text-xs">{approval.avgAuthoring.assembly.sourcePlanHash}</code></p>}
         <ul>{approval.avgAuthoring.assembly.scenes.map((scene, index) => <li key={index}>{scene}</li>)}</ul>
         {approval.avgAuthoring.assembly.visualPlanning && <details open><summary>{consentCopy.text('/source_903490aa0170c267f812bf9d')}</summary>
@@ -148,7 +149,7 @@ export function AvgSection({
       </>}
       {approval.avgAuthoring.visualPreparation && <div className="space-y-2 break-words">
         <p>{consentCopy.text('/source_e5a23cabd84e4619e57462e5')} V{approval.avgAuthoring.visualPreparation.version}
-          {approval.avgAuthoring.visualPreparation.sourceBuildId != null && ` · Build #${approval.avgAuthoring.visualPreparation.sourceBuildId}`}</p>
+          {approval.avgAuthoring.visualPreparation.sourceBuildId != null && consentCopy.text('/source_9cc4988724b136cd10af1358', { p0: approval.avgAuthoring.visualPreparation.sourceBuildId })}</p>
         <code className="break-all">{approval.avgAuthoring.visualPreparation.sourceBriefHash}</code>
         {approval.avgAuthoring.visualPreparation.requirements?.map(item => <p key={item.key}>{item.label}</p>)}
         {approval.avgAuthoring.visualPreparation.plan

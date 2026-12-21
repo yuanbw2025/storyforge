@@ -146,3 +146,27 @@ it('retains English save-before-install protection and reprojects its failure on
     expect(host.textContent).not.toContain('private save cause')
   } finally { unregister() }
 })
+
+it('keeps a busy downloaded update pending while changing the warning language', async () => {
+  const { client } = bridge({
+    platform: 'windows', currentVersion: '4.0.0', status: 'downloaded', version: '4.0.1', updateOutcome: 'busy',
+  })
+  await act(async () => { await changeLanguage('en'); root.render(<ClientUpdatePanel />) })
+  const status = host.querySelector('[role="status"]')!
+  const messages = new Set<string>()
+  for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+    await act(async () => { await changeLanguage(locale) })
+    expect(host.querySelector('[role="status"]')).toBe(status)
+    const message = status.textContent ?? ''
+    expect(message.trim()).not.toBe('')
+    expect(message).not.toContain('/source_')
+    if (locale === 'en') expect(message).toContain('Save your changes')
+    if (locale === 'zh-CN') expect(message).toContain('待保存的编辑')
+    else expect(message).not.toMatch(/\p{Script=Han}/u)
+    messages.add(message)
+  }
+  expect(messages.size).toBe(6)
+  expect(client.install).not.toHaveBeenCalled()
+  expect(client.download).not.toHaveBeenCalled()
+  expect(client.check).not.toHaveBeenCalled()
+})
