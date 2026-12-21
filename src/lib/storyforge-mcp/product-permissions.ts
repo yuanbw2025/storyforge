@@ -1,5 +1,6 @@
 import { getProjectCopy } from '../../i18n/project-copy-browser'
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText, ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValueInTransactionV1 as digest } from '../agent/run/hash'
@@ -37,14 +38,31 @@ function checkChange(project: Project, input: Change) {
   }
 }
 
-export function reviewMcpProductPermission(owner: Owner, input: Change) {
+class PermissionReviewText extends ProjectCopyFragment {
+  constructor(private readonly render: (locale?: LangCode) => string) { super(render()) }
+  formatNative(locale: LangCode) { return this.render(locale) }
+}
+
+function checkPermissionRequest(owner: Owner, input: Change) {
   checkChange(owner.project, input)
   const production = input.change.setting === 'production'
   if (!production && owner.work.kind !== 'ttrpg' && owner.project.workspacePurpose !== 'world-engine') throw mcpUnavailable()
+  return production
+}
+
+export function reviewMcpProductPermission(owner: Owner, input: Change) {
+  const production = checkPermissionRequest(owner, input)
+  const { workspaceUid } = owner.project
+  const { enabled } = input.change
   return {
-    label: production ? '本工作区自动制作 / Workspace production' : '本工作区实验性 AI 主持 / Experimental AI GM',
-    value: (input.change.enabled ? '启用 / Enable' : '停用 / Disable') +
-      ' · ' + owner.project.workspaceUid + '\n仅更改工作区设置，不启动制作或模型请求。\nThis changes the workspace setting only. Starting production or a model request requires separate approval.',
+    label: new PermissionReviewText(locale => production
+      ? getProjectCopy(locale).text('/source_6f1f0f7aa919ab81e604fdc9')
+      : getProjectCopy(locale).text('/source_8382d58d576c1526982af6ea')),
+    value: new PermissionReviewText(locale => {
+      const copy = getProjectCopy(locale)
+      const action = enabled ? copy.text('/source_f4f0ead1116b5b6262acd344') : copy.text('/source_4e6fd0e28c55860b8905d8ed')
+      return action + ' · ' + workspaceUid + '\n' + copy.text('/source_d52d9dbc75b12dfa65c64eaf')
+    }),
   }
 }
 
@@ -55,7 +73,7 @@ export async function recoverMcpProductPermission(owner: Owner, operationId: str
 }
 
 export async function changeMcpProductPermission(owner: Owner, auth: McpAuthorization, input: Change, operationId: string) {
-  reviewMcpProductPermission(owner, input)
+  checkPermissionRequest(owner, input)
   const { projectId } = owner.scope
   const snapshotId = await useBackupStore.getState().createSnapshot(projectId, getProjectCopy().text('/source_5ccefa40b4dd487373d24cae'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })

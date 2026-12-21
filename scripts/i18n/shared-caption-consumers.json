@@ -63,7 +63,7 @@
     },
     {
       "path": "src/lib/storyforge-mcp/codex.ts",
-      "sha256": "0ad49a0ac3b42309f0650aee838d1c60bc6ab4e5f5c69d6c98a53debb629befb",
+      "sha256": "269e3c65b70c07f84c0725530d36e93ebbbb15ee23a0eddf9e87d64e0463888d",
       "role": "MCP compares canonical categories when resolving a permitted record in its original workspace."
     },
     {

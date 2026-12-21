@@ -44,23 +44,23 @@ const terminal = new Set(['completed', 'failed', 'cancelled'])
 
 const tasks = {
   'source-suggestions': {
-    label: '原文整理建议', read: readChatSourceReviewRunV1, latest: readLatestChatSourceReviewRunV1,
+    label: new ProjectCopyText('/source_43cd6761a0dbc0432607ea9d', '原文整理建议'), read: readChatSourceReviewRunV1, latest: readLatestChatSourceReviewRunV1,
     recover: recoverChatSourceReviewRunV1, cancel: cancelChatSourceReviewRunV1,
   },
   'role-profile': {
-    label: '人物整理', read: readChatRoleProfileRunV1, latest: readLatestChatRoleProfileRunV1,
+    label: new ProjectCopyText('/source_a8cd67c22e33f4f1ccb6f730', '人物整理'), read: readChatRoleProfileRunV1, latest: readLatestChatRoleProfileRunV1,
     recover: recoverChatRoleProfileRunV1, cancel: cancelChatRoleProfileRunV1,
   },
   'source-units': {
-    label: '事实拆分', read: readChatSourceUnitsRunV1, latest: readLatestChatSourceUnitsRunV1,
+    label: new ProjectCopyText('/source_ee9e5c3bbbb0b59f30e19872', '事实拆分'), read: readChatSourceUnitsRunV1, latest: readLatestChatSourceUnitsRunV1,
     recover: recoverChatSourceUnitsRunV1, cancel: cancelChatSourceUnitsRunV1,
   },
   'source-units-review': {
-    label: '事实独立复核', read: readChatSourceUnitsReviewRunV1, latest: readLatestChatSourceUnitsReviewRunV1,
+    label: new ProjectCopyText('/source_a32bb6530a6902bc98125254', '事实独立复核'), read: readChatSourceUnitsReviewRunV1, latest: readLatestChatSourceUnitsReviewRunV1,
     recover: recoverChatSourceUnitsReviewRunV1, cancel: cancelChatSourceUnitsReviewRunV1,
   },
   'source-unit-confirmation': {
-    label: '事实与知情范围复核', read: readChatSourceUnitConfirmationRunV1, latest: readLatestChatSourceUnitConfirmationRunV1,
+    label: new ProjectCopyText('/source_ee78c962347ff0fd5c9673fa', '事实与知情范围复核'), read: readChatSourceUnitConfirmationRunV1, latest: readLatestChatSourceUnitConfirmationRunV1,
     recover: recoverChatSourceUnitConfirmationV1, cancel: cancelChatSourceUnitConfirmationV1,
   },
 } satisfies Record<Task, object>
@@ -251,20 +251,20 @@ export async function previewMcpChatSourceEdit(owner: Owner, input: Edit) {
       const candidate = parseChatRoleProfileCandidateV1(action.candidate)
       const prepared = await prepareChatRoleProfileWriteV1(owner.scope, { ...action.source, draftRevision: draft.revision }, candidate)
         .catch(() => { throw invalidSource() })
-      return { current, kind: action.kind, title: summary.title, label: '确认手工人物整理', review: { source: action.source, candidate }, prepared } as const
+      return { current, kind: action.kind, title: summary.title, label: new ProjectCopyText('/source_a6bee28af0ec8ae734da0743', '确认手工人物整理'), review: { source: action.source, candidate }, prepared } as const
     }
     case 'remove-role-profile': {
       const profiles = draft.roleProfilesJson && parseChatRoleProfileSetV1(JSON.parse(draft.roleProfilesJson)).profiles
       const profile = profiles && profiles.find(item => item.actorKey === action.actorKey)
       if (!profile) throw mcpUnavailable()
-      return { current, kind: action.kind, title: summary.title, label: '移除已保存的人物整理', review: profile, actorKey: action.actorKey } as const
+      return { current, kind: action.kind, title: summary.title, label: new ProjectCopyText('/source_d5e45859b0548444973d4aee', '移除已保存的人物整理'), review: profile, actorKey: action.actorKey } as const
     }
     case 'remove-source-units': {
       const keys = canonicalStringify([...action.fragmentKeys].sort())
       const bundles = draft.sourceUnitsJson && parseChatSourceUnitSetV1(JSON.parse(draft.sourceUnitsJson)).bundles
       const bundle = bundles && bundles.find(item => canonicalStringify(item.candidate.fragments.map(row => row.fragmentKey).sort()) === keys)
       if (!bundle) throw mcpUnavailable()
-      return { current, kind: action.kind, title: summary.title, label: '移除已保存的事实整理', review: bundle, fragmentKeys: action.fragmentKeys } as const
+      return { current, kind: action.kind, title: summary.title, label: new ProjectCopyText('/source_8fb8a49bbeb787cb792056cb', '移除已保存的事实整理'), review: bundle, fragmentKeys: action.fragmentKeys } as const
     }
     case 'adopt-role-profile':
     case 'adopt-source-units': {
@@ -279,13 +279,13 @@ export async function previewMcpChatSourceEdit(owner: Owner, input: Edit) {
         await prepareChatRoleProfileWriteV1(owner.scope, { draftRevision: context.draftRevision, projectionHash: context.projectionHash,
           actorKey: context.perspective.actorKey, fragmentKeys: context.fragments.map(fragment => fragment.fragmentKey) }, candidate)
           .catch(() => { throw invalidSource() })
-        return { current, kind: action.kind, title: summary.title, label: '确认原生人物整理候选', action, candidate,
+        return { current, kind: action.kind, title: summary.title, label: new ProjectCopyText('/source_6ea58a7b4d9bc47280ecb2cf', '确认原生人物整理候选'), action, candidate,
           review: { runId: action.runId, actorKey: context.perspective.actorKey, originalCandidate: view.result.candidate, candidate } } as const
       }
       const view = await readChatSourceUnitConfirmationRunV1(owner.scope, action.runId)
       if (!view.context || !view.result?.passed || view.candidateHash !== action.candidateHash) throw changed()
       const { candidate, permissions } = view.context
-      return { current, kind: action.kind, title: summary.title, label: '确认保存事实和知情范围', action, candidate, permissions,
+      return { current, kind: action.kind, title: summary.title, label: new ProjectCopyText('/source_1c97acfd4f9743975b0d3928', '确认保存事实和知情范围'), action, candidate, permissions,
         review: { runId: action.runId, candidate, permissions, independentReview: view.result.report } } as const
     }
   }

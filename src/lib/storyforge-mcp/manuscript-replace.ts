@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -114,7 +115,7 @@ export async function applyMcpManuscriptReplacement(
     scope: owner.scope, worldGroupId: null, changes: plan.changes,
     createSnapshot: (projectId, label, type) => useBackupStore.getState().createSnapshot(
       projectId, label, type, owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }),
-    label: '正文查找替换前',
+    label: getProjectCopy().text('/source_eed17203eb9facb5b8c5b1a5'),
     registeredReplacement: true,
     authorization: {
       operationId,
