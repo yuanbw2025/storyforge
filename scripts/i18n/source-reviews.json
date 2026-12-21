@@ -117196,6 +117196,1116 @@
           "sha256": "a0623201a9a17c1d2ae1f2955ce98284608f8aad92e8690ed3f00f7e7f3cd9ca"
         }
       ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "dd379a534d6d1645ee7e8c6fe31c5e6d4afe8b6bcc2b3e59fc7e0fa2ca4725fa",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "aa6a107f64611d2370a958faba749abfe7407d03d844a9bf6e5cd9eaaef9ffdf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "207a3b46390035e73dd8da6723ba1dbf259a7db20814bc3f7fbf6e1496489648",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "fb540c152fd04dbbab5fc192f19850af46fa3a472cca1b78c987b85c88a1985a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "3ad94ad6c3c1828e9adf341ae971a46dfa6342563a56f97b23afaa7b7f3a4e44",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "671b03a3f80f1511c008630fe417ba865962422ab4b1798eea0e83bb6b68ac08",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "89d9e8fc0e8f501ebbf852b87c5bab16286de7960e3d8dbc1668c0cdd46497d7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "6548db5677dcd08ae637313a5e4c2fc479788de4f6238c27cf9dd050b60554b9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "cba9df33ef6d151296bd7d1edcf45b27fee55c64666ce33957bf805db4e2e2f1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "334105cc879f9a1b4c340ebbcadfef3f2bd08f4b92c24c11245c63a4ba1a83b8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "d124844fd142333b6453e3e1b48bf80545f0a0e089e3f049fe5da28fbcad81d8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "f8de8e2e6c9d8ad260d4a4a79b1a5ef3f6dad4ebb565a1628fc35c1c34a5f65f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "0d1fac08ebd95d786bc03fe2c11f90cdfa123a29b20b1190a6cb7ebabbe26c69",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "a8d55e225937d173ff2b02cc49fb5288d8a616e7b438750bedbb1ed77ca7e717",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "a24504e560b8f3935b5124bb71a970c61e037453edf35b44e08c1a81281527cd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "da3966c6153c0b1aaa94ba40604d9a39b4db42f6d7f7d2ef98f6f69b12ed9832",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "41db547082d9752524ccdd49c0099441d2efb7f8d6e4f9ef078d1b5398e8a216",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "b2672dba2a462f32c6c3d2329b08f7d78fe0e7424d4781e90663e08672b73422",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "c82187bbc1f4b94d75192e7095f30dd57d127509a7fa5f5e339a0715182d39bd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "9798aa387a48216077dbda708d21e5516b49bbcccf9aff902e8dc8f95639ebd6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "1fea4aecb696d6a61821c86b95234fd174ddda8a99204c30b47a48f1255afe03",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "2fbe954a5ca3a0c8db3524e33d1aa091587aeeb0dbb53914929dfeaef931179c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "46b5e523defad76916bc1426a0eb5cd4cd74b43f0fe96f152398ce41077f68fe",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "71e6847d75f504bf2f36ed8b803b484b13ce1f7c10757b8b719a8ab8fcf791fb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "c7e58c639605443559b7b8d885c0b8cf218e2af4a8f7d80166ea0ea1a00860d4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "ccf2448a4220d18035477a1d0a7688179e3680f2f77f7041e046a0397b0d57a4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "786b2c95f8cb99338542d1d051b23e830b36e8bc8b866e12df2c47a84384c357",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "0865e5d6f39b0ea30b139e9a9c9c6097cf79013ff42583b3550ed7ce1b042409",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "2658c3052d49b303acae17a01c01afa7a202889a22506e8bd13a5a426e2082b7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "65be4ce6838dc7d32a98590bfca7eba11c14c8e86fa44463933d5b212e98caaa",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "8409c6877e6203e32f9f2477657fbca05008086001d381660927aa0acb1810e7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "326393c741324d82622ed0bd7842590ad4bea05e00bf0f8deca5fe972b3e7577",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "3701db9f8d7456e6ebd9904d9716fc8de264ef26f8799c3b70c11d3b2c279bbc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "338bd1f66a1f4af45532fde5b9de2e85ad3a6717be4291e375b77fb772d19983",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "441f8b8fd01ddc4b013d9325c4decc1f186a88235c5a71bf37afee4b61043ec9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "76274df382c099c4b19026f54f6bd57f214b66451bd2e355d098b4ad5a894d66",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent.ts",
+      "contentHash": "8cd7581e7f88275a0b7f8c2d5795c83129a8a351a708d1cd561300822d88a2ce",
+      "literalHash": "496e5212f15cb03f5e17c161aad6074fe095fda1141de9b71ae0b6e1cc5866d0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal V1/V2 route preview evidence (riskSummary, possibleCosts and predicate diagnostics). Companion preauthorization compares stable(preview) with the frozen payload. The table returns a separate review with its own ProjectCopyText messages for rejected and clarification routes. Preserve replay identity across language changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/routing-snapshot-20261222.json",
+          "sha256": "9afc1e58aad02e142fe4c55a15e1505dcb81a6d052d9b1f5a2094533c87acd6d"
+        },
+        {
+          "path": "src/lib/ttrpg/open-companion-preauthorization.ts",
+          "sha256": "79488483f69cbaa75ed5182b542ca4a37d9b932ea420f5645442f7a7c45fa1e2"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-clarification.ts",
+          "sha256": "15e30cfa2211a9baacdef329b086b705ed5c7b47ce62fd0a21c391317442e4bf"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN4-intent-route.test.ts",
+          "sha256": "fb904d9e524b9712882fcfd7cc82386a6aa21f33b4ae863e9660c464d05993f0"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
+          "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
     }
   ]
 }
