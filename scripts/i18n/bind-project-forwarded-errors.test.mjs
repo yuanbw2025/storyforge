@@ -199,3 +199,17 @@ test('same-named local or unrelated runtime validators do not receive tagged val
     'import {assertProductRuntimeIntegerV1 as integer} from "./product/runtime-values";integer(...values,"固定字段",1,99);',
   ]) assert.equal(convert(source).source, source)
 })
+
+test('collection readers bind only the label and retain nested values and parser callbacks', () => {
+  const source = 'import * as p from "./ttrpg/open-contract-parse";import {avgList as read} from "./avg/protocol-validation";'
+    + 'p.nullable("原文",p.text,"固定字段");p.list(["原文"],"固定字段",p.text);'
+    + 'read(["原文"],"固定字段",fn);p.keys(author,"固定字段");p.texts(author,"固定字段");'
+    + 'p.list(author,"业务值");function shadow(read){read(author,"业务值",fn)}'
+  const result = convert(source)
+  assert.equal(result.bindings.length, 5)
+  assert.match(result.source, /p\.nullable\("原文",p\.text,new /)
+  assert.match(result.source, /p\.list\(\["原文"\],new /)
+  assert.match(result.source, /read\(\["原文"\],new /)
+  assert.match(result.source, /p\.list\(author,"业务值"\)/)
+  assert.match(result.source, /read\(author,"业务值",fn\)/)
+})

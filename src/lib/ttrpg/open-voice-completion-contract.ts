@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Portable data about an observed original terminal. The bounded canonical
@@ -10,7 +11,7 @@ export function parseTtrpgOpenVoiceCompletionV1(value: unknown) {
   const r = p.record(value, ['schema','version','sourceEvidenceArtifactHash','candidateHash','reviewArtifactHash',
     'verificationArtifactHash','receiptHash','completionEventsJson'], new SfForwardedCopy2("/source_9a9343d92dcdd6d60e4c046a",'original voice completion'))
   if (typeof r.completionEventsJson !== 'string' || new TextEncoder().encode(r.completionEventsJson).length > 262144) p.fail(new SfForwardedCopy("/source_c153c674ec77803fe3f309d0",'原配音完成事件字节超限'))
-  const events = p.list(p.json(r.completionEventsJson), 'original completion events', e => p.object(e, new SfForwardedCopy2("/source_c90cbfaaf12a303a97141877",'original completion event')), 128, 1)
+  const events = p.list(p.json(r.completionEventsJson), new SfForwardedCopy3("/source_b34c549f785b005068d92d02",'original completion events'), e => p.object(e, new SfForwardedCopy2("/source_c90cbfaaf12a303a97141877",'original completion event')), 128, 1)
   if (canonicalStringify(events) !== r.completionEventsJson) p.fail(new SfForwardedCopy("/source_30d2eb2e9fb3181dde09ef81",'原配音完成事件不是规范 JSON'))
   return {
     schema: p.literal(r.schema, 'storyforge.ttrpg-open-voice-generation-completion', new SfForwardedCopy2("/source_d2c5b9e8434435b8e50cc6ab",'voice completion schema')),

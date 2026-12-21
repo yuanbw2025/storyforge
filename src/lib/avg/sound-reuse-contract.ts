@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgUnique } from './protocol-validation'
@@ -39,7 +40,7 @@ export function parseAvgSoundRevalidationEvidenceV1(value: unknown): AvgSoundRev
   if (r.version !== 1 || r.noProviderRequest !== true || r.contentHashVerified !== true) {
     throw new SfProjectCopyError("/source_bf9dc8759c74ee8a8ab3bcf0", '[avg-sound-reuse] 复验证据必须明确版本、零请求及字节核验')
   }
-  const inputs = avgUnique(avgList(r.inputs, 'sound revalidation inputs', (value, label) => {
+  const inputs = avgUnique(avgList(r.inputs, new SfForwardedCopy2("/source_b4662fc47373113f7ded50ff",'sound revalidation inputs'), (value, label) => {
     const ref = avgRecord(value, ['artifactKey', 'version', 'contentHash'], label)
     return { artifactKey: avgKey(ref.artifactKey, label), version: avgNumber(ref.version, label + ' version', 1, 1e9),
       contentHash: avgHash(ref.contentHash, label + ' hash') }

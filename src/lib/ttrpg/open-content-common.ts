@@ -1,3 +1,5 @@
+import { projectCopyParts as diagnosticParts } from '../../i18n/project-copy-value'
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type { RulePackV1, TtrpgCampaignContentV1, TtrpgTabletopPresentationV1 } from '../types'
 import type { TtrpgCharacterTemplateV2, TtrpgOpenDesignProvenanceV1 } from './open-contract'
@@ -5,17 +7,17 @@ import { parseTtrpgCharacterSheetV2 } from './character-sheet'
 import { evaluateRuleNumberExpressionV1 } from './rule-pack'
 import * as p from './open-contract-parse'
 
-export function character(value: unknown, label: string, rule: RulePackV1): TtrpgCharacterTemplateV2 {
+export function character(value: unknown, label: string | ProjectCopyFragment, rule: RulePackV1): TtrpgCharacterTemplateV2 {
   const r = p.record(value, ['characterKey', 'seatKey', 'name', 'description', 'sourceRefs', 'role', 'controller', 'attributes', 'attributeMappings', 'skills', 'resources', 'itemKeys', 'actionKeys', 'portraitAssetKey', 'playerProfile', 'gmProfile', 'characterSheet'], label)
-  const role = p.oneOf(r.role, ['player', 'npc'], label), controller = p.oneOf(r.controller, ['human', 'ai', 'hybrid', 'open', 'gm'], `${label}.controller`)
+  const role = p.oneOf(r.role, ['player', 'npc'], label), controller = p.oneOf(r.controller, ['human', 'ai', 'hybrid', 'open', 'gm'], diagnosticParts([label, '.controller']))
   const seatKey = p.nullable(r.seatKey, p.key, label)
   if ((role === 'player') !== (seatKey !== null) || (role === 'npc') !== (controller === 'gm')) p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_c1dc07e7709bc124a709a907",`${sfForwardedP0}: role/controller/seat 不匹配`,{p0:sfForwardedP0}))(sfForwardedParameter(label)))
   const attributes = p.numericRecord(r.attributes, label)
   p.exact(p.object(attributes, label), rule.attributes.map(a => a.key), label)
-  for (const a of rule.attributes) p.number(attributes[a.key], `${label}.${a.key}`, a.minimum, a.maximum)
-  const rawMappings = p.record(r.attributeMappings, Object.keys(attributes), `${label}.attributeMappings`)
+  for (const a of rule.attributes) p.number(attributes[a.key], diagnosticParts([label, '.', a.key]), a.minimum, a.maximum)
+  const rawMappings = p.record(r.attributeMappings, Object.keys(attributes), diagnosticParts([label, '.attributeMappings']))
   const attributeMappings = Object.fromEntries(Object.entries(rawMappings).map(([k, v]) => {
-    const m = p.record(v, ['value', 'derivationRule', 'sourceRefs', 'authorConfirmed'], `${label}.${k}`)
+    const m = p.record(v, ['value', 'derivationRule', 'sourceRefs', 'authorConfirmed'], diagnosticParts([label, '.', k]))
     const value = p.number(m.value, label)
     if (attributes[k] !== value) p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_92ee987aad12bb3e8560f289",`${sfForwardedP02}: 属性映射不一致`,{p0:sfForwardedP02}))(sfForwardedParameter(label)))
     return [k, { value, derivationRule: p.text(m.derivationRule, label, 2000), sourceRefs: p.keys(m.sourceRefs, label, 100), authorConfirmed: p.bool(m.authorConfirmed, label) }]
@@ -94,14 +96,14 @@ export function commonMetadata(r: Record<string, unknown>, provenance?: TtrpgOpe
     designProvenance,
   }
 }
-export function tabletop(value: unknown, label: string): TtrpgTabletopPresentationV1 {
+export function tabletop(value: unknown, label: string | ProjectCopyFragment): TtrpgTabletopPresentationV1 {
   const r = p.record(value, ['maps'], label)
   const maps = p.list(r.maps, label, (v, l) => {
     const m = p.record(v, ['mapKey', 'title', 'width', 'height', 'backgroundAssetKey', 'fallbackDescription', 'grid', 'layers', 'areas', 'tokens', 'fog'], l)
     const width = p.integer(m.width, l, 4, 100), height = p.integer(m.height, l, 4, 100)
     const g = p.record(m.grid, ['kind', 'cellSize', 'distancePerCell', 'unit'], l)
     const distancePerCell = p.number(g.distancePerCell, l, Number.MIN_VALUE, 10_000)
-    const rectangle = (a: Record<string, unknown>, l: string) => {
+    const rectangle = (a: Record<string, unknown>, l: string | ProjectCopyFragment) => {
       const x = p.integer(a.x, l, 0, width - 1), y = p.integer(a.y, l, 0, height - 1)
       return { x, y, width: p.integer(a.width, l, 1, width - x), height: p.integer(a.height, l, 1, height - y) }
     }

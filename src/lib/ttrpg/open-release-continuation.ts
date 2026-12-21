@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -50,7 +51,7 @@ export async function buildTtrpgOpenReleaseContinuationV1(input: {
   if (run.worldTime.worldTurn >= input.targetContent.campaign.stageClosurePolicy.maximumWorldTurns) p.fail(new SfForwardedCopy("/source_6ebedd6b2fd2ea415c40803a",'原世界轮次已达到目标发布的单局上限'))
   const targetRuntimeSourceHash = p.hash(input.targetRuntimeSourceHash, new SfForwardedCopy2("/source_9f63d4cc62cd451fd90bf5b3",'continued target source'))
   const parentStateHash = p.hash(input.parentStateHash, new SfForwardedCopy2("/source_56521a90aab3d69f2a3c2be0",'continued parent state'))
-  const openingTemplateKeys = p.keys(input.openingTemplateKeys, 'continued opening', 20, 1)
+  const openingTemplateKeys = p.keys(input.openingTemplateKeys, new SfForwardedCopy4("/source_fbc956ab01e0f317ef627b66",'continued opening'), 20, 1)
   const transitionKey = p.key(input.transitionKey, new SfForwardedCopy3("/source_e35826d395aabc4864dd6e8f",'continuation transition')), reason = p.text(input.reason, new SfForwardedCopy2("/source_fc7302aa08b3218c9e9e0d2a",'explicit continuation reason'), 2000)
   const openingKey = await hash({ parentSessionKey: runtime.sessionKey, parentSequence: input.parentState.lastSequence,
     parentStateHash, targetRuntimeSourceHash, transitionKey, approvedBy, reason, openingTemplateKeys })

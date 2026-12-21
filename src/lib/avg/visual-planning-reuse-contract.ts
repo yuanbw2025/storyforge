@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgUnique } from './protocol-validation'
@@ -62,13 +63,13 @@ export function avgVisualPlanningTargetKeysV4(scope:Pick<AvgVisualPlanningScopeV
     .map(([subject,kind])=>avgMediaBriefArtifactKeyV1(kind,subject))]
 }
 export function parseAvgVisualProposalReuseSourcesV4(value:unknown,scope:AvgVisualPlanningScopeV1){
-  const items=avgUnique(avgList(value,'proposal reuse',parseAvgVisualProposalReuseSourceV4,9),r=>r.artifact.artifactKey,new SfForwardedCopy("/source_1b230f203702793835d05c1a",'reuse target'))
+  const items=avgUnique(avgList(value,new SfForwardedCopy2("/source_0bcc7621f72550171dae937d",'proposal reuse'),parseAvgVisualProposalReuseSourceV4,9),r=>r.artifact.artifactKey,new SfForwardedCopy("/source_1b230f203702793835d05c1a",'reuse target'))
   const targets=avgVisualPlanningTargetKeysV4(scope)
   if(!items.length||items.some(r=>!targets.includes(r.artifact.artifactKey)))throw new SfProjectCopyError("/source_f948ae5ecd795b2191ac00ea", '[avg-visual-reuse] 复用来源为空或超出本批准确岗位')
   return items
 }
 export function parseAvgVisualProposalReuseSourcesV5(value:unknown,scope:Pick<AvgVisualPlanningScopeV1,'templates'>){
-  const items=avgUnique(avgList(value,'V5 proposal reuse',parseAvgVisualProposalReuseSourceV5,9),r=>r.artifact.artifactKey,new SfForwardedCopy("/source_96dcec91706836194b077233",'V5 reuse target'))
+  const items=avgUnique(avgList(value,new SfForwardedCopy2("/source_343b2779d1385d82ace4930c",'V5 proposal reuse'),parseAvgVisualProposalReuseSourceV5,9),r=>r.artifact.artifactKey,new SfForwardedCopy("/source_96dcec91706836194b077233",'V5 reuse target'))
   const targets=avgVisualPlanningTargetKeysV4(scope)
   if(!items.length||items.some(r=>!targets.includes(r.artifact.artifactKey)))throw new SfProjectCopyError("/source_ead099365cee92c31b323f16", '[avg-visual-reuse] V5 复用来源为空或超出本批准确岗位')
   return items

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgEnum, avgKey, avgList, avgNumber, avgRecord, avgText, avgUnique } from './protocol-validation'
@@ -40,11 +41,11 @@ export function parseAvgVoiceReceiptV1(value: unknown): AvgVoiceReceiptV1 {
 export function parseAvgReadingStateV1(value: unknown): AvgReadingRuntimeStateV1 {
   const r = avgRecord(value, ['schema','version','plan','lines','current','history'], new SfForwardedCopy("/source_13ea38a651440da069a720b3",'reading state'))
   if (r.schema !== 'storyforge.avg.reading-state' || r.version !== 1) throw new SfProjectCopyError("/source_654689e4c77d3ce52e60238f", '[avg-reading] 阅读状态版本无效')
-  const lines = avgUnique(avgList(r.lines, 'reading lines', value => {
+  const lines = avgUnique(avgList(r.lines, new SfForwardedCopy2("/source_dad302c9316b03a80593d0e7",'reading lines'), value => {
     const l = avgRecord(value, ['lineKey','text','textRevision','speaker'], new SfForwardedCopy("/source_067e491cd9a60b7397b6486b",'reading line'))
     return { lineKey: avgKey(l.lineKey, 'lineKey'), text: avgText(l.text, 'text', 10_000), textRevision: avgNumber(l.textRevision, 'textRevision', 1, 1_000_000), speaker: avgText(l.speaker, 'speaker', 200) }
   }, 50_000), l => l.lineKey, new SfForwardedCopy("/source_dad302c9316b03a80593d0e7",'reading lines'))
-  const history = avgList(r.history, 'reading history', (value, label): AvgReadingHistoryV1 => {
+  const history = avgList(r.history, new SfForwardedCopy2("/source_10a2b916ab607f9ffc0b37fa",'reading history'), (value, label): AvgReadingHistoryV1 => {
     const kind = (value as { kind?: unknown })?.kind
     const h = avgRecord(value, ['index','visit','kind','text',...(kind === 'line' ? ['lineKey','textRevision','speaker','voiceAssetKey','voiceOutcome','voicePlayedMs'] : ['choiceKey'])], label)
     const common = { index: avgNumber(h.index, 'history.index', 0, 100_000), visit: avgNumber(h.visit, 'history.visit', 0, 1_000_000), text: avgText(h.text, 'history.text', 10_000) }

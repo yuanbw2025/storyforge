@@ -1,3 +1,5 @@
+import { projectCopyParts as diagnosticParts } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
@@ -150,20 +152,20 @@ function parseAskedBy(value: unknown, label: string | SfProjectCopyFragment): Tt
   return result as TtrpgOracleOutcomeV1['askedBy']
 }
 
-function parseChaos(value: unknown, label: string): number | null {
+function parseChaos(value: unknown, label: string | SfProjectCopyFragment): number | null {
   return p.nullable(value, (candidate, nestedLabel) =>
     p.integer(candidate, nestedLabel, CHAOS_VALUES.minimum, CHAOS_VALUES.maximum), label)
 }
 
-function parseOracleTest(value: unknown, label: string, tableKind: TtrpgOracleTableV1['kind'], chaosCoupled: boolean, tierKeys: readonly string[], entryKeys: readonly string[]) {
+function parseOracleTest(value: unknown, label: string | SfProjectCopyFragment, tableKind: TtrpgOracleTableV1['kind'], chaosCoupled: boolean, tierKeys: readonly string[], entryKeys: readonly string[]) {
   const row = p.record(value, [
     'testKey', 'seed', 'nonce', 'chaosValue', 'likelihoodTierKey', 'expectedRawResult', 'expectedEntryKey',
   ], label)
-  const chaosValue = parseChaos(row.chaosValue, `${label}.chaosValue`)
-  const likelihoodTierKey = p.nullable(row.likelihoodTierKey, p.key, `${label}.likelihoodTierKey`)
+  const chaosValue = parseChaos(row.chaosValue, diagnosticParts([label, '.chaosValue']))
+  const likelihoodTierKey = p.nullable(row.likelihoodTierKey, p.key, diagnosticParts([label, '.likelihoodTierKey']))
   const expectedRawResult = p.nullable(row.expectedRawResult, (candidate, nestedLabel) =>
-    p.oneOf(candidate, ['yes', 'yes-but', 'no-but', 'no'], nestedLabel), `${label}.expectedRawResult`)
-  const expectedEntryKey = p.nullable(row.expectedEntryKey, p.key, `${label}.expectedEntryKey`)
+    p.oneOf(candidate, ['yes', 'yes-but', 'no-but', 'no'], nestedLabel), diagnosticParts([label, '.expectedRawResult']))
+  const expectedEntryKey = p.nullable(row.expectedEntryKey, p.key, diagnosticParts([label, '.expectedEntryKey']))
   if (chaosCoupled !== (chaosValue !== null)) fail(((sfDetailP05)=>new SfProjectCopyText("/source_fbb11fd14094ad39a84b3503",`${sfDetailP05}: chaosValue 与 chaosCoupled 不匹配`,{p0:sfDetailP05}))(sfCopyParameter(label)))
   if (tableKind === 'yes-no') {
     if (likelihoodTierKey === null || expectedRawResult === null || expectedEntryKey !== null) {
@@ -482,15 +484,15 @@ export function parseTtrpgOracleResolutionV1(value: unknown, rulePack: RulePackV
   const model = core.diceModels.find(model => model.key === table.diceModelKey) ?? fail(new SfProjectCopyText("/source_a796ae79fe7cdf785626be48",'结果缺少骰子模型'))
   const d = p.record(r.diceResolution, ['diceModelKey', 'dice', 'keptDice', 'modifier', 'total', 'rollTrace', 'seedCommitment', 'nonce', 'proofHash'], new SfForwardedCopy2("/source_44832bb8ad9003995ef667de",'oracle dice'))
   const t = p.record(d.rollTrace, ['algorithm', 'sides', 'requestedDice', 'consumedSamples', 'rejectedSamples'], new SfForwardedCopy2("/source_238448123faeb04ae2e182de",'oracle dice trace'))
-  const dice = p.list(d.dice, 'oracle dice', v => p.integer(v, 'die', 1, model.sides), model.count, model.count)
-  const keptDice = p.list(d.keptDice, 'oracle kept dice', v => p.integer(v, new SfForwardedCopy2("/source_b628634b6740ddc70e43d4c1",'kept die'), 1, model.sides), model.count, 1)
+  const dice = p.list(d.dice, new SfForwardedCopy4("/source_44832bb8ad9003995ef667de",'oracle dice'), v => p.integer(v, 'die', 1, model.sides), model.count, model.count)
+  const keptDice = p.list(d.keptDice, new SfForwardedCopy4("/source_0da90a70c2d68277463c1824",'oracle kept dice'), v => p.integer(v, new SfForwardedCopy2("/source_b628634b6740ddc70e43d4c1",'kept die'), 1, model.sides), model.count, 1)
   const expectedKept = model.keep === 'all' ? dice : [model.keep === 'highest' ? Math.max(...dice) : Math.min(...dice)]
   const modifier = p.integer(d.modifier, new SfForwardedCopy2("/source_fd53c5d43306c081f01b6783",'oracle modifier'), -1000, 1000)
   const total = p.integer(d.total, new SfForwardedCopy2("/source_69b28c14dbe53824885968b6",'oracle total'), -1000, 1_000_000)
   const nonce = p.text(r.nonce, new SfForwardedCopy2("/source_5ca1209e29013be088e5f6ee",'oracle nonce'), 2000)
   const commandId = p.key(r.commandId, new SfForwardedCopy3("/source_75fe96072f0aa8c0550beb4e",'oracle command'))
   const chaosBefore = parseChaos(r.chaosBefore, 'oracle chaos')
-  const likelihoodTierKey = p.nullable(r.likelihoodTierKey, p.key, 'oracle tier')
+  const likelihoodTierKey = p.nullable(r.likelihoodTierKey, p.key, new SfForwardedCopy4("/source_3f1aea1bd8733b3f403dac5a",'oracle tier'))
   const entrySelection = r.entrySelection === null ? null : (() => {
     const e = p.record(r.entrySelection, ['nonce', 'weightTotal', 'consumedSamples', 'rejectedSamples', 'index'], new SfForwardedCopy2("/source_61a2e163401d2227d3aed504",'oracle entry selection'))
     const weightTotal = p.integer(e.weightTotal, new SfForwardedCopy2("/source_3d5b49ea78b516dbc423ca64",'oracle weight'), 1, 100000)
@@ -500,7 +502,7 @@ export function parseTtrpgOracleResolutionV1(value: unknown, rulePack: RulePackV
       || weightTotal !== table.entries?.reduce((sum, entry) => sum + entry.weight, 0)) fail(new SfProjectCopyText("/source_3d898b25d7f7eef961c96add",'词条采样回执不一致'))
     return { nonce: p.text(e.nonce, new SfForwardedCopy2("/source_103e8e5080d281cd76fc23e5",'entry nonce'), 2000), weightTotal, consumedSamples, rejectedSamples, index: p.integer(e.index, new SfForwardedCopy2("/source_5755ac3ad3412b4e9c8d0276",'entry index'), 0, weightTotal - 1) }
   })()
-  const selectedEntryKey = p.nullable(r.selectedEntryKey, p.key, 'selected entry')
+  const selectedEntryKey = p.nullable(r.selectedEntryKey, p.key, new SfForwardedCopy4("/source_7457f711069c5d8cc03b4d9c",'selected entry'))
   const rawResult: TtrpgOracleRawResultV1 = typeof o.rawResult === 'string'
     ? p.oneOf(o.rawResult, ['yes', 'yes-but', 'no-but', 'no'], new SfForwardedCopy2("/source_c9694466456c1388fe6fe68c",'oracle result'))
     : { entryKey: p.key(p.record(o.rawResult, ['entryKey'], new SfForwardedCopy2("/source_533cbe44079107528cc73dd4",'entry result')).entryKey, new SfForwardedCopy3("/source_69b22698055b95d79eec8fda",'entry key')) }

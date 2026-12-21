@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -206,7 +207,7 @@ export async function compileAvgVisualPlanningProposalV1(input: {
 }) {
   const source = structuredClone(input.source), scope = parseAvgVisualPlanningScopeV1(input.scope)
   const bible = parseAvgVisualBibleV1(input.visualBible)
-  const briefs = avgUnique(avgList(input.mediaBriefs, 'media briefs', parseAvgMediaBriefV1, 8), b => b.subjectKey, new SfForwardedCopy("/source_8036166fadbf7e6199c2d9f0",'media briefs'))
+  const briefs = avgUnique(avgList(input.mediaBriefs, new SfForwardedCopy2("/source_8036166fadbf7e6199c2d9f0",'media briefs'), parseAvgMediaBriefV1, 8), b => b.subjectKey, new SfForwardedCopy("/source_8036166fadbf7e6199c2d9f0",'media briefs'))
   await validatePlanningScopeSource(scope, source)
   const requirements=composeAvgVisualPlanningRequirementsV1(scope,bible,briefs,source.systemPlan)
   // Existing batch checks own concrete byte limits, reference order/purpose,

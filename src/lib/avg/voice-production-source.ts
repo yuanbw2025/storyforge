@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -21,7 +22,7 @@ export interface AvgVoiceScriptSourceV1 {
 
 function sourceInput(input: AvgVoiceSourceInputV1) {
   const systemPlan = parseAvgSystemPlan(input.systemPlan)
-  const scripts = avgUnique(avgList(input.scripts, 'voice source scripts', value => {
+  const scripts = avgUnique(avgList(input.scripts, new SfForwardedCopy2("/source_2fd80b3b08f573089f5eba13",'voice source scripts'), value => {
     const script = parseAvgProfessionalArtifactV1(value)
     if (script.schema !== 'storyforge.avg.scene-script') throw new SfProjectCopyError("/source_3c6e29baa916850f3f87f6a8", '[avg-voice] 配音来源不是规范脚本')
     if (!systemPlan.scenes.some(scene => scene.key === script.sceneKey)

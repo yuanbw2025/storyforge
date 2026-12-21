@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Portable history of an actually checked original candidate. No inference,
@@ -32,7 +33,7 @@ export async function parseTtrpgOpenVoiceArchivedRunForKernelV1(value: unknown) 
   const [{parseAgentRunContract},{parseAgentRunEventV1},{replayAgentRunEventsV1}] = await Promise.all([
     import('../agent/run/contract'),import('../agent/run/event-schema'),import('../agent/run/projection')])
   const contract = parseAgentRunContract(p.json(r.contractJson)), runId = p.integer(r.runId,new SfForwardedCopy2("/source_5d8286bdd920c4246e0c537d",'archived voice run id'),1,Number.MAX_SAFE_INTEGER)
-  const events = p.list(r.events,'archived voice events',e=>parseAgentRunEventV1(e),4096,1)
+  const events = p.list(r.events,new SfForwardedCopy3("/source_a6a65c395eceecce6234c53a",'archived voice events'),e=>parseAgentRunEventV1(e),4096,1)
   const projection = replayAgentRunEventsV1(events)
   if (stable(contract) !== r.contractJson || await hash(contract) !== r.contractHash || projection.errors.length
     || events.some((e,i)=>e.runId!==runId || e.projectId!==contract.scope.projectId || e.sequence!==i+1 || e.generation!==1 || e.contractHash!==r.contractHash)
@@ -113,7 +114,7 @@ export async function readTtrpgOpenVoiceSourceEvidenceForKernelV1(input: {
   const manifestEvents=execution.events.filter(e=>e.type==='evidence.artifact.recorded'&&e.payload.artifactKind==='context-manifest')
   if(manifestEvents.length!==1||manifestEvents[0].type!=='evidence.artifact.recorded'||manifestEvents[0].payload.stepId!==stepId||manifestEvents[0].payload.attempt!==1)p.fail(new SfForwardedCopy("/source_e889ef0d35e0216709da5171",'原语音 Manifest 不唯一'))
   const manifest=p.object(p.json(body('context-manifest',manifestEvents[0].payload.contentHash)),new SfForwardedCopy2("/source_e7f935b6bd591ef7498908e2",'original voice manifest')),manifestScope=p.object(manifest.scope,new SfForwardedCopy2("/source_9ad902b0fc379e3d7116afb3",'original manifest scope'))
-  const sources=p.list(manifest.sources,'original voice manifest sources',v=>p.object(v,new SfForwardedCopy2("/source_5b473868e1d5195c11890e85",'original voice source')),1,1)
+  const sources=p.list(manifest.sources,new SfForwardedCopy3("/source_70cc657e1959dbf97687a55a",'original voice manifest sources'),v=>p.object(v,new SfForwardedCopy2("/source_5b473868e1d5195c11890e85",'original voice source')),1,1)
   p.integer(manifest.totalInputTokens, new SfForwardedCopy2("/source_f1cd35ed1fccba0836526c5c",'original input token count'), 0, Number.MAX_SAFE_INTEGER)
   p.integer(manifest.inputBudget, new SfForwardedCopy2("/source_9bd6032bac183f152e7e6e14",'original input forecast'), 1, Number.MAX_SAFE_INTEGER)
   if(!await verifyContextManifestIntegrityV2(manifest)||manifest.runId!==execution.runId||manifest.stepId!==stepId||manifest.attempt!==1||contexts[0].payload.manifestHash!==manifest.manifestHash||manifestScope.projectId!==execution.contract.scope.projectId
@@ -159,7 +160,7 @@ export async function freezeTtrpgOpenVoiceSourceEvidenceV1(request:TtrpgOpenVoic
     if(existing.length>1)p.fail(new SfForwardedCopy("/source_d13353f2a4d7cc2a852ff09e",'原语音来源快照重复，保留证据并停止'))
     if(existing.length){const e=existing[0],summary=await readTtrpgOpenVoiceSourceEvidenceForKernelV1({projectId:input.scope.projectId,evidenceArtifactHash:e.hash,candidateHash:input.candidateHash,requestKey:input.requestKey,sessionKey:b.original.request.script.sessionKey,runtimeSourceHash:b.original.request.script.runtimeSourceHash})
       for(const [name,events] of [['execution',b.snapshot.events],['intent',b.original.snapshot.events]] as const){
-        const archived=p.object(e.value[name],new SfForwardedCopy2("/source_e5b449038e8989a7bcade466",'original voice prefix')),prefix=p.list(archived.events,'original prefix',v=>v,4096,1)
+        const archived=p.object(e.value[name],new SfForwardedCopy2("/source_e5b449038e8989a7bcade466",'original voice prefix')),prefix=p.list(archived.events,new SfForwardedCopy3("/source_20350f79f076c6429ea4420d",'original prefix'),v=>v,4096,1)
         if(stable(events.slice(0,prefix.length))!==stable(prefix))p.fail(new SfForwardedCopy("/source_8ed1f06df52ecc01c558273e",'原语音已不再包含准确父子事件前缀'))
       }
       await readTtrpgOpenVoiceCandidateRetentionForKernelV1(input,first.candidate)

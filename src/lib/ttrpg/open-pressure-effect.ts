@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
@@ -29,18 +30,18 @@ export interface TtrpgOpenPressureEffectReviewV1 {
 }
 export function parseTtrpgOpenPressureEffectRequestV1(value: unknown): TtrpgOpenPressureEffectRequestV1 {
   const r = p.record(value, ['bindings', 'alternativeKey'], new SfForwardedCopy2("/source_64a9a1bc280b79b0d5cdb901",'pressure effect request'))
-  return { bindings: Object.fromEntries(Object.entries(p.object(r.bindings, new SfForwardedCopy2("/source_428061d5852d63d5dc120ca5",'pressure bindings'))).map(([key, value]) => [p.key(key, new SfForwardedCopy3("/source_5cef2819ac177873491b1db4",'pressure parameter')), p.nullable(value, p.key, 'pressure target')])),
-    alternativeKey: p.nullable(r.alternativeKey, p.key, 'pressure alternative') }
+  return { bindings: Object.fromEntries(Object.entries(p.object(r.bindings, new SfForwardedCopy2("/source_428061d5852d63d5dc120ca5",'pressure bindings'))).map(([key, value]) => [p.key(key, new SfForwardedCopy3("/source_5cef2819ac177873491b1db4",'pressure parameter')), p.nullable(value, p.key, new SfForwardedCopy4("/source_6beef23ec452ea94d6d68ec2",'pressure target'))])),
+    alternativeKey: p.nullable(r.alternativeKey, p.key, new SfForwardedCopy4("/source_b686705b41d738312b5046b9",'pressure alternative')) }
 }
 export function parseTtrpgOpenPressureEffectReviewV1(value: unknown): TtrpgOpenPressureEffectReviewV1 {
   const r = p.record(value, ['reviewKey', 'revision', 'request', 'mechanicalStateJson', 'authorizationEpochKey', 'authorizationHash', 'riskHash', 'requiredApprovals', 'decisions', 'status'], new SfForwardedCopy2("/source_40ac4ded27cd245a0f540318",'pressure effect review'))
   if (typeof r.mechanicalStateJson !== 'string' || r.mechanicalStateJson.length > 4000000) p.fail(new SfForwardedCopy("/source_d1885ba95f23f52ac05d8a65",'压力后果状态依据不是有界 JSON'))
   p.object(p.json(r.mechanicalStateJson), new SfForwardedCopy2("/source_bc121a978e878abffdab0701",'pressure mechanical basis'))
-  const requiredApprovals = p.list(r.requiredApprovals, 'pressure approvals', value => {
+  const requiredApprovals = p.list(r.requiredApprovals, new SfForwardedCopy4("/source_468b321f88ba970067680fbf",'pressure approvals'), value => {
     const a = p.record(value, ['actorKey', 'allowedSeatKeys'], new SfForwardedCopy2("/source_e87edfb875370084963cd6c7",'pressure approval requirement'))
-    return { actorKey: p.key(a.actorKey, new SfForwardedCopy3("/source_44f81ab4cfa8c6e804ea8f82",'pressure approval actor')), allowedSeatKeys: p.keys(a.allowedSeatKeys, 'pressure human approvers', 1000, 1) }
+    return { actorKey: p.key(a.actorKey, new SfForwardedCopy3("/source_44f81ab4cfa8c6e804ea8f82",'pressure approval actor')), allowedSeatKeys: p.keys(a.allowedSeatKeys, new SfForwardedCopy4("/source_4c3a22e5c94409884e9e5d51",'pressure human approvers'), 1000, 1) }
   }, 1000, 1)
-  const decisions = p.list(r.decisions, 'pressure decisions', value => {
+  const decisions = p.list(r.decisions, new SfForwardedCopy4("/source_579dbf6fba815911ea91a967",'pressure decisions'), value => {
     const d = p.record(value, ['actorKey', 'seatKey', 'viewerKey', 'decision', 'sourceRef'], new SfForwardedCopy2("/source_f3d2a26555206fcfdd847b8d",'pressure decision'))
     return { actorKey: p.key(d.actorKey, new SfForwardedCopy3("/source_e22203d16b2e189d06fcd58c",'pressure decision actor')), seatKey: p.key(d.seatKey, new SfForwardedCopy3("/source_30f4408ab0d9eeca82ff49ed",'pressure approver seat')), viewerKey: p.key(d.viewerKey, new SfForwardedCopy3("/source_01862520af1517704744ad2d",'pressure viewer')),
       decision: p.oneOf(d.decision, ['approve', 'reject'], new SfForwardedCopy2("/source_f3d2a26555206fcfdd847b8d",'pressure decision')), sourceRef: parseTtrpgOpenSourceRefV1(d.sourceRef) }

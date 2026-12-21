@@ -1,3 +1,4 @@
+import { projectCopyParts as diagnosticParts } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { TtrpgOpenAudience } from './open-contract'
@@ -122,31 +123,31 @@ function cloneMemory(memory: TtrpgNarrativeMemoryV1): TtrpgNarrativeMemoryV1 {
   return clone
 }
 
-function parseMemory(value: unknown, label: string): TtrpgNarrativeMemoryV1 {
+function parseMemory(value: unknown, label: string | SfProjectCopyFragment): TtrpgNarrativeMemoryV1 {
   const row = p.object(p.json(value), label)
   const hasId = hasOwn(row, 'id')
   p.exact(row, hasId ? MEMORY_FIELDS_WITH_ID : MEMORY_FIELDS, label)
 
   const projectId = integer(row.projectId, sfCopyPath(["",".projectId"],[sfCopyParameter(label)]))
-  const worldGroupId = p.nullable(row.worldGroupId, integer, `${label}.worldGroupId`)
+  const worldGroupId = p.nullable(row.worldGroupId, integer, diagnosticParts([label, '.worldGroupId']))
   const worldId = integer(row.worldId, sfCopyPath(["",".worldId"],[sfCopyParameter(label)]))
   const workId = integer(row.workId, sfCopyPath(["",".workId"],[sfCopyParameter(label)]))
   const sessionId = integer(row.sessionId, sfCopyPath(["",".sessionId"],[sfCopyParameter(label)]))
-  const revisionKey = p.key(row.revisionKey, `${label}.revisionKey`)
-  const observerKey = p.nullable(row.observerKey, p.key, `${label}.observerKey`)
-  const reliability = p.oneOf(row.reliability, RELIABILITIES, `${label}.reliability`)
-  const audience = p.oneOf(row.audience, AUDIENCES, `${label}.audience`)
-  const knownBy = p.keys(row.knownBy, `${label}.knownBy`, 256, 0)
-  const summary = p.text(row.summary, `${label}.summary`, 20_000)
+  const revisionKey = p.key(row.revisionKey, diagnosticParts([label, '.revisionKey']))
+  const observerKey = p.nullable(row.observerKey, p.key, diagnosticParts([label, '.observerKey']))
+  const reliability = p.oneOf(row.reliability, RELIABILITIES, diagnosticParts([label, '.reliability']))
+  const audience = p.oneOf(row.audience, AUDIENCES, diagnosticParts([label, '.audience']))
+  const knownBy = p.keys(row.knownBy, diagnosticParts([label, '.knownBy']), 256, 0)
+  const summary = p.text(row.summary, diagnosticParts([label, '.summary']), 20_000)
   const fromEventSequence = integer(row.fromEventSequence, sfCopyPath(["",".fromEventSequence"],[sfCopyParameter(label)]))
   const toEventSequence = integer(row.toEventSequence, sfCopyPath(["",".toEventSequence"],[sfCopyParameter(label)]))
   const sourceSessionId = p.nullable(
     row.sourceSessionId,
     (candidate, nestedLabel) => integer(candidate, nestedLabel),
-    `${label}.sourceSessionId`,
+    diagnosticParts([label, '.sourceSessionId']),
   )
-  const derivedFromHash = p.hash(row.derivedFromHash, `${label}.derivedFromHash`)
-  const stale = p.bool(row.stale, `${label}.stale`)
+  const derivedFromHash = p.hash(row.derivedFromHash, diagnosticParts([label, '.derivedFromHash']))
+  const stale = p.bool(row.stale, diagnosticParts([label, '.stale']))
   const updatedAt = timestamp(row.updatedAt, sfCopyPath(["",".updatedAt"],[sfCopyParameter(label)]))
 
   if (fromEventSequence > toEventSequence) {

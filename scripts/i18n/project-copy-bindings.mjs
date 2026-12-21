@@ -116,6 +116,9 @@ export function collectProjectCopyBindings(tree) {
       const specifier = statement.moduleSpecifier.text
       const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
         : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(tree.fileName), specifier)) : ''
+      // Native package validators use NodeNext relative specifiers for the emitted JS.
+      if (module === 'project-copy-value' && specifier.startsWith('.') && /\.tsx?$/.test(tree.fileName)
+        && resolved === 'src/i18n/project-copy-value.js') return true
       return resolved.replace(/\.tsx?$/, '') === 'src/i18n/' + module
     }) ?? false
   }

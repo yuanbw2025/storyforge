@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -60,7 +61,7 @@ function nextStageBasis(input: TtrpgOpenNextStageInputV1) {
   const seat = assertTtrpgOpenPressureGmV1(auth, viewerKey)
   const content = parseTtrpgOpenSituationFrozenContentV1(input.content)
   const runtimeSourceHash = p.hash(input.runtimeSourceHash, new SfForwardedCopy2("/source_cc088d5d6e2568bc0159e8eb",'next stage source'))
-  const templateKeys = p.keys(input.templateKeys, 'next opening templates', 20, 1)
+  const templateKeys = p.keys(input.templateKeys, new SfForwardedCopy4("/source_613f4e074e1ad5a4c88d1a9b",'next opening templates'), 20, 1)
   if (new Set(templateKeys).size !== templateKeys.length) p.fail(new SfForwardedCopy("/source_56f015e5972078c0349958f8",'开局素材不能重复选择'))
   const previous = run.stageClosures?.[run.stageClosures.length - 1], previousClosureRef = previous?.completedRef
   if (!runtime.product.sessionZero.completed || runtime.product.safety.status !== 'active'
@@ -99,7 +100,7 @@ export function projectTtrpgOpenSelectedSituationsV1(input: TtrpgOpenNextStageIn
   const run = runtime.openRun ?? p.fail(new SfForwardedCopy("/source_43cf9c6a2ddf236bbb2d4a42",'开局需要已有运行状态'))
   const seat = assertTtrpgOpenPressureGmV1(runtime.authorization ?? p.fail(new SfForwardedCopy("/source_d2dce0736d37e844315ea918",'开局需要真人授权')), input.viewerKey)
   const content = parseTtrpgOpenSituationFrozenContentV1(input.content)
-  const templateKeys = p.keys(input.templateKeys, 'opening templates', 20, 1)
+  const templateKeys = p.keys(input.templateKeys, new SfForwardedCopy4("/source_1b0fe212a4821013a36ab515",'opening templates'), 20, 1)
   if (new Set(templateKeys).size !== templateKeys.length) p.fail(new SfForwardedCopy("/source_56f015e5972078c0349958f8",'开局素材不能重复选择'))
   const openingKey = p.hash(input.openingKey, new SfForwardedCopy2("/source_1e346b1b39dfb2e64b43b6ec",'stage opening key'))
   const frozenContentHash = p.hash(input.frozenContentHash, new SfForwardedCopy2("/source_8d71f9c2eb219e96b171db60",'stage frozen content'))

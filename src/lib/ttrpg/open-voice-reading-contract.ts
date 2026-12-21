@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** A local CPU text preview is evidence for human review, never execution
@@ -24,7 +25,7 @@ export function ttrpgOpenVoiceReadingTextV1(text: string, raw: unknown): { overr
   if (typeof text !== 'string' || !text.trim() || text.length > TTRPG_OPEN_VOICE_READING_LIMITS_V1.maxSourceUtf16 || /[\uD800-\uDFFF]/u.test(text)) p.fail(new SfForwardedCopy("/source_e6eab249f88f3517990043aa",'朗读来源须是有限且完整的原文字符'))
   const boundary = (offset: number) => !(offset > 0 && offset < text.length && /[\uD800-\uDBFF]/.test(text[offset - 1]) && /[\uDC00-\uDFFF]/.test(text[offset]))
   let cursor = 0, readingText = ''
-  const overrides = p.list(raw, 'explicit pronunciation choices', value => {
+  const overrides = p.list(raw, new SfForwardedCopy3("/source_00f453fa76e2fec42024b65b",'explicit pronunciation choices'), value => {
     const row = p.record(value, ['textOffset', 'textLength', 'spokenText'], new SfForwardedCopy2("/source_cdf96ff0a665a38a5f7cb13d",'pronunciation choice'))
     const textOffset = p.integer(row.textOffset, new SfForwardedCopy2("/source_50aafcf2d20293b7757beee9",'pronunciation offset'), cursor, text.length)
     const textLength = p.integer(row.textLength, new SfForwardedCopy2("/source_4c3d2ea3c06edf41564fb8f1",'pronunciation range'), 1, text.length)
@@ -49,7 +50,7 @@ export async function verifyTtrpgOpenVoiceReadingPreviewV1(value: unknown, text:
     || r.sourceTextSha256 !== await sha256Text(text) || r.profileHash !== await hashCanonicalValue(profile) || r.normalizerSha256 !== profile.normalizerSha256
     || JSON.stringify(ttrpgOpenVoiceReadingTextV1(text, r.overrides).overrides) !== JSON.stringify(expected.overrides)) p.fail(new SfForwardedCopy("/source_a567015e0fcb68facaa93cd9",'朗读预览与原文、明确读法或固定前端版本不一致'))
   const issueCount = p.integer(r.issueCount, new SfForwardedCopy2("/source_c6007125e98fb20fdbfdaacd",'reading issue count'), 0, profile.maxReadingUtf16 * 3)
-  const issues = p.list(r.issues, 'reading issues', value => {
+  const issues = p.list(r.issues, new SfForwardedCopy3("/source_8527d571563a2c1af386b85e",'reading issues'), value => {
     const row = p.record(value, ['code', 'textOffset', 'textLength'], new SfForwardedCopy2("/source_0361ee96ab43250713fa67c9",'reading issue'))
     const textOffset = p.integer(row.textOffset, new SfForwardedCopy2("/source_e659946fb67a7e330126dc90",'reading issue offset'), 0, expected.readingText.length)
     const textLength = p.integer(row.textLength, new SfForwardedCopy2("/source_3ded8d51a69149e1df64060b",'reading issue range'), 1, expected.readingText.length)

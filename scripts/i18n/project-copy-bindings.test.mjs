@@ -115,6 +115,26 @@ test('localized errors bind the original diagnostic witness without collecting i
   assert.throws(() => scan(prefix + `new CopyError('${key}', diagnostic, {p0: name})`), /DIAGNOSTIC_DYNAMIC/)
 })
 
+test('NodeNext diagnostic imports resolve to the same TypeScript reader and require exact witnesses', () => {
+  const path = '../i18n/project-copy-value.js'
+  const resolved = ts.resolveModuleName(path, 'src/pages/Test.tsx', { moduleResolution: ts.ModuleResolutionKind.NodeNext }, ts.sys)
+  assert.equal(resolved.resolvedModule?.resolvedFileName, 'src/i18n/project-copy-value.ts')
+  assert.equal(ts.sys.fileExists('src/i18n/project-copy-value.js'), false)
+  const prefix = `import {ProjectCopyText as Fragment, ProjectCopyError as Failure} from '${path}'; `
+  for (const name of ['Fragment', 'Failure']) {
+    const source = prefix + 'new ' + name + '("' + key + '", `你好，${name}`, {p0: name})'
+    const file = collect(source).indexed[0]
+    assert.deepEqual(file.occurrences.map(item => item.binding), ['bound-table-lookup'])
+    assert.equal(file.occurrences[0].diagnosticSourceHash, sha(original))
+    assert.throws(() => collect(source.replace('你好', '改动')), /DIAGNOSTIC_CHANGED/)
+    assert.throws(() => collect(source.replace('p0:', 'p1:')), /PARAMETER/)
+    assert.deepEqual(scan(source.replace('../i18n/', '../other/')), [])
+    assert.deepEqual(scan(source.replace('.js', '.mjs')), [])
+    assert.deepEqual(scan(source.replace('import {', 'import type {')), [])
+    assert.deepEqual(scan(prefix + `function shadow(${name}) { ` + source.slice(prefix.length) + ' }'), [])
+  }
+})
+
 test('explicit instruction locale formatting retains exact legacy frames and rejects false bindings', () => {
   const prefix = `import {formatProjectCopyText as fmt,readPreparedProjectCopy as read} from '../i18n/project-copy-value'; `
   const source = prefix + 'export function message(locale,name){return fmt(locale,"' + key + '",`你好，${name}`,{p0:name})}'

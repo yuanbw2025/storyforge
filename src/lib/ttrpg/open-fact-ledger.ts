@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -124,17 +125,17 @@ export async function createTtrpgOpenFactBasisV1(content: TtrpgRuntimeContentV2,
 }
 function parseBasis(value: unknown): TtrpgOpenFactBasisV1 {
   const b = p.record(value, ['runtimeSourceHash', 'rulePackContentHash', 'frozenWorldPredicateIndex', 'canonInvariantPredicates', 'factPolicy', 'entityReferences', 'basisHash'], new SfForwardedCopy2("/source_2017da7f51f5ec186ace2bb3",'fact basis'))
-  const factPolicy = p.list(b.factPolicy, 'fact policy', parseTtrpgOpenFactPolicyV1, 12, 12)
+  const factPolicy = p.list(b.factPolicy, new SfForwardedCopy4("/source_f7296feb7b4f7d7bacbe424e",'fact policy'), parseTtrpgOpenFactPolicyV1, 12, 12)
   if (factPolicy.map(policy => policy.predicateKey).sort().join(',') !== [...OPEN_FACT_PREDICATES].sort().join(',')) p.fail(new SfForwardedCopy("/source_ca82345194f839405bd8190f",'事实策略必须覆盖冻结十二谓词'))
-  const entityReferences = p.list(b.entityReferences, 'fact entity references', value => {
+  const entityReferences = p.list(b.entityReferences, new SfForwardedCopy4("/source_13ea403b220829bb09551b69",'fact entity references'), value => {
     const r = p.record(value, ['entityRef', 'audience', 'knownByActorKeys', 'playerControlled'], new SfForwardedCopy2("/source_d61621445c3cad279b0d56a0",'fact entity ref'))
     return { entityRef: p.key(r.entityRef, new SfForwardedCopy3("/source_f8609876a38fef5433025879",'fact entity key')), audience: p.oneOf(r.audience, p.AUDIENCES, new SfForwardedCopy2("/source_4819797ff91e11765a39ac3b",'fact entity audience')),
-      knownByActorKeys: p.keys(r.knownByActorKeys, 'fact entity known by', 1000), playerControlled: p.bool(r.playerControlled, new SfForwardedCopy2("/source_05cf68cc01ce6682304d7590",'fact player controlled')) }
+      knownByActorKeys: p.keys(r.knownByActorKeys, new SfForwardedCopy4("/source_8b1dd301d21d9da4872eb7ee",'fact entity known by'), 1000), playerControlled: p.bool(r.playerControlled, new SfForwardedCopy2("/source_05cf68cc01ce6682304d7590",'fact player controlled')) }
   }, 10000)
   p.unique(entityReferences.map(ref => ref.entityRef), new SfForwardedCopy2("/source_e4387f4feae81826b916c5f1",'fact entity refs'))
   return { runtimeSourceHash: p.hash(b.runtimeSourceHash, new SfForwardedCopy2("/source_3783fd5b68cfab3482e30e76",'fact runtime source')), rulePackContentHash: p.hash(b.rulePackContentHash, new SfForwardedCopy2("/source_f3fa34617f5c6641982f5018",'fact rule hash')),
     frozenWorldPredicateIndex: parseTtrpgFrozenWorldPredicateIndexV1(b.frozenWorldPredicateIndex),
-    canonInvariantPredicates: p.list(b.canonInvariantPredicates, 'fact invariants', parseTtrpgPredicateV1, 10000), factPolicy, entityReferences,
+    canonInvariantPredicates: p.list(b.canonInvariantPredicates, new SfForwardedCopy4("/source_2f4e124714b27ca6c248bd4d",'fact invariants'), parseTtrpgPredicateV1, 10000), factPolicy, entityReferences,
     basisHash: p.hash(b.basisHash, new SfForwardedCopy2("/source_ee11e64ab398efc80728b77c",'fact basis hash')) }
 }
 export function parseTtrpgOpenFactEntryV1(value: unknown): TtrpgOpenFactEntryV1 {
@@ -154,13 +155,13 @@ export function parseTtrpgOpenFactRetirementV1(value: unknown): TtrpgOpenFactRet
   const r = p.record(value, ['factKey', 'sourceRef', 'authorizationEpochKey', 'viewerKey', 'reason', 'supersededByFactKey'], new SfForwardedCopy2("/source_5a2773526f23867421ad987a",'fact retirement'))
   return { factKey: p.key(r.factKey, new SfForwardedCopy3("/source_ab622ced5f1443d9696d2376",'retired fact')), sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef),
     authorizationEpochKey: p.key(r.authorizationEpochKey, new SfForwardedCopy3("/source_f63a9eabe68cc682ccfd331f",'retirement epoch')), viewerKey: p.key(r.viewerKey, new SfForwardedCopy3("/source_42eb608e2b722e994edab0ce",'retirement viewer')),
-    reason: p.text(r.reason, new SfForwardedCopy2("/source_c9c24894bd3b242489217a8a",'retirement reason'), 1000), supersededByFactKey: p.nullable(r.supersededByFactKey, p.key, 'superseding fact') }
+    reason: p.text(r.reason, new SfForwardedCopy2("/source_c9c24894bd3b242489217a8a",'retirement reason'), 1000), supersededByFactKey: p.nullable(r.supersededByFactKey, p.key, new SfForwardedCopy4("/source_4d8347610fb1004f99e210d9",'superseding fact')) }
 }
 export function parseTtrpgOpenFactLedgerV1(value: unknown): TtrpgOpenFactLedgerV1 {
   const r = p.record(value, ['schema', 'version', 'basis', 'entries', 'retirements'], new SfForwardedCopy2("/source_41c9f2dca74cbd1154e79d1f",'fact ledger'))
   p.literal(r.schema, 'storyforge.ttrpg-open-fact-ledger', new SfForwardedCopy2("/source_2774c6ee9f8d67edf0f88e1d",'fact ledger schema')); p.literal(r.version, 1, new SfForwardedCopy2("/source_cb58faffe6d47f070a521154",'fact ledger version'))
-  const entries = p.list(r.entries, 'fact entries', parseTtrpgOpenFactEntryV1, 100000)
-  const retirements = p.list(r.retirements, 'fact retirements', parseTtrpgOpenFactRetirementV1, 100000)
+  const entries = p.list(r.entries, new SfForwardedCopy4("/source_8e505251650bc82676a66b55",'fact entries'), parseTtrpgOpenFactEntryV1, 100000)
+  const retirements = p.list(r.retirements, new SfForwardedCopy4("/source_06e4dc29bb5356d468260d45",'fact retirements'), parseTtrpgOpenFactRetirementV1, 100000)
   p.unique(entries.map(entry => entry.fact.factKey), new SfForwardedCopy2("/source_80dbeafeace9222cc055474d",'fact keys')); p.unique(retirements.map(receipt => receipt.factKey), new SfForwardedCopy2("/source_a3ec35a63bc0c07a20053d8d",'retired fact keys'))
   for (const retirement of retirements) {
     const target = entries.find(entry => entry.fact.factKey === retirement.factKey)
@@ -193,13 +194,13 @@ export function parseTtrpgOpenFactLedger(value: unknown): TtrpgOpenFactLedger {
   const raw = p.object(value, new SfForwardedCopy2("/source_cb58faffe6d47f070a521154",'fact ledger version'));
   if (raw.version !== 2) return parseTtrpgOpenFactLedgerV1(value);
   const r = p.record(raw, ['schema', 'version', 'basis', 'sourceBases', 'entries', 'retirements'], new SfForwardedCopy2("/source_07a84148b1fd9f5fb820c6bd",'continued fact ledger'));
-  const entries = p.list(r.entries, 'continued fact entries', value => {
+  const entries = p.list(r.entries, new SfForwardedCopy4("/source_3fefaf68c1dd6f313c17997c",'continued fact entries'), value => {
     const entry = p.object(value, new SfForwardedCopy2("/source_40d8b626e4762587b4d2b30a",'continued fact entry')), { originBasisHash, ...original } = entry;
     return { original, originBasisHash: Object.prototype.hasOwnProperty.call(entry, 'originBasisHash') ? p.hash(originBasisHash, new SfForwardedCopy2("/source_8c2ed5c6664667c2959cb153",'original fact basis')) : null };
   }, 100000);
   const legacy = parseTtrpgOpenFactLedgerV1({ schema: r.schema, version: 1, basis: r.basis,
     entries: entries.map(e => e.original), retirements: r.retirements });
-  const sourceBases = p.list(r.sourceBases, 'original fact bases', parseBasis, 1000);
+  const sourceBases = p.list(r.sourceBases, new SfForwardedCopy4("/source_6eca646219f004d47961802d",'original fact bases'), parseBasis, 1000);
   p.unique(sourceBases.map(b => b.basisHash), new SfForwardedCopy2("/source_6eca646219f004d47961802d",'original fact bases'));
   if (sourceBases.some(b => b.basisHash === legacy.basis.basisHash || stable(factBasisSemantics(b)) !== stable(factBasisSemantics(legacy.basis)))) p.fail(new SfForwardedCopy("/source_6502ca2251a846166b7a7b40",'兼容续团不能改变事实世界、规则、实体或不变量'));
   const result: TtrpgOpenFactLedgerV2 = { ...legacy, version: 2, sourceBases, entries: legacy.entries.map((entry, index) => ({ ...entry,

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -51,7 +52,7 @@ function parseCommon(value: unknown) {
   const body = { schema: p.literal(r.schema, 'storyforge.ttrpg-open-session-situation', new SfForwardedCopy2("/source_18cc341484b2fc2a42b3fad9",'session situation schema')),
     sourceRef, authorizationRef, runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_19eabb106796670a248f8ba8",'accepted runtime source')),
     acceptedAtWorldTurn: p.integer(r.acceptedAtWorldTurn, new SfForwardedCopy2("/source_b1855d55a24af658036f54f2",'situation acceptance turn'), 0, Number.MAX_SAFE_INTEGER), template, templateHash,
-    receiptHash: p.hash(r.receiptHash, new SfForwardedCopy2("/source_55e41984d2a7d6da673109c0",'session situation receipt hash')), personalizationSourceKeys: p.keys(r.personalizationSourceKeys, 'accepted personalization sources', 100, 1),
+    receiptHash: p.hash(r.receiptHash, new SfForwardedCopy2("/source_55e41984d2a7d6da673109c0",'session situation receipt hash')), personalizationSourceKeys: p.keys(r.personalizationSourceKeys, new SfForwardedCopy4("/source_747458b2b149012b145c300d",'accepted personalization sources'), 100, 1),
     runOriginJson, artifactRefs: parseTtrpgOpenSituationArtifactRefsV1(r.artifactRefs), model: {
       requestKey: p.key(model.requestKey, new SfForwardedCopy3("/source_ad31531a31b104bc37802aa2",'original situation request')), epochKey: p.key(model.epochKey, new SfForwardedCopy3("/source_48d8100d15306be609310685",'original situation epoch')),
       runContractHash: p.hash(model.runContractHash, new SfForwardedCopy2("/source_2ef1478d441e2ca774811e59",'original situation run')), candidateHash: p.hash(model.candidateHash, new SfForwardedCopy2("/source_4cb9019e3edfe15c54f86643",'original situation candidate')),

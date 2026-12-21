@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -60,7 +61,7 @@ export function parseTtrpgOpenPressureCycleV1(value: unknown): TtrpgOpenPressure
   const raw = p.object(r.frozenContent, new SfForwardedCopy2("/source_dbacb96c0ea63c46f218adcf",'pressure content')), world = p.object(p.object(raw.campaign, new SfForwardedCopy2("/source_8e687e10e2190335b4033907",'pressure campaign')).sourceWorld, new SfForwardedCopy2("/source_6e93c41d0d529e2643e2c98a",'pressure world'))
   const content = parseTtrpgFrozenRuntimeContentV1(r.frozenContent, p.hash(world.contentHash, new SfForwardedCopy2("/source_ddfced3baf0e2b3ab3ca35d5",'pressure world hash')))
   if (!isTtrpgRuntimeContentV2(content)) p.fail(new SfForwardedCopy("/source_ebd69556d958b296e483346a",'压力只读取冻结 open 内容'))
-  const tickQueue = p.list(r.tickQueue, 'pressure ticks', value => {
+  const tickQueue = p.list(r.tickQueue, new SfForwardedCopy4("/source_c5a2815c50dc49a2fe5455b7",'pressure ticks'), value => {
     const t = p.record(value, ['clockKey', 'delta', 'triggerSource', 'triggerKey', 'valueBefore', 'valueAfter', 'atWorldTurn'], new SfForwardedCopy2("/source_2e938f6389b20f5a306fba81",'pressure tick'))
     const clockKey = p.key(t.clockKey, new SfForwardedCopy3("/source_a9089ac616529c7e6fc29ba5",'pressure clock')), clock = content.campaign.clocks.find(c => c.clockKey === clockKey) ?? p.fail(new SfForwardedCopy("/source_6f84461eee7cc4b23a078370",'压力时钟不在冻结内容'))
     const before = p.integer(t.valueBefore, new SfForwardedCopy2("/source_5c68fff5c079a00213d3d359",'clock before'), 0, clock.maximum), after = p.integer(t.valueAfter, new SfForwardedCopy2("/source_8c7da1cfbee92ec6bf56c889",'clock after'), 0, clock.maximum), delta = p.integer(t.delta, new SfForwardedCopy2("/source_7ff523b272ecc132bb2bb033",'clock delta'), 1, clock.maximum)
@@ -68,27 +69,27 @@ export function parseTtrpgOpenPressureCycleV1(value: unknown): TtrpgOpenPressure
     return { clockKey, delta, triggerSource: p.oneOf(t.triggerSource, ['author-trigger', 'auto-failed-check', 'auto-idle', 'auto-oracle-no', 'auto-stage-close', 'escalation', 'situation-outcome'], new SfForwardedCopy2("/source_1b23af42e32cf05bc9c3d93c",'pressure trigger')),
       triggerKey: p.key(t.triggerKey, new SfForwardedCopy3("/source_ffd68512107e77fd109e0c01",'pressure trigger key')), valueBefore: before, valueAfter: after, atWorldTurn: p.integer(t.atWorldTurn, new SfForwardedCopy2("/source_a78b5eeadec0dd33ca47bd76",'pressure turn')) }
   }, 10000)
-  const tickRefs = p.list(r.tickRefs, 'pressure tick sources', parseTtrpgOpenSourceRefV1, tickQueue.length)
-  const frontReceipts = p.list(r.frontReceipts, 'pressure front receipts', value => {
+  const tickRefs = p.list(r.tickRefs, new SfForwardedCopy4("/source_dd769c36e672ed28c9d92504",'pressure tick sources'), parseTtrpgOpenSourceRefV1, tickQueue.length)
+  const frontReceipts = p.list(r.frontReceipts, new SfForwardedCopy4("/source_8cb1daa8306edfb4d1814f03",'pressure front receipts'), value => {
     const f = p.record(value, ['kind', 'frontKey', 'definitionKey', 'atWorldTurn', 'audience', 'recipientActorKeys', 'sourceRef'], new SfForwardedCopy2("/source_7f4c2ba4286bba4c79cca8da",'pressure front receipt'))
     const frontKey = p.key(f.frontKey, new SfForwardedCopy3("/source_93e5643433277941a603fc04",'pressure front')), front = content.campaign.fronts.find(front => front.frontKey === frontKey) ?? p.fail(new SfForwardedCopy("/source_94f10f3c315b4d0c55170808",'压力威胁不存在'))
-    const kind = p.oneOf(f.kind, ['telegraph', 'advanced', 'defeated'], new SfForwardedCopy2("/source_492353deb15993966d85edc6",'pressure front kind')), definitionKey = p.nullable(f.definitionKey, p.key, 'pressure definition')
-    const audience = p.nullable(f.audience, (v, l) => p.oneOf(v, ['party', 'public'], l), 'pressure front audience')
-    const recipientActorKeys = p.keys(f.recipientActorKeys, 'pressure signal recipients', 1000)
+    const kind = p.oneOf(f.kind, ['telegraph', 'advanced', 'defeated'], new SfForwardedCopy2("/source_492353deb15993966d85edc6",'pressure front kind')), definitionKey = p.nullable(f.definitionKey, p.key, new SfForwardedCopy4("/source_cae21e9b226158d0835f20b1",'pressure definition'))
+    const audience = p.nullable(f.audience, (v, l) => p.oneOf(v, ['party', 'public'], l), new SfForwardedCopy4("/source_efe03061d7c239b8804f4be9",'pressure front audience'))
+    const recipientActorKeys = p.keys(f.recipientActorKeys, new SfForwardedCopy4("/source_ead2c120f4b5f33c51d9be62",'pressure signal recipients'), 1000)
     if (kind === 'telegraph' ? !front.telegraph.some(t => t.telegraphKey === definitionKey && t.audience === audience) : audience !== null || recipientActorKeys.length || (kind === 'advanced' ? !front.escalationStages.some(s => s.stageKey === definitionKey) : definitionKey !== null)) p.fail(new SfForwardedCopy("/source_29ee2c8572baa239ebee59fc",'压力威胁回执不属于冻结定义'))
     return { kind, frontKey, definitionKey, atWorldTurn: p.integer(f.atWorldTurn, new SfForwardedCopy2("/source_9ac7f1b1f0087ea8cd4f43ea",'pressure front turn')), audience, recipientActorKeys, sourceRef: parseTtrpgOpenSourceRefV1(f.sourceRef) }
   }, 10000)
-  const work = p.list(r.work, 'pressure consequences', value => {
+  const work = p.list(r.work, new SfForwardedCopy4("/source_8d0a5412386631579becb08a",'pressure consequences'), value => {
     const hasReviews = Object.prototype.hasOwnProperty.call(p.object(value, new SfForwardedCopy2("/source_180510e2304902ae06ff8abe",'pressure work')), 'effectReviews')
     const w = p.record(value, ['workKey', 'templateKey', 'situationTemplateKey', 'causeRef', 'completedRef', ...(hasReviews ? ['effectReviews'] : []), ...(Object.prototype.hasOwnProperty.call(p.object(value, new SfForwardedCopy2("/source_180510e2304902ae06ff8abe",'pressure work')), 'situationAction') ? ['situationAction'] : []), ...(Object.prototype.hasOwnProperty.call(p.object(value, new SfForwardedCopy2("/source_180510e2304902ae06ff8abe",'pressure work')), 'situationDisposition') ? ['situationDisposition'] : [])], new SfForwardedCopy2("/source_eed2393f06df3d7dcf548f2c",'pressure consequence'))
-    const templateKey = p.nullable(w.templateKey, p.key, 'pressure effect template'), situationTemplateKey = p.nullable(w.situationTemplateKey, p.key, 'pressure situation template')
+    const templateKey = p.nullable(w.templateKey, p.key, new SfForwardedCopy4("/source_a1a487ba13bd97e7392a05c0",'pressure effect template')), situationTemplateKey = p.nullable(w.situationTemplateKey, p.key, new SfForwardedCopy4("/source_2a33b6e2afae97701701523d",'pressure situation template'))
     if (templateKey === null && situationTemplateKey === null || templateKey !== null && !content.campaign.effectPlanTemplates.some(t => t.planKey === templateKey)
       || situationTemplateKey !== null && !content.campaign.situationTemplates.some(t => t.templateKey === situationTemplateKey) && !sessionSituationRefs?.some(r => r.templateKey === situationTemplateKey)) p.fail(new SfForwardedCopy("/source_c1796b3c435a467388770ec8",'压力后果缺少冻结 owner 引用'))
     const situationAction = Object.prototype.hasOwnProperty.call(w, 'situationAction') ? parseTtrpgOpenSituationWorkActionV1(w.situationAction) : undefined
     if (situationAction && !situationTemplateKey) p.fail(new SfForwardedCopy("/source_5174ee54bdb3ea0e7b0b7b97",'局势待办必须有真实模板'))
     const situationDisposition = Object.prototype.hasOwnProperty.call(w, 'situationDisposition') ? p.oneOf(w.situationDisposition, ['activated', 'queued', 'existing', 'resolved', 'rejected'], new SfForwardedCopy2("/source_7e521133a0a53ccec5ec9834",'situation disposition')) : undefined
     if (situationDisposition && (!situationTemplateKey || w.completedRef === null)) p.fail(new SfForwardedCopy("/source_2b709d4b082c2608b63411e4",'局势处置必须有实际局势待办完成事件'))
-    const effectReviews = hasReviews ? p.list(w.effectReviews, 'pressure effect reviews', parseTtrpgOpenPressureEffectReviewV1, 1000, 1) : undefined
+    const effectReviews = hasReviews ? p.list(w.effectReviews, new SfForwardedCopy4("/source_796cc13443a557206e702fc1",'pressure effect reviews'), parseTtrpgOpenPressureEffectReviewV1, 1000, 1) : undefined
     if (effectReviews && (!templateKey || effectReviews.some((r, i) => r.revision !== i + 1 || (i < effectReviews.length - 1 && !['rejected', 'stale', 'unpayable'].includes(r.status))))) p.fail(new SfForwardedCopy("/source_ae1c91c52e7f22467c1781a0",'压力后果修订必须保留拒绝或过期记录'))
     return { workKey: p.key(w.workKey, new SfForwardedCopy3("/source_633e4e56a3716e5136832700",'pressure work key')), templateKey, situationTemplateKey,
       causeRef: parseTtrpgOpenSourceRefV1(w.causeRef), completedRef: w.completedRef === null ? null : parseTtrpgOpenSourceRefV1(w.completedRef), ...(effectReviews ? { effectReviews } : {}), ...(situationAction ? { situationAction } : {}), ...(situationDisposition ? { situationDisposition } : {}) }
@@ -98,7 +99,7 @@ export function parseTtrpgOpenPressureCycleV1(value: unknown): TtrpgOpenPressure
   if (completedRef && (tickRefs.length !== tickQueue.length || work.some(w => !w.completedRef))) p.fail(new SfForwardedCopy("/source_bfa0321fe5b2cf2ca2b152dd",'压力仍有待办，不得伪造完成'))
   return { ...(sessionSituationRefs ? { sessionSituationRefs } : {}), ...(operationStepKey ? { operationStepKey } : {}),cycleKey: p.key(r.cycleKey, new SfForwardedCopy3("/source_e112e3834fca91ff59d9f9a2",'pressure cycle key')), ruleSourceRef: parseTtrpgOpenSourceRefV1(r.ruleSourceRef), startedRef: parseTtrpgOpenSourceRefV1(r.startedRef),
     frozenContent: content, contentHash: p.hash(r.contentHash, new SfForwardedCopy2("/source_c3c82f0b86d575771dfbe86c",'pressure content hash')), runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy2("/source_d80d2af8cc5daaaa5b700d29",'pressure runtime hash')), tickQueue, tickRefs, frontReceipts,
-    consumedOracleRefs: p.list(r.consumedOracleRefs, 'pressure oracle sources', parseTtrpgOpenSourceRefV1, 1000), work, completedRef }
+    consumedOracleRefs: p.list(r.consumedOracleRefs, new SfForwardedCopy4("/source_1cbe7738514c871b652fb210",'pressure oracle sources'), parseTtrpgOpenSourceRefV1, 1000), work, completedRef }
 }
 export function ttrpgOpenPressureRuleSourceV1(receipt: TtrpgOpenRuleReceiptV1): TtrpgOpenSourceRefV1 {
   return receipt.inheritedFrom?.originalSourceRef ?? receipt.sourceRef
@@ -240,7 +241,7 @@ export function parseTtrpgOpenPressureSignalV1(value: unknown): TtrpgOpenPressur
   const audience = p.oneOf(s.audience, ['party', 'public'], new SfForwardedCopy2("/source_43083b557397193bbc8744f4",'signal audience')), signalText = p.text(s.signalText, new SfForwardedCopy2("/source_ca2b0dc096726b002d68f2a6",'signal text'))
   if (!definition || definition.audience !== audience || definition.signalText !== signalText) p.fail(new SfForwardedCopy("/source_9fb025b3a81036b3b362c86a",'征兆必须使用冻结作者文本及真实受众'))
   return { sourceRef: parseTtrpgOpenSourceRefV1(s.sourceRef), frontKey, telegraphKey, worldTurn: p.integer(s.worldTurn, new SfForwardedCopy2("/source_fdded5c53164f2a59b194db2",'signal turn')), audience,
-    recipientActorKeys: p.keys(s.recipientActorKeys, 'signal recipients', 1000), signalText, frozenContent: content,
+    recipientActorKeys: p.keys(s.recipientActorKeys, new SfForwardedCopy4("/source_18d327dd1aada1626606ee08",'signal recipients'), 1000), signalText, frozenContent: content,
     contentHash: p.hash(s.contentHash, new SfForwardedCopy2("/source_d679db79c12c776670e5794d",'signal content hash')), runtimeSourceHash: p.hash(s.runtimeSourceHash, new SfForwardedCopy2("/source_989a6139406df94c8ed36b2c",'signal runtime hash')) }
 }
 

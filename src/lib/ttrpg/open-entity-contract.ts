@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -41,7 +42,7 @@ export function parseTtrpgOpenEntityProposalV1(value: unknown): TtrpgOpenEntityP
   if (Object.keys(parameters).length > 32) p.fail(new SfForwardedCopy("/source_43d2c4b359e382afa0726797",'entity parameters: 超过冻结参数上限'))
   return { templateKey: p.key(r.templateKey, new SfForwardedCopy3("/source_f53a15175c76553af326a121",'entity template')), name: p.text(r.name, new SfForwardedCopy2("/source_9b4a92784480d317f5f0e6e7",'entity name'), 300), description: p.text(r.description, new SfForwardedCopy2("/source_7fcc29ff532ab54951ce63fd",'entity description'), 4000),
     parameters: Object.fromEntries(Object.entries(parameters).map(([key, value]) => [p.key(key, new SfForwardedCopy3("/source_1d664e94549ecef761b147fe",'entity parameter')), p.text(value, new SfForwardedCopy2("/source_1669221029899464dc72612a",'entity parameter value'), 1000)])),
-    locationRef: p.nullable(r.locationRef, p.key, 'entity location'), ownerRef: p.nullable(r.ownerRef, p.key, 'entity owner') }
+    locationRef: p.nullable(r.locationRef, p.key, new SfForwardedCopy4("/source_60cc2ccd4f50177d0534d92d",'entity location')), ownerRef: p.nullable(r.ownerRef, p.key, new SfForwardedCopy4("/source_84cd39f6b16d8aed17363027",'entity owner')) }
 }
 export function parseTtrpgOpenEntityPlanV1(value: unknown): TtrpgOpenEntityPlanV1 {
   const plan = parseEntityPlan(value, 1)
@@ -61,10 +62,10 @@ function parseEntityPlan(value: unknown, version: 1 | 2): TtrpgOpenEntityPlan {
   if (typeof r.frozenContentJson !== 'string' || !r.frozenContentJson.trim() || r.frozenContentJson.length > 8000000) p.fail(new SfForwardedCopy("/source_13f5f14f9a0cadc0fffdbd0c",'实体计划缺少完整原冻结定义证据'))
   const proposedRef = parseTtrpgOpenSourceRefV1(r.proposedRef), oracleSourceRef = parseTtrpgOpenSourceRefV1(r.oracleSourceRef)
   if (proposedRef.sessionKey !== oracleSourceRef.sessionKey || oracleSourceRef.sequence >= proposedRef.sequence) p.fail(new SfForwardedCopy("/source_2ee42135c33272db03efc133",'实体计划必须来自同一团局的已提交 Oracle'))
-  const items = p.list(r.items, 'entity plan items', value => {
+  const items = p.list(r.items, new SfForwardedCopy4("/source_805058df13ebd69c0d6f255d",'entity plan items'), value => {
     const row = p.record(value, ['entityKey', 'kind', 'proposal', 'templateHash', 'audience', 'recipientActorKeys'], new SfForwardedCopy2("/source_5b95bb295c1f86f717a365c6",'entity plan item'))
     const kind = p.oneOf(row.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_406f59c4455d1caa8251bafb",'entity kind')), audience = p.oneOf(row.audience, p.AUDIENCES, new SfForwardedCopy2("/source_41d15a67ad9aeb35352ba73c",'entity audience'))
-    const recipientActorKeys = p.keys(row.recipientActorKeys, 'entity recipients', 1000)
+    const recipientActorKeys = p.keys(row.recipientActorKeys, new SfForwardedCopy4("/source_4d65c0dab9865b84d2ae34c1",'entity recipients'), 1000)
     if (audience === 'gm-only' && recipientActorKeys.length || audience === 'private' && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_26bded3a4e1b9e19491f98fa",'实体接收者与受众不一致'))
     const proposal = parseTtrpgOpenEntityProposalV1(row.proposal)
     if (kind === 'location' && (proposal.locationRef !== null || proposal.ownerRef !== null)
@@ -75,9 +76,9 @@ function parseEntityPlan(value: unknown, version: 1 | 2): TtrpgOpenEntityPlan {
     return { entityKey, kind, proposal, templateHash: p.hash(row.templateHash, new SfForwardedCopy2("/source_a4912d218588022e2b003b97",'frozen entity template')), audience, recipientActorKeys }
   }, 3, 1)
   p.unique(items.map(item => item.entityKey), new SfForwardedCopy2("/source_2e6de20bd5c833404e54ee34",'entity identities'))
-  const requiredApprovals = p.list(r.requiredApprovals, 'entity required approvals', value => {
+  const requiredApprovals = p.list(r.requiredApprovals, new SfForwardedCopy4("/source_dc8f53eaf92f7708d1e66c80",'entity required approvals'), value => {
     const row = p.record(value, ['actorKey', 'allowedSeatKeys'], new SfForwardedCopy2("/source_73d6134008412ee19c220395",'entity required approver'))
-    return { actorKey: p.key(row.actorKey, new SfForwardedCopy3("/source_1135d7cc052d9ddeaad71334",'entity affected actor')), allowedSeatKeys: p.keys(row.allowedSeatKeys, 'entity approver seats', 1000, 1) }
+    return { actorKey: p.key(row.actorKey, new SfForwardedCopy3("/source_1135d7cc052d9ddeaad71334",'entity affected actor')), allowedSeatKeys: p.keys(row.allowedSeatKeys, new SfForwardedCopy4("/source_7e9e9b0e8d415095fcf1c85e",'entity approver seats'), 1000, 1) }
   }, 4, 1)
   p.unique(requiredApprovals.map(row => row.actorKey), new SfForwardedCopy2("/source_e403482ccc71a50af3e674d6",'entity affected actors'))
   const body = { schema: p.literal(r.schema, 'storyforge.ttrpg-open-entity-plan', new SfForwardedCopy2("/source_b65da079e431babf90b204d0",'entity plan schema')),
@@ -93,7 +94,7 @@ function parseEntityPlan(value: unknown, version: 1 | 2): TtrpgOpenEntityPlan {
 }
 export function parseTtrpgOpenEntityOperationV1(value: unknown): TtrpgOpenEntityOperationV1 {
   const r = p.record(value, ['plan', 'approvals', 'resolution'], new SfForwardedCopy2("/source_45089ee36fbf6db0f34bfbf5",'entity operation')), plan = parseTtrpgOpenEntityPlan(r.plan)
-  const approvals = p.list(r.approvals, 'entity approvals', value => {
+  const approvals = p.list(r.approvals, new SfForwardedCopy4("/source_100f902aaa6387b3092f9e5a",'entity approvals'), value => {
     const row = p.record(value, ['actorKey', 'approverSeatKey', 'viewerKey', 'decision', 'sourceRef'], new SfForwardedCopy2("/source_cf39338c8f783b12d3fe0d11",'entity approval'))
     const sourceRef = parseTtrpgOpenSourceRefV1(row.sourceRef), actorKey = p.key(row.actorKey, new SfForwardedCopy3("/source_0c7e45a3dc013526b53525fb",'entity approved actor')), approverSeatKey = p.key(row.approverSeatKey, new SfForwardedCopy3("/source_29fb7ab30253978180e7bfa7",'entity actual approver'))
     if (sourceRef.sessionKey !== plan.proposedRef.sessionKey || sourceRef.sequence <= plan.proposedRef.sequence

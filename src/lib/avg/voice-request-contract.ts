@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -61,9 +62,9 @@ export function parseAvgSpeechProtocolV1(value: unknown): AvgSpeechProtocolV1 {
     'outputFormat', 'maximumInputCharacters', 'supportsInstructions', 'maximumInstructionsCharacters', 'speedRange',
   ], new SfForwardedCopy("/source_d696af8ff7266df442a0eacc",'speech protocol'))
   if (row.schema !== 'storyforge.avg.speech-protocol' || row.version !== 1) throw new SfProjectCopyError("/source_d340905787d06792a2e5d89a", '[avg-voice] 语音请求协议版本无效')
-  const voices = avgUnique(avgList(row.voices, 'speech voices', value => {
+  const voices = avgUnique(avgList(row.voices, new SfForwardedCopy2("/source_3998e052e05cdd1f2aeffb33",'speech voices'), value => {
     const voice = avgRecord(value, ['voiceId', 'locales'], new SfForwardedCopy("/source_9d0a2e05d27b262527bc8466",'speech voice'))
-    const locales = avgUnique(avgList(voice.locales, 'speech voice locales', item => avgEnum(item, ['zh-CN'] as const, new SfForwardedCopy("/source_0228de2dbb6f03e4a25b48f7",'voice locale')), 1), item => item, new SfForwardedCopy("/source_038dbd1ce2ce0ede796c7827",'voice locales'))
+    const locales = avgUnique(avgList(voice.locales, new SfForwardedCopy2("/source_b93fa8f2c46101b5980b39e8",'speech voice locales'), item => avgEnum(item, ['zh-CN'] as const, new SfForwardedCopy("/source_0228de2dbb6f03e4a25b48f7",'voice locale')), 1), item => item, new SfForwardedCopy("/source_038dbd1ce2ce0ede796c7827",'voice locales'))
     if (!locales.length) throw new SfProjectCopyError("/source_5fef5529eb216d53df2448d6", '[avg-voice] 音色没有声明当前运行时支持的语言')
     return { voiceId: exactIdentifier(voice.voiceId, new SfProjectCopyText("/source_f5c531d4e510ff71d8693f1d",'speech voice ID')), locales }
   }, 64), voice => voice.voiceId, new SfForwardedCopy("/source_1994266ec8c08d363ae904c7",'speech voice IDs'))

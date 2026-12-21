@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -25,7 +26,7 @@ export function parseTtrpgOpenPublicSituationRequestBasisV1(value: unknown) {
   const read = p.record(r.readEvidence, ['sequence', 'stateHash'], new SfForwardedCopy2("/source_4edc619f0e2009148b16b8db",'public request read'))
   const shared = p.record(r.sharedRequest, ['text', 'inputHash', 'decision'], new SfForwardedCopy2("/source_5bb6d760054b45e257923cc5",'shared request'))
   const delegation = p.record(r.delegation, ['decision', 'maximumCandidates', 'maximumCalls', 'maximumAiActions'], new SfForwardedCopy2("/source_7a8a411dc8dcaec7ddfd205b",'public delegation'))
-  const recipientActorKeys = p.keys(r.recipientActorKeys, 'public recipients', 1000, 1)
+  const recipientActorKeys = p.keys(r.recipientActorKeys, new SfForwardedCopy4("/source_2922fbd3ebeadb1773400c96",'public recipients'), 1000, 1)
   if (recipientActorKeys.join('\n') !== [...recipientActorKeys].sort().join('\n')) p.fail(new SfForwardedCopy("/source_58dd0fb1617b1f13d9f85990",'public recipients: 必须按实际角色排序'))
   // Preserve the actual wire input, including whitespace; normalization must not bless different bytes.
   if (typeof shared.text !== 'string' || !shared.text.trim()) p.fail(new SfForwardedCopy("/source_f0061212d12a751a7fea9eb7",'shared request: 输入为空或过长'))
