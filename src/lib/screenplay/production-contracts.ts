@@ -1,4 +1,5 @@
-import { ScreenplayMessageErrorV1, screenplayDiagnosticLabelV1, screenplayDiagnosticTextV1, screenplayOwnedDiagnosticParamV1 } from '../../i18n/screenplay-diagnostics'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ScreenplayMessageErrorV1, screenplayValidatorLabelV1, screenplayDiagnosticLabelV1, screenplayDiagnosticTextV1, screenplayOwnedDiagnosticParamV1 } from '../../i18n/screenplay-diagnostics'
 import type {
   ScreenplayBeatCandidateV1,
   ScreenplayReviewCategoryV1,
@@ -13,12 +14,12 @@ const BEAT_SCOPES = new Set(['act', 'sequence', 'episode'])
 const REVIEW_CATEGORIES = new Set(['grounding', 'continuity', 'dramaturgy', 'format'])
 const REVIEW_SEVERITIES = new Set(['critical', 'major', 'minor'])
 
-function exactObject(value: unknown, keys: readonly string[], label: string): asserts value is Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ScreenplayMessageErrorV1('msg_3a01c6cda7', { p0: screenplayDiagnosticLabelV1(label) })
+function exactObject(value: unknown, keys: readonly string[], label: string | ProjectCopyText): asserts value is Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ScreenplayMessageErrorV1('msg_3a01c6cda7', { p0: screenplayValidatorLabelV1(label) })
   const actual = Object.keys(value)
   const unknown = actual.filter(key => !keys.includes(key))
   const missing = keys.filter(key => !actual.includes(key))
-  if (unknown.length || missing.length) throw new ScreenplayMessageErrorV1('msg_a771342ab3', { p0: screenplayDiagnosticLabelV1(label), p1: String([...unknown, ...missing].join('、')) })
+  if (unknown.length || missing.length) throw new ScreenplayMessageErrorV1('msg_a771342ab3', { p0: screenplayValidatorLabelV1(label), p1: String([...unknown, ...missing].join('、')) })
 }
 
 function text(value: unknown, label: string, max = 8_000): asserts value is string {
@@ -53,7 +54,7 @@ export const SCREENPLAY_BEAT_CANDIDATE_KEYS_V1 = [
 ] as const
 
 export function assertScreenplayBeatCandidateV1(value: unknown): asserts value is ScreenplayBeatCandidateV1 {
-  exactObject(value, SCREENPLAY_BEAT_CANDIDATE_KEYS_V1, 'Beat')
+  exactObject(value, SCREENPLAY_BEAT_CANDIDATE_KEYS_V1, new ProjectCopyText('/source_ecbcc059d8765d6deadb6361', 'Beat'))
   key(value.stableKey, 'Beat.stableKey'); key(value.sectionKey, 'Beat.sectionKey')
   text(value.sectionTitle, 'Beat.sectionTitle', 500)
   if (!BEAT_SCOPES.has(String(value.scope))) throw new ScreenplayMessageErrorV1('msg_7f8c02672b')
@@ -103,9 +104,9 @@ export function assertScreenplayRewritePatchCandidateV1(value: unknown): asserts
   if (!report.valid) throw new ScreenplayMessageErrorV1('msg_4e5f73f134', { p0: screenplayOwnedDiagnosticParamV1(report.issues.filter(item => item.level === 'error')) })
 }
 
-export function assertCandidateBatchV1<T>(values: unknown, validate: (value: unknown) => asserts value is T, label: string, allowEmpty = false, max = 500): asserts values is T[] {
-  if (!Array.isArray(values) || (!allowEmpty && values.length === 0) || values.length > max) throw new ScreenplayMessageErrorV1('msg_abb22eab45', { p0: screenplayDiagnosticLabelV1(label) })
+export function assertCandidateBatchV1<T>(values: unknown, validate: (value: unknown) => asserts value is T, label: string | ProjectCopyText, allowEmpty = false, max = 500): asserts values is T[] {
+  if (!Array.isArray(values) || (!allowEmpty && values.length === 0) || values.length > max) throw new ScreenplayMessageErrorV1('msg_abb22eab45', { p0: screenplayValidatorLabelV1(label) })
   values.forEach(validate)
   const keys = values.map(value => (value as { stableKey?: string }).stableKey).filter(Boolean)
-  if (keys.length && new Set(keys).size !== keys.length) throw new ScreenplayMessageErrorV1('msg_a6358106df', { p0: screenplayDiagnosticLabelV1(label) })
+  if (keys.length && new Set(keys).size !== keys.length) throw new ScreenplayMessageErrorV1('msg_a6358106df', { p0: screenplayValidatorLabelV1(label) })
 }
