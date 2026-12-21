@@ -1403,7 +1403,7 @@ async function readOpenWorldRuntimeContext(input: AssembleContextInput): Promise
       return readRumors.map(rumor => ((sfRuntimeP0: string, sfRuntimeP1: string) => formatRuntimeContextText(sfRuntimeContextLocale, "/source_221c45771981529d79fe034f", `- ${sfRuntimeP0}｜传闻｜${sfRuntimeP1}`, {p0: sfRuntimeP0, p1: sfRuntimeP1}))(`${(rumor.key)}`, `${(rumor.text)}`))
     })
     const directorContext = directorContextModule.projectTextOpenWorldDirectorContextV1({
-      modules, state: runtime, regionKey: region.key, regionTitle: region.title,
+      modules, state: runtime, regionKey: region.key, regionTitle: region.title, locale: sfRuntimeContextLocale,
     })
     const skillCatalog = skillsModule.createTextOpenWorldSkillCatalogV1(runtimePackage)
     const skillLines = skillCatalog.project({

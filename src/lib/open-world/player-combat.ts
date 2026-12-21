@@ -658,6 +658,7 @@ export function projectTextOpenWorldPlayerCombatV1(input: {
   const encounter = modules.combat.encounters.find(candidate => candidate.key === combat.encounterKey)
     ?? fail(new SfProjectCopyText("/source_84a03ca882bc71dd502c7fae",'战斗遭遇定义缺失'))
   const life = deriveTextOpenWorldLifeProjectionV1({
+    locale,
     runtimePackage: projection.runtimePackage,
     state: projection.state,
     checkpoints: input.checkpoints ? [...input.checkpoints] : [],

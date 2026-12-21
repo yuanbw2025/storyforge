@@ -2650,6 +2650,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                 props.session.id!,
                               );
                               await submitTtrpgActionIntentV2({
+                                locale: getLang(),
                                 sessionId: props.session.id!,
                                 commandId: commandId(
                                   "intent-clarify",
@@ -3203,6 +3204,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                         ? null
                                         : selectedTargetKey;
                                   await submitTtrpgActionIntentV2({
+                                    locale: getLang(),
                                     sessionId: props.session.id!,
                                     commandId: commandId(
                                       "intent",
@@ -4026,6 +4028,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                             props.session.id!,
                           );
                           await commitTtrpgHumanGmNarrationV1({
+                            locale: getLang(),
                             sessionId: props.session.id!,
                             commandId: commandId(
                               "human-gm",
@@ -4126,6 +4129,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                                 props.session.id!,
                               );
                               await commitTtrpgDeterministicFallbackV1({
+                                locale: getLang(),
                                 sessionId: props.session.id!,
                                 commandId: commandId(
                                   "gm-fallback",

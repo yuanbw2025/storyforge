@@ -1,3 +1,4 @@
+import { projectCopyParts } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { formatProjectCopyText as sfRuntimeText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -85,7 +86,7 @@ export function parseTtrpgAuthoredScenarioV1(value: unknown): TtrpgAuthoredScena
     try {
       assertTtrpgNoRestrictedTextV1(value, playerSecrets)
       assertTtrpgNoRestrictedTextV1(value, secrets, authorized)
-    } catch (error) { fail(`${label}: ${error instanceof Error ? error.message : '私密信息校验失败'}`) }
+    } catch (error) { fail(projectCopyParts([label, ': ', error instanceof Error ? error.message : new SfProjectCopyText('/source_9942c38139ba411b2f02bd70', '私密信息校验失败')])) }
   }
   for (const actor of characters) checkPublic(actor.description, `character:${actor.key}.description`)
   for (const clue of clues) assertTtrpgNoRestrictedTextV1(clue.description, playerSecrets)

@@ -1053,36 +1053,36 @@
     },
     {
       "file": "src/lib/feedback/client-support.ts",
-      "sha256": "84caa5f85392fb83ed27de3c46dd9fd145259d244397a7d4c0e3f595b8badcef",
+      "sha256": "08bb8594fc02de9d9e03f77716387cf97742f6039adc42ae532acb694681283b",
       "matches": [
         [
-          83,
-          2887,
-          2896,
+          91,
+          3073,
+          3082,
           "support-protocol",
           "ConditionalExpression",
           "6d612a86bee4b0a659b8b3affd6f1fbcad15c4cbbbbdc4996c6c01c786711a21"
         ],
         [
-          83,
-          2953,
-          2962,
+          91,
+          3139,
+          3148,
           "support-protocol",
           "ConditionalExpression",
           "d598026a9cbc60505f138ce53ac78088d582100c196d0f70c7e2538d4a8d7e10"
         ],
         [
-          83,
-          3017,
-          3024,
+          91,
+          3203,
+          3210,
           "support-protocol",
           "ConditionalExpression",
           "4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed"
         ],
         [
-          83,
-          3027,
-          3034,
+          91,
+          3213,
+          3220,
           "support-protocol",
           "ConditionalExpression",
           "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1"
@@ -1975,28 +1975,28 @@
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
-      "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e",
+      "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9",
       "matches": [
         [
-          945,
-          61703,
-          61709,
+          947,
+          61824,
+          61830,
           "error-kind",
           "commonOracleConfirmationError",
           "1e7dc6d6c16565406afd121a89164b990879f5f47695e03b9c3fd0f07395a4ca"
         ],
         [
-          1014,
-          68453,
-          68461,
+          1016,
+          68574,
+          68582,
           "error-kind",
           "commonOracleConfirmationError",
           "c97ace4c8fef2cee8fa0f3c9f52aab18dbd4f42438afe362ffb8f75ce4c04b84"
         ],
         [
-          1090,
-          76826,
-          76834,
+          1092,
+          76947,
+          76955,
           "error-kind",
           "TtrpgOpenOracleReceiptPendingError",
           "c97ace4c8fef2cee8fa0f3c9f52aab18dbd4f42438afe362ffb8f75ce4c04b84"

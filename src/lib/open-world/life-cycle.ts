@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type {
   ProductRuntimeCheckpoint,
   TextOpenWorldEffectStateV1,
@@ -19,6 +21,7 @@ export function deriveTextOpenWorldLifeProjectionV1(input: {
   runtimePackage: TextOpenWorldRuntimePackageV1
   state: TextOpenWorldEffectStateV1
   checkpoints?: ProductRuntimeCheckpoint[]
+  locale?: LangCode
 }): TextOpenWorldLifeProjectionV1 {
   const modules = parseTextOpenWorldModulesV1(input.runtimePackage)
   validateTextOpenWorldEffectStateV1(input.state, modules)
@@ -27,9 +30,9 @@ export function deriveTextOpenWorldLifeProjectionV1(input: {
   const phase = defeated ? 'defeated' : state.player.health < state.player.maximumHealth ? 'wounded' : 'healthy'
   const harmfulDefinitions = new Set(modules.progression.statuses.filter(status => status.polarity === 'harmful').map(status => status.key))
   const restUnavailableReason = defeated
-    ? '战败后必须选择战前重试、读档或复活。'
+    ? formatProjectCopyText(input.locale, '/source_39ea3322c1edddfc3b1b857d', '战败后必须选择战前重试、读档或复活。')
     : state.combat?.status === 'active'
-      ? '战斗进行中不能休息。'
+      ? formatProjectCopyText(input.locale, '/source_be3adbbd45e0e009919b8669', '战斗进行中不能休息。')
       : null
   const respawnPoints = modules.world.fastTravelPoints.filter(point => point.canRespawn && state.map.unlockedFastTravelPointKeys.includes(point.key)).map(point => ({
     fastTravelPointKey: point.key,

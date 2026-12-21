@@ -1,0 +1,678 @@
+{
+  "schema": "storyforge.i18n.presentation-keys.v1",
+  "roles": {
+    "legacy-author-marker": "Legacy author priority witness. The detector checks saved instructions for this exact substring alongside the full localized author-priority witnesses. Original request text and the legacy detector must remain stable.",
+    "account-kind": "Exception identifier derived from the account error kind. The sign-in view uses the typed kind and retry seconds with the corresponding account translations.",
+    "screenplay-validator-key": "Lookup labels and dynamic stable-key frames passed through screenplayDiagnosticLabelV1. The consumer matches the exact source or a registered field pattern, then renders the field inside the localized validation diagnostic.",
+    "sequence-evidence": "Machine-readable chapter and outline identity detail accompanying a structural sequence conflict. The stable detail records keys and cardinalities for reconciliation.",
+    "pov-projection": "Canonical perspective names for the explicit zh-CN context. Other requests use outlineRulesPovLabel with the captured instruction locale. No author supplied perspective value is rewritten.",
+    "media-replay": "The command and replay reducer use the same empty-reason default in a recorded AVG media failure. The replay fallback must agree with historical events even if the player switched languages.",
+    "portable-reference-evidence": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+    "receipt-refinement": "Zod refinement failure identifiers for the release URL suffix and release-stage invariant. Only validated feedback state is passed to the publication-progress renderer.",
+    "history-compatibility": "Compatibility callback bytes for older history clients. The current screen carries the typed cause and HISTORY_AGENT_FAILURE_KEYS into the recovery renderer instead of presenting this legacy string.",
+    "saved-date-format": "Historical date serialization used for compatibility. Current timeline rendering uses historyYearLabel and current generation has its own locale-specific frames. This function has no UI locale input.",
+    "preparation-source": "Original preparation seed label by mode and the compatibility receipt label. This exact vocabulary identifies the stock prompt. The localized request and result presentation use the registered mode.",
+    "source-plan-purpose": "Versioned purpose values inside the frozen exact-source plan slices. These bind the selected resources to adaptation, product content or deterministic integration. Existing frozen plans retain their source-plan digest.",
+    "system-field-identity": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+    "provider-identity": "Low-level provider exception carries the exact status and original API body. The error name, status, body and wire string belong to the same diagnostic and are never a new translated provider response.",
+    "ledger-source": "Typed item-ledger vocabulary keyed by stored actions. The inventory list and selector read their own locale-bound actionLabels and use the same stable action keys.",
+    "state-context-source": "State category source and two historical context headers. The current state-context reader supplies title, selectiveTitle and translated category labels. Omitted presentation preserves earlier recorded contexts.",
+    "importance-source": "Numeric timeline importance vocabulary. The live list, edit choices and detail view render the selected language through importanceLabels, keyed by stored importance.",
+    "world-section-identity": "Versioned section vocabulary. The release panel selects by section.key and renders sectionCaptions for both label and description."
+  },
+  "files": [
+    {
+      "file": "src/i18n/prompt-evidence.ts",
+      "sha256": "117240fc9836db3544b10f391af0ec306bf53d5fa8b27a9c4b11a98c9a42fb20",
+      "matches": [
+        [
+          13,
+          877,
+          911,
+          "legacy-author-marker",
+          "LEGACY_AUTHOR_PRIORITY_WITNESS_V1",
+          "5e8e6bcb6bbfbc8afea9e02ba506967a7ae0de8cd8d354f62e27aba2ddd39d56"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/account/client-account.ts",
+      "sha256": "3ce81f0ecb939112ed64b7c40fc303d14988cad7530f0947628110ccc88f74ba",
+      "matches": [
+        [
+          96,
+          4865,
+          4889,
+          "account-kind",
+          "super",
+          "9701d15959aa857df412e8d298290e583c7d14d24c4be42895a66ae4955800e6"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/adaptation/analysis.ts",
+      "sha256": "d9e60c634a80021694fef3d73bab20d996653677859c5ff3288b7ae68613e77d",
+      "matches": [
+        [
+          99,
+          5408,
+          5414,
+          "screenplay-validator-key",
+          "assertCandidateShape",
+          "9539934afcd7fc613d85ff1117a99aaf9ed291285644222be65e394959f34ad8"
+        ],
+        [
+          121,
+          6534,
+          6563,
+          "screenplay-validator-key",
+          "assertKnownSourceUnits",
+          "6bda5c106b57d1cc888e88aea07804dbd707c8659f30dc2762c9edda11b403cf"
+        ],
+        [
+          163,
+          8900,
+          8905,
+          "screenplay-validator-key",
+          "assertCandidateShape",
+          "6e06f66abbceae699b77278e7c850b6ade1fee01d90dd55a7d926cfbc4e3930a"
+        ],
+        [
+          179,
+          10202,
+          10230,
+          "screenplay-validator-key",
+          "assertKnownSourceUnits",
+          "447b85fbdaf72366f948e009eaa88cd7742706c33e1a0b82016e359c32426a8b"
+        ],
+        [
+          210,
+          11763,
+          11769,
+          "screenplay-validator-key",
+          "assertCandidateShape",
+          "02a7cdf2bde9419b4bb7c4484af61938219a7a3e98fdc77a004d06f9d72c9cd3"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/chapter-memory/canonical-chapter-sequence.ts",
+      "sha256": "5ea21d661eaa30a645747e2c05d9f8c8f866819ca417d882c20528ce2138d81a",
+      "matches": [
+        [
+          41,
+          1292,
+          1363,
+          "sequence-evidence",
+          "detail",
+          "c634f157df67afe82ede25eef91b21aaf7b44945ef2fb29e6c66fbaa645af48d"
+        ],
+        [
+          53,
+          1717,
+          1797,
+          "sequence-evidence",
+          "detail",
+          "577e30d343a0377078de7451675469463ac7b07d5cad5090f49eb6f921102c69"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/context-builder.ts",
+      "sha256": "ec4676eada54cef99a5a996790b1d9498d24bfac523319c3e8f3e89c1c9e2705",
+      "matches": [
+        [
+          37,
+          1955,
+          1961,
+          "pov-projection",
+          "'first'",
+          "32339cfe97fc725467be037a7054a5bebd0e5f6ec0f4aa7ed15dd2f5296ed488"
+        ],
+        [
+          37,
+          1980,
+          1988,
+          "pov-projection",
+          "'third-limited'",
+          "cb283e2e1216798cc1d3b4cdd1604dfa474ea05217d3dfa9a1f6b10c528e1904"
+        ],
+        [
+          37,
+          2010,
+          2018,
+          "pov-projection",
+          "'third-omniscient'",
+          "ecd366df7461a79beb46fa6c01fcdf00346c0cc0efebffcbc80037f91d92a760"
+        ],
+        [
+          37,
+          2030,
+          2036,
+          "pov-projection",
+          "'second'",
+          "2f926e34705bd6be902ad45e0d6e418730d12c7bf64e6a9840d48e087db92773"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/runtime-commands.ts",
+      "sha256": "1b89920a6fff05f9d55573cdab278f4e3a74f9f9eb03e432e6a4a1485283f54f",
+      "matches": [
+        [
+          115,
+          4802,
+          4809,
+          "media-replay",
+          "BinaryExpression",
+          "e6880fc9213248f59adbe8be59138220fae024d5b14dfa8cdaf00c4c29ab53f4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/runtime.ts",
+      "sha256": "54af7cd7dfbca8c6f40b1c9f942e983a92b5df4baf815a5d588ed893a292e766",
+      "matches": [
+        [
+          254,
+          17774,
+          17781,
+          "media-replay",
+          "BinaryExpression",
+          "e6880fc9213248f59adbe8be59138220fae024d5b14dfa8cdaf00c4c29ab53f4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/export/backup-trust.ts",
+      "sha256": "2d9f6dceaa22be6c2ee4c6b750d657b08032836949c50641b3c97541ebaf7ac4",
+      "matches": [
+        [
+          168,
+          8348,
+          8358,
+          "portable-reference-evidence",
+          "report",
+          "2b8df9e05eabb9fbbc2a30e345af588fe763d620643762a39948555e509d7c21"
+        ],
+        [
+          188,
+          9348,
+          9358,
+          "portable-reference-evidence",
+          "report",
+          "2b8df9e05eabb9fbbc2a30e345af588fe763d620643762a39948555e509d7c21"
+        ],
+        [
+          170,
+          8507,
+          8520,
+          "portable-reference-evidence",
+          "report",
+          "0dab0a7775df0f9db6c398080c8c4871758ddca4c677725cdfb22ee1affe74c2"
+        ],
+        [
+          181,
+          8958,
+          8970,
+          "portable-reference-evidence",
+          "report",
+          "c615efb1af776592f37db1c10d90cf7df84217332ec2f3a82f244530f541ddb0"
+        ],
+        [
+          194,
+          9634,
+          9643,
+          "portable-reference-evidence",
+          "report",
+          "18eb89bb244efe2ea79de9a34b800b5ac7caf87693409c26e21fcbff62df4f0d"
+        ],
+        [
+          199,
+          9834,
+          9846,
+          "portable-reference-evidence",
+          "report",
+          "f4045fd52677008fcccbc8d5e735137a6bd88945320d812ae2162ba701abc3d9"
+        ],
+        [
+          207,
+          10260,
+          10276,
+          "portable-reference-evidence",
+          "report",
+          "8c8c1f68b2457c4a940720ab79bb1463255e6dbb6ec60a1659d9ca97dbab0a10"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-export.ts",
+      "sha256": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+      "matches": [
+        [
+          228,
+          13793,
+          13809,
+          "portable-reference-evidence",
+          "review.preserve",
+          "553be9507b280d72a4b80b1ad005d6afc3cef6ebc2fc7a1fbf495a7d84b02911"
+        ],
+        [
+          235,
+          14174,
+          14187,
+          "portable-reference-evidence",
+          "review.preserve",
+          "602b7b55139dc8acec475f80f548b22cb57d50e5e9319332b5c9732f4c18c394"
+        ],
+        [
+          263,
+          15697,
+          15720,
+          "portable-reference-evidence",
+          "review.preserve",
+          "444b74d6d76387c1cf0d248ed565e0ba7d7689d853899e65ad9ba916bc9f1fe3"
+        ],
+        [
+          285,
+          17103,
+          17119,
+          "portable-reference-evidence",
+          "review.preserve",
+          "325558a463291acab25a2cf6f02a118ebc4d52e12387b8d34ebd8f8a0fbd5f26"
+        ],
+        [
+          291,
+          17431,
+          17446,
+          "portable-reference-evidence",
+          "review.preserve",
+          "0ebfa15000d3a045d117a8d5c76c84cc69ac875ffda98da23bf6e997a5d458df"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/feedback/followup-contract.ts",
+      "sha256": "08aa85f215570e11d9f6e955c27e98dcc11f2e34dcee365aa3ad76aad8759bd2",
+      "matches": [
+        [
+          13,
+          1052,
+          1074,
+          "receipt-refinement",
+          "z.object({\n  tag: z.string().regex(/^v\\d+\\.\\d+\\.\\d+$/), sourceSha: z.string().regex(/^[a-f0-9]{40}$/), fixSha: z.string().regex(/^[a-f0-9]{40}$/),\n  url: z.string().regex(/^https:\\/\\/github\\.com\\/yuanbw2025\\/storyforge\\/releases\\/tag\\/v\\d+\\.\\d+\\.\\d+$/),\n  publishedAt: z.string().datetime(), verifiedAt: z.string().datetime(), runId: z.number().int().positive(),\n  distributions: z.array(z.enum(['desktop', 'android', 'portable', 'web'])).min(1).max(4),\n  platforms: z.array(z.enum(['Windows','macOS','Linux','Android','iOS','Other'])).min(1).max(6),\n}).strict().refine",
+          "704e52f3e1affc9bdad54a582fd4aedf33ed5c128ce73c7e13574c328429447e"
+        ],
+        [
+          17,
+          1486,
+          1506,
+          "receipt-refinement",
+          "z.object({\n  revision: z.number().int().nonnegative(), stage: z.enum(feedbackStages), message: z.string().min(1).max(800), issueUrl,\n  updatedAt: z.number().finite().nonnegative(), expiresAt: z.number().finite().positive(), release: release.optional(),\n}).strict().refine",
+          "e89b799d10f3e1c6b8080a2139015db12c734816d614fcf4b343f6e1068c93e5"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/history/ui-errors.ts",
+      "sha256": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
+      "matches": [
+        [
+          32,
+          1535,
+          1579,
+          "history-compatibility",
+          "ReturnStatement",
+          "c95f25aad3482684c275d41b9108047da01b53843bde719af62721c8ad3779b2"
+        ],
+        [
+          35,
+          1740,
+          1783,
+          "history-compatibility",
+          "ReturnStatement",
+          "52673ce1780fd223edba3f56ccbd727ff3be50f79f2e975d39f0946b252c9594"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/history/year-format.ts",
+      "sha256": "4ce2404730fbc8a1b35b956e57a1150a393312dbeb271eb8ccdb828862d9bf35",
+      "matches": [
+        [
+          6,
+          328,
+          342,
+          "saved-date-format",
+          "ConditionalExpression",
+          "bc5e5dbc127d452215219604538d0b583d5fd092af9951f85c3d4db9c1474b42"
+        ],
+        [
+          6,
+          345,
+          370,
+          "saved-date-format",
+          "ConditionalExpression",
+          "436fbe63a4d935879ba50825431e420fc3cb768a09436f15bd30a7b36d1d6aa5"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/inspiration/preparation-contract.ts",
+      "sha256": "67497fd2f5807afb84d79e55350b9376f7ec8077fef7df5b79ec0a1ea5628d24",
+      "matches": [
+        [
+          31,
+          1596,
+          1602,
+          "preparation-source",
+          "INSPIRATION_PREPARATION_LABELS.organize",
+          "a7b2ee9cf8075bb54049ea95597cf630b2bd1a479e920f355f2ee3fda07af467"
+        ],
+        [
+          31,
+          1613,
+          1619,
+          "preparation-source",
+          "INSPIRATION_PREPARATION_LABELS.compare",
+          "8716a6beef9305836f5f72a5ff459a08203936363d39da561bc7614427682c95"
+        ],
+        [
+          31,
+          1629,
+          1635,
+          "preparation-source",
+          "INSPIRATION_PREPARATION_LABELS.deepen",
+          "16808d690514eced9ce9a95298bc4957244cd5444896e7811cfcd178e279f1ac"
+        ],
+        [
+          32,
+          1656,
+          1667,
+          "preparation-source",
+          "'position-open'",
+          "f84b74f752551498ab6720010cc184c0668afd486b4fb9a7ef005293fc137aef"
+        ],
+        [
+          32,
+          1689,
+          1700,
+          "preparation-source",
+          "'position-defined'",
+          "cf7e398028270e11ea26f791e1518f026d2071eb266285f652d51c11cf9afcc2"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product/exact-source-contracts.ts",
+      "sha256": "669519a080dce1f522ea932e54bc3cf7722c8be8e7f0747c295b1cfc776d0952",
+      "matches": [
+        [
+          153,
+          11317,
+          11335,
+          "source-plan-purpose",
+          "body.exact.slices.purpose",
+          "2358fb696915ff291e8e6608fae3f7229172f7de0bc5cc36b272c37cf74355bc"
+        ],
+        [
+          154,
+          11400,
+          11420,
+          "source-plan-purpose",
+          "body.exact.slices.purpose",
+          "c6bbe98a49fbcab4495e3fbda4670a50717b1cd0291bb04a2671b7d9f7953f84"
+        ],
+        [
+          155,
+          11486,
+          11506,
+          "source-plan-purpose",
+          "body.exact.slices.purpose",
+          "faa3426a5c4177237355a5da986f3484374d3df1494d5d887b87fb03e89df019"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "sha256": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "matches": [
+        [
+          7,
+          503,
+          512,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.label",
+          "8abba0379a60d1217b36eab9db12609f80c4ad820fe21058791f0ba4d97998b1"
+        ],
+        [
+          7,
+          527,
+          556,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.placeholder",
+          "b2fd32e70b88cb2e265ae0b176157b4d9df7a1aac1582db293c68250bbdf64a0"
+        ],
+        [
+          8,
+          595,
+          601,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.label",
+          "cf70af7f82a88b59756ef09946b3ba52c80207d1b27f39186ffdd93733854832"
+        ],
+        [
+          8,
+          616,
+          641,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.placeholder",
+          "2b082e1459b8a6f25fa1f3dbc9c2c6f2011b0df8636eceba3a6bef949a5654b3"
+        ],
+        [
+          9,
+          677,
+          684,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.label",
+          "31eb0e9acf6b32dddc52c0351c7c75a50f31acd97e22ea7aebf74f737cbf00f0"
+        ],
+        [
+          9,
+          699,
+          732,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.placeholder",
+          "ebc379482cc47c1d65fb2e3c67499e115ac2599223220082d6ea9f87399ed69b"
+        ],
+        [
+          10,
+          767,
+          774,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.label",
+          "45617676592fecffb5bf25c731b8a7c179c60b8259fe25f295823051f168730e"
+        ],
+        [
+          10,
+          789,
+          822,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.placeholder",
+          "f9a21be3a44363a35825ba5fea80af0c738a694da6f7f7d5c51408b0629e2bdc"
+        ],
+        [
+          11,
+          865,
+          876,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.label",
+          "c07c185c7e33fa94d82124dcb032f6f826c5750c183b521185b4bdbd31a06d47"
+        ],
+        [
+          11,
+          891,
+          918,
+          "system-field-identity",
+          "SYSTEM_FICTION_ELEMENT_FIELDS.placeholder",
+          "48bf9070b3d104a6303b2d6a23decf2bbe9c8c27a5efd3402ad2e621bd5154b9"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/registry/field-registry.ts",
+      "sha256": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c",
+      "matches": []
+    },
+    {
+      "file": "src/lib/types/ai.ts",
+      "sha256": "7135672ce5a2c785aee02c9945e3b1844c1e8882b7ad995de1e601a22171eaa1",
+      "matches": [
+        [
+          77,
+          1929,
+          1964,
+          "provider-identity",
+          "super",
+          "d9b47b8b51664904fbeb72de34e36a1a419461f36854e0bdd71ae8cf3d2a50b3"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/types/item-ledger.ts",
+      "sha256": "1f872ad1e911e26a5b5611166f1f1066d99ec4b4f3f2fd2d761db5a42f73bb15",
+      "matches": [
+        [
+          18,
+          454,
+          458,
+          "ledger-source",
+          "ITEM_LEDGER_ACTION_LABELS.gain",
+          "614b43059f310b31d06de5baea61a2ba411a2ab7fea16e62842dda62527bb4c1"
+        ],
+        [
+          19,
+          471,
+          475,
+          "ledger-source",
+          "ITEM_LEDGER_ACTION_LABELS.consume",
+          "0214e71438a47cd0d459b3a050c238fb335608a7b11d71f09126dd1d3f6485c7"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/types/state-card.ts",
+      "sha256": "0db5b29790f07e1156b2b6c5979fc8b69714e8a8d90904a2a7ac4631f81a5f18",
+      "matches": [
+        [
+          12,
+          491,
+          495,
+          "state-context-source",
+          "STATE_CATEGORY_LABELS.character",
+          "c47b54e84e79d77fcdfe73e00633b201671bffd0700ef8052faae4a19bfaae77"
+        ],
+        [
+          13,
+          510,
+          514,
+          "state-context-source",
+          "STATE_CATEGORY_LABELS.location",
+          "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+        ],
+        [
+          14,
+          529,
+          533,
+          "state-context-source",
+          "STATE_CATEGORY_LABELS.item",
+          "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91"
+        ],
+        [
+          15,
+          548,
+          552,
+          "state-context-source",
+          "STATE_CATEGORY_LABELS.faction",
+          "289ae58790a76428e4441010bf9f078c5b93274e6738efd77aa1669198cc1fc5"
+        ],
+        [
+          16,
+          567,
+          571,
+          "state-context-source",
+          "STATE_CATEGORY_LABELS.event",
+          "c560201b331c54435b445baebe03b8922d6ef6a80065411ed3f379eb8bef9848"
+        ],
+        [
+          146,
+          5114,
+          5123,
+          "state-context-source",
+          "BinaryExpression",
+          "ba49c0a2cb21e10a2105d2575c79b21ed827615c7d8e0fdcee91ab2b5bc41d39"
+        ],
+        [
+          210,
+          7281,
+          7296,
+          "state-context-source",
+          "BinaryExpression",
+          "44e76d492109b381dab68400d9c55c5b90e169d15f1dbcfe62856c4ee9997c2b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/types/story-timeline.ts",
+      "sha256": "c114e259288e49c0512303410ce8746b88832d69aac76ea269048ab572a36d35",
+      "matches": [
+        [
+          14,
+          385,
+          389,
+          "importance-source",
+          "1",
+          "9bbf579ed2e0d1d5f4dc5db067c1aaafa597f1df4de4ce2899ca3368ceba42f2"
+        ],
+        [
+          15,
+          396,
+          400,
+          "importance-source",
+          "2",
+          "a8cd9642aa48cd9f9b9a577aad43561b97ebbed185d85f332a4fa6cb9e517ad4"
+        ],
+        [
+          16,
+          407,
+          411,
+          "importance-source",
+          "3",
+          "6dbda89fdbd123b26aad4c07347c0c581e435ba69fb2a5b5885a62ecaa775651"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "sha256": "7cc437be39edb945a818605166e759d8edaca2fe9ee65f3e35d5cb70f32b9498",
+      "matches": [
+        [
+          44,
+          2399,
+          2405,
+          "world-section-identity",
+          "WORLD_RELEASE_SECTIONS.label",
+          "14bfa8541f40a08eaec041debbc75401ac55793b60c2a842a122ef4bc066740e"
+        ],
+        [
+          46,
+          2549,
+          2555,
+          "world-section-identity",
+          "WORLD_RELEASE_SECTIONS.label",
+          "8e5b85f98e5f08ff89df643de1c0962ee7aca763eba7c07d1a516cb321a60c9d"
+        ]
+      ]
+    }
+  ]
+}

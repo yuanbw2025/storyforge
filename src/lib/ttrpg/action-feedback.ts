@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -187,6 +189,7 @@ export function assertTtrpgFeedbackOutcomeConsistentV2(
 }
 
 export function createTtrpgActionReceiptV2(input: {
+  locale?: LangCode;
   state: ProductRuntimeState;
   campaign: TtrpgCampaignContentV1;
   rulePack: RulePackV1;
@@ -404,18 +407,18 @@ export function createTtrpgActionReceiptV2(input: {
           actorKey: observer.actorKey,
           responsePolicy: observer.responsePolicy,
           visibleFacts: [
-            `${actorName}在当前场景中观察到了「${input.action.name}」的可见结果。`,
+            ((p0, p1) => formatProjectCopyText(input.locale, '/source_831f4f174e8d69c44b916f54', `${p0}在当前场景中观察到了「${p1}」的可见结果。`, { p0, p1 }))(`${(actorName)}`, `${(input.action.name)}`),
           ],
-          motivation: "真人玩家保留角色发言、内心、资源和移动的全部决定权。",
+          motivation: formatProjectCopyText(input.locale, '/source_ebd58506bb7b4fda55c1c6d9', "真人玩家保留角色发言、内心、资源和移动的全部决定权。"),
           reactionType: "prompt-human",
           proposedActionKey: reactionActionKey,
           targetKey: input.actorKey,
           rulePrerequisites: reactionActionKey
-            ? ["等待该真人明确确认是否消耗反应与相关资源。"]
-            : ["等待该真人决定是否给出非机械角色反馈。"],
+            ? [formatProjectCopyText(input.locale, '/source_6c77522d1b79a251737fc92b', "等待该真人明确确认是否消耗反应与相关资源。")]
+            : [formatProjectCopyText(input.locale, '/source_b1154499704afbef729bcb42', "等待该真人决定是否给出非机械角色反馈。")],
           publicReactionText: null,
           visibility: "player-private",
-          reasonIfNoReaction: "系统与 KP 不得代演该真人角色。",
+          reasonIfNoReaction: formatProjectCopyText(input.locale, '/source_000287d7095d80bd32ff1e60', "系统与 KP 不得代演该真人角色。"),
         };
       }
       const threatenedSecret = clueRelevant && template.role === "npc";
@@ -438,9 +441,9 @@ export function createTtrpgActionReceiptV2(input: {
         actorKey: observer.actorKey,
         responsePolicy: observer.responsePolicy,
         visibleFacts: [
-          `${actorName}在当前场景中观察到了「${input.action.name}」的可见结果。`,
+          ((p0, p1) => formatProjectCopyText(input.locale, '/source_831f4f174e8d69c44b916f54', `${p0}在当前场景中观察到了「${p1}」的可见结果。`, { p0, p1 }))(`${(actorName)}`, `${(input.action.name)}`),
           ...(input.targetKey === observer.actorKey
-            ? ["该角色是行动的直接目标。"]
+            ? [formatProjectCopyText(input.locale, '/source_9a40da408bebae8a4dcaae61', "该角色是行动的直接目标。")]
             : []),
         ],
         motivation,
@@ -452,17 +455,17 @@ export function createTtrpgActionReceiptV2(input: {
         proposedActionKey: reactionActionKey,
         targetKey: input.actorKey,
         rulePrerequisites: reactionActionKey
-          ? ["规则行动、目标、反应预算与资源必须再次通过 RulePack 裁决。"]
-          : ["当前没有自动提交的机械反应；这里只生成角色反应候选。"],
+          ? [formatProjectCopyText(input.locale, '/source_eb073a90da45fdcf0366c4b3', "规则行动、目标、反应预算与资源必须再次通过 RulePack 裁决。")]
+          : [formatProjectCopyText(input.locale, '/source_171b37d6008d3549ddc6703b', "当前没有自动提交的机械反应；这里只生成角色反应候选。")],
         publicReactionText: automatic
           ? threatenedSecret
-            ? `${actorName}察觉调查触及自己关切的资料，立即收拢现场物件，并显露出转移话题或阻止继续翻查的意图。`
-            : `${actorName}根据自己在场看到的结果调整了姿态；任何机械介入仍须另行裁决。`
+            ? ((p0) => formatProjectCopyText(input.locale, '/source_ad13a516b975e64f7a6516c5', `${p0}察觉调查触及自己关切的资料，立即收拢现场物件，并显露出转移话题或阻止继续翻查的意图。`, { p0 }))(`${(actorName)}`)
+            : ((p0) => formatProjectCopyText(input.locale, '/source_2237589508e46f3275b454e3', `${p0}根据自己在场看到的结果调整了姿态；任何机械介入仍须另行裁决。`, { p0 }))(`${(actorName)}`)
           : null,
         visibility: automatic ? "gm-only" : "player-private",
         reasonIfNoReaction: automatic
           ? null
-          : `响应权限为 ${observer.responsePolicy}，不允许自动代演。`,
+          : ((p0) => formatProjectCopyText(input.locale, '/source_2b3ed0c6f4fa00c2ff74eac0', `响应权限为 ${p0}，不允许自动代演。`, { p0 }))(`${(observer.responsePolicy)}`),
       };
     });
   const actorItems = ownedItems(input.state, input.actorKey);
@@ -1132,6 +1135,7 @@ export function parseTtrpgActionReceiptV2(
 
 export function createDeterministicGmSynthesisFrameV2(
   receipt: TtrpgRuntimeActionReceiptV2,
+  locale?: LangCode,
 ): TtrpgRuntimeGmSynthesisFrameV2 {
   const candidateByActor = new Map(
     receipt.context.reactionCandidates.map((candidate) => [
@@ -1161,13 +1165,13 @@ export function createDeterministicGmSynthesisFrameV2(
             observer.responsePolicy === "observe-only"
               ? null
               : (candidate?.publicReactionText ??
-                "该角色已观察到结果；其具体反应必须遵守角色目标、已知信息和当前场景。"),
+                formatProjectCopyText(locale, '/source_6c325f3ecef65a72ab0b7cdc', "该角色已观察到结果；其具体反应必须遵守角色目标、已知信息和当前场景。")),
         };
       }),
     sceneUpdate: receipt.sceneConsequence,
     worldUpdate: receipt.worldConsequence,
     nextPrompts: receipt.suggestedNextActionKeys.map(
-      (actionKey) => `可考虑行动：${actionKey}`,
+      (actionKey) => ((p0) => formatProjectCopyText(locale, '/source_597ff45f249387597c5e79bb', `可考虑行动：${p0}`, { p0 }))(`${(actionKey)}`),
     ),
   };
 }

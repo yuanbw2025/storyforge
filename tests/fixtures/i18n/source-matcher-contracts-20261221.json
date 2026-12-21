@@ -3046,7 +3046,7 @@
     },
     {
       "file": "src/lib/open-world/creator-production-preflight.ts",
-      "sha256": "f0bfa346342004c106703513bff33fc4529c294c86c177e0ffbd071069c95717",
+      "sha256": "f5ee77b730512dd24fb17bea14c869b278d225f575d995372e6788dd1be1d5b6",
       "matches": [
         {
           "line": 926,
@@ -3066,7 +3066,7 @@
     },
     {
       "file": "src/lib/open-world/player-combat.ts",
-      "sha256": "e23be5631064008bc8b1b2267c8bc3238ccfa5627c0de1fdc9b934029c477b7a",
+      "sha256": "87ecc620334b3fe1fdb01210f36bf4e247113e2c00d503f140204ba9b11b3e46",
       "matches": [
         {
           "line": 501,
@@ -5291,31 +5291,31 @@
     },
     {
       "file": "src/lib/ttrpg/action-feedback.ts",
-      "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e",
+      "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9",
       "matches": [
         {
-          "line": 155,
+          "line": 157,
           "owner": "assertTtrpgFeedbackOutcomeConsistentV2",
           "role": "regexp",
           "group": "input",
           "digest": "01d96cb3bc0dcfab2f7a5dc446209c444381a85a10d2100816a6299db6bde14c"
         },
         {
-          "line": 159,
+          "line": 161,
           "owner": "assertTtrpgFeedbackOutcomeConsistentV2",
           "role": "regexp",
           "group": "input",
           "digest": "80fc98020c0004a0aaa2cbb1749c13486a9a5c2e13f97902561a2c797e4d3bf9"
         },
         {
-          "line": 163,
+          "line": 165,
           "owner": "assertTtrpgFeedbackOutcomeConsistentV2",
           "role": "regexp",
           "group": "input",
           "digest": "4337920cd5070e9a6d276c92d3950db75621f420590e521f41854bc51aea8bb3"
         },
         {
-          "line": 247,
+          "line": 250,
           "owner": "createTtrpgActionReceiptV2",
           "role": "regexp",
           "group": "input",
