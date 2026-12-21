@@ -72,7 +72,7 @@ function boolean(value: unknown, label: string | SfProjectCopyFragment): boolean
 
 function strings(value: unknown, label: string | SfProjectCopyFragment, maximum = 100, allowEmpty = true): string[] {
   if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length === 0)) {
-    fail(((sfDetailP08,sfDetailP14)=>new SfProjectCopyText("/source_fe0290a5398ab49eb88ee602",`${sfDetailP08} 必须是${sfDetailP14}数组`,{p0:sfDetailP08,p1:sfDetailP14}))(sfCopyParameter(label),sfCopyParameter(allowEmpty ? '有界' : '非空有界')))
+    fail(((sfDetailP08,sfDetailP14)=>new SfProjectCopyText("/source_fe0290a5398ab49eb88ee602",`${sfDetailP08} 必须是${sfDetailP14}数组`,{p0:sfDetailP08,p1:sfDetailP14}))(sfCopyParameter(label),sfCopyParameter(allowEmpty ? new SfProjectCopyText('/source_67ad35694b625fd2dcb5368a', '有界') : new SfProjectCopyText('/source_7acbc60eeb6cec31ccfd640f', '非空有界'))))
   }
   const result = value.map((item, index) => text(item, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]), 2_000))
   if (new Set(result).size !== result.length) fail(((sfDetailP09)=>new SfProjectCopyText("/source_af2e07fcd1ac22b98f055c1c",`${sfDetailP09} 不得重复`,{p0:sfDetailP09}))(sfCopyParameter(label)))

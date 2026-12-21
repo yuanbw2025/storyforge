@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -195,7 +196,7 @@ function translatedMediaBrief(
       productType: 'avg',
       // This Brief only adapts the shared media transport. The actor-specific
       // identity remains in each accepted P10 slot prompt and sceneTag.
-      playerRole: '已验收文字开放世界角色；具体身份以对应媒资槽的冻结描述为准',
+      playerRole: formatProjectCopyText(brief.instructionLocale, '/source_5f32fafb7704a32754345d39', '已验收文字开放世界角色；具体身份以对应媒资槽的冻结描述为准'),
     },
     source: {
       ...translated.source,

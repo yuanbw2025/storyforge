@@ -2,7 +2,7 @@
   "schema": "storyforge.i18n.artifact-captions.v1",
   "source": {
     "path": "src/lib/open-world/creator-artifact-governance.ts",
-    "sha256": "4104da307083fcc80f9b7be1a5123df4037cb5b7b03f5995f579d421b33d8ae2"
+    "sha256": "df28fc247e70af2a4b69a2c95dc2d78ac6790bf59fd627a49189e49c09f22670"
   },
   "generatorHash": "d4cd6d06a3e10fc0924ed183969af8235e7f8c41f35e408d19e0a4b2173d20f2",
   "runtime": {

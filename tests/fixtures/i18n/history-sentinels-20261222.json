@@ -1,0 +1,77 @@
+{
+  "schema": "storyforge.i18n.history-sentinels.v1",
+  "roles": {
+    "legacy-action-name": "Retained action tags inside the legacy callback. The native history consumer receives the typed cause and a HISTORY_AGENT_FAILURE_KEYS identity.",
+    "legacy-date-sentinel": "Original finite date sentinels for callers of formatHistoricalYear. The timeline uses historyYearLabel and the generation path supplies its own locale."
+  },
+  "files": [
+    {
+      "file": "src/lib/history/ui-errors.ts",
+      "sha256": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
+      "matches": [
+        [
+          34,
+          1654,
+          1658,
+          "legacy-action-name",
+          "labels.generation",
+          "1ad1463fe16fc2a6464a3a801f2ec7896a94198bf296b3eb3d8b6620419414a4"
+        ],
+        [
+          34,
+          1670,
+          1674,
+          "legacy-action-name",
+          "labels.adoption",
+          "36f33adaf0942634a8ece1eec4a6f30d44dec73e1ef8704b29d983a57f2e09ae"
+        ],
+        [
+          34,
+          1687,
+          1691,
+          "legacy-action-name",
+          "labels.rejection",
+          "136de7a8c46fc8031b2243ef930866dba2e3bb42984596cb4e31824a0d050371"
+        ],
+        [
+          34,
+          1700,
+          1704,
+          "legacy-action-name",
+          "labels.retry",
+          "b8784c8dd5636ff231b121892144e4a3977d5b874f21934c53f850cde7bac0ea"
+        ],
+        [
+          34,
+          1715,
+          1719,
+          "legacy-action-name",
+          "labels.abandon",
+          "e7f51b070effdbe91ef57e73bf05796afd5d6ab5c2b9b5bd0a02d3523dd9982a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/history/year-format.ts",
+      "sha256": "4ce2404730fbc8a1b35b956e57a1150a393312dbeb271eb8ccdb828862d9bf35",
+      "matches": [
+        [
+          4,
+          268,
+          275,
+          "legacy-date-sentinel",
+          "ReturnStatement",
+          "a3bc7a7f147c9dfd6b4107a246236dfe5f6bb8b868797b4c59976f9a708445d5"
+        ],
+        [
+          5,
+          301,
+          307,
+          "legacy-date-sentinel",
+          "ReturnStatement",
+          "f017f1b2564b2868425e76a7b4165068058e70534af06f365863ee720e4617b3"
+        ]
+      ]
+    }
+  ]
+}
