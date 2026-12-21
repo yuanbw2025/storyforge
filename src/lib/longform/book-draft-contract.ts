@@ -1,5 +1,5 @@
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { projectCopyParts, ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfMainConcatError } from "../../i18n/project-copy-value"
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfMainText } from "../../i18n/project-copy-value"
@@ -67,10 +67,10 @@ function requireFields(row: Record<string, unknown>, keys: readonly string[], la
   if (missing.length) throw ((sfMainDiagP0,sfMainDiagP1)=>new SfMainConcatError("/source_301f3fdc38e01820d4ea364e", `${sfMainDiagP0}缺少必填字段 ${sfMainDiagP1}。`, {p0:sfMainDiagP0,p1:sfMainDiagP1}))(sfCopyParameter(label),`${(missing.join('、'))}`)
 }
 
-function textFields<K extends string>(value: unknown, keys: readonly K[], label: string) {
+function textFields<K extends string>(value: unknown, keys: readonly K[], label: string | SfProjectCopyFragment) {
   const row = object(value, label)
   requireFields(row, keys, label)
-  return Object.fromEntries(keys.map(key => [key, text(narrativeText(row[key]), label + ' ' + key)])) as Record<K, string>
+  return Object.fromEntries(keys.map(key => [key, text(narrativeText(row[key]), projectCopyParts([label, ' ', key]))])) as Record<K, string>
 }
 
 function bookOutput<T>(raw: string, schemaId: string, root: 'object' | 'array', parse: (value: unknown) => T) {
@@ -132,8 +132,8 @@ export function parseBookFoundation(raw: string, volumeCount: number) {
     }
     return {
       title: text(row.title, new SfProjectCopyText("/source_f409505430bd54decc76c6ce",'书名')), worldview, characters, storyArcs,
-      history: textFields(row.history, BOOK_HISTORY_FIELDS, '历史'),
-      storyCore: textFields(row.storyCore, BOOK_STORY_FIELDS, '故事核心'),
+      history: textFields(row.history, BOOK_HISTORY_FIELDS, new SfProjectCopyText('/source_ed765ef62edc158375a13c2d', '历史')),
+      storyCore: textFields(row.storyCore, BOOK_STORY_FIELDS, new SfProjectCopyText('/source_d6a46897afa83acc4a2219e3', '故事核心')),
     }
   })
 }

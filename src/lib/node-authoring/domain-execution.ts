@@ -1,5 +1,5 @@
 import { getProjectCopy } from '../../i18n/project-copy-browser'
-import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { formatProjectCopyText, ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
 import { parseStoryArcInstructionLanguageV1, StoryArcInstructionErrorV1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
@@ -819,7 +819,7 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
 
 export function proseAuthoringRequestV1(node: AuthoringNodeInstance, locale?: LangCode) {
   const configuredTitle = configText(node, 'chapterTitle')
-  const baseRequest = requestFor(node, '根据当前章纲生成正文。')
+  const baseRequest = requestFor(node, formatProjectCopyText(locale, '/source_e60d8ce33173a509c2837d2c', '根据当前章纲生成正文。'))
   const authorRequest = configuredTitle && !baseRequest.includes(configuredTitle)
     ? getProjectCopy(locale).text('/source_434b0c96435835f188e8465b', { p0: baseRequest, p1: configuredTitle })
     : baseRequest

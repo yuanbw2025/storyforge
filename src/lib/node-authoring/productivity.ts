@@ -117,7 +117,7 @@ export function groupAuthoringNodes(
     ...graph,
     nodes: graph.nodes.map(node => nodeIds.has(node.id) ? { ...node, groupId: id } : node),
     groups: [...(graph.groups ?? []), { id, ...(title === undefined && options.locale !== undefined
-      ? newAuthoringGroupTextV1(options.locale) : { title: title ?? '节点分组' }) }],
+      ? newAuthoringGroupTextV1(options.locale) : { title: title ?? newAuthoringGroupTextV1('zh-CN').title }) }],
   }
 }
 

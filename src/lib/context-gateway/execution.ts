@@ -1,4 +1,4 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { joinProjectCopyMessages, ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 import { prepareRegisteredContextLocale, registeredContextTranslator } from '../../i18n/registered-context'
 import { verifiedResourcePresentationMetadataV1, verifiedResourceReadPresentationV1, verifyResourcePresentationEvidenceV1, type ResourcePresentationEvidenceV1 } from './resource-presentation'
@@ -498,14 +498,14 @@ export async function executeContextGatewayV1(
   const initialHardFailure = hardFailure(selector.sufficiency)
   if (initialHardFailure) {
     const omission = [...selector.omitted, ...catalog.omitted].find(item => initialHardFailure.id.endsWith(item.resourceKey))
-    fail('hard-sufficiency', [
+    fail('hard-sufficiency', joinProjectCopyMessages([
       initialHardFailure.id,
       initialHardFailure.reasonCode,
       omission ? `omitted=${omission.reasonCode}` : '',
       omission?.reasonCode === 'author-disabled'
-        ? '必读资料或其实际依赖已被作者停用；请在“资料与检索库”恢复启用，或明确调整本次任务后重新准备上下文。'
+        ? new SfProjectCopyText('/source_a6c38b58e8154c92c520d2d5', '必读资料或其实际依赖已被作者停用；请在“资料与检索库”恢复启用，或明确调整本次任务后重新准备上下文。')
         : '',
-    ].filter(Boolean).join(':'))
+    ].filter(Boolean), ':'))
   }
 
   const mandatoryInputKeys = new Set(input.mandatoryResourceKeys ?? [])
