@@ -79466,6 +79466,90 @@
           "sha256": "2e87b096aeb341cb09de5cf537f2a2d87da45e4e8ef21085aae7dc39b01e2660"
         }
       ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/judge.ts",
+      "contentHash": "3dc88dc8777b6ece2e1043739369df77b873ab00938b6a62d1205821c0f4dac8",
+      "literalHash": "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The second argument goes directly to the DOMException name parameter. TimeoutError and NotFoundError are standard names for programmatic error decisions and DOMException.code. The first argument already supplies the localized message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/exception-names-20261221.json",
+          "sha256": "44abc747e2907698409d2bcffdf5bff76fa96959d2cbcfe42bbc93190b4ffa6b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/feedback/client-telemetry.ts",
+      "contentHash": "13d8158742ffe3f38d4604f7e3f80cac8c29ad1e103139d8038b6bf171522fa6",
+      "literalHash": "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The second argument goes directly to the DOMException name parameter. TimeoutError and NotFoundError are standard names for programmatic error decisions and DOMException.code. The first argument already supplies the localized message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/exception-names-20261221.json",
+          "sha256": "44abc747e2907698409d2bcffdf5bff76fa96959d2cbcfe42bbc93190b4ffa6b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "489a06239b75521a72948abdbc9e7ebad84f299c998d0965981c4b9acf3f59dc",
+      "literalHash": "83e70ccb0be90105f36c46c684d2a4d570af166240be305a07b837ee3ecf8e69",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "The second argument goes directly to the DOMException name parameter. TimeoutError and NotFoundError are standard names for programmatic error decisions and DOMException.code. The first argument already supplies the localized message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/exception-names-20261221.json",
+          "sha256": "44abc747e2907698409d2bcffdf5bff76fa96959d2cbcfe42bbc93190b4ffa6b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/runtime-ai-execution.ts",
+      "contentHash": "361ec9797b106937ce5c9c7ff890e23dab7134197c2be26879700310a8157ac9",
+      "literalHash": "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The second argument goes directly to the DOMException name parameter. TimeoutError and NotFoundError are standard names for programmatic error decisions and DOMException.code. The first argument already supplies the localized message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/exception-names-20261221.json",
+          "sha256": "44abc747e2907698409d2bcffdf5bff76fa96959d2cbcfe42bbc93190b4ffa6b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "contentHash": "3a55c791e1a4dff06688d90b56a11a09f32894fa6f8f0fdcff06a89db6de962a",
+      "literalHash": "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The second argument goes directly to the DOMException name parameter. TimeoutError and NotFoundError are standard names for programmatic error decisions and DOMException.code. The first argument already supplies the localized message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/exception-names-20261221.json",
+          "sha256": "44abc747e2907698409d2bcffdf5bff76fa96959d2cbcfe42bbc93190b4ffa6b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/work-cover/run.ts",
+      "contentHash": "e1b674cd2c040573f08d9fd43953f26ca9e504e21f3070bda8df578fd20f024e",
+      "literalHash": "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The second argument goes directly to the DOMException name parameter. TimeoutError and NotFoundError are standard names for programmatic error decisions and DOMException.code. The first argument already supplies the localized message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/exception-names-20261221.json",
+          "sha256": "44abc747e2907698409d2bcffdf5bff76fa96959d2cbcfe42bbc93190b4ffa6b"
+        }
+      ]
     }
   ]
 }

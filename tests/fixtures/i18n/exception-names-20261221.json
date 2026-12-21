@@ -1,0 +1,100 @@
+{
+  "schema": "storyforge.i18n.exception-names.v1",
+  "roles": {
+    "exception-name": "The second argument goes directly to the DOMException name parameter. TimeoutError and NotFoundError are standard names for programmatic error decisions and DOMException.code. The first argument already supplies the localized message."
+  },
+  "files": [
+    {
+      "file": "src/lib/evals/open-world-runtime/judge.ts",
+      "sha256": "3dc88dc8777b6ece2e1043739369df77b873ab00938b6a62d1205821c0f4dac8",
+      "matches": [
+        [
+          36,
+          1710,
+          1724,
+          "exception-name",
+          "ProjectCopyDomError",
+          "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/feedback/client-telemetry.ts",
+      "sha256": "13d8158742ffe3f38d4604f7e3f80cac8c29ad1e103139d8038b6bf171522fa6",
+      "matches": [
+        [
+          103,
+          7791,
+          7805,
+          "exception-name",
+          "ProjectCopyDomError",
+          "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "sha256": "489a06239b75521a72948abdbc9e7ebad84f299c998d0965981c4b9acf3f59dc",
+      "matches": [
+        [
+          2427,
+          124324,
+          124339,
+          "exception-name",
+          "ProjectCopyDomError",
+          "83e70ccb0be90105f36c46c684d2a4d570af166240be305a07b837ee3ecf8e69"
+        ],
+        [
+          2434,
+          124634,
+          124649,
+          "exception-name",
+          "ProjectCopyDomError",
+          "83e70ccb0be90105f36c46c684d2a4d570af166240be305a07b837ee3ecf8e69"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/open-world/runtime-ai-execution.ts",
+      "sha256": "361ec9797b106937ce5c9c7ff890e23dab7134197c2be26879700310a8157ac9",
+      "matches": [
+        [
+          65,
+          2841,
+          2855,
+          "exception-name",
+          "ProjectCopyDomError",
+          "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "sha256": "3a55c791e1a4dff06688d90b56a11a09f32894fa6f8f0fdcff06a89db6de962a",
+      "matches": [
+        [
+          444,
+          37796,
+          37810,
+          "exception-name",
+          "ProjectCopyDomError",
+          "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/work-cover/run.ts",
+      "sha256": "e1b674cd2c040573f08d9fd43953f26ca9e504e21f3070bda8df578fd20f024e",
+      "matches": [
+        [
+          187,
+          13845,
+          13859,
+          "exception-name",
+          "ProjectCopyDomError",
+          "4e67e948c7499b9cb3cc48dc48c92b0b24b72096992393e8b8904ca505f50b3b"
+        ]
+      ]
+    }
+  ]
+}
