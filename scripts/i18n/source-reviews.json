@@ -100200,6 +100200,1568 @@
           "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
         }
       ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin!/main.js",
+      "contentHash": "707a7415908b9d087f347e204aa019d43492b2cee4339894d523a0506822ceec",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.calendar-1.0.1.sfplugin!/main.js",
+      "contentHash": "1942358127bd8db4d0a6b02c2d9452477d483d40552ede5d125469077b0f7c26",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin!/main.js",
+      "contentHash": "759e3e35dcdef3ad9403e0b9bad212d5e6d7cb420d85970512b98a8879a9a49a",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/main.js",
+      "contentHash": "492639e4cd9e2c55c9e2c35a4ef250a21b3ff38529f4ebb77c1634f5daa8a242",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "740f2cb6b7203d275b5febbf1ec4c0c93cd7978a564c3b1821254c2e5bedf01c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "132b67180020ddfe9c180a624110d7882e60b19d86b9793f451fbb4d344ca149",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "ade827f7e9e0c5b564a5906da03af23a0d48d41b40c65155b734b9147b9ccfc4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "16be9451d6124192ce29aec014fe888d444e2d4b828426a259144a3f5308e031",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "5f9727eea22a2d18134581e799f2d695f6b64a775f72ce93457bbec368ae7581",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "67710d32d590a121c97d89d07d9056bba29e04f04426372f1c7b021c92e78843",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "ac498cfc20c760683c0663f848ea03fb11c9e6c3072a5247ed7406282aa5cdc2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "4e326f220111f07fd1eaf7e6d0a1737c7391a23616ebe987664ad2206f8dec78",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "9e39f8203630f7204f9ea7e77c7e4cd86423de7308cc73613eec9e9489bf05f9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "ff9479e775a76a427cea7d45bb3f59de62e9b855f59a12a834e0028015c49d75",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "75ba7a572706c98eaf57aab152664e4b3f6d6bbc0430a2d469155aa95d463466",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "3fa9e355f96351a88407564984c6bf19d41149f25d17770d7e31f61f1877a29e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "26594e5a6385e10997bbd82b7e196e920a9c2447423b4d33d78f55f4f1ee9c3c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "a7dc7aa99881f437341ab3631fd0ffea31861e4c8451df2b0bed0451e8cf3281",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "31436cb4b034f168fb6ba233337fd9cd56850c264839d119320aecae19ad0faf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "da9ca39b6780040d6e8c939d6d0fef639d6246ff03c08cebbbb2956ea6e85f03",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "9eb3f961a70512510d26856eac81028e11c77fd59934b0bf242488a5761286ee",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "59dde6608d1a47174c65a6f3f0b8ef23f3a8a56a692f42ec9259b17e79ada898",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "085b20fe3071e30e85fa51bf4bc00f744f231dbf860e7d6bd525aefa05a9d44f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "41d42ade41e87ef578050949897bd9bf8210fc56a35d6ec120bd5600265ba7dd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "52f1e7d3699516479b5bae188a303f2d5548128548a42d4a78440835da30c3be",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "973ea026221e6205651a333b0c90faa4af0b76a9829909a2bd6bc4fa0202f2f7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "cb204ac5f98d595caf31bee8a58c6329820623c74513f59a4c9895d923ece7c7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "7012d74bb768ba0fbea3392a167fd862574ad0d585bfb5c2a98105af236da008",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "8664524f8fd2355bfa126e6f56c40adde3a914307b8939e918462138bfb69a03",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "67cbf2377909f865ee97e4435be325b3a8f5ecfb281c031d083b7e63ed202fea",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "4db50e4c96593db5aa0b4a0990e6af187e56d0589fef715d834c636bd1017e95",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "cd69d24f7b529097dc1a1d19feed4807fdbca0847b29bc0439bef7ae876be0ec",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "191c44ed154b1c5acabf6fd5b1c5bbb1f6a55f5708dde068f280a89ea5347f88",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "dfdcd4e5e7bb21697af2dd781e8d2ba43e734b2100eb7e8f74f4061a1051d90c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "c0eaf653a35b14a6e1539ea9aa30b135d5e885dd88027e2b2c828fde8b610f7d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "f5e0a3147eb5bb4aa26912bfe862f79f53f21bde199f847480ab844810ecca95",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "bd62e5a93e0a4020630ce4f6744085becd52ca1452a9f54480071516b4316ec4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "8226ca02ff365b0793dc16f871b206dd15f7aed081c2f82a37ab950fd1409a33",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "32f96983ddd6ffdbc189cf58ca397261dfe16743f3b037814b9e2c823de67e9b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "25cf6ae88a4ec8886e4ef3a93663fbe156fdbe8291d43f818c834618ddaec8c6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "fabc500a3000736a0e94e9f24e6eaf27b452f6f0827b8ab6d421a656f1062d17",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "96b6a8445aaf713c7761ddf656fa5ac57262f2b0cd59b78f9d56d808685f55ad",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "31749906b77af8e1d10bda567a68654d4ddf897236bd3c67504c16361c2d9744",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "e08574120d3b42a0ce54472fb0df1f2c6f664e25c8ada45233c192682417239b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "e258d08cc4cec808dcbecb83642d3ca7ad3d94710989da0e18c6be5d431daaea",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "ab75e3b9c6db62f88ec894a560e7eea5106d6beea58e4fce8adb0d1e0dec2eab",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "919926a3e8cfd9d6cd79ea6c25124c9567c12f6165e83ea23a6bb6afeb73d9c6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "c9c58623e1a73c873309323a7232fc454a1ab83247a6b4e4b624d34a1f7d3828",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "122435c2c864470c53c576cc1bc76f0eff7697e3ad730499db8c7984cb1aa806",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "00a2cc61b72e2e73ec7383c98efef57c63d2cdfda76402570b184bdab9b9f42c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "86de52d178203799951d818b1d3af85f13288de66bf2b0373cc21f53b1e42ff4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "0193949ff79c32482f531446d4f21cdcaefbf63dc683a3ac7659e2d32804ef6f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "daa6d02a55bc3de909f27179de0248107b3722b78a5ce7b1d32427bd50662fb2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "c32cc81bb69bee6ee98901c8282b8f4f0495bce0f57c35d9a8ad54e1e4a8dfb1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "f7ec876ac95f6f54a28fa7c9adbe0f583df5d754bb2b9cbb93061b8e0d2bc636",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "dea000a03396a67cd6e21aa52907fec902b954ec54088dc92934f8eb5dff7682",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "e7f1a46d0f8ad1da406fc3c46b932f8edb491c0523dbc114d1d894d72097ec12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "0976843617f6f776556e613ab0486acf7e34cbf9d99b7bf069d2dd8d92e2fbb3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "eb082d10c344d38c404e5e4d5097c483ea32ddda36af36e0dfe4b204fcd64e19",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "edc919b4fbc920659c199874b3a85067fcb832e0f5e688e1d137749dc2a76a3c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin!/assets/rules.json",
+      "contentHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "literalHash": "3aa71153cb3d0ca83117f559cbb49e378c369614a8f3ac82c66077598f2f24dc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retired invalid package identity retained as an immutable archive. Its rule text is identical to the corrected 1.0.2 asset. All 57 leaves are verified against its active six-language projection. This digest is excluded from discovery and runtime selection.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        },
+        {
+          "path": "scripts/i18n/plugin-source-keys.test.mjs",
+          "sha256": "9a5940fd4a5890e97dc9ac21de6865a91b86d8ab274e260d9765c0f1e3559322"
+        },
+        {
+          "path": "tools/plugin-sdk/reference-retirements.json",
+          "sha256": "1c8689e4f9ccae697e593183ab54fcc2d30e5e4a5dd6b9da785c5640076fcebc"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.harbor-rules-1.0.2.sfplugin!/main.js",
+      "contentHash": "492639e4cd9e2c55c9e2c35a4ef250a21b3ff38529f4ebb77c1634f5daa8a242",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/main.js",
+      "contentHash": "f00fa3794cdd9d84fc4455b93245fae94ff8e6638ce1a298e9c2177a8b9d4ca2",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin!/main.js",
+      "contentHash": "f486313d82a2874d0e399a2a38d6848fe96dc23e994fcd550b3a2e50da316094",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin!/main.js",
+      "contentHash": "4e71cc3fd5b2bf360539aeb7ba37d419f9030f7ba6a4acf95d6e8489a2fdda5a",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin!/main.js",
+      "contentHash": "543393863f2557dc0f95d2b18ca6f33790357d0fc7a0000ba37b16691a398797",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.research-desk-1.0.0.sfplugin!/main.js",
+      "contentHash": "34cc507006b5a7a359c6be661b6b42d08d63cb7f912a5cec35288059e12d4988",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin!/main.js",
+      "contentHash": "38c0aea01dc38b640918e0d985baa897f6fe53e9390a4add72b6937b4207c85b",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.story-board-1.0.0.sfplugin!/main.js",
+      "contentHash": "34097902b142749bc6c200238de2d9e59e259f0971e3f64f327b4d2d85bbb8a8",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.story-board-1.0.1.sfplugin!/main.js",
+      "contentHash": "aabe7b955792b56f84419650fc4115c4b60a7ed6ae626df16fe6054c6c64a438",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin!/main.js",
+      "contentHash": "9aabde24b3be1100cba4bdad885adf5a84eaab4d8398e257e201c812972da998",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin!/main.js",
+      "contentHash": "d5c2d88c823cfadf6a1bee82cea6eb36a707122c21c4d45de8e062c5e72474d5",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/main.js",
+      "contentHash": "d4c41fa0dddc5f9e92c3ead7996add4076086e0ec042b2c8e59073872dc63f11",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin!/main.js",
+      "contentHash": "1f31c438fdb726612d4f0517930771cfb6693849de38489d1f9ad2d700fc7e59",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.world-timeline-1.0.0.sfplugin!/main.js",
+      "contentHash": "5db1e3082436646864059c669a49caf0b01bec3b1f5a9c0c1291c6d7e1a55e02",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin!/main.js",
+      "contentHash": "6ada069e880e23c822be8f045dd0e0a83d99be1c03637547968fe236992634e3",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin!/main.js",
+      "contentHash": "beac5d22b789a061bb18c960dbfff7aff28f15432cb73825878005a0d68738ba",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin!/main.js",
+      "contentHash": "527e26fd8a5423006f35c63a284a0a74595d5a3f7546eaf01393ae833d9adc3e",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "public/workshop/packages/storyforge.writing-notes-1.0.1.sfplugin!/main.js",
+      "contentHash": "4f8b39ac01f092486c9ea174e44604ff95d76b8ba1e51e76cf0255144fb69841",
+      "literalHash": "d96cdf6b2af72cafeb4130ea0259d11c700387604fb847b6a4e2d1c91fab9adf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The SDK bundle retains the generated use-strict expression after the React bindings. Its value is discarded and the enclosing module is already strict. Runtime labels, including the remaining legacy plugin views, are not part of this review.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
+          "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
     }
   ]
 }

@@ -130,3 +130,48 @@ test('new reference packages retain exact metadata/data authority and bind their
     }
   }
 })
+
+test('retired Harbor rules are preserved, never selected and share all 57 localized leaves with the corrected package', async () => {
+  const root = path.resolve(import.meta.dirname, '../..')
+  /** @param {string} file */
+  const read = file => fs.readFileSync(path.join(root, file))
+  /** @type {{entries: {id:string;version:string;digest:string;reasonCode:string}[]}} */
+  const retirements = JSON.parse(read('tools/plugin-sdk/reference-retirements.json').toString())
+  /** @type {{entries: CatalogEntry[]}} */
+  const catalog = JSON.parse(read('public/workshop/catalog.json').toString())
+  const id = 'storyforge.harbor-rules'
+  const retired = retirements.entries.find(row => row.id === id && row.version === '1.0.1')
+  assert.ok(retired)
+  assert.equal(retired.reasonCode, 'PACKAGE_RULE_VERSION_MISMATCH')
+  assert.ok(!catalog.entries.some(row => row.digest === retired.digest || (row.id === id && row.version === retired.version)))
+  const live = catalog.entries.find(row => row.id === id && row.version === '1.0.2')
+  assert.ok(live)
+  /** @param {{version:string;digest:string}} identity */
+  async function rules(identity) {
+    const bytes = read('public/workshop/packages/' + id + '-' + identity.version + '.sfplugin')
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), identity.digest)
+    const zip = await JSZip.loadAsync(bytes)
+    const member = zip.file('assets/rules.json')
+    assert.ok(member)
+    return JSON.parse(await member.async('string'))
+  }
+  const [invalid, current] = await Promise.all([rules(retired), rules(live)])
+  assert.equal(invalid.ruleSystemVersion, '1.0.0')
+  assert.equal(current.ruleSystemVersion, live.version)
+  assert.deepEqual({ ...invalid, ruleSystemVersion: current.ruleSystemVersion }, current)
+  /** @type {{ruleAssets: {pluginId:string;digest:string;fields:Record<string,string>}[]}} */
+  const projection = JSON.parse(read('src/i18n/reference-plugin-copy.json').toString())
+  assert.ok(!projection.ruleAssets.some(row => row.digest === retired.digest))
+  const binding = projection.ruleAssets.find(row => row.pluginId === id && row.digest === live.digest)
+  assert.ok(binding)
+  assert.equal(Object.keys(binding.fields).length, 57)
+  const table = JSON.parse(read('i18n/translations.json').toString())
+  const copies = new Map(projectResourceRows(table).map(item => [item.key, item]))
+  for (const [pointer, key] of Object.entries(binding.fields)) {
+    const original = pointer.split('/').slice(1).reduce((value, name) => value[name], invalid)
+    const row = copies.get(key)
+    assert.ok(row, pointer)
+    assert.equal(original, row.source)
+    assert.equal(row.row.slice(2).filter(text => typeof text === 'string' && text.trim()).length, 6)
+  }
+})
