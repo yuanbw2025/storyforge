@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import { readInstanceAgentRunV1 } from '../agent/run/event-store'
 import type { WorkspaceScope } from '../types'
@@ -11,14 +13,14 @@ const RUNTIME_CATEGORIES = new Set(
   TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACTS_V1.map(contract => contract.model.routeCategory),
 )
 
-const CAPABILITY_LABELS: Record<TextOpenWorldRuntimeAISkillIdV1, string> = {
-  'prose.text-open-world-runtime-intent': '自由输入理解',
-  'prose.text-open-world-runtime-dialogue': 'NPC 对白',
-  'prose.text-open-world-runtime-expression': '结果演绎',
-  'prose.text-open-world-runtime-quest-packaging': '地区任务包装',
-  'prose.text-open-world-runtime-direction': '叙事导演建议',
-  'prose.text-open-world-runtime-memory': '长期记忆整理',
-}
+const capabilityLabels = (locale?: LangCode): Record<TextOpenWorldRuntimeAISkillIdV1, string> => ({
+  'prose.text-open-world-runtime-intent': formatProjectCopyText(locale, '/source_c1ee8bacefd5bf336a6436dd', '自由输入理解'),
+  'prose.text-open-world-runtime-dialogue': formatProjectCopyText(locale, '/source_4ca2bad9ca01938a9b5b7a0b', 'NPC 对白'),
+  'prose.text-open-world-runtime-expression': formatProjectCopyText(locale, '/source_5e838d298897ef10cdb503e4', '结果演绎'),
+  'prose.text-open-world-runtime-quest-packaging': formatProjectCopyText(locale, '/source_06a60239bf36cdd0b0a3ddeb', '地区任务包装'),
+  'prose.text-open-world-runtime-direction': formatProjectCopyText(locale, '/source_3c446306b099acb8cf3ff788', '叙事导演建议'),
+  'prose.text-open-world-runtime-memory': formatProjectCopyText(locale, '/source_c2eb46d40975b5eff83a0a36', '长期记忆整理'),
+})
 
 export interface TextOpenWorldRuntimeAIBudgetViewV1 {
   skillId: TextOpenWorldRuntimeAISkillIdV1
@@ -52,16 +54,19 @@ export interface TextOpenWorldRuntimeAIObservabilityV1 {
   refreshedAt: number
 }
 
-function capabilityLabel(stepId: string): string {
+function capabilityLabel(stepId: string, labels: Readonly<Record<TextOpenWorldRuntimeAISkillIdV1, string>>, locale?: LangCode): string {
   const capability = stepId.replace(/^text-open-world-runtime-ai:/, '')
   const contract = TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACTS_V1.find(item => item.capability === capability)
-  return contract ? CAPABILITY_LABELS[contract.skillId] : '运行时 AI'
+  return contract ? labels[contract.skillId] : formatProjectCopyText(locale, '/source_7ee6f96fbf2a4c83bad280d3', '运行时 AI')
 }
 
 export async function projectTextOpenWorldRuntimeAIObservabilityV1(input: {
   scope: WorkspaceScope
   productRuntimeSessionId: number
+  locale?: LangCode
 }): Promise<TextOpenWorldRuntimeAIObservabilityV1> {
+  const locale = input.locale
+  const labels = capabilityLabels(locale)
   const rows = (await db.agentRuns
     .where('productRuntimeSessionId')
     .equals(input.productRuntimeSessionId)
@@ -90,7 +95,7 @@ export async function projectTextOpenWorldRuntimeAIObservabilityV1(input: {
     productRuntimeSessionId: input.productRuntimeSessionId,
     budgets: TEXT_OPEN_WORLD_RUNTIME_AI_SKILL_CONTRACTS_V1.map(contract => ({
       skillId: contract.skillId,
-      label: CAPABILITY_LABELS[contract.skillId],
+      label: labels[contract.skillId],
       maxInputTokens: contract.budget.maxInputTokens,
       maxOutputTokens: contract.budget.maxOutputTokens,
       maxDurationMs: contract.budget.maxDurationMs,
@@ -109,7 +114,7 @@ export async function projectTextOpenWorldRuntimeAIObservabilityV1(input: {
       ))
       return {
         runId: snapshot.run.id,
-        label: capabilityLabel(stepId),
+        label: capabilityLabel(stepId, labels, locale),
         state: snapshot.projection.state,
         code: failure?.type === 'step.failed' ? failure.payload.code : null,
         retryable: failure?.type === 'step.failed' ? failure.payload.retryable : false,

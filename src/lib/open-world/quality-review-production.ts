@@ -219,25 +219,25 @@ const SEMANTIC_SPECS = [
   ['text-open-world.deterministic-preflight', 'storyforge.text-open-world-deterministic-preflight', 'deterministicPreflightHash'],
 ] as const satisfies ReadonlyArray<readonly [TextOpenWorldProductionArtifactKindV1, string, string]>
 
-const BALANCE_TARGETS: Record<BalanceMetric, { artifact: TextOpenWorldProductionArtifactKindV1; task: string; question: string }> = {
-  progression: { artifact: 'text-open-world.progression-catalogs', task: 'p8.catalog.progression', question: '1到5级成长、技能解锁与资源是否形成清晰持续的成长感？' },
-  encounters: { artifact: 'text-open-world.enemy-encounter-catalog', task: 'p8.catalog.encounters', question: '敌人数值、遭遇强度和推荐等级是否合理且有差异？' },
-  rewards: { artifact: 'text-open-world.item-reward-catalog', task: 'p8.catalog.items-rewards', question: '经验、货币、装备和材料奖励是否匹配任务时长与成长需求？' },
-  economy: { artifact: 'text-open-world.crafting-economy-catalog', task: 'p8.catalog.crafting-economy', question: '配方来源消耗、商店库存、价格与反套利是否构成闭环？' },
-  solvability: { artifact: 'text-open-world.quest-design-documents', task: 'p8f.quest-finalize', question: '玩法需求和任务门槛是否会造成资源或等级软锁？' },
-  'content-supply': { artifact: 'text-open-world.region-narrative-packs', task: 'p7.region-narrative-packs', question: '各地区可选内容供给是否均衡，且足以支撑目标游玩时长？' },
-}
+const balanceTargets = (locale?: LangCode): Record<BalanceMetric, { artifact: TextOpenWorldProductionArtifactKindV1; task: string; question: string }> => ({
+  progression: { artifact: 'text-open-world.progression-catalogs', task: 'p8.catalog.progression', question: sfProductionInstructionText(locale, '/source_f8ae4c1a82b1d4d8a0250f59', '1到5级成长、技能解锁与资源是否形成清晰持续的成长感？') },
+  encounters: { artifact: 'text-open-world.enemy-encounter-catalog', task: 'p8.catalog.encounters', question: sfProductionInstructionText(locale, '/source_452c96e21f5e1f11e85ed25c', '敌人数值、遭遇强度和推荐等级是否合理且有差异？') },
+  rewards: { artifact: 'text-open-world.item-reward-catalog', task: 'p8.catalog.items-rewards', question: sfProductionInstructionText(locale, '/source_e6c0d4c10742a276316024e4', '经验、货币、装备和材料奖励是否匹配任务时长与成长需求？') },
+  economy: { artifact: 'text-open-world.crafting-economy-catalog', task: 'p8.catalog.crafting-economy', question: sfProductionInstructionText(locale, '/source_44e51fc15d4f456a7e091286', '配方来源消耗、商店库存、价格与反套利是否构成闭环？') },
+  solvability: { artifact: 'text-open-world.quest-design-documents', task: 'p8f.quest-finalize', question: sfProductionInstructionText(locale, '/source_157c322eeb1c5dd06920f583', '玩法需求和任务门槛是否会造成资源或等级软锁？') },
+  'content-supply': { artifact: 'text-open-world.region-narrative-packs', task: 'p7.region-narrative-packs', question: sfProductionInstructionText(locale, '/source_bbfc429e3f92481729d4f903', '各地区可选内容供给是否均衡，且足以支撑目标游玩时长？') },
+})
 
-const SEMANTIC_TARGETS: Record<SemanticMetric, { artifact: TextOpenWorldProductionArtifactKindV1; task: string; question: string }> = {
-  'source-fidelity': { artifact: 'text-open-world.story-arc', task: 'p3.story-architecture', question: '改编是否忠于来源事实，又形成可玩的核心冲突？' },
-  'mainline-arc': { artifact: 'text-open-world.mainline-thread', task: 'p5.mainline', question: '主线是否有清晰升级、变化、承诺回收和多结局差异？' },
-  'significant-stories': { artifact: 'text-open-world.significant-threads', task: 'p6.significant-threads', question: '角色、势力或地区重要故事线是否具有独立冲突与群体氛围？' },
-  'regional-identity': { artifact: 'text-open-world.region-narrative-packs', task: 'p7.region-narrative-packs', question: '各地区是否具有可辨认身份、生活感、矛盾和地域内容？' },
-  'quest-experience': { artifact: 'text-open-world.quest-design-documents', task: 'p8f.quest-finalize', question: '任务是否有动机、情境、行动变化和有意义的结果？' },
-  'dialogue-and-knowledge': { artifact: 'text-open-world.scene-scripts', task: 'p9.scene-scripts', question: '场景对话是否符合角色、知识边界和三档关系，且引导清晰？' },
-  repetition: { artifact: 'text-open-world.region-narrative-packs', task: 'p7.region-narrative-packs', question: '普通任务、模板和随机事件是否避免只换名不换体验？' },
-  'duration-and-guidance': { artifact: 'text-open-world.quest-design-documents', task: 'p8f.quest-finalize', question: '内容密度、时长与下一步引导是否支持完整体验而不过度拖沓？' },
-}
+const semanticTargets = (locale?: LangCode): Record<SemanticMetric, { artifact: TextOpenWorldProductionArtifactKindV1; task: string; question: string }> => ({
+  'source-fidelity': { artifact: 'text-open-world.story-arc', task: 'p3.story-architecture', question: sfProductionInstructionText(locale, '/source_4f29d04cc3c01f9105766e34', '改编是否忠于来源事实，又形成可玩的核心冲突？') },
+  'mainline-arc': { artifact: 'text-open-world.mainline-thread', task: 'p5.mainline', question: sfProductionInstructionText(locale, '/source_02d68b797789e254b37abfe5', '主线是否有清晰升级、变化、承诺回收和多结局差异？') },
+  'significant-stories': { artifact: 'text-open-world.significant-threads', task: 'p6.significant-threads', question: sfProductionInstructionText(locale, '/source_a1c1215e9731671f350d1df6', '角色、势力或地区重要故事线是否具有独立冲突与群体氛围？') },
+  'regional-identity': { artifact: 'text-open-world.region-narrative-packs', task: 'p7.region-narrative-packs', question: sfProductionInstructionText(locale, '/source_b57170d37444dacc497d5586', '各地区是否具有可辨认身份、生活感、矛盾和地域内容？') },
+  'quest-experience': { artifact: 'text-open-world.quest-design-documents', task: 'p8f.quest-finalize', question: sfProductionInstructionText(locale, '/source_a63173c1459dbb620da67aa3', '任务是否有动机、情境、行动变化和有意义的结果？') },
+  'dialogue-and-knowledge': { artifact: 'text-open-world.scene-scripts', task: 'p9.scene-scripts', question: sfProductionInstructionText(locale, '/source_d080c8eea1f56a9cd464015c', '场景对话是否符合角色、知识边界和三档关系，且引导清晰？') },
+  repetition: { artifact: 'text-open-world.region-narrative-packs', task: 'p7.region-narrative-packs', question: sfProductionInstructionText(locale, '/source_bba2cdc8884c988dbe8091b0', '普通任务、模板和随机事件是否避免只换名不换体验？') },
+  'duration-and-guidance': { artifact: 'text-open-world.quest-design-documents', task: 'p8f.quest-finalize', question: sfProductionInstructionText(locale, '/source_ec3f20714c8ba94e55bd9391', '内容密度、时长与下一步引导是否支持完整体验而不过度拖沓？') },
+})
 
 function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_03f01510cc749d1ac0deace1", `[text-open-world-quality-review] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
@@ -294,7 +294,8 @@ function balanceMetricDemands(input: {
   economy: TextOpenWorldCraftingEconomyCatalogV1
   quests: TextOpenWorldQuestDesignDocumentsV1
   budget: TextOpenWorldContentBudgetV1
-}): ReviewMetricDemandV1[] {
+}, locale?: LangCode): ReviewMetricDemandV1[] {
+  const BALANCE_TARGETS = balanceTargets(locale)
   const entities: Record<BalanceMetric, string[]> = {
     progression: [...input.progression.skills.map(item => item.key), ...input.progression.levels.map(item => `level.${item.level}`)],
     encounters: [...input.encounters.enemies.map(item => item.key), ...input.encounters.encounters.map(item => item.key)],
@@ -318,7 +319,8 @@ function semanticMetricDemands(input: {
   regions: TextOpenWorldRegionNarrativePacksV1
   quests: TextOpenWorldQuestDesignDocumentsV1
   scenes: TextOpenWorldSceneScriptsV1
-}): ReviewMetricDemandV1[] {
+}, locale?: LangCode): ReviewMetricDemandV1[] {
+  const SEMANTIC_TARGETS = semanticTargets(locale)
   const entities: Record<SemanticMetric, string[]> = {
     'source-fidelity': [...input.source.entries.map(item => item.claimKey), ...input.story.macroBeats.map(item => item.key)],
     'mainline-arc': [...input.mainline.stages.map(item => item.key), ...input.mainline.endingRoutes.map(item => item.endingKey)],
@@ -336,7 +338,7 @@ function semanticMetricDemands(input: {
   }))
 }
 
-async function buildBalanceContext(scope: WorkspaceScope, buildId: number): Promise<TextOpenWorldBalanceReviewInputContextV1> {
+async function buildBalanceContext(scope: WorkspaceScope, buildId: number, locale?: LangCode): Promise<TextOpenWorldBalanceReviewInputContextV1> {
   const { values, hashes } = await readArtifacts(scope, buildId, BALANCE_SPECS)
   const progression = values.get('text-open-world.progression-catalogs') as unknown as TextOpenWorldProgressionCatalogsV1
   const encounters = values.get('text-open-world.enemy-encounter-catalog') as unknown as TextOpenWorldEnemyEncounterCatalogV1
@@ -375,12 +377,12 @@ async function buildBalanceContext(scope: WorkspaceScope, buildId: number): Prom
     },
     quests: quests.quests.map(item => ({ key: item.key, type: item.type, estimatedMinutes: item.estimatedMinutes, rewardContractKey: item.rewardContractKey, regionKeys: item.regionKeys, lifecyclePolicy: item.lifecyclePolicy, timePolicy: item.timePolicy })),
     contentBudget: budget, preflight,
-    metricDemands: balanceMetricDemands({ progression, encounters, rewards, economy, quests, budget }),
+    metricDemands: balanceMetricDemands({ progression, encounters, rewards, economy, quests, budget }, locale),
   }
   return { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
 }
 
-async function buildSemanticContext(scope: WorkspaceScope, buildId: number): Promise<TextOpenWorldSemanticReviewInputContextV1> {
+async function buildSemanticContext(scope: WorkspaceScope, buildId: number, locale?: LangCode): Promise<TextOpenWorldSemanticReviewInputContextV1> {
   const { values, hashes } = await readArtifacts(scope, buildId, SEMANTIC_SPECS)
   const source = values.get('text-open-world.source-ledger') as unknown as TextOpenWorldSourceLedgerV1
   const experience = values.get('text-open-world.experience-contract') as unknown as TextOpenWorldExperienceContractV1
@@ -473,7 +475,7 @@ async function buildSemanticContext(scope: WorkspaceScope, buildId: number): Pro
       : scenes.scenes.map(item => ({ key: item.key, sourceKind: item.sourceKind, sourceKey: item.sourceKey, title: item.title, openingText: item.openingText, bodyText: item.bodyText, attitudeOpenings: item.attitudeOpenings, allowedKnowledgeClaimKeys: item.allowedKnowledgeClaimKeys })),
     inputPolicy: { unmatchedNaturalLanguage: bindings.unmatchedNaturalLanguage, thresholds: bindings.thresholds, governance: bindings.governance },
     contentBudget: budget, preflight,
-    metricDemands: semanticMetricDemands({ source, story, mainline, significant, regions, quests, scenes }),
+    metricDemands: semanticMetricDemands({ source, story, mainline, significant, regions, quests, scenes }, locale),
   }
   return { ...body, contextSelectionHash: await hashProductProductionValueV2(body) }
 }
@@ -482,14 +484,14 @@ export async function readTextOpenWorldBalanceReviewInputContextV1(input: Assemb
   if (!input.scope || !input.productBuildId) fail(new SfProjectCopyText("/source_9cbacd045f45236024587261",'平衡评审缺少scope或Build'))
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_4c3e4e559352b58aa311f071",'平衡评审Build不存在或跨Work'))
-  return canonicalProductProductionJsonV2(await buildBalanceContext(input.scope, build.id!))
+  return canonicalProductProductionJsonV2(await buildBalanceContext(input.scope, build.id!, input.locale))
 }
 
 export async function readTextOpenWorldSemanticReviewInputContextV1(input: AssembleContextInput): Promise<string> {
   if (!input.scope || !input.productBuildId) fail(new SfProjectCopyText("/source_363d562e7434f3511a700310",'语义评审缺少scope或Build'))
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(input.scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_386b8543606d6691b1f0075b",'语义评审Build不存在或跨Work'))
-  return canonicalProductProductionJsonV2(await buildSemanticContext(input.scope, build.id!))
+  return canonicalProductProductionJsonV2(await buildSemanticContext(input.scope, build.id!, input.locale))
 }
 
 async function parseContext<T extends TextOpenWorldBalanceReviewInputContextV1 | TextOpenWorldSemanticReviewInputContextV1>(
