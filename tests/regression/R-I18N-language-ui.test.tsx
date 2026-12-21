@@ -73,6 +73,7 @@ it.each(SUPPORTED_LOCALES)('localizes %s startup failure while retaining the exp
   const originalDiagnostic = '原始诊断：版本不匹配'
   await act(async () => { await changeLanguage(locale); root.render(<StartupFailure message={originalDiagnostic} onRetry={retry} />) })
   expect(host.querySelector('h1')?.textContent).toBe(CORE_CATALOGS[locale].startup.title)
+  expect(host.querySelector('p')?.textContent).toBe(CORE_CATALOGS[locale].startup.blocked)
   expect(host.querySelector('summary')?.textContent).toBe(CORE_CATALOGS[locale].startup.diagnostics)
   expect(host.querySelector('details')?.open).toBe(false)
   expect(host.querySelector('pre')?.textContent).toBe(originalDiagnostic)
@@ -81,5 +82,11 @@ it.each(SUPPORTED_LOCALES)('localizes %s startup failure while retaining the exp
     expect(host.querySelector('p')?.textContent).not.toMatch(/\p{Script=Han}/u)
   }
   await act(async () => host.querySelector('button')!.click())
+  expect(retry).toHaveBeenCalledTimes(1)
+
+  await act(async () => root.render(<StartupFailure message={originalDiagnostic} versionMismatch onRetry={retry} />))
+  expect(host.querySelector('p')?.textContent).toBe(CORE_CATALOGS[locale].startup.versionMismatch)
+  expect(host.querySelector('pre')?.textContent).toBe(originalDiagnostic)
+  expect(host.querySelector('details')?.open).toBe(false)
   expect(retry).toHaveBeenCalledTimes(1)
 })

@@ -108,8 +108,19 @@ describe('CF-20260703-4/5 · 角色关系保存反馈与角色词条同步', () 
     expect(durableSource).toContain('await syncRelationToCharacterFields')
     expect(panelSource).not.toContain('syncRelationToCharacterFields')
     expect(panelSource).toContain('await addRelation(relation, workspaceScope)')
-    expect(panelSource).not.toContain("toast.success('关系已保存，并同步到角色词条。')")
-    expect(panelSource).toContain("toast.success('关系已保存。')")
+    const key = '/source_d836b16c8641658316122b24'
+    const saved = `toast.success({render:renderSfFeedback(new SfFeedbackText("${key}",'关系已保存。'))})`
+    expect(panelSource).not.toContain('关系已保存，并同步到角色词条。')
+    expect(panelSource).toContain(`await addRelation(relation, workspaceScope)\n      ${saved}`)
+    expect(panelSource).toContain(`if (options.notify) ${saved}`)
+    const messages = {
+      'zh-CN': '关系已保存。', en: 'Relationship saved.', fr: 'Relation enregistrée.',
+      de: 'Beziehung gespeichert.', it: 'Relazione salvata.', es: 'Relación guardada.',
+    }
+    for (const [locale, message] of Object.entries(messages)) {
+      const catalog = JSON.parse(readFileSync(`src/i18n/project-copy/${locale}/d.json`, 'utf8'))
+      expect(catalog[key]).toBe(message)
+    }
   })
 
   it('构建角色卡人物关系补丁时保留手写内容、双向追加、重复关系不重复写', async () => {

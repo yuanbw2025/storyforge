@@ -1,5 +1,5 @@
 import Dexie from 'dexie'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   db,
   StoryForgeDB,
@@ -25,6 +25,7 @@ import {
   STORYFORGE_STORES_V21,
 } from '../../src/lib/db/schema'
 import {
+  SchemaVersionMismatchError,
   assertCurrentSchemaDefinition,
   openCurrentSchema,
   REQUIRED_TABLES,
@@ -170,6 +171,41 @@ describe('CURRENT-SCHEMA · additive migration to v22', () => {
     const required = [...REQUIRED_TABLES].sort()
     expect(required).toEqual(Object.keys(STORYFORGE_STORES).sort())
     expect(required).toEqual(db.tables.map(table => table.name).sort())
+  })
+
+  it.each([STORYFORGE_SCHEMA_VERSION + 1, STORYFORGE_SCHEMA_VERSION])(
+    'refuses incompatible v%i without patching missing tables, indexes or the native version',
+    async version => {
+      const other = new Dexie(db.name)
+      const row = { id: 1, title: 'preserve', unknownField: { raw: 'unchanged' } }
+      try {
+        other.version(version).stores({ works: '++id, title', otherRecords: 'id' })
+        await other.open()
+        await other.table('works').put(row)
+        other.close()
+        for (let attempt = 0; attempt < 2; attempt++) {
+          await expect(openCurrentSchema()).rejects.toBeInstanceOf(SchemaVersionMismatchError)
+          expect(db.isOpen()).toBe(false)
+          // Read the installed schema dynamically so the verifier cannot patch it.
+          const reader = new Dexie(db.name)
+          try {
+            await reader.open()
+            expect(reader.backendDB().version).toBe(version * 10)
+            expect(Array.from(reader.backendDB().objectStoreNames)).toEqual(['otherRecords', 'works'])
+            expect(reader.table('works').schema.indexes.map(index => index.name)).toEqual(['title'])
+            expect(await reader.table('works').get(1)).toEqual(row)
+          } finally { reader.close() }
+        }
+      } finally { other.close(); db.close(); await Dexie.delete(db.name) }
+    },
+  )
+
+  it('preserves unrelated storage errors without recommending a different client version', async () => {
+    const denied = new DOMException('denied', 'SecurityError')
+    const open = vi.spyOn(db, 'open').mockRejectedValueOnce(denied)
+    try {
+      await expect(openCurrentSchema()).rejects.toBe(denied)
+    } finally { open.mockRestore() }
   })
 
   it('空浏览器存储直接建立当前 schema', async () => {

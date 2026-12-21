@@ -86,6 +86,7 @@
   "startup": {
     "title": "Impossibile avviare StoryForge",
     "blocked": "L’avvio dell’applicazione non è stato completato. Consulta le informazioni diagnostiche e riprova.",
+    "versionMismatch": "Questa versione non può aprire la libreria locale. Non cancellare i dati dell’app o quelli del sito nel browser. Sullo stesso dispositivo e con lo stesso profilo, usa la versione con cui hai aperto la libreria l’ultima volta o una versione più recente compatibile.",
     "diagnostics": "Informazioni diagnostiche originali",
     "reload": "Ricarica"
   },

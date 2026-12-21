@@ -9831,7 +9831,7 @@
     },
     {
       "file": "src/lib/agent/workflow-catalog.ts",
-      "contentHash": "24cc05bf6fab9ae0c2ec8935f6e80f136b24315046d0cc8a40478cb5982460df",
+      "contentHash": "b00bf8f7265b50385515ff8669114cfdec876540ccbb1a8732c051a30e388880",
       "literalHash": "26a7f20d7fe7b941c4b1e3971dbefad8f3da40aa82399af3891221f16bcf1c65",
       "count": 1,
       "category": "machine-contract",
@@ -9844,6 +9844,58 @@
         {
           "path": "tests/fixtures/i18n/project-error-bulk-retained-review-v1.json",
           "sha256": "5601b4c1e76e048e7c3b376e1e63e3e76ffac3818309201b8059a5b16fd8fc7b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/inspiration/preparation-contract.ts",
+      "contentHash": "67497fd2f5807afb84d79e55350b9376f7ec8077fef7df5b79ec0a1ea5628d24",
+      "literalHash": "89251b17447cc981183b6b57aa8a23dd64da6189cc054de9f1bd7b787f95708e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Validates the frozen preparation or reverse operation marker from the six native request builders and prior Chinese request syntax. The operation values, header scope, quoted and malformed cases, and original author text are covered by the actual request tests.",
+      "evidence": [
+        {
+          "path": "src/i18n/inspiration-request.ts",
+          "sha256": "30846b356cf78855eeee653ebb4ecde9f9289d187e5b05442e68e2942d12e65c"
+        },
+        {
+          "path": "src/lib/agent/workflow-catalog.ts",
+          "sha256": "b00bf8f7265b50385515ff8669114cfdec876540ccbb1a8732c051a30e388880"
+        },
+        {
+          "path": "src/lib/inspiration/preparation.ts",
+          "sha256": "c4b8929310893fb624f2ba34c0576a4f42cdbb80c079e5ddbc043a04bc62aa2e"
+        },
+        {
+          "path": "tests/regression/R-I18N-inspiration-request-snapshot.test.ts",
+          "sha256": "bdabf8dfbb98ab43f9064ceb1730a573d3beb09b13cf228323510d918d7a7c61"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/inspiration/preparation-contract.ts",
+      "contentHash": "67497fd2f5807afb84d79e55350b9376f7ec8077fef7df5b79ec0a1ea5628d24",
+      "literalHash": "2fc7dca293575fdb05712f92e3f13d71b57be2ef0754619cf3cba5962516c28a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Validates the frozen preparation or reverse operation marker from the six native request builders and prior Chinese request syntax. The operation values, header scope, quoted and malformed cases, and original author text are covered by the actual request tests.",
+      "evidence": [
+        {
+          "path": "src/i18n/inspiration-request.ts",
+          "sha256": "30846b356cf78855eeee653ebb4ecde9f9289d187e5b05442e68e2942d12e65c"
+        },
+        {
+          "path": "src/lib/agent/workflow-catalog.ts",
+          "sha256": "b00bf8f7265b50385515ff8669114cfdec876540ccbb1a8732c051a30e388880"
+        },
+        {
+          "path": "src/lib/inspiration/preparation.ts",
+          "sha256": "c4b8929310893fb624f2ba34c0576a4f42cdbb80c079e5ddbc043a04bc62aa2e"
+        },
+        {
+          "path": "tests/regression/R-I18N-inspiration-request-snapshot.test.ts",
+          "sha256": "bdabf8dfbb98ab43f9064ceb1730a573d3beb09b13cf228323510d918d7a7c61"
         }
       ]
     },

@@ -109,7 +109,9 @@ it.each([false, true])('normal reviewed production uses complete content and pro
       minimumCapabilityVersion: '1', allowedDataClasses: ['world-selection'], maximumRequestCost: null, maximumTotalCost: null,
       rightsPolicyVersion: 'storyforge-rights-v1', required: true }
     brief.capabilityRequirements.push({ ...capability, capabilityHash: await hashProductProductionValueV2(capability) })
-    outputs.situationLayer.metadata.mediaManifest = { ...outputs.situationLayer.metadata.mediaManifest as object,
+    const mediaManifest = outputs.situationLayer.metadata.mediaManifest
+    if (!mediaManifest) throw new Error('Production fixture must include a media manifest')
+    outputs.situationLayer.metadata.mediaManifest = { ...mediaManifest,
       slots: [{ slotKey: 'slot.harbor', kind: 'scene', targetRef: 'harbor', audience: 'party', productionRequired: true,
         assetKey: null, fallbackText: '港口远景', altText: '港口', promptTemplate: '无人物港口', width: 640, height: 360 }] }
   }
@@ -182,7 +184,7 @@ it.each([false, true])('normal reviewed production uses complete content and pro
     expect(review.authorDraftJson).toEqual(expect.any(String))
     const snapshot = await readAgentRunV1(scope, review.taskRunId!)
     expect(snapshot.events.some(event => event.type === 'model.requested')).toBe(false)
-    expect(snapshot.events.filter(event => event.type === 'budget.settled').at(-1)?.payload)
+    expect(snapshot.events.filter(event => event.type === 'budget.settled').slice(-1)[0]?.payload)
       .toMatchObject({ modelCalls: 0, toolCalls: 0, tokens: 0 })
   }
   const prepared = await prepareProductProductionAdoption({ scope, productionId })
