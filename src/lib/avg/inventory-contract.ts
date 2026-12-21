@@ -1,3 +1,5 @@
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { NarrativeCondition, NarrativeEffect } from '../types'
@@ -17,7 +19,7 @@ export interface AvgInventoryPlanV1 {
     sceneKeys: string[]; label: string; unavailableReason: string; visibleWhen: NarrativeCondition; enabledWhen: NarrativeCondition
     once: boolean; effects: NarrativeEffect[]; feedback: string }>
 }
-function key(value: unknown, label: string): string {
+function key(value: unknown, label: string | ProjectCopyFragment): string {
   const result = avgKey(value, label)
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(result) || ['constructor','prototype'].includes(result)) throw ((sfErrorP0) => new SfProjectCopyError("/source_9cc929adf9994e6ca0ff7803", `[avg-inventory] ${sfErrorP0} 必须为安全标识`, {p0: sfErrorP0}))(`${(label)}`)
   return result
@@ -34,7 +36,7 @@ export function parseAvgInventoryPlanV1(value: unknown, parsers: { condition(val
   if (row.schema !== 'storyforge.avg.inventory-plan' || row.version !== 1) throw new SfProjectCopyError("/source_5bd07f67ae4061774cea77a6", '[avg-inventory] schema/version 无效')
   const items = avgUnique(avgList(row.items, 'items', value => {
     const r = avgRecord(value, ['key','category','name','description','unique','maxQuantity','states','transitions','visibleWhen','variants','iconAssetKey','detailAssetKey'], 'item')
-    const states = avgUnique(avgList(r.states, 'item states', key, 100), v => v, new SfForwardedCopy("/source_eb11e81f9fdee0c3ea0640ce",'item states'))
+    const states = avgUnique(avgList(r.states, new SfForwardedCopy2("/source_eb11e81f9fdee0c3ea0640ce",'item states'), key, 100), v => v, new SfForwardedCopy("/source_eb11e81f9fdee0c3ea0640ce",'item states'))
     if (!states.length) throw new SfProjectCopyError("/source_b08324e3aef51c1aeb8f4dcd", '[avg-inventory] 物件状态不能为空')
     const transitions = avgUnique(avgList(r.transitions, 'transitions', value => {
       const t = avgRecord(value, ['from','to'], 'transition'), from = key(t.from, 'from'), to = key(t.to, 'to')
@@ -55,7 +57,7 @@ export function parseAvgInventoryPlanV1(value: unknown, parsers: { condition(val
     return { key: key(r.key, 'instanceKey'), itemKey: key(r.itemKey, 'itemKey'), holderKey: r.holderKey === AVG_UNHELD_V1 ? AVG_UNHELD_V1 : key(r.holderKey, 'holderKey'), quantity: avgNumber(r.quantity, 'quantity', 0, 1_000_000), state: key(r.state, 'state'), inspected: avgBoolean(r.inspected, 'inspected') }
   }, 2000), v => v.key, 'instances')
   for (const item of items) if (item.unique && instances.filter(i => i.itemKey === item.key).length > 1) throw new SfProjectCopyError("/source_830ed3a37ee91560d68c3419", '[avg-inventory] 唯一物件不得创建多个实例')
-  const actions = avgUnique(avgList(row.actions, 'item actions', value => {
+  const actions = avgUnique(avgList(row.actions, new SfForwardedCopy2("/source_29f00321a8869e091039baab",'item actions'), value => {
     const r = avgRecord(value, ['key','instanceKey','verb','target','sceneKeys','label','unavailableReason','visibleWhen','enabledWhen','once','effects','feedback'], new SfForwardedCopy("/source_3da56bbff7404c009d2c2aca",'item action'))
     const target = r.target === null ? null : (() => { const t = avgRecord(r.target, ['kind','key'], new SfForwardedCopy("/source_fd648b1196bb4799db2737c5",'item target')); return { kind: avgEnum(t.kind, ['character','instance','scene'] as const, 'target.kind'), key: avgKey(t.key, 'target.key') } })()
     const verb = avgEnum(r.verb, AVG_ITEM_VERBS_V1, new SfForwardedCopy("/source_9dcc44fb127e844894d47619",'item verb')), once = avgBoolean(r.once, 'once')

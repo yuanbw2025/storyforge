@@ -36,10 +36,15 @@ export async function setupOracleRuntimePolicyV1(audience: 'public' | 'party' | 
   await create()
   if (!pending) await consultTtrpgOracleV1({ ...await openEnvelopeV1(s.f.sessionId, 'oracle.policy.original.consultation'), viewerKey: 'viewer.gm', askedBy: 'gm',
     oracleKey: 'oracle.reference.scope', question: '依据现有对象解释本次关系，但不改变规则状态。' })
-  const state = await readProductRuntimeState(s.f.sessionId), run = state.ttrpg!.openRun!
+  const state = await readProductRuntimeState(s.f.sessionId)
+  const sessionKey = state.ttrpg?.sessionKey
+  if (!sessionKey || sessionKey !== s.input.oracleSourceRef.sessionKey) {
+    throw Error('Oracle policy requires the original open session')
+  }
+  const run = state.ttrpg!.openRun!
   const input = { content: s.input.content, operations: run.entityOperations ?? [], runtimeSourceHash: s.f.session.runtimeSourceHash,
     oracle: run.oracleReceipts!.at(-1)!, recipientActorKeys: state.ttrpg!.authorization!.selectedActorKeys,
-    consumerRef: { sessionKey: state.ttrpg!.sessionKey, sequence: state.lastSequence + 1 } }
+    consumerRef: { sessionKey, sequence: state.lastSequence + 1 } }
   return { ...s, state, create, input, assertion: { ...input, rulePackContentHash: s.input.content.rulePack.contentHash } }
 }
 
@@ -59,7 +64,11 @@ export async function setupOracleRuntimeModelV1(audience: 'public' | 'party' | '
   const rawInput = TTRPG_OPEN_ORACLE_INSTANCE_INPUT_V1, s = await setupOracleRuntimeDeskV1(audience, configure, options)
   await beforeWindow?.(s)
   const before = await readProductRuntimeState(s.f.sessionId)
-  const policy = await createTtrpgOpenOracleRuntimeReferencePolicyV1({ ...s.input, consumerRef: { sessionKey: before.ttrpg!.sessionKey, sequence: before.lastSequence + 1 } })
+  const sessionKey = before.ttrpg?.sessionKey
+  if (!sessionKey || sessionKey !== s.input.consumerRef.sessionKey) {
+    throw Error('Oracle model requires the same open session as the policy')
+  }
+  const policy = await createTtrpgOpenOracleRuntimeReferencePolicyV1({ ...s.input, consumerRef: { sessionKey, sequence: before.lastSequence + 1 } })
   await startTtrpgOpenEpochV1({ ...await openEnvelopeV1(s.f.sessionId, 'oracle.model.start'), viewerKey: s.owner.viewerKey,
     triggerKind: 'continue-host', rawInput, oracleRuntimeReferencePolicy: policy })
   const input = { ...await openEnvelopeV1(s.f.sessionId, 'oracle.model.reserve'), ...s.owner, rawInput, oracleSourceRef: s.input.oracle.sourceRef,

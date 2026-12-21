@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -17,7 +18,7 @@ export function ttrpgOpenDeliveredCommonIdentitiesV1(values: readonly unknown[],
     || contract.reliabilityAggregation !== 'weakest-of-current-recipients'
     || ['semanticIdentitiesOnly', 'originalNames', 'hearsayIsNotFirsthand', 'grantsNoTargetOrResourcePermission',
       'locationEquipmentAndCurrentStateExcluded', 'grantsNoEvidenceGate', 'citationsOnlyFromDeliveredResources'].some(key => contract[key] !== true)) p.fail(new SfForwardedCopy("/source_68e1a0a123146e60ba94a0c8",'共同身份合同版本或权限非法'))
-  const current = [...recipients].sort(), audience = p.keys(contract.recipientActorKeys, 'common identity recipients', 256, 1).sort()
+  const current = [...recipients].sort(), audience = p.keys(contract.recipientActorKeys, new SfForwardedCopy4("/source_b9dc8989f0ef7d96eea24d34",'common identity recipients'), 256, 1).sort()
   if (current.join(',') !== audience.join(',')) p.fail(new SfForwardedCopy("/source_84a09b63cb05670945e1857b",'共同身份未覆盖当前全部实际队员'))
   const rows = entries.map(value => {
     const r = p.record(value, ['schema', 'version', 'citationKey', 'entityRef', 'kind', 'name', 'reliability'], new SfForwardedCopy2("/source_22b64d1d39f171af0fc12abe",'common identity entry'))

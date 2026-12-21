@@ -18,12 +18,12 @@ function fixture(){
   return{plans,files}
 }
 test('links an exact packaged source span to all six editions without exempting equal text elsewhere',()=>{
-  const f=fixture(),other=structuredClone(f.files[0].occurrences[1])
+  const f=fixture(),other=globalThis.structuredClone(f.files[0].occurrences[1])
   const result=bindCheckedKitSources(f.files,f.plans,proofHash)
   assert.equal(result.verifiedOrigins,1);assert.equal(result.canonicalBindings,1)
   assert.equal(result.scope.wholeProjectAccepted,false)
   assert.deepEqual(f.files[0].occurrences[1],other)
-  const checked=structuredClone(f.files)
+  const checked=globalThis.structuredClone(f.files)
   assert.equal(bindCheckedKitSources(f.files,f.plans,proofHash).canonicalBindings,1)
   assert.deepEqual(f.files,checked)
   const projection=f.files[0].occurrences[0].canonicalProjection
@@ -54,8 +54,8 @@ test('rejects stale sources, changed references, duplicate locators, missing loc
   const changes=[
     f=>{f.files[0].sha256=proofHash},
     f=>{f.files[0].occurrences[0].references=[['domain:other','/caption']]},
-    f=>{f.plans.push(structuredClone(f.plans[0]))},
-    f=>{f.plans[0].bindings.push(structuredClone(f.plans[0].bindings[0]))},
+    f=>{f.plans.push(globalThis.structuredClone(f.plans[0]))},
+    f=>{f.plans[0].bindings.push(globalThis.structuredClone(f.plans[0].bindings[0]))},
     f=>{delete f.plans[0].localeHashes.fr},
     f=>{f.plans[0].localeHashes.fr='invalid'},
     f=>{f.plans[0].path=prefix+'../outside.md'},
@@ -75,5 +75,24 @@ test('recognizes the checked website download mirror with the same exact source 
   f.plans[0].path=mirror;f.files[0].path=mirror
   assert.equal(bindCheckedKitSources(f.files,f.plans,proofHash).canonicalBindings,1)
   f.files[0].sha256=proofHash
+  assert.throws(()=>bindCheckedKitSources(f.files,f.plans,proofHash),/KIT_SOURCE_BINDING_INVALID/)
+})
+
+test('the source document needs both matching archives, the same reference and all six witnesses',()=>{
+  const f=fixture(),source='tools/plugin-sdk/authoring/SKILL.md'
+  const mirror='website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/SKILL.md'
+  f.files[0].path=source
+  f.plans.push({...globalThis.structuredClone(f.plans[0]),path:mirror},{...globalThis.structuredClone(f.plans[0]),path:source})
+  const valid=bindCheckedKitSources(f.files,f.plans,proofHash)
+  assert.equal(valid.canonicalBindings,1)
+  assert.equal(f.files[0].occurrences[1].binding,'requires-review')
+  assert.throws(()=>bindCheckedKitSources(f.files,f.plans.slice(1),proofHash),/KIT_SOURCE_BINDING_INVALID/)
+  const wrong=globalThis.structuredClone(f.plans)
+  wrong[1].localeHashes.fr=hash
+  assert.throws(()=>bindCheckedKitSources(f.files,wrong,proofHash),/KIT_SOURCE_BINDING_INVALID/)
+  const changed=globalThis.structuredClone(f.plans)
+  changed[2].bindings[0].end=21
+  assert.throws(()=>bindCheckedKitSources(f.files,changed,proofHash),/KIT_SOURCE_BINDING_INVALID/)
+  f.plans[2].path='tools/unrelated/SKILL.md'
   assert.throws(()=>bindCheckedKitSources(f.files,f.plans,proofHash),/KIT_SOURCE_BINDING_INVALID/)
 })

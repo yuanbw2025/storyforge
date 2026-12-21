@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -193,7 +194,7 @@ export async function readTtrpgOpenAudioTransitionsV1(input: TtrpgOpenAudioDeskI
     || before.body !== stable(input.before) || after.body !== stable(input.after)
     || before.sessionKey !== after.sessionKey || before.runtimeSourceHash !== after.runtimeSourceHash
     || before.authorizationRevision !== after.authorizationRevision || before.sequence >= after.sequence) p.fail(new SfForwardedCopy("/source_0be4186c2c1828f5bcdbd6ba",'音频过渡需要同一本人身份的两次准确本机读取；复制、刷新或导入不能恢复'))
-  const playing = p.list(input.playingClips, 'caller local playing clips', value => {
+  const playing = p.list(input.playingClips, new SfForwardedCopy4("/source_f093ee7a783814aa7ddb763a",'caller local playing clips'), value => {
     const row = p.record(value, ['clipKey', 'blob'], new SfForwardedCopy2("/source_9e90071b5fba9462b3754559",'local clip read evidence')), clipKey = p.text(row.clipKey, new SfForwardedCopy2("/source_5bb15313451c62377bfc9ab9",'local clip key'), 1000)
     if (!before.clipKeys.includes(clipKey)) p.fail(new SfForwardedCopy("/source_679c1e086fcad6d498a521f4",'渐变不能借用原视图外的文件或音轨'))
     const file = row.blob instanceof Blob ? readClips.get(row.blob) : undefined

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -115,7 +116,7 @@ export function parseTtrpgOpenOperationV1(value: unknown, sessionKey?: string): 
   const settlementOrder = hasOrder ? p.literal(r.settlementOrder,'per-world-turn-v1',new SfForwardedCopy2("/source_63148a97d950a8e3a87c1e30",'settlement order')) as 'per-world-turn-v1' : undefined
   if (settlementOrder && plan.timeCostWorldTurns < 2) p.fail(new SfForwardedCopy("/source_23049d2548e826071119e17b",'逐轮结算版本只用于多轮行动'))
   const startedRef = parseTtrpgOpenSourceRefV1(r.startedRef)
-  const privateChoiceDisclosures = hasPrivateChoices ? p.list(r.privateChoiceDisclosures,'private choice disclosures',parseTtrpgOpenPrivateChoiceDisclosureV1,100,0) : undefined
+  const privateChoiceDisclosures = hasPrivateChoices ? p.list(r.privateChoiceDisclosures,new SfForwardedCopy4("/source_8025c940b70f27066494bcbf",'private choice disclosures'),parseTtrpgOpenPrivateChoiceDisclosureV1,100,0) : undefined
   if (privateChoiceDisclosures?.some((d,index) => d.body.planHash !== r.planHash || d.body.riskHash !== r.riskHash || d.body.authorizationEpochKey !== r.authorizationEpochKey
     || d.body.actorKey !== plan.request.actorKey || d.sourceRef.sessionKey !== startedRef.sessionKey || d.sourceRef.sequence <= startedRef.sequence
     || d.body.ruleSourceRef.sessionKey !== startedRef.sessionKey || d.body.ruleSourceRef.sequence >= d.sourceRef.sequence
@@ -150,13 +151,13 @@ export function parseTtrpgOpenOperationV1(value: unknown, sessionKey?: string): 
     const hasChoices = Object.prototype.hasOwnProperty.call(p.object(r.inheritance, 'inheritance'), 'discoveryChoices')
     const i = p.record(r.inheritance, ['taskKey', 'ancestorSessionKey', 'ancestorOperationKey', 'coveredStepKeys',
       'ruleCauseRef', 'originalRuleRef', 'selectedAlternativeKey', ...(hasChoices ? ['discoveryChoices'] : [])], new SfForwardedCopy2("/source_f444838df76882580387a90e",'operation inheritance'))
-    const coveredStepKeys = p.keys(i.coveredStepKeys, 'covered business steps', 100, 1)
+    const coveredStepKeys = p.keys(i.coveredStepKeys, new SfForwardedCopy4("/source_060e40bca9f043f257179bd3",'covered business steps'), 100, 1)
     const full = ttrpgOpenOperationStepsV1(plan,settlementOrder)
     const ruleCauseRef = parseTtrpgOpenSourceRefV1(i.ruleCauseRef), originalRuleRef = parseTtrpgOpenSourceRefV1(i.originalRuleRef)
     if (coveredStepKeys.length > full.length || coveredStepKeys.some((key, index) => key !== full[index].stepKey)
       || ruleCauseRef.sessionKey !== startedRef.sessionKey || ruleCauseRef.sequence >= startedRef.sequence
       || originalRuleRef.sessionKey === startedRef.sessionKey) p.fail(new SfForwardedCopy("/source_4974558f4d01c553e53b0e3c",'继承必须覆盖真实业务前缀并引用本地继承回执'))
-    const discoveryChoices = hasChoices ? p.list(i.discoveryChoices, 'inherited discovery choices', value => {
+    const discoveryChoices = hasChoices ? p.list(i.discoveryChoices, new SfForwardedCopy4("/source_edf978e7b1a3c7180fb158db",'inherited discovery choices'), value => {
       const c = p.record(value, ['templateKey', 'alternativeKey'], new SfForwardedCopy2("/source_0897be9e9a77b049a58d219c",'inherited discovery choice'))
       const templateKey = p.key(c.templateKey, new SfForwardedCopy3("/source_1a7e6ea405c0cfe61d802796",'discovery choice template')), alternativeKey = p.key(c.alternativeKey, new SfForwardedCopy3("/source_c11ddf297ed9a7e85594f8c9",'discovery alternative'))
       if (!plan.discoveryPlan?.effectTemplates.find(template => template.planKey === templateKey)?.alternatives.some(a => a.alternativeKey === alternativeKey)) p.fail(new SfForwardedCopy("/source_22615fb827f625e01dc9b66a",'继承发现选择不属于冻结选项'))
@@ -165,7 +166,7 @@ export function parseTtrpgOpenOperationV1(value: unknown, sessionKey?: string): 
     if (discoveryChoices && new Set(discoveryChoices.map(c => c.templateKey)).size !== discoveryChoices.length) p.fail(new SfForwardedCopy("/source_8f6d73b92ce3c2602c33bd27",'继承发现选择重复'))
     return { taskKey: p.key(i.taskKey, new SfForwardedCopy3("/source_bf244794a79dd205e941398d",'inherit task')), ancestorSessionKey: p.key(i.ancestorSessionKey, new SfForwardedCopy3("/source_61ac2c3825d4e0bd233c5ec1",'inherit ancestor')),
       ancestorOperationKey: p.key(i.ancestorOperationKey, new SfForwardedCopy3("/source_4a88c6215f8111699840d00d",'ancestor operation')), coveredStepKeys, ruleCauseRef, originalRuleRef,
-      selectedAlternativeKey: p.nullable(i.selectedAlternativeKey, p.key, 'inherited alternative'), ...(discoveryChoices ? { discoveryChoices } : {}) }
+      selectedAlternativeKey: p.nullable(i.selectedAlternativeKey, p.key, new SfForwardedCopy4("/source_a3110ab8e5984e07eb89b720",'inherited alternative')), ...(discoveryChoices ? { discoveryChoices } : {}) }
   })() : undefined
   const preauthorization = hasPreauthorization ? parseTtrpgOpenCompanionPreauthorizationV1(r.preauthorization) : undefined
   if (preauthorization && (!intentEvidence || preauthorization.candidateHash !== intentEvidence.candidateHash || plan.request.controllerMode !== 'ai' || preauthorization.sourceRef.sessionKey !== startedRef.sessionKey || preauthorization.sourceRef.sequence <= startedRef.sequence || preauthorization.authorizationRef.sessionKey !== startedRef.sessionKey || preauthorization.authorizationRef.sequence >= startedRef.sequence || plan.requiredApprovals.length !== 1 || plan.requiredApprovals[0].actorKey !== plan.request.actorKey)) p.fail(new SfForwardedCopy("/source_f904b66da5a7c55e779aa62e",'预授权必须绑定实际 AI 候选、原真人同意及当前系统准入事件'))
@@ -175,24 +176,24 @@ export function parseTtrpgOpenOperationV1(value: unknown, sessionKey?: string): 
     const c = p.record(r.pendingChoice, ['templateKey', 'selectedAlternativeKey', 'selectionRef'], new SfForwardedCopy2("/source_37648cf3d1a9829d1e16d04c",'pending effect choice'))
     const templateKey = p.key(c.templateKey, new SfForwardedCopy3("/source_09df367d0089fdf24621bc26",'choice template'))
     const template = plan.effectTemplates.find(template => template.planKey === templateKey)
-    const selectedAlternativeKey = p.nullable(c.selectedAlternativeKey, p.key, 'selected alternative')
+    const selectedAlternativeKey = p.nullable(c.selectedAlternativeKey, p.key, new SfForwardedCopy4("/source_b052229ee585c3771fed5c90",'selected alternative'))
     const selectionRef = c.selectionRef === null ? null : parseTtrpgOpenSourceRefV1(c.selectionRef)
     if (!template?.alternatives.length || (selectedAlternativeKey === null) !== (selectionRef === null)
       || (selectedAlternativeKey !== null && !template.alternatives.some(alternative => alternative.alternativeKey === selectedAlternativeKey))) p.fail(new SfForwardedCopy("/source_353d2e4e116f9c7f12a098a3",'待选后果不属于冻结选项'))
     return { templateKey, selectedAlternativeKey, selectionRef }
   })()
-  const discoveryChoices = hasDiscoveryChoices ? p.list(r.discoveryChoices, 'discovery choices', value => {
+  const discoveryChoices = hasDiscoveryChoices ? p.list(r.discoveryChoices, new SfForwardedCopy4("/source_b72d7df8351c16265550e2ec",'discovery choices'), value => {
     const c = p.record(value, ['templateKey', 'alternativeKey', 'selectionRef'], new SfForwardedCopy2("/source_b624f93462304e77c30567db",'discovery choice'))
     const templateKey = p.key(c.templateKey, new SfForwardedCopy3("/source_1a7e6ea405c0cfe61d802796",'discovery choice template')), alternativeKey = p.key(c.alternativeKey, new SfForwardedCopy3("/source_c11ddf297ed9a7e85594f8c9",'discovery alternative'))
     if (!plan.discoveryPlan?.effectTemplates.find(template => template.planKey === templateKey)?.alternatives.some(a => a.alternativeKey === alternativeKey)) p.fail(new SfForwardedCopy("/source_c288e33257cb8079492dc399",'发现选择不属于冻结选项'))
     return { templateKey, alternativeKey, selectionRef: parseTtrpgOpenSourceRefV1(c.selectionRef) }
   }, 2, 1) : undefined
   if (discoveryChoices && new Set(discoveryChoices.map(c => c.templateKey)).size !== discoveryChoices.length) p.fail(new SfForwardedCopy("/source_72990089b2df82dd2fa4fb3c",'发现选择重复'))
-  const pressureTurnConditions = hasPressureTurns ? p.list(r.pressureTurnConditions, 'pressure turn conditions', value => {
+  const pressureTurnConditions = hasPressureTurns ? p.list(r.pressureTurnConditions, new SfForwardedCopy4("/source_496e43053837dceaef0fae1d",'pressure turn conditions'), value => {
     const t = p.record(value, ['tickIndex', 'worldTurn', 'sourceRef', 'conditions'], new SfForwardedCopy2("/source_f2debd96ab51417348705d3f",'pressure turn basis'))
-    const conditions = Object.fromEntries(Object.entries(p.object(t.conditions, new SfForwardedCopy2("/source_49425a78a4d066b14b2decc9",'pressure conditions'))).map(([actor, raw]) => [p.key(actor, new SfForwardedCopy3("/source_600b88ab64325a7e80932247",'condition actor')), p.list(raw, 'condition list', value => {
+    const conditions = Object.fromEntries(Object.entries(p.object(t.conditions, new SfForwardedCopy2("/source_49425a78a4d066b14b2decc9",'pressure conditions'))).map(([actor, raw]) => [p.key(actor, new SfForwardedCopy3("/source_600b88ab64325a7e80932247",'condition actor')), p.list(raw, new SfForwardedCopy4("/source_49f5a05b989c97c94d3f5d0c",'condition list'), value => {
       const c = p.record(value, ['conditionKey', 'stacks', 'duration'], new SfForwardedCopy2("/source_7f2f3a99f6ae33588873523c",'pressure condition'))
-      return { conditionKey: p.key(c.conditionKey, new SfForwardedCopy3("/source_a88df5f71913b7301f5f0be9",'condition key')), stacks: p.integer(c.stacks, new SfForwardedCopy2("/source_8bac835fea7120e06793020a",'condition stacks'), 1, 1000), duration: p.nullable(c.duration, (v, l) => p.integer(v, l, 1, 1000000), 'condition duration') }
+      return { conditionKey: p.key(c.conditionKey, new SfForwardedCopy3("/source_a88df5f71913b7301f5f0be9",'condition key')), stacks: p.integer(c.stacks, new SfForwardedCopy2("/source_8bac835fea7120e06793020a",'condition stacks'), 1, 1000), duration: p.nullable(c.duration, (v, l) => p.integer(v, l, 1, 1000000), new SfForwardedCopy4("/source_cd2a405f0fdffed77646a5d6",'condition duration')) }
     }, 1000)]))
     return { tickIndex: p.integer(t.tickIndex, new SfForwardedCopy2("/source_a8d9b0539493f12a6e11990c",'pressure tick index'), 1, plan.timeCostWorldTurns), worldTurn: p.integer(t.worldTurn, new SfForwardedCopy2("/source_1d22540079f2722d7c244dbc",'pressure world turn')), sourceRef: parseTtrpgOpenSourceRefV1(t.sourceRef), conditions }
   }, 10, 1) : undefined
@@ -200,7 +201,7 @@ export function parseTtrpgOpenOperationV1(value: unknown, sessionKey?: string): 
   const plannedSteps = p.list(r.plannedSteps, 'plannedSteps', value => {
     const s = p.record(value, ['stepKey', 'kind', 'tickIndex'], new SfForwardedCopy2("/source_049e81d81491fdc088031656",'planned step'))
     return { stepKey: p.key(s.stepKey, 'stepKey'), kind: p.oneOf(s.kind, ['rule', 'mechanics', 'effect', 'knowledge', 'time', ...TTRPG_OPEN_POST_OWNER_STEPS], new SfForwardedCopy2("/source_10e122eaedff335854260747",'step kind')),
-      tickIndex: p.nullable(s.tickIndex, (v, l) => p.integer(v, l, 1, 10), 'tick index') }
+      tickIndex: p.nullable(s.tickIndex, (v, l) => p.integer(v, l, 1, 10), new SfForwardedCopy4("/source_b27fc77f8819f0dcc64fb822",'tick index')) }
   }, 4096, inheritance ? 0 : 1)
   if (JSON.stringify(plannedSteps) !== JSON.stringify(ttrpgOpenOperationStepsV1(plan,settlementOrder).slice(inheritance?.coveredStepKeys.length ?? 0))) p.fail(new SfForwardedCopy("/source_4ae0e270252115735832d29c",'冻结操作步骤不一致'))
   const approvals = p.list(r.approvals, 'approvals', value => {

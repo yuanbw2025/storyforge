@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { readAvgHistoricalRawImageV4 } from './visual-image-history'
@@ -94,13 +95,13 @@ export async function avgVisualRawReuseDescriptorV5(history:{production:{product
 }
 
 export function parseAvgVisualRawReuseSourcesV4(value:unknown,requirementKeys:readonly string[]){
-  const sources=avgUnique(avgList(value,'raw reuse',parseAvgVisualRawReuseSourceV4,8),s=>s.requirementKey,new SfForwardedCopy("/source_b03f3847f98571a02a3cb53c",'raw reuse requirement'))
+  const sources=avgUnique(avgList(value,new SfForwardedCopy2("/source_81cf603b5ab1d1b6d74b2a10",'raw reuse'),parseAvgVisualRawReuseSourceV4,8),s=>s.requirementKey,new SfForwardedCopy("/source_b03f3847f98571a02a3cb53c",'raw reuse requirement'))
   if(!sources.length||sources.some(s=>!requirementKeys.includes(s.requirementKey)))throw new SfProjectCopyError("/source_b61a91a9a8a9b77a02ea8a87", '[avg-visual-raw-reuse] 原图沿用为空或超出准确批次')
   return sources
 }
 
 export function parseAvgVisualRawReuseSourcesV5(value:unknown,requirementKeys:readonly string[]){
-  const sources=avgUnique(avgList(value,'V5 raw reuse',parseAvgVisualRawReuseSourceV5,8),s=>s.requirementKey,new SfForwardedCopy("/source_4f276ebca973794e3a428d6a",'V5 raw reuse requirement'))
+  const sources=avgUnique(avgList(value,new SfForwardedCopy2("/source_283a089363a4ca69fd12cbbb",'V5 raw reuse'),parseAvgVisualRawReuseSourceV5,8),s=>s.requirementKey,new SfForwardedCopy("/source_4f276ebca973794e3a428d6a",'V5 raw reuse requirement'))
   if(!sources.length||sources.some(s=>!requirementKeys.includes(s.requirementKey)))throw new SfProjectCopyError("/source_f34dcdd6828770cd7636af0f", '[avg-visual-raw-reuse] V5 原图沿用为空或超出准确批次')
   return sources
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
@@ -48,7 +49,7 @@ function parseAncestor(value: unknown): TtrpgOpenAncestorEvidenceV1 {
   const throughSequence = p.integer(a.throughSequence, new SfForwardedCopy2("/source_194e90c4d8beced1b4a5c5e3",'ancestor cutpoint'), 0, Number.MAX_SAFE_INTEGER)
   const random = p.record(a.randomSource, ['seed', 'seedCommitment'], new SfForwardedCopy2("/source_993567735de4d48ba58de9c6",'ancestor random source'))
   const snapshot = p.record(a.snapshot, ['authorization', 'openRun'], new SfForwardedCopy2("/source_1d0c0a4f090362a0869981f6",'ancestor snapshot'))
-  const events = p.list(a.events, 'ancestor events', value => {
+  const events = p.list(a.events, new SfForwardedCopy4("/source_577a7230970bf79004bfe6a2",'ancestor events'), value => {
     const row = p.record(value, ['sourceRef', 'type', 'payloadHash', ...(Object.prototype.hasOwnProperty.call(value, 'portablePayloadHash') ? ['portablePayloadHash'] : [])], new SfForwardedCopy2("/source_233de0488d288ae3c510d1ec",'ancestor event'))
     const type = p.oneOf(row.type, PRODUCT_RUNTIME_EVENT_TYPES, new SfForwardedCopy2("/source_ebbf8900c617e4e339b8750e",'ancestor event type'))
     return { sourceRef: parseTtrpgOpenSourceRefV1(row.sourceRef), type, payloadHash: p.hash(row.payloadHash, new SfForwardedCopy2("/source_18071bd4b890bef3122d79db",'ancestor payload hash')),
@@ -75,17 +76,17 @@ export function parseTtrpgOpenBranchLineageV1(value: unknown, childSessionKey: s
   if (new Set(ancestors.map(a => a.sessionKey)).size !== ancestors.length || ancestors.some(a => a.sessionKey === childSessionKey)
     || ancestors[ancestors.length - 1]?.sessionKey !== parentSessionKey) fail(new SfProjectCopyText("/source_bc2c13fae3dd01c55213b58d",'祖先链必须唯一、无自环且以直接父分支结束'))
   const ancestorMap = new Map(ancestors.map(a => [a.sessionKey, a]))
-  const recoveryTasks = p.list(r.recoveryTasks, 'recovery tasks', value => {
+  const recoveryTasks = p.list(r.recoveryTasks, new SfForwardedCopy4("/source_f384d443f49b4031940e3dd5",'recovery tasks'), value => {
     const t = p.record(value, ['taskKey', 'ancestorSessionKey', 'operation', 'remainingStepKeys', 'inheritedRef', 'childOperationKey', 'status'], new SfForwardedCopy2("/source_84f2021925aa927261fbc82c",'branch recovery'))
     const ancestorSessionKey = p.key(t.ancestorSessionKey, new SfForwardedCopy3("/source_2503656b9f29b2092b22c425",'recovery ancestor'))
     const ancestor = ancestorMap.get(ancestorSessionKey) ?? fail(new SfProjectCopyText("/source_1d96ce7292c133d0ab0deb1b",'恢复任务缺少祖先证据'))
     const operation = parseTtrpgOpenOperationV1(t.operation, ancestorSessionKey)
     const original = ancestor.snapshot.openRun?.operations.find(o => o.operationKey === operation.operationKey)
     if (!original || JSON.stringify(original) !== JSON.stringify(operation)) fail(new SfProjectCopyText("/source_1656f2b9a390b5530389b528",'恢复任务不能改写父冻结 operation'))
-    const remainingStepKeys = p.keys(t.remainingStepKeys, 'remaining steps', 100, 0)
+    const remainingStepKeys = p.keys(t.remainingStepKeys, new SfForwardedCopy4("/source_57a0661f61c4552351881bea",'remaining steps'), 100, 0)
     if (remainingStepKeys.join(',') !== operation.plannedSteps.slice(operation.businessRefs.length).map(step => step.stepKey).join(',')) fail(new SfProjectCopyText("/source_baf0e92666792be834091ce4",'恢复只能从父已提交业务之后继续'))
     const inheritedRef = t.inheritedRef === null ? null : parseTtrpgOpenSourceRefV1(t.inheritedRef)
-    const childOperationKey = p.nullable(t.childOperationKey, p.key, 'child operation')
+    const childOperationKey = p.nullable(t.childOperationKey, p.key, new SfForwardedCopy4("/source_0e42fb40e8df3a131df33d22",'child operation'))
     const status = p.oneOf(t.status, ['awaiting-authorization', 'ready', 'executing', 'completed', 'withdrawn'], new SfForwardedCopy2("/source_94cf1fa52bb8efaf1cba4547",'recovery status'))
     if ((inheritedRef !== null && inheritedRef.sessionKey !== childSessionKey)
       || (status === 'awaiting-authorization' && (inheritedRef !== null || childOperationKey !== null))

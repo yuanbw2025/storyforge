@@ -1,10 +1,9 @@
-/// <reference path="./vscode-host.d.cts" />
-
 const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const fs = require('node:fs/promises')
 const path = require('node:path')
 const { setTimeout: delay } = require('node:timers/promises')
+/** @import {} from './vscode-host.cjs' */
 const vscode = require('vscode')
 
 /** @typedef {Record<string, unknown>} JsonObject */

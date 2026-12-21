@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
@@ -20,7 +21,7 @@ export function parseAvgAuthorVisualReviewV2(value:unknown):AvgReviewIssuesV2{
   if(fields.observations.some(o=>o!=='visual')||!fields.observations.length&&!fields.unobserved.length
     ||fields.observations.includes('visual')!==(visualEvidence.imageHash!==null))throw new SfProjectCopyError("/source_75553c2a8626719f3fae144b", '[avg-review] 请准确保留已观察范围和未知项')
   const p=avgRecord(r.referencePolicy,['requirementHash','checks'],new SfForwardedCopy("/source_7f4caef3954d471e04e2f32d",'reference policy observation'))
-  const checks=avgUnique(avgList(p.checks,'reference checks',v=>{
+  const checks=avgUnique(avgList(p.checks,new SfForwardedCopy2("/source_dbfd837e678aaf5d68615b6f",'reference checks'),v=>{
     const c=avgRecord(v,['assetKey','assetVersion','contentHash','policyHash','permittedFeatures','excludedFeatures','note'],new SfForwardedCopy("/source_6ca9a2975e21963db0393993",'reference check'))
     return {assetKey:avgKey(c.assetKey,'reference.assetKey'),assetVersion:avgNumber(c.assetVersion,'reference.assetVersion',1,1e6),
       contentHash:avgHash(c.contentHash,'reference.contentHash'),policyHash:avgHash(c.policyHash,'reference.policyHash'),

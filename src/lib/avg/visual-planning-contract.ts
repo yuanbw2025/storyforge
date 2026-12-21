@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgEnum, avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgText, avgUnique } from './protocol-validation'
@@ -109,7 +110,7 @@ export function parseAvgVisualBibleV1(value: unknown): AvgVisualBibleV1 {
   const s = avgRecord(r.style, ['medium', 'rendering', 'palette', 'lighting', 'composition'], new SfForwardedCopy("/source_54355dfe52f6e65a1e1233da",'visual style'))
   const palette = avgList(s.palette, 'palette', (v, p) => avgText(v, p, 100), 12)
   if (!palette.length) throw new SfProjectCopyError("/source_1ca3808596afe464ad5f92fb", '[avg-visual-plan] 视觉基准缺少明确配色')
-  const subjects = avgUnique(avgList(r.subjects, 'visual subjects', value => {
+  const subjects = avgUnique(avgList(r.subjects, new SfForwardedCopy2("/source_0f2a3165ef7b152257718de8",'visual subjects'), value => {
     const subject = avgRecord(value, ['subjectKey', 'subjectKind', 'identityInvariants', 'allowedChanges', 'forbiddenDepictions'], new SfForwardedCopy("/source_f180d39a2d951b3f17e091e1",'visual subject'))
     const identityInvariants = texts(subject.identityInvariants, 'identityInvariants'), allowedChanges = texts(subject.allowedChanges, 'allowedChanges')
     if (!identityInvariants.length || !allowedChanges.length) throw new SfProjectCopyError("/source_e742b96421c75783bf91c5db", '[avg-visual-plan] 主体必须明确保持项与允许变化')
@@ -124,7 +125,7 @@ export function parseAvgVisualBibleV1(value: unknown): AvgVisualBibleV1 {
 export function parseAvgMediaBriefV1(value: unknown): AvgMediaBriefV1 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'subjectKey', 'subjectKind', 'designIntent', 'outputs'], new SfForwardedCopy("/source_252e7454e2fd1743866c6673",'media brief'))
   if (r.schema !== 'storyforge.avg.media-brief' || r.version !== 1) throw new SfProjectCopyError("/source_5c60d40c71b71e1fd7e60f2d", '[avg-visual-plan] 主体媒资方案版本无效')
-  const outputs = avgUnique(avgList(r.outputs, 'brief outputs', value => {
+  const outputs = avgUnique(avgList(r.outputs, new SfForwardedCopy2("/source_7eeb3a639b45fcc437d2dc9f",'brief outputs'), value => {
     const o = avgRecord(value, ['requirementKey', 'prompt', 'negativePrompt', 'invariants', 'forbiddenDepictions', 'referenceKeys'], new SfForwardedCopy("/source_aa14dd319d431075d425681c",'brief output'))
     return { requirementKey: avgKey(o.requirementKey, 'output.requirementKey'), prompt: avgText(o.prompt, 'output.prompt', 6000),
       negativePrompt: avgText(o.negativePrompt, 'output.negativePrompt', 2000, true), invariants: texts(o.invariants, 'output.invariants'),

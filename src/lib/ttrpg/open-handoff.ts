@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Deterministic next-speaker offer. It neither sends a request nor renews an epoch. */
@@ -13,7 +14,7 @@ const KINDS = ['companion-ready', 'human', 'budget', 'model-recovery', 'paused',
 export interface TtrpgOpenHandoffV1 { sourceRef: TtrpgOpenSourceRefV1; decision: { kind: typeof KINDS[number]; actorKey: string | null } }
 export function parseTtrpgOpenHandoffV1(value: unknown): TtrpgOpenHandoffV1 {
   const r = p.record(value, ['sourceRef', 'decision'], 'handoff'), d = p.record(r.decision, ['kind', 'actorKey'], new SfForwardedCopy2("/source_7805ebbce9babc45ad5c1ed3",'next speaker'))
-  const kind = p.oneOf(d.kind, KINDS, new SfForwardedCopy2("/source_f616bb929bbaa921c616ab58",'handoff kind')), actorKey = p.nullable(d.actorKey, p.key, 'next actor')
+  const kind = p.oneOf(d.kind, KINDS, new SfForwardedCopy2("/source_f616bb929bbaa921c616ab58",'handoff kind')), actorKey = p.nullable(d.actorKey, p.key, new SfForwardedCopy3("/source_4b1e2029f598397d25388079",'next actor'))
   if ((kind === 'companion-ready') !== (actorKey !== null)) p.fail(new SfForwardedCopy("/source_ecac0a0f429005bdab1d7782",'只有队友待行动可包含下一角色'))
   return { sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef), decision: { kind, actorKey } }
 }

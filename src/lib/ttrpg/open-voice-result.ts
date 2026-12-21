@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -87,7 +88,7 @@ async function verify(raw: string, expected: TtrpgOpenVoiceResultIdentityV1) {
       || n.memoryGuidelineBytes !== profile.gpuMemoryLimitBytes) invalid()
     integer(n.peakMetalBytes,new SfProjectCopyText("/source_2a82f908a247344c5ec7078c",'observed Metal peak'),profile.gpuMemoryLimitBytes,1)
     let tokens = 0, tokensIndex = 0
-    p.list(n.segments,'native codec segments',(value,label) => {
+    p.list(n.segments,new SfForwardedCopy2("/source_42698085d4ccaa4387735df6",'native codec segments'),(value,label) => {
       const row = p.record(value,['index','codecTokens','eosObserved'],label)
       const index = integer(row.index,new SfProjectCopyText("/source_3863a9b9bb7470f0c8b9e57f",'native segment index'),segments.length-1)
       const count = integer(row.codecTokens,new SfProjectCopyText("/source_371b48bf465c5197f933b63e",'actual codec tokens'),profile.maxCodecTokensPerSegment-1,1)

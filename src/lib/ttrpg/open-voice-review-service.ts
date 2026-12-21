@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -43,7 +44,7 @@ async function source(b: Basis, input: Input, evidenceArtifactHash: string) {
   const content = await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'source-snapshot', contentHash: evidenceArtifactHash })
   const body = p.object(p.json(content), new SfForwardedCopy3("/source_5b473868e1d5195c11890e85",'original voice source'))
   for (const [name, snapshot] of [['execution',b.snapshot],['intent',b.original.snapshot]] as const) {
-    const log = p.object(body[name], new SfForwardedCopy3("/source_2263ddc6c96f4b7775e6885f",'original source log')), prefix = p.list(log.events, 'original source prefix', e=>e, 4096, 1)
+    const log = p.object(body[name], new SfForwardedCopy3("/source_2263ddc6c96f4b7775e6885f",'original source log')), prefix = p.list(log.events, new SfForwardedCopy4("/source_4e1aee249a62d75f83619c07",'original source prefix'), e=>e, 4096, 1)
     if (log.runId !== snapshot.run.id || log.contractHash !== snapshot.run.contractHash || log.contractJson !== snapshot.run.contractJson
       || stable(snapshot.events.slice(0,prefix.length)) !== stable(prefix)) p.fail(new SfForwardedCopy2("/source_16dfda4eb79607d99ab6fac2",'审阅来源不再对应准确原父子事件前缀'))
   }
