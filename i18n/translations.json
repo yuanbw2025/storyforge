@@ -868811,6 +868811,296 @@
       "Kultivierungsfortschritt beim Weiterschreiben · {p0} → {p1}",
       "Avanzamento della coltivazione nella scrittura successiva · {p0} → {p1}",
       "Progreso del cultivo en la escritura posterior · {p0} → {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_b6ef92609226cbcc4e0bc7b3",
+      "仍有待保存的编辑或正在执行的操作。请处理完成后再安装更新。",
+      "Save your changes and wait for ongoing operations to finish before installing the update.",
+      "Enregistrez vos modifications et attendez la fin des opérations en cours avant d’installer la mise à jour.",
+      "Speichern Sie Ihre Änderungen und warten Sie, bis alle Vorgänge abgeschlossen sind, bevor Sie das Update installieren.",
+      "Salva le modifiche e attendi il completamento delle operazioni in corso prima di installare l’aggiornamento.",
+      "Guarda los cambios y espera a que terminen las operaciones en curso antes de instalar la actualización."
+    ],
+    [
+      "domain:project-source",
+      "/source_348c433d8e84a6cc0f18494a",
+      "请先打开创作者投稿面板。",
+      "Open the creator submission panel first.",
+      "Ouvrez d’abord le panneau de soumission des créations.",
+      "Öffnen Sie zuerst den Bereich zum Einreichen eigener Werke.",
+      "Apri prima il pannello per inviare le tue opere.",
+      "Abre primero el panel de envío de obras."
+    ],
+    [
+      "domain:project-source",
+      "/source_6805c95118a9559926da46e3",
+      "请在 StoryForge 群组中心选择社区服务。",
+      "Select the community service in the StoryForge group center.",
+      "Sélectionnez le service communautaire dans le centre des groupes de StoryForge.",
+      "Wählen Sie im Gruppenzentrum von StoryForge den Community-Dienst aus.",
+      "Seleziona il servizio della community nel centro gruppi di StoryForge.",
+      "Selecciona el servicio de la comunidad en el centro de grupos de StoryForge."
+    ],
+    [
+      "domain:project-source",
+      "/source_e7fb686710167300cb6a7865",
+      "请先在应用内打开跑团房间，再授权。",
+      "Open the native tabletop room before authorizing it.",
+      "Ouvrez le salon de jeu de rôle dans l’application avant d’autoriser l’accès.",
+      "Öffnen Sie den Rollenspielraum in der App, bevor Sie den Zugriff erlauben.",
+      "Apri la stanza di gioco di ruolo nell’app prima di autorizzare l’accesso.",
+      "Abre la sala de rol en la aplicación antes de autorizar el acceso."
+    ],
+    [
+      "domain:project-source",
+      "/source_49b51f9bfd488dd8f5b4fbb6",
+      "{p0} · 构建 #{p1}",
+      "{p0} · Build #{p1}",
+      "{p0} · Build n° {p1}",
+      "{p0} · Build Nr. {p1}",
+      "{p0} · Build n. {p1}",
+      "{p0} · Compilación n.º {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_64b3e4ba74162650bdacfada",
+      "{p0} #{p1} · 构建 #{p2}",
+      "{p0} #{p1} · Build #{p2}",
+      "{p0} #{p1} · Build n° {p2}",
+      "{p0} #{p1} · Build Nr. {p2}",
+      "{p0} #{p1} · Build n. {p2}",
+      "{p0} #{p1} · Compilación n.º {p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_91179b6dcfcb7d3ccf582ca5",
+      "任务简报 {p0}",
+      "Brief {p0}",
+      "Cahier des charges {p0}",
+      "Auftragsbeschreibung {p0}",
+      "Brief del progetto {p0}",
+      "Resumen del encargo {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_38d7d45674a32eda844c99ba",
+      "GitHub 个人访问令牌{p0}",
+      "GitHub Personal Access Token{p0}",
+      "Jeton d’accès personnel GitHub{p0}",
+      "Persönliches Zugriffstoken für GitHub{p0}",
+      "Token di accesso personale GitHub{p0}",
+      "Token de acceso personal de GitHub{p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_33611da5e38d1555e798b42f",
+      "构建 #{p0} · {p1} · {p2}",
+      "Build #{p0} · {p1} · {p2}",
+      "Build n° {p0} · {p1} · {p2}",
+      "Build Nr. {p0} · {p1} · {p2}",
+      "Build n. {p0} · {p1} · {p2}",
+      "Compilación n.º {p0} · {p1} · {p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_5987db18f58774867731e23a",
+      "{p0} · {p1} 字节 · {p2}",
+      "{p0} · {p1} bytes · {p2}",
+      "{p0} · {p1} octets · {p2}",
+      "{p0} · {p1} Byte · {p2}",
+      "{p0} · {p1} byte · {p2}",
+      "{p0} · {p1} bytes · {p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_1b11f72abea5c6580605e189",
+      "{p0} · {p1} 个词元",
+      "{p0} · {p1} tokens",
+      "{p0} · {p1} jetons",
+      "{p0} · {p1} Tokens",
+      "{p0} · {p1} token",
+      "{p0} · {p1} tokens"
+    ],
+    [
+      "domain:project-source",
+      "/source_81e504031fd19cabd03beea5",
+      "{p0} · {p1}{p2}{p3} · {p4} 个词元",
+      "{p0} · {p1}{p2}{p3} · {p4} tokens",
+      "{p0} · {p1}{p2}{p3} · {p4} jetons",
+      "{p0} · {p1}{p2}{p3} · {p4} Tokens",
+      "{p0} · {p1}{p2}{p3} · {p4} token",
+      "{p0} · {p1}{p2}{p3} · {p4} tokens"
+    ],
+    [
+      "domain:project-source",
+      "/source_a0aea72dea58763e64783002",
+      "{p0} · {p1} · {p2} 字节",
+      "{p0} · {p1} · {p2} bytes",
+      "{p0} · {p1} · {p2} octets",
+      "{p0} · {p1} · {p2} Byte",
+      "{p0} · {p1} · {p2} byte",
+      "{p0} · {p1} · {p2} bytes"
+    ],
+    [
+      "domain:project-source",
+      "/source_d9670870800ab2bfdb55c08b",
+      "{p0} · {p1} · {p2}{p3}{p4} · {p5} 个词元",
+      "{p0} · {p1} · {p2}{p3}{p4} · {p5} tokens",
+      "{p0} · {p1} · {p2}{p3}{p4} · {p5} jetons",
+      "{p0} · {p1} · {p2}{p3}{p4} · {p5} Tokens",
+      "{p0} · {p1} · {p2}{p3}{p4} · {p5} token",
+      "{p0} · {p1} · {p2}{p3}{p4} · {p5} tokens"
+    ],
+    [
+      "domain:project-source",
+      "/source_794443a0e1c88747d33c067b",
+      "{p0} · {p1} 个词元 · {p2}",
+      "{p0} · {p1} tokens · {p2}",
+      "{p0} · {p1} jetons · {p2}",
+      "{p0} · {p1} Tokens · {p2}",
+      "{p0} · {p1} token · {p2}",
+      "{p0} · {p1} tokens · {p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_0ee238cf5b5d12a91f3e9087",
+      "{p0} · 运行 #{p1}",
+      "{p0} · Run #{p1}",
+      "{p0} · Exécution n° {p1}",
+      "{p0} · Durchlauf Nr. {p1}",
+      "{p0} · Esecuzione n. {p1}",
+      "{p0} · Ejecución n.º {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_b41761a0f9a15eab25368de1",
+      "构建 #{p0} · {p1} · {p2} · #{p3}",
+      "Build #{p0} · {p1} · {p2} · #{p3}",
+      "Build n° {p0} · {p1} · {p2} · #{p3}",
+      "Build Nr. {p0} · {p1} · {p2} · #{p3}",
+      "Build n. {p0} · {p1} · {p2} · #{p3}",
+      "Compilación n.º {p0} · {p1} · {p2} · #{p3}"
+    ],
+    [
+      "domain:project-source",
+      "/source_e6168255a3b9c07e650dc04b",
+      "{p0} · 运行 #{p1} / {p2} / {p3} · {p4}",
+      "{p0} · Run #{p1} / {p2} / {p3} · {p4}",
+      "{p0} · Exécution n° {p1} / {p2} / {p3} · {p4}",
+      "{p0} · Durchlauf Nr. {p1} / {p2} / {p3} · {p4}",
+      "{p0} · Esecuzione n. {p1} / {p2} / {p3} · {p4}",
+      "{p0} · Ejecución n.º {p1} / {p2} / {p3} · {p4}"
+    ],
+    [
+      "domain:project-source",
+      "/source_630eed2bd923232e7a411813",
+      "构建 #{p0} · {p1} · 运行 #{p2}",
+      "Build #{p0} · {p1} · Run #{p2}",
+      "Build n° {p0} · {p1} · Exécution n° {p2}",
+      "Build Nr. {p0} · {p1} · Durchlauf Nr. {p2}",
+      "Build n. {p0} · {p1} · Esecuzione n. {p2}",
+      "Compilación n.º {p0} · {p1} · Ejecución n.º {p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_4e07e4e2a0d7fc0dc41abf90",
+      "构建 #{p0} · {p1} {p2}{p3}",
+      "Build #{p0} · {p1} {p2}{p3}",
+      "Build n° {p0} · {p1} {p2}{p3}",
+      "Build Nr. {p0} · {p1} {p2}{p3}",
+      "Build n. {p0} · {p1} {p2}{p3}",
+      "Compilación n.º {p0} · {p1} {p2}{p3}"
+    ],
+    [
+      "domain:project-source",
+      "/source_2c2735b01f67b2d23af0a5c3",
+      "构建 #{p0} · {p1} {p2}",
+      "Build #{p0} · {p1} {p2}",
+      "Build n° {p0} · {p1} {p2}",
+      "Build Nr. {p0} · {p1} {p2}",
+      "Build n. {p0} · {p1} {p2}",
+      "Compilación n.º {p0} · {p1} {p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_b4f9355b08483d9e393750e7",
+      "运行 #{p0} · {p1} {p2}{p3}{p4} {p5}",
+      "Run #{p0} · {p1} {p2}{p3}{p4} {p5}",
+      "Exécution n° {p0} · {p1} {p2}{p3}{p4} {p5}",
+      "Durchlauf Nr. {p0} · {p1} {p2}{p3}{p4} {p5}",
+      "Esecuzione n. {p0} · {p1} {p2}{p3}{p4} {p5}",
+      "Ejecución n.º {p0} · {p1} {p2}{p3}{p4} {p5}"
+    ],
+    [
+      "domain:project-source",
+      "/source_30b7e2f41014d06d22b4a042",
+      "{p0} · 运行 #{p1} · {p2}",
+      "{p0} · Run #{p1} · {p2}",
+      "{p0} · Exécution n° {p1} · {p2}",
+      "{p0} · Durchlauf Nr. {p1} · {p2}",
+      "{p0} · Esecuzione n. {p1} · {p2}",
+      "{p0} · Ejecución n.º {p1} · {p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_af0d8bf78a12f1503b1672a3",
+      "运行 #{p0} · {p1} {p2}",
+      "Run #{p0} · {p1} {p2}",
+      "Exécution n° {p0} · {p1} {p2}",
+      "Durchlauf Nr. {p0} · {p1} {p2}",
+      "Esecuzione n. {p0} · {p1} {p2}",
+      "Ejecución n.º {p0} · {p1} {p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_5a6dbebdd5deef47896781c5",
+      "构建 #{p0} · {p1} · v{p2}",
+      "Build #{p0} · {p1} · v{p2}",
+      "Build n° {p0} · {p1} · v{p2}",
+      "Build Nr. {p0} · {p1} · v{p2}",
+      "Build n. {p0} · {p1} · v{p2}",
+      "Compilación n.º {p0} · {p1} · v{p2}"
+    ],
+    [
+      "domain:project-source",
+      "/source_70af95af2bf8d1ee390b0430",
+      "任务简报 · {p0}",
+      "Brief · {p0}",
+      "Cahier des charges · {p0}",
+      "Auftragsbeschreibung · {p0}",
+      "Brief del progetto · {p0}",
+      "Resumen del encargo · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_e33da05fd62802b1e2eaa0c7",
+      "构建 #{p0} · {p1} {p2}{p3}{p4}",
+      "Build #{p0} · {p1} {p2}{p3}{p4}",
+      "Build n° {p0} · {p1} {p2}{p3}{p4}",
+      "Build Nr. {p0} · {p1} {p2}{p3}{p4}",
+      "Build n. {p0} · {p1} {p2}{p3}{p4}",
+      "Compilación n.º {p0} · {p1} {p2}{p3}{p4}"
+    ],
+    [
+      "domain:project-source",
+      "/source_67cbf5f0b14872d9a5c0cc14",
+      "构建 #{p0} · v{p1}",
+      "Build #{p0} · v{p1}",
+      "Build n° {p0} · v{p1}",
+      "Build Nr. {p0} · v{p1}",
+      "Build n. {p0} · v{p1}",
+      "Compilación n.º {p0} · v{p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_9cc4988724b136cd10af1358",
+      " · 构建 #{p0}",
+      " · Build #{p0}",
+      " · Build n° {p0}",
+      " · Build Nr. {p0}",
+      " · Build n. {p0}",
+      " · Compilación n.º {p0}"
     ]
   ]
 }

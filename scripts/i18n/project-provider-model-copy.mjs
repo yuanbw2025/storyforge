@@ -29,7 +29,7 @@ const identityLabels = new Map([
 ])
 export const PROVIDER_MODEL_COPY_CONSUMERS = Object.freeze([
   { path: 'src/components/settings/AIConfigPanel.tsx', sha256: 'eb4b58ad6366db946adba724dcee7aa9288b5e581e83e190c98a8d7ef0b9c9a0' },
-  { path: 'src/components/settings/RacesGatewayEvalPanel.tsx', sha256: '13d8277099a04c796f5581876f03485406bd44b787270b51698d07c572de3341' },
+  { path: 'src/components/settings/RacesGatewayEvalPanel.tsx', sha256: '87dba36335325cfe3c5f768ecdff935c911749fda8bae56eb9b5bcc30f55955e' },
 ])
 
 /** @param {string} file @param {string} source @param {string} failure */

@@ -1,5 +1,6 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useProjectMessageState } from '../../i18n/project-message-state'
-import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { ProjectCopyError, readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import {
   lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type ReactNode,
@@ -187,17 +188,17 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
         | Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/community-creator').prepareMcpCreatorGrant>>
         | Awaited<ReturnType<typeof import('../../lib/storyforge-mcp/online-room').prepareMcpOnlineRoomGrant>> | undefined
       if (capability === 'community-creator') {
-        if (!community || !('panel' in community)) throw new Error('Open the creator submission panel first.')
+        if (!community || !('panel' in community)) throw new ProjectCopyError('/source_348c433d8e84a6cc0f18494a', 'Open the creator submission panel first.')
         const { prepareMcpCreatorGrant } = await import('../../lib/storyforge-mcp/community-creator')
         extra = await prepareMcpCreatorGrant(community, readMcpAccount().id)
       }
       if (capability === 'community-lfg-discovery' || capability === 'community-lfg-account') {
-        if (!community || !('worldGroupId' in community)) throw new Error('Select the community service in the StoryForge group center.')
+        if (!community || !('worldGroupId' in community)) throw new ProjectCopyError('/source_6805c95118a9559926da46e3', 'Select the community service in the StoryForge group center.')
         const { prepareCommunityRecruitmentGrant } = await import('../../lib/storyforge-mcp/community-recruitment')
         extra = await prepareCommunityRecruitmentGrant(capability, community, readMcpAccount().id)
       }
       if (capability === 'workspace-ttrpg-online') {
-        if (!onlineBindingKey) throw new Error('Open the native tabletop room before authorizing it.')
+        if (!onlineBindingKey) throw new ProjectCopyError('/source_e7fb686710167300cb6a7865', 'Open the native tabletop room before authorizing it.')
         const { prepareMcpOnlineRoomGrant } = await import('../../lib/storyforge-mcp/online-room')
         extra = await prepareMcpOnlineRoomGrant(onlineBindingKey, readMcpAccount().id)
       }
@@ -264,7 +265,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
     <section aria-label={consentCopy.text('/source_7ff613ed52313bfb4198866c')} hidden={!performanceActivity}
       className="fixed bottom-4 left-4 right-4 z-40 max-w-md space-y-2 rounded border border-border bg-bg-surface p-3 shadow-lg">
       {performanceActivity && <>
-        <p className="truncate text-sm font-semibold">{performanceActivity.title} · Build #{performanceActivity.buildNumber}</p>
+        <p className="truncate text-sm font-semibold"><SfProjectMessage id="/source_49b51f9bfd488dd8f5b4fbb6" params={{p0: (performanceActivity.title), p1: (performanceActivity.buildNumber)}} /></p>
         <div className="flex items-center justify-between gap-2 text-xs">
           <progress aria-label={consentCopy.text('/source_d86cea6571c775ae8e794671')}
             max={performanceActivity.durationMs} value={performanceActivity.progress?.elapsedMs ?? 0} />

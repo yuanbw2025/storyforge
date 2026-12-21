@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { TextAdventurePlaytestAssessmentFields } from '../../product/TextAdventurePlaytestAssessmentFields'
 import { atlasDisplayModeLabels, atlasStyleLabels, atlasSymbolLabels } from '../../../i18n/atlas-copy'
@@ -27,7 +28,7 @@ export function EvidenceSection({
     <OpenWorldExperienceFeedbackApproval review={approval.openWorldExperienceFeedback} draft={openWorldFeedbackDraft}
       onChange={setOpenWorldFeedbackDraft} zh={zh} />
     {productPlaytest && <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
-      <legend>{t.text("/source_5dce573eb912b7d7f61125ea")} · Build #{productPlaytest.buildNumber}</legend>
+      <legend><SfProjectMessage2 id="/source_49b51f9bfd488dd8f5b4fbb6" params={{p0: (t.text("/source_5dce573eb912b7d7f61125ea")), p1: (productPlaytest.buildNumber)}} /></legend>
       <p>{t.text("/source_f439c1700bd848576966a4f2")} #{productPlaytest.route.sessionId} · {productPlaytest.route.endingKey}
         {' · '}{productPlaytest.route.choiceCount} {t.text("/source_949f627f264f46915d775549")}</p>
       {productPlaytest.review.kind === 'adventure-human' && <>

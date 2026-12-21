@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -25,15 +26,13 @@ export function ProductResumeReview({ review, restored }: { review: McpApproval[
   const consentCopy = useConsentCopy()
   if (!review) return null
   return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
-    <p>Build #{review.buildNumber} · {consentCopy.text('/source_8b479040cb58b16f0b8e72c9')} · {restored ?? review.resumeState} · #{review.controlEpoch}</p>
+    <p><SfProjectMessage2 id="/source_b41761a0f9a15eab25368de1" params={{p0: (review.buildNumber), p1: (consentCopy.text('/source_8b479040cb58b16f0b8e72c9')), p2: (restored ?? review.resumeState), p3: (review.controlEpoch)}} /></p>
     <p className="break-all">{consentCopy.text('/source_5e14dd91c12e6ced6fc89734')} · <code>{review.planHash}</code></p>
     {review.reservations.length > 0 && <>
       <p>{review.accounting === 'confirmed-not-charged'
         ? (consentCopy.text('/source_a9d0c7a76e12956b16ffe75b'))
         : (consentCopy.text('/source_d96ba5207be359879c178e0a'))}</p>
-      <ul>{review.reservations.map(item => <li key={`${item.runId}:${item.attempt}:${item.controlEpoch}`}>
-        {item.taskKey} · Run #{item.runId} / {item.attempt} / {item.controlEpoch} · <code>{JSON.stringify(item.upperBoundUsage)}</code>
-      </li>)}</ul>
+      <ul>{review.reservations.map(item => <li key={`${item.runId}:${item.attempt}:${item.controlEpoch}`}><SfProjectMessage2 id="/source_e6168255a3b9c07e650dc04b" params={{p0: (item.taskKey), p1: (item.runId), p2: (item.attempt), p3: (item.controlEpoch), p4: (<code>{JSON.stringify(item.upperBoundUsage)}</code>)}} /></li>)}</ul>
     </>}
   </div>
 }
@@ -42,7 +41,7 @@ export function ProductTaskEvidenceReview({ evidence }: { evidence: McpApproval[
   const consentCopy = useConsentCopy()
   if (!evidence) return null
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{evidence.buildNumber} · {evidence.taskKey} · Run #{evidence.runId}</p>
+    <p><SfProjectMessage2 id="/source_630eed2bd923232e7a411813" params={{p0: (evidence.buildNumber), p1: (evidence.taskKey), p2: (evidence.runId)}} /></p>
     <p>{consentCopy.text('/source_d0078307486cad12963ee84e')} · {evidence.kind} · {consentCopy.text('/source_58a823852f8a9b10d8f8f2d5')} {evidence.attempt}</p>
     <p><code>{evidence.contentHash}</code></p>
   </div>
@@ -52,7 +51,7 @@ export function ProductPerformanceApproval({ review }: { review: McpApproval['pr
   const consentCopy = useConsentCopy()
   if (!review) return null
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{review.buildNumber} · {Math.round(review.durationMs / 60_000)} {' '}{consentCopy.text('/source_c0a6680bddbf3738b68c8711')}</p>
+    <p><SfProjectMessage2 id="/source_4e07e4e2a0d7fc0dc41abf90" params={{p0: (review.buildNumber), p1: (Math.round(review.durationMs / 60_000)), p2: (' '), p3: (consentCopy.text('/source_c0a6680bddbf3738b68c8711'))}} /></p>
     <p>{consentCopy.text('/source_0a7e63b823d8ca8a8e334698')}</p>
   </div>
 }
@@ -61,7 +60,7 @@ export function ProductMediaApproval({ review }: { review: McpApproval['productM
   const consentCopy = useConsentCopy()
   if (!review) return null
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{review.buildNumber} · {review.assetCount} {consentCopy.text('/source_9db02008dac2d91fc3c97866')}</p>
+    <p><SfProjectMessage2 id="/source_2c2735b01f67b2d23af0a5c3" params={{p0: (review.buildNumber), p1: (review.assetCount), p2: (consentCopy.text('/source_9db02008dac2d91fc3c97866'))}} /></p>
     <p className="break-all">{consentCopy.text('/source_d32b2f5159ef5926158e9e5d')} · <code>{review.previewHash}</code></p>
     <p>{consentCopy.text('/source_83c3adfcbd36c74167e7da13')}</p>
   </div>
@@ -129,12 +128,11 @@ export function ProductBlockerReview({ review }: { review: McpApproval['productB
       <p>{disposition === 'confirmed-not-charged'
         ? (consentCopy.text('/source_3d7e73aa3d7799aff1b9abe6'))
         : (consentCopy.text('/source_f802470e7229f8ca0cac7573'))}</p>
-      <p>Run #{accounting.runId} · {consentCopy.text('/source_58a823852f8a9b10d8f8f2d5')} {accounting.attempt}
-        {' · '}{consentCopy.text('/source_4a362f46769c02ad4323626c')} {accounting.controlEpoch}</p>
+      <p><SfProjectMessage2 id="/source_b4f9355b08483d9e393750e7" params={{p0: (accounting.runId), p1: (consentCopy.text('/source_58a823852f8a9b10d8f8f2d5')), p2: (accounting.attempt), p3: (' · '), p4: (consentCopy.text('/source_4a362f46769c02ad4323626c')), p5: (accounting.controlEpoch)}} /></p>
       {accounting.upperBoundUsage && <p>{consentCopy.text('/source_64c0d8bd244e9bfeb4c099ce')} ·
         {' '}<code>{JSON.stringify(accounting.upperBoundUsage)}</code></p>}
     </div>}
-    {originalResponse && <p>{consentCopy.text('/source_7262ea53b67df7da1e52c207')} · Run #{originalResponse.captureRunId} · <code>{originalResponse.rawResponseHash}</code></p>}
+    {originalResponse && <p><SfProjectMessage2 id="/source_30b7e2f41014d06d22b4a042" params={{p0: (consentCopy.text('/source_7262ea53b67df7da1e52c207')), p1: (originalResponse.captureRunId), p2: (<code>{originalResponse.rawResponseHash}</code>)}} /></p>}
     {note && <p className="whitespace-pre-wrap">{note}</p>}
     {draft && <pre className="whitespace-pre-wrap">{draft}</pre>}
   </div>
@@ -171,7 +169,7 @@ export function TtrpgProductionOriginalReview({ review }: { review: McpApproval[
   }
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p><SfProjectMessage id="/source_ff748ad2a5766e287a9c4a12" params={{p0: (review.buildNumber), p1: (review.taskKey), p2: (review.model && <> · {review.model}</>)}} /></p>
-    <p>Run #{review.runId} · {consentCopy.text('/source_58a823852f8a9b10d8f8f2d5')} {review.attempt}</p>
+    <p><SfProjectMessage2 id="/source_af0d8bf78a12f1503b1672a3" params={{p0: (review.runId), p1: (consentCopy.text('/source_58a823852f8a9b10d8f8f2d5')), p2: (review.attempt)}} /></p>
     <p>{confirmation[review.kind]}</p>
     {review.requestHash && <p>{consentCopy.text('/source_edf1fabfd8b0215e60b452d1')} · <code>{review.requestHash}</code></p>}
     {review.proof && <p>{consentCopy.text('/source_47deaaee3bc0c77666a7527f')} #{review.proof.runId} · <code>{review.proof.hash}</code></p>}
@@ -184,14 +182,14 @@ export function TtrpgProductionRevisionReview({ review }: { review: McpApproval[
   const consentCopy = useConsentCopy()
   if (!review) return null
   if (review.kind === 'budget') return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>{consentCopy.text('/source_4d6e8bcdb06a86c1c20a9863')} · Build #{review.nextBuildNumber}</p>
+    <p><SfProjectMessage2 id="/source_49b51f9bfd488dd8f5b4fbb6" params={{p0: (consentCopy.text('/source_4d6e8bcdb06a86c1c20a9863')), p1: (review.nextBuildNumber)}} /></p>
     <p>{consentCopy.text('/source_eae5d6b00f83f721ec5b2414')} {review.priorBudget.maximumModelCalls} → {review.values.maximumModelCalls}</p>
     <p>{consentCopy.text('/source_5e3a328099b25a8cf7b329d9')} {review.priorBudget.maximumInputTokens} → {review.values.maximumInputTokens}</p>
     <p>{consentCopy.text('/source_fd262eb9658148c5b0dfc8b6')} {review.priorBudget.maximumOutputTokens} → {review.values.maximumOutputTokens}</p>
     <p>{consentCopy.text('/source_d924d3fdbb704fc7c71555fb')}</p>
   </div>
   return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
-    <p>Build #{review.buildNumber} · {review.artifactKey} · v{review.version}</p>
+    <p><SfProjectMessage2 id="/source_5a6dbebdd5deef47896781c5" params={{p0: (review.buildNumber), p1: (review.artifactKey), p2: (review.version)}} /></p>
     <p>{consentCopy.text('/source_3dc5e6701e884fca260ef22b')} · <code>{review.contentHash}</code></p>
     {review.kind === 'source' && <p>{consentCopy.text('/source_74619e63d3d3fdb6b15e832d')}</p>}
     {review.kind === 'book-no-dispatch' && <>

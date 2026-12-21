@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../../i18n/project-copy-react"
 import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
@@ -37,10 +38,8 @@ export function CommunitySection({
     {approval.cloudBackupControl && <div className="mt-2 space-y-2 text-sm">
       {approval.cloudBackupControl.account && <p>GitHub @{approval.cloudBackupControl.account}</p>}
       {connectingGitHub && <>
-        <label className="grid gap-1">GitHub Personal Access Token
-          <input type="password" autoComplete="off" spellCheck={false} value={githubConnectionDraft.token}
-            onChange={event => setGitHubConnectionDraft({ ...githubConnectionDraft, token: event.target.value })} />
-        </label>
+        <label className="grid gap-1"><SfProjectMessage3 id="/source_38d7d45674a32eda844c99ba" params={{p0: (<input type="password" autoComplete="off" spellCheck={false} value={githubConnectionDraft.token}
+            onChange={event => setGitHubConnectionDraft({ ...githubConnectionDraft, token: event.target.value })} />)}} /></label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={githubConnectionDraft.rememberOnDevice}
             onChange={event => setGitHubConnectionDraft({ ...githubConnectionDraft, rememberOnDevice: event.target.checked })} />
@@ -196,7 +195,7 @@ export function CommunitySection({
     <ProductResumeReview review={approval.productResume} zh={zh} />
     <ProductTaskEvidenceReview evidence={approval.productTaskEvidence} zh={zh} />
     {approval.productQuality && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>Build #{approval.productQuality.buildNumber} · {approval.productQuality.gateId} · {approval.productQuality.status}</p>
+      <p><SfProjectMessage3 id="/source_33611da5e38d1555e798b42f" params={{p0: (approval.productQuality.buildNumber), p1: (approval.productQuality.gateId), p2: (approval.productQuality.status)}} /></p>
       <p>{sfDisplayCopy.text('/source_dc8e63e50f25f2bc2f22d91d')} · <code>{approval.productQuality.receiptHash}</code></p>
     </div>}
   </>

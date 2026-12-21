@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useState } from 'react'
 import { getClientBridge, type ClientBridge, type ClientUpdateState } from '../../lib/platform/client-updates'
 import { useTranslation } from '../../i18n'
@@ -48,7 +49,7 @@ export default function ClientUpdatePanel({ notice = false }: { notice?: boolean
       {state.status === 'available' && text('available', { version: state.version ?? '' })}
       {state.status === 'downloading' && text('downloading', { version: state.version ?? '', progress: state.progress ?? 0 })}
       {state.status === 'downloaded' && (state.updateOutcome === 'busy'
-        ? '仍有待保存的编辑或正在执行的操作。请处理完成后再安装更新。'
+        ? <SfProjectMessage id="/source_b6ef92609226cbcc4e0bc7b3" />
         : text('downloaded', { version: state.version ?? '' }))}
       {state.status === 'error' && text(errorKey ?? 'unknownError')}
     </p>
