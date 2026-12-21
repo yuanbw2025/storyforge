@@ -247,7 +247,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
     if (readOnly || !session || !draft) return
     setBusy('saving'); setError(''); setNotice('')
     try {
-      const next = await saveTextOpenWorldCreatorBriefDraftV1({ session, draft })
+      const next = await saveTextOpenWorldCreatorBriefDraftV1({ session, draft, locale: getLang() })
       setSession(next); setDraft(next.draft); setNotice(new SfProjectCopyText("/source_3d71df6d3691f21de815fe13", '草稿已保存，可刷新后继续。'))
     } catch (cause) { setError(errorMessage(cause, new SfProjectCopyText('/source_190b7c86d2f903737523bb5f', '保存草稿失败。'))) }
     finally { setBusy(null) }
@@ -258,6 +258,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
     setBusy('consulting'); setError(''); setNotice('')
     try {
       const next = await generateTextOpenWorldCreatorBriefCandidateV1({
+        instructionLocale: getLang(),
         session, draft, followUp, aiConfig,
       })
       setSession(next); setDraft(next.draft); setFollowUp('')
@@ -271,7 +272,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
 
   const applyCandidate = () => {
     if (readOnly || !session?.candidate || !draft) return
-    setDraft(applyTextOpenWorldCreatorBriefSynthesisV1(draft, session.candidate.synthesis))
+    setDraft(applyTextOpenWorldCreatorBriefSynthesisV1(draft, session.candidate.synthesis, getLang()))
     setNotice(new SfProjectCopyText("/source_36f61c497f7014a5271e2826", '已把 Agent 建议合入当前表单；正式确认前仍可继续修改。'))
   }
 
@@ -293,7 +294,7 @@ export function TextOpenWorldCreatorBriefStudio(props: TextOpenWorldCreatorBrief
     if (readOnly || !session || !draft) return
     setBusy('confirming'); setError(''); setNotice('')
     try {
-      const next = await confirmTextOpenWorldCreatorBriefV1({ session, draft, acknowledgements })
+      const next = await confirmTextOpenWorldCreatorBriefV1({ session, draft, acknowledgements, locale: getLang() })
       setSession(next); setDraft(next.draft)
       setNotice(((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_88830004d67985b47a913c0b", `Brief v${sfFeedbackP0} 已确认，当前只进入待授权状态，尚未创建新 Build。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(next.confirmedBrief?.revision ?? '—')))
       props.onConfirmed?.(next)
