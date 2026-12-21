@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { analyzeEditImpact } from '../../src/lib/consistency/impact-analysis'
 import { db } from '../../src/lib/db/schema'
@@ -171,6 +172,18 @@ describe('WORLD-2C · 双 Work 下游边界反例', () => {
     const rag = await buildRagLibrary({ projectId: a.projectId, scope: a, worldGroupId: null })
     const ragText = rag.map(entry => entry.content).join('\n')
     const snapshot = await generateContextSnapshot(a)
+    expect(snapshot).toContain('## 大纲与章节')
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const localized = await generateContextSnapshot(a, locale)
+      const copy = projectCopyTranslator(locale)
+      expect(localized).toContain(copy.text('/source_6f008fdaf44246901b0f21d4'))
+      expect(localized).toContain(copy.text('/source_8f58c390727b92e57dbe4c4e', { p0: 'A主题秘密' }))
+      expect(localized).toContain('A章纲秘密')
+      expect(localized).toContain('A正文秘密')
+      expect(localized).not.toMatch(/B(?:正文|章纲|主题)秘密/)
+      if (locale !== 'zh-CN') expect(localized).not.toMatch(/上下文快照|生成时间|大纲与章节|故事核心|末尾：/)
+    }
     const markdown = await exportProjectMarkdown(a)
     const plain = await exportProjectTXT(a)
     for (const text of [ragText, snapshot, markdown, plain]) {

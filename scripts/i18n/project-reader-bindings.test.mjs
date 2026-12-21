@@ -22,7 +22,8 @@ function pending() {
     const occurrences = proof.origins.filter(origin => origin.file === pin.path).map(origin => {
       const row = rows.get(origin.key)
       assert.ok(row)
-      const [source, english] = [String(row[2]), String(row[3])]
+      const english = String(row[3])
+      const source = !origin.pointer && origin.key === '/source_' + hash(english).slice(0, 24) ? english : String(row[2])
       const suggestion = '/source_' + hash(origin.pointer ? source + '\0' + english : source).slice(0, 24)
       /** @type {[string, string][]} */
       const references = [['domain:project-source', suggestion]]

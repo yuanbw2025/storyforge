@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { openWorldAdmissionOperation } from '../../i18n/open-world-source-admission'
+import { ProjectCopyDiagnosticError, ProjectCopyText, projectCopyParts, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AnyProductRuntimePackage,
   ProductProductionBriefRecordV1,
@@ -23,12 +24,13 @@ export function captureTextOpenWorldTaskExecutionInputV1(
   }
 }
 
-export const TEXT_OPEN_WORLD_WORLD_SOURCE_REQUIRED_V1 =
-  '文字开放世界的新操作必须使用已封存 WorldRelease。小说请先显式派生世界草稿，检查并封存后重新定向；旧小说来源仅供只读核验、回放、导出和证据恢复。'
+const requiredSource = new ProjectCopyText('/source_a39770e420a478f376c76c3d', '文字开放世界的新操作必须使用已封存 WorldRelease。小说请先显式派生世界草稿，检查并封存后重新定向；旧小说来源仅供只读核验、回放、导出和证据恢复。')
+export const TEXT_OPEN_WORLD_WORLD_SOURCE_REQUIRED_V1 = String(requiredSource)
 
-export class TextOpenWorldSourceAdmissionErrorV1 extends Error {
+export class TextOpenWorldSourceAdmissionErrorV1 extends ProjectCopyDiagnosticError {
   constructor(readonly operation: string) {
-    super(`[text-open-world-source-admission] ${TEXT_OPEN_WORLD_WORLD_SOURCE_REQUIRED_V1}（${operation}）`)
+    super(projectCopyParts([requiredSource, '（', openWorldAdmissionOperation(operation), '）']),
+      '[text-open-world-source-admission] ')
     this.name = 'TextOpenWorldSourceAdmissionErrorV1'
   }
 }

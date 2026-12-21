@@ -1,3 +1,4 @@
+import { projectCopyBucket } from '../../src/i18n/project-copy-core.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -136,7 +137,7 @@ export function factPredicateCopyProof(root) {
   assertFactPredicateConsumers(files, FACT_PREDICATE_CONSUMERS)
   const table = JSON.parse(read('i18n/translations.json')), entries = factPredicateCaptionOrigins(source, runtime, table), rows = new Map(projectResourceRows(table).map(r => [r.key, r]))
   for (const entry of entries) for (let i = 0; i < locales.length; i++) {
-    const file = 'src/i18n/project-copy/' + locales[i] + '/' + entry.key[8] + '.json'
+    const file = 'src/i18n/project-copy/' + locales[i] + '/' + projectCopyBucket(entry.key) + '.json'
     const row = rows.get(entry.key)
     if (!row || JSON.parse(read(file))[entry.key] !== row.row[i + 2]) fail('DERIVED_RESOURCE')
   }

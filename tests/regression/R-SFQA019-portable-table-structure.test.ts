@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PROJECT_TABLES } from '../../src/lib/registry/project-tables'
 import { inspectPortableTableStructure, orderPortableTreeRows } from '../../src/lib/export/portable-table-structure'
@@ -121,4 +122,27 @@ describe('SFQA-019 · both actual import boundaries preserve isolated database c
     await db.delete(); await db.open()
     await check(await importProjectJSON(backup))
   })
+})
+
+it('keeps portable coordinates stable and reports invalid backups in each requested language', async () => {
+  const spec = identified.find(row => row.name === 'outlineNodes')!
+  const duplicate = [{ _exportId: 11 }, { _exportId: 11 }]
+  const original = inspectPortableTableStructure(spec, duplicate)
+  expect(original).toHaveLength(1)
+  const messages = new Set<string>()
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareProjectCopyLocale(locale)
+    const errors = inspectPortableTableStructure(spec, duplicate, locale)
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain('outlineNodes[1]._exportId=11')
+    const invalid = inspectProjectBackup(null, locale)
+    expect(invalid.valid).toBe(false)
+    expect(invalid.errors).toHaveLength(1)
+    messages.add(invalid.errors[0])
+    if (locale !== 'zh-CN') expect(errors[0] + invalid.errors[0]).not.toMatch(/\p{Script=Han}/u)
+    else expect(errors).toEqual(original)
+  }
+  expect(messages.size).toBe(6)
+  expect(inspectPortableTableStructure(spec, duplicate)).toEqual(original)
+  expect(duplicate).toEqual([{ _exportId: 11 }, { _exportId: 11 }])
 })

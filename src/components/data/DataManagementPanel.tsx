@@ -205,10 +205,11 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
     if (!file) return
     try {
       show('loading', new SfFeedbackText("/source_30e791db04fa513ee3a87a1d",'正在导入项目...'))
+      const locale = getSfDisplayLocale()
       const data = await readProjectJSONFile(file) as ProjectExportData
-      const report = inspectProjectBackup(data)
+      const report = inspectProjectBackup(data, locale)
       setBackupReport(report)
-      if (!report.valid) throw new Error(report.errors.join('；'))
+      if (!report.valid) throw new Error(report.errors.join(locale === 'zh-CN' ? '；' : '; '))
       const newId = await importProjectJSON(data)
       show('success', new SfFeedbackText("/source_6b712bd525638690ea61abcf",'导入成功！'))
       onImported?.(newId)

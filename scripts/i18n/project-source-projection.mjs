@@ -1,3 +1,4 @@
+import { projectCopyBucket, projectCopyBuckets } from '../../src/i18n/project-copy-core.mjs'
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 import { messageCatalogSourceHash } from '../../src/i18n/catalog-source-contract.mjs'
 import { LOCALES } from './translation-table.mjs'
@@ -9,7 +10,7 @@ import ts from 'typescript'
 import { referencePluginSourceBindings } from './plugin-source-keys.mjs'
 import { referencePluginCopyKeys } from './project-reference-plugins.mjs'
 
-export const PROJECT_COPY_BUCKETS = Object.freeze([... '0123456789abcdef'])
+export const PROJECT_COPY_BUCKETS = projectCopyBuckets
 /** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
 /** @typedef {import('./source-coverage.mjs').CoverageFile} CoverageFile */
 /** @typedef {Record<string, Record<string, string>>} CopyBuckets */
@@ -32,7 +33,7 @@ export function projectSourceResources(table, selectedKeys) {
   for (const key of [...selected].sort()) {
     const entry = rows.get(key)
     if (!/^\/source_[a-f0-9]{24}$/.test(key) || !entry) throw Error('I18N_PROJECT_SOURCE_MISSING')
-    const { row, source, sourceHash } = entry, parameters = messageParameters(source), bucket = key[8]
+    const { row, source, sourceHash } = entry, parameters = messageParameters(source), bucket = projectCopyBucket(key)
     sources[bucket][key] = sourceHash
     for (const [index, locale] of LOCALES.entries()) {
       const value = row[index + 2]
@@ -49,7 +50,7 @@ export function projectSourceResources(table, selectedKeys) {
     return [bucket, { count: keys.length, keyHash: messageCatalogSourceHash(keys), sourceHash: messageCatalogSourceHash(sources[bucket]),
       resourceHashes: Object.fromEntries(LOCALES.map(locale => [locale, messageCatalogSourceHash(resources[locale][bucket])])) }]
   }))
-  return { manifest: { schema: 'storyforge.i18n.project-copy.v1', locales: [...LOCALES], buckets }, resources }
+  return { manifest: { schema: 'storyforge.i18n.project-copy.v2', locales: [...LOCALES], buckets }, resources }
 }
 
 /** The Web host excludes documents, native programs and archived packages.
