@@ -68,17 +68,18 @@ function resolveBuildSha(): string {
 const TTRPG_REPLAY_CHUNK_MODULES = {
   // Both the table registry and runtime replay import this dependency-free parser.
   accounting: ['runtime-media-attempt-accounting'],
-  // These model contracts only consume localized errors from outside the replay graph.
-  'model-contracts': ['director-model', 'open-model-purpose-contract'],
+  // Model request contracts and the stale-read guard share only localized errors outside replay.
+  'model-contracts': ['director-model', 'open-model-purpose-contract', 'open-read-conflict'],
   mechanics: [
     'ability-ledger', 'action-economy', 'action-feedback', 'action-requirement',
     'advancement', 'dice', 'world-time', 'open-narrative-envelope', 'resolution', 'rule-pack',
-    'character-sheet', 'effect-plan', 'item-ledger',
+    // Effect application only uses these mechanics and shared copy, never replay state.
+    'character-sheet', 'effect-plan', 'item-ledger', 'effect-runtime',
   ],
   state: [
     'campaign', 'campaign-v2',
     'content-version',
-    'effect-runtime', 'frozen-facts', 'frozen-content-cache', 'media-contract',
+    'frozen-facts', 'frozen-content-cache', 'media-contract',
     'open-authorization', 'open-chaos', 'open-content-authoring', 'open-content-common',
     'open-content-predicates', 'open-content-references', 'open-content-situations', 'open-content-templates',
     'open-contract', 'open-contract-parse', 'context-trigger-contract', 'open-context-policy', 'open-memory-contract', 'open-memory-receipt', 'open-model-memory-contract', 'open-brief-contract', 'open-memory-event-digest', 'open-memory-prefix-proof', 'open-private-choice-contract', 'open-coordination',

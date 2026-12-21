@@ -37,17 +37,25 @@ describe('R-TTRPGOPEN3 deterministic replay does not eagerly load model/producti
     let expression = declaration.initializer!
     if (ts.isAsExpression(expression)) expression = expression.expression
     if (!ts.isObjectLiteralExpression(expression)) throw new Error('missing actual replay chunk groups')
-    const groups = new Map<string, number>(), ranks: Record<string, number> = { accounting: -1, mechanics: 0, state: 1, open: 2, adapters: 3 }
+    const groups = new Map<string, string>()
+    const ranks: Record<string, number> = { accounting: -1, 'model-contracts': -1, mechanics: 0, state: 1, open: 2, adapters: 3 }
+    const seen = new Set<string>()
     for (const property of expression.properties) {
-      if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.name) || !ts.isArrayLiteralExpression(property.initializer)) throw new Error('invalid replay chunk metadata')
-      const rank = ranks[property.name.text]
-      expect(rank).toBeDefined()
+      if (!ts.isPropertyAssignment(property) || !(ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) || !ts.isArrayLiteralExpression(property.initializer)) throw new Error('invalid replay chunk metadata')
+      expect(Object.hasOwn(ranks, property.name.text)).toBe(true)
+      expect(seen.has(property.name.text)).toBe(false)
+      seen.add(property.name.text)
       for (const file of property.initializer.elements) {
         if (!ts.isStringLiteral(file)) throw new Error('invalid replay module')
         const module = `src/lib/ttrpg/${file.text}.ts`
-        expect(groups.has(module)).toBe(false);groups.set(module, rank)
+        expect(groups.has(module)).toBe(false);groups.set(module, property.name.text)
       }
     }
+    expect([...seen].sort()).toEqual(Object.keys(ranks).sort())
+    expect(groups.get('src/lib/ttrpg/open-read-conflict.ts')).toBe('model-contracts')
+    expect(groups.get('src/lib/ttrpg/director-model.ts')).toBe('model-contracts')
+    expect(groups.get('src/lib/ttrpg/open-model-purpose-contract.ts')).toBe('model-contracts')
+    expect(groups.get('src/lib/ttrpg/effect-runtime.ts')).toBe('mechanics')
     const queue = ['runtime-event-reducer', 'runtime', 'runtime-branch'].map(root => `src/lib/ttrpg/${root}.ts`), visited = new Set<string>(), violations: string[] = []
     while (queue.length) {
       const current = queue.shift()!
@@ -56,7 +64,7 @@ describe('R-TTRPGOPEN3 deterministic replay does not eagerly load model/producti
       if (current.startsWith('src/lib/ttrpg/')) expect(groups.has(current), current).toBe(true)
       for (const dependency of staticImports(current)) {
         queue.push(dependency)
-        if (groups.has(current) && groups.has(dependency) && groups.get(dependency)! > groups.get(current)!) violations.push(`${current} -> ${dependency}`)
+        if (groups.has(current) && groups.has(dependency) && ranks[groups.get(dependency)!] > ranks[groups.get(current)!]) violations.push(`${current} -> ${dependency}`)
       }
     }
     expect(violations).toEqual([])
