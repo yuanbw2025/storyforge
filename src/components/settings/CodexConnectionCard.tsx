@@ -1,3 +1,4 @@
+import { codexNoticeText } from '../../i18n/codex-diagnostic'
 import { useTranslation } from '../../i18n'
 import { getProjectCopy as getSfPendingCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyText as SfPendingText } from "../../i18n/project-copy-value"
@@ -56,7 +57,7 @@ export default function CodexConnectionCard() {
     <p className="font-medium text-text-primary"><SfProjectMessage id="/source_f14c286d24ff1404f75832ab" /></p>
     <p className="text-xs"><SfProjectMessage id="/source_78721446436386f4224bf586" /></p>
     {!isLocalCodexHost() ? <p role="status"><SfProjectMessage id="/source_59fb274bc6087a9b447fb42e" /></p> : <>
-      <p role="status">{busy ? <SfProjectMessage2 id="/source_8be0ea36a9bba286a545597e" /> : disconnected ? <SfProjectMessage2 id="/source_2fdb36b285459f026c9be785" /> : status?.state === 'ready' ? <SfProjectMessage2 id="/source_5155061486092908fcae2cfc" params={{p0: (`${(status.label)}`), p1: (`${(status.plan || 'ChatGPT')}`), p2: (`${(status.version ? ` · ${status.version}` : '')}`)}} /> : status?.state === 'wrong-auth' ? status.message : status?.state === 'login-required' ? <SfProjectMessage2 id="/source_0e318664a2fbc4c090ad428e" /> : <SfProjectMessage2 id="/source_93ae902da0d34f7562370bb0" />}</p>
+      <p role="status">{busy ? <SfProjectMessage2 id="/source_8be0ea36a9bba286a545597e" /> : disconnected ? <SfProjectMessage2 id="/source_2fdb36b285459f026c9be785" /> : status?.state === 'ready' ? <SfProjectMessage2 id="/source_5155061486092908fcae2cfc" params={{p0: (`${(status.label ? codexNoticeText(status.label, lang) : status.label)}`), p1: (`${(status.plan || 'ChatGPT')}`), p2: (`${(status.version ? ` · ${status.version}` : '')}`)}} /> : status?.state === 'wrong-auth' ? status.message && codexNoticeText(status.message, lang) : status?.state === 'login-required' ? <SfProjectMessage2 id="/source_0e318664a2fbc4c090ad428e" /> : <SfProjectMessage2 id="/source_93ae902da0d34f7562370bb0" />}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={button} disabled={busy} onClick={() => void refresh()}><SfProjectMessage id="/source_36b9504747f4ef00bbea72fe" /></button>
         {status && status.state !== 'ready' && <button type="button" className={button} disabled={busy} onClick={() => void action('login')}><SfProjectMessage id="/source_88c526b7a08a03f880ebe148" /></button>}
@@ -75,7 +76,7 @@ export default function CodexConnectionCard() {
         <div className="max-h-96 space-y-2 overflow-auto">{records.map(r => <article key={r.id} className="rounded border border-border p-2 text-xs">
           <p>{new Date(r.createdAt).toLocaleString(lang)} · {r.model} · {({ accepted: getSfPendingCopy().text("/source_615e902bcce5422b29444eae"), running: getSfPendingCopy().text("/source_969ef41f7e5bf3a8b5c80c2c"), completed: getSfPendingCopy().text("/source_07f50d7f3254b209c25788c1"), failed: r.dispatched ? getSfPendingCopy().text("/source_c7128709d9686c105f912a7a") : getSfPendingCopy().text("/source_a8f011b3298b73c89666da3b"), cancelled: getSfPendingCopy().text("/source_1f09917d209d3af7bbcd9e65"), unknown: getSfPendingCopy().text("/source_fb7e71452c047b3d9cce8a6e") })[r.status]}</p>
           <p className="break-all text-text-muted">{r.id}</p>
-          {r.error && <p>{r.error}</p>}
+          {r.error && <p>{codexNoticeText(r.error, lang)}</p>}
           {['accepted', 'running'].includes(r.status) && <button type="button" className={button} onClick={() => { void codexRequest(`/requests/${r.id}/cancel`, {}).then(refresh).catch(e => setError(preserveSfProjectMessage(e, String(e), "string"))) }}><SfProjectMessage3 id="/source_2a07882ac07738514987ccfd" /></button>}
           {r.text && <details><summary><SfProjectMessage id="/source_26726fa5f9bdbe4efebcdf97" /></summary><textarea readOnly aria-label={sfProjectCopy.text("/source_badafc46b852e8e5fa264f0c")} value={r.text} className="mt-1 h-32 w-full rounded bg-bg-surface p-2" /></details>}
         </article>)}</div>

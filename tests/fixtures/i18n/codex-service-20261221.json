@@ -1,0 +1,325 @@
+{
+  "messages": [
+    {
+      "source": "Codex 请求已变化，请重新检查要断开的连接。",
+      "key": "/source_9386260bf36e7533b10f9f7b"
+    },
+    {
+      "source": "仅接受 JSON 请求。",
+      "key": "/source_4f4ce91054a823f9f9b39bc1"
+    },
+    {
+      "source": "无效的 Codex 文本请求。",
+      "key": "/source_696543d1fe9eaaa3958a875a"
+    },
+    {
+      "source": "Codex 记录锁无法识别。",
+      "key": "/source_12ae1c4c60a3f13442011283"
+    },
+    {
+      "source": "已有 StoryForge 服务使用此 Codex 记录目录。请停止另一服务。",
+      "key": "/source_93b38b1996541c166bea8899"
+    },
+    {
+      "source": "服务重启，先前请求结果未知；不会自动重发。",
+      "key": "/source_ed0e3e947497c7413d2f5ab7"
+    },
+    {
+      "source": "Codex 恢复记录无法读取；请保留文件并检查，避免重复生成。",
+      "key": "/source_6fdb89211406b9d519f4d02e"
+    },
+    {
+      "source": "Codex 返回空结果，未接受为成功生成。",
+      "key": "/source_3f56d022c79106ce6fc510c4"
+    },
+    {
+      "source": "Codex 请求失败。",
+      "key": "/source_0f5375dac65c9b5e0fa5527e"
+    },
+    {
+      "source": "恢复记录保存失败；已阻止新请求，请检查本机磁盘。",
+      "key": "/source_fa138cc94a7e2333a925d3c8"
+    },
+    {
+      "source": "Codex 仅允许本机同源页面访问。",
+      "key": "/source_4ec6ea52deec27985a4b4c26"
+    },
+    {
+      "source": "请先停止或完成现有请求，再切换 Codex 登录。",
+      "key": "/source_e4e52ba1dd2569ad05197c9a"
+    },
+    {
+      "source": "连接已断开；请检查记录后再决定是否重试。",
+      "key": "/source_38f1cf105d8556a804433d42"
+    },
+    {
+      "source": "恢复记录保存失败，已停止接收请求。请检查磁盘并重启本地服务。",
+      "key": "/source_45e46b0d723ebb7fc896e12e"
+    },
+    {
+      "source": "请求编号已用于不同内容。",
+      "key": "/source_02b6d7281e65bbc283944f57"
+    },
+    {
+      "source": "已有 32 条待原作品回收的 Codex 回执；请核对原记录后继续，不会删除旧答复或自动重发。",
+      "key": "/source_bf75e8276e3eb3080118c50f"
+    },
+    {
+      "source": "Codex 待处理请求已达 32 条。请等待或取消已有请求；不会自动重试。",
+      "key": "/source_ebbf302e0a4ea568c1af24e9"
+    },
+    {
+      "source": "无法保存请求记录，未发送模型请求。",
+      "key": "/source_5ac30744b45f37fa43b24c9a"
+    },
+    {
+      "source": "请求记录不存在或已超过保留期限。",
+      "key": "/source_d25adf8bd5c3448a16c8e4d4"
+    },
+    {
+      "source": "需要原作品明确确认已保存这条回执。",
+      "key": "/source_47ffcdcd51f18a573d2e1833"
+    },
+    {
+      "source": "原回执尚未形成可交接终态或未登记持有，请保留原记录。",
+      "key": "/source_5bc6347360369712a7231a36"
+    },
+    {
+      "source": "原模型、请求摘要或原文摘要不一致；回执继续保留。",
+      "key": "/source_cb4330cd16189ce08fe245b1"
+    },
+    {
+      "source": "请求已取消。",
+      "key": "/source_ee44faf725e245926161d471"
+    },
+    {
+      "source": "不支持的 Codex 操作。",
+      "key": "/source_b8ca46a424699d594b550217"
+    },
+    {
+      "source": "无效的 JSON。",
+      "key": "/source_da2a7bd8d1c46925ecf16b48"
+    },
+    {
+      "source": "服务停止，未完成请求不会自动重发。",
+      "key": "/source_46eea2704ea2714bec11c4ad"
+    },
+    {
+      "source": "无法启动 Codex 连接服务，请检查本机恢复记录目录的权限。",
+      "key": "/source_00a0c1c8fbccc0d2a8667e3a"
+    },
+    {
+      "source": "Codex 已确认本次生成被中断；未完成内容不会成为正式候选，不会自动重发。",
+      "key": "/source_056d5c1816cac6b43f94f52a"
+    },
+    {
+      "source": "Codex 未返回可核验的指令来源列表；未发送生成请求。",
+      "key": "/source_e88ab0a2082956ed95362495"
+    },
+    {
+      "source": "Codex 会话含有未预期的指令来源；未发送生成请求。",
+      "key": "/source_9f17247118b2df9b44b6f428"
+    },
+    {
+      "source": "Codex 模型或上下文隔离检查失败；已停止生成。",
+      "key": "/source_bec8c13c569e45b0c3678762"
+    },
+    {
+      "source": "未能启动 Codex。请安装 Codex CLI，或设置 STORYFORGE_CODEX_BIN 为可执行文件路径。",
+      "key": "/source_3ed0a3ecad70bc6cdc29a956"
+    },
+    {
+      "source": "Codex 服务已退出；在途请求结果未知，请检查记录后再重试。",
+      "key": "/source_e63983408bed29c53e7fd145"
+    },
+    {
+      "source": "Codex 协议请求失败，请检查版本、登录或模型权限。",
+      "key": "/source_69b3dc7c289eebd3881ab856"
+    },
+    {
+      "source": "Codex CLI 版本不支持已验证的隔离协议；请升级到 0.162.0 或更高版本。",
+      "key": "/source_f2ceacb61139151004c0cddb"
+    },
+    {
+      "source": "Codex MCP 配置名称无法安全隔离。",
+      "key": "/source_d348f8f92d598ee48d538bef"
+    },
+    {
+      "source": "当前 Codex 配置无法隔离为文本提供商；已阻止生成。请检查版本与受管理配置。",
+      "key": "/source_c44197922bea64b02b11c3f4"
+    },
+    {
+      "source": "Codex 连接已停止。",
+      "key": "/source_5a5aa1d682baa7a3203a7961"
+    },
+    {
+      "source": "Codex 请求超时；请检查服务状态。",
+      "key": "/source_442298c8129ff95f8bb87b34"
+    },
+    {
+      "source": "Codex 连接已断开。",
+      "key": "/source_2154930d0f218d49aa0c7b58"
+    },
+    {
+      "source": "当前 Codex 未使用 ChatGPT 登录；不会使用 API Key 或其他提供商代替。",
+      "key": "/source_33d2b7997273ffe5668f5901"
+    },
+    {
+      "source": "ChatGPT 账号",
+      "key": "/source_1dcf32a354864d4d9d733599"
+    },
+    {
+      "source": "请先在本机 Codex 中使用 ChatGPT 登录。",
+      "key": "/source_89735dc16418650b91d7ceae"
+    },
+    {
+      "source": "Codex 模型目录过大，请升级连接服务。",
+      "key": "/source_63c4c31143f43a67280871cb"
+    },
+    {
+      "source": "Codex 返回了不受支持的登录地址。",
+      "key": "/source_6cde4c7f8ba24af5545337a0"
+    },
+    {
+      "source": "Codex 登录不可用。请检查本机 ChatGPT 登录；不会切换付费 API。",
+      "key": "/source_e853dcda4d2d8ceb933f1dc6"
+    },
+    {
+      "source": "当前 Codex 模型目录没有所选模型，请刷新模型并重新选择。",
+      "key": "/source_6a35f21a6086d712d73d9d9f"
+    },
+    {
+      "source": "Codex 实际模型或提供商与 StoryForge 的请求不一致；未发送生成请求。",
+      "key": "/source_19bc1d46bfbda4301f76d235"
+    },
+    {
+      "source": "请求已取消；未完成内容不会成为正式候选。",
+      "key": "/source_486dd7eb47146310f08e7b37"
+    },
+    {
+      "source": "Codex 生成超过 20 分钟，已停止。",
+      "key": "/source_f29cbf07672a00987beb44ba"
+    },
+    {
+      "source": "Codex 已断开，在途请求结果未知。",
+      "key": "/source_7c37c47af8c0b6890babb599"
+    },
+    {
+      "source": "Codex 请求了不允许的工具；本次结果已被阻止。",
+      "key": "/source_182d841ff9636811f6bfb0a4"
+    },
+    {
+      "source": "Codex 尝试执行文本生成范围外的工具；已阻止本次结果。",
+      "key": "/source_fde00c8813d137ab48390c2a"
+    },
+    {
+      "source": "Codex 返回或恢复记录处理失败，已停止本次请求。",
+      "key": "/source_22e59a287f14d70a44fc9a1a"
+    },
+    {
+      "source": "Codex 登录状态已改变，已阻止发送。",
+      "key": "/source_648c2bc249a96b92087fb6f7"
+    },
+    {
+      "source": "Codex 结束通知无法核验，本次结果未知；不会自动重发。",
+      "key": "/source_75c306b563bfac58e8f44a28"
+    }
+  ],
+  "turns": [
+    {
+      "code": "contextWindowExceeded",
+      "key": "/source_7e483eb7d0f629a7f2157bcb",
+      "http": false
+    },
+    {
+      "code": "sessionBudgetExceeded",
+      "key": "/source_b3557fcacecf93041fa399ae",
+      "http": false
+    },
+    {
+      "code": "usageLimitExceeded",
+      "key": "/source_de8fca721ca5db403bffbce9",
+      "http": false
+    },
+    {
+      "code": "rateLimitExceeded",
+      "key": "/source_c2ba2a9370e791954d4fdffc",
+      "http": false
+    },
+    {
+      "code": "flexUnavailable",
+      "key": "/source_9b2eb5d378c93703c7de700a",
+      "http": false
+    },
+    {
+      "code": "serverOverloaded",
+      "key": "/source_75889c7f2226c4642d4071e9",
+      "http": false
+    },
+    {
+      "code": "cyberPolicy",
+      "key": "/source_9e0999918b08b1c5f00ea5d5",
+      "http": false
+    },
+    {
+      "code": "misalignmentPolicyViolation",
+      "key": "/source_9e0999918b08b1c5f00ea5d5",
+      "http": false
+    },
+    {
+      "code": "tooManyDenials",
+      "key": "/source_2cfa7a6ab5ed93ef55586ba8",
+      "http": false
+    },
+    {
+      "code": "internalServerError",
+      "key": "/source_040a4dae059bdfd5800f2d06",
+      "http": false
+    },
+    {
+      "code": "unauthorized",
+      "key": "/source_831bea11aa583ee1f40cd7c8",
+      "http": false
+    },
+    {
+      "code": "badRequest",
+      "key": "/source_eb2589593135f68900ae9f58",
+      "http": false
+    },
+    {
+      "code": "threadRollbackFailed",
+      "key": "/source_e538f553f3ffb81af05bf4de",
+      "http": false
+    },
+    {
+      "code": "sandboxError",
+      "key": "/source_352ebff48f47bcbb9955aca7",
+      "http": false
+    },
+    {
+      "code": "other",
+      "key": "/source_cbbbc48efe50d3aecd5c6a5d",
+      "http": false
+    },
+    {
+      "code": "httpConnectionFailed",
+      "key": "/source_2338ecfbae99cc63bd934563",
+      "http": true
+    },
+    {
+      "code": "responseStreamConnectionFailed",
+      "key": "/source_b5c6baf613fe6a180448a875",
+      "http": true
+    },
+    {
+      "code": "responseStreamDisconnected",
+      "key": "/source_2c3981ab36e91a1326c325f0",
+      "http": true
+    },
+    {
+      "code": "responseTooManyFailedAttempts",
+      "key": "/source_eee546f1e1737f5cb762b7d1",
+      "http": true
+    }
+  ]
+}

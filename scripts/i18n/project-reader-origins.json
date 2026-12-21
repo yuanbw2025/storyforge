@@ -1,0 +1,1813 @@
+{
+  "schema": "storyforge.i18n.registered-readers.v1",
+  "sources": [
+    {
+      "path": "scripts/local-codex/bridge.mjs",
+      "sha256": "25f668c7c7bbab0370ec15a58cf9a696743eb38fc700d6f4ea80437290f2e7c6"
+    },
+    {
+      "path": "scripts/local-codex/instructions.json",
+      "sha256": "fc973e4681e8e57c4118156b2a0f06f6e21aaed15a3425da2d3f3dec720c263b"
+    },
+    {
+      "path": "scripts/local-codex/runtime.mjs",
+      "sha256": "fa94ba236d6d48743f37233715f55ab4f3fc455c1ce76c2a2905dd383ff34cef"
+    },
+    {
+      "path": "src/lib/agent/context-gateway-tools.ts",
+      "sha256": "91cf2c74fde75ccbdd780a98adc3b481e97620574dc326d7d1e5a0f3c9f8daa7"
+    },
+    {
+      "path": "src/lib/agent/creative-execution.ts",
+      "sha256": "5764dc6c1030069a8a9323b9bd7d57a1678b0d1568472dadbb93eb575faa3caa"
+    },
+    {
+      "path": "src/lib/agent/outline-copilot.ts",
+      "sha256": "02b26b4b5280425b981ef582d68a8773c27d0010b9e7aca42abd102835f0d4ca"
+    },
+    {
+      "path": "src/lib/agent/prose-copilot.ts",
+      "sha256": "8412e822f33abc39453a1ad0268599f7ef71f419ad2b34f1ce5a28364d92d97d"
+    },
+    {
+      "path": "src/lib/agent/story-arc-copilot.ts",
+      "sha256": "9ac3073a87917f74e534306ac26fda5ee5c2d0a87977be58ea0857a1a27e6688"
+    },
+    {
+      "path": "src/lib/agent/tool-registry.ts",
+      "sha256": "5c448efe627b533d2d55b0ad2cad6ec8f588d3fb67b91ba76cceba6911f0f37c"
+    },
+    {
+      "path": "src/lib/character-interaction/consultation-plan.ts",
+      "sha256": "dbfc30a52772e79f28e66b1f6a6f90d1acf2add0c35fcc3de5d0190891c917bd"
+    },
+    {
+      "path": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "sha256": "c6f48a83fdd9cccd2831296a075b601b48e670669a64d7358e36c4f498d4fcaf"
+    },
+    {
+      "path": "src/lib/character-interaction/role-profile.ts",
+      "sha256": "6af614a90af996a7a8508e766f01e9e82eda3eddd6a6af319cdfb744726e5cb6"
+    },
+    {
+      "path": "src/lib/character-interaction/situation-production-review.ts",
+      "sha256": "13b7d305744486fff914273ca7f4a473b5a1cdb6cd5a4a9950650a43a7a883dc"
+    },
+    {
+      "path": "src/lib/open-world/creator-quality.ts",
+      "sha256": "f853fc3363ae47bf41df4b97e7667cc6186e2f3630f4fa257acf802e99e527e7"
+    },
+    {
+      "path": "src/lib/product-production/capabilities.ts",
+      "sha256": "659a89ca039348eaeca28f831457048167ffc1d1e877dcf1223cc406a5c194fc"
+    },
+    {
+      "path": "src/lib/product-production/media-transport.ts",
+      "sha256": "9d04d09b0a51446d657c1ef378e5c7fe5cd37f64464c9b63d1728aa9a70001bd"
+    },
+    {
+      "path": "src/lib/product-production/service.ts",
+      "sha256": "62f0f877169f3d233a935e37c72aca42180ccfeea4e52ace1d1bfce262a9611b"
+    },
+    {
+      "path": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "sha256": "7e4b31727e0a33b9570a812a5af28639605ff89b1b4d70cb2fce72f204fc9c05"
+    },
+    {
+      "path": "src/lib/ttrpg/open-intent-harness.ts",
+      "sha256": "3a55c791e1a4dff06688d90b56a11a09f32894fa6f8f0fdcff06a89db6de962a"
+    },
+    {
+      "path": "src/lib/ttrpg/open-voice-candidate.ts",
+      "sha256": "df9ac638921d5fe3e19d81956e0881ad1be9c36095ea083a21808b3ee15ddf98"
+    },
+    {
+      "path": "src/lib/types/reference.ts",
+      "sha256": "84aa8c6adfad1c4cd96c0d1d4d6204020fd754aa5086ca256abea8536cb64dcf"
+    },
+    {
+      "path": "src/lib/world-map/png-export.ts",
+      "sha256": "814c93236e4bdb1c765f2ce8ee226b98abadd5393331d54404739ad38aaac695"
+    }
+  ],
+  "consumers": [
+    {
+      "path": "scripts/distribution/build-portable.py",
+      "sha256": "5323283dc0fe3722fb19b5e7f4535ef19990d5e79ad603eaa7922e4a1fc50c61"
+    },
+    {
+      "path": "scripts/local-codex/bridge.test.mjs",
+      "sha256": "fa6698c241f2a4647af634332e01e0657238379b2814c0833a9a403c367b0f9a"
+    },
+    {
+      "path": "scripts/local-codex/runtime.mjs",
+      "sha256": "fa94ba236d6d48743f37233715f55ab4f3fc455c1ce76c2a2905dd383ff34cef"
+    },
+    {
+      "path": "scripts/local-codex/runtime.test.mjs",
+      "sha256": "77c9406766726ae9f618e3d8daa33b2f26f28f43650d3fd82450ad435292b0ad"
+    },
+    {
+      "path": "src/components/settings/CodexConnectionCard.tsx",
+      "sha256": "8bae5dd12c5b9b540099b594eec2f277d0899dfa6f1f2614288b27ef87212707"
+    },
+    {
+      "path": "src/i18n/agent-tool-descriptions.generated.ts",
+      "sha256": "6cace2915466fe968b42a57a0c1f93a957e7fee5d78f4cd405897ec6cb61ee22"
+    },
+    {
+      "path": "src/i18n/agent-tool-presentation.ts",
+      "sha256": "a82fd28530785bf410b1899479bc7240fbf6feb81725c08f0b2cb143fc4bd49c"
+    },
+    {
+      "path": "src/i18n/atlas-copy.ts",
+      "sha256": "66fadc8fb96a560d4fbb1062ba976090309222c81bdfac06b1dabc714f0e520b"
+    },
+    {
+      "path": "src/i18n/capability-readiness-copy.ts",
+      "sha256": "4410514f2c920e5210096a1b4bdc2376001fb79aa270d0461ee209f7fca972ff"
+    },
+    {
+      "path": "src/i18n/chat-consultation.ts",
+      "sha256": "467da8ad8b5622856071be9b385439ba3b6a87eeb4fb309da21e33ba48efb26b"
+    },
+    {
+      "path": "src/i18n/chat-creation-labels.ts",
+      "sha256": "9d97d7852351951955d1663722f1bede1d258c13a8b532891481ecc632a65838"
+    },
+    {
+      "path": "src/i18n/codex-diagnostic.ts",
+      "sha256": "5dc1e47cce5ab9f8c60624207f123563c2f9782de850ab511f3c300da1c6e52f"
+    },
+    {
+      "path": "src/i18n/creative-issues.ts",
+      "sha256": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed"
+    },
+    {
+      "path": "src/i18n/reference-dimensions.ts",
+      "sha256": "2bb66b86438eeafee06b069eb7bb3822e0783465bfd4f5bf5b7fe8c714a05c84"
+    },
+    {
+      "path": "src/i18n/ttrpg-fact-copy.ts",
+      "sha256": "b86d1a86a3f8dd948f1bc93a4932c3b1dceb8debd61506fa88db43dc76169b54"
+    },
+    {
+      "path": "src/lib/ai/codex-transport.ts",
+      "sha256": "5bdd0493ca9994ee040d4da0ecee677601c93bbd71035b4506ccb4a2f007773f"
+    },
+    {
+      "path": "tests/fixtures/i18n/codex-service-20261221.json",
+      "sha256": "5fd6c8598e484c3b51e0edbd9908b6dd45f83d2e4d6edfccfcbbb42124c59780"
+    },
+    {
+      "path": "tests/fixtures/i18n/registered-readers-20261221.json",
+      "sha256": "6f23b1d62ce181f086966faa773d6cb82a79647190cc87806b0f324615f7700a"
+    },
+    {
+      "path": "tests/regression/R-I18N-codex-service.test.ts",
+      "sha256": "b42de875c488248cc2e16a8e68793e9ef30d0dc12e165740d8d73da713866c78"
+    },
+    {
+      "path": "tests/regression/R-I18N-registered-readers.test.ts",
+      "sha256": "0c20896827e944e4f71baac50d314e25b43eb1b52a588d9d6b5eea0fed098322"
+    }
+  ],
+  "origins": [
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_25fa393e8b9d73b77455ea9e",
+      "start": 31929,
+      "end": 31939
+    },
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_3ad604152f5efd2dba63f55f",
+      "start": 32026,
+      "end": 32038
+    },
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_9a7e29501c1c2324194e5356",
+      "start": 32106,
+      "end": 32128
+    },
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_0655cb0f396153be4d0337ed",
+      "start": 32533,
+      "end": 32549
+    },
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_25fa393e8b9d73b77455ea9e",
+      "start": 32658,
+      "end": 32668
+    },
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_217e9c4567fa8c7223d3573d",
+      "start": 32749,
+      "end": 32784
+    },
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_9f8add34ecd65f188514999a",
+      "start": 32867,
+      "end": 32905
+    },
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_3ad604152f5efd2dba63f55f",
+      "start": 33297,
+      "end": 33309
+    },
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_9a7e29501c1c2324194e5356",
+      "start": 33377,
+      "end": 33399
+    },
+    {
+      "file": "src/lib/agent/context-gateway-tools.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_aea29cd25739cd8c39664188",
+      "start": 34492,
+      "end": 34537
+    },
+    {
+      "file": "src/lib/agent/creative-execution.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_8a3ffad600f7bf7e401dd8e4",
+      "start": 5311,
+      "end": 5329
+    },
+    {
+      "file": "src/lib/agent/creative-execution.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_ce725949808c334d06b6f386",
+      "start": 11137,
+      "end": 11167
+    },
+    {
+      "file": "src/lib/agent/outline-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_eb8f0a635540a7b05579f332",
+      "start": 15967,
+      "end": 15978
+    },
+    {
+      "file": "src/lib/agent/outline-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_0c1a5b2b91d99e449071a684",
+      "start": 33778,
+      "end": 33789
+    },
+    {
+      "file": "src/lib/agent/outline-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_f6624637d0e5377b788042ae",
+      "start": 38574,
+      "end": 38588
+    },
+    {
+      "file": "src/lib/agent/prose-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_718bd452cbc024783334da75",
+      "start": 19722,
+      "end": 19731
+    },
+    {
+      "file": "src/lib/agent/prose-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_c76a2ccd3cd28f6b24034a70",
+      "start": 44994,
+      "end": 45003
+    },
+    {
+      "file": "src/lib/agent/prose-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_bbbce3ed33c74f31ebfd78a5",
+      "start": 49726,
+      "end": 49738
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_da280c117ae83c39f3dc9020",
+      "start": 29795,
+      "end": 29811
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_c5b941fda4d498c00abdf832",
+      "start": 30101,
+      "end": 30113
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_0e03c288e012f644d0e0b602",
+      "start": 30667,
+      "end": 30692
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_c0b6c31a47571314f7572e0b",
+      "start": 30874,
+      "end": 30893
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_435fd3401c1b6cbff129fa95",
+      "start": 31009,
+      "end": 31033
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_0995f6dbc6d76c853d0ea425",
+      "start": 31300,
+      "end": 31325
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_3f18470f674fe663c847c2af",
+      "start": 31723,
+      "end": 31747
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_8e87150f8f76cbe490d3dc10",
+      "start": 32119,
+      "end": 32141
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_919c779d5b433cdf28e89531",
+      "start": 32287,
+      "end": 32308
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_424521a650bd81e4b569717c",
+      "start": 32527,
+      "end": 32556
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_6b7e6329b14fe8487fcfae56",
+      "start": 33868,
+      "end": 33924
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_1d6d82f82aa17ac782a4bba2",
+      "start": 33937,
+      "end": 33979
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_7159d4fa6dec5c686fdcd6be",
+      "start": 34975,
+      "end": 35036
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_ffd1a6985e9105df82b5c1da",
+      "start": 35780,
+      "end": 35822
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_2490654778b08c5de130b8d6",
+      "start": 37939,
+      "end": 37953
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_5b3cae462c7fe6e00520789c",
+      "start": 38829,
+      "end": 38840
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_928e65148acf92d509ef6ae6",
+      "start": 39964,
+      "end": 40008
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_ef7b6c229757f41377b88a3e",
+      "start": 40616,
+      "end": 40634
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_1bd664d9e9e0eea022a2bf36",
+      "start": 42209,
+      "end": 42221
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_6cb37abdcaaa9aed2de49124",
+      "start": 45135,
+      "end": 45147
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_ce725949808c334d06b6f386",
+      "start": 54163,
+      "end": 54193
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_580949924667546bc55ad873",
+      "start": 1432,
+      "end": 1439
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_9c3c690f1e0df2d17cb3265e",
+      "start": 1506,
+      "end": 1515
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_a15abbeeb8a244589ed03b75",
+      "start": 1580,
+      "end": 1587
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_95cc8b3655b7fbdb772b5ef5",
+      "start": 1732,
+      "end": 1764
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_3a6e428b368fb0ca73e64f9a",
+      "start": 1942,
+      "end": 1965
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_1d91aed668cd21c47b43b310",
+      "start": 2169,
+      "end": 2195
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_3cd86381851ddcaa5b68b5dc",
+      "start": 2424,
+      "end": 2447
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_851903ee2a417a7592b2c934",
+      "start": 2647,
+      "end": 2678
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_68636bcc25c1be7d136ba597",
+      "start": 2807,
+      "end": 2819
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_926e986efb1de999eeb1a4b7",
+      "start": 2886,
+      "end": 2896
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_7ea7e6506bff0e391ac3c3fb",
+      "start": 3170,
+      "end": 3186
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_5e53fa77fec0ceaaabeac8f4",
+      "start": 3311,
+      "end": 3322
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_285e4e28d9b175a67f495a93",
+      "start": 3624,
+      "end": 3648
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_7b22d91990aff8f00b2c996e",
+      "start": 3828,
+      "end": 3859
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_ec8b06bf0ee1362a313a0110",
+      "start": 4058,
+      "end": 4083
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_39061962e7d67aff4b7d1db2",
+      "start": 4208,
+      "end": 4220
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_14646a9bf88bc25f88f97156",
+      "start": 4433,
+      "end": 4467
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_8467e9946113797be46944ab",
+      "start": 4718,
+      "end": 4740
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_39061962e7d67aff4b7d1db2",
+      "start": 4865,
+      "end": 4877
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_26e28f7d73078f1384661e2a",
+      "start": 5116,
+      "end": 5135
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_48197a8f5d7f57bcc5812036",
+      "start": 5326,
+      "end": 5355
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_001fe43e8a4295e2213003cb",
+      "start": 5488,
+      "end": 5512
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_4eff8643c9840120103f0a4c",
+      "start": 5739,
+      "end": 5768
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_df078dae0da29eb882696572",
+      "start": 5861,
+      "end": 5887
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_6bfd9bae9fe17e376cad6d38",
+      "start": 6227,
+      "end": 6257
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_c96e0c01acdb872865eecd47",
+      "start": 6379,
+      "end": 6394
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_a0a97e0d873ef4d1a67462a3",
+      "start": 6659,
+      "end": 6706
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_c00a21fdf78473a4494d9f68",
+      "start": 6844,
+      "end": 6851
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_26e930d4fd146c339926527b",
+      "start": 6927,
+      "end": 6935
+    },
+    {
+      "file": "src/lib/agent/tool-registry.ts",
+      "reader": "src/i18n/agent-tool-descriptions.generated.ts",
+      "key": "/source_ee3f3e6ad3ae28a93962768d",
+      "start": 7004,
+      "end": 7015
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-plan.ts",
+      "reader": "src/i18n/chat-consultation.ts",
+      "key": "/source_7928f2cd78f13bcd50f4dd28",
+      "start": 307,
+      "end": 316
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-plan.ts",
+      "reader": "src/i18n/chat-consultation.ts",
+      "key": "/source_ecfc08c8b5a3c750a08d7b55",
+      "start": 386,
+      "end": 392
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-plan.ts",
+      "reader": "src/i18n/chat-consultation.ts",
+      "key": "/source_49d7334d16a780ac4d529508",
+      "start": 404,
+      "end": 412
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-plan.ts",
+      "reader": "src/i18n/chat-consultation.ts",
+      "key": "/source_a2328c87e019e75d021493e8",
+      "start": 427,
+      "end": 435
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-plan.ts",
+      "reader": "src/i18n/chat-consultation.ts",
+      "key": "/source_20c308d6003004e807d5465e",
+      "start": 455,
+      "end": 461
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-plan.ts",
+      "reader": "src/i18n/chat-consultation.ts",
+      "key": "/source_fc8afded888a040f5a9ef581",
+      "start": 555,
+      "end": 561
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-plan.ts",
+      "reader": "src/i18n/chat-consultation.ts",
+      "key": "/source_f598d3fbdc98de16638290cb",
+      "start": 586,
+      "end": 592
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_c2793aadfa7b8687557878e6",
+      "start": 679,
+      "end": 694
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_da84eadf408ce8bcb55b8dd9",
+      "start": 719,
+      "end": 739
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_d6c85068613cd11055defff5",
+      "start": 766,
+      "end": 782
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_6e8da3cc719ffe30668068b2",
+      "start": 802,
+      "end": 819
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_d45fd0c5a10768398aeb91db",
+      "start": 840,
+      "end": 864
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_61f5eef46db17f56f13ccc59",
+      "start": 887,
+      "end": 907
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_c3a2a4459a677c8a13199f23",
+      "start": 934,
+      "end": 953
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_75701e713425578d179c87dd",
+      "start": 972,
+      "end": 988
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_873c0c6c78840ec2052c8f40",
+      "start": 1010,
+      "end": 1035
+    },
+    {
+      "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_c96cfa564ac838d83fd52f5e",
+      "start": 1060,
+      "end": 1079
+    },
+    {
+      "file": "src/lib/character-interaction/role-profile.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_7aff88c764573b0141e89adb",
+      "start": 953,
+      "end": 959
+    },
+    {
+      "file": "src/lib/character-interaction/role-profile.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_63bde46d406f90fee519b9a2",
+      "start": 981,
+      "end": 997
+    },
+    {
+      "file": "src/lib/character-interaction/role-profile.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_fb7196c70a5201496add7f8e",
+      "start": 1010,
+      "end": 1014
+    },
+    {
+      "file": "src/lib/character-interaction/role-profile.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_66d7344aef5eaa8488818be8",
+      "start": 1026,
+      "end": 1032
+    },
+    {
+      "file": "src/lib/character-interaction/role-profile.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_21f13f1f13095a238d1fe701",
+      "start": 1041,
+      "end": 1048
+    },
+    {
+      "file": "src/lib/character-interaction/situation-production-review.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_67d002b3c8f741fa214f18e4",
+      "start": 1210,
+      "end": 1220
+    },
+    {
+      "file": "src/lib/character-interaction/situation-production-review.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_c0db7373592a738691df1236",
+      "start": 1241,
+      "end": 1249
+    },
+    {
+      "file": "src/lib/character-interaction/situation-production-review.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_4dd0ccce2c31c9491daf812a",
+      "start": 1268,
+      "end": 1277
+    },
+    {
+      "file": "src/lib/character-interaction/situation-production-review.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_6c29d4e7cb028dbc6137e1b5",
+      "start": 1301,
+      "end": 1312
+    },
+    {
+      "file": "src/lib/character-interaction/situation-production-review.ts",
+      "reader": "src/i18n/chat-creation-labels.ts",
+      "key": "/source_41dfa4310fdbd6c10bc81a61",
+      "start": 1349,
+      "end": 1360
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_9a72ab45b14fd650e3316d35",
+      "start": 21283,
+      "end": 21339
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_63c12d29b8a3ca361019828e",
+      "start": 21374,
+      "end": 21421
+    },
+    {
+      "file": "src/lib/product-production/capabilities.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_b4e567d142df414ce72981e0",
+      "start": 7648,
+      "end": 7673
+    },
+    {
+      "file": "src/lib/product-production/media-transport.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_2c7fe2a355b00ef8c9a1ed3a",
+      "start": 14347,
+      "end": 14382
+    },
+    {
+      "file": "src/lib/product-production/media-transport.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_b88302bdb5d9c35ca411e898",
+      "start": 14584,
+      "end": 14599
+    },
+    {
+      "file": "src/lib/product-production/media-transport.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_25f7c43c1366e3ef995c6dbd",
+      "start": 37860,
+      "end": 37879
+    },
+    {
+      "file": "src/lib/product-production/media-transport.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_c4771499c54519f6fc3afe40",
+      "start": 38343,
+      "end": 38358
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_6ff4bfb0b4344419b6f69c73",
+      "start": 10060,
+      "end": 10089
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_6287116892ce4d4b0632b97d",
+      "start": 47751,
+      "end": 47775
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_b24a3e84d925b750c28c552f",
+      "start": 47875,
+      "end": 47901
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_17e4f19863f9ce37af8c67f9",
+      "start": 48734,
+      "end": 48751
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_8b69a934e0f419013213c21c",
+      "start": 49736,
+      "end": 49756
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_f375fe57b792e98ce159d167",
+      "start": 49881,
+      "end": 49899
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_8b69a934e0f419013213c21c",
+      "start": 101772,
+      "end": 101792
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/capability-readiness-copy.ts",
+      "key": "/source_f375fe57b792e98ce159d167",
+      "start": 101803,
+      "end": 101821
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_a850d56fa243424c07eb4727",
+      "start": 760,
+      "end": 764
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_a70dafd11ed08c4d52627440",
+      "start": 772,
+      "end": 776
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_aecbe4cbd4449c9ad081a8ff",
+      "start": 785,
+      "end": 789
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_8db6397674dbed0068b7e8f1",
+      "start": 828,
+      "end": 832
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_b9217db1d0e8ca31948e62e4",
+      "start": 840,
+      "end": 846
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_ecbef7367e02302a8929afd3",
+      "start": 858,
+      "end": 863
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_cefe31e5adf3561371ec12ed",
+      "start": 874,
+      "end": 878
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_cf100356257c3e249543b5d5",
+      "start": 891,
+      "end": 896
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_973ea026221e6205651a333b",
+      "start": 907,
+      "end": 911
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_c14c915da5fbec642a875ae9",
+      "start": 919,
+      "end": 923
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_53f92c063963188534b2e9ad",
+      "start": 977,
+      "end": 981
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_f80eb0487a30f48277b01d7e",
+      "start": 1027,
+      "end": 1033
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_9ab8b5dd3c9df866756d2b86",
+      "start": 1122,
+      "end": 1127
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_237ee2bfd4076bf61d7a0c4d",
+      "start": 1138,
+      "end": 1144
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_568d56ef9f4da44592f26d6f",
+      "start": 1153,
+      "end": 1159
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_7a73baf0ce9abe54e3b5011d",
+      "start": 1169,
+      "end": 1173
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_a5642d7f87e51dedba2f9bfc",
+      "start": 1293,
+      "end": 1297
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "reader": "src/i18n/ttrpg-fact-copy.ts",
+      "key": "/source_38e361538a014f538e539bb7",
+      "start": 1300,
+      "end": 1305
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_772304d753c809779c3ce25f",
+      "start": 53883,
+      "end": 53908
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_d3834f4e3841046e73d630a5",
+      "start": 57841,
+      "end": 57865
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_55df29d045f3f47e3240807b",
+      "start": 58398,
+      "end": 58418
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_c986466c0925048b4c9134ec",
+      "start": 60130,
+      "end": 60166
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_92bf92228230723b1092edab",
+      "start": 60357,
+      "end": 60392
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_0bdd65957fab8d2b2f69f978",
+      "start": 60603,
+      "end": 60632
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_a2cd45f2481f53be8d8d27e3",
+      "start": 61166,
+      "end": 61199
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_91b450aec4b65d653f706792",
+      "start": 61202,
+      "end": 61235
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_60a848dc456eefc4b76da541",
+      "start": 62452,
+      "end": 62486
+    },
+    {
+      "file": "src/lib/ttrpg/open-intent-harness.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_1be63402d465818a92e0e871",
+      "start": 62658,
+      "end": 62704
+    },
+    {
+      "file": "src/lib/ttrpg/open-voice-candidate.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_5c2ccc41bb430b2f75c3a227",
+      "start": 2438,
+      "end": 2475
+    },
+    {
+      "file": "src/lib/ttrpg/open-voice-candidate.ts",
+      "reader": "src/i18n/creative-issues.ts",
+      "key": "/source_dbf6d10a92c6816d4778749b",
+      "start": 2739,
+      "end": 2776
+    },
+    {
+      "file": "src/lib/types/reference.ts",
+      "reader": "src/i18n/reference-dimensions.ts",
+      "key": "/source_396ebbceeec1cf1002f53957",
+      "start": 6769,
+      "end": 6780
+    },
+    {
+      "file": "src/lib/types/reference.ts",
+      "reader": "src/i18n/reference-dimensions.ts",
+      "key": "/source_546f3aee8b09d31e025fb8a4",
+      "start": 6804,
+      "end": 6813
+    },
+    {
+      "file": "src/lib/types/reference.ts",
+      "reader": "src/i18n/reference-dimensions.ts",
+      "key": "/source_d18d3914d7728db40cc434ab",
+      "start": 6828,
+      "end": 6836
+    },
+    {
+      "file": "src/lib/types/reference.ts",
+      "reader": "src/i18n/reference-dimensions.ts",
+      "key": "/source_1c26596ba3f4d3a5c9a51f0b",
+      "start": 6857,
+      "end": 6870
+    },
+    {
+      "file": "src/lib/types/reference.ts",
+      "reader": "src/i18n/reference-dimensions.ts",
+      "key": "/source_1362a5797713d9b93b97406f",
+      "start": 6891,
+      "end": 6900
+    },
+    {
+      "file": "src/lib/world-map/png-export.ts",
+      "reader": "src/i18n/atlas-copy.ts",
+      "key": "/source_b7dabfed31b6deca5233464e",
+      "start": 2320,
+      "end": 2326
+    },
+    {
+      "file": "src/lib/world-map/png-export.ts",
+      "reader": "src/i18n/atlas-copy.ts",
+      "key": "/source_5f408e73067b64a55b399ea0",
+      "start": 2341,
+      "end": 2347
+    },
+    {
+      "file": "src/lib/world-map/png-export.ts",
+      "reader": "src/i18n/atlas-copy.ts",
+      "key": "/source_021dc95517e57b5b2bb63c6c",
+      "start": 2358,
+      "end": 2364
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_4f4ce91054a823f9f9b39bc1",
+      "start": 1733,
+      "end": 1747
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_696543d1fe9eaaa3958a875a",
+      "start": 3045,
+      "end": 3062
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_12ae1c4c60a3f13442011283",
+      "start": 3863,
+      "end": 3879
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_93b38b1996541c166bea8899",
+      "start": 3929,
+      "end": 3970
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_ed0e3e947497c7413d2f5ab7",
+      "start": 4955,
+      "end": 4978
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_6fdb89211406b9d519f4d02e",
+      "start": 5086,
+      "end": 5119
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_3f56d022c79106ce6fc510c4",
+      "start": 6606,
+      "end": 6629
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_0f5375dac65c9b5e0fa5527e",
+      "start": 7110,
+      "end": 7123
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_fa138cc94a7e2333a925d3c8",
+      "start": 7274,
+      "end": 7300
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_4ec6ea52deec27985a4b4c26",
+      "start": 7793,
+      "end": 7813
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_e4e52ba1dd2569ad05197c9a",
+      "start": 8503,
+      "end": 8530
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_9386260bf36e7533b10f9f7b",
+      "start": 8833,
+      "end": 8859
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_38f1cf105d8556a804433d42",
+      "start": 9012,
+      "end": 9034
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_45e46b0d723ebb7fc896e12e",
+      "start": 9267,
+      "end": 9299
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_02b6d7281e65bbc283944f57",
+      "start": 9621,
+      "end": 9635
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_bf75e8276e3eb3080118c50f",
+      "start": 9908,
+      "end": 9957
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_ebbf302e0a4ea568c1af24e9",
+      "start": 10165,
+      "end": 10204
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_5ac30744b45f37fa43b24c9a",
+      "start": 10675,
+      "end": 10694
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_d25adf8bd5c3448a16c8e4d4",
+      "start": 11109,
+      "end": 11127
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_47ffcdcd51f18a573d2e1833",
+      "start": 11563,
+      "end": 11582
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_5bc6347360369712a7231a36",
+      "start": 11747,
+      "end": 11775
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_cb4330cd16189ce08fe245b1",
+      "start": 12010,
+      "end": 12036
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_ee44faf725e245926161d471",
+      "start": 12496,
+      "end": 12504
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_b8ca46a424699d594b550217",
+      "start": 12626,
+      "end": 12642
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_da2a7bd8d1c46925ecf16b48",
+      "start": 12745,
+      "end": 12756
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_46eea2704ea2714bec11c4ad",
+      "start": 12964,
+      "end": 12983
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_4ec6ea52deec27985a4b4c26",
+      "start": 13408,
+      "end": 13428
+    },
+    {
+      "file": "scripts/local-codex/bridge.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_00a0c1c8fbccc0d2a8667e3a",
+      "start": 13550,
+      "end": 13583
+    },
+    {
+      "file": "scripts/local-codex/instructions.json",
+      "reader": "scripts/local-codex/runtime.mjs",
+      "key": "/source_f0bc6c4628f0c01e94b580e4",
+      "pointer": "/zh-CN/base"
+    },
+    {
+      "file": "scripts/local-codex/instructions.json",
+      "reader": "scripts/local-codex/runtime.mjs",
+      "key": "/source_a75395e07cafb32de43fd3dc",
+      "pointer": "/zh-CN/json"
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_7e483eb7d0f629a7f2157bcb",
+      "start": 3892,
+      "end": 3901
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_b3557fcacecf93041fa399ae",
+      "start": 3926,
+      "end": 3936
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_de8fca721ca5db403bffbce9",
+      "start": 3960,
+      "end": 3970
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_c2ba2a9370e791954d4fdffc",
+      "start": 3991,
+      "end": 3999
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_9b2eb5d378c93703c7de700a",
+      "start": 4020,
+      "end": 4030
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_75889c7f2226c4642d4071e9",
+      "start": 4050,
+      "end": 4058
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_9e0999918b08b1c5f00ea5d5",
+      "start": 4075,
+      "end": 4087
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_9e0999918b08b1c5f00ea5d5",
+      "start": 4118,
+      "end": 4130
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_2cfa7a6ab5ed93ef55586ba8",
+      "start": 4150,
+      "end": 4160
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_040a4dae059bdfd5800f2d06",
+      "start": 4183,
+      "end": 4192
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_831bea11aa583ee1f40cd7c8",
+      "start": 4210,
+      "end": 4222
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_eb2589593135f68900ae9f58",
+      "start": 4236,
+      "end": 4249
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_e538f553f3ffb81af05bf4de",
+      "start": 4275,
+      "end": 4286
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_352ebff48f47bcbb9955aca7",
+      "start": 4302,
+      "end": 4313
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_cbbbc48efe50d3aecd5c6a5d",
+      "start": 4324,
+      "end": 4337
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_2338ecfbae99cc63bd934563",
+      "start": 4363,
+      "end": 4371
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_b5c6baf613fe6a180448a875",
+      "start": 4405,
+      "end": 4414
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_2c3981ab36e91a1326c325f0",
+      "start": 4446,
+      "end": 4454
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_eee546f1e1737f5cb762b7d1",
+      "start": 4487,
+      "end": 4499
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_6a37a3e949cacb692a5c4648",
+      "start": 5235,
+      "end": 5290
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_056d5c1816cac6b43f94f52a",
+      "start": 5870,
+      "end": 5910
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_f5ee55af8b6fa336e9ba603b",
+      "start": 5919,
+      "end": 5994
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_e88ab0a2082956ed95362495",
+      "start": 9587,
+      "end": 9617
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_9f17247118b2df9b44b6f428",
+      "start": 9836,
+      "end": 9865
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_bec8c13c569e45b0c3678762",
+      "start": 10341,
+      "end": 10368
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_3ed0a3ecad70bc6cdc29a956",
+      "start": 12174,
+      "end": 12235
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_e63983408bed29c53e7fd145",
+      "start": 12315,
+      "end": 12348
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_69b3dc7c289eebd3881ab856",
+      "start": 12781,
+      "end": 12810
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_f2ceacb61139151004c0cddb",
+      "start": 13705,
+      "end": 13750
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_d348f8f92d598ee48d538bef",
+      "start": 14206,
+      "end": 14229
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_c44197922bea64b02b11c3f4",
+      "start": 15247,
+      "end": 15289
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_5a5aa1d682baa7a3203a7961",
+      "start": 15622,
+      "end": 15636
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_442298c8129ff95f8bb87b34",
+      "start": 15799,
+      "end": 15820
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_2154930d0f218d49aa0c7b58",
+      "start": 16061,
+      "end": 16075
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_33d2b7997273ffe5668f5901",
+      "start": 16717,
+      "end": 16765
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_1dcf32a354864d4d9d733599",
+      "start": 16876,
+      "end": 16888
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_89735dc16418650b91d7ceae",
+      "start": 17004,
+      "end": 17033
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_63c4c31143f43a67280871cb",
+      "start": 17463,
+      "end": 17486
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_6cde4c7f8ba24af5545337a0",
+      "start": 17784,
+      "end": 17805
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_e853dcda4d2d8ceb933f1dc6",
+      "start": 17948,
+      "end": 17990
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_6a35f21a6086d712d73d9d9f",
+      "start": 18080,
+      "end": 18113
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_19bc1d46bfbda4301f76d235",
+      "start": 19188,
+      "end": 19232
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_ee44faf725e245926161d471",
+      "start": 19348,
+      "end": 19356
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_486dd7eb47146310f08e7b37",
+      "start": 19450,
+      "end": 19472
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_486dd7eb47146310f08e7b37",
+      "start": 19636,
+      "end": 19658
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_f29cbf07672a00987beb44ba",
+      "start": 19824,
+      "end": 19847
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_7c37c47af8c0b6890babb599",
+      "start": 20087,
+      "end": 20108
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_182d841ff9636811f6bfb0a4",
+      "start": 20175,
+      "end": 20202
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_fde00c8813d137ab48390c2a",
+      "start": 20696,
+      "end": 20727
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_22e59a287f14d70a44fc9a1a",
+      "start": 21703,
+      "end": 21731
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_648c2bc249a96b92087fb6f7",
+      "start": 22025,
+      "end": 22047
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_ee44faf725e245926161d471",
+      "start": 22091,
+      "end": 22099
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_ee44faf725e245926161d471",
+      "start": 22786,
+      "end": 22794
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_75c306b563bfac58e8f44a28",
+      "start": 23033,
+      "end": 23064
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_5a5aa1d682baa7a3203a7961",
+      "start": 23568,
+      "end": 23582
+    }
+  ]
+}

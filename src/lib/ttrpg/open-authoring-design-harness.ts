@@ -60,6 +60,7 @@ interface RequestEvidence {
 interface LocalRequestEvidence {
   schema: typeof TRANSPORT; version: 1; portable: false; runId: number
   requestArtifactHash: string; requestBindingHash: string; request: CodexRequestRefV1
+  instructionLocale?: LangCode
 }
 interface ResponseMetadata {
   schema: typeof RESPONSE; version: 1; rawResponseHash: string
@@ -135,7 +136,9 @@ async function verifyLocalRequest(scope: WorkspaceScope, snapshot: AgentRunSnaps
     || !/^[a-f0-9-]{36}$/i.test(ref.requestId) || ref.requestHashAlgorithm !== CODEX_REQUEST_HASH_ALGORITHM_V1
     || !/^[a-f0-9]{64}$/.test(ref.requestHash)
     || !snapshot.events.some(event => event.type === 'model.requested' && event.payload.bindingHash === evidence.requestBindingHash)
+    || (local.instructionLocale !== undefined && (!isLangCode(local.instructionLocale) || local.instructionLocale !== evidence.instructionLocale))
     || await sha256Text(JSON.stringify({ id: ref.requestId, model: ref.model, messages: evidence.messages,
+      instructionLocale: local.instructionLocale,
       receiptRetention: CODEX_DURABLE_RECEIPT_RETENTION_V1 })) !== ref.requestHash) {
     fail(new SfProjectCopyText("/source_2564bc75b14bfb0a146864dd",'原本机引用与冻结请求、作品或发送记录不一致；不能关联服务记录或重发'))
   }
@@ -333,11 +336,12 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
     await assertFirstPending(input.scope, snapshot)
     if (resolved && input.assertModelAuthority) await input.assertModelAuthority(resolved.config)
     snapshot = await append(input.scope, snapshot, 'model.requested', { stepId: STEP, attempt: 1, bindingHash: requestBindingHash })
-    const result: ChatResult = {}, started = Date.now()
+    const result: ChatResult = { localCodexInstructionLocale: locale }, started = Date.now()
     transportResult = result
     if (!input.runAI && modelIdentity.provider === 'codex') result.onCodexRequestPrepared = async request => {
       const value: LocalRequestEvidence = { schema: TRANSPORT, version: 1, portable: false, runId: snapshot.run.id,
-        requestArtifactHash: recordedRequest.artifact.contentHash, requestBindingHash, request: { ...request } }
+        requestArtifactHash: recordedRequest.artifact.contentHash, requestBindingHash, request: { ...request },
+        instructionLocale: result.localCodexInstructionLocale }
       await verifyLocalRequest(input.scope, snapshot, { hash: recordedRequest.artifact.contentHash, value: evidence }, value)
       snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, stepId: STEP, attempt: 1,
         artifactKind: 'source-snapshot', content: JSON.stringify(value), expectedLastSequence: snapshot.projection.lastSequence })).snapshot

@@ -53,6 +53,7 @@ def build(target):
         for path in (ROOT / 'scripts' / folder).glob('*.mjs'):
             if not path.name.endswith('.test.mjs'):
                 shutil.copy2(path, destination / path.name)
+    shutil.copy2(ROOT / 'scripts/local-codex/instructions.json', staging / 'scripts/local-codex/instructions.json')
     copy_local_tts_resources(staging)
     shutil.copy2(ROOT / 'LICENSE', staging / 'LICENSE')
     sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
