@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
   },
-  "generatorHash": "da34f7b396b4533a8afd88a2ddfa054dab2bb0c8629a8a67397fffd4cf7e34b9",
+  "generatorHash": "96fb2b61f88d44b8fe9103f9887bfc05cd10c2baacb3ef5649663c03efd72bef",
   "locales": [
     "zh-CN",
     "en",
@@ -8798,7 +8798,7 @@
     },
     {
       "path": "src/i18n/project-copy-core.mjs",
-      "sha256": "191ecbbea3c9249e64c8f9841ac2b1ea374b857b0239d93e8756f5569679d611"
+      "sha256": "df871197d24f534595b2dd3bd081985fe02584e8c0e9f85a99fca957c2af5e27"
     },
     {
       "path": "src/i18n/index.ts",
@@ -8908,7 +8908,7 @@
     },
     {
       "path": "src/i18n/project-copy-core.mjs",
-      "sha256": "191ecbbea3c9249e64c8f9841ac2b1ea374b857b0239d93e8756f5569679d611"
+      "sha256": "df871197d24f534595b2dd3bd081985fe02584e8c0e9f85a99fca957c2af5e27"
     },
     {
       "path": "src/i18n/index.ts",

@@ -119,7 +119,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/i18n/project-copy-core.mjs",
-    "sha256": "191ecbbea3c9249e64c8f9841ac2b1ea374b857b0239d93e8756f5569679d611"
+    "sha256": "df871197d24f534595b2dd3bd081985fe02584e8c0e9f85a99fca957c2af5e27"
   },
   {
     "path": "src/i18n/index.ts",
