@@ -1,5 +1,5 @@
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
-import type { LangCode } from "../../i18n/catalog"
+import { isLangCode, type LangCode } from '../../i18n/catalog'
 import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -455,7 +455,7 @@ function buildKnowledgeProductionDemands(context: QuestFinalizeContextWithoutHas
   return { governed: true, knowledgeBindingDemands, achievementBindingCandidates }
 }
 
-function buildEndingEligibilityDemands(context: QuestFinalizeContextWithoutHashV1): EndingEligibilityDemandV1[] {
+function buildEndingEligibilityDemands(context: QuestFinalizeContextWithoutHashV1, locale?: LangCode): EndingEligibilityDemandV1[] {
   const candidates: EndingEligibilityCandidateV1[] = []
   const addCandidate = (candidate: Omit<EndingEligibilityCandidateV1, 'candidateNumber'>) => {
     if (candidates.some(item => item.kind === candidate.kind && item.sourceKey === candidate.sourceKey)) return
@@ -474,7 +474,7 @@ function buildEndingEligibilityDemands(context: QuestFinalizeContextWithoutHashV
     )) ?? fail(((sfDetailP021)=>new SfProjectCopyText("/source_e58c4dbb7c605149a5bf5c31",`重要故事线最终阶段缺少任务骨架:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(thread.key)))
     addCandidate({
       kind: 'quest-complete', sourceKey: quest.key, title: quest.title,
-      summary: `完成重要故事线“${thread.title}”的最终任务。`, questType: 'significant', storylineKey: thread.key,
+      summary: ((p0) => sfProductionInstructionText(locale, "/source_6d9f822cd069d6e2a74b8677", `完成重要故事线“${p0}”的最终任务。`, { p0: p0 }))(String(thread.title)), questType: 'significant', storylineKey: thread.key,
     })
   }
   context.questSkeletons.quests
@@ -482,7 +482,7 @@ function buildEndingEligibilityDemands(context: QuestFinalizeContextWithoutHashV
     .sort((left, right) => left.order - right.order || left.key.localeCompare(right.key))
     .forEach(quest => addCandidate({
       kind: 'quest-complete', sourceKey: quest.key, title: quest.title,
-      summary: '完成一项发布时已存在、可以永久记录结果的普通支线。', questType: 'ordinary', storylineKey: quest.storylineKey,
+      summary: sfProductionInstructionText(locale, "/source_273ae8b618bdb91d4705fd50", '完成一项发布时已存在、可以永久记录结果的普通支线。'), questType: 'ordinary', storylineKey: quest.storylineKey,
     }))
   ;[...context.npcRuntimeCatalog.factions]
     .sort((left, right) => left.order - right.order || left.key.localeCompare(right.key))
@@ -510,7 +510,7 @@ function buildEndingEligibilityDemands(context: QuestFinalizeContextWithoutHashV
 }
 
 /** P6 reserves semantics, not final catalog identities. Never infer people from a thread number. */
-function buildStoryConsequenceDemands(context: QuestFinalizeContextWithoutHashV1) {
+function buildStoryConsequenceDemands(context: QuestFinalizeContextWithoutHashV1, locale?: LangCode) {
   let consequenceNumber = 0
   return context.significantThreads.stages.flatMap(stage => stage.localConsequencePlans.map(plan => {
     const thread = context.significantThreads.threads.find(item => item.key === stage.threadKey)
@@ -533,9 +533,9 @@ function buildStoryConsequenceDemands(context: QuestFinalizeContextWithoutHashV1
       context.mapInteractionCatalog.regions.filter(region => thread.regionKeys.includes(region.key))
         .forEach(region => candidates.push({ kind: 'region', key: region.key, title: region.title }))
     } else if (plan.kind === 'morality') {
-      candidates.push({ kind: 'morality', key: 'player.morality', title: '玩家道德倾向' })
+      candidates.push({ kind: 'morality', key: 'player.morality', title: sfProductionInstructionText(locale, "/source_e5287671f03ff86c8b6c3a71", '玩家道德倾向') })
     } else {
-      candidates.push({ kind: 'currency', key: 'player.currency', title: '玩家货币（仅适用于明确的金钱得失）' })
+      candidates.push({ kind: 'currency', key: 'player.currency', title: sfProductionInstructionText(locale, "/source_588adfacc6db27ce4a5126c2", '玩家货币（仅适用于明确的金钱得失）') })
       // Story evidence is an inventory item, not currency. Only this story's declared items
       // may be granted; removals are excluded to avoid an unguarded completion cost.
       if (plan.direction !== 'decrease') context.itemRewardCatalog.items
@@ -553,12 +553,12 @@ function buildStoryConsequenceDemands(context: QuestFinalizeContextWithoutHashV1
   }))
 }
 
-function projectStoryConsequenceTable(context: QuestFinalizeContextWithoutHashV1) {
+function projectStoryConsequenceTable(context: QuestFinalizeContextWithoutHashV1, locale?: LangCode) {
   const fields = ['consequenceNumber', 'consequencePlanKey', 'kind', 'description', 'allowedDirections', 'targetCandidateSet'] as const
   const candidateFields = ['candidateNumber', 'kind', 'key', 'title'] as const
   const candidateSets: unknown[][][] = []
   const encodedSets: string[] = []
-  const rows = buildStoryConsequenceDemands(context).map(demand => {
+  const rows = buildStoryConsequenceDemands(context, locale).map(demand => {
     const candidates = demand.targetCandidates.map(candidate => candidateFields.map(key => candidate[key]))
     const encoded = canonicalProductProductionJsonV2(candidates)
     let targetCandidateSet = encodedSets.indexOf(encoded)
@@ -1179,6 +1179,7 @@ export interface TextOpenWorldQuestFinalizeItemRuntimeContractV1 {
 /** Deterministic P8F item contract. No model-authored Action/Condition/Effect is accepted here. */
 export function compileTextOpenWorldQuestFinalizeItemRuntimeContractV1(
   item: TextOpenWorldQuestFinalizeRuntimeItemInputV1,
+  locale?: LangCode,
 ): TextOpenWorldQuestFinalizeItemRuntimeContractV1 {
   const conditions: TextOpenWorldConditionDefinitionV1[] = []
   const effects: TextOpenWorldEffectDefinitionV1[] = []
@@ -1197,7 +1198,7 @@ export function compileTextOpenWorldQuestFinalizeItemRuntimeContractV1(
     conditions.push({
       key: usableCondition,
       expression: { op: 'player-resource-below-maximum', resource: 'health' },
-      failureMessage: '生命已经满了。',
+      failureMessage: sfProductionInstructionText(locale, "/source_e403bdd2e4ab6551a4f1160e", '生命已经满了。'),
     })
     effects.push(
       { key: consume, operation: 'remove-item', payload: { itemKey: item.key, quantity: 1, reason: 'consume' } },
@@ -1206,11 +1207,11 @@ export function compileTextOpenWorldQuestFinalizeItemRuntimeContractV1(
     itemEffectKeys.push(restore)
     actions.push(
       action({
-        key: useActionKey, category: 'use', label: `使用${item.title}`, description: item.description,
+        key: useActionKey, category: 'use', label: ((p0) => sfProductionInstructionText(locale, "/source_e1b5ae8aaf0e81c43f3e62a5", `使用${p0}`, { p0: p0 }))(String(item.title)), description: item.description,
         targetScope: 'item', requirementConditionKeys: [usableCondition], costEffectKeys: [consume], successEffectKeys: [restore],
       }),
       action({
-        key: `action.combat.item.${item.key}`, category: 'combat-item', label: `战斗中使用${item.title}`, description: item.description,
+        key: `action.combat.item.${item.key}`, category: 'combat-item', label: ((p0) => sfProductionInstructionText(locale, "/source_f643acf21fd18a5062d5d797", `战斗中使用${p0}`, { p0: p0 }))(String(item.title)), description: item.description,
         targetScope: 'item', requirementConditionKeys: [usableCondition], costEffectKeys: [consume],
         successEffectKeys: [restore, `effect.combat.item.${item.key}`],
       }),
@@ -1231,8 +1232,8 @@ export function compileTextOpenWorldQuestFinalizeItemRuntimeContractV1(
     const unequip = `effect.unequip.${item.key}`
     equipConditionKeys.push(equipCondition)
     conditions.push(
-      { key: equipCondition, expression: { op: 'inventory-equipped', itemKey: item.key, equipped: false }, failureMessage: '该物品已经装备。' },
-      { key: unequipCondition, expression: { op: 'inventory-equipped', itemKey: item.key, equipped: true }, failureMessage: '该物品当前未装备。' },
+      { key: equipCondition, expression: { op: 'inventory-equipped', itemKey: item.key, equipped: false }, failureMessage: sfProductionInstructionText(locale, "/source_9ecd3cd5ffb5b9b8c978dfaa", '该物品已经装备。') },
+      { key: unequipCondition, expression: { op: 'inventory-equipped', itemKey: item.key, equipped: true }, failureMessage: sfProductionInstructionText(locale, "/source_ea42bf312a1b664a7c0a947c", '该物品当前未装备。') },
     )
     effects.push(
       { key: equip, operation: 'equip-item', payload: { itemKey: item.key } },
@@ -1240,11 +1241,11 @@ export function compileTextOpenWorldQuestFinalizeItemRuntimeContractV1(
     )
     actions.push(
       action({
-        key: equipActionKey, category: 'equip', label: `装备${item.title}`, description: item.description,
+        key: equipActionKey, category: 'equip', label: ((p0) => sfProductionInstructionText(locale, "/source_95e8249cce1d1ec0c7e8455b", `装备${p0}`, { p0: p0 }))(String(item.title)), description: item.description,
         targetScope: 'item', requirementConditionKeys: [equipCondition], successEffectKeys: [equip],
       }),
       action({
-        key: unequipActionKey, category: 'unequip', label: `卸下${item.title}`, description: item.description,
+        key: unequipActionKey, category: 'unequip', label: ((p0) => sfProductionInstructionText(locale, "/source_c568789df8177238cadb55d1", `卸下${p0}`, { p0: p0 }))(String(item.title)), description: item.description,
         targetScope: 'item', requirementConditionKeys: [unequipCondition], successEffectKeys: [unequip],
       }),
     )
@@ -1254,8 +1255,8 @@ export function compileTextOpenWorldQuestFinalizeItemRuntimeContractV1(
     const remove = `effect.drop.${item.key}.remove`
     effects.push({ key: remove, operation: 'remove-item', payload: { itemKey: item.key, quantity: 1, reason: 'drop' } })
     actions.push(action({
-      key: `action.drop.${item.key}`, category: 'drop', label: `丢弃${item.title}`,
-      description: `从背包中丢弃一件${item.title}。`, targetScope: 'item', costEffectKeys: [remove], confirmationPolicy: 'always',
+      key: `action.drop.${item.key}`, category: 'drop', label: ((p0) => sfProductionInstructionText(locale, "/source_fc78a00c99e928d48f165bca", `丢弃${p0}`, { p0: p0 }))(String(item.title)),
+      description: ((p0) => sfProductionInstructionText(locale, "/source_2f18a408f06b2e82614f6747", `从背包中丢弃一件${p0}。`, { p0: p0 }))(String(item.title)), targetScope: 'item', costEffectKeys: [remove], confirmationPolicy: 'always',
     }))
   }
 
@@ -1270,7 +1271,7 @@ export function compileTextOpenWorldQuestFinalizeItemRuntimeContractV1(
 export function deriveTextOpenWorldQuestUnlockConditionV1(input: {
   quest: TextOpenWorldQuestSkeletonsV1['quests'][number]
   context: TextOpenWorldQuestFinalizeInputContextV1
-}): TextOpenWorldConditionDefinitionV1 | null {
+}, locale?: LangCode): TextOpenWorldConditionDefinitionV1 | null {
   if (input.quest.type === 'mainline') {
     const stageOrder = new Map(input.context.mainlineThread.stages.map(stage => [stage.key, stage.order]))
     const mainQuests = input.context.questSkeletons.quests
@@ -1284,7 +1285,7 @@ export function deriveTextOpenWorldQuestUnlockConditionV1(input: {
     return {
       key: `condition.unlock.${input.quest.key}`,
       expression: { op: 'quest-status', questKey: mainQuests[index - 1]!.key, statuses: ['completed'] },
-      failureMessage: '需要先完成上一项主线任务。',
+      failureMessage: sfProductionInstructionText(locale, "/source_1921830e53a90d31e89f4a94", '需要先完成上一项主线任务。'),
     }
   }
   if (input.quest.type === 'significant') {
@@ -1308,7 +1309,7 @@ export function deriveTextOpenWorldQuestUnlockConditionV1(input: {
       return {
         key: `condition.unlock.${input.quest.key}`,
         expression: { op: 'quest-status', questKey: sameThreadQuests[index - 1]!.key, statuses: ['completed'] },
-        failureMessage: '需要先完成这条重要故事的上一阶段。',
+        failureMessage: sfProductionInstructionText(locale, "/source_fe5f7c146c9d19c3a7593b97", '需要先完成这条重要故事的上一阶段。'),
       }
     }
     const mainlineStage = thread
@@ -1321,7 +1322,7 @@ export function deriveTextOpenWorldQuestUnlockConditionV1(input: {
     return {
       key: `condition.unlock.${input.quest.key}`,
       expression: { op: 'quest-status', questKey: mainQuest.key, statuses: ['completed'] },
-      failureMessage: '这条重要故事还没有进入可以公开推进的阶段。',
+      failureMessage: sfProductionInstructionText(locale, "/source_6b6d9d01aa002631c36bc229", '这条重要故事还没有进入可以公开推进的阶段。'),
     }
   }
   return null
@@ -1402,6 +1403,7 @@ function subjectDefinitionKey(input: {
 }
 
 async function createArtifacts(input: {
+  compiledLabelLocale?: LangCode
   context: TextOpenWorldQuestFinalizeInputContextV1
   draft: QuestFinalizeDraftV1
   createdAt: number
@@ -1410,6 +1412,14 @@ async function createArtifacts(input: {
   knowledgeProgressContract?: 'legacy' | 'governed-v18'
   storyOutcomeContract?: 'legacy' | 'governed-v19'
 }): Promise<TextOpenWorldQuestFinalizeArtifactsV1> {
+  // Rebuild with the original label language even after an application language change.
+  // Pre-localization and Chinese documents keep the original byte representation.
+  const locale = input.compiledLabelLocale === 'zh-CN' ? undefined : input.compiledLabelLocale
+  if (locale !== undefined) {
+    if (!isLangCode(locale)) throw new Error('I18N_INVALID_QUEST_LOCALE')
+    const { prepareProjectCopyLocale } = await import('../../i18n/project-copy')
+    await prepareProjectCopyLocale(locale)
+  }
   const governedLifecycle = input.lifecycleContract !== 'legacy'
   const governedCombatMechanics = input.combatMechanicsContract === 'governed-v17'
   const governedKnowledge = input.knowledgeProgressContract === 'governed-v18'
@@ -1431,7 +1441,7 @@ async function createArtifacts(input: {
   const addEffect = (value: TextOpenWorldEffectDefinitionV1) => pushUnique(effects, value, new SfProjectCopyText("/source_2252d5cf93767a43ecc53f07",'Effect'))
   const addAction = (value: TextOpenWorldActionDefinitionV1) => pushUnique(actions, value, new SfProjectCopyText("/source_a49a9c5f38692f1d881fa86b",'Action'))
 
-  addCondition({ key: 'condition.system.ready', expression: { op: 'player-number', field: 'level', comparator: 'gte', value: 1 }, failureMessage: '角色尚未进入可行动状态。' })
+  addCondition({ key: 'condition.system.ready', expression: { op: 'player-number', field: 'level', comparator: 'gte', value: 1 }, failureMessage: sfProductionInstructionText(locale, "/source_546908b2ec2e03d8fbdb1453", '角色尚未进入可行动状态。') })
 
   const requirementBindings: TextOpenWorldQuestDesignDocumentsV1['requirementBindings'] = input.context.contentRequirementManifest.requirements.map(requirement => {
     const resolved = definitionsForRequirement(input.context, requirement)
@@ -1514,7 +1524,7 @@ async function createArtifacts(input: {
     const startActionKey = `action.start.${encounter.key}`
     addEffect({ key: startEffectKey, operation: 'initialize-combat', payload: { encounterKey: encounter.key } })
     addAction(action({
-      key: startActionKey, category: 'start-combat', label: `迎战：${encounter.title}`, description: encounter.openingText,
+      key: startActionKey, category: 'start-combat', label: ((p0) => sfProductionInstructionText(locale, "/source_5db0002d67b905fa576211de", `迎战：${p0}`, { p0: p0 }))(String(encounter.title)), description: encounter.openingText,
       targetScope: 'encounter', locationKeys: [encounter.locationKey], successEffectKeys: [startEffectKey],
     }))
     const reward = input.context.itemRewardCatalog.rewardContracts.find(item => item.sourceKind === 'combat' && item.sourceSemanticKey === encounter.key)
@@ -1528,12 +1538,12 @@ async function createArtifacts(input: {
   const settleCombatEffect = 'effect.system.settle-combat'
   addEffect({ key: settleCombatEffect, operation: 'settle-combat-state', payload: {} })
   addAction(action({
-    key: 'action.system.settle-combat', category: 'combat-state-action', label: '结算战斗阶段', description: '确定性结算当前战斗阶段。',
+    key: 'action.system.settle-combat', category: 'combat-state-action', label: sfProductionInstructionText(locale, "/source_28b4ac1ede3f9b679c6aef8d", '结算战斗阶段'), description: sfProductionInstructionText(locale, "/source_6ffdf1e3433b5c0e8ba4d262", '确定性结算当前战斗阶段。'),
     actorScope: 'system', targetScope: 'encounter', successEffectKeys: [settleCombatEffect],
   }))
   addAction(action({
-    key: 'action.system.claim-combat-reward', category: 'combat-reward-action', label: '结算战斗奖励',
-    description: '由确定性战斗终态结算唯一遭遇奖励与掉落。', actorScope: 'system', targetScope: 'encounter',
+    key: 'action.system.claim-combat-reward', category: 'combat-reward-action', label: sfProductionInstructionText(locale, "/source_4996c4d90b2f4790899114da", '结算战斗奖励'),
+    description: sfProductionInstructionText(locale, "/source_c46aa20d488800c05853c8f4", '由确定性战斗终态结算唯一遭遇奖励与掉落。'), actorScope: 'system', targetScope: 'encounter',
   }))
 
   const skillBindings: TextOpenWorldQuestDesignDocumentsV1['catalogBindings']['skills'] = input.context.progressionCatalogs.skills.map(skill => {
@@ -1546,7 +1556,7 @@ async function createArtifacts(input: {
         const status = input.context.progressionCatalogs.statuses.find(item => item.polarity === 'beneficial')
           ?? input.context.progressionCatalogs.statuses[0] ?? fail(((sfDetailP074)=>new SfProjectCopyText("/source_c413f67066cd1ddf7fc10086",`主动状态技能缺少Status定义:${sfDetailP074}`,{p0:sfDetailP074}))(sfCopyParameter(skill.key)))
         const conditionKey = `condition.combat.${skill.key}.status-absent`
-        addCondition({ key: conditionKey, expression: { op: 'player-status', statusKey: status.key, present: false }, failureMessage: '该状态已经生效。' })
+        addCondition({ key: conditionKey, expression: { op: 'player-status', statusKey: status.key, present: false }, failureMessage: sfProductionInstructionText(locale, "/source_7c04ecaa1876e53d9dbd5382", '该状态已经生效。') })
         useConditionKeys.push(conditionKey)
         const effectKey = `effect.combat.${skill.key}.status`
         addEffect({ key: effectKey, operation: 'apply-status', payload: { statusKey: status.key } })
@@ -1578,17 +1588,17 @@ async function createArtifacts(input: {
     const marker = `effect.combat.enemy.${skillKey}`
     addEffect({ key: marker, operation: 'perform-combat-action', payload: { kind: 'enemy-skill', skillKey, itemKey: null } })
     addAction(action({
-      key: `action.combat.enemy.${skillKey}`, category: 'combat-enemy-skill', label: `敌方使用${skillKey}`,
-      description: '由确定性敌人策略选择并执行技能。', actorScope: 'system', targetScope: 'none',
+      key: `action.combat.enemy.${skillKey}`, category: 'combat-enemy-skill', label: ((p0) => sfProductionInstructionText(locale, "/source_afa10f56a2f50f0ee0490c18", `敌方使用${p0}`, { p0: p0 }))(String(skillKey)),
+      description: sfProductionInstructionText(locale, "/source_9ca0d029de874396372b319f", '由确定性敌人策略选择并执行技能。'), actorScope: 'system', targetScope: 'none',
       successEffectKeys: [...(skillBindings.find(binding => binding.skillKey === skillKey)?.effectKeys ?? []), marker],
     }))
   })
   const escapeMarker = 'effect.combat.escape'
   addEffect({ key: escapeMarker, operation: 'perform-combat-action', payload: { kind: 'escape', skillKey: null, itemKey: null } })
-  addAction(action({ key: 'action.combat.escape', category: 'escape', label: '逃跑', description: '尝试离开当前战斗。', successEffectKeys: [escapeMarker] }))
+  addAction(action({ key: 'action.combat.escape', category: 'escape', label: sfProductionInstructionText(locale, "/source_2f6b0db7ddab870db198d22b", '逃跑'), description: sfProductionInstructionText(locale, "/source_691a09f7d5efb93a79dc14dd", '尝试离开当前战斗。'), successEffectKeys: [escapeMarker] }))
 
   const itemBindings: TextOpenWorldQuestDesignDocumentsV1['catalogBindings']['items'] = input.context.itemRewardCatalog.items.map(item => {
-    const compiled = compileTextOpenWorldQuestFinalizeItemRuntimeContractV1(item)
+    const compiled = compileTextOpenWorldQuestFinalizeItemRuntimeContractV1(item, locale)
     compiled.conditions.forEach(addCondition)
     compiled.effects.forEach(addEffect)
     compiled.actions.forEach(addAction)
@@ -1598,7 +1608,7 @@ async function createArtifacts(input: {
   const recipeBindings: TextOpenWorldQuestDesignDocumentsV1['catalogBindings']['recipes'] = input.context.craftingEconomyCatalog.recipes.map(recipe => {
     const marker = `effect.craft.${recipe.key}`; const craftActionKey = `action.craft.${recipe.key}`
     addEffect({ key: marker, operation: 'perform-crafting', payload: { recipeKey: recipe.key } })
-    addAction(action({ key: craftActionKey, category: 'craft', label: `制作${recipe.title}`, description: recipe.description, targetScope: 'recipe', locationKeys: recipe.stationLocationKeys, successEffectKeys: [marker] }))
+    addAction(action({ key: craftActionKey, category: 'craft', label: ((p0) => sfProductionInstructionText(locale, "/source_7d18f5b2f98c05d340958e30", `制作${p0}`, { p0: p0 }))(String(recipe.title)), description: recipe.description, targetScope: 'recipe', locationKeys: recipe.stationLocationKeys, successEffectKeys: [marker] }))
     let learnActionKey: string | null = null; let learnQuestKey: string | null = null
     if (!recipe.learnedByDefault) {
       const requirementKey = recipe.fulfilledRequirementKeys[0]
@@ -1610,7 +1620,7 @@ async function createArtifacts(input: {
       learnActionKey = `action.learn.${recipe.key}`
       const learnEffect = `effect.learn.${recipe.key}`
       addEffect({ key: learnEffect, operation: 'learn-recipe', payload: { recipeKey: recipe.key } })
-      addAction(action({ key: learnActionKey, category: 'quest-action', label: `学会${recipe.title}`, description: '由任务结果解锁这项配方。', actorScope: 'system', targetScope: 'quest', successEffectKeys: [learnEffect] }))
+      addAction(action({ key: learnActionKey, category: 'quest-action', label: ((p0) => sfProductionInstructionText(locale, "/source_203afaee1d5181418e0004bb", `学会${p0}`, { p0: p0 }))(String(recipe.title)), description: sfProductionInstructionText(locale, "/source_6a923687392e1f7a6a7978ea", '由任务结果解锁这项配方。'), actorScope: 'system', targetScope: 'quest', successEffectKeys: [learnEffect] }))
       const reward = rewardBindings.find(binding => binding.sourceQuestKey === learnQuestKey) ?? fail(((sfDetailP076)=>new SfProjectCopyText("/source_2eda5c468b4ebad9b17b6fbc",`配方来源任务缺少奖励:${sfDetailP076}`,{p0:sfDetailP076}))(sfCopyParameter(learnQuestKey)))
       reward.effectKeys.push(learnEffect)
     }
@@ -1629,20 +1639,20 @@ async function createArtifacts(input: {
       const buyActionKey = `action.buy.${vendorKey}`; const sellActionKey = `action.sell.${vendorKey}`
       addEffect({ key: buyEffect, operation: 'perform-transaction', payload: { kind: 'buy', vendorKey } })
       addEffect({ key: sellEffect, operation: 'perform-transaction', payload: { kind: 'sell', vendorKey } })
-      addAction(action({ key: buyActionKey, category: 'buy', label: `向${title}购买`, description: vendor.description, targetScope: 'vendor', locationKeys: [vendor.locationKey], successEffectKeys: [buyEffect] }))
-      addAction(action({ key: sellActionKey, category: 'sell', label: `向${title}出售`, description: vendor.description, targetScope: 'vendor', locationKeys: [vendor.locationKey], successEffectKeys: [sellEffect] }))
+      addAction(action({ key: buyActionKey, category: 'buy', label: ((p0) => sfProductionInstructionText(locale, "/source_4816ba3f6cb38baca74cebcb", `向${p0}购买`, { p0: p0 }))(String(title)), description: vendor.description, targetScope: 'vendor', locationKeys: [vendor.locationKey], successEffectKeys: [buyEffect] }))
+      addAction(action({ key: sellActionKey, category: 'sell', label: ((p0) => sfProductionInstructionText(locale, "/source_c5ea23dbe733e3b933ed4e2c", `向${p0}出售`, { p0: p0 }))(String(title)), description: vendor.description, targetScope: 'vendor', locationKeys: [vendor.locationKey], successEffectKeys: [sellEffect] }))
       return { vendorKey, actorKey, buyActionKey, sellActionKey }
     }
     const original = bindService(vendor.key, actor.key, vendor.title)
     return {
       ...original, factionKey: actor.factionKey, availabilityConditionKeys: [],
-      ...(replacement ? { replacement: bindService(`vendor.replacement.${vendor.key}`, replacement.key, `${vendor.title}接替服务`) } : {}),
+      ...(replacement ? { replacement: bindService(`vendor.replacement.${vendor.key}`, replacement.key, ((p0) => sfProductionInstructionText(locale, "/source_3e257d1aa52e06c64547998c", `${p0}接替服务`, { p0: p0 }))(String(vendor.title))) } : {}),
     }
   })
 
   const actorBindings: TextOpenWorldQuestDesignDocumentsV1['catalogBindings']['actors'] = input.context.npcRuntimeCatalog.actors.map(actor => {
     const talkActionKey = `action.talk.${actor.key}`
-    addAction(action({ key: talkActionKey, category: 'talk', label: `与${actor.name}交谈`, description: actor.portrayal, targetScope: 'actor', locationKeys: [actor.homeLocationKey] }))
+    addAction(action({ key: talkActionKey, category: 'talk', label: ((p0) => sfProductionInstructionText(locale, "/source_3b2aba60e3e8128cbbcdf6c0", `与${p0}交谈`, { p0: p0 }))(String(actor.name)), description: actor.portrayal, targetScope: 'actor', locationKeys: [actor.homeLocationKey] }))
     const serviceActions = input.context.npcRuntimeCatalog.vendorIdentityContract
       ? vendorBindings.flatMap(binding => [binding, ...(binding.replacement ? [binding.replacement] : [])])
         .filter(binding => binding.actorKey === actor.key).flatMap(binding => [binding.buyActionKey, binding.sellActionKey])
@@ -1669,7 +1679,7 @@ async function createArtifacts(input: {
       addEffect({ key: start, operation: 'start-travel', payload: { edgeKey: edge.key, destinationLocationKey: destination } })
       addEffect({ key: time, operation: 'advance-time', payload: { minutes: edge.travelMinutes } })
       addEffect({ key: enter, operation: 'enter-location', payload: { locationKey: destination } })
-      addAction(action({ key: actionKey, category: 'travel', label: `前往${destination}`, description: edge.description, targetScope: 'location', locationKeys: [origin], successEffectKeys: [start, time, enter], timeCostMinutes: edge.travelMinutes }))
+      addAction(action({ key: actionKey, category: 'travel', label: ((p0) => sfProductionInstructionText(locale, "/source_7581e30d057a72f5e1da1350", `前往${p0}`, { p0: p0 }))(String(destination)), description: edge.description, targetScope: 'location', locationKeys: [origin], successEffectKeys: [start, time, enter], timeCostMinutes: edge.travelMinutes }))
       return { actionKey, effectKeys: [start, time, enter] }
     }
     const forward = direction('forward', edge.fromLocationKey, edge.toLocationKey)
@@ -1678,14 +1688,14 @@ async function createArtifacts(input: {
   })
   const fastTravelEffect = 'effect.fast-travel'
   addEffect({ key: fastTravelEffect, operation: 'fast-travel', payload: { timeRatioNumerator: 1, timeRatioDenominator: 2, minimumMinutes: 15 } })
-  addAction(action({ key: 'action.fast-travel', category: 'fast-travel', label: '快速旅行', description: '前往已经到访并解锁的地区旅行点。', targetScope: 'location', successEffectKeys: [fastTravelEffect] }))
+  addAction(action({ key: 'action.fast-travel', category: 'fast-travel', label: sfProductionInstructionText(locale, "/source_c52ce43fa6b5e3cb5e5eaf6f", '快速旅行'), description: sfProductionInstructionText(locale, "/source_cb3805bca17d19394d89c985", '前往已经到访并解锁的地区旅行点。'), targetScope: 'location', successEffectKeys: [fastTravelEffect] }))
   const fastTravelBindings = input.context.mapInteractionCatalog.fastTravelPoints.map(point => {
     const respawnEffectKey = `effect.respawn.${point.key}`
     const respawnActionKey = `action.respawn.${point.key}`
     addEffect({ key: respawnEffectKey, operation: 'respawn', payload: { fastTravelPointKey: point.key, healthRatio: 1 } })
     addAction(action({
-      key: respawnActionKey, category: 'respawn', label: `在${point.key}复活`,
-      description: '战败后无额外代价返回已经解锁的安全复活点。', successEffectKeys: [respawnEffectKey],
+      key: respawnActionKey, category: 'respawn', label: ((p0) => sfProductionInstructionText(locale, "/source_b6b90d95ce68189a6a5bbc0d", `在${p0}复活`, { p0: p0 }))(String(point.key)),
+      description: sfProductionInstructionText(locale, "/source_1e6df9426fc7ae183aa77e08", '战败后无额外代价返回已经解锁的安全复活点。'), successEffectKeys: [respawnEffectKey],
     }))
     if (point.unlockedByDefault) return { fastTravelPointKey: point.key, unlockEffectKey: null, respawnActionKey }
     const unlockEffectKey = `effect.unlock.${point.key}`
@@ -1697,14 +1707,14 @@ async function createArtifacts(input: {
   addEffect({ key: restEffectKey, operation: 'rest', payload: { healthRatio: 1, skillResourceRatio: 1, clearHarmfulStatuses: true } })
   addEffect({ key: restTimeEffectKey, operation: 'advance-time', payload: { minutes: 480 } })
   addAction(action({
-    key: 'action.rest.standard', category: 'rest', label: '休息', description: '休息至状态恢复，并让世界时间继续推进。',
+    key: 'action.rest.standard', category: 'rest', label: sfProductionInstructionText(locale, "/source_fff33732fc978a09a1bbdd36", '休息'), description: sfProductionInstructionText(locale, "/source_238c699b1deb36324cb2cf68", '休息至状态恢复，并让世界时间继续推进。'),
     successEffectKeys: [restEffectKey, restTimeEffectKey], timeCostMinutes: 480,
   }))
   const weatherEffectKey = 'effect.system.settle-weather'
   addEffect({ key: weatherEffectKey, operation: 'settle-weather', payload: {} })
   addAction(action({
-    key: 'action.system.settle-weather', category: 'weather-action', label: '结算天气',
-    description: '按冻结天气状态机推进当前天气。', actorScope: 'system', successEffectKeys: [weatherEffectKey],
+    key: 'action.system.settle-weather', category: 'weather-action', label: sfProductionInstructionText(locale, "/source_f69ad2a51ea1e34a7215d0c3", '结算天气'),
+    description: sfProductionInstructionText(locale, "/source_8b823ade38add9bc55dfa0a7", '按冻结天气状态机推进当前天气。'), actorScope: 'system', successEffectKeys: [weatherEffectKey],
   }))
 
   const questRows: TextOpenWorldQuestDesignDocumentsV1['quests'] = []
@@ -1737,7 +1747,7 @@ async function createArtifacts(input: {
             { op: 'quest-status', questKey: objective.questKey, statuses: ['active'] },
             { op: 'quest-stage', questKey: objective.questKey, stageKey: objective.stageKey },
           ] },
-      failureMessage: '当前任务尚未进入这个目标阶段。',
+      failureMessage: sfProductionInstructionText(locale, "/source_7a4dea8b5f188d8526cd51cf", '当前任务尚未进入这个目标阶段。'),
     })
     const combatEncounter = definitions.map(key => {
       const direct = input.context.enemyEncounterCatalog.encounters.find(item => item.key === key)
@@ -1750,7 +1760,7 @@ async function createArtifacts(input: {
     const completionConditions = [stageConditionKey]
     if (objective.playerIntent === 'combat' && combatEncounter) {
       const key = `condition.objective.${objective.key}.combat`
-      addCondition({ key, expression: { op: 'world-flag', flagKey: `flag.encounter.${combatEncounter.key}.completed`, value: true }, failureMessage: '需要先赢得对应战斗并结算战利品。' })
+      addCondition({ key, expression: { op: 'world-flag', flagKey: `flag.encounter.${combatEncounter.key}.completed`, value: true }, failureMessage: sfProductionInstructionText(locale, "/source_500034756e0972b802a0c783", '需要先赢得对应战斗并结算战利品。') })
       completionConditions.push(key)
     }
     const completionEffectKey = `effect.complete.${objective.key}`
@@ -1781,7 +1791,7 @@ async function createArtifacts(input: {
         expression: governedLifecycle && quest.type === 'template'
           ? { op: 'player-number', field: 'level', comparator: 'gte', value: 1 }
           : { op: 'quest-objective', objectiveKey, status: 'completed' },
-        failureMessage: '仍有必需目标尚未完成。',
+        failureMessage: sfProductionInstructionText(locale, "/source_f6d520d7692ac01914f77f5d", '仍有必需目标尚未完成。'),
       })
       return key
     })
@@ -1873,7 +1883,7 @@ async function createArtifacts(input: {
     addAction(action({
       key: actionKey,
       category: 'quest-action',
-      label: final ? `完成${quest.title}` : `推进${quest.title}`,
+      label: final ? ((p0) => sfProductionInstructionText(locale, "/source_d127e97ffc8000bf7a0d498e", `完成${p0}`, { p0: p0 }))(String(quest.title)) : ((p0) => sfProductionInstructionText(locale, "/source_35c5815cd0126bdd64dbccf7", `推进${p0}`, { p0: p0 }))(String(quest.title)),
       description: stage.completionIntent,
       actorScope: 'system',
       targetScope: 'quest',
@@ -1885,11 +1895,11 @@ async function createArtifacts(input: {
 
   const firstMainlineQuestKey = input.context.questSkeletons.quests
     .find(quest => quest.type === 'mainline'
-      && deriveTextOpenWorldQuestUnlockConditionV1({ quest, context: input.context }) === null)?.key
+      && deriveTextOpenWorldQuestUnlockConditionV1({ quest, context: input.context }, locale) === null)?.key
     ?? fail(new SfProjectCopyText("/source_75842a05b524858c1a44db44",'任务骨架缺少主线任务'))
   input.context.questSkeletons.quests.forEach((quest, index) => {
     const draft = input.draft.quests[index]!
-    const unlock = deriveTextOpenWorldQuestUnlockConditionV1({ quest, context: input.context })
+    const unlock = deriveTextOpenWorldQuestUnlockConditionV1({ quest, context: input.context }, locale)
     if (unlock) addCondition(unlock)
     const orderedStages = input.context.questSkeletons.stages
       .filter(stage => stage.questKey === quest.key)
@@ -1906,7 +1916,7 @@ async function createArtifacts(input: {
     const acceptOne = `effect.accept.${quest.key}`; const activate = `effect.activate.${quest.key}`; const acceptActionKey = `action.accept.${quest.key}`
     addEffect({ key: acceptOne, operation: 'transition-quest', payload: { questKey: quest.key, status: 'accepted', stageKey: null } })
     addEffect({ key: activate, operation: 'transition-quest', payload: { questKey: quest.key, status: 'active', stageKey: firstStage.key } })
-    addAction(action({ key: acceptActionKey, category: 'accept-quest', label: `接受：${quest.title}`, description: draft.description, targetScope: 'quest', requirementConditionKeys: unlock ? [unlock.key] : [], successEffectKeys: [acceptOne, activate] }))
+    addAction(action({ key: acceptActionKey, category: 'accept-quest', label: ((p0) => sfProductionInstructionText(locale, "/source_26cbccff013e5e0c0e7fa6d1", `接受：${p0}`, { p0: p0 }))(String(quest.title)), description: draft.description, targetScope: 'quest', requirementConditionKeys: unlock ? [unlock.key] : [], successEffectKeys: [acceptOne, activate] }))
     const initialStatus: TextOpenWorldQuestDesignDocumentsV1['quests'][number]['initialStatus'] = quest.type === 'template'
       ? 'locked'
       : quest.type === 'mainline' && quest.key === firstMainlineQuestKey
@@ -1922,8 +1932,8 @@ async function createArtifacts(input: {
       addAction(action({
         key: `action.reveal.${quest.key}`,
         category: 'quest-action',
-        label: `揭示：${quest.title}`,
-        description: '前置故事完成后，由任务系统确定性公开这条受保护故事线。',
+        label: ((p0) => sfProductionInstructionText(locale, "/source_30d994f4d6848122e668ac99", `揭示：${p0}`, { p0: p0 }))(String(quest.title)),
+        description: sfProductionInstructionText(locale, "/source_31d29b0f2af4422eaa2241d8", '前置故事完成后，由任务系统确定性公开这条受保护故事线。'),
         actorScope: 'system',
         targetScope: 'quest',
         requirementConditionKeys: [unlock.key],
@@ -1937,34 +1947,34 @@ async function createArtifacts(input: {
         const effectKey = `effect.abandon.${quest.key}`
         addEffect({ key: effectKey, operation: 'transition-quest', payload: { questKey: quest.key, status: 'abandoned', stageKey: firstStage.key } })
         addAction(action({
-          key: abandonActionKey, category: 'abandon-quest', label: `放弃：${quest.title}`,
-          description: '放弃当前任务；可重接任务保留重新接取入口。', targetScope: 'quest',
+          key: abandonActionKey, category: 'abandon-quest', label: ((p0) => sfProductionInstructionText(locale, "/source_19e8b2b271f4cfbd3e6af6c4", `放弃：${p0}`, { p0: p0 }))(String(quest.title)),
+          description: sfProductionInstructionText(locale, "/source_ad078018b82f33d5a1d34ada", '放弃当前任务；可重接任务保留重新接取入口。'), targetScope: 'quest',
           successEffectKeys: [effectKey], confirmationPolicy: 'always',
         }))
       } else {
         const abandonmentDescription = lifecyclePolicy === 'abandon-restart'
-          ? '放弃当前任务；之后可回到原发布场景重新接取。'
+          ? sfProductionInstructionText(locale, "/source_d962a76839341211f6e387a2", '放弃当前任务；之后可回到原发布场景重新接取。')
           : quest.lifecyclePlan.timePolicy === 'timed'
-            ? '放弃当前任务；原截止时间仍然有效，且不可重新接取。'
-            : '放弃当前任务；该任务将永久终结。'
+            ? sfProductionInstructionText(locale, "/source_ce018a3aa08a7e0e7e9a9643", '放弃当前任务；原截止时间仍然有效，且不可重新接取。')
+            : sfProductionInstructionText(locale, "/source_cb6dc52d16e9801a0dce11a3", '放弃当前任务；该任务将永久终结。')
         const abandonVariants: Array<{ actionKey: string; effectKey: string; stageKey: string | null; label: string }> = [
           {
             actionKey: abandonActionKey,
             effectKey: `effect.abandon.${quest.key}`,
             stageKey: firstStage.key,
-            label: `放弃：${quest.title}`,
+            label: ((p0) => sfProductionInstructionText(locale, "/source_19e8b2b271f4cfbd3e6af6c4", `放弃：${p0}`, { p0: p0 }))(String(quest.title)),
           },
           {
             actionKey: `action.abandon.${quest.key}.unstarted`,
             effectKey: `effect.abandon.${quest.key}.unstarted`,
             stageKey: null,
-            label: `开始前放弃：${quest.title}`,
+            label: ((p0) => sfProductionInstructionText(locale, "/source_8daef00bd254ef7218dafd3e", `开始前放弃：${p0}`, { p0: p0 }))(String(quest.title)),
           },
           ...orderedStages.slice(1).map((stage, stageIndex) => ({
             actionKey: `action.abandon.${quest.key}.stage.${String(stageIndex + 2).padStart(3, '0')}`,
             effectKey: `effect.abandon.${quest.key}.stage.${String(stageIndex + 2).padStart(3, '0')}`,
             stageKey: stage.key,
-            label: `在“${stage.title}”阶段放弃：${quest.title}`,
+            label: ((p0, p1) => sfProductionInstructionText(locale, "/source_ac66a5b7f3a6c8a0a68dc933", `在“${p0}”阶段放弃：${p1}`, { p0: p0, p1: p1 }))(String(stage.title), String(quest.title)),
           })),
         ]
         abandonVariants.forEach(variant => {
@@ -1990,8 +2000,8 @@ async function createArtifacts(input: {
         payload: { questKey: quest.key, status: effect.status, stageKey: effect.stageKey },
       }))
       addAction(action({
-        key: `action.restart.${quest.key}`, category: 'restart-quest', label: `重新接取：${quest.title}`,
-        description: '在原任务发布场景重新接取，并从第一阶段开始。', targetScope: 'quest',
+        key: `action.restart.${quest.key}`, category: 'restart-quest', label: ((p0) => sfProductionInstructionText(locale, "/source_8c98677d60e66755746186e8", `重新接取：${p0}`, { p0: p0 }))(String(quest.title)),
+        description: sfProductionInstructionText(locale, "/source_54faff45b2c6480cb1cc8cd7", '在原任务发布场景重新接取，并从第一阶段开始。'), targetScope: 'quest',
         locationKeys: [offerLocationKey], requirementConditionKeys: unlock ? [unlock.key] : [],
         successEffectKeys: restartEffects.map(effect => effect.key),
       }))
@@ -2002,7 +2012,7 @@ async function createArtifacts(input: {
       ;[null, ...stages.map(stage => stage.key)].forEach((stageKey, expirationIndex) => {
         const effectKey = `effect.expire.${quest.key}.${expirationIndex}`; const actionKey = `action.expire.${quest.key}.${expirationIndex}`
         addEffect({ key: effectKey, operation: 'transition-quest', payload: { questKey: quest.key, status: 'expired', stageKey } })
-        addAction(action({ key: actionKey, category: 'quest-action', label: `使${quest.title}过期`, description: '到达截止时间后由系统确定性关闭任务。', actorScope: 'system', targetScope: 'quest', successEffectKeys: [effectKey] }))
+        addAction(action({ key: actionKey, category: 'quest-action', label: ((p0) => sfProductionInstructionText(locale, "/source_1594dcbc36e9395fff428473", `使${p0}过期`, { p0: p0 }))(String(quest.title)), description: sfProductionInstructionText(locale, "/source_a12410ae053d207761645370", '到达截止时间后由系统确定性关闭任务。'), actorScope: 'system', targetScope: 'quest', successEffectKeys: [effectKey] }))
         expirationActionKeys.push(actionKey)
       })
     }
@@ -2019,8 +2029,8 @@ async function createArtifacts(input: {
         addAction(action({
           key: actionKey,
           category: 'quest-action',
-          label: `判定永久失败：${quest.title}`,
-          description: '由确定性玩法结果在当前阶段确认普通任务已经永久失败。',
+          label: ((p0) => sfProductionInstructionText(locale, "/source_a4d40fcffd25fbb92b505954", `判定永久失败：${p0}`, { p0: p0 }))(String(quest.title)),
+          description: sfProductionInstructionText(locale, "/source_8360ccc68629c3187cd478af", '由确定性玩法结果在当前阶段确认普通任务已经永久失败。'),
           actorScope: 'system',
           targetScope: 'quest',
           successEffectKeys: [effectKey],
@@ -2031,7 +2041,7 @@ async function createArtifacts(input: {
       ?? fail(((sfDetailP085)=>new SfProjectCopyText("/source_c8d3321505cdc7c778888170",`任务缺少奖励合同:${sfDetailP085}`,{p0:sfDetailP085}))(sfCopyParameter(quest.key)))
     const rewardBinding = rewardBindings.find(item => item.rewardContractKey === reward.key)!
     const claimActionKey = `action.claim.${quest.key}`
-    addAction(action({ key: claimActionKey, category: 'claim-reward', label: `领取${quest.title}奖励`, description: reward.description, targetScope: 'quest' }))
+    addAction(action({ key: claimActionKey, category: 'claim-reward', label: ((p0) => sfProductionInstructionText(locale, "/source_fdd97e1763bb0c18a9f62622", `领取${p0}奖励`, { p0: p0 }))(String(quest.title)), description: reward.description, targetScope: 'quest' }))
     questRows.push({
       key: quest.key, order: quest.order, type: quest.type, ...questOwner, title: quest.title,
       description: draft.description, storylineKey: quest.storylineKey, regionKeys: quest.regionKeys, stageKeys: quest.stageKeys,
@@ -2066,7 +2076,7 @@ async function createArtifacts(input: {
   addCondition({
     key: selectionReadyConditionKey,
     expression: { op: 'quest-status', questKey: finalMainlineQuest.key, statuses: ['completed'] },
-    failureMessage: '完成主线最终任务后，才能作出最终选择。',
+    failureMessage: sfProductionInstructionText(locale, "/source_ca883d21f8ccf23a20420f81", '完成主线最终任务后，才能作出最终选择。'),
   })
   const endingRouteBindings: TextOpenWorldQuestDesignDocumentsV1['endingBindings']['routes'] = endingRoutes.map((route, routeIndex) => {
     const conditionKey = `condition.ending.${route.endingKey}`
@@ -2084,7 +2094,7 @@ async function createArtifacts(input: {
           { op: 'world-flag', flagKey: 'flag.ending.route', value: route.endingKey },
         ],
       },
-      failureMessage: `尚未选择“${route.decisivePlayerValue}”对应的最终道路。`,
+      failureMessage: ((p0) => sfProductionInstructionText(locale, "/source_2d990751c8b9ec18964e6f87", `尚未选择“${p0}”对应的最终道路。`, { p0: p0 }))(String(route.decisivePlayerValue)),
     })
     let eligibility: NonNullable<TextOpenWorldQuestDesignDocumentsV1['endingBindings']['routes'][number]['eligibility']> | undefined
     if (governedStoryOutcome) {
@@ -2131,14 +2141,14 @@ async function createArtifacts(input: {
             ...requiredRecipeKeys.map(recipeKey => ({ op: 'inventory-recipe-known' as const, recipeKey, known: true })),
           ],
         },
-        failureMessage: `尚未满足“${route.decisivePlayerValue}”的路线资格。`,
+        failureMessage: ((p0) => sfProductionInstructionText(locale, "/source_e679ce625cbdc7645df1dc94", `尚未满足“${p0}”的路线资格。`, { p0: p0 }))(String(route.decisivePlayerValue)),
       })
     }
     addEffect({ key: routeEffectKey, operation: 'set-world-flag', payload: { flagKey: 'flag.ending.route', value: route.endingKey } })
     addEffect({ key: unlockEffectKey, operation: 'unlock-ending', payload: { endingKey: route.endingKey } })
     addEffect({ key: reachEffectKey, operation: 'reach-ending', payload: { endingKey: route.endingKey } })
     addAction(action({
-      key: actionKey, category: 'quest-action', label: `走向结局：${route.decisivePlayerValue}`,
+      key: actionKey, category: 'quest-action', label: ((p0) => sfProductionInstructionText(locale, "/source_3909f52930ec72a6653db095", `走向结局：${p0}`, { p0: p0 }))(String(route.decisivePlayerValue)),
       description: route.routeSummary, actorScope: 'player', targetScope: 'none',
       locationKeys: [finalLocationKey], requirementConditionKeys: [
         selectionReadyConditionKey,
@@ -2169,14 +2179,14 @@ async function createArtifacts(input: {
   trackingDefinitions.forEach(([operation, slot]) => {
     const effectKey = `effect.${operation}.${slot}`; const actionKey = `action.${operation}.${slot}`
     addEffect({ key: effectKey, operation: operation === 'track' ? 'track-quest' : 'untrack-quest', payload: { slot } })
-    addAction(action({ key: actionKey, category: operation, label: `${operation === 'track' ? '追踪' : '取消追踪'}${slot === 'primary' ? '主任务' : '钉选任务'}`, description: '更新任务HUD追踪槽位。', targetScope: 'quest', successEffectKeys: [effectKey] }))
+    addAction(action({ key: actionKey, category: operation, label: `${operation === 'track' ? sfProductionInstructionText(locale, "/source_4cabac04105746eb7cebc27f", '追踪') : sfProductionInstructionText(locale, "/source_a772c930dffa91933060c8a6", '取消追踪')}${locale ? " " : ""}${slot === 'primary' ? sfProductionInstructionText(locale, "/source_95cb8b370ebc3b734e274e1f", '主任务') : sfProductionInstructionText(locale, "/source_0fe8c20e28f59a405ad81e04", '钉选任务')}`, description: sfProductionInstructionText(locale, "/source_043dbb927e2a89c89d35ea29", '更新任务HUD追踪槽位。'), targetScope: 'quest', successEffectKeys: [effectKey] }))
   })
   const settleDirectorEffect = 'effect.system.settle-director'
   addEffect({ key: settleDirectorEffect, operation: 'settle-director', payload: {} })
-  addAction(action({ key: 'action.system.settle-director', category: 'director-action', label: '结算地区叙事牌组', description: '按冻结预算结算一次地区内容发牌。', actorScope: 'system', successEffectKeys: [settleDirectorEffect] }))
+  addAction(action({ key: 'action.system.settle-director', category: 'director-action', label: sfProductionInstructionText(locale, "/source_2e488385970ac2e4e5350d18", '结算地区叙事牌组'), description: sfProductionInstructionText(locale, "/source_c35d50af43321b8ac6407974", '按冻结预算结算一次地区内容发牌。'), actorScope: 'system', successEffectKeys: [settleDirectorEffect] }))
   const settleSchedulesEffect = 'effect.system.settle-actor-schedules'
   addEffect({ key: settleSchedulesEffect, operation: 'settle-actor-schedules', payload: {} })
-  addAction(action({ key: 'action.system.settle-actor-schedules', category: 'actor-schedule-action', label: '结算角色日程', description: '按当前世界时段更新规则角色位置。', actorScope: 'system', successEffectKeys: [settleSchedulesEffect] }))
+  addAction(action({ key: 'action.system.settle-actor-schedules', category: 'actor-schedule-action', label: sfProductionInstructionText(locale, "/source_6a07e536184414b42b034419", '结算角色日程'), description: sfProductionInstructionText(locale, "/source_16f1f1e26b65a215a2e5e96e", '按当前世界时段更新规则角色位置。'), actorScope: 'system', successEffectKeys: [settleSchedulesEffect] }))
 
   const catalogDefinitionKeys = [
     ...input.context.progressionCatalogs.skills.map(item => item.key), ...input.context.progressionCatalogs.statuses.map(item => item.key),
@@ -2260,7 +2270,7 @@ async function createArtifacts(input: {
             { op: 'not', condition: { op: 'knowledge-visibility', knowledgeKey, minimum: 'known' } },
           ],
         },
-        failureMessage: '这条传闻已经听过，或其真相已经被确认。',
+        failureMessage: sfProductionInstructionText(locale, "/source_44c2b31f7ffe60ee9ecd6fc4", '这条传闻已经听过，或其真相已经被确认。'),
       })
       const propagationConditionKeys = [unreadConditionKey]
       if (source.rumor.minimumRevealGate.kind !== 'regional-public') {
@@ -2280,7 +2290,7 @@ async function createArtifacts(input: {
         addCondition({
           key: gateConditionKey,
           expression: { op: 'quest-status', questKey: gateQuest.key, statuses: ['completed'] },
-          failureMessage: '这条传闻尚未进入可以公开传播的故事阶段。',
+          failureMessage: sfProductionInstructionText(locale, "/source_aabe630c9c72041cdd25f587", '这条传闻尚未进入可以公开传播的故事阶段。'),
         })
         propagationConditionKeys.push(gateConditionKey)
       }
@@ -2362,6 +2372,7 @@ async function createArtifacts(input: {
     }))),
   })
   const questBody: Omit<TextOpenWorldQuestDesignDocumentsV1, 'questDesignDocumentsHash'> = {
+    ...(locale ? { compiledLabelLocale: locale } : {}),
     schema: 'storyforge.text-open-world-quest-design-documents', version: 1, productType: 'text-open-world',
     productInstanceKey: input.context.productInstanceKey, mainlineThreadHash: input.context.mainlineThread.mainlineThreadHash,
     significantThreadsHash: input.context.significantThreads.significantThreadsHash,
@@ -2474,7 +2485,7 @@ async function createArtifacts(input: {
       randomEvents.push({
         key: binding.propagationEventKey,
         sourceSeedKey: binding.sourceRumorKey,
-        title: `传闻线索 ${String(binding.order).padStart(3, '0')}`,
+        title: ((p0) => sfProductionInstructionText(locale, "/source_16549fb94f4d89a94f8732ef", `传闻线索 ${p0}`, { p0: p0 }))(String(String(binding.order).padStart(3, '0'))),
         description: binding.rumorText,
         kind: 'clue',
         regionKeys: [binding.regionKey],
@@ -3185,6 +3196,7 @@ export async function validateTextOpenWorldQuestFinalizeArtifactsV1(input: {
   const draft = parseDraft(draftFromArtifacts(input.artifacts, context), context)
   const lifecycleContract = context.questLifecycleContract ?? 'legacy'
   const expected = await createArtifacts({
+    compiledLabelLocale: input.artifacts.questDesignDocuments.compiledLabelLocale,
     context,
     draft,
     createdAt: input.artifacts.questDesignDocuments.createdAt,
@@ -3207,6 +3219,7 @@ export const QUEST_FINALIZE_REPAIR_SECTIONS_V1 = [
 export type QuestFinalizeRepairSectionV1 = typeof QUEST_FINALIZE_REPAIR_SECTIONS_V1[number]
 
 export async function projectTextOpenWorldQuestFinalizeRepairCandidatesV1(input: {
+  locale?: LangCode
   contextText: string
   section: QuestFinalizeRepairSectionV1
   page: number
@@ -3228,9 +3241,9 @@ export async function projectTextOpenWorldQuestFinalizeRepairCandidatesV1(input:
         itemKey: row.itemKey, itemNumber: context.itemRewardCatalog.items.findIndex(item => item.key === row.itemKey) + 1,
         ...source,
       }))),
-    endings: context.endingEligibilityDemands ?? [],
+    endings: context.endingEligibilityDemands && input.locale ? buildEndingEligibilityDemands(context, input.locale) : context.endingEligibilityDemands ?? [],
     recognition: context.mainlineRecognitionContract ? buildTextOpenWorldMainlineRecognitionCandidatesV1(context) : [],
-    consequences: buildStoryConsequenceDemands(context),
+    consequences: buildStoryConsequenceDemands(context, input.locale),
     knowledge: context.knowledgeBindingDemands ?? [],
     achievements: context.achievementBindingCandidates ?? [],
     quests: context.questSkeletons.quests.map((row, index) => ({ questNumber: index + 1, ...row })),
@@ -3273,6 +3286,7 @@ export async function rebuildTextOpenWorldQuestFinalizeFromAuthorEditableDraftV1
   const artifacts = await createArtifacts({
     context,
     draft: parseDraft(input.draft, context),
+    compiledLabelLocale: baseArtifacts.questDesignDocuments.compiledLabelLocale,
     createdAt: baseArtifacts.questDesignDocuments.createdAt,
     lifecycleContract: context.questLifecycleContract ?? 'legacy',
     combatMechanicsContract: context.combatMechanicsContract ?? 'legacy',
@@ -3333,7 +3347,7 @@ function prompts(context: TextOpenWorldQuestFinalizeInputContextV1, locale?: Lan
         ? sfProductionInstructionText(locale, "/source_5e17ab8e3b9157cc604cdd8c", 'consequenceSelections covers these closed demands in order: consequenceNumber, direction from allowedDirections, and strictly ascending demand-local targetCandidateNumbers. Select 1 actor/moral target or 1..3 region/faction/same-kind resource targets. Items permit increase only and cannot mix with currency.')
         : sfProductionInstructionText(locale, "/source_c8297f33855bca1f79114917", 'consequenceSelections按下列闭集需求顺序输出consequenceNumber、direction（只选allowedDirections）和targetCandidateNumbers（本条候选编号，严格升序）。人物/道德选择1个；地区、阵营或同类资源选择1到3个，物品只能increase且不可混合货币。'),
       ...(context.objectiveEvidenceContract ? [sfProductionInstructionText(locale, "/source_e040d1fc0461b1a11906e3a6", 'story-consequence-demands rows follow fields. targetCandidateSet is a zero-based index into candidateSets; each candidate row follows candidateFields. Candidate numbers remain local to each consequence.')] : []),
-      `<story-consequence-demands>${canonicalProductProductionJsonV2(context.objectiveEvidenceContract ? projectStoryConsequenceTable(context) : buildStoryConsequenceDemands(context))}</story-consequence-demands>`,
+      `<story-consequence-demands>${canonicalProductProductionJsonV2(context.objectiveEvidenceContract ? projectStoryConsequenceTable(context, locale) : buildStoryConsequenceDemands(context, locale))}</story-consequence-demands>`,
     ] : []),
     ...(explicitFulfillment ? [
       ...(context.objectiveEvidenceContract ? [((sfInstructionP08) => sfProductionInstructionText(locale, "/source_0f25f788353a6be736938188", `${sfInstructionP08}必须包含fulfillmentSelections:{version:2,objectives:[{objectiveNumber,anyActionGroups,groupItems,items:[{itemNumber,quantity,consume}]}],interactions:[{interactionNumber,consumedItems:[{itemNumber,quantity}]}],endings:[{endingNumber,requiredInteractionNumbers}]}。顺序精确覆盖，编号严格升序。`, {p0:sfInstructionP08}))(`${(context.mainlineRecognitionContract ? 'v7' : 'v6')}`)] : [sfProductionInstructionText(locale, "/source_09af7b76816b9376e8878892", 'draft v3/v4必须包含fulfillmentSelections:{version:1,objectives:[{objectiveNumber,anyActionGroups,items:[{itemNumber,quantity,consume}]}],interactions:[{interactionNumber,consumedItems:[{itemNumber,quantity}]}],endings:[{endingNumber,requiredInteractionNumbers}]}。所有数组精确按输入顺序覆盖；编号数组严格升序。')]),
@@ -3432,6 +3446,7 @@ export function createTextOpenWorldQuestFinalizeExecutorV1(options: {
     if (model.bindingReceipt.capabilityHash !== binding.bindingHash) fail(new SfProjectCopyText("/source_246980318a20a218c0b88ab1",'执行时文本capability与Plan binding不一致'))
     const draft = parseDraft(parseProductionModelJsonObjectV1(model.output, 'text-open-world-quest-finalize'), context)
     const artifacts = await createArtifacts({
+      compiledLabelLocale: execution.instructionLocale,
       context, draft, createdAt: integer(now(), 'createdAt', 0, Number.MAX_SAFE_INTEGER),
       lifecycleContract: context.questLifecycleContract ?? 'legacy',
       combatMechanicsContract: context.combatMechanicsContract ?? 'legacy',

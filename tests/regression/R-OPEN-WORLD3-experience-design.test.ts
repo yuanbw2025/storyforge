@@ -3004,6 +3004,7 @@ async function questFinalizeFixture(runNpc: TextOpenWorldNpcRuntimeModelRunnerV1
 async function executeQuestFinalize(
   input: Awaited<ReturnType<typeof questFinalizeFixture>>,
   runModel: TextOpenWorldQuestFinalizeModelRunnerV1 = questFinalizeRunner(),
+  instructionLocale?: import('../../src/i18n/catalog').LangCode,
 ) {
   return createTextOpenWorldQuestFinalizeExecutorV1({ runModel, now: () => NOW + 19 })({
     scope: input.scope, productionId: input.production.id!, buildId: input.build.id!,
@@ -3014,7 +3015,7 @@ async function executeQuestFinalize(
     capabilityBindings: input.task.capabilityRequirementKeys.map(requirementKey => ({
       requirementKey, bindingHash: CAPABILITY_HASH, adapterId: 'configured-text.v1',
     })),
-    authorResolution: null,
+    authorResolution: null, instructionLocale,
     signal: new AbortController().signal,
   })
 }
@@ -6427,6 +6428,40 @@ describe('R-OPEN-WORLD3 · P8F QuestFinalize / EncounterFinalize', () => {
     await expect(readTextOpenWorldQuestFinalizeRepairCandidatesV1(input)).rejects.toThrow('当前受阻')
     await db.productBuilds.put({ ...original, status: 'paused' })
     await expect(readTextOpenWorldQuestFinalizeRepairCandidatesV1(input)).rejects.toThrow('当前受阻')
+  }, 180_000)
+
+  it('localized quest labels preserve the original language, draft and action identities on replay', async () => {
+    const { prepareProjectCopyLocale, projectCopyTranslator } = await import('../../src/i18n/project-copy')
+    const input = await questFinalizeFixture()
+    const context = input.questFinalizeContext
+    const legacy = await executeQuestFinalize(input)
+    const original = legacy.artifacts[0]!.payload as TextOpenWorldQuestDesignDocumentsV1
+    expect(original).not.toHaveProperty('compiledLabelLocale')
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const result = await executeQuestFinalize(input, questFinalizeRunner(), locale)
+      const artifacts = {
+        questDesignDocuments: result.artifacts[0]!.payload as TextOpenWorldQuestDesignDocumentsV1,
+        directorDecks: result.artifacts[1]!.payload as TextOpenWorldDirectorDecksV1,
+      }
+      const doc = artifacts.questDesignDocuments
+      if (locale === 'zh-CN') expect(doc).toEqual(original)
+      else expect(doc.compiledLabelLocale).toBe(locale)
+      expect(doc.actions.map(row => row.key)).toEqual(original.actions.map(row => row.key))
+      expect(doc.actions.find(row => row.key === 'action.system.settle-director')?.label)
+        .toBe(projectCopyTranslator(locale).text('/source_2e488385970ac2e4e5350d18'))
+      await prepareProjectCopyLocale(locale === 'fr' ? 'de' : 'fr')
+      const draft = await projectTextOpenWorldQuestFinalizeAuthorEditableDraftV1({ artifacts, context })
+      await expect(rebuildTextOpenWorldQuestFinalizeFromAuthorEditableDraftV1({
+        baseArtifacts: artifacts, context, draft: { ...(draft as object), authorContextSelectionHash: context.contextSelectionHash },
+      })).resolves.toEqual(artifacts)
+      const forged = structuredClone(artifacts)
+      forged.questDesignDocuments.compiledLabelLocale = locale === 'de' ? 'fr' : 'de'
+      await rehashOwnArtifactV1(forged.questDesignDocuments, 'questDesignDocumentsHash')
+      forged.directorDecks.questDesignDocumentsHash = forged.questDesignDocuments.questDesignDocumentsHash
+      await rehashOwnArtifactV1(forged.directorDecks, 'directorDecksHash')
+      await expect(validateTextOpenWorldQuestFinalizeArtifactsV1({ artifacts: forged, context })).rejects.toThrow()
+    }
   }, 180_000)
 
   it('P8F作者完整稿在零模型预算下经正式协议签收，真实调用与篡改仍拒绝', async () => {
