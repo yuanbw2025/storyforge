@@ -1,4 +1,5 @@
-import { ComicMessageErrorV1, comicDiagnosticLabelV1 } from '../../i18n/comic-diagnostics'
+import type { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ComicMessageErrorV1, comicDiagnosticLabelV1, comicValidatorLabelV1 } from '../../i18n/comic-diagnostics'
 import type {
   AdaptationProject,
   ComicLetteringItemV1,
@@ -19,10 +20,10 @@ function assertText(value: unknown, label: string, max: number, required = false
   if (typeof value !== 'string' || value.length > max || (required && !value.trim())) throw new ComicMessageErrorV1('msg_3a33cf7fa1', { p0: comicDiagnosticLabelV1(label) })
 }
 
-export function assertNormalizedFrameV1(frame: ComicNormalizedFrameV1, label: string, minimum = 0.01): void {
-  if (!frame || ![frame.x, frame.y, frame.width, frame.height].every(Number.isFinite)) throw new ComicMessageErrorV1('msg_2ebcb5c710', { p0: comicDiagnosticLabelV1(label) })
+export function assertNormalizedFrameV1(frame: ComicNormalizedFrameV1, label: string | ProjectCopyText, minimum = 0.01): void {
+  if (!frame || ![frame.x, frame.y, frame.width, frame.height].every(Number.isFinite)) throw new ComicMessageErrorV1('msg_2ebcb5c710', { p0: comicValidatorLabelV1(label) })
   if (frame.x < 0 || frame.y < 0 || frame.width < minimum || frame.height < minimum || frame.x + frame.width > 1.000001 || frame.y + frame.height > 1.000001) {
-    throw new ComicMessageErrorV1('msg_b9828e2993', { p0: comicDiagnosticLabelV1(label) })
+    throw new ComicMessageErrorV1('msg_b9828e2993', { p0: comicValidatorLabelV1(label) })
   }
 }
 

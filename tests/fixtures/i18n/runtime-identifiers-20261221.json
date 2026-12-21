@@ -971,52 +971,52 @@
     },
     {
       "file": "src/lib/export/registry-import.ts",
-      "sha256": "58035a2b67f50ba73e9a40954e42e97f7cd28617918e54efa5302c362507172d",
+      "sha256": "8dcaaba4c0392152669ce08fd74313b60add84526025d04669e3d612ff294d23",
       "matches": [
         [
-          290,
-          15872,
-          15878,
+          291,
+          15937,
+          15943,
           "schema-literal",
           "field",
           "f5387f9bb6ed70315a77fdcb9335facc27a9bf241f35955bd2755c55e0c016c7"
         ],
         [
-          300,
-          16707,
-          16713,
-          "schema-literal",
-          "shadow",
-          "104ab9213e28e4ff5ba0b4086457503e8a4656815cfec7bcf2799d76a3db081d"
-        ],
-        [
-          316,
-          17736,
-          17742,
+          301,
+          16772,
+          16778,
           "schema-literal",
           "shadow",
           "104ab9213e28e4ff5ba0b4086457503e8a4656815cfec7bcf2799d76a3db081d"
         ],
         [
           317,
-          17843,
-          17849,
+          17801,
+          17807,
           "schema-literal",
           "shadow",
           "104ab9213e28e4ff5ba0b4086457503e8a4656815cfec7bcf2799d76a3db081d"
         ],
         [
-          302,
-          16887,
-          16896,
+          318,
+          17908,
+          17914,
+          "schema-literal",
+          "shadow",
+          "104ab9213e28e4ff5ba0b4086457503e8a4656815cfec7bcf2799d76a3db081d"
+        ],
+        [
+          303,
+          16952,
+          16961,
           "schema-literal",
           "shadowList",
           "548c31f731ec2c86146a5170a2f394b0e0975a74ad035e1fd73fae9c369e18c5"
         ],
         [
-          324,
-          18246,
-          18255,
+          325,
+          18311,
+          18320,
           "schema-literal",
           "shadowList",
           "548c31f731ec2c86146a5170a2f394b0e0975a74ad035e1fd73fae9c369e18c5"

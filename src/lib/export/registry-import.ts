@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseInspirationPromptConfigV1, verifyInspirationPromptConfigV1 } from '../inspiration/prompt-config'
@@ -1398,7 +1399,7 @@ function validateComicStoryboardBackup(value: Record<string, any>): void {
   for (const panel of value.comicPanels as Record<string, any>[]) {
     const page = pages.get(panel._pageExportId); const root = page ? roots.get(page._adaptationProjectExportId) : null
     if (!page || !root || panel._workExportId !== page._workExportId || !/^[a-z0-9][a-z0-9._-]{0,95}$/i.test(panel.stableKey) || stablePanels.has(`${panel._workExportId}:${panel.stableKey}`)) throw new SfProjectCopyError("/source_5928d2196ba2ac958a4d60ae", '[deriveImport] v8 漫画格 owner 或 stableKey 非法')
-    assertNormalizedFrameV1(panel.frame, `导入格 ${panel.stableKey}`, 0.04)
+    assertNormalizedFrameV1(panel.frame, ((p0) => new SfProjectCopyText('/source_8a6bd0eba034274c7ec3349d', `导入格 ${p0}`, { p0 }))(String(panel.stableKey)), 0.04)
     if (!Number.isInteger(panel.order) || panel.order < 0 || !Number.isInteger(panel.sourceReviewManifestVersion) || panel.sourceReviewManifestVersion !== root.activeSourceManifestVersion || !Array.isArray(panel._sourceUnitExportIds) || !panel._sourceUnitExportIds.length || new Set(panel._sourceUnitExportIds).size !== panel._sourceUnitExportIds.length) throw new SfProjectCopyError("/source_1a55003804b2c0535f3a7736", '[deriveImport] v8 漫画格顺序或来源版本非法')
     for (const unitId of panel._sourceUnitExportIds) {
       const unit = units.get(unitId)
@@ -1686,7 +1687,7 @@ export async function deriveImportProjectJSON(input: unknown, options: ProjectIm
     const newProjectId = await db.projects.add({
       workspaceUid: destinationWorkspaceUid ?? (workspaceUidCollision ? generateWorkspaceUid() : requestedWorkspaceUid),
       workspacePurpose: projectData.workspacePurpose,
-      name: `${data.project.name}（导入）`,
+      name: getProjectCopy().text('/source_473fb0a64abdbcf854fd6b69', { p0: String(data.project.name) }),
       enableMultiWorld: projectData.enableMultiWorld,
       productPlatformOptIns: projectData.productPlatformOptIns,
       activeWorldId: null,

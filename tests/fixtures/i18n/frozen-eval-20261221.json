@@ -1508,92 +1508,92 @@
     },
     {
       "file": "src/lib/evals/races-gateway/runner.ts",
-      "sha256": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "sha256": "39b36ed3ac0c7cf86e3d11e8ae1040213a488988cbb0f6daf28f3149fdba8e61",
       "matches": [
         [
-          97,
-          4057,
-          4090,
+          98,
+          4163,
+          4196,
           "race-fixture",
           "summary",
           "0d0d408fe2d4cde1e1cd8d1102d1a1719727c5209917b4604a2e34b6538e1713"
         ],
         [
-          103,
-          4262,
-          4297,
+          104,
+          4368,
+          4403,
           "race-fixture",
           "ArrayLiteralExpression",
           "2b0e797fd653f83a0669d0f42188ab9612dd211b2c88a3d492906db91ec2a602"
         ],
         [
-          104,
-          4307,
-          4338,
+          105,
+          4413,
+          4444,
           "race-fixture",
           "ArrayLiteralExpression",
           "038f55b75481463f12d9a2d0f84983d2cae0c324545b08de9f96054d574b80da"
         ],
         [
-          150,
-          6141,
-          6175,
+          151,
+          6247,
+          6281,
           "race-fixture",
           "ConditionalExpression",
           "5ad28a7adaad1f59e8118025573de180d60a818be533edf77ffb7c3f19971bcf"
         ],
         [
-          153,
-          6307,
-          6358,
+          154,
+          6413,
+          6464,
           "race-fixture",
           "ConditionalExpression",
           "7ffb25a0ab8b8f2dcb1bfa19bef855cde27aa86eef3260431e809e10e0153bf8"
         ],
         [
-          154,
-          6373,
-          6398,
+          155,
+          6479,
+          6504,
           "race-fixture",
           "ConditionalExpression",
           "bde8a4a37cf4dcbc63fc39d940bdeb412242a9a5301d7acf642a323f3daddcc4"
         ],
         [
-          155,
-          6439,
-          6443,
+          156,
+          6545,
+          6549,
           "race-fixture",
           "character.personality",
           "37dd4c91d1c5b6d94680715dc5254f12a54a1a5c0bea50d4a1a360c6868e1794"
         ],
         [
-          155,
-          6457,
-          6465,
+          156,
+          6563,
+          6571,
           "race-fixture",
           "character.background",
           "14268e45cefa8ee6a332f3564f4b771a9ed9f6615115e339b6fae9a42724a705"
         ],
         [
-          155,
-          6479,
-          6488,
+          156,
+          6585,
+          6594,
           "race-fixture",
           "character.motivation",
           "9fe94a4f6d42d44e88304906b46b7a93fce72db1567ffafd22323cc9d343ac6f"
         ],
         [
-          476,
-          21198,
-          21218,
+          483,
+          21897,
+          21917,
           "race-fixture",
           "otherWork.title",
           "b9405ccd1ca72384ecc5ded2004594ac8b59b9348fe4f18ea9a92d7ed243f751"
         ],
         [
-          536,
-          24013,
-          24115,
+          543,
+          24712,
+          24814,
           "race-fixture",
           "BinaryExpression",
           "dec882fe45f7f619491ce02d4ba654c3c50cc67d35d71d6c2da1066d7b0e8323"
