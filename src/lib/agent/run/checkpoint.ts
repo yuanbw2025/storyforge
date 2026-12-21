@@ -23,6 +23,7 @@ import { assertExactRunArtifactBodySafeV1 } from '../../memory/evidence-policy'
 import {
   hashAgentRunProjectionBodyV1,
   replayAgentRunEventsV1,
+  replayFailureMessage,
 } from './projection'
 import { agentRunUtf8ByteLengthV1 } from './checkpoint-contract'
 import { sha256Text } from '../../ai/chapter-memory/text-normalization'
@@ -217,7 +218,7 @@ async function verifyCheckpointAgainstSnapshot(
     .map(recordToEvent)
   const projection = replayAgentRunEventsV1(throughEvents)
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-    fail('checkpoint_replay', projection.errors.join('；') || new SfForwardedCopy("/source_b0967a858397bd89c82055f5",'检查点之前的事件流不可重放'))
+    fail('checkpoint_replay', replayFailureMessage(projection) || new SfForwardedCopy("/source_b0967a858397bd89c82055f5",'检查点之前的事件流不可重放'))
   }
   let storedProjection: unknown
   try {
