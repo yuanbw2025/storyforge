@@ -1,0 +1,1194 @@
+[
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_25fa393e8b9d73b77455ea9e",
+    "source": "可选资源类型过滤",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 680
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_3ad604152f5efd2dba63f55f",
+    "source": "本页条数，默认 10",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 681
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_9a7e29501c1c2324194e5356",
+    "source": "上一页返回的 opaque cursor",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 682
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_0655cb0f396153be4d0337ed",
+    "source": "metadata 搜索关键词",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 697
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_25fa393e8b9d73b77455ea9e",
+    "source": "可选资源类型过滤",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 698
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_217e9c4567fa8c7223d3573d",
+    "source": "资源自身或一跳关系命中的 entity resource keys",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 699
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_9f8add34ecd65f188514999a",
+    "source": "资源自身或一跳关系命中的 story arc resource keys",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 700
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_3ad604152f5efd2dba63f55f",
+    "source": "本页条数，默认 10",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 710
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_9a7e29501c1c2324194e5356",
+    "source": "上一页返回的 opaque cursor",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 711
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_aea29cd25739cd8c39664188",
+    "source": "read_context_resource 返回的 opaque capability",
+    "file": "src/lib/agent/context-gateway-tools.ts",
+    "line": 745
+  },
+  {
+    "role": "issue",
+    "field": "creative-repair-pre-dispatch-rejected",
+    "key": "/source_8a3ffad600f7bf7e401dd8e4",
+    "source": "未发送定向修复；已保留首次产物。",
+    "file": "src/lib/agent/creative-execution.ts",
+    "line": 143
+  },
+  {
+    "role": "issue",
+    "field": "creative-repair-provider-failed",
+    "key": "/source_ce725949808c334d06b6f386",
+    "source": "唯一一次定向修复调用失败；已停止自动调用并保留首次产物。",
+    "file": "src/lib/agent/creative-execution.ts",
+    "line": 271
+  },
+  {
+    "role": "issue",
+    "field": "outline-invalid-structure",
+    "key": "/source_eb8f0a635540a7b05579f332",
+    "source": "大纲候选结构无效。",
+    "file": "src/lib/agent/outline-copilot.ts",
+    "line": 364
+  },
+  {
+    "role": "issue",
+    "field": "outline-response-invalid",
+    "key": "/source_0c1a5b2b91d99e449071a684",
+    "source": "大纲响应结构无效。",
+    "file": "src/lib/agent/outline-copilot.ts",
+    "line": 709
+  },
+  {
+    "role": "issue",
+    "field": "outline-author-draft-invalid",
+    "key": "/source_f6624637d0e5377b788042ae",
+    "source": "作者修订的大纲结构无效。",
+    "file": "src/lib/agent/outline-copilot.ts",
+    "line": 830
+  },
+  {
+    "role": "issue",
+    "field": "prose-invalid",
+    "key": "/source_718bd452cbc024783334da75",
+    "source": "正文候选无效。",
+    "file": "src/lib/agent/prose-copilot.ts",
+    "line": 426
+  },
+  {
+    "role": "issue",
+    "field": "prose-response-invalid",
+    "key": "/source_c76a2ccd3cd28f6b24034a70",
+    "source": "正文响应无效。",
+    "file": "src/lib/agent/prose-copilot.ts",
+    "line": 950
+  },
+  {
+    "role": "issue",
+    "field": "prose-author-draft-invalid",
+    "key": "/source_bbbce3ed33c74f31ebfd78a5",
+    "source": "作者修订的正文无效。",
+    "file": "src/lib/agent/prose-copilot.ts",
+    "line": 1076
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-stage-event-contract",
+    "key": "/source_da280c117ae83c39f3dc9020",
+    "source": "阶段事件候选不符合范围合同。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 583
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-invalid-structure",
+    "key": "/source_c5b941fda4d498c00abdf832",
+    "source": "故事线候选结构无效。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 591
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-create-stage-id",
+    "key": "/source_0e03c288e012f644d0e0b602",
+    "source": "新建故事线的阶段不得伪造既有 stageId。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 605
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-target-missing",
+    "key": "/source_c0b6c31a47571314f7572e0b",
+    "source": "目标故事线不存在或不属于当前作品。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 610
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-transform-count",
+    "key": "/source_435fd3401c1b6cbff129fa95",
+    "source": "现有故事线变换必须且只能返回目标故事线一项。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 613
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-target-identity",
+    "key": "/source_0995f6dbc6d76c853d0ea425",
+    "source": "现有故事线变换不得改变目标名称或主/支线身份。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 620
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-stage-id-duplicate",
+    "key": "/source_3f18470f674fe663c847c2af",
+    "source": "故事线变换不得重复引用同一 stageId。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 626
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-kind-mismatch",
+    "key": "/source_8e87150f8f76cbe490d3dc10",
+    "source": "主线任务只能生成 main 类型故事线。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 635
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-kind-mismatch",
+    "key": "/source_919c779d5b433cdf28e89531",
+    "source": "支线任务只能生成 sub 类型故事线。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 638
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-kind-mismatch",
+    "key": "/source_424521a650bd81e4b569717c",
+    "source": "主线与支线混编任务必须同时包含 main 和 sub。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 644
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-turning-point-normalized",
+    "key": "/source_6b7e6329b14fe8487fcfae56",
+    "source": "模型把 turningPoint 写成布尔值；为避免猜测创作语义，已忽略该可选标记并保留阶段正文与关键事件。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 680
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-turning-point-normalized",
+    "key": "/source_1d6d82f82aa17ac782a4bba2",
+    "source": "模型把 turningPoint 写成 false；已按未提供可选转折描述处理。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 681
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-volume-range-normalized",
+    "key": "/source_7159d4fa6dec5c686fdcd6be",
+    "source": "模型提供了不完整或无效的可选卷范围；已同时忽略 startVolume/endVolume，并保留阶段正文与关键事件。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 707
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-assumptions-invalid",
+    "key": "/source_ffd1a6985e9105df82b5c1da",
+    "source": "assumptions 必须是最多 7 项的字符串数组；已忽略损坏的假设元数据。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 730
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-empty-response",
+    "key": "/source_2490654778b08c5de130b8d6",
+    "source": "模型没有返回故事线内容。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 800
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-stage-event-contract",
+    "key": "/source_5b3cae462c7fe6e00520789c",
+    "source": "阶段事件响应无效。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 821
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-root-fields-invalid",
+    "key": "/source_928e65148acf92d509ef6ae6",
+    "source": "故事线响应顶层必须包含 storyArcs，且只能额外包含 assumptions。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 851
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-list-invalid",
+    "key": "/source_ef7b6c229757f41377b88a3e",
+    "source": "storyArcs 必须是数组。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 874
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-item-invalid",
+    "key": "/source_1bd664d9e9e0eea022a2bf36",
+    "source": "故事线项目结构无效。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 918
+  },
+  {
+    "role": "issue",
+    "field": "story-arc-author-draft-invalid",
+    "key": "/source_6cb37abdcaaa9aed2de49124",
+    "source": "作者修订稿结构无效。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 1004
+  },
+  {
+    "role": "issue",
+    "field": "creative-repair-provider-failed",
+    "key": "/source_ce725949808c334d06b6f386",
+    "source": "唯一一次定向修复调用失败；已停止自动调用并保留首次产物。",
+    "file": "src/lib/agent/story-arc-copilot.ts",
+    "line": 1210
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_580949924667546bc55ad873",
+    "source": "章节 ID",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 39
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_9c3c690f1e0df2d17cb3265e",
+    "source": "大纲节点 ID",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 40
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_a15abbeeb8a244589ed03b75",
+    "source": "角色 ID",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 41
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_95cc8b3655b7fbdb772b5ef5",
+    "source": "读取当前作品的紧凑填写概况、字数和模块数量，不返回整表原文。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 49
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_3a6e428b368fb0ca73e64f9a",
+    "source": "读取当前世界的世界观、力量体系和设定词条。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 57
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_1d91aed668cd21c47b43b310",
+    "source": "读取项目级故事核心和作者明确激活的角色驱动方案。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 65
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_3cd86381851ddcaa5b68b5dc",
+    "source": "读取当前世界可见的角色档案和项目角色关系。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 73
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_851903ee2a417a7592b2c934",
+    "source": "读取当前世界的大纲树；可附带一个节点或章节以读取当前章纲。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 81
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_68636bcc25c1be7d136ba597",
+    "source": "可选的大纲节点 ID",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 85
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_926e986efb1de999eeb1a4b7",
+    "source": "可选的章节 ID",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 86
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_7ea7e6506bff0e391ac3c3fb",
+    "source": "读取当前项目指定章节的正文。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 96
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_5e53fa77fec0ceaaabeac8f4",
+    "source": "要读取的章节 ID",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 100
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_285e4e28d9b175a67f495a93",
+    "source": "读取当前世界的历史时间线和历史关键词上下文。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 112
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_7b22d91990aff8f00b2c996e",
+    "source": "读取当前世界作者确认的 Canon 断言与真实/幻想规则。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 120
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_ec8b06bf0ee1362a313a0110",
+    "source": "读取伏笔状态；给出章节时按该章边界组织上下文。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 128
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_39061962e7d67aff4b7d1db2",
+    "source": "可选的当前章节 ID",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 132
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_14646a9bf88bc25f88f97156",
+    "source": "读取物品流水；提供章节或大纲边界时同时返回已确认的当前持有投影。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 142
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_8467e9946113797be46944ab",
+    "source": "读取故事进程年表和作者确认的故事线进度。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 150
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_39061962e7d67aff4b7d1db2",
+    "source": "可选的当前章节 ID",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 154
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_26e28f7d73078f1384661e2a",
+    "source": "读取项目世界组目录和世界连接关系。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 164
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_48197a8f5d7f57bcc5812036",
+    "source": "只读取作者本次明确勾选的灵感碎片和同模式最近确认版本。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 172
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_001fe43e8a4295e2213003cb",
+    "source": "本次参与反推的灵感碎片 ID，最多 24 个",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 178
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_4eff8643c9840120103f0a4c",
+    "source": "完整反推模式或独立准备动作；准备动作不受多世界开关限制",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 184
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_df078dae0da29eb882696572",
+    "source": "深化或明确定位时作者选择的已确认同类比较方向序号",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 186
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_6bfd9bae9fe17e376cad6d38",
+    "source": "只读取本次明确选择的角色驱动方案输入，不注入旧生成结果。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 197
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_c96e0c01acdb872865eecd47",
+    "source": "本次角色驱动规划方案 ID",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 201
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_a0a97e0d873ef4d1a67462a3",
+    "source": "在当前项目与世界作用域内做本地包含匹配，只返回有界短摘，不调用网络或 embedding。",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 212
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_c00a21fdf78473a4494d9f68",
+    "source": "搜索关键词",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 216
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_26e930d4fd146c339926527b",
+    "source": "最多返回条数",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 217
+  },
+  {
+    "role": "tool",
+    "field": "description",
+    "key": "/source_ee3f3e6ad3ae28a93962768d",
+    "source": "可选的数据类型过滤",
+    "file": "src/lib/agent/tool-registry.ts",
+    "line": 220
+  },
+  {
+    "role": "consultation",
+    "field": "openingSituation",
+    "key": "/source_7928f2cd78f13bcd50f4dd28",
+    "source": "开场与当前矛盾",
+    "file": "src/lib/character-interaction/consultation-plan.ts",
+    "line": 6
+  },
+  {
+    "role": "consultation",
+    "field": "targetPlayMinutes",
+    "key": "/source_ecfc08c8b5a3c750a08d7b55",
+    "source": "目标时长",
+    "file": "src/lib/character-interaction/consultation-plan.ts",
+    "line": 7
+  },
+  {
+    "role": "consultation",
+    "field": "maxTurns",
+    "key": "/source_49d7334d16a780ac4d529508",
+    "source": "场景回合上限",
+    "file": "src/lib/character-interaction/consultation-plan.ts",
+    "line": 7
+  },
+  {
+    "role": "consultation",
+    "field": "replyBudget",
+    "key": "/source_a2328c87e019e75d021493e8",
+    "source": "角色回复预算",
+    "file": "src/lib/character-interaction/consultation-plan.ts",
+    "line": 7
+  },
+  {
+    "role": "consultation",
+    "field": "maxMemoryEntries",
+    "key": "/source_20c308d6003004e807d5465e",
+    "source": "记忆上限",
+    "file": "src/lib/character-interaction/consultation-plan.ts",
+    "line": 7
+  },
+  {
+    "role": "consultation",
+    "field": "narrative.location",
+    "key": "/source_fc8afded888a040f5a9ef581",
+    "source": "开场地点",
+    "file": "src/lib/character-interaction/consultation-plan.ts",
+    "line": 8
+  },
+  {
+    "role": "consultation",
+    "field": "narrative.timeLabel",
+    "key": "/source_f598d3fbdc98de16638290cb",
+    "source": "开场时间",
+    "file": "src/lib/character-interaction/consultation-plan.ts",
+    "line": 8
+  },
+  {
+    "role": "upgrade",
+    "field": "different-product",
+    "key": "/source_c2793aadfa7b8687557878e6",
+    "source": "两个版本必须都属于角色聊天",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 9
+  },
+  {
+    "role": "upgrade",
+    "field": "unrelated-release",
+    "key": "/source_da84eadf408ce8bcb55b8dd9",
+    "source": "目标版本没有直接承接原版本的发行谱系",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 10
+  },
+  {
+    "role": "upgrade",
+    "field": "author-incompatible",
+    "key": "/source_d6c85068613cd11055defff5",
+    "source": "目标版本明确声明不兼容旧存档",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 11
+  },
+  {
+    "role": "upgrade",
+    "field": "world-source",
+    "key": "/source_6e8da3cc719ffe30668068b2",
+    "source": "冻结的世界来源或读取范围有变化",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 12
+  },
+  {
+    "role": "upgrade",
+    "field": "runtime-rules",
+    "key": "/source_d45fd0c5a10768398aeb91db",
+    "source": "作品身份、运行能力、初始变量或规则版本有变化",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 13
+  },
+  {
+    "role": "upgrade",
+    "field": "narrative-rules",
+    "key": "/source_61f5eef46db17f56f13ccc59",
+    "source": "冻结的剧情节点、选择或叙事规则有变化",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 14
+  },
+  {
+    "role": "upgrade",
+    "field": "character-knowledge",
+    "key": "/source_c3a2a4459a677c8a13199f23",
+    "source": "人物身份、角色资料或知识边界有变化",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 15
+  },
+  {
+    "role": "upgrade",
+    "field": "scene-rules",
+    "key": "/source_75701e713425578d179c87dd",
+    "source": "场景、参与者或互动规则有变化",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 16
+  },
+  {
+    "role": "upgrade",
+    "field": "story-contract",
+    "key": "/source_873c0c6c78840ec2052c8f40",
+    "source": "初始情境、剧情线、玩家身份或角色主动权限有变化",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 17
+  },
+  {
+    "role": "upgrade",
+    "field": "runtime-extension",
+    "key": "/source_c96cfa564ac838d83fd52f5e",
+    "source": "运行合同包含其他尚未支持迁移的变化",
+    "file": "src/lib/character-interaction/release-upgrade-contract.ts",
+    "line": 18
+  },
+  {
+    "role": "trait",
+    "field": "identity",
+    "key": "/source_7aff88c764573b0141e89adb",
+    "source": "身份理解",
+    "file": "src/lib/character-interaction/role-profile.ts",
+    "line": 13
+  },
+  {
+    "role": "trait",
+    "field": "goal",
+    "key": "/source_63bde46d406f90fee519b9a2",
+    "source": "长期期望（不是已完成的行动）",
+    "file": "src/lib/character-interaction/role-profile.ts",
+    "line": 13
+  },
+  {
+    "role": "trait",
+    "field": "concern",
+    "key": "/source_fb7196c70a5201496add7f8e",
+    "source": "顾虑",
+    "file": "src/lib/character-interaction/role-profile.ts",
+    "line": 14
+  },
+  {
+    "role": "trait",
+    "field": "boundary",
+    "key": "/source_66d7344aef5eaa8488818be8",
+    "source": "行为底线",
+    "file": "src/lib/character-interaction/role-profile.ts",
+    "line": 14
+  },
+  {
+    "role": "trait",
+    "field": "voice",
+    "key": "/source_21f13f1f13095a238d1fe701",
+    "source": "语言与举止",
+    "file": "src/lib/character-interaction/role-profile.ts",
+    "line": 14
+  },
+  {
+    "role": "opening",
+    "field": "seed-purpose",
+    "key": "/source_67d002b3c8f741fa214f18e4",
+    "source": "保留最初想做的事",
+    "file": "src/lib/character-interaction/situation-production-review.ts",
+    "line": 13
+  },
+  {
+    "role": "opening",
+    "field": "role-motivation",
+    "key": "/source_c0db7373592a738691df1236",
+    "source": "符合人物动机",
+    "file": "src/lib/character-interaction/situation-production-review.ts",
+    "line": 13
+  },
+  {
+    "role": "opening",
+    "field": "viable-agency",
+    "key": "/source_4dd0ccce2c31c9491daf812a",
+    "source": "角色有办法行动",
+    "file": "src/lib/character-interaction/situation-production-review.ts",
+    "line": 13
+  },
+  {
+    "role": "opening",
+    "field": "open-development",
+    "key": "/source_6c29d4e7cb028dbc6137e1b5",
+    "source": "可以改变走向与收束",
+    "file": "src/lib/character-interaction/situation-production-review.ts",
+    "line": 14
+  },
+  {
+    "role": "opening",
+    "field": "knowledge-and-player-boundaries",
+    "key": "/source_41dfa4310fdbd6c10bc81a61",
+    "source": "知情与玩家选择边界",
+    "file": "src/lib/character-interaction/situation-production-review.ts",
+    "line": 14
+  },
+  {
+    "role": "readiness",
+    "field": "ConditionalExpression",
+    "key": "/source_9a72ab45b14fd650e3316d35",
+    "source": "审查路由必须选择与生产生成器不同的 provider/model；请在AI设置中给“审查校验”绑定独立预设。",
+    "file": "src/lib/open-world/creator-quality.ts",
+    "line": 396
+  },
+  {
+    "role": "readiness",
+    "field": "ConditionalExpression",
+    "key": "/source_63c12d29b8a3ca361019828e",
+    "source": "fixture/mock/simulated 身份只能验证协议，不能冻结真实质量校准回执。",
+    "file": "src/lib/open-world/creator-quality.ts",
+    "line": 398
+  },
+  {
+    "role": "readiness",
+    "field": "ConditionalExpression",
+    "key": "/source_b4e567d142df414ce72981e0",
+    "source": "现有 AI 配置缺少模型或 Base URL。",
+    "file": "src/lib/product-production/capabilities.ts",
+    "line": 215
+  },
+  {
+    "role": "readiness",
+    "field": "BinaryExpression",
+    "key": "/source_2c7fe2a355b00ef8c9a1ed3a",
+    "source": "全局 AI 提供商当前不是 Agnes，无法复用同一配置生成图片。",
+    "file": "src/lib/product-production/media-transport.ts",
+    "line": 304
+  },
+  {
+    "role": "readiness",
+    "field": "ConditionalExpression",
+    "key": "/source_b88302bdb5d9c35ca411e898",
+    "source": "Agnes 图片端点无效。",
+    "file": "src/lib/product-production/media-transport.ts",
+    "line": 308
+  },
+  {
+    "role": "readiness",
+    "field": "issue",
+    "key": "/source_25f7c43c1366e3ef995c6dbd",
+    "source": "外部媒体可信中继尚未由部署方配置。",
+    "file": "src/lib/product-production/media-transport.ts",
+    "line": 756
+  },
+  {
+    "role": "readiness",
+    "field": "ConditionalExpression",
+    "key": "/source_c4771499c54519f6fc3afe40",
+    "source": "外部媒体可信中继配置无效。",
+    "file": "src/lib/product-production/media-transport.ts",
+    "line": 768
+  },
+  {
+    "role": "readiness",
+    "field": "BinaryExpression",
+    "key": "/source_6ff4bfb0b4344419b6f69c73",
+    "source": "没有可用的图片 Provider 或可信 Relay。",
+    "file": "src/lib/product-production/service.ts",
+    "line": 189
+  },
+  {
+    "role": "readiness",
+    "field": "push",
+    "key": "/source_6287116892ce4d4b0632b97d",
+    "source": "本地声音加工链尚未就绪，原件和当前方案保留。",
+    "file": "src/lib/product-production/service.ts",
+    "line": 1019
+  },
+  {
+    "role": "readiness",
+    "field": "push",
+    "key": "/source_b24a3e84d925b750c28c552f",
+    "source": "声音正式制作尚未开放，已保存需求与原有产物保留。",
+    "file": "src/lib/product-production/service.ts",
+    "line": 1020
+  },
+  {
+    "role": "readiness",
+    "field": "BinaryExpression",
+    "key": "/source_17e4f19863f9ce37af8c67f9",
+    "source": "设置中的文本生成能力尚未就绪。",
+    "file": "src/lib/product-production/service.ts",
+    "line": 1029
+  },
+  {
+    "role": "readiness",
+    "field": "BinaryExpression",
+    "key": "/source_8b69a934e0f419013213c21c",
+    "source": "全局 Agnes 图片能力尚未就绪。",
+    "file": "src/lib/product-production/service.ts",
+    "line": 1042
+  },
+  {
+    "role": "readiness",
+    "field": "BinaryExpression",
+    "key": "/source_f375fe57b792e98ce159d167",
+    "source": "商业音乐与音效可信中继尚未绑定。",
+    "file": "src/lib/product-production/service.ts",
+    "line": 1045
+  },
+  {
+    "role": "readiness",
+    "field": "BinaryExpression",
+    "key": "/source_8b69a934e0f419013213c21c",
+    "source": "全局 Agnes 图片能力尚未就绪。",
+    "file": "src/lib/product-production/service.ts",
+    "line": 2037
+  },
+  {
+    "role": "readiness",
+    "field": "ConditionalExpression",
+    "key": "/source_f375fe57b792e98ce159d167",
+    "source": "商业音乐与音效可信中继尚未绑定。",
+    "file": "src/lib/product-production/service.ts",
+    "line": 2038
+  },
+  {
+    "role": "predicate",
+    "field": "located-at",
+    "key": "/source_a850d56fa243424c07eb4727",
+    "source": "位于",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 11
+  },
+  {
+    "role": "predicate",
+    "field": "owns",
+    "key": "/source_a70dafd11ed08c4d52627440",
+    "source": "拥有",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 11
+  },
+  {
+    "role": "predicate",
+    "field": "knows",
+    "key": "/source_aecbe4cbd4449c9ad081a8ff",
+    "source": "了解",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 11
+  },
+  {
+    "role": "predicate",
+    "field": "hostile-to",
+    "key": "/source_8db6397674dbed0068b7e8f1",
+    "source": "敌对",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 12
+  },
+  {
+    "role": "predicate",
+    "field": "owes",
+    "key": "/source_b9217db1d0e8ca31948e62e4",
+    "source": "欠有债务",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 12
+  },
+  {
+    "role": "predicate",
+    "field": "promised",
+    "key": "/source_ecbef7367e02302a8929afd3",
+    "source": "有承诺",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 12
+  },
+  {
+    "role": "predicate",
+    "field": "damaged",
+    "key": "/source_cefe31e5adf3561371ec12ed",
+    "source": "受损",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 12
+  },
+  {
+    "role": "predicate",
+    "field": "destroyed",
+    "key": "/source_cf100356257c3e249543b5d5",
+    "source": "已毁坏",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 12
+  },
+  {
+    "role": "predicate",
+    "field": "blocked",
+    "key": "/source_973ea026221e6205651a333b",
+    "source": "受阻",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 12
+  },
+  {
+    "role": "predicate",
+    "field": "open",
+    "key": "/source_c14c915da5fbec642a875ae9",
+    "source": "开放",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 12
+  },
+  {
+    "role": "kind",
+    "field": "entity",
+    "key": "/source_53f92c063963188534b2e9ad",
+    "source": "对象",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 13
+  },
+  {
+    "role": "kind",
+    "field": "event-truth",
+    "key": "/source_f80eb0487a30f48277b01d7e",
+    "source": "事件真相",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 13
+  },
+  {
+    "role": "audience",
+    "field": "gm-only",
+    "key": "/source_9ab8b5dd3c9df866756d2b86",
+    "source": "仅主持",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 14
+  },
+  {
+    "role": "audience",
+    "field": "private",
+    "key": "/source_237ee2bfd4076bf61d7a0c4d",
+    "source": "指定角色",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 14
+  },
+  {
+    "role": "audience",
+    "field": "party",
+    "key": "/source_568d56ef9f4da44592f26d6f",
+    "source": "本次队伍",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 14
+  },
+  {
+    "role": "audience",
+    "field": "public",
+    "key": "/source_7a73baf0ce9abe54e3b5011d",
+    "source": "公开",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 14
+  },
+  {
+    "role": "scalar",
+    "field": "ConditionalExpression",
+    "key": "/source_a5642d7f87e51dedba2f9bfc",
+    "source": "成立",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 15
+  },
+  {
+    "role": "scalar",
+    "field": "ConditionalExpression",
+    "key": "/source_38e361538a014f538e539bb7",
+    "source": "不成立",
+    "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+    "line": 15
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-open-intent-cancelled",
+    "key": "/source_772304d753c809779c3ce25f",
+    "source": "请求已由真人取消，保留响应与用量，不采用候选。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 617
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-public-situation-generation-gate",
+    "key": "/source_d3834f4e3841046e73d630a5",
+    "source": "共同局势候选未通过确定性生成检查，不能采用。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 667
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-situation-generation-gate",
+    "key": "/source_55df29d045f3f47e3240807b",
+    "source": "局势未通过确定性生成检查，不能采用。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 673
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-common-oracle-protocol",
+    "key": "/source_c986466c0925048b4c9134ec",
+    "source": "共同解释、事实格式、主体、来源或准确范围未通过检查；原始回答已保存。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 694
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-entity-protocol",
+    "key": "/source_92bf92228230723b1092edab",
+    "source": "实体提案格式、参数、位置、数量或原范围未通过检查；原始回答已保存。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 696
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-public-situation-protocol",
+    "key": "/source_0bdd65957fab8d2b2f69f978",
+    "source": "共同局势格式或完整交付引用未通过验证；原始回答已保存。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 698
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-open-brief-protocol",
+    "key": "/source_a2cd45f2481f53be8d8d27e3",
+    "source": "复盘格式不完整，或引用了本次未实际交付的资料；原始回复已保留。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 701
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-open-intent-protocol",
+    "key": "/source_91b450aec4b65d653f706792",
+    "source": "意图格式不完整，或引用了本次未授权读取的对象；原始响应已保留。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 701
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-open-intent-stale",
+    "key": "/source_60a848dc456eefc4b76da541",
+    "source": "生成期间角色权限、机械状态或授权窗口发生变化，需要真人重新发起。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 718
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-open-intent-cost-unknown",
+    "key": "/source_1be63402d465818a92e0e871",
+    "source": "已保留 token 回执；provider 未提供实际账单金额，按本次预留额度继续记账。",
+    "file": "src/lib/ttrpg/open-intent-harness.ts",
+    "line": 721
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-local-voice-output-invalid",
+    "key": "/source_5c2ccc41bb430b2f75c3a227",
+    "source": "原返回未通过准确输入、物理音频或片段证据校验。原文保留，不重发或采用。",
+    "file": "src/lib/ttrpg/open-voice-candidate.ts",
+    "line": 29
+  },
+  {
+    "role": "issue",
+    "field": "ttrpg-local-voice-first-delivery-stop",
+    "key": "/source_dbf6d10a92c6816d4778749b",
+    "source": "首次交付时已有停止请求；试听与采用仍须独立确认，当前停止状态另行核查。",
+    "file": "src/lib/ttrpg/open-voice-candidate.ts",
+    "line": 31
+  },
+  {
+    "role": "reference",
+    "field": "historicalContext",
+    "key": "/source_396ebbceeec1cf1002f53957",
+    "source": "历史背景与时代特征",
+    "file": "src/lib/types/reference.ts",
+    "line": 261
+  },
+  {
+    "role": "reference",
+    "field": "socialInstitutions",
+    "key": "/source_546f3aee8b09d31e025fb8a4",
+    "source": "社会制度与等级",
+    "file": "src/lib/types/reference.ts",
+    "line": 262
+  },
+  {
+    "role": "reference",
+    "field": "dailyLife",
+    "key": "/source_d18d3914d7728db40cc434ab",
+    "source": "日常生活细节",
+    "file": "src/lib/types/reference.ts",
+    "line": 263
+  },
+  {
+    "role": "reference",
+    "field": "materialCulture",
+    "key": "/source_1c26596ba3f4d3a5c9a51f0b",
+    "source": "物质文化（器物/科技）",
+    "file": "src/lib/types/reference.ts",
+    "line": 264
+  },
+  {
+    "role": "reference",
+    "field": "languageCustoms",
+    "key": "/source_1362a5797713d9b93b97406f",
+    "source": "语言习惯与称谓",
+    "file": "src/lib/types/reference.ts",
+    "line": 265
+  },
+  {
+    "role": "atlas",
+    "field": "sketch",
+    "key": "/source_b7dabfed31b6deca5233464e",
+    "source": "简笔地图",
+    "file": "src/lib/world-map/png-export.ts",
+    "line": 53
+  },
+  {
+    "role": "atlas",
+    "field": "illustrated",
+    "key": "/source_5f408e73067b64a55b399ea0",
+    "source": "绘本地图",
+    "file": "src/lib/world-map/png-export.ts",
+    "line": 53
+  },
+  {
+    "role": "atlas",
+    "field": "painted",
+    "key": "/source_021dc95517e57b5b2bb63c6c",
+    "source": "连续绘画",
+    "file": "src/lib/world-map/png-export.ts",
+    "line": 53
+  }
+]
