@@ -1,0 +1,115 @@
+{
+  "schema": "storyforge.i18n.matcher-contracts.v1",
+  "scope": "Exact search operands and source grammar. No translated fields, insertions, display strings or authored text are covered by this review. A changed input, token or multiplicity needs a new review.",
+  "groups": {
+    "recovery": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
+    "quality": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
+    "visuals": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
+    "intent": "Interprets an existing author request, workflow intent, source boundary or context constraint. Changing the interface language must not rewrite the input or vary the decision.",
+    "errors": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
+    "input": "Parses original manuscript structure, selections, length instructions or model output independently of the selected interface language.",
+    "schema": "Addresses an exact source part, schema delimiter, stored field, wire token, locale code or operation identifier.",
+    "legacy": "Recognizes earlier system-produced labels, statuses and delimiters in existing records. Display and generation remain independently checked.",
+    "chat": "Selects or matches the source clause of a versioned character action or inquiry rule. Only the search operand is reviewed. Its replacement and complete prompt are separate sources.",
+    "engineering": "Matches the checked startup page, script path or generated manual stamp in engineering validation. These checks do not produce the text.",
+    "script": "Unicode character class used for source segmentation, token estimation and field handling. Never chooses an application language.",
+    "native": "Native helper grammar for file suffixes, pinned model parts, transport identifiers, digests, device/backend switches and command syntax.",
+    "speech": "Mandarin speech engine text normalization, model language IDs, tokenizer or code patch anchors. They are input grammar independent of app locale.",
+    "terrain": "Classifies original map terrain or palette attributes for rendering. Terrain recognition must remain independent of the UI language."
+  },
+  "files": [
+    {
+      "file": "src/lib/storyforge-mcp/folder-chapter-deletion.ts",
+      "sha256": "d0f9160e3d13e26848ee971d6259586f10ee05b0901dc19361c0be8e267cf467",
+      "matches": [
+        {
+          "line": 150,
+          "owner": "commitMcpFolderChapterDeletion",
+          "role": "includes search",
+          "group": "errors",
+          "digest": "6f9b6bde3bbbc894017f0bdd1b8c20b66001cfdff98aa0186569f450205d8f07"
+        },
+        {
+          "line": 150,
+          "owner": "commitMcpFolderChapterDeletion",
+          "role": "includes search",
+          "group": "errors",
+          "digest": "1583102c2f96e4624fec7f305e6041454c07442016ee334c3c5ed09e0b0278c0"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/folder-restore.ts",
+      "sha256": "d5102e20964b2c7d8192d687741eead4af969bff1a61e1c2a711e95a59c92a2f",
+      "matches": [
+        {
+          "line": 132,
+          "owner": "importMcpFolder",
+          "role": "includes search",
+          "group": "errors",
+          "digest": "59a4a048911fdfd6cf90738637671e9ac1daf21e1ca8fb2e50f8c8f468c2bf01"
+        },
+        {
+          "line": 133,
+          "owner": "importMcpFolder",
+          "role": "includes search",
+          "group": "errors",
+          "digest": "e061b61522ff2d39e50373b9555fd866d4b607ca6197a45ebfb4e5b4d2466ef0"
+        },
+        {
+          "line": 133,
+          "owner": "importMcpFolder",
+          "role": "includes search",
+          "group": "errors",
+          "digest": "79bb957310df9b69adfff517cf467ff0ce3e7c0e645a4408a0daab7d0164c232"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/folder-sync.ts",
+      "sha256": "ea2ee5d78ab9452c9ae2d260003186f289e216e6b9182fe0230a6bd1baf33f61",
+      "matches": [
+        {
+          "line": 69,
+          "owner": "syncMcpWorkspaceFolder",
+          "role": "includes search",
+          "group": "errors",
+          "digest": "8dbeff03d3786fed58d75fe0d6d9c48efd569e2ad7febe776d0295e56dd667a8"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/inspiration.ts",
+      "sha256": "07ac6f20785111fae92692548e05fa86f8a645f9d36ac6393658d8e584ec186c",
+      "matches": [
+        {
+          "line": 221,
+          "owner": "getMcpInspirationRun",
+          "role": "includes search",
+          "group": "intent",
+          "digest": "948fd69c0f458b0f62a962acfbe2824056a067e3c93f8f9a6a41bf0d9ce76e65"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/manuscript-replace.ts",
+      "sha256": "cb7c767c1314535c5dd8a0014dd6f08934e394389bbb6633c0e2378b352b2d57",
+      "matches": [
+        {
+          "line": 88,
+          "owner": "previewMcpManuscriptReplacement",
+          "role": "startsWith search",
+          "group": "errors",
+          "digest": "5a2dd6a786a30500ace3e0a72045a3aeb20f44be5449a1a1d4df4b2974522f4d"
+        },
+        {
+          "line": 129,
+          "owner": "applyMcpManuscriptReplacement",
+          "role": "startsWith search",
+          "group": "errors",
+          "digest": "022f9fd6f0350bada3929873dcf342f0a6c0b0011fe79c0967afb6620c4e9a6f"
+        }
+      ]
+    }
+  ]
+}

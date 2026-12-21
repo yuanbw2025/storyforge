@@ -36247,127 +36247,127 @@
     },
     {
       "file": "src/lib/storyforge-mcp/folder-chapter-deletion.ts",
-      "contentHash": "842f79fd06daee6a3e49054e0780f0139575362a7a8b3287f77671b7bdbe89f1",
+      "contentHash": "d0f9160e3d13e26848ee971d6259586f10ee05b0901dc19361c0be8e267cf467",
       "literalHash": "6f9b6bde3bbbc894017f0bdd1b8c20b66001cfdff98aa0186569f450205d8f07",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/mcp-action-error-matchers-20261221.json",
+          "sha256": "7bd4625454e9e30e2d07f8a44dd4f06b25d2921bab47cd7ac260f045d68ccb4a"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/folder-chapter-deletion.ts",
-      "contentHash": "842f79fd06daee6a3e49054e0780f0139575362a7a8b3287f77671b7bdbe89f1",
+      "contentHash": "d0f9160e3d13e26848ee971d6259586f10ee05b0901dc19361c0be8e267cf467",
       "literalHash": "1583102c2f96e4624fec7f305e6041454c07442016ee334c3c5ed09e0b0278c0",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/mcp-action-error-matchers-20261221.json",
+          "sha256": "7bd4625454e9e30e2d07f8a44dd4f06b25d2921bab47cd7ac260f045d68ccb4a"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/folder-restore.ts",
-      "contentHash": "d00cd0987ba973bf365097e20574593611c776e1562d7084cf06a0c3a8951e4a",
+      "contentHash": "d5102e20964b2c7d8192d687741eead4af969bff1a61e1c2a711e95a59c92a2f",
       "literalHash": "59a4a048911fdfd6cf90738637671e9ac1daf21e1ca8fb2e50f8c8f468c2bf01",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/mcp-action-error-matchers-20261221.json",
+          "sha256": "7bd4625454e9e30e2d07f8a44dd4f06b25d2921bab47cd7ac260f045d68ccb4a"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/folder-restore.ts",
-      "contentHash": "d00cd0987ba973bf365097e20574593611c776e1562d7084cf06a0c3a8951e4a",
+      "contentHash": "d5102e20964b2c7d8192d687741eead4af969bff1a61e1c2a711e95a59c92a2f",
       "literalHash": "e061b61522ff2d39e50373b9555fd866d4b607ca6197a45ebfb4e5b4d2466ef0",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/mcp-action-error-matchers-20261221.json",
+          "sha256": "7bd4625454e9e30e2d07f8a44dd4f06b25d2921bab47cd7ac260f045d68ccb4a"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/folder-restore.ts",
-      "contentHash": "d00cd0987ba973bf365097e20574593611c776e1562d7084cf06a0c3a8951e4a",
+      "contentHash": "d5102e20964b2c7d8192d687741eead4af969bff1a61e1c2a711e95a59c92a2f",
       "literalHash": "79bb957310df9b69adfff517cf467ff0ce3e7c0e645a4408a0daab7d0164c232",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/mcp-action-error-matchers-20261221.json",
+          "sha256": "7bd4625454e9e30e2d07f8a44dd4f06b25d2921bab47cd7ac260f045d68ccb4a"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/folder-sync.ts",
-      "contentHash": "2046b32c80f98d606cd895091e2834a7d6bd3aec1b7fe1545d8f2d8b1d466a77",
+      "contentHash": "ea2ee5d78ab9452c9ae2d260003186f289e216e6b9182fe0230a6bd1baf33f61",
       "literalHash": "8dbeff03d3786fed58d75fe0d6d9c48efd569e2ad7febe776d0295e56dd667a8",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/mcp-action-error-matchers-20261221.json",
+          "sha256": "7bd4625454e9e30e2d07f8a44dd4f06b25d2921bab47cd7ac260f045d68ccb4a"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/inspiration.ts",
-      "contentHash": "20e51d618fefc17f137f5c437e5bd669e88cc52321c95e813bba556c70683760",
+      "contentHash": "07ac6f20785111fae92692548e05fa86f8a645f9d36ac6393658d8e584ec186c",
       "literalHash": "948fd69c0f458b0f62a962acfbe2824056a067e3c93f8f9a6a41bf0d9ce76e65",
       "count": 1,
       "category": "locale-rule",
       "reason": "Interprets an existing author request, workflow intent, source boundary or context constraint. Changing the interface language must not rewrite the input or vary the decision.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/mcp-action-error-matchers-20261221.json",
+          "sha256": "7bd4625454e9e30e2d07f8a44dd4f06b25d2921bab47cd7ac260f045d68ccb4a"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/manuscript-replace.ts",
-      "contentHash": "c06f15965155d0c5d85258a3895d389ec93f46da595de0b2de81e9af1152e0c1",
+      "contentHash": "cb7c767c1314535c5dd8a0014dd6f08934e394389bbb6633c0e2378b352b2d57",
       "literalHash": "5a2dd6a786a30500ace3e0a72045a3aeb20f44be5449a1a1d4df4b2974522f4d",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/mcp-action-error-matchers-20261221.json",
+          "sha256": "7bd4625454e9e30e2d07f8a44dd4f06b25d2921bab47cd7ac260f045d68ccb4a"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/manuscript-replace.ts",
-      "contentHash": "c06f15965155d0c5d85258a3895d389ec93f46da595de0b2de81e9af1152e0c1",
+      "contentHash": "cb7c767c1314535c5dd8a0014dd6f08934e394389bbb6633c0e2378b352b2d57",
       "literalHash": "022f9fd6f0350bada3929873dcf342f0a6c0b0011fe79c0967afb6620c4e9a6f",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/mcp-action-error-matchers-20261221.json",
+          "sha256": "7bd4625454e9e30e2d07f8a44dd4f06b25d2921bab47cd7ac260f045d68ccb4a"
         }
       ]
     },
