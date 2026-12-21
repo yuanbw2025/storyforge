@@ -2180,12 +2180,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/review/adaptation.ts",
-      "sha256": "a726d12fc4961b5a4ca11b69c0844f99c8a6f64120fbededff618f9379c81475",
+      "sha256": "7d27600e1dc61eabe1fca37c14a6e5f856f79066fa3e648f25ad12bea5ee4c5c",
       "matches": [
         [
-          202,
-          14797,
-          14845,
+          203,
+          15003,
+          15051,
           "path",
           "ConditionalExpression",
           "3852dec77b96a1f1ff3f11980f0a2c35e19146a5fcd86eea041952aebaf40219"

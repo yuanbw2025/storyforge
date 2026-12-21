@@ -71,12 +71,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/queue.ts",
-      "sha256": "9a57c91be02887e5840bc172caf1abcca4b9e97d09b57e557721e9b638182a61",
+      "sha256": "12325e0b51f4a2e905b8663ebb80423cbbb24834abb849cb8241433872433324",
       "matches": [
         [
           50,
-          3196,
-          3251,
+          3239,
+          3294,
           "operation-reply",
           "requestIssue.message",
           "9de4626d857c31c90c6af2902b18a15cc0c1e6fa106ece0a27be3440e055b690"
