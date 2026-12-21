@@ -1,4 +1,4 @@
-import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage, joinProjectCopyMessages } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from './finite-budget'
@@ -624,27 +624,31 @@ function candidateIssues(
   candidate: WorldviewFieldCopilotCandidate,
   input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot'>,
   parseDraft = parseWorldviewFieldCandidateDraft,
+  rejectInvalid = false,
 ): GenerationGateIssue[] {
   let parsed: WorldviewFieldCopilotCandidate
   try {
     parsed = parseDraft(JSON.stringify(candidate))
   } catch (error) {
+    const fallback = new FailureMessage('/source_09fa8ea008a91d2d71b75d29', '世界基座候选结构无效。')
+    if (rejectInvalid) throw error instanceof Error ? error : new LocalizedFailure(fallback)
     return [{
       code: 'worldview-field-invalid-structure',
-      message: error instanceof Error ? error.message : '世界基座候选结构无效。',
+      message: error instanceof Error ? error.message : fallback.original,
     }]
   }
-  const issues: GenerationGateIssue[] = []
+  const issues: { code: string; message: FailureMessage }[] = []
   if (parsed.field !== input.targetField) {
     issues.push({
       code: 'worldview-field-mismatch',
-      message: `本轮只允许修改 ${input.targetField}，候选却请求修改 ${parsed.field}。`,
+      message: new FailureMessage('/source_0fe5e3c49e4f4b4c0c571541', `本轮只允许修改 ${input.targetField}，候选却请求修改 ${parsed.field}。`, { p0: input.targetField, p1: parsed.field }),
     })
   }
   if (parsed.field === input.targetField && sameValue(parsed.value, input.snapshot.values[input.targetField])) {
-    issues.push({ code: 'worldview-field-unchanged', message: '候选与目标字段当前内容完全相同。' })
+    issues.push({ code: 'worldview-field-unchanged', message: new FailureMessage('/source_bd922c61181261f8a02a2bc1', '候选与目标字段当前内容完全相同。') })
   }
-  return issues
+  if (rejectInvalid && issues.length) throw new LocalizedFailure(joinProjectCopyMessages(issues.map(issue => issue.message), '；'))
+  return issues.map(({ code, message }) => ({ code, message: message.original }))
 }
 
 function worldviewFieldHardSystem(input: Pick<WorldviewFieldCopilotInput, 'targetField' | 'snapshot' | 'mode' | 'projectName'>, responseContract?: string, locale: LangCode = 'zh-CN'): string {
@@ -696,11 +700,10 @@ async function adoptCandidate(input: {
         : await readSnapshot(input.projectId, input.worldGroupId, scope)
       if (current.serialized !== input.snapshot.serialized) throw new WorldviewFieldCopilotStaleError()
       if (input.preserveText && current.id == null) throw new SfProjectCopyError("/source_ccb8bdbb440d7a8f52e8ea7f", '精确保留扩写缺少原记录。')
-      const issues = candidateIssues(input.candidate, {
+      candidateIssues(input.candidate, {
         targetField: input.targetField,
         snapshot: current,
-      }, input.protocol === 2 ? draft => parseWorldviewFieldCandidateDraftV2(draft, { preserveText: input.preserveText }) : parseWorldviewFieldCandidateDraft)
-      if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+      }, input.protocol === 2 ? draft => parseWorldviewFieldCandidateDraftV2(draft, { preserveText: input.preserveText }) : parseWorldviewFieldCandidateDraft, true)
       const result = await adopt({
         projectId: input.projectId,
         scope,
@@ -1052,8 +1055,7 @@ export function createWorldviewFieldCopilotNode(
       const current = await readCurrent()
       if (current.serialized !== input.snapshot.serialized) throw new WorldviewFieldCopilotStaleError()
       const candidate = parseWorldviewFieldCandidateDraft(JSON.stringify(output))
-      const issues = candidateIssues(candidate, input)
-      if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+      candidateIssues(candidate, input, undefined, true)
       return adoptOutput(candidate)
     },
   }

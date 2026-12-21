@@ -1,0 +1,533 @@
+{
+  "schema": "storyforge.i18n.evidence-fields.v1",
+  "roles": {
+    "schema-evidence": "Original unknownRootFieldMessage or missingRootFieldMessage in a versioned structured-output contract. User diagnostics and repair requests use the issue code and field path via structuredOutputRepairIssueTextV1. The original contract message remains available to verify the recorded parser failure.",
+    "adoption-receipt": "Original domain operand embedded in the legacy adoption receipt. The proof hashes the original message. Localized resultText takes history or power as the parameter separately.",
+    "storyline-stale": "Preserve the original Error.message of the typed stale result. StorylineProgressCopilotStaleError.formatNative reads the selected-language failure via sharedErrorCopy.",
+    "parser-evidence": "Original schema, syntax and root-kind evidence stored in StructuredOutputPipelineErrorV1. Both formatNative and the repair request render the structured issue by code, root and path. Keep the captured parser report unchanged.",
+    "template-path": "Original diagnostic path in the versioned prompt exchange parser. The selected-language failure uses the error code and native path handling; the unmodified field path remains available to identify the failing member.",
+    "foreground-policy": "Exact tagged V1 foreground-policy values. The AVG media contract tests their presence and the foreground adapter strips them by identity. Changing these values would invalidate existing media requirements.",
+    "inference-scope": "Literal chargeScope field of the local inference provider receipt validated against the same V1 constant. Not the user-facing price display.",
+    "identity-sentinel": "Internal aborted identity probe sentinel in readIdentity. No request or UI label is produced by this token.",
+    "eval-scope": "Isolation fixture description and model usage ledger labels identifying synthetic H86 and H17 evaluation calls. Kept stable across reruns for comparison. No application template or model-facing content is changed.",
+    "scale-report": "Machine-generated evidence fields of the offline long-form scale gate artifact. These observations record the exact counts and isolation marker results for engineering comparison, outside the author interface.",
+    "schema-path": "Exact Episode and Shot schema roots passed to exact() for structural field paths in the motion-drama wire validator. These identify schema objects rather than interface headings.",
+    "deploy-scenario": "Deployment conformance exception identity for an automated service scenario, keyed by code and returned to the test harness.",
+    "upgrade-recovery": "Prefix tested by equality before parsing a measured failure to decide if an old build qualifies for recovery. Must continue recognizing the stored scheduler diagnostic byte for byte."
+  },
+  "files": [
+    {
+      "file": "src/i18n/prompt-evidence.ts",
+      "sha256": "117240fc9836db3544b10f391af0ec306bf53d5fa8b27a9c4b11a98c9a42fb20",
+      "matches": []
+    },
+    {
+      "file": "src/lib/agent/character-copilot.ts",
+      "sha256": "b96bd650b5fa13ac236fde4b762a0cdb75504fbc17bf6db06576b55ba2ae5a57",
+      "matches": [
+        [
+          243,
+          8691,
+          8706,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "aadcb7df915b692c88edcc345240ff725c36a6a60d01fcfde146b5d407ec0a70"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/character-lifecycle-copilot.ts",
+      "sha256": "4482d59a918c7a14348446e4b4ffa6adc87aa224a5d02a2346cb18b5bf2d6f13",
+      "matches": [
+        [
+          215,
+          9620,
+          9637,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "082f6daf571aa2ba20938d1074773f10c76094907a0017e214816d9262f7b11b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/character-supplement-copilot.ts",
+      "sha256": "731216c14352e12285474cb63d7e89429bd68e405c2656e83ef340cf88ac3e40",
+      "matches": [
+        [
+          200,
+          9767,
+          9784,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "03ff9ec15348b543671f09afe861a210d84b4ffb1b23781262b78b38f27534b3"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/master-adoption.ts",
+      "sha256": "99fbdcd6d017ab1f25f74fc716b2861e513405d1538313833b7d7c3a3652928b",
+      "matches": [
+        [
+          469,
+          26413,
+          26417,
+          "adoption-receipt",
+          "ConditionalExpression",
+          "b0385cfe4b424d835963f2ce8a27a7fec98018affaf7c44645933266b8869727"
+        ],
+        [
+          469,
+          26420,
+          26424,
+          "adoption-receipt",
+          "ConditionalExpression",
+          "16b7568de4799d09bbbb19f5204861c39fbcde3d70e28eb355db830db91fe450"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "sha256": "9ac3073a87917f74e534306ac26fda5ee5c2d0a87977be58ea0857a1a27e6688",
+      "matches": [
+        [
+          546,
+          27554,
+          27572,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "b29dcc771ad82c849e4d22c855c75dc42052990c9591f976c676303308b9ed56"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/story-core-copilot.ts",
+      "sha256": "5839ede080e1b471b9c73747d7c2e3bd3275e5b69389168b8dfda67222bb59b0",
+      "matches": [
+        [
+          242,
+          9430,
+          9457,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "ee3076ca1ecec5304dea7c92766387a598557fd1e743e3e9d111a6876d0c6ba3"
+        ],
+        [
+          243,
+          9490,
+          9517,
+          "schema-evidence",
+          "contract.missingRootFieldMessage",
+          "ee3076ca1ecec5304dea7c92766387a598557fd1e743e3e9d111a6876d0c6ba3"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/storyline-progress-copilot.ts",
+      "sha256": "fbe0aecdaae4ebc172a3a1e97bd850bbb1b3edddc92029ded5086481b191678b",
+      "matches": [
+        [
+          119,
+          4438,
+          4468,
+          "storyline-stale",
+          "super",
+          "d789b319838484472ec58ae522f421673e7cb77f1be30e57be33172635751cce"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/structured-output-pipeline.ts",
+      "sha256": "5b89eaf420fb53a494fbef84ab2dffa34f14fbe9c7762cd2c95824bc5c9c6ec3",
+      "matches": [
+        [
+          533,
+          18756,
+          18774,
+          "parser-evidence",
+          "ConditionalExpression",
+          "19aabf922785a0bda0e6668de29b2e2521473c3ad2afb74c7de122b2fa88f83d"
+        ],
+        [
+          582,
+          20356,
+          20370,
+          "parser-evidence",
+          "issue.message",
+          "440efc9e0d41e1dcaf1c1b4e6507409f980843dd377ce7843798f1465b2bb06f"
+        ],
+        [
+          617,
+          21715,
+          21743,
+          "parser-evidence",
+          "issue.message",
+          "3958a22463f18f3929ddb4d750ac4d7e1b9dc591478bb2bbeb45bb7c103994a3"
+        ],
+        [
+          653,
+          22843,
+          22863,
+          "parser-evidence",
+          "issue.message",
+          "b973c6f9720427909a849cef7eb2e6fbfdd21986d562e7237847bc29f17687c5"
+        ],
+        [
+          665,
+          23147,
+          23207,
+          "parser-evidence",
+          "issue.message",
+          "863a67e1139993deee3288ac1a01caa8990080118f2e970ce22d83bf1c75fd14"
+        ],
+        [
+          665,
+          23193,
+          23197,
+          "parser-evidence",
+          "ConditionalExpression",
+          "685bb17fdb2bcf71576f65d105910823703d57d3663831cc4fbdbf55285c9ae7"
+        ],
+        [
+          665,
+          23200,
+          23204,
+          "parser-evidence",
+          "ConditionalExpression",
+          "53f92c063963188534b2e9ada6d163853db565d7a46581864caf5c75527780c3"
+        ],
+        [
+          682,
+          23834,
+          23865,
+          "parser-evidence",
+          "BinaryExpression",
+          "d31a88622127f4615b52a399e7eefb3cbc6adeaeff3f7da870108b59509cad75"
+        ],
+        [
+          694,
+          24293,
+          24321,
+          "parser-evidence",
+          "BinaryExpression",
+          "39ff54c418b21366d79956ea6d74a5c379f22e5d349c4f4d48a40bb5bab3639c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "sha256": "75d5138d716fb47b89c2369e784864d777ef83cc27755b0a944d76632889a20c",
+      "matches": [
+        [
+          415,
+          17989,
+          18035,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "fc6a640dd508832e8a8ab02fc04ec720c7a4fbd6014840b1d14e61e55f9a3640"
+        ],
+        [
+          524,
+          23638,
+          23684,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "fc6a640dd508832e8a8ab02fc04ec720c7a4fbd6014840b1d14e61e55f9a3640"
+        ],
+        [
+          416,
+          18068,
+          18093,
+          "schema-evidence",
+          "contract.missingRootFieldMessage",
+          "1a77bfc1a327eda9596e52d021955b28f46b430e7fa8c3191c84551e6ae9dc74"
+        ],
+        [
+          525,
+          23717,
+          23742,
+          "schema-evidence",
+          "contract.missingRootFieldMessage",
+          "1a77bfc1a327eda9596e52d021955b28f46b430e7fa8c3191c84551e6ae9dc74"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-template-exchange.ts",
+      "sha256": "df8c3c04e9de7becc159d7ccf3260adab3ccd05dbd839b12d8bc4096ce0362f0",
+      "matches": [
+        [
+          186,
+          9228,
+          9232,
+          "template-path",
+          "Parameter",
+          "62b95daecb7f81da79fcd57572efc8582ecbebc8121f562e6ac37d547ac2f1e7"
+        ],
+        [
+          242,
+          13367,
+          13373,
+          "template-path",
+          "object",
+          "a440ad65418c77fe06628aa01f30a3cf30cb148babc65924bac039004c9e52e7"
+        ],
+        [
+          243,
+          13477,
+          13490,
+          "template-path",
+          "fail",
+          "51d764914442b077b02935efa7ee25a13bcd0aeab8611eafa6e41719256b0ea5"
+        ],
+        [
+          244,
+          13570,
+          13584,
+          "template-path",
+          "fail",
+          "ea14ab69af63086ff461147808db689c90da0277f2b86a60bcf7ff007136ab2c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/image-foreground-contract.ts",
+      "sha256": "55a426c0591b9ec40ea8f9fac70f530305718e672a0cbaea1ce0a73f47114044",
+      "matches": [
+        [
+          82,
+          4963,
+          5043,
+          "foreground-policy",
+          "AVG_RESERVED_MAGENTA_INVARIANT_V1",
+          "291ea970bcee661c0aa6738f1a3feb2830ca8d7d09bc8efc8cabb3d556ca9355"
+        ],
+        [
+          83,
+          5093,
+          5167,
+          "foreground-policy",
+          "AVG_RESERVED_MAGENTA_FORBIDDEN_V1",
+          "af4ae41507947e02bacd397092f89dc565a7065486b833a8312ae7809706616a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/sound-provider-contract.ts",
+      "sha256": "523abb3d308ed1c5f274eec59557e874d205ec498c10df46580b83766f7e1be7",
+      "matches": [
+        [
+          29,
+          2821,
+          2872,
+          "inference-scope",
+          "fixed.chargeScope",
+          "4284d572d9b1149c380ce85618a34ae13a3591b4ed885f3708081ed4024e2b4a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/sound-transport.ts",
+      "sha256": "33edf190a9bd8206d9ee6d702ae78a118fb57801e28c7e63be8b47028c68fdea",
+      "matches": [
+        [
+          67,
+          4797,
+          4807,
+          "identity-sentinel",
+          "Error",
+          "689f6a627384c7dcb2dcc1487e540223e77bdf9dcd0d8be8a326eda65b0ce9a4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path-browser.ts",
+      "sha256": "abd0d9f7ce5f76ee8bcad776396eb26e6bed7f78182b2c410cc7863b6ab2c7c7",
+      "matches": [
+        [
+          184,
+          7216,
+          7263,
+          "eval-scope",
+          "created.workspace.description",
+          "54d6d772fde6c6ff2d34ef09c689f85487987fc7a82b0172b3f565f63e7e3f12"
+        ],
+        [
+          430,
+          14963,
+          14980,
+          "eval-scope",
+          "generated.callLabel",
+          "47e17b22a6662c77da5325c140e8dd6ddf4b1fec36b46e28e7f3169f3f10cbb4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "sha256": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "matches": [
+        [
+          192,
+          8118,
+          8131,
+          "eval-scope",
+          "transformed.source.label",
+          "09b8e0257de3d71e1410eba01d6b4aaa6318d001a9e7faaa88ca24967d4beced"
+        ],
+        [
+          215,
+          9226,
+          9251,
+          "eval-scope",
+          "reservation.label",
+          "5997f6dddf65164cf1bd2da1fe76290c9130bda83bd5afba198090ed68fa7270"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-form-scale-gate.ts",
+      "sha256": "bed45602e0a0bfd2538c4ca728f28c8ebbdcdeda26fcbcf1ebff6018730df720",
+      "matches": [
+        [
+          127,
+          4691,
+          4749,
+          "scale-report",
+          "checked",
+          "1820002cf6702e5eddc19b66508d82e38fc538bf80589010727a9c7699c28160"
+        ],
+        [
+          142,
+          5219,
+          5291,
+          "scale-report",
+          "checked",
+          "a004e159734e3ad9f78e044d118b750a9d5a1523b6700a3060b17014acdd06b8"
+        ],
+        [
+          147,
+          5416,
+          5486,
+          "scale-report",
+          "checked",
+          "d6562e7bcfc04876adb5055f1270336c158a163dc69771128ae0d6f1d8cdcd30"
+        ],
+        [
+          164,
+          6055,
+          6080,
+          "scale-report",
+          "ConditionalExpression",
+          "ba46b9df8611de8e8f58f7fa481877e08879e736f5abd2c74228d25bd0775472"
+        ],
+        [
+          164,
+          6083,
+          6096,
+          "scale-report",
+          "ConditionalExpression",
+          "4a6080efcc757a04f1d2d851d48ddd1495ed3587fb4b18fc2ff167660393cab2"
+        ],
+        [
+          167,
+          6191,
+          6212,
+          "scale-report",
+          "passed",
+          "7648678fd845757ee4bbaf21025f656e5e2aaef15f67838ee4bd1730892faafc"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/motion-drama/contracts.ts",
+      "sha256": "c6616703258c051accc94358df1a3da1ebcec0d882b4712edb888ce687d92155",
+      "matches": [
+        [
+          82,
+          6198,
+          6207,
+          "schema-path",
+          "exact",
+          "b19c450b47d69b869823afa53978c557a3868b9b8e77c1715ca0f526133c73f0"
+        ],
+        [
+          143,
+          10949,
+          10955,
+          "schema-path",
+          "exact",
+          "068ce7be64dc19be0057c33ed037735f330ba4453bdae0459ec15f464932a590"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-platform/deployment-conformance.ts",
+      "sha256": "a7a3f58439d857db7c56664758f0137510cff51310d023b23f17004e6c05b9b0",
+      "matches": [
+        [
+          59,
+          1795,
+          1850,
+          "deploy-scenario",
+          "super",
+          "b6f07467ea2d43180496f86d46aea49d7d0f2bd2ed11bb31d68d108cf0c4f5e4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/commands.ts",
+      "sha256": "54da3821167fd94b736df4fe2f3a421ed84bc505cb422fd5851e6a6b7af1209c",
+      "matches": [
+        [
+          619,
+          28202,
+          28268,
+          "upgrade-recovery",
+          "prefix",
+          "742021292856a9a70daf4837f756400363a0594a52a768754cdef30eb586b9aa"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-actor-harness.ts",
+      "sha256": "67848af905d143eae3a5c309996e475013d58cfd63915068102d4ce55776e3c7",
+      "matches": [
+        [
+          119,
+          5112,
+          5126,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "c6fc7ce1f47324620d460d9ecc9690e968f46a7d7a218bd8da5f7b095fb621dc"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-harness.ts",
+      "sha256": "22298955858afd98f73b428dc8c9fd625dab986d754a32d845d5c6a06109a22a",
+      "matches": [
+        [
+          120,
+          5081,
+          5095,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "c6fc7ce1f47324620d460d9ecc9690e968f46a7d7a218bd8da5f7b095fb621dc"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/player-harness.ts",
+      "sha256": "d33d933b32d997723a3b51b7908253386b72cd3be1172090580523bb3e6ce66a",
+      "matches": [
+        [
+          102,
+          5015,
+          5029,
+          "schema-evidence",
+          "contract.unknownRootFieldMessage",
+          "c6fc7ce1f47324620d460d9ecc9690e968f46a7d7a218bd8da5f7b095fb621dc"
+        ]
+      ]
+    }
+  ]
+}
