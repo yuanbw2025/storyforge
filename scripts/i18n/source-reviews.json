@@ -36888,6 +36888,872 @@
           "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
         }
       ]
+    },
+    {
+      "file": "src/components/settings/StoryForgeMcp.tsx",
+      "contentHash": "9c319ceeb37c84120720da913788b643371f20ad00dc9f8e61e016e0ee424ac0",
+      "literalHash": "2e44a428d9a5e43e9ddad90a33902472397b22fac7f18accb4babf1ba7976bf9",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Literal StoryForgeMCP notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/AdventureSection.tsx",
+      "contentHash": "2b8ac1e3d4056aee41f5e2b9edc26d5096193ec3242ecaeba22a59441a0a05f5",
+      "literalHash": "1ec39facec54c2aa83fe39f154a8f1d8df9694cb8728a53172e6856e90eeaf6d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal v notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/AvgSection.tsx",
+      "contentHash": "50feba9206401ba2687ba7f137428cf17079a12f034c698e08633be1512247f1",
+      "literalHash": "21751a32ce3c61b7e191ce909eec65a63c6a5c6bff2925e31fe0e80b4fd1dfae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal V notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/AvgSection.tsx",
+      "contentHash": "50feba9206401ba2687ba7f137428cf17079a12f034c698e08633be1512247f1",
+      "literalHash": "34f4f8f9bb85132d160447ca8955c33c5852f8e195a83388cf7d5b44ef6e7eb8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal V notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
+      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "literalHash": "89ec849884d6d4fac3c6d0f0aa42c741e1149eb3af9d03cbc7ab8bfd77cda4b7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal GitHub notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
+      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
+      "count": 4,
+      "category": "machine-contract",
+      "reason": "Literal SHA-256 notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
+      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "literalHash": "82b62e2a3dbb7be18276cc021fb9be6dba8cd0fc91c94828df928c0b57f1c01e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal GitHub notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
+      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "literalHash": "4d9fccbf3cc45c359b23d8ae7d1b9f439666f4a0db38471fa19baa3b3a88350f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal GitHub notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
+      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "literalHash": "c46701fbec1318d7fce249ac24b8cbf1fb6a1b17225e75bd9e71020fcad2e0bd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal CCBY4.0 notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
+      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "literalHash": "6484387c84157b835541fb3bacbfa10e94af80454179857a6f102878aa38a6f9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal SHA-256 notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
+      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "literalHash": "54076fb63ebd91c292dcc8c6c82fd8ce8ff488f8a3b280a62800e0fc2caaa52f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal v notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
+      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "literalHash": "77f7a5b166e648ff3331afd5c8ece0b5c5b0c9746ffdeafc43b73da15cc16acc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal CNY notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
+      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "literalHash": "939b1883c2d839a9ac2b24d66278a1f7c3afec2bd8325ba45ee7383fc40857b9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal B notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/CreatorSection.tsx",
+      "contentHash": "a6d81079ddfa5da6ce3f69c55b634d65354b89837e3d8c68fdca4f040ca1b403",
+      "literalHash": "d66fd6ebcc68ca8f20d580f99fcfd35f0aee2798ac3e16e5cd77093b70729360",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal US$ notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/DeviceSection.tsx",
+      "contentHash": "fef5cb27ad7e37d244742d4aaefe5df098a2a43ed7af2c9f4008495153d7495e",
+      "literalHash": "5706a0d97b9568e24f09993b3649a27caff18d3d42f80c17e76e7dc2f821773a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal v notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/EditorSection.tsx",
+      "contentHash": "7a90c0ed92bc537dd4a6ebb38597b0ab41a92eaed7b5f1a2a8f85b9e2e044894",
+      "literalHash": "be382b9358cbf2716e0fd71cc2a9e4fcdccbb6476be34186679c3e2f400fbc06",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal H notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/EditorSection.tsx",
+      "contentHash": "7a90c0ed92bc537dd4a6ebb38597b0ab41a92eaed7b5f1a2a8f85b9e2e044894",
+      "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Literal SHA-256 notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/EditorSection.tsx",
+      "contentHash": "7a90c0ed92bc537dd4a6ebb38597b0ab41a92eaed7b5f1a2a8f85b9e2e044894",
+      "literalHash": "89ec849884d6d4fac3c6d0f0aa42c741e1149eb3af9d03cbc7ab8bfd77cda4b7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal GitHub notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/EvidenceSection.tsx",
+      "contentHash": "2756c7ad6e567f7dcd6b4e85dae9ceb64956685d5297994909c53b6673d12734",
+      "literalHash": "bbd07c4fc02c99b97124febf42c7b63b5011c0df28d409fbb486b5a9d2e615ea",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal SHA-256 notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/ExtensionSection.tsx",
+      "contentHash": "ab13cb13e01dd46dd153c16f36e38793effb62b39a2be88617c2281841c12101",
+      "literalHash": "66fe86c9b24309a49a2c908886d520e5a4d67daee9d7a258f4e610ba9b3e48ec",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Literal SHA-256 notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/ExtensionSection.tsx",
+      "contentHash": "ab13cb13e01dd46dd153c16f36e38793effb62b39a2be88617c2281841c12101",
+      "literalHash": "54076fb63ebd91c292dcc8c6c82fd8ce8ff488f8a3b280a62800e0fc2caaa52f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal v notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/Extensions.tsx",
+      "contentHash": "7e207ad6c276be38cef05a0169bcf95a3dfd9e5b865ba51047c6cf8b3757a800",
+      "literalHash": "66fe86c9b24309a49a2c908886d520e5a4d67daee9d7a258f4e610ba9b3e48ec",
+      "count": 6,
+      "category": "machine-contract",
+      "reason": "Literal SHA-256 notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/Extensions.tsx",
+      "contentHash": "7e207ad6c276be38cef05a0169bcf95a3dfd9e5b865ba51047c6cf8b3757a800",
+      "literalHash": "79683ea82a065031227b82b809c8e3aa3375674536e917bc1cea447929c9d16b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal SHA-256 notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/Extensions.tsx",
+      "contentHash": "7e207ad6c276be38cef05a0169bcf95a3dfd9e5b865ba51047c6cf8b3757a800",
+      "literalHash": "7513b9e7ccc10366acd9dec9bf7e0900ce5e53380d7c48b04c7fffb31a28d67b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal v notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/Extensions.tsx",
+      "contentHash": "7e207ad6c276be38cef05a0169bcf95a3dfd9e5b865ba51047c6cf8b3757a800",
+      "literalHash": "0fcfe61a329b63d070b6359853d6e5436935a83b1b6c0c944fb3ec7a2b99717a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal v notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/Extensions.tsx",
+      "contentHash": "7e207ad6c276be38cef05a0169bcf95a3dfd9e5b865ba51047c6cf8b3757a800",
+      "literalHash": "54076fb63ebd91c292dcc8c6c82fd8ce8ff488f8a3b280a62800e0fc2caaa52f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal v notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/Interactive.tsx",
+      "contentHash": "947c263bb12004a0cbf124b1bd1ce5774aabbcc1d4c7205f44974ca4a2439dd7",
+      "literalHash": "b6393b6a0bc93888a508dd9a7f56b4f3365a1040b0a90a5ddc4adb44079f9a36",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Literal USD notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/Interactive.tsx",
+      "contentHash": "947c263bb12004a0cbf124b1bd1ce5774aabbcc1d4c7205f44974ca4a2439dd7",
+      "literalHash": "73453f43506c6580f8783c475d779a64bb0193434b64de9a697b28710cdb594f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal USDUSD notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/Manuscript.tsx",
+      "contentHash": "babc5bff896de87c1bb8b247423f64c0f367d80279dcf36a53c08ca5da029a0d",
+      "literalHash": "bae2f7be6944a82dbb0251b18deabd4bd5c3f6b0f4c2a7b1b3e33bc6e474e67b",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Literal B notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/Narrative.tsx",
+      "contentHash": "ba4c3eb2a4a91e0c08bac83c16b9e09e02dbfa72900b441c28b4e6461d4ad3d1",
+      "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal SHA-256 notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/mcp-approval/ProductionSection.tsx",
+      "contentHash": "1efec209b5f1d563c004764342abd7b0ada2b2551ae60849aeb01a8df9bea16d",
+      "literalHash": "46643ce09821cba71a7fa4567c57b270d7bfd4ee6b47c19f97cab0ada89027eb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Literal v notation on the approval display. Slot arguments and adjacent instructions remain separately checked. The unit, license, brand or technical identifier does not vary by language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/WorkflowExecutionGraph.tsx",
+      "contentHash": "808afe97ebd7c17f45c7389a072e50e9e2aaca7aaedc524485f9a34002f0f891",
+      "literalHash": "ea26a8d40be113cde36e83c067e3d7ad47176cb039d93e03bfff2d5ef2c46edc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS classes interpolated only into status.className, independent of the status label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/WorkflowExecutionGraph.tsx",
+      "contentHash": "808afe97ebd7c17f45c7389a072e50e9e2aaca7aaedc524485f9a34002f0f891",
+      "literalHash": "92c592feb6f49c1d92da87f61bc18a81f61abdfb0c74015721dc0389fe5270b2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS classes interpolated only into status.className, independent of the status label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "20ead6431bb8752bde2fd4ee64d5579e0ccbe0271c3ce21c76cd0c5bc09d7260",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "9e71387e9a9a36e06a08fa6ee152fde892d508585e5a3cdc3afed6a93c8d400e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "6a5e8feab00e6733a360a2a7555eabb0586047189e0c46befb40dc296f4652e8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "1b05e65414e7f65d31626afe55c6220f919a8ab9e0b48fbbf24b930c66a36ed1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "dca2661a6c6a398691fce4ec46b5f10f934751ae598085001a0a0e65426de501",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "c22bef221f26c69f8b2816208f3bc7e35237d42b90fb7413b4590b0972575836",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "89ab38ab9e27aaae710167bccbd892f309be4fce7c0700947ad827ca19ade9e0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "5d5f521c20c16728a11e839d1ad937ba482f81235beee131c9d61a90c7360ee2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "1a46d75f486ce49f0c387ceea818aeee383bce8108f885556416d7b18df8dfa4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/settings/prompt/workflow-helpers.ts",
+      "contentHash": "2a0fee810f738de9f6a886d4dfa089ffb51c980e14c8be0c2228bc535164f9a3",
+      "literalHash": "35371a72052ffe2eca4c6efbb64c5c0931d0b9c52a0f1ac90f45357d3bb293c0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Workflow save target discriminator used as an option value. saveTargetPresetLabel renders the label independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/approval-unit-identities-20261221.json",
+          "sha256": "7ce888b0b83db194f1a51d9e4b70c861d011ef0b2fc7204793213bed47e7ce75"
+        },
+        {
+          "path": "src/components/settings/prompt/WorkflowEditor.tsx",
+          "sha256": "6da0192bdb403a4f72c3e04ba36ec3b72d80cda1b0830f0e594ba4af5d48c0f8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "c79fa1f00b3f6faba1b2da9ab21583c1a6c4ac463fde9261ca1ee71121adf46b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "10c43edc09e5823280f828d39a34ed1a4d4d667337d3beb0dab50d91e847eb09",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "f5786adfa3370a38ca313af722069f4b5ee2f7a16c7c5a1aa632bdd647ab381a",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "b66d501feede020edb633a9366b0043f54a31438a7da30e296bebbe90e304b24",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "b24303b68af03c6816649cfa71dc4afdc4ff938a065377c6208f527ceafe88f0",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "759d69960f077b942ca64fe45960318760ced9e5b30da3657a6dc36b2049f8e9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "7852e346210e173b4e6e37ba936264e19748cd4873857d62807884c25cd9f9e2",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "67668c58a62562eb212e5afe57de6a5dfa04f5fedf409a1a32f69324cfc79843",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "0c13c0e7e17477d121362c43b9fa93f8332ce043a13fdeea0ae8dfef90795f60",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/catalog.json",
+      "contentHash": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7",
+      "literalHash": "185346a33d9d46c814d7a1ee845f886b51ef4c193bbde51b45e4787300bef553",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Tidewake Town example listing. Its author supplied the title, summary, features and story warnings in the declared source language. Gallery controls, language and warning labels are localized separately.",
+      "evidence": [
+        {
+          "path": "src/components/community/CommunityPrototypeGallery.tsx",
+          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/tidewake-town/media/manifest.json",
+      "contentHash": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8",
+      "literalHash": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Original AI Town example art pack. All 18 slots match the frozen prototype by artifact key, image bytes, hash, media type and dimensions. Its authored names, descriptions and artwork remain original.",
+      "evidence": [
+        {
+          "path": "public/prototypes/tidewake-town/release.storyforge-product.json",
+          "sha256": "e09f8a7c6dc33f73e83586c14c8237935b9eb059f2ce6d44d369a4e0e6ef97ea"
+        },
+        {
+          "path": "public/prototypes/catalog.json",
+          "sha256": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/README.md",
+          "sha256": "880895311b2bfbd0710530e39c2c0bec7ac4bd607991eb09318acceed9b1e29c"
+        }
+      ]
+    },
+    {
+      "file": "public/prototypes/tidewake-town/media/README.md",
+      "contentHash": "880895311b2bfbd0710530e39c2c0bec7ac4bd607991eb09318acceed9b1e29c",
+      "literalHash": "880895311b2bfbd0710530e39c2c0bec7ac4bd607991eb09318acceed9b1e29c",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Companion notes for the same authored prototype art pack. This file documents the original scene assets and their rights, separate from shared import controls, the library, and the community license.",
+      "evidence": [
+        {
+          "path": "public/prototypes/tidewake-town/release.storyforge-product.json",
+          "sha256": "e09f8a7c6dc33f73e83586c14c8237935b9eb059f2ce6d44d369a4e0e6ef97ea"
+        },
+        {
+          "path": "public/prototypes/catalog.json",
+          "sha256": "89dfea73940b81176d6a68b2c60d85e02a9aa4c84c138cca1d34d08315591ab7"
+        },
+        {
+          "path": "public/prototypes/tidewake-town/media/manifest.json",
+          "sha256": "4914701fbac9792da35e4a713a2ee28bc5a9c8d86820e975777687c76ead6ba8"
+        }
+      ]
     }
   ]
 }
