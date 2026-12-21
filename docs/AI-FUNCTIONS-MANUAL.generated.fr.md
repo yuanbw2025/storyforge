@@ -445,8 +445,8 @@ Appels non classés : 1. Appels avec une catégorie dynamique : 52.
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
 | `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:558` |
-| `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
-| `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
+| `chapter.content` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
+| `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:46`<br/>`src/lib/generation/chapter-generation-node.ts:49` |
 | `chapter.deai` | `src/components/editor/ChapterEditor.tsx:2008` |
 | `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1984` |
 | `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1973` |
@@ -637,4 +637,4 @@ L’état des trois volets ne consulte que les preuves formelles de l’ordonnan
 
 ---
 
-Généré à partir du commit `786a70673`
+Généré à partir du commit `cfe971afc`
