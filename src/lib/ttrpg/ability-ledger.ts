@@ -1,12 +1,12 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value.js"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value.js"
 import type {
   TtrpgAbilityDefinitionV2,
   TtrpgAbilityRuntimeStateV2,
   TtrpgResetTriggerV2,
   TtrpgUsagePoolStateV2,
   RulePackV1,
-} from '../types'
+} from '../types/ttrpg-product.js'
 
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 const RESET_TRIGGERS = new Set<TtrpgResetTriggerV2>([
