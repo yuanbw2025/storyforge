@@ -459,7 +459,7 @@ async function executeTextOpenWorldActionAsV1(
   }
   const baseStateHash = await hashProductRuntimeStateV1(state)
   if (input.expectedBaseStateHash != null && input.expectedBaseStateHash !== baseStateHash) {
-    fail('确认基线已变化，请刷新当前状态后重新确认')
+    fail(new SfProjectCopyText('/source_324f1a926aba0f5cfd5e0f43', '确认基线已变化，请刷新当前状态后重新确认'))
   }
   const projection = parseTextOpenWorldSessionProjectionV1(state.textOpenWorld)
   assertTextOpenWorldVNextProjectionBindingV1(projection, binding)

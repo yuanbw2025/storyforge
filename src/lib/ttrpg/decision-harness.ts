@@ -219,7 +219,7 @@ export async function readTtrpgDecisionCandidateV1<T>(input: { scope: WorkspaceS
 export function assertReviewedTtrpgCandidateV1(saved: { candidate: { candidateHash: string }; snapshot: AgentRunSnapshotV1 }, input: TtrpgCandidateReviewV1) {
   const reviewed = input.expectedCandidate
   if (reviewed && (saved.candidate.candidateHash !== reviewed.hash || saved.snapshot.projection.lastSequence !== reviewed.lastSequence))
-    fail('主持候选确认期间已变化')
+    fail(new SfProjectCopyText('/source_e420af2de683de483d6e13c7', '主持候选确认期间已变化'))
 }
 
 export async function rejectTtrpgDecisionV1(input: TtrpgCandidateReviewV1 & { kind: string }) {
@@ -233,7 +233,7 @@ export async function rejectReviewedTtrpgCandidateV1(input: TtrpgCandidateReview
   let { snapshot } = saved
   const step = snapshot.projection.steps[candidateStepId]
   if (step?.confirmation !== 'reject') {
-    if (step?.status !== 'awaiting_confirmation') fail('候选当前不等待确认')
+    if (step?.status !== 'awaiting_confirmation') fail(new SfProjectCopyText('/source_d6fc841e0632dee61b499e27', '候选当前不等待确认'))
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: candidateStepId, candidateHash: saved.candidate.candidateHash, decision: 'reject',
     }, input.assertRunCommit)

@@ -1659,9 +1659,7 @@ export function parseTextAdventureQuestScriptArtifactV2(input: {
       if (mode === 'check' && (!abilityKey || !abilityKeys.has(abilityKey) || difficulty == null
         || costlySuccessFloor == null || costlySuccessFloor >= difficulty)) {
         fail(
-          `mainObjectiveScripts[${objectiveIndex}].alternatives[${alternativeIndex}] check resolution `
-          + `必须绑定已登记能力与有效难度区间: abilityKey=${String(abilityKey)}, `
-          + `difficulty=${String(difficulty)}, costlySuccessFloor=${String(costlySuccessFloor)}`,
+          ((p0, p1, p2, p3, p4) => new SfProjectCopyText('/source_6b80f4b52356fa4a9ce6c2de', `mainObjectiveScripts[${p0}].alternatives[${p1}] check resolution ` + `必须绑定已登记能力与有效难度区间: abilityKey=${p2}, ` + `difficulty=${p3}, costlySuccessFloor=${p4}`, { p0, p1, p2, p3, p4 }))(sfCopyParameter(objectiveIndex), sfCopyParameter(alternativeIndex), sfCopyParameter(String(abilityKey)), sfCopyParameter(String(difficulty)), sfCopyParameter(String(costlySuccessFloor))),
         )
       }
       const parsed = {

@@ -1,3 +1,4 @@
+import { captureProjectCopyParameter as copyArgument } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, ProjectCopyDiagnosticError as LocalizedConflictError } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -198,7 +199,7 @@ export async function deriveNovelToWorld(
     worldGroupId: null,
   })
   if (!freshness.fresh) {
-    throw new NovelWorldDerivationConflictError(`[derivation] 捕获期间源作品发生变化：${freshness.changedTables.join('、') || '未知表'}`)
+    throw new NovelWorldDerivationConflictError(((p0) => new SfProjectCopyText('/source_3db13feef2f10882b26ab3b4', `[derivation] 捕获期间源作品发生变化：${p0}`, { p0 }))(copyArgument(freshness.changedTables.join('、') || new SfProjectCopyText('/source_cbcae8de19b55f1df9527b23', '未知表'))))
   }
 
   let targetProjectId: number | null = null

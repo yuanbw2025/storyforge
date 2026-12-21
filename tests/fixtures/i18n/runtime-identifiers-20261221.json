@@ -203,7 +203,7 @@
     },
     {
       "file": "src/lib/agent/run/chapter-post-adoption-durable.ts",
-      "sha256": "2ed529495d91311975a04c26f11c8684cb410383a6b5032f4b9e73d3423b0a44",
+      "sha256": "d8d1939512922b1f37a7e3bc284a3527332567e6892246042705e163472f1dba",
       "matches": [
         [
           64,
@@ -1313,7 +1313,7 @@
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
-      "sha256": "9eb8226ac71a97270e10e02f86d2fcb80199dea1a54689ba8586e0bf43edc929",
+      "sha256": "61357bbd3d6c970cd313c041a29af692ba256cab172fa250fbe61daf7f5f4d03",
       "matches": [
         [
           125,

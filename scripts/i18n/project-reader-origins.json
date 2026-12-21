@@ -199,7 +199,7 @@
     },
     {
       "path": "src/lib/open-world/creator-artifact-edit.ts",
-      "sha256": "9eb8226ac71a97270e10e02f86d2fcb80199dea1a54689ba8586e0bf43edc929"
+      "sha256": "61357bbd3d6c970cd313c041a29af692ba256cab172fa250fbe61daf7f5f4d03"
     },
     {
       "path": "src/lib/open-world/creator-artifact-repair.ts",
@@ -295,7 +295,7 @@
     },
     {
       "path": "src/lib/open-world/runtime-ai-execution.ts",
-      "sha256": "361ec9797b106937ce5c9c7ff890e23dab7134197c2be26879700310a8157ac9"
+      "sha256": "795deedeba87a1f5b5e30338f00827efe32f6113b296dc2c82d8e716db762268"
     },
     {
       "path": "src/lib/open-world/runtime-commands.ts",
@@ -3760,36 +3760,36 @@
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_e0e46e25c34fd29d41c8937a",
-      "start": 129423,
-      "end": 129435
+      "start": 129482,
+      "end": 129494
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_132ca55698342822b562bb76",
-      "start": 149777,
-      "end": 149788
+      "start": 149836,
+      "end": 149847
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_a757cf6183bc9c25d9dcf99c",
-      "start": 172266,
-      "end": 172278
+      "start": 172325,
+      "end": 172337
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_e8f44e318ca7e142f8c97768",
-      "start": 192143,
-      "end": 192157
+      "start": 192202,
+      "end": 192216
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b632174f0e0d397c2f217d88",
-      "start": 197588,
-      "end": 197599
+      "start": 197647,
+      "end": 197658
     },
     {
       "file": "src/lib/open-world/creator-artifact-repair.ts",

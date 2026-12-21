@@ -1,3 +1,4 @@
+import { captureProjectCopyParameter as copyArgument } from '../../i18n/project-copy-value'
 import { situationCaptionSlotsV1, verifiedInstructionReadV1 } from './open-context-instructions'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -48,7 +49,7 @@ export async function reviewTtrpgOpenDeliveredSituationV1(input: {
   const planned = planTtrpgOpenSituationReferenceNeedsV1({ template: review.proposal.template, personalizationSourceKeys: review.proposal.personalizationSourceKeys,
     basis, resources, availableSuffixes: new Set(delivered.keys()) })
   const references = planned.map(({ suffix, ...reference }) => {
-    const evidence = delivered.get(suffix) ?? p.fail('局势引用的正文未在本次完整交付：' + reference.kind + ':' + reference.ref)
+    const evidence = delivered.get(suffix) ?? p.fail(((p0, p1) => new SfForwardedCopy2('/source_0a9282472dfb0de829ebee6c', `局势引用的正文未在本次完整交付：${p0}:${p1}`, { p0, p1 }))(copyArgument(reference.kind), copyArgument(reference.ref)))
     return { ...reference, ...evidence }
   })
   return { review, references }

@@ -790,7 +790,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
   let { snapshot } = saved;
   const { candidate } = saved;
   if (input.expectedCandidate && (candidate.candidateHash !== input.expectedCandidate.hash
-    || snapshot.projection.lastSequence !== input.expectedCandidate.lastSequence)) fail("主持候选确认期间已变化");
+    || snapshot.projection.lastSequence !== input.expectedCandidate.lastSequence)) fail(new SfProjectCopyText('/source_e420af2de683de483d6e13c7', "主持候选确认期间已变化"));
   const priorAdoption = snapshot.events.find(
     (event) => event.type === "runtime.candidate.adopted",
   );

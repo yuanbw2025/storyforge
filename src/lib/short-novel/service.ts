@@ -462,13 +462,13 @@ export async function publishShortNovelReleaseV1(input: {
   const contentHash = await hashCanonicalValue(manifest)
   return db.transaction('rw', scopeTransactionTables(db.shortNovelProductions, db.creationReleases, db.chapters, db.outlineNodes), async () => {
     const current = await db.shortNovelProductions.where('workId').equals(input.scope.workId).first()
-    if (!current?.id || current.revision !== input.expectedRevision) throw new ShortNovelPublicationConflictError('[short-novel] 发布期间生产状态发生变化')
+    if (!current?.id || current.revision !== input.expectedRevision) throw new ShortNovelPublicationConflictError(new ProjectCopyText('/source_d1d9fc83a1f62bce63cbc063', '[short-novel] 发布期间生产状态发生变化'))
     if (await readShortNovelSourceGuardV1(input.scope) !== sourceGuard
       || (input.expectedWorkUpdatedAt !== undefined && (await db.works.get(input.scope.workId))?.updatedAt !== input.expectedWorkUpdatedAt)) {
-      throw new ShortNovelPublicationConflictError('[short-novel] 发布期间手稿发生变化')
+      throw new ShortNovelPublicationConflictError(new ProjectCopyText('/source_e061e5ccf419bf66dee27fc7', '[short-novel] 发布期间手稿发生变化'))
     }
     const currentLatest = await db.creationReleases.where('[workId+productKind+version]').equals([input.scope.workId, 'short-novel', version]).first()
-    if (currentLatest) throw new ShortNovelPublicationConflictError('[short-novel] 发布版本发生并发冲突')
+    if (currentLatest) throw new ShortNovelPublicationConflictError(new ProjectCopyText('/source_e3f5626ab289d694f84f2fdb', '[short-novel] 发布版本发生并发冲突'))
     if (input.assertCommitAuthority) await input.assertCommitAuthority()
     const row: CreationReleaseV1 = { projectId: input.scope.projectId, worldId: input.scope.worldId, workId: input.scope.workId, productKind: 'short-novel', version, label: input.label?.trim() || `${snapshot.work.title} v${version}`, parentReleaseId: latest?.id ?? null, sourceRevision: production.revision, manifestJson, contentHash, createdAt: now }
     const id = await db.creationReleases.add(row) as number

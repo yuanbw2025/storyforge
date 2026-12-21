@@ -112,7 +112,7 @@ export async function recordAgentRunArtifactV1(input: {
       fail('runtime-owner', new SfProjectCopyText("/source_ef00445e34cb233375495f19",'运行实例 owner 与 artifact 参数不一致'))
     }
     if (input.expectedLastSequence != null && snapshot.projection.lastSequence !== input.expectedLastSequence) {
-      fail('sequence-conflict', '运行已被其它执行者推进，请刷新后重试')
+      fail('sequence-conflict', new SfProjectCopyText('/source_c2afadf5427088f7d3d992a0', '运行已被其它执行者推进，请刷新后重试'))
     }
     let artifact = await db.agentRunArtifacts
       .where('[projectId+artifactKind+contentHash]')
