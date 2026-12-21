@@ -1,8 +1,10 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { afterEach, describe, expect, it } from 'vitest'
 import { usePromptStore } from '../../src/stores/prompt'
 import { CORE_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-core'
 import { buildChapterContentRequestV1, buildContinueRequestV1 } from '../../src/lib/ai/adapters/chapter-adapter'
-import { observeProseLengthV1, parseProseLengthObservationV1, proseLengthExpectationV1 } from '../../src/lib/prose/length-observation'
+import { presentProseLengthMessageV1, observeProseLengthV1, parseProseLengthObservationV1, proseLengthExpectationV1 } from '../../src/lib/prose/length-observation'
 import { hashCanonicalValue } from '../../src/lib/agent/run/hash'
 
 const original = usePromptStore.getState()
@@ -178,4 +180,17 @@ describe('LFQ6 · 作者明确篇幅与实际模板一致', () => {
     expect(parsed).toEqual(legacy)
     expect(await hashCanonicalValue(parsed)).toBe('d2d44fcd9d6bb401ca8f91613c394fe0310c71674e264c59ab970a2509362a47')
   })
+})
+
+it.each(SUPPORTED_LOCALES)('presents the frozen word count and status without editing the observation in %s', async locale => {
+  await prepareProjectCopyLocale(locale)
+  for (const [count, finish] of [[3, 'stop'], [1030, 'stop'], [400, 'length']] as const) {
+    const row = observeProseLengthV1('字'.repeat(count), proseLengthExpectationV1('只写600字。'), finish)
+    const original = structuredClone(row)
+    const message = presentProseLengthMessageV1(row, locale)
+    expect(message).toContain(String(count))
+    expect(message === original.message).toBe(locale === 'zh-CN')
+    expect(presentProseLengthMessageV1({ ...row, message: 'archived' }, locale)).toBe('archived')
+    expect(parseProseLengthObservationV1(row)).toEqual(original)
+  }
 })

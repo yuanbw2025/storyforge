@@ -1,5 +1,5 @@
 import { getProjectCopy } from '../../i18n/project-copy-browser'
-import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { formatProjectCopyText, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { readChapterOrganizationInstructionLocaleV1, type ChapterOrganizationInstructionLanguageV1 } from '../../i18n/chapter-organization-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -483,9 +483,16 @@ export function parseChapterOrganizationOutput(input: {
     budget: input.budget,
   }
   if (input.strictModelOutput) {
-    const labels = ['状态', '事实', '物品', '年表', '关系', '伏笔']
+    const labels = [
+      new ProjectCopyText('/source_e0a17c9963046f3ca48d2f61', '状态'),
+      new ProjectCopyText('/source_932ec54e1387791214fa40a8', '事实'),
+      new ProjectCopyText('/source_ab42f07de8c8c114c5faf0ea', '物品'),
+      new ProjectCopyText('/source_b75f60b492f47cc56ebae798', '年表'),
+      new ProjectCopyText('/source_e29c6b2a2801e659afab62a6', '关系'),
+      new ProjectCopyText('/source_be43b8623bc39d80e135142e', '伏笔'),
+    ]
     for (const [index, key] of CHAPTER_ORGANIZATION_MODEL_ARRAYS_V1.entries()) {
-      if ((root[key] as unknown[]).length !== candidate[key].length) throw ((sfErrorP02) => new SfProjectCopyError("/source_c93bd677b9f661cbd54fa518", `${sfErrorP02}候选没有全部通过目标与正文逐字证据校验；原始返回未作删减，不会静默丢弃条目。`, {p0: sfErrorP02}))(`${(labels[index])}`)
+      if ((root[key] as unknown[]).length !== candidate[key].length) throw ((sfErrorP02) => new SfProjectCopyError("/source_c93bd677b9f661cbd54fa518", `${sfErrorP02}候选没有全部通过目标与正文逐字证据校验；原始返回未作删减，不会静默丢弃条目。`, {p0: sfErrorP02}))(labels[index])
     }
     const storyline = root.storyline as Record<string, unknown[]>
     if (['progress', 'crossings', 'newArcs'].some(key => storyline[key].length !== (candidate.storyline?.[key as keyof StorylineAnalysisCandidates]?.length ?? 0))) throw new SfProjectCopyError("/source_0ddedc57fa3953594be91e84", '故事线候选没有全部通过闭集与正文逐字证据校验；不会静默丢弃条目。')

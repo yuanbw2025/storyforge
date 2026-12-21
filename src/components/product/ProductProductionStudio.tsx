@@ -1,3 +1,4 @@
+import { presentCompatibilityReasonsV1 } from '../../lib/product-production/compatibility'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { projectUiFailure, projectUiMessageText, type ProjectUiMessage } from '../../i18n/project-message-state'
 import { projectCapabilityIssueTextV1 } from '../../i18n/capability-readiness-copy'
@@ -1492,9 +1493,9 @@ export default function ProductProductionStudio(props: {
     const result = blockerTaskKey === 'p8.catalog.items-rewards'
       ? await readTextOpenWorldItemRewardRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as ItemRewardRepairSectionV1 })
       : blockerTaskKey === 'p8.catalog.crafting-economy'
-        ? await readTextOpenWorldCraftingEconomyRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as CraftingEconomyRepairSectionV1 })
+        ? await readTextOpenWorldCraftingEconomyRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as CraftingEconomyRepairSectionV1, locale: lang })
         : blockerTaskKey === 'p8.catalog.npc-runtime'
-          ? await readTextOpenWorldNpcRuntimeRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as NpcRuntimeRepairSectionV1 })
+          ? await readTextOpenWorldNpcRuntimeRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as NpcRuntimeRepairSectionV1, locale: lang })
           : blockerTaskKey === 'p9.scene-scripts'
             ? await readTextOpenWorldSceneScriptsRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as SceneScriptsRepairSectionV1, locale: lang })
             : await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...selectors, section: activeRepairCandidateSection as QuestFinalizeRepairSectionV1 })
@@ -2386,7 +2387,7 @@ export default function ProductProductionStudio(props: {
               props.onPublished?.('text-open-world')
             }}
           />}
-        {compatibility && <section className="mt-5 rounded border border-border bg-bg-elevated p-5" data-testid="product-production-compatibility"><div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold">{productText('production769')}</h2><strong className={`text-[10px] ${compatibility.level === 'compatible' ? 'text-success' : compatibility.level === 'breaking' ? 'text-error' : 'text-accent'}`}>{compatibility.level === 'compatible' ? productText('production770') : compatibility.level === 'breaking' ? productText('production771') : productText('production772')}</strong></div><p className="mt-2 text-[10px] leading-5 text-text-muted">{compatibility.fromBuildNumber == null ? productText('production773') : `Build #${compatibility.fromBuildNumber} → #${compatibility.toBuildNumber} · ${compatibility.migrationPolicy}`}</p><ul className="mt-3 grid gap-1 text-[10px] text-text-muted">{compatibility.reasons.map(reason => <li key={reason}>· {reason}</li>)}</ul>{compatibility.level === 'breaking' && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">{productText('production774')}</p>}</section>}
+        {compatibility && <section className="mt-5 rounded border border-border bg-bg-elevated p-5" data-testid="product-production-compatibility"><div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold">{productText('production769')}</h2><strong className={`text-[10px] ${compatibility.level === 'compatible' ? 'text-success' : compatibility.level === 'breaking' ? 'text-error' : 'text-accent'}`}>{compatibility.level === 'compatible' ? productText('production770') : compatibility.level === 'breaking' ? productText('production771') : productText('production772')}</strong></div><p className="mt-2 text-[10px] leading-5 text-text-muted">{compatibility.fromBuildNumber == null ? productText('production773') : `Build #${compatibility.fromBuildNumber} → #${compatibility.toBuildNumber} · ${compatibility.migrationPolicy}`}</p><ul className="mt-3 grid gap-1 text-[10px] text-text-muted">{presentCompatibilityReasonsV1(compatibility, lang).map(reason => <li key={reason}>· {reason}</li>)}</ul>{compatibility.level === 'breaking' && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">{productText('production774')}</p>}</section>}
         <section className="mt-5 rounded border border-border bg-bg-elevated p-5" data-testid="product-production-version-history">
           <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-semibold">{productText('production775')}</h2><span className="text-[9px] text-text-muted">{productText('production776')}</span></div>
           <div className="mt-4 grid gap-2 lg:grid-cols-2">

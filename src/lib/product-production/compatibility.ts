@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { ProductBuildCompatibilityReportV1, AnyProductRuntimePackage } from '../types'
@@ -109,6 +110,36 @@ function validateRef(ref: RuntimePackageBuildRefV1, label: string | SfProjectCop
   }
 }
 
+const initialReason = new SfProjectCopyText('/source_b9546b56444a35b4ddbb3cc2', '首个 Build 没有需要迁移的旧存档。')
+
+function compatibilityReasons(
+  removedStableKeys: readonly string[], changedStableKeys: readonly string[], addedStableKeys: readonly string[], exactPackage: boolean,
+): SfProjectCopyText[] {
+  if (removedStableKeys.length || changedStableKeys.length) {
+    const reasons: SfProjectCopyText[] = []
+    if (removedStableKeys.length) reasons.push(new SfProjectCopyText('/source_d3b0fa9727403902b151a7e3', `删除了 ${removedStableKeys.length} 个存档稳定键。`, { p0: String(removedStableKeys.length) }))
+    if (changedStableKeys.length) reasons.push(new SfProjectCopyText('/source_d1b743a210c02e684718df63', `改变了 ${changedStableKeys.length} 个既有规则/状态稳定键。`, { p0: String(changedStableKeys.length) }))
+    reasons.push(new SfProjectCopyText('/source_d35a1368860f55e30f94f35f', '旧存档必须继续固定在旧 packageHash，不能静默迁移。'))
+    return reasons
+  }
+  if (exactPackage) return [new SfProjectCopyText('/source_9d6d9b038de8499ec6a51d78', 'RuntimePackage 未变化，旧存档可继续使用同一 packageHash。')]
+  if (addedStableKeys.length) return [new SfProjectCopyText('/source_6bd71133616e959bf4d32ba4', `仅新增 ${addedStableKeys.length} 个稳定键，既有规则/状态语义未变化。`, { p0: String(addedStableKeys.length) })]
+  return [new SfProjectCopyText('/source_2d7efb2e10026c372dae0934', '变化只涉及不进入存档语义的表现内容。')]
+}
+
+// The stored report is hashed. Only render explanations which still agree with
+// the original package identities, stable key changes and ordered reasons.
+export function presentCompatibilityReasonsV1(report: ProductBuildCompatibilityReportV1, locale: LangCode): string[] {
+  const { removedStableKeys, changedStableKeys, addedStableKeys, reasons } = report
+  if (!Array.isArray(reasons)) return []
+  if (![removedStableKeys, changedStableKeys, addedStableKeys].every(Array.isArray)) return reasons
+  const labels = report.fromBuildNumber === null ? [initialReason]
+    : compatibilityReasons(removedStableKeys, changedStableKeys, addedStableKeys, report.fromPackageHash === report.toPackageHash)
+  return labels.length === reasons.length && labels.every((label, i) => label.original === reasons[i])
+    ? labels.map(label => label.formatNative(locale))
+    : reasons
+}
+
 export async function createProductBuildCompatibilityReportV1(input: {
   previous: RuntimePackageBuildRefV1 | null
   current: RuntimePackageBuildRefV1
@@ -122,7 +153,7 @@ export async function createProductBuildCompatibilityReportV1(input: {
       toBuildNumber: input.current.buildNumber, toPackageHash: input.current.packageHash,
       addedStableKeys: [...stableValues(input.current.runtimePackage).keys()].sort(),
       removedStableKeys: [], changedStableKeys: [], unchangedStableKeyCount: 0,
-      migrationPolicy: 'initial-session' as const, reasons: ['首个 Build 没有需要迁移的旧存档。'],
+      migrationPolicy: 'initial-session' as const, reasons: [initialReason.original],
     }
     return { ...core, reportHash: await hashProductProductionValueV2(core) }
   }
@@ -139,17 +170,7 @@ export async function createProductBuildCompatibilityReportV1(input: {
   const level = breaking ? 'breaking' as const : 'compatible' as const
   const migrationPolicy = breaking ? 'pin-old-save' as const
     : exactPackage ? 'identity' as const : addedStableKeys.length ? 'additive' as const : 'identity' as const
-  const reasons = breaking
-    ? [
-        removedStableKeys.length ? `删除了 ${removedStableKeys.length} 个存档稳定键。` : '',
-        changedStableKeys.length ? `改变了 ${changedStableKeys.length} 个既有规则/状态稳定键。` : '',
-        '旧存档必须继续固定在旧 packageHash，不能静默迁移。',
-      ].filter(Boolean)
-    : exactPackage
-      ? ['RuntimePackage 未变化，旧存档可继续使用同一 packageHash。']
-      : addedStableKeys.length
-        ? [`仅新增 ${addedStableKeys.length} 个稳定键，既有规则/状态语义未变化。`]
-        : ['变化只涉及不进入存档语义的表现内容。']
+  const reasons = compatibilityReasons(removedStableKeys, changedStableKeys, addedStableKeys, exactPackage).map(text => text.original)
   const core = {
     schema: 'storyforge.product-build-compatibility' as const, version: 1 as const, level,
     fromBuildNumber: input.previous.buildNumber, fromPackageHash: input.previous.packageHash,

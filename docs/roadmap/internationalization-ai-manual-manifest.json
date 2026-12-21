@@ -2,7 +2,7 @@
   "schema": "storyforge.i18n.ai-manual.v1",
   "source": {
     "path": "docs/AI-FUNCTIONS-MANUAL.generated.md",
-    "sha256": "7ada013b8229b2fde03b50f650ac6b714818b8be83774de908c0bf16dac4d2a6"
+    "sha256": "3376040ed12e97e93b64630315f3f859fb46208c68db04970de2813856b23baa"
   },
   "generator": {
     "path": "scripts/i18n/project-ai-manual.mjs",
@@ -12,27 +12,27 @@
     {
       "locale": "en",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.en.md",
-      "sha256": "35dd9a83560830c49ca692d5101d631e31859553de4091834b5d30cbd8a2d32d"
+      "sha256": "f76a6802ae7f92a284a16376dae83dbf25d7d3f44910395f37fb26e5a9b958f7"
     },
     {
       "locale": "fr",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.fr.md",
-      "sha256": "e1cdcb0f16b65dc74a855dba4111fbea16459f8884c25bbdaf050a821659cd7c"
+      "sha256": "a1a6eb33081b9a162e11cd22550757574b156b6de3402ccd5a2cf7fb4230941f"
     },
     {
       "locale": "de",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.de.md",
-      "sha256": "1429ec652dd9298f387d593bce99857f6cb540c73ec8dc41bbb8c5c21d138558"
+      "sha256": "74585ffc80382322721b7e6a9664d8bdde96a155ea6be62ab9d2c3529ee87599"
     },
     {
       "locale": "it",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.it.md",
-      "sha256": "9fa686296991f3263a5c86789a443a254350cb62fc4c9f3dbec925cb9997ced9"
+      "sha256": "ecf7fb8e25d2187066bb0a6a7fa41f65886514feef225e9c2a1fa1b728193b82"
     },
     {
       "locale": "es",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.es.md",
-      "sha256": "19eb681347edc3f24b0dbe1b311a8f95536559a347d375dbfac69d5ef3a81f55"
+      "sha256": "bae20f54c7b596f632d577e71fe862813adf09891fa6d87519d259b56e5470b1"
     }
   ],
   "bindings": [
@@ -1902,7 +1902,7 @@
     {
       "start": 57467,
       "end": 59621,
-      "textHash": "10a92b8f3e25733440b049d749c8b8b92d691b813702330cc61be55c539234a9",
+      "textHash": "30389d769448ad3a5ed0320ecf600ec5ba8697cf73bb5227a2b826ea93aa9212",
       "reference": [
         "domain:project-source",
         "/source_7cd3df3487430363e526da3c"
@@ -2460,7 +2460,7 @@
     {
       "start": 83498,
       "end": 83524,
-      "textHash": "77f375c6f5d4284db5b25166f857c2bfa0fc7ab0c7d617506911cd84927b0fbf",
+      "textHash": "25cdc47b52902d1c8abdcd87740a7fff96832d29c70447fa1169a2ff6fba7354",
       "reference": [
         "domain:project-source",
         "/source_af404e9fdf9d11e8de99a047"

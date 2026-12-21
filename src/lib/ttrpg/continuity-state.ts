@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { stableRuntimeJsonV1 } from "../product/runtime-stable-json";
 import { hashProductProductionValueV2 } from "../product-production/hash";
@@ -20,6 +22,19 @@ export interface TtrpgContinuationRequestV2 {
   transitionKey: string;
   approvedBy: string;
   reuseMatchingTransition?: boolean;
+}
+
+// Authorization hashes use the original strings. Keep preview metadata out of both
+// the committed plan and the migrated state, even after the display language changes.
+type PreviewList = 'carried' | 'reset' | 'warnings'
+const previews = new WeakMap<TtrpgContinuationPlanV2, Record<PreviewList, ProjectCopyText[]>>()
+
+export function presentContinuationListV2(plan: TtrpgContinuationPlanV2, field: PreviewList, locale: LangCode): string[] {
+  const items = previews.get(plan)?.[field]
+  return plan[field].map((original, index) => {
+    const text = items?.[index]
+    return text?.original === original ? text.formatNative(locale) : original
+  })
 }
 
 export interface TtrpgContinuationPlanV2 {
@@ -162,9 +177,9 @@ export async function buildTtrpgContinuationStateV2(input: {
   const state = structuredClone(input.targetInitialState);
   const product = state.ttrpg!.product!;
   const continuity = state.ttrpg!.campaign!;
-  const carried: string[] = [];
-  const reset: string[] = [];
-  const warnings: string[] = [];
+  const carried: ProjectCopyText[] = [];
+  const reset: ProjectCopyText[] = [];
+  const warnings: ProjectCopyText[] = [];
   const targetPlayerKeys = new Set(
     input.targetCampaign.characterTemplates
       .filter((item) => item.role === "player")
@@ -220,7 +235,7 @@ export async function buildTtrpgContinuationStateV2(input: {
             updatedSequence: input.parentSequence,
           };
     });
-  carried.push("长期分场与活动/后备/退役编组");
+  carried.push(new ProjectCopyText('/source_42a655cbc3c230b482901d43', "长期分场与活动/后备/退役编组"));
 
   continuity.summary = parentContinuity.summary;
   continuity.activeSessionKey = null;
@@ -245,7 +260,7 @@ export async function buildTtrpgContinuationStateV2(input: {
       updatedSequence: input.parentSequence,
     },
   ];
-  carried.push("跨场摘要、权限记忆、补充包、世界演化与版本收据");
+  carried.push(new ProjectCopyText('/source_8a39776f9e58e392f477cbff', "跨场摘要、权限记忆、补充包、世界演化与版本收据"));
 
   // A new release always re-runs Session Zero. Existing consent is not inferred
   // from the old release, even when controller assignments can be copied.
@@ -263,7 +278,7 @@ export async function buildTtrpgContinuationStateV2(input: {
     changedBy: null,
     changedAtSequence: null,
   };
-  reset.push("Session Zero、安全边界、当前场景、行动历史与媒资队列");
+  reset.push(new ProjectCopyText('/source_94450c6cee22c58245e9b83f', "Session Zero、安全边界、当前场景、行动历史与媒资队列"));
 
   const mechanicsCompatible =
     sameContent ||
@@ -304,11 +319,11 @@ export async function buildTtrpgContinuationStateV2(input: {
           product.characterCustomizations.push(structuredClone(customization));
       }
     }
-    carried.push("兼容角色成长、车卡自定义与累计成长货币");
+    carried.push(new ProjectCopyText('/source_6b0acc4988f00c715ab5c234', "兼容角色成长、车卡自定义与累计成长货币"));
   } else {
-    reset.push("不兼容的数值成长与车卡自定义");
+    reset.push(new ProjectCopyText('/source_69188dcb15556426a03a1d83', "不兼容的数值成长与车卡自定义"));
     warnings.push(
-      "目标规则成长模型不同；旧成长保留在连续性记忆中，未伪造数值映射。",
+      new ProjectCopyText('/source_7d8f4685b6ef3e16298cf9f9', "目标规则成长模型不同；旧成长保留在连续性记忆中，未伪造数值映射。"),
     );
   }
 
@@ -346,7 +361,7 @@ export async function buildTtrpgContinuationStateV2(input: {
       ]),
     ];
     carried.push(
-      `${Object.keys(carriedItems).length} 个目标规则仍认识的物品实例`,
+      new ProjectCopyText('/source_a9534f16393edd12350e5017', `${Object.keys(carriedItems).length} 个目标规则仍认识的物品实例`, { p0: String(Object.keys(carriedItems).length) }),
     );
   }
 
@@ -374,7 +389,7 @@ export async function buildTtrpgContinuationStateV2(input: {
       product.abilityStates[stateKey] = structuredClone(ability);
     }
   }
-  carried.push("定义和次数策略未变化的技能使用次数/冷却");
+  carried.push(new ProjectCopyText('/source_675ed1e64a091e08e9d82d78', "定义和次数策略未变化的技能使用次数/冷却"));
 
   const targetConditions = new Set(
     input.targetRulePack.conditions.map((condition) => condition.key),
@@ -409,7 +424,7 @@ export async function buildTtrpgContinuationStateV2(input: {
       }
     }
   }
-  carried.push("目标规则仍定义的资源当前值与状态效果");
+  carried.push(new ProjectCopyText('/source_b6909ba09dfcc5c3298cb584', "目标规则仍定义的资源当前值与状态效果"));
 
   state.lastSequence = 0;
   const migratedStateHash = await hashProductProductionValueV2({
@@ -438,11 +453,13 @@ export async function buildTtrpgContinuationStateV2(input: {
     activeCharacterKeys: continuity.roster
       .filter((entry) => entry.status === "active")
       .map((entry) => entry.characterKey),
-    carried,
-    reset,
-    warnings,
+    carried: carried.map(text => text.original),
+    reset: reset.map(text => text.original),
+    warnings: warnings.map(text => text.original),
     migratedStateHash,
   };
   const planHash = await hashProductProductionValueV2(planWithoutHash);
-  return { state, plan: { ...planWithoutHash, planHash } };
+  const plan = { ...planWithoutHash, planHash };
+  previews.set(plan, { carried, reset, warnings });
+  return { state, plan };
 }

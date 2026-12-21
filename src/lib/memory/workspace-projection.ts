@@ -1,3 +1,4 @@
+import { projectCopyParts } from '../../i18n/project-copy-value'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyDomError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
@@ -452,7 +453,7 @@ function assertExactObjectKeys(
   const unknown = Object.keys(value).filter(key => !expectedSet.has(key))
   const missing = expected.filter(key => !Object.prototype.hasOwnProperty.call(value, key))
   if (unknown.length || missing.length) {
-    throw ((sfErrorP055, sfErrorP111, sfErrorP2) => new SfProjectCopyError("/source_b2aa699cd33c3a583ad8af30", `${sfErrorP055} 字段不匹配（未知: ${sfErrorP111}；缺少: ${sfErrorP2}）`, {p0: sfErrorP055, p1: sfErrorP111, p2: sfErrorP2}))(sfCopyParameter(label), `${(unknown.join(',') || '无')}`, `${(missing.join(',') || '无')}`)
+    throw ((sfErrorP055, sfErrorP111, sfErrorP2) => new SfProjectCopyError("/source_b2aa699cd33c3a583ad8af30", `${sfErrorP055} 字段不匹配（未知: ${sfErrorP111}；缺少: ${sfErrorP2}）`, {p0: sfErrorP055, p1: sfErrorP111, p2: sfErrorP2}))(sfCopyParameter(label), unknown.join(',') || new SfProjectCopyText('/source_764b0851069b349e4069086c', '无'), missing.join(',') || new SfProjectCopyText('/source_764b0851069b349e4069086c', '无'))
   }
 }
 
@@ -491,7 +492,7 @@ function parseStoredStringList(value: string | undefined, field: string | SfProj
 
 function strictNumber(value: unknown, field: string | SfProjectCopyFragment, integer = false): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || (integer && !Number.isInteger(value))) {
-    throw ((sfErrorP049, sfErrorP19) => new SfProjectCopyError("/source_bc688100c990ee1f02d4dad2", `${sfErrorP049} 必须是${sfErrorP19}`, {p0: sfErrorP049, p1: sfErrorP19}))(sfCopyParameter(field), `${(integer ? '非负整数' : '非负数字')}`)
+    throw ((sfErrorP049, sfErrorP19) => new SfProjectCopyError("/source_bc688100c990ee1f02d4dad2", `${sfErrorP049} 必须是${sfErrorP19}`, {p0: sfErrorP049, p1: sfErrorP19}))(sfCopyParameter(field), integer ? new SfProjectCopyText('/source_234e39dca364f5c9cdd90b90', '非负整数') : new SfProjectCopyText('/source_9d31357acb8a58a7cc884e0c', '非负数字'))
   }
   return value
 }
@@ -2193,9 +2194,9 @@ async function restoreWorkspaceFromSourceV1(
         return { projectId, report: cleanReport, reboundHarnessRunCount }
       }
       const sectionDetails = changedSections.length
-        ? `；差异分区:${changedSections.join(',')}`
+        ? new SfProjectCopyText('/source_259b2485b2d21dbaa7ff46a5', `；差异分区:${changedSections.join(',')}`, { p0: String(changedSections.join(',')) })
         : ''
-      throw ((sfErrorP04) => new SfProjectCopyError("/source_7cba10a21ea6ae44789a124a", `[memory-workspace] 恢复后回读核对未收敛，已撤销新项目${sfErrorP04}`, {p0: sfErrorP04}))(`${(details ? `（${details}${sectionDetails}）` : '')}`)
+      throw ((sfErrorP04) => new SfProjectCopyError("/source_7cba10a21ea6ae44789a124a", `[memory-workspace] 恢复后回读核对未收敛，已撤销新项目${sfErrorP04}`, {p0: sfErrorP04}))(details ? projectCopyParts(['（', details, sectionDetails, '）']) : '')
     }
     return { projectId, report, reboundHarnessRunCount: 0 }
   }

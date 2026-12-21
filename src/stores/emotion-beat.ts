@@ -1,3 +1,5 @@
+import type { LangCode } from '../i18n/catalog'
+import { formatProjectCopyText } from '../i18n/project-copy-value'
 import { ProjectCopyError } from '../i18n/project-copy-value'
 /**
  * 情感节拍卡 Store — 管理章节的情感节拍规划
@@ -40,7 +42,7 @@ interface EmotionBeatStore {
   deleteCard: (id: number, authority?: EmotionBeatWriteAuthority) => Promise<void>
 
   /** 构建用于 AI 注入的节拍卡文本 */
-  buildBeatContext: (chapterId: number) => string
+  buildBeatContext: (chapterId: number, locale?: LangCode) => string
 }
 
 // DB 中 beats 字段存 JSON 字符串，运行时是 EmotionBeat[]
@@ -174,19 +176,19 @@ export const useEmotionBeatStore = create<EmotionBeatStore>((set, get) => ({
     }
   },
 
-  buildBeatContext: (chapterId: number) => {
+  buildBeatContext: (chapterId: number, locale?: LangCode) => {
     const card = get().cards.find(c => c.chapterId === chapterId)
     if (!card || !card.beats.length) return ''
 
-    const parts: string[] = [`【本章情感节拍规划】`]
-    if (card.overallArc) parts.push(`整体弧线：${card.overallArc}`)
+    const parts: string[] = [formatProjectCopyText(locale, '/source_4e2d4a5e773fdd12cfd6f44a', `【本章情感节拍规划】`)]
+    if (card.overallArc) parts.push(((p0) => formatProjectCopyText(locale, '/source_d0b9547f37c05f00fedb1cba', `整体弧线：${p0}`, { p0 }))(`${(card.overallArc)}`))
     parts.push('')
     for (const beat of card.beats) {
       parts.push(`▸ ${beat.label}`)
-      if (beat.sceneGoal) parts.push(`  场景目标：${beat.sceneGoal}`)
-      if (beat.emotionTone) parts.push(`  情感基调：${beat.emotionTone}`)
-      if (beat.readerFeeling) parts.push(`  读者感受：${beat.readerFeeling}`)
-      if (beat.characterGrowth) parts.push(`  角色变化：${beat.characterGrowth}`)
+      if (beat.sceneGoal) parts.push(((p0) => formatProjectCopyText(locale, '/source_457ccd24b2702228efe02dfe', `  场景目标：${p0}`, { p0 }))(`${(beat.sceneGoal)}`))
+      if (beat.emotionTone) parts.push(((p0) => formatProjectCopyText(locale, '/source_5d76160856e1d5b0a2c89ce1', `  情感基调：${p0}`, { p0 }))(`${(beat.emotionTone)}`))
+      if (beat.readerFeeling) parts.push(((p0) => formatProjectCopyText(locale, '/source_dbedca8cdf8d2757b97dcdce', `  读者感受：${p0}`, { p0 }))(`${(beat.readerFeeling)}`))
+      if (beat.characterGrowth) parts.push(((p0) => formatProjectCopyText(locale, '/source_f3402d47a4ed727bda53df32', `  角色变化：${p0}`, { p0 }))(`${(beat.characterGrowth)}`))
     }
 
     return parts.join('\n')

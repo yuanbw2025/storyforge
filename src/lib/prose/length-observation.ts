@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { countWords } from '../utils/html'
 
@@ -55,17 +57,24 @@ export function observeProseLengthV1(text: string, expectation: ProseLengthExpec
   return lengthObservationForCount(countWords(text), expectation, finishReason)
 }
 
-function lengthObservationForCount(wordCount: number, expectation: ProseLengthExpectationV1 | null, finishReason: string | null): ProseLengthObservationV1 {
+function lengthObservationForCount(wordCount: number, expectation: ProseLengthExpectationV1 | null, finishReason: string | null, locale?: LangCode): ProseLengthObservationV1 {
   const status = finishReason === 'length' ? 'truncated'
     : !expectation ? 'unspecified'
     : expectation.min != null && wordCount < expectation.min ? 'short'
     : expectation.max != null && wordCount > expectation.max ? 'long' : 'within'
-  const requirement = expectation?.target != null ? `目标约 ${expectation.target} 字（提示范围 ${expectation.min}～${expectation.max}）`
-    : expectation?.min != null && expectation.max != null ? `要求 ${expectation.min}～${expectation.max} 字`
-    : expectation?.min != null ? `要求不少于 ${expectation.min} 字` : `要求不超过 ${expectation?.max} 字`
-  const message = status === 'truncated' ? `模型因输出上限停止，当前 ${wordCount} 字，正文可能尚未完成。请保留当前稿，检查停笔位置后再决定续写或修改要求；没有自动重发。`
-    : status === 'short' || status === 'long' ? `${requirement}，当前 ${wordCount} 字，${status === 'short' ? '篇幅不足' : '篇幅偏长'}。这是篇幅提示，不能据此判断文学质量；请检查场景任务，再决定采用或修改。` : null
+  const requirement = expectation?.target != null ? ((p0, p1, p2) => formatProjectCopyText(locale, '/source_7056d9247d18dd4b5ec96ba3', `目标约 ${p0} 字（提示范围 ${p1}～${p2}）`, { p0, p1, p2 }))(`${(expectation.target)}`, `${(expectation.min)}`, `${(expectation.max)}`)
+    : expectation?.min != null && expectation.max != null ? ((p0, p1) => formatProjectCopyText(locale, '/source_f702f01733b9afd1c5ed27c2', `要求 ${p0}～${p1} 字`, { p0, p1 }))(`${(expectation.min)}`, `${(expectation.max)}`)
+    : expectation?.min != null ? ((p0) => formatProjectCopyText(locale, '/source_8b5abf4e096d1c8311953fea', `要求不少于 ${p0} 字`, { p0 }))(`${(expectation.min)}`) : ((p0) => formatProjectCopyText(locale, '/source_fa2743814f1b70d0b5a1fe30', `要求不超过 ${p0} 字`, { p0 }))(`${(expectation?.max)}`)
+  const message = status === 'truncated' ? ((p0) => formatProjectCopyText(locale, '/source_37a466b55e2d0f2ed5dc24b5', `模型因输出上限停止，当前 ${p0} 字，正文可能尚未完成。请保留当前稿，检查停笔位置后再决定续写或修改要求；没有自动重发。`, { p0 }))(`${(wordCount)}`)
+    : status === 'short' || status === 'long' ? ((p0, p1, p2) => formatProjectCopyText(locale, '/source_4d7c45744b75e26d813fec01', `${p0}，当前 ${p1} 字，${p2}。这是篇幅提示，不能据此判断文学质量；请检查场景任务，再决定采用或修改。`, { p0, p1, p2 }))(`${(requirement)}`, `${(wordCount)}`, `${(status === 'short' ? formatProjectCopyText(locale, '/source_d1c688761492582f7d319c2a', '篇幅不足') : formatProjectCopyText(locale, '/source_5e43cce19bc6d1cd712f1c2c', '篇幅偏长'))}`) : null
   return { version: 1, wordCount, status, finishReason, expectation: expectation ? { ...expectation } : null, message }
+}
+
+export function presentProseLengthMessageV1(row: ProseLengthObservationV1, locale: LangCode): string | null {
+  const { wordCount, expectation, finishReason } = row
+  const saved = lengthObservationForCount(wordCount, expectation, finishReason)
+  if (saved.status !== row.status || saved.message !== row.message) return row.message
+  return lengthObservationForCount(wordCount, expectation, finishReason, locale).message
 }
 
 export function parseProseLengthObservationV1(value: unknown): ProseLengthObservationV1 {

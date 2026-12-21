@@ -1,3 +1,4 @@
+import { presentProseLengthMessageV1 } from '../../lib/prose/length-observation'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { shortNovelDefaultTitleV1 } from '../../lib/short-novel/defaults'
 import { shortNovelCardForLocaleV1, shortNovelModelCardV1 } from '../../i18n/short-novel'
@@ -3693,7 +3694,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
               {editorUiTextV1(lang, 'editorLengthChoices')}
             </>}
           </p>}
-          {proseCandidate?.lengthObservation?.message && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_d81107fd')}{proseCandidate.lengthObservation.message}</p>}
+          {proseCandidate?.lengthObservation?.message && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_d81107fd')}{presentProseLengthMessageV1(proseCandidate.lengthObservation, getLang())}</p>}
           <AIStreamOutput key={proseCandidate?.durable.runId ?? 'active-prose-output'} output={ai.output} isStreaming={ai.isStreaming} error={ai.error} tokenUsage={ai.tokenUsage}
             editable={!!proseCandidate && !proseCandidate.semanticReview}
             onSaveDraft={proseCandidate && !proseCandidate.semanticReview ? handleSaveProseCandidateDraft : undefined}

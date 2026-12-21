@@ -284,7 +284,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       const prepared = await generation.prepareChunkedStart(selectedVol.id)
       if (!prepared) return
       const targetChapters = Number(parameterValues.chaptersPerVolume) || 20
-      const storyArcContext = storyArcStore()  // 获取故事线上下文
+      const storyArcContext = storyArcStore(undefined, getLang())  // 获取故事线上下文
       await startChunkedGeneration({
         project,
         volumeId: selectedVol.id,

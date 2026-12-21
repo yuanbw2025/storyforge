@@ -238,7 +238,7 @@ export function createTextOpenWorldEconomyCatalogV1(
     const vendorProjection = projectVendor(input.state, vendor)
     const candidate = (input.transactionKind === 'buy' ? vendorProjection.buy : vendorProjection.sell)
       .find(entry => entry.item.key === item.key) ?? fail(((sfDetailP08,sfDetailP12)=>new SfProjectCopyText("/source_59eeae400c7698445bdd84aa",`商店不支持该交易:${sfDetailP08}:${sfDetailP12}`,{p0:sfDetailP08,p1:sfDetailP12}))(sfCopyParameter(vendor.key),sfCopyParameter(item.key)))
-    if (!candidate.available || quantity > candidate.maximumQuantity) fail(((sfDetailP09)=>new SfProjectCopyText("/source_db6dfed950f352b24b4cf047",`交易当前不可执行:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(candidate.unavailableReasons.join(',') || `最大数量${candidate.maximumQuantity}`)))
+    if (!candidate.available || quantity > candidate.maximumQuantity) fail(((sfDetailP09)=>new SfProjectCopyText("/source_db6dfed950f352b24b4cf047",`交易当前不可执行:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(candidate.unavailableReasons.join(',') || new SfProjectCopyText('/source_24b7a8d5c007fb53a51d4ced', `最大数量${candidate.maximumQuantity}`, { p0: String(candidate.maximumQuantity) }))))
     const relationship = relationshipPrice(modules, input.state, vendor, input.transactionKind)
     const total = totalPrice(candidate.unitPrice, quantity)
     if (total > modules.economy.rules.maximumTransactionTotal) fail(new SfProjectCopyText("/source_c41a097c6a76effc67ceba32",'交易总价超过单次上限'))

@@ -1,3 +1,5 @@
+import type { LangCode } from '../i18n/catalog'
+import { formatProjectCopyText } from '../i18n/project-copy-value'
 import { preserveProjectUiMessage, type ProjectUiMessage } from '../i18n/project-message-state'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 /** Scoped manual story-arc authoring; AI adoption keeps its registered path. */
@@ -50,7 +52,7 @@ interface StoryArcStore {
   getActiveStages: () => StoryStage[]
   updateStages: (arcId: number, stages: StoryStage[], scopeOrExpected?: WorkspaceScopeLike | string, expected?: string, authority?: StoryArcWriteAuthority) => Promise<void>
   editStage: StageAuthorUpdateV1
-  buildStoryArcContext: (currentChapterOrder?: number) => string
+  buildStoryArcContext: (currentChapterOrder?: number, locale?: LangCode) => string
 }
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const sameWork = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId && a.workId === b.workId
@@ -277,22 +279,23 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
         return ack
       } })
     }) as StageAuthorUpdateV1,
-  buildStoryArcContext: (currentChapterOrder?: number) => {
+  buildStoryArcContext: (currentChapterOrder?: number, locale?: LangCode) => {
     const arcs = get().arcs.filter(arc => arc.status !== 'deprecated')
     if (!arcs.length) return ''
 
-    const parts: string[] = ['【全局故事线】']
+    const parts: string[] = [formatProjectCopyText(locale, '/source_823ce3385506850b0eced796', '【全局故事线】')]
 
     for (const arc of arcs) {
       const inspected = inspectStages(arc.stages)
       if (!inspected.valid) {
-        parts.push(`\n故事线「${arc.name}」阶段数据格式异常，原始数据已保留，请先在故事线页面检查并修复。`)
+        parts.push(((p0) => formatProjectCopyText(locale, '/source_534fbb164842310964692aa1', `
+故事线「${p0}」阶段数据格式异常，原始数据已保留，请先在故事线页面检查并修复。`, { p0 }))(`${(arc.name)}`))
         continue
       }
       const stages = inspected.stages
       if (!stages.length) continue
 
-      const typeLabel = arc.type === 'main' ? '主线' : '支线'
+      const typeLabel = arc.type === 'main' ? formatProjectCopyText(locale, '/source_6c36146b3baf29f2bd75ec30', '主线') : formatProjectCopyText(locale, '/source_363c2703b66e0e415f658af4', '支线')
       parts.push(`\n[${typeLabel}] ${arc.name}${arc.description ? `：${arc.description}` : ''}`)
 
       for (let i = 0; i < stages.length; i++) {
@@ -302,8 +305,8 @@ export const useStoryArcStore = create<StoryArcStore>((set, get) => {
         if (currentChapterOrder !== undefined && s.startVolume !== undefined && s.endVolume !== undefined) {
           // 简化：暂用卷序号近似
         }
-        const eventsStr = s.keyEvents.length > 0 ? ` | 关键事件：${s.keyEvents.join('、')}` : ''
-        const tpStr = s.turningPoint ? ` | 转折：${s.turningPoint}` : ''
+        const eventsStr = s.keyEvents.length > 0 ? ((p0) => formatProjectCopyText(locale, '/source_de4d963593036b2c88f2eba2', ` | 关键事件：${p0}`, { p0 }))(`${(s.keyEvents.join('、'))}`) : ''
+        const tpStr = s.turningPoint ? ((p0) => formatProjectCopyText(locale, '/source_6203fb9374ed1f7da4285225', ` | 转折：${p0}`, { p0 }))(`${(s.turningPoint)}`) : ''
         parts.push(`  ${i + 1}. ${s.title}${marker}：${s.description}${eventsStr}${tpStr}`)
       }
     }

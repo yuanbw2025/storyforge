@@ -340,6 +340,7 @@ export type NpcRuntimeRepairSectionV1 = typeof NPC_RUNTIME_REPAIR_SECTIONS_V1[nu
 export async function projectTextOpenWorldNpcRuntimeRepairCandidatesV1(input: {
   contextText: string
   section: NpcRuntimeRepairSectionV1
+  locale?: LangCode
   page: number
   expectedContextSelectionHash?: string
 }) {
@@ -354,7 +355,7 @@ export async function projectTextOpenWorldNpcRuntimeRepairCandidatesV1(input: {
       gameplayRulesetHash: context.gameplayRuleset.gameplayRulesetHash, periodKeys: PERIOD_KEYS,
       actorCount: context.actorDemands.length, factionCount: context.factionDemands.length,
       vendorCount: context.craftingEconomyCatalog.vendors.length,
-      numbering: '角色与势力按需求编号覆盖；factionNumber引用势力需求。固定内容身份不可合并；新合同商店岗位仅能绑定此前同地区同家园固定内容人物，不能减少同一需求最小人数。' }],
+      numbering: sfProductionInstructionText(input.locale, '/source_9c44cf0660d4d68fe8951138', '角色与势力按需求编号覆盖；factionNumber引用势力需求。固定内容身份不可合并；新合同商店岗位仅能绑定此前同地区同家园固定内容人物，不能减少同一需求最小人数。') }],
     factions: context.factionDemands,
     actors: context.actorDemands,
     vendors: context.craftingEconomyCatalog.vendors,

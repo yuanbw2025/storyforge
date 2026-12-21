@@ -31,7 +31,7 @@ function fail(message: string | SfProjectCopyFragment): never {
 
 function text(value: unknown, label: string | SfProjectCopyFragment, maximum: number, nullable = false): string | null {
   if (nullable && value == null) return null;
-  if (typeof value !== "string") fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_48bafc23d8e9e571a54a4e28",`${sfDetailP0} 必须是文本${sfDetailP1}`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(nullable ? "或 null" : "")));
+  if (typeof value !== "string") fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_48bafc23d8e9e571a54a4e28",`${sfDetailP0} 必须是文本${sfDetailP1}`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(nullable ? new SfProjectCopyText('/source_9da31a59a00ea4fb100d6c8f', "或 null") : "")));
   const result = value.trim().normalize("NFC");
   if (!result || result.length > maximum) fail(((sfDetailP02)=>new SfProjectCopyText("/source_b08705c924c39f2c1b048881",`${sfDetailP02} 无效`,{p0:sfDetailP02}))(sfCopyParameter(label)));
   return result;

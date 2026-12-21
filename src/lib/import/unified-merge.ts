@@ -40,17 +40,17 @@ function compactField(label: string, value: unknown): string {
   return text ? `${label}: ${text}` : ''
 }
 
-function formatConceptCharacter(c: Record<string, unknown>): string {
-  const name = String(c.name || '').trim() || '金手指'
+function formatConceptCharacter(c: Record<string, unknown>, locale?: LangCode): string {
+  const name = String(c.name || '').trim() || formatProjectCopyText(locale, '/source_ffcc82f8077a4b1e2e659b07', '金手指')
   const parts = [
-    compactField('简介', c.shortDescription),
-    compactField('能力', c.abilities),
-    compactField('背景', c.background),
-    compactField('动机/限制', c.motivation),
-    compactField('成长/代价', c.arc),
-    compactField('关系', c.relationships),
+    compactField(formatProjectCopyText(locale, '/source_188a5aab40ff7a09a0ed994a', '简介'), c.shortDescription),
+    compactField(formatProjectCopyText(locale, '/source_e17b900728b82b05f55d3b41', '能力'), c.abilities),
+    compactField(formatProjectCopyText(locale, '/source_86e680b4050db8a4c104b5cd', '背景'), c.background),
+    compactField(formatProjectCopyText(locale, '/source_a7a5ed93145092de0d0716b5', '动机/限制'), c.motivation),
+    compactField(formatProjectCopyText(locale, '/source_3628b57ceea9b1e23f18e257', '成长/代价'), c.arc),
+    compactField(formatProjectCopyText(locale, '/source_e29c6b2a2801e659afab62a6', '关系'), c.relationships),
   ].filter(Boolean)
-  return `【${name}】${parts.length ? parts.join('；') : '文档中提到的非人物设定'}`
+  return `【${name}】${parts.length ? parts.join('；') : formatProjectCopyText(locale, '/source_e80f5c24b1bb421ec62f4e71', '文档中提到的非人物设定')}`
 }
 
 function appendText(existing: unknown, addition: string): string {
@@ -63,7 +63,7 @@ function appendText(existing: unknown, addition: string): string {
  * 这些不是人物记录;除非写成系统精灵/器灵/助手等拟人角色,否则应归入主角能力
  * 或世界观的道具/能力体系概述,避免角色表出现一条名叫「金手指」的伪角色。
  */
-export function normalizeNonCharacterConcepts(input: UnifiedParseResult): UnifiedParseResult {
+export function normalizeNonCharacterConcepts(input: UnifiedParseResult, locale?: LangCode): UnifiedParseResult {
   if (!Array.isArray(input.characters) || input.characters.length === 0) return input
 
   const kept: Array<Record<string, unknown>> = []
@@ -74,7 +74,7 @@ export function normalizeNonCharacterConcepts(input: UnifiedParseResult): Unifie
     if (!c) continue
     const name = String(c.name || '').trim()
     if (isNonCharacterConceptName(name)) {
-      conceptTexts.push(formatConceptCharacter(c))
+      conceptTexts.push(formatConceptCharacter(c, locale))
     } else {
       kept.push(c)
     }
@@ -85,8 +85,9 @@ export function normalizeNonCharacterConcepts(input: UnifiedParseResult): Unifie
   const conceptText = conceptTexts.join('\n')
   const protagonists = kept.filter(c => isProtagonistLike(c.roleWeight))
   if (protagonists.length === 1) {
-    protagonists[0].abilities = appendText(protagonists[0].abilities, conceptText)
-    return { ...input, characters: kept }
+    const protagonist = protagonists[0]
+    const updated = { ...protagonist, abilities: appendText(protagonist.abilities, conceptText) }
+    return { ...input, characters: kept.map(row => row === protagonist ? updated : row) }
   }
 
   return {
@@ -205,11 +206,11 @@ export function mergeUnified(
  * 构造给下一块的完整已识别上下文，
  * 帮 AI 避免把同一个角色在不同块识别成不同名字。
  */
-export function buildRollingContext(merged: UnifiedParseResult): string {
+export function buildRollingContext(merged: UnifiedParseResult, locale?: LangCode): string {
   const lines: string[] = []
   // 已识别角色
   if (Array.isArray(merged.characters) && merged.characters.length > 0) {
-    lines.push(`【已识别角色（${merged.characters.length} 名）】`)
+    lines.push(((p0) => formatProjectCopyText(locale, '/source_f48f0a031b4758d9db956e52', `【已识别角色（${p0} 名）】`, { p0 }))(`${(merged.characters.length)}`))
     const recent = merged.characters
     for (const c of recent) {
       const name = String(c.name || '')
@@ -228,16 +229,16 @@ export function buildRollingContext(merged: UnifiedParseResult): string {
       if (typeof v === 'string' && v.trim()) keep.push(`${k}=${v.trim()}`)
     }
     if (keep.length > 0) {
-      lines.push('【已识别世界观要点】')
+      lines.push(formatProjectCopyText(locale, '/source_fb620b1521e717978072c5f1', '【已识别世界观要点】'))
       lines.push(keep.join(' / '))
     }
   }
   if (merged.history?.overview?.trim()) {
-    lines.push('【已识别历史要点】')
+    lines.push(formatProjectCopyText(locale, '/source_6a549e2ca11385582892f640', '【已识别历史要点】'))
     lines.push(merged.history.overview.trim())
   }
   if (merged.codexCandidates?.length) {
-    lines.push(`【已识别词条候选（${merged.codexCandidates.length} 条）】`)
+    lines.push(((p0) => formatProjectCopyText(locale, '/source_dca84eed70efee4574109b36', `【已识别词条候选（${p0} 条）】`, { p0 }))(`${(merged.codexCandidates.length)}`))
     lines.push(merged.codexCandidates.map(candidate => candidate.name).join('、'))
   }
   return lines.join('\n')
@@ -268,7 +269,7 @@ export function normalizeUnified(raw: unknown, codex?: {
       : (Array.isArray(r.codexCandidates) ? r.codexCandidates : []),
     writingTechniques: r.writingTechniques && typeof r.writingTechniques === 'object'
       ? r.writingTechniques : {},
-  })
+  }, codex?.locale)
 }
 
 /** 生成给用户看的任务总结（ReportModal 里顶部那段文本）。 */

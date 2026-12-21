@@ -1,3 +1,4 @@
+import { presentImpactPolicyReasonV1 } from '../../lib/agent/run/impact-downstream-policy'
 
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 import type { LangCode } from '../../i18n/catalog'
@@ -11,7 +12,7 @@ import type { ImpactStoryTimelineRegenerationCandidateV1 } from '../../lib/agent
 import type { ImpactDownstreamScheduleV1 } from '../../lib/agent/run/impact-downstream-schedule'
 import type { ImpactAuthorReviewRecordV1, ImpactReviewDecisionV1 } from '../../lib/agent/run/impact-review-durable'
 import type { ImpactRemediationPlanV1 } from '../../lib/consistency/impact-remediation-plan'
-import type { FutureEvolutionPlanV1 } from '../../lib/outline/future-evolution'
+import { presentFutureStageTextV1, type FutureEvolutionPlanV1 } from '../../lib/outline/future-evolution'
 
 interface ImpactPatchTarget {
   id: number
@@ -342,9 +343,9 @@ export default function ChapterEditorToolbar({
                     className={`rounded border px-1.5 py-0.5 ${stage.readiness === 'ready'
                       ? 'border-emerald-400/20 text-success'
                       : 'border-border text-text-secondary'}`}
-                    title={editorUiTextV1(getLang(), 'ChapterEditorToolbar_c0f6328a', { p0: String(stage.purpose) })}
+                    title={editorUiTextV1(getLang(), 'ChapterEditorToolbar_c0f6328a', { p0: presentFutureStageTextV1(getLang(), stage, 'purpose') })}
                   >
-                    {index + 1}. {stage.label}{stage.readiness === 'empty-target' ? editorUiTextV1(getLang(), 'ChapterEditorToolbar_f26037cd') : ''}
+                    {index + 1}. {presentFutureStageTextV1(getLang(), stage, 'label')}{stage.readiness === 'empty-target' ? editorUiTextV1(getLang(), 'ChapterEditorToolbar_f26037cd') : ''}
                   </span>
                 ))}
               </div>
@@ -369,7 +370,7 @@ export default function ChapterEditorToolbar({
               </span>
               {impactDownstreamFocus && (
                 <span aria-label={editorUiTextV1(getLang(), 'ChapterEditorToolbar_97d18c99')} className="basis-full text-info">
-                  {editorUiTextV1(getLang(), 'ChapterEditorToolbar_9c8eb75c')} {impactDownstreamFocus.policyId}：{impactDownstreamFocus.policyReason}
+                  {editorUiTextV1(getLang(), 'ChapterEditorToolbar_9c8eb75c')} {impactDownstreamFocus.policyId}：{presentImpactPolicyReasonV1(getLang(), impactDownstreamFocus.policyId, impactDownstreamFocus.policyReason)}
                   {impactDownstreamFocus.manualModule ? editorUiTextV1(getLang(), 'ChapterEditorToolbar_55b09d83', { p0: String(impactDownstreamFocus.manualModule) }) : ''}
                 </span>
               )}

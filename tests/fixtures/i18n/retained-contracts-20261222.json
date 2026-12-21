@@ -1,0 +1,1030 @@
+{
+  "schema": "storyforge.i18n.retained-contracts.v1",
+  "roles": {
+    "command-alias": "Accepted command and action spellings for the adventure player parser. Saved input and users typing these aliases must resolve regardless of display language.",
+    "legacy-candidate-test": "The compatibility classifier detects unusable execution bindings. Its callers use truthiness for read-only policy. Version warnings are presented by readOnlyCandidateMessageV1 using the typed version reason.",
+    "raw-response-type": "Type invariant for recording exact raw model bytes. Invalid non-string provider responses must fail before they can become completion evidence.",
+    "execution-binding-check": "Named assertion inputs for verifying the original review, second review and revision execution bindings against their exact skill identities. These names identify which historical binding failed.",
+    "expansion-code": "Stable error name and machine code from the pure expansion protocol. Keep the error wire identifier independent of UI language.",
+    "seed-parameter-identity": "Canonical volume seed controls. Stored options, defaults and parameter descriptors contribute to the stock prompt identity. The verified translated template supplies labels, descriptions and optionLabels while retaining actual option values.",
+    "save-guard-wire": "Legacy Error.message for the edit flush guard. Author-save and history failure readers independently localize the typed failure array, preserving nested causes.",
+    "markdown-format-marker": "Versioned HTML boundary comment embedded in author markdown export. This exact comment distinguishes markup that must survive the export round trip.",
+    "xlsx-marker": "The XLSX v1 projection header identifies the serialized source used to derive text offsets and import evidence. Changing it would shift all stored positions.",
+    "narrative-reachability": "Structural diagnostics in the narrative reachability report, produced from stable module, node, entry and choice keys. These unmodified report records are for deterministic graph validation.",
+    "outline-graph-detail": "Parent and node identity, order and cycle details for the canonical chapter walk. These diagnostics accompany structural conflict codes used for exact graph reconciliation.",
+    "resource-selection": "Purpose of two conditional reads in the product requirement adapter. These form the source rule contract for continuity and cross-world resources.",
+    "citation-delimiter": "Exact v1 multi-passage citation marker used to slice the archived evidence before verbatim range verification. The stored text is never translated by this matcher.",
+    "native-handle-identity": "Native directory binding conflict exception identifier. A changed handle must block a stale folder update even across language switches.",
+    "continuation-state": "Original roster provenance and first-session note embedded in migrated runtime state. The continuation plan binds these bytes in migratedStateHash before author approval.",
+    "fixture-result": "RulePack SDK fixture comparison records. Each record binds a derived or resource key and exact expected and observed test values to the rule fixture.",
+    "rejection-event": "Default rejection reasons for declined actor suggestions. They are recorded only if no custom reason was supplied, in the original rejection and cancellation history.",
+    "explicit-window-action": "Append-only evidence of a specific user decision to open, close, archive, abandon or stop a constrained request window. Historical actions retain their original scope and wording, including any unknown charges and no-retry decisions.",
+    "context-tier-identity": "Source label of the rules inspection tier. The registered inspection renderer maps canonical tier labels to localized names using the tier keys.",
+    "fact-vocabulary": "Canonical fact vocabulary keyed by the stored predicate and kind. The fact label reader and typed fact copy select each current-language label using these keys.",
+    "predicate-audit": "Stable diagnostic tokens for absent predicates, absent predicateContext and duplicate planKey. A gate report binds the machine key and failing trigger to this validation outcome.",
+    "envelope-gate": "The exact graph diagnostics are gate evidence for both runtime.playable and narrative.graph.valid. They retain node, beat, choice and actor keys for the read-only open narrative envelope.",
+    "revision-key-catalog": "The service enumerates stable artifact keys via Object.keys. The content revision screen separately renders its localized LABELS by taskKey.",
+    "budget-estimator": "Fixed wire sample for the versioned zh-json-full-wire-conservative-v1 token estimate. It is measured with the overhead reserve and never submitted as a model request by this estimator.",
+    "audio-attestation": "Scope of a personal listening acknowledgement recorded against the original voice candidate. It is a quality receipt and does not attest adoption or publication.",
+    "replay-facts": "Recorded session summary frame and the origin detail of a frozen source fact. Reducer replay must reconstruct the same session state and fact identity in every UI language.",
+    "failure-prefix": "Fixed worker and capture or commit phase prefixes on the original error. The failed step and underlying error are kept intact across worker handoff and release recovery."
+  },
+  "files": [
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "sha256": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "matches": [
+        [
+          50,
+          1484,
+          1488,
+          "command-alias",
+          "ArrayLiteralExpression",
+          "8d7aff5a595f8c792d2cbfe0adc5f91d5b382f9cbda52fcbb3b8de758358aff5"
+        ],
+        [
+          64,
+          2104,
+          2108,
+          "command-alias",
+          "ArrayLiteralExpression",
+          "144a327039fee815aaee248148a83b5553e8277e73a96440e91c2a6100efd6d4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/candidate-version-history.ts",
+      "sha256": "d9d29823068754ad1d2408034f47ffa387b5f79944afcaeafa469331c794fe03",
+      "matches": [
+        [
+          18,
+          923,
+          927,
+          "legacy-candidate-test",
+          "BinaryExpression",
+          "4d8c1c5b42830791a4ce99f630fb9f02ba08c67c5299d46d6cf76661bfd03584"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/creation-response-evidence.ts",
+      "sha256": "f1a3ff1a43a49cdcdb26325ecfd44a73de0918afa9558bfce3231f233df0d2c2",
+      "matches": [
+        [
+          116,
+          6294,
+          6309,
+          "raw-response-type",
+          "TypeError",
+          "fb16cde8172706c54de838a32117b37fe14102eb7904af45ffda67197b8f3365"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/prose-generation-durable.ts",
+      "sha256": "5f724166f741570e815367b3423b3d88d54eb4c5488c27142eb4fe564bf32e43",
+      "matches": [
+        [
+          477,
+          24805,
+          24831,
+          "execution-binding-check",
+          "verifyBinding",
+          "1400149eef920366e33a68498d91ab7398b1ea58c648d4ddd0e0dbb93a4b558d"
+        ],
+        [
+          478,
+          24915,
+          24941,
+          "execution-binding-check",
+          "verifyBinding",
+          "6ce1dac9d751d66c3d4decbe08dd193f2682397f383f3a89693d73f9fcaad643"
+        ],
+        [
+          480,
+          25050,
+          25076,
+          "execution-binding-check",
+          "verifyBinding",
+          "3917e60f017da54f7ce409f70623f3dad02b9f56221c5c7281bd72f45ea562f1"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-expansion-contract.ts",
+      "sha256": "86b3dbc8b18ca8d7a5f8fed6f941a41f1994444f0ef331ea1bffd8741e0b2a4a",
+      "matches": [
+        [
+          79,
+          4949,
+          4988,
+          "expansion-code",
+          "super",
+          "dc016f13377b4d29cf1060219fddb5a6fbb7667471d374df6461c48db19e5b95"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seed-params.ts",
+      "sha256": "ce614bb0a3824801b60108e163ae8ed382ebc6f1fcb071d1ad4fb5e415f6acb8",
+      "matches": [
+        [
+          6,
+          150,
+          156,
+          "seed-parameter-identity",
+          "VOLUME_OUTLINE_PARAMETERS.label",
+          "967f79b470d88761dd8d452376077923dbffac54d1aa8b1146501a8ec809f8f1"
+        ],
+        [
+          8,
+          192,
+          195,
+          "seed-parameter-identity",
+          "ArrayLiteralExpression",
+          "42269e2627f4916c9bbe3c79fb3990ee7fb3f4af262364af36af2d186cadca92"
+        ],
+        [
+          8,
+          197,
+          200,
+          "seed-parameter-identity",
+          "ArrayLiteralExpression",
+          "a567bdaa11367f260f0708391f4d10766b5962f565d9e432f17981a3584fe1e2"
+        ],
+        [
+          9,
+          227,
+          230,
+          "seed-parameter-identity",
+          "VOLUME_OUTLINE_PARAMETERS.default",
+          "a567bdaa11367f260f0708391f4d10766b5962f565d9e432f17981a3584fe1e2"
+        ],
+        [
+          8,
+          202,
+          205,
+          "seed-parameter-identity",
+          "ArrayLiteralExpression",
+          "2846d630557545178ae24585e720e03643d5c86d4c84d27c68f6fd875fed4f96"
+        ],
+        [
+          8,
+          207,
+          211,
+          "seed-parameter-identity",
+          "ArrayLiteralExpression",
+          "2c58210274572a8c988fb20125d70da3d4090937fbe2a69ce8d59d8a5a89c194"
+        ],
+        [
+          10,
+          249,
+          259,
+          "seed-parameter-identity",
+          "VOLUME_OUTLINE_PARAMETERS.description",
+          "f6c6380713ff26b75e55964c70c519f914599a96a511b7c37178451be0f12fd7"
+        ],
+        [
+          15,
+          325,
+          331,
+          "seed-parameter-identity",
+          "VOLUME_OUTLINE_PARAMETERS.label",
+          "dec226690b7eca647c224461defdba9d96187134c5d5012ff2b82ac5a94547da"
+        ],
+        [
+          21,
+          424,
+          439,
+          "seed-parameter-identity",
+          "VOLUME_OUTLINE_PARAMETERS.description",
+          "a7051c8021be58d5acb48b194102df6f56c64fea8179501b3c703686b4b3c189"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/authoring/save-errors.ts",
+      "sha256": "a97a8d572efe2e2db178d6057c8b43d9e03201e44bec49489c48506e791e1943",
+      "matches": [
+        [
+          35,
+          1660,
+          1719,
+          "save-guard-wire",
+          "super",
+          "e4cfe06f843bb9b91b02a796cfb2a0bb29ae85583b21205bfa4571033e648a67"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-export.ts",
+      "sha256": "9a50444f8c971a98c269b4f3cb8d0f5853523a24479249d1708f9d7664cf285c",
+      "matches": [
+        [
+          8,
+          573,
+          614,
+          "markdown-format-marker",
+          "MARKDOWN_HTML_FORMAT_BOUNDARY_V1",
+          "483448fbe4def2e586acbdd1f6f7683dd7d38627253ee544e54323cf9295f21d"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/import/xlsx-text.ts",
+      "sha256": "603f63a528d378347cc06a03094b676157c8acfd9bb127b19815de6af1a993b1",
+      "matches": [
+        [
+          185,
+          13104,
+          13120,
+          "xlsx-marker",
+          "ArrayLiteralExpression",
+          "b26a40c05181b90b4d02af977d0dd6756b8b84ea4466a2428606548de5b78550"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/narrative/blueprint.ts",
+      "sha256": "6ef4b8e27a08073bf183a92f3beb267fcb24ccf4bdf1382fb44467843df07a1b",
+      "matches": [
+        [
+          346,
+          17133,
+          17159,
+          "narrative-reachability",
+          "errors.push",
+          "bd832a7643c0ec5f191dc07f6bc3761d10e482016acfef00f03d2942aef23707"
+        ],
+        [
+          348,
+          17271,
+          17295,
+          "narrative-reachability",
+          "errors.push",
+          "1dd64dbd4ac36e927985ecd082aaf3e835355adcfdf8f7f6037d1c7fe6f5a287"
+        ],
+        [
+          353,
+          17517,
+          17540,
+          "narrative-reachability",
+          "errors.push",
+          "5c252c3afd705e0841a81acc89de8bc7921adce1876222368267e346b7ca7e9c"
+        ],
+        [
+          354,
+          17597,
+          17623,
+          "narrative-reachability",
+          "errors.push",
+          "3977cb062c43362301da36a704d08762a916e0717860cdd61def30870da30dbd"
+        ],
+        [
+          371,
+          18622,
+          18669,
+          "narrative-reachability",
+          "errors.push",
+          "ec59cd5a0a0b1dde22f098f3401163861a56d3b643d3399db372ceadd26aea2d"
+        ],
+        [
+          373,
+          18761,
+          18809,
+          "narrative-reachability",
+          "errors.push",
+          "613edb35cbf4641c7c3cb8fef3c241fd9917574e5527502bab57c8f5959d23cf"
+        ],
+        [
+          393,
+          19932,
+          19954,
+          "narrative-reachability",
+          "errors.push",
+          "b0b39b59627dc6c35e071b450a7a4c63b967088b85f51e4a1f30c279657954f2"
+        ],
+        [
+          394,
+          20019,
+          20041,
+          "narrative-reachability",
+          "errors.push",
+          "e9606aa3700e8871d12b5bb80c66924e43c1d4f347846124277e6f8830d876fa"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/outline/canonical-outline-walk.ts",
+      "sha256": "e3f6c874a105cd75dbdec5dcf4860c11888e36bc7bcc5f7b6615e224fcd89b33",
+      "matches": [
+        [
+          73,
+          2706,
+          2760,
+          "outline-graph-detail",
+          "detail",
+          "40154db4dd615d237e7aedfcfb1d971be0ab69cc8f994870fff6bfecaf2ef9fc"
+        ],
+        [
+          88,
+          3274,
+          3341,
+          "outline-graph-detail",
+          "detail",
+          "8a235ce7b7ee7765d9c1136da95019c8c13cde0d65bc02050e9fc026d3d5b6e1"
+        ],
+        [
+          103,
+          3748,
+          3782,
+          "outline-graph-detail",
+          "visit.detail",
+          "551e65cc1465cac98e23fe7e7d1fb6b364988d6d06a220fbd87fae759f14b49e"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "sha256": "d06905c1a6a06cc16f16a19d7142d1909de5c829fc3099333090e56f9c0a71ff",
+      "matches": [
+        [
+          130,
+          6846,
+          6875,
+          "resource-selection",
+          "condition.reason",
+          "b07f030fd9933e4b0fe0f5234d28e7bb5563e05349f0e457b8b73daf7a9bc633"
+        ],
+        [
+          141,
+          7180,
+          7202,
+          "resource-selection",
+          "condition.reason",
+          "8b338f31f7b1937dff99ac3fbd2a2955194ac977dd2828e196253d203751b162"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/reference-analysis/pipeline.ts",
+      "sha256": "7f8595239ec217f8be91a2af35a83c1a5ee45fd9f3c65a887f9aa32aca6e671c",
+      "matches": [
+        [
+          783,
+          43876,
+          43903,
+          "citation-delimiter",
+          "PropertyAccessExpression",
+          "1bec5e8cb9c784f446c7952e3f8631eddd069f883c977fbcdc3a0478622a2ff2"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storage/folder-handle-store.ts",
+      "sha256": "3b2eeea1648d660dc52455011c5f1738d9436282c049c1b47c55f251a0790a8a",
+      "matches": [
+        [
+          116,
+          4946,
+          4998,
+          "native-handle-identity",
+          "FolderBindingChangedError",
+          "853f3a8c8389ce6696b7623e78d5ba64b84e4dc8ea42046dc22557a3636b185e"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/continuity-state.ts",
+      "sha256": "a5f3198ff3496d621c28de732a714f5f244f795699cdd0ab9866feb29a5f0d42",
+      "matches": [
+        [
+          197,
+          7245,
+          7256,
+          "continuation-state",
+          "parentRoster.reason",
+          "5eaf8f1a1900ebc69085b59a06179f44e25b052e0ff46741e31867768b0ec7dd"
+        ],
+        [
+          234,
+          8618,
+          8630,
+          "continuation-state",
+          "reason",
+          "1251892bd0de3e34615fcc8e896b28e607267d610f250624ec8ada6900baa990"
+        ],
+        [
+          258,
+          9667,
+          9711,
+          "continuation-state",
+          "notes",
+          "d435a8fbba74e3c09f9d3fff8905389a69e4a38659a31baba2ccdc96651914ba"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/creator-sdk.ts",
+      "sha256": "312facd5e9185dd31cd1c9b7561c2d84b772176fa387ca78bab5230659ffefde",
+      "matches": [
+        [
+          425,
+          21026,
+          21126,
+          "fixture-result",
+          "errors.push",
+          "ba3747eac7b794c016d1bbe7ad72abb4d6b879a5c16e545046b96c1a0cf9fd96"
+        ],
+        [
+          431,
+          21385,
+          21490,
+          "fixture-result",
+          "errors.push",
+          "a93140fb20d1a8431ba676c92680d2d1618c1369f12399e669f1325778771437"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-actor-harness.ts",
+      "sha256": "7f15d55eca255b5d70764945bf60e9dc4adf7c4039f5c4434771d262398066a0",
+      "matches": [
+        [
+          913,
+          36584,
+          36606,
+          "rejection-event",
+          "BinaryExpression",
+          "aa4a48d4f21e836ad3eab0a7bc73618ddfa614f7e079fc25cc7f2bc58333cdc1"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-authoring-design-adoption.ts",
+      "sha256": "8f520b21ad7673f87b2d248f38651d4e347dc9d9ab9328ced69fd30c15c7021c",
+      "matches": [
+        [
+          242,
+          21498,
+          21520,
+          "explicit-window-action",
+          "payload.reason",
+          "6139b5888779f83a12d4d315e06a4c21752b49c58fcfb2587e158601bfa44500"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-brief-service.ts",
+      "sha256": "67c4f979cc8b257a68da637bfd3cac8043513d84ab0317e12253ec76ed3909a9",
+      "matches": [
+        [
+          139,
+          12848,
+          12879,
+          "explicit-window-action",
+          "ConditionalExpression",
+          "3cc61cf45fb79990f2b5236503ee388987356b0227e6c6d3eca1c4871a6d76b4"
+        ],
+        [
+          139,
+          12882,
+          12894,
+          "explicit-window-action",
+          "ConditionalExpression",
+          "33cb4b1dca3b774609313d117d7fb942507a301b30f494d45f55641933ef6e6f"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-archive.ts",
+      "sha256": "2c24f2f44c7535576d99120c828749aae9b721a817617408da824572ba67b00e",
+      "matches": [
+        [
+          88,
+          8950,
+          8984,
+          "explicit-window-action",
+          "event.reason",
+          "e32d3755eba9b8ff8e55082536bf2e8b79496083311f5a2c99fdb77aacabc588"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-close.ts",
+      "sha256": "59d599a2ddebb7dc0e026a7f5b79b26b2ac4bc1576ddceafa007661eebb455ab",
+      "matches": [
+        [
+          52,
+          5562,
+          5592,
+          "explicit-window-action",
+          "event.reason",
+          "7019a3e89fe3f8099c63c5613babe873d9bc5d9a007729ace55ae6a72049f6a7"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-window.ts",
+      "sha256": "efd7ea7c99027867706759ac6e65ce2aa9a188f228457941808ddadbf20a1e27",
+      "matches": [
+        [
+          135,
+          16219,
+          16250,
+          "explicit-window-action",
+          "reason",
+          "8a221c91e079ba9fd0d8085b6398f265abd376b4d69514b88ed26299002abb12"
+        ],
+        [
+          141,
+          16688,
+          16719,
+          "explicit-window-action",
+          "payload.reason",
+          "8f0139367c80bea2ca778dd47c8b1aea9896864835d2e9d3482d588c0067c01d"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-consultation-desk.ts",
+      "sha256": "9dca1c54263e71620bdbe760168217b38d2ad905a95d73eef446c5c9b4b01a8e",
+      "matches": [
+        [
+          37,
+          3976,
+          3997,
+          "explicit-window-action",
+          "rawInput",
+          "7e850a571d896dc64dcbc4467e7f1e9a5f5ac399204a9fd10121948aefa9a061"
+        ],
+        [
+          57,
+          6183,
+          6204,
+          "explicit-window-action",
+          "reason",
+          "2774a9da46c7d635a49d5c52cca4bc2528b8c228c7a4ca52945bfacc8eb7f3a0"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-inspection.ts",
+      "sha256": "2319f62b8b1cafa64a7f78f3fce15b1db3b2af77e647b76df638ff3057006646",
+      "matches": [
+        [
+          7,
+          364,
+          368,
+          "context-tier-identity",
+          "TTRPG_CONTEXT_TIER_LABELS_V1.rules",
+          "1123245d1bed08b2722d430d047b79df26b7d70fb23b5e31be6263865b2785b5"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-desk.ts",
+      "sha256": "dd97bff6fd879354cd5e1f80e6f83651f0b430057396f6a3f2aea6cac6b96c23",
+      "matches": [
+        [
+          231,
+          22131,
+          22175,
+          "explicit-window-action",
+          "reason",
+          "ffc94142fc8fed86fd5f72710ae4119f0f760ab4608a9427a7d57177d220367a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
+      "sha256": "7e4b31727e0a33b9570a812a5af28639605ff89b1b4d70cb2fce72f204fc9c05",
+      "matches": [
+        [
+          11,
+          740,
+          744,
+          "fact-vocabulary",
+          "TTRPG_FACT_PREDICATE_LABELS_V1.exists",
+          "4a558371f938b01d790207375865ed101b0826bdbda2e46b552b7910337d527a"
+        ],
+        [
+          12,
+          808,
+          812,
+          "fact-vocabulary",
+          "'allied-with'",
+          "45e7a9a2d6f8645856be91745ea7920df94f8ea2201ec060b430a4fd8211990c"
+        ],
+        [
+          13,
+          993,
+          997,
+          "fact-vocabulary",
+          "TTRPG_FACT_KIND_LABELS_V1.relation",
+          "253aaff19a3946210734a03d3915257033c5760ccfbfd54d0d6d639aca83d81c"
+        ],
+        [
+          13,
+          1006,
+          1010,
+          "fact-vocabulary",
+          "TTRPG_FACT_KIND_LABELS_V1.state",
+          "6320b4a8722a851fb99566e4eac1cfd4b93bc684b3a33d9f5cae37a116b8c734"
+        ],
+        [
+          13,
+          1045,
+          1049,
+          "fact-vocabulary",
+          "TTRPG_FACT_KIND_LABELS_V1.location",
+          "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+        ],
+        [
+          13,
+          1057,
+          1061,
+          "fact-vocabulary",
+          "TTRPG_FACT_KIND_LABELS_V1.item",
+          "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-gate-recovery.ts",
+      "sha256": "4f4f30cd9d5276d06ed55ceb1e33497aa34c13e1a0e604ac9b46f3eae5161179",
+      "matches": [
+        [
+          125,
+          15811,
+          15845,
+          "explicit-window-action",
+          "reason",
+          "18e038ee623993616c4f2c7ec3e9b0a6219a67bb860d06bf3732e50cf40c3220"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-gates.ts",
+      "sha256": "ed820491d9d79928d9e304834d45f716aa72088060ff944cc0d009777d27f91d",
+      "matches": [
+        [
+          384,
+          13288,
+          13301,
+          "predicate-audit",
+          "error",
+          "6e0304837ee737e859232520fcfcfefeb1f53c90b08264ee896d22b593659de2"
+        ],
+        [
+          385,
+          13350,
+          13370,
+          "predicate-audit",
+          "error",
+          "241209d65c7046436937ea148163b960580663aa5765d32d78afa995c360ba7f"
+        ],
+        [
+          1052,
+          41037,
+          41048,
+          "predicate-audit",
+          "errors.push",
+          "96a2d6c37bc76dcbfb4b2dafa337522816d2c277f6ed6b0f0581b52c00706122"
+        ],
+        [
+          1270,
+          50935,
+          50977,
+          "predicate-audit",
+          "errors.push",
+          "357c44e0b1e72cd78be06060412d5be7273bebb111c9dfc914a5be3b6ecb3167"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-generated-situation-stop.ts",
+      "sha256": "1a62d36884637c332c534b21bd03cc9f2dc6b238654174d37f0e9424c8e33924",
+      "matches": [
+        [
+          32,
+          2362,
+          2397,
+          "explicit-window-action",
+          "reason",
+          "22bdc117ebce7cc81c93e015924b5ce28bb9816053e595acfd9c3396249ba77c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-narrative-envelope.ts",
+      "sha256": "052ea07a62e9a0a8b65122c822e27acaaca0b83cae396793f0ccf607ab54f8f4",
+      "matches": [
+        [
+          16,
+          832,
+          858,
+          "envelope-gate",
+          "errors.push",
+          "44cf3ffd8ab93748de476fa36a1349244c7890ba2546fc4922ce330422cc2392"
+        ],
+        [
+          17,
+          915,
+          937,
+          "envelope-gate",
+          "errors.push",
+          "07d91912e96970731ef15f04d7d71a8405c52cfeeb57e37fa106d18d22b3f422"
+        ],
+        [
+          33,
+          1619,
+          1663,
+          "envelope-gate",
+          "errors.push",
+          "a9c39730be56fdd4c4f576df0dfea59976cf137d0544b640f49736884428f53f"
+        ],
+        [
+          37,
+          1761,
+          1805,
+          "envelope-gate",
+          "errors.push",
+          "f4e097af2d193de423c4e4452863aec73773a7d4943dbedb398789eeb35934d3"
+        ],
+        [
+          39,
+          1883,
+          1926,
+          "envelope-gate",
+          "errors.push",
+          "e1070e0a31d5ddc2c9c33b985946a9c3fc7602e40054688f6e6b494d193d1dd9"
+        ],
+        [
+          41,
+          2003,
+          2042,
+          "envelope-gate",
+          "errors.push",
+          "90d02f74cc35b0c8a87c1ea3027365e2448e640bbc4fe8a353a2f914f602ba7d"
+        ],
+        [
+          44,
+          2138,
+          2176,
+          "envelope-gate",
+          "errors.push",
+          "519d0f25954fa662b8eb82a9f686d3a5f0b1cd163de71d9af01c78616a0e8417"
+        ],
+        [
+          48,
+          2284,
+          2334,
+          "envelope-gate",
+          "errors.push",
+          "8be4e3e945007fbae957b8cbe8a56de62279858cdb58818e47742535ec92f350"
+        ],
+        [
+          51,
+          2470,
+          2519,
+          "envelope-gate",
+          "errors.push",
+          "44583af028681cf28910b0e309aa2b69622f38b349f7bca6cc570b10e63257c2"
+        ],
+        [
+          62,
+          3033,
+          3057,
+          "envelope-gate",
+          "errors.push",
+          "f2eea52de263eaac5fd24158ea56d5c69a3c72f12658a4c8124bb6383ba504e7"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-content-revision-service.ts",
+      "sha256": "0617c92bd07a00ade60f08a5f0be14d8d9c684e307692e6c161b44b82c12ef2e",
+      "matches": [
+        [
+          24,
+          1671,
+          1677,
+          "revision-key-catalog",
+          "'ttrpg.open.source-facts'",
+          "9539934afcd7fc613d85ff1117a99aaf9ed291285644222be65e394959f34ad8"
+        ],
+        [
+          24,
+          1705,
+          1712,
+          "revision-key-catalog",
+          "'ttrpg.open.rule-system'",
+          "e6e2f9c5bbd11a00005edaa3e38b419f71428666bcb93d4406ccda83a36805b1"
+        ],
+        [
+          24,
+          1744,
+          1751,
+          "revision-key-catalog",
+          "'ttrpg.open.situation-layer'",
+          "f52c655be9dd605b037d90c2c5c9e9c99bdbfa8a4ef67aa5fc37f2e04d2bee2c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-wire-budget.ts",
+      "sha256": "da72ae64c0b2e03892c2e2d28522d40b7d19fc370af7c3aeaa2218263ad52782",
+      "matches": [
+        [
+          19,
+          875,
+          955,
+          "budget-estimator",
+          "user",
+          "7fc8bf67f27d55102baeaa047360f97444ee5ba3e9df421eb0679b6b7fb4266f"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-stop.ts",
+      "sha256": "f03be317249bf52174f5486207ac2170be63650aecc16b142a738ebea9e596cf",
+      "matches": [
+        [
+          37,
+          2966,
+          3004,
+          "explicit-window-action",
+          "reason",
+          "df384e432fc528c7dd2beaface34b31e4908f6f4ae2ab989b004fa2cbb6bb539"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-runtime-draft-stop.ts",
+      "sha256": "453b3ecc4dd75ce9208cbed3a9f37c119f48a09cbdce409c3c76196c92429d52",
+      "matches": [
+        [
+          63,
+          6172,
+          6215,
+          "explicit-window-action",
+          "ConditionalExpression",
+          "d04708235d7d72a6c24fed6c7daa63880e3a27297e6c7661d7f74dc227988f54"
+        ],
+        [
+          64,
+          6226,
+          6273,
+          "explicit-window-action",
+          "ConditionalExpression",
+          "de8022b9c0b7f9567815ed2f0ba7a76a78a05b84a92c9917fb3edd015b804f32"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
+      "sha256": "ce42c17273264707c86da0967afce63b1828b1c6ca1ed4ab2d3ef42e15711694",
+      "matches": [
+        [
+          305,
+          30745,
+          30782,
+          "explicit-window-action",
+          "reason",
+          "7f45b2680e6e5f453691074f91d413dba1ea2c89ca0553c9a01257a51afaf08d"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-table-service.ts",
+      "sha256": "08cbcbd280f793ddfdedc27d4d89d199ab585d8be51f7a455a64ac3bbb207193",
+      "matches": [
+        [
+          1174,
+          114002,
+          114032,
+          "explicit-window-action",
+          "ConditionalExpression",
+          "53379e386cf6f3ee81316775b5b374bba666080064b9e829011d1f6b2093a57d"
+        ],
+        [
+          1174,
+          114035,
+          114055,
+          "explicit-window-action",
+          "ConditionalExpression",
+          "6ced0a4045f8d3f9b3a4e5a22885efbc28aa1f6a4067c25ecc2f6ee91b95345d"
+        ],
+        [
+          1406,
+          133866,
+          133892,
+          "explicit-window-action",
+          "reason",
+          "e938d1b62b9fc2eaf93b52be97b2dfddc705f71c569f22f454a372a2329b8a82"
+        ],
+        [
+          1433,
+          136050,
+          136074,
+          "explicit-window-action",
+          "reason",
+          "bcc6767470af0b863ed09a19bfb65911b4f0f233a6e9724c7492e6f8d4403ea9"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-voice-generation-verification.ts",
+      "sha256": "e1b9cb6ef4fe6ec969feabedd6b5d23120c79bfeced989037f0b9e43f4a1ac20",
+      "matches": [
+        [
+          14,
+          1101,
+          1131,
+          "audio-attestation",
+          "note",
+          "b7f72f3ab2cc77c386c73298a2c82d3551ec4265d4abf6f131d350f2173edddf"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/player-harness.ts",
+      "sha256": "ff9e95924885e84818e3c472c96c9f1ab35f782f3bf129e8827c7f17427ec34e",
+      "matches": [
+        [
+          552,
+          33664,
+          33680,
+          "rejection-event",
+          "BinaryExpression",
+          "0cc36d3b565e8c9041a30a9bff18c3bbb4a1e380b9e18d0a9b11be91995888ad"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-event-reducer.ts",
+      "sha256": "c327ab372da603a0e6193d050b0925d5e9480eba8e0dd383af48992d958ee22d",
+      "matches": [
+        [
+          1768,
+          88677,
+          88728,
+          "replay-facts",
+          "summaryEntry",
+          "1ee7032758a2abd9bd44a5b0e9bc44340a8aeeb54626ff02f6d7ff5d7ee60b3a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/session-facts.ts",
+      "sha256": "9c2d4d56767beeede91ffffffd79e189480367ca82f80aa87e07cf01322c0e6c",
+      "matches": [
+        [
+          223,
+          9853,
+          9861,
+          "replay-facts",
+          "detail",
+          "babb6967fda6cb7f0a91e9eb41ab2077cf63cc7738aebb13e92ef1d1e281755e"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/narrative-release-worker.ts",
+      "sha256": "23efe9070fb3df3a820d71384d6438e1a727f40a1bf61f47911f4382f25d4c8c",
+      "matches": [
+        [
+          68,
+          5165,
+          5197,
+          "failure-prefix",
+          "Error",
+          "40762080aec6695e118869dfdbee90c812e33b8d2c5f522814af2692e359ae8e"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "sha256": "7cc437be39edb945a818605166e759d8edaca2fe9ee65f3e35d5cb70f32b9498",
+      "matches": [
+        [
+          494,
+          23846,
+          23925,
+          "failure-prefix",
+          "Error",
+          "7cfe30aefb8ef4b31cb7ebc53cacdbe58a3a76e6d0286fd897962dbdab002a5b"
+        ],
+        [
+          560,
+          28694,
+          28772,
+          "failure-prefix",
+          "Error",
+          "02fc47fcc6dcccf17d285f505a6ae361f7d0f4e02e5cf534b54228aa7d46e8ec"
+        ]
+      ]
+    }
+  ]
+}

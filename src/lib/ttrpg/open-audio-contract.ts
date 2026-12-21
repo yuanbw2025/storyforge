@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
@@ -32,6 +34,19 @@ export interface TtrpgOpenAudioReceiptV1 {
   runtimeSourceHash: string; submissionKey: string; envelope: TtrpgOpenScopedAudioEventV1; request: TtrpgOpenAudioRequestV1
   asset: TtrpgOpenAudioAssetV1 | null
 }
+const channelFallbacks: Record<TtrpgAudioChannelV1, ProjectCopyText> = {
+  music: new ProjectCopyText('/source_dfa3990633b30918bd70b117', '背景音乐暂不可用。'),
+  ambience: new ProjectCopyText('/source_dda234966cac2f6f4f8f2bde', '环境声暂不可用。'),
+  sfx: new ProjectCopyText('/source_6177859fdac96f8c64fab5ce', '音效暂不可用。'),
+  voice: new ProjectCopyText('/source_29d39e4d59c4dee10013afa6', '语音暂不可用。'),
+}
+
+export function presentTtrpgAudioFallbackV1(locale: LangCode, channel: TtrpgAudioChannelV1, original: string): string {
+  // Voice captions are the exact authorized transcript, including timings.
+  const text = channelFallbacks[channel]
+  return channel !== 'voice' && original === text?.original ? text.formatNative(locale) : original
+}
+
 export const ttrpgOpenAudioKindV1 = (channel: TtrpgAudioChannelV1) => channel === 'music' ? 'bgm' as const : channel
 export const ttrpgOpenAudioSourceEqualV1 = (a: TtrpgOpenSourceRefV1, b: TtrpgOpenSourceRefV1) => a.sessionKey === b.sessionKey && a.sequence === b.sequence
 
@@ -162,7 +177,7 @@ export function createTtrpgOpenAudioReceiptV1(input: {
     if (scope.audience === 'public' ? old.audience !== 'public' : old.audience !== 'public' && scope.recipients.some(recipient =>
       !old.recipients.some(original => stable(original) === stable(recipient)))) p.fail(new SfForwardedCopy("/source_946ded3a1bdddc7926736f6f",'重播不得扩大原音频接收者；新披露须另行明确提供素材'))
   }
-  let fallbackText = request.channel === 'music' ? '背景音乐暂不可用。' : request.channel === 'ambience' ? '环境声暂不可用。' : request.channel === 'sfx' ? '音效暂不可用。' : '语音暂不可用。'
+  let fallbackText = channelFallbacks[request.channel].original
   if (request.action === 'play' && request.channel === 'voice') {
     const script = createTtrpgOpenVoiceScriptV1({ runtime, runtimeSourceHash: input.runtimeSourceHash, viewerKey,
       narrationSourceRef: request.narrationSourceRef, audience: request.audience, privateActorKey: request.privateActorKey })

@@ -1,5 +1,7 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { describe, expect, it } from 'vitest'
-import { createProductBuildCompatibilityReportV1 } from '../../src/lib/product-production/compatibility'
+import { createProductBuildCompatibilityReportV1, presentCompatibilityReasonsV1 } from '../../src/lib/product-production/compatibility'
 import { hashProductProductionValueV2 } from '../../src/lib/product-production/hash'
 import { parseProductRuntimePackageV1 } from '../../src/lib/product-production/runtime-package'
 import type { ProductRuntimePackageV1 } from '../../src/lib/types'
@@ -54,6 +56,16 @@ describe('R-PRODUCTPROD-1H · deterministic save compatibility', () => {
       previous: { buildNumber: 1, packageHash, runtimePackage: pkg },
       current: { buildNumber: 2, packageHash, runtimePackage: pkg },
     })
+    for (const report of [initial, identity]) {
+      const saved = JSON.stringify(report)
+      for (const locale of SUPPORTED_LOCALES) {
+        await prepareProjectCopyLocale(locale)
+        const text = presentCompatibilityReasonsV1(report, locale)
+        expect(text[0] === report.reasons[0]).toBe(locale === 'zh-CN')
+        expect(presentCompatibilityReasonsV1({ ...report, reasons: ['archived'] }, locale)).toEqual(['archived'])
+      }
+      expect(JSON.stringify(report)).toBe(saved)
+    }
     expect(identity).toMatchObject({
       level: 'compatible', migrationPolicy: 'identity', removedStableKeys: [], changedStableKeys: [],
     })
