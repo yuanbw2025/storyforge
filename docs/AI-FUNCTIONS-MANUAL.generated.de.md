@@ -439,8 +439,8 @@ Nicht kategorisierte Aufrufe: 1. Aufrufe mit dynamischer Kategorie: 52.
 
 | Kategorie | Auslösende Datei |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1075` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1194` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1076` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1195` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:124` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
@@ -452,7 +452,7 @@ Nicht kategorisierte Aufrufe: 1. Aufrufe mit dynamischer Kategorie: 52.
 | `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1972` |
 | `detail.scene` | `src/components/outline/useDetailedOutlineGenerationController.ts:181` |
 | `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:666` |
-| `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:270`<br/>`src/lib/outline/generation-node.ts:64` |
+| `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:272`<br/>`src/lib/outline/generation-node.ts:64` |
 | `outline.impact-regenerate` | `src/lib/agent/run/impact-outline-regeneration-durable.ts:701` |
 | `outline.volume` | `src/lib/outline/generation-node.ts:63` |
 | `outline.workshop.collision` | `src/lib/outline/workshop.ts:350` |
@@ -482,7 +482,7 @@ Nicht kategorisierte Aufrufe: 1. Aufrufe mit dynamischer Kategorie: 52.
 - `src/lib/agent/prose-copilot.ts:1117 · chat`
 - `src/lib/agent/prose-copilot.ts:851 · chat`
 - `src/lib/agent/run/character-relationship-durable.ts:368 · chat`
-- `src/lib/agent/run/codex-extraction-durable.ts:873 · chat`
+- `src/lib/agent/run/codex-extraction-durable.ts:874 · chat`
 - `src/lib/agent/run/cultivation-progress-extraction-durable.ts:639 · chat`
 - `src/lib/agent/run/emotion-beat-durable.ts:513 · chat`
 - `src/lib/agent/run/foreshadow-suggestions-durable.ts:625 · chat`
@@ -494,10 +494,10 @@ Nicht kategorisierte Aufrufe: 1. Aufrufe mit dynamischer Kategorie: 52.
 - `src/lib/agent/run/world-group-authority.ts:43 · chat`
 - `src/lib/agent/run/world-map-config-durable.ts:533 · chat`
 - `src/lib/agent/story-arc-copilot.ts:1744 · chat`
-- `src/lib/agent/story-core-copilot.ts:627 · chat`
-- `src/lib/agent/worldview-field-copilot.ts:1029 · chat`
+- `src/lib/agent/story-core-copilot.ts:630 · chat`
+- `src/lib/agent/worldview-field-copilot.ts:1032 · chat`
 - `src/lib/ai-town/director-harness.ts:327 · chat`
-- `src/lib/character-interaction/harness.ts:920 · chat`
+- `src/lib/character-interaction/harness.ts:921 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:89 · chat`
 - `src/lib/character-interaction/situation-harness.ts:178 · chat`
 - `src/lib/comic/durable-production.ts:580 · chat`
@@ -509,9 +509,9 @@ Nicht kategorisierte Aufrufe: 1. Aufrufe mit dynamischer Kategorie: 52.
 - `src/lib/node-authoring/domain-execution.ts:934 · chat`
 - `src/lib/node-authoring/domain-execution.ts:935 · chat`
 - `src/lib/node-authoring/domain-execution.ts:935 · chat`
-- `src/lib/node-authoring/executor.ts:393 · chat`
 - `src/lib/node-authoring/executor.ts:394 · chat`
-- `src/lib/node-authoring/executor.ts:394 · chat`
+- `src/lib/node-authoring/executor.ts:395 · chat`
+- `src/lib/node-authoring/executor.ts:395 · chat`
 - `src/lib/open-world/evolution-harness.ts:289 · chat`
 - `src/lib/open-world/harness.ts:186 · chat`
 - `src/lib/product-production/authoring-consultation.ts:197 · chat`
@@ -637,4 +637,4 @@ Der Status der drei Stränge liest ausschließlich formale Nachweise aus dem Sch
 
 ---
 
-Erstellt aus Commit `902ebf755`
+Erstellt aus Commit `526536771`
