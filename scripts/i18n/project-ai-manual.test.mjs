@@ -47,7 +47,22 @@ test('the real six-language manual binds every source position and rejects a sta
   assert.throws(() => reconcileNativeReferenceSources(root, [...files.slice(0, -1), { ...files[files.length - 1], sha256: sha('changed') }]), /WITNESS_CHANGED/)
   assert.ok(occurrences.every(item => item.binding === 'requires-owner-review'))
   const results = reconcileNativeReferenceSources(root, files)
-  assert.deepEqual(results.map(result => result.editions), [5, 5, 5])
+  assert.equal(results.length, 18)
+  assert.ok(results.every(result => result.editions === 5))
+  assert.ok(isNativeReferenceEdition('scripts/avg-local-foreground/README.zh-CN.md'))
+  assert.ok(!isNativeReferenceEdition('scripts/avg-local-foreground/README.en.md'))
+  assert.ok(!isNativeReferenceEdition('scripts/avg-local-foreground/README.md'))
+  for (const locale of DOCUMENT_LOCALES.slice(1)) {
+    for (const [file, pattern] of /** @type {[string, RegExp][]} */ ([
+      ['docs/MEMORY-WORKSPACE-GUIDE', /D:\\StoryForge\\[^\x60\n]+|^.+(?=\/\n├─ storyforge.workspace.json)/gm],
+      ['scripts/ttrpg-local-tts/README', /(?:001|2d6\+3) → [^\x60\n]+/g],
+    ])) {
+      const original = fs.readFileSync(path.join(root, file + '.md'), 'utf8').match(pattern)
+      const edition = fs.readFileSync(path.join(root, file + '.' + locale + '.md'), 'utf8').match(pattern)
+      assert.equal(original?.length, 2)
+      assert.deepEqual(edition, original)
+    }
+  }
   assert.equal(results.reduce((total, result) => total + result.bindings, 0), occurrences.length)
   assert.ok(occurrences.every(item => item.binding === 'bound-document-projection' && item.references?.length === 1))
 })

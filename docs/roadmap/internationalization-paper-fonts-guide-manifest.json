@@ -1,0 +1,76 @@
+{
+  "schema": "storyforge.i18n.ai-manual.v1",
+  "source": {
+    "path": "src/assets/fonts/README.md",
+    "sha256": "a1caa4c3adaa00259b3d77266505c7cf8c8d497fa396679579c9c12c8fba64a8"
+  },
+  "generator": {
+    "path": "scripts/i18n/project-ai-manual.mjs",
+    "sha256": "24fa71db26e19b205f7e8e52f04475d6b320e7f0914d9f759a681716cd296a50"
+  },
+  "targets": [
+    {
+      "locale": "zh-CN",
+      "path": "src/assets/fonts/README.zh-CN.md",
+      "sha256": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964"
+    },
+    {
+      "locale": "fr",
+      "path": "src/assets/fonts/README.fr.md",
+      "sha256": "e5e82083f99352793bb45eb5c68a93a0a68f221a9cda417bf96d400a5886e2ac"
+    },
+    {
+      "locale": "de",
+      "path": "src/assets/fonts/README.de.md",
+      "sha256": "4fbaff967309811d5adb0f9577a3cd7d3fc956040010d8fb7c4ea1473dddef4a"
+    },
+    {
+      "locale": "it",
+      "path": "src/assets/fonts/README.it.md",
+      "sha256": "d572b46e6d71bde100670bd838ffb78ce1b9d44be865cb066f625b3696175f73"
+    },
+    {
+      "locale": "es",
+      "path": "src/assets/fonts/README.es.md",
+      "sha256": "42afaa6a6c55d3a866f13952ce4c041e044a6e1717281097f2dbd00bb7e4a85d"
+    }
+  ],
+  "bindings": [
+    {
+      "start": 0,
+      "end": 33,
+      "textHash": "9b15f935088e6748ad0c80d6877039c2b484be2125e2ea9d6e88586a8434471a",
+      "reference": [
+        "domain:project-source",
+        "/source_9b15f935088e6748ad0c80d6"
+      ]
+    },
+    {
+      "start": 35,
+      "end": 333,
+      "textHash": "1d17f1a0ac9d0be8a78321e9cd29fb97b7bb6840c92ba4216cf85c3ffc937a42",
+      "reference": [
+        "domain:project-source",
+        "/source_1d17f1a0ac9d0be8a78321e9"
+      ]
+    },
+    {
+      "start": 335,
+      "end": 798,
+      "textHash": "0ccc3a397e8257233278d6851a4761c881097727514032bcfdb36b8a116d2590",
+      "reference": [
+        "domain:project-source",
+        "/source_0ccc3a397e8257233278d685"
+      ]
+    },
+    {
+      "start": 800,
+      "end": 1016,
+      "textHash": "9edec94c18fce5af14451f02ef9157e7d569511bae9f311678a02a405bf25774",
+      "reference": [
+        "domain:project-source",
+        "/source_9edec94c18fce5af14451f02"
+      ]
+    }
+  ]
+}

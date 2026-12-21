@@ -98184,6 +98184,342 @@
           "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
         }
       ]
+    },
+    {
+      "file": "services/feedback/README.zh-CN.md",
+      "contentHash": "617dd3b04424368fa523ae1f02ceb27166e184a971a14192531d6db5cad34668",
+      "literalHash": "fdab3ecda79c757f555fc37a4194b01f2275f836d1392a91ba870c90aca1a72a",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-feedback-service-guide-manifest.json",
+          "sha256": "179b15a7b66ba5829da070b59aa17e90ad18e8a00654fbb484f68cc7f1807b37"
+        }
+      ]
+    },
+    {
+      "file": "services/feedback/README.zh-CN.md",
+      "contentHash": "617dd3b04424368fa523ae1f02ceb27166e184a971a14192531d6db5cad34668",
+      "literalHash": "6a94ad8e3e9c0188942037c6824cbe8e918ca0a986c4e6d3c05c3b6667763d64",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-feedback-service-guide-manifest.json",
+          "sha256": "179b15a7b66ba5829da070b59aa17e90ad18e8a00654fbb484f68cc7f1807b37"
+        }
+      ]
+    },
+    {
+      "file": "services/feedback/README.zh-CN.md",
+      "contentHash": "617dd3b04424368fa523ae1f02ceb27166e184a971a14192531d6db5cad34668",
+      "literalHash": "37e9661425f7122ad880cc3ba8f7a0cb4edce72a940755265ad46c7665d88627",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-feedback-service-guide-manifest.json",
+          "sha256": "179b15a7b66ba5829da070b59aa17e90ad18e8a00654fbb484f68cc7f1807b37"
+        }
+      ]
+    },
+    {
+      "file": "services/feedback/README.zh-CN.md",
+      "contentHash": "617dd3b04424368fa523ae1f02ceb27166e184a971a14192531d6db5cad34668",
+      "literalHash": "425032b2aa30b52885337970fb3228e7cd9482105e8d6c0e85a93ec49770f8bf",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-feedback-service-guide-manifest.json",
+          "sha256": "179b15a7b66ba5829da070b59aa17e90ad18e8a00654fbb484f68cc7f1807b37"
+        }
+      ]
+    },
+    {
+      "file": "services/feedback/README.zh-CN.md",
+      "contentHash": "617dd3b04424368fa523ae1f02ceb27166e184a971a14192531d6db5cad34668",
+      "literalHash": "04f9be630006290cd5f86acde138af89d7c985ea02377efbea717feda9ba180b",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-feedback-service-guide-manifest.json",
+          "sha256": "179b15a7b66ba5829da070b59aa17e90ad18e8a00654fbb484f68cc7f1807b37"
+        }
+      ]
+    },
+    {
+      "file": "src/assets/fonts/README.zh-CN.md",
+      "contentHash": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964",
+      "literalHash": "c0784c94c55b0b9d4c53c34d0932f534ca75f57429bc7eb7b212df43d811414c",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-paper-fonts-guide-manifest.json",
+          "sha256": "c077ddacb0db377916201262017e3536fd746f31992596767a8d7bbb584835c1"
+        }
+      ]
+    },
+    {
+      "file": "src/assets/fonts/README.zh-CN.md",
+      "contentHash": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964",
+      "literalHash": "98972b191a590cee8bf45b6a1903e8092fd75b31e74d6b5067b26a0872c3e2a6",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-paper-fonts-guide-manifest.json",
+          "sha256": "c077ddacb0db377916201262017e3536fd746f31992596767a8d7bbb584835c1"
+        }
+      ]
+    },
+    {
+      "file": "src/assets/fonts/README.zh-CN.md",
+      "contentHash": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964",
+      "literalHash": "0729d40b585ee0ad385006d58cdae6585608fdbfafd1cb6d85189455e426d6ff",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-paper-fonts-guide-manifest.json",
+          "sha256": "c077ddacb0db377916201262017e3536fd746f31992596767a8d7bbb584835c1"
+        }
+      ]
+    },
+    {
+      "file": "src/assets/fonts/README.zh-CN.md",
+      "contentHash": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964",
+      "literalHash": "f9a5f88b032e2d33412c47bfb2f6db59a7b1162a17ebd4ba3cc56cfc053c0dc0",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-paper-fonts-guide-manifest.json",
+          "sha256": "c077ddacb0db377916201262017e3536fd746f31992596767a8d7bbb584835c1"
+        }
+      ]
+    },
+    {
+      "file": "src/assets/fonts/README.zh-CN.md",
+      "contentHash": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964",
+      "literalHash": "0e42a54277a6c99349c9386a3072bce29128c738852d65523d503ad23b984a97",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-paper-fonts-guide-manifest.json",
+          "sha256": "c077ddacb0db377916201262017e3536fd746f31992596767a8d7bbb584835c1"
+        }
+      ]
+    },
+    {
+      "file": "src/assets/fonts/README.zh-CN.md",
+      "contentHash": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964",
+      "literalHash": "d4071178a1d7dbce2608b1e7537b2b37a40e8251ffbc570a5c51ba1cea91eb11",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-paper-fonts-guide-manifest.json",
+          "sha256": "c077ddacb0db377916201262017e3536fd746f31992596767a8d7bbb584835c1"
+        }
+      ]
+    },
+    {
+      "file": "src/assets/fonts/README.zh-CN.md",
+      "contentHash": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964",
+      "literalHash": "a4db67c1e35f609c525ef705adeafe83e857035efe7234507899747ee00619e0",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-paper-fonts-guide-manifest.json",
+          "sha256": "c077ddacb0db377916201262017e3536fd746f31992596767a8d7bbb584835c1"
+        }
+      ]
+    },
+    {
+      "file": "src/assets/fonts/README.zh-CN.md",
+      "contentHash": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964",
+      "literalHash": "f19955dc482059d51b8540350cb4cc1a7e0337d75de2d8072c6b67270de34852",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-paper-fonts-guide-manifest.json",
+          "sha256": "c077ddacb0db377916201262017e3536fd746f31992596767a8d7bbb584835c1"
+        }
+      ]
+    },
+    {
+      "file": "src/assets/fonts/README.zh-CN.md",
+      "contentHash": "a6c4dde8379a057be84e2e1139264bfb1778cdc1719637811abed76608c6f964",
+      "literalHash": "ea004104bfe45eeb7ca4e7143e509abe1d718654abfc955ad8f5cc554dd5703f",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The Chinese edition is generated from the reviewed English original. Each translated paragraph and each code literal is checked against the native reference projection, including this exact line.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-paper-fonts-guide-manifest.json",
+          "sha256": "c077ddacb0db377916201262017e3536fd746f31992596767a8d7bbb584835c1"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.en.md",
+      "contentHash": "3776817533cae3010b599197bd8ccbfddeaceba2f339c3983c54513eb5697bcc",
+      "literalHash": "e8ebaa036d0a75939d071f57c3a9258f5a1c8dcf94e645ada5fc4439071b6df4",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.en.md",
+      "contentHash": "3776817533cae3010b599197bd8ccbfddeaceba2f339c3983c54513eb5697bcc",
+      "literalHash": "3cb0f3ad5987baf8f9f450cf280d3a8cce80132ab41017db1bf5887d3bc54878",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.fr.md",
+      "contentHash": "5b3efd6aa4d410c8e7951869016ff1f9c49d1dccaca1039d6d19f6511cfce06a",
+      "literalHash": "a07d271afde1dec2c462026959c55062fd692fa66b16372419ab647c3715e108",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.fr.md",
+      "contentHash": "5b3efd6aa4d410c8e7951869016ff1f9c49d1dccaca1039d6d19f6511cfce06a",
+      "literalHash": "66f8df9e64b114f06133e318011f5f207d851d92b668699bf5ec09d135762481",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.de.md",
+      "contentHash": "07d35d03d041d84d8b6fb0078ee6ff74c73cf6fbd36138feba1f0c49b0131b1a",
+      "literalHash": "25a172c808abf16a7dcba0548ebce6e1f078facf38768bfd75d61f9a7c301468",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.de.md",
+      "contentHash": "07d35d03d041d84d8b6fb0078ee6ff74c73cf6fbd36138feba1f0c49b0131b1a",
+      "literalHash": "c57e223356b23d3089cd928d585840eda9d533893ab5c8fccebaec48c8eedf39",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.it.md",
+      "contentHash": "5bdaaed42898c7a01a870bbfc04fe62106f3aa84c41464a76195312c9398cad9",
+      "literalHash": "cf9d6672014ec6b304e289d37929231f23b8846e35bb410e590fdbcf69b4f3a7",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.it.md",
+      "contentHash": "5bdaaed42898c7a01a870bbfc04fe62106f3aa84c41464a76195312c9398cad9",
+      "literalHash": "eafefdc83933d3ae35465cc6a5ab9b7e529784966ba2e1bacdf3d9c0f98a9978",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.es.md",
+      "contentHash": "51dbd0e4bbd369d74f6a3e2bd961e345e30627623108bebaa6fa665eb65854ba",
+      "literalHash": "d4cadb2ddaba380295773b9703e4237c8eb556ae2154e267f2a68b377f64f85d",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/RESEARCH.es.md",
+      "contentHash": "51dbd0e4bbd369d74f6a3e2bd961e345e30627623108bebaa6fa665eb65854ba",
+      "literalHash": "cc7d0896657f85317e58d06537c05b927d0d9e0f462f5aa17c6b9243ed07a262",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native research guide retains only two Chinese file paths inside links to original comparison assets. Link targets and translated paragraphs are regenerated and verified separately.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-atlas-study-guide-manifest.json",
+          "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
+        }
+      ]
     }
   ]
 }

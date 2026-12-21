@@ -1,0 +1,85 @@
+{
+  "schema": "storyforge.i18n.ai-manual.v1",
+  "source": {
+    "path": "services/feedback/README.md",
+    "sha256": "606c4cadbea78a41616f7ee903442fe3bb50b2f3c8303d33360fc9f8ffba0c4d"
+  },
+  "generator": {
+    "path": "scripts/i18n/project-ai-manual.mjs",
+    "sha256": "24fa71db26e19b205f7e8e52f04475d6b320e7f0914d9f759a681716cd296a50"
+  },
+  "targets": [
+    {
+      "locale": "zh-CN",
+      "path": "services/feedback/README.zh-CN.md",
+      "sha256": "617dd3b04424368fa523ae1f02ceb27166e184a971a14192531d6db5cad34668"
+    },
+    {
+      "locale": "fr",
+      "path": "services/feedback/README.fr.md",
+      "sha256": "cfed1c93a18d4d0b750dc1eacf6aa54a79a193abf9ec4953cd31b1748741445f"
+    },
+    {
+      "locale": "de",
+      "path": "services/feedback/README.de.md",
+      "sha256": "55663c8846a87e06630723ac834b25de0e9e3432ab047d6d56d0e6fd9fb50546"
+    },
+    {
+      "locale": "it",
+      "path": "services/feedback/README.it.md",
+      "sha256": "2440ffd23a32aad0a395e5774bd34644b7dc73dbd61c374d10dec75ae9b9e2f7"
+    },
+    {
+      "locale": "es",
+      "path": "services/feedback/README.es.md",
+      "sha256": "0cac79ddf163c9cc084058f994c4d90bf6bd4fb8e2c14c1602e5199b26afbb29"
+    }
+  ],
+  "bindings": [
+    {
+      "start": 0,
+      "end": 25,
+      "textHash": "b868dd8f82643004bc7e7e3ed32e0fff6a9179cc5b1696a56ad72e35a4bbe466",
+      "reference": [
+        "domain:project-source",
+        "/source_b868dd8f82643004bc7e7e3e"
+      ]
+    },
+    {
+      "start": 27,
+      "end": 252,
+      "textHash": "71cca31394e60cb0fd1e4ae8d5779f676994a4bdd91b2393099c19d9eee99204",
+      "reference": [
+        "domain:project-source",
+        "/source_71cca31394e60cb0fd1e4ae8"
+      ]
+    },
+    {
+      "start": 254,
+      "end": 663,
+      "textHash": "7abbfc2ab9ee711db24de7a8e9ab907dde3e7af8bd7802e4431be928ebd557c5",
+      "reference": [
+        "domain:project-source",
+        "/source_7abbfc2ab9ee711db24de7a8"
+      ]
+    },
+    {
+      "start": 665,
+      "end": 1146,
+      "textHash": "aff18512d871fead2778b6134de2a622400f500cece81f79f6ef8a8016f0385f",
+      "reference": [
+        "domain:project-source",
+        "/source_aff18512d871fead2778b613"
+      ]
+    },
+    {
+      "start": 1148,
+      "end": 1482,
+      "textHash": "1f5740cf128fc5f1ca28748ead6da634e27d4840fa1715825e06f6240d7b650c",
+      "reference": [
+        "domain:project-source",
+        "/source_1f5740cf128fc5f1ca28748e"
+      ]
+    }
+  ]
+}
