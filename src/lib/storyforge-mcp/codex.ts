@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -237,7 +238,7 @@ export async function recoverMcpCodexEntryChange(owner: Owner, operationId: stri
 export async function writeMcpCodexEntry(owner: Owner, auth: McpAuthorization, input: Change, operationId: string, approvedHash: string) {
   const reviewed = await prepareMcpCodexEntryChange(owner, input)
   if (reviewed.approvalHash !== approvedHash) throw stale()
-  const label = input.change.action === 'remove' ? '删除词条前' : '编辑词条前'
+  const label = input.change.action === 'remove' ? getProjectCopy().text('/source_4be9883e9955791f997896db') : getProjectCopy().text('/source_578d55ce081386882561ee7e')
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, label, 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: CodexEntryWriteAuthorityV1 = {

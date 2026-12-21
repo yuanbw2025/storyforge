@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
@@ -69,7 +70,7 @@ export async function recoverMcpReferenceRecord(owner: Owner, operationId: strin
 export async function editMcpReferenceRecord(owner: Owner, auth: McpAuthorization, args: Edit, operationId: string, reviewHash: string) {
   const before = await prepareMcpReferenceRecordEdit(owner, args)
   if (before.reviewHash !== reviewHash) throw conflict()
-  const snapshotId = await authorBackup(owner, auth, '项目参考信息修改前')
+  const snapshotId = await authorBackup(owner, auth, getProjectCopy().text('/source_d943cd11552b93608752ee1e'))
   const { title, author, type, note } = before.value
   await useReferenceStore.getState().updateReference(args.referenceId, args.changes, { scope: owner.scope, expected: { title, author, type, note },
     review: { tables: [db.snapshots], async assertBeforeChange(reference, transaction) {
@@ -117,7 +118,7 @@ export async function prepareMcpReferenceRemoval(owner: Owner, args: Remove) {
 export async function removeMcpReferenceRecord(owner: Owner, auth: McpAuthorization, args: Remove, operationId: string, reviewHash: string) {
   const before = await prepareMcpReferenceRemoval(owner, args)
   if (before.reviewHash !== reviewHash) throw conflict()
-  const snapshotId = await authorBackup(owner, auth, '移除参考资料或分析版本前')
+  const snapshotId = await authorBackup(owner, auth, getProjectCopy().text('/source_d287eac934c8166a203fa314'))
   const recordRemoval = async (transaction: Transaction) => {
     const ref = await transaction.table(db.references.name).get(args.referenceId)
     if ('runId' in args ? ref?.id !== args.referenceId : ref !== undefined) throw conflict()

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -292,7 +293,7 @@ export async function applyMcpWorldStructure(owner: Owner, auth: McpAuthorizatio
   if (!plan.changed) return { action, changed: false, expectedRevision: input.expectedRevision, path: path(owner),
     ...(action === 'disable' && { modeEnabled: false }) }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotLabel = action === 'remove-group' ? '删除世界分组前' : action === 'disable' ? '关闭多世界模式前' : '更新世界分组或通道前'
+  const snapshotLabel = action === 'remove-group' ? getProjectCopy().text('/source_187a10170db71fdebd59dc30') : action === 'disable' ? getProjectCopy().text('/source_0e2034e65c212162b939a790') : getProjectCopy().text('/source_91a99d811f776c52dfbd7916')
   const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, snapshotLabel, 'manual',
     owner.project.workspaceUid, { assertCommitAuthority })
   const store = useWorldGroupStore.getState()

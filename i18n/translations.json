@@ -899241,6 +899241,326 @@
       "Bearbeitung durch den Ersteller",
       "Modifica del creatore",
       "Edición del creador"
+    ],
+    [
+      "domain:project-source",
+      "/source_68ca4a650ff9125d09a69cca",
+      "「{p0}」正文替换前",
+      "Before replacing the text of “{p0}”",
+      "Avant le remplacement du texte de « {p0} »",
+      "Vor dem Ersetzen des Texts von „{p0}“",
+      "Prima della sostituzione del testo di «{p0}»",
+      "Antes de reemplazar el texto de «{p0}»"
+    ],
+    [
+      "domain:project-source",
+      "/source_cc9faeae5a77e655e8ef49a1",
+      "会谈原文",
+      "Consultation transcript",
+      "Transcription de la consultation",
+      "Gesprächsprotokoll",
+      "Trascrizione della consultazione",
+      "Transcripción de la consulta"
+    ],
+    [
+      "domain:project-source",
+      "/source_8302bccba3978b52e4026c7c",
+      "模型原始回答",
+      "Original model response",
+      "Réponse originale du modèle",
+      "Ursprüngliche Modellantwort",
+      "Risposta originale del modello",
+      "Respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_0f716bac6d69a4940162d633",
+      "会谈候选方案",
+      "Consultation proposal",
+      "Proposition de la consultation",
+      "Vorschlag aus dem Gespräch",
+      "Proposta della consultazione",
+      "Propuesta de la consulta"
+    ],
+    [
+      "domain:project-source",
+      "/source_a8cd67c22e33f4f1ccb6f730",
+      "人物整理",
+      "Character profiles",
+      "Fiches des personnages",
+      "Figurenprofile",
+      "Profili dei personaggi",
+      "Fichas de personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_ee9e5c3bbbb0b59f30e19872",
+      "事实拆分",
+      "Fact breakdown",
+      "Décomposition des faits",
+      "Aufschlüsselung der Fakten",
+      "Scomposizione dei fatti",
+      "Desglose de hechos"
+    ],
+    [
+      "domain:project-source",
+      "/source_a32bb6530a6902bc98125254",
+      "事实独立复核",
+      "Independent fact review",
+      "Vérification indépendante des faits",
+      "Unabhängige Faktenprüfung",
+      "Verifica indipendente dei fatti",
+      "Revisión independiente de los hechos"
+    ],
+    [
+      "domain:project-source",
+      "/source_ee78c962347ff0fd5c9673fa",
+      "事实与知情范围复核",
+      "Review of facts and who knows them",
+      "Vérification des faits et des personnes qui les connaissent",
+      "Prüfung der Fakten und des Wissensstands der Figuren",
+      "Verifica dei fatti e di chi ne è a conoscenza",
+      "Revisión de los hechos y de quién los conoce"
+    ],
+    [
+      "domain:project-source",
+      "/source_a6bee28af0ec8ae734da0743",
+      "确认手工人物整理",
+      "Confirm manually prepared character profiles",
+      "Confirmer les fiches de personnages préparées à la main",
+      "Manuell erstellte Figurenprofile bestätigen",
+      "Conferma i profili dei personaggi preparati manualmente",
+      "Confirmar las fichas de personajes preparadas a mano"
+    ],
+    [
+      "domain:project-source",
+      "/source_d5e45859b0548444973d4aee",
+      "移除已保存的人物整理",
+      "Remove saved character profiles",
+      "Supprimer les fiches de personnages enregistrées",
+      "Gespeicherte Figurenprofile entfernen",
+      "Rimuovi i profili dei personaggi salvati",
+      "Eliminar las fichas de personajes guardadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_8fb8a49bbeb787cb792056cb",
+      "移除已保存的事实整理",
+      "Remove saved fact breakdown",
+      "Supprimer la décomposition des faits enregistrée",
+      "Gespeicherte Faktenaufstellung entfernen",
+      "Rimuovi la scomposizione dei fatti salvata",
+      "Eliminar el desglose de hechos guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_6ea58a7b4d9bc47280ecb2cf",
+      "确认原生人物整理候选",
+      "Confirm the character profiles proposed in StoryForge",
+      "Confirmer les fiches de personnages proposées dans StoryForge",
+      "In StoryForge vorgeschlagene Figurenprofile bestätigen",
+      "Conferma i profili dei personaggi proposti in StoryForge",
+      "Confirmar las fichas de personajes propuestas en StoryForge"
+    ],
+    [
+      "domain:project-source",
+      "/source_1c97acfd4f9743975b0d3928",
+      "确认保存事实和知情范围",
+      "Confirm saving facts and who knows them",
+      "Confirmer l’enregistrement des faits et des personnes qui les connaissent",
+      "Speichern der Fakten und des Wissensstands der Figuren bestätigen",
+      "Conferma il salvataggio dei fatti e di chi ne è a conoscenza",
+      "Confirmar que se guarden los hechos y quién los conoce"
+    ],
+    [
+      "domain:project-source",
+      "/source_4be9883e9955791f997896db",
+      "删除词条前",
+      "Before deleting the entry",
+      "Avant la suppression de l’entrée",
+      "Vor dem Löschen des Eintrags",
+      "Prima dell’eliminazione della voce",
+      "Antes de eliminar la entrada"
+    ],
+    [
+      "domain:project-source",
+      "/source_578d55ce081386882561ee7e",
+      "编辑词条前",
+      "Before editing the entry",
+      "Avant la modification de l’entrée",
+      "Vor dem Bearbeiten des Eintrags",
+      "Prima della modifica della voce",
+      "Antes de editar la entrada"
+    ],
+    [
+      "domain:project-source",
+      "/source_baf63413b2b399e9399950f4",
+      "实体改名前自动快照",
+      "Automatic snapshot before renaming the entity",
+      "Instantané automatique avant de renommer l’entité",
+      "Automatische Momentaufnahme vor dem Umbenennen der Entität",
+      "Istantanea automatica prima di rinominare l’entità",
+      "Instantánea automática antes de cambiar el nombre de la entidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_eed17203eb9facb5b8c5b1a5",
+      "正文查找替换前",
+      "Before finding and replacing manuscript text",
+      "Avant la recherche et le remplacement dans le manuscrit",
+      "Vor dem Suchen und Ersetzen im Manuskript",
+      "Prima di cercare e sostituire nel manoscritto",
+      "Antes de buscar y reemplazar en el manuscrito"
+    ],
+    [
+      "domain:project-source",
+      "/source_6f1f0f7aa919ab81e604fdc9",
+      "本工作区自动制作",
+      "Automatic production in this workspace",
+      "Production automatique dans cet espace de travail",
+      "Automatische Produktion in diesem Arbeitsbereich",
+      "Produzione automatica in questo spazio di lavoro",
+      "Producción automática en este espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8382d58d576c1526982af6ea",
+      "本工作区实验性 AI 主持",
+      "Experimental AI GM in this workspace",
+      "MJ IA expérimental dans cet espace de travail",
+      "Experimentelle KI-Spielleitung in diesem Arbeitsbereich",
+      "Master IA sperimentale in questo spazio di lavoro",
+      "Dirección de juego experimental con IA en este espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_d52d9dbc75b12dfa65c64eaf",
+      "仅更改工作区设置。开始制作或发起模型请求需要另行批准。",
+      "This changes the workspace setting only. Starting production or a model request requires separate approval.",
+      "Seul le paramètre de l’espace de travail change. Le lancement de la production ou l’envoi d’une requête au modèle nécessite une autorisation distincte.",
+      "Nur die Einstellung des Arbeitsbereichs wird geändert. Der Produktionsstart und Anfragen an das Modell erfordern eine gesonderte Genehmigung.",
+      "Viene modificata solo l’impostazione dello spazio di lavoro. Per avviare la produzione o inviare una richiesta al modello serve un’approvazione separata.",
+      "Solo cambia el ajuste del espacio de trabajo. Iniciar la producción o enviar una solicitud al modelo requiere una aprobación independiente."
+    ],
+    [
+      "domain:project-source",
+      "/source_d943cd11552b93608752ee1e",
+      "项目参考信息修改前",
+      "Before changing project reference information",
+      "Avant la modification des informations de référence du projet",
+      "Vor dem Ändern der Projektquellenangaben",
+      "Prima di modificare le informazioni di riferimento del progetto",
+      "Antes de cambiar los datos de referencia del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_d287eac934c8166a203fa314",
+      "移除参考资料或分析版本前",
+      "Before removing reference material or an analysis version",
+      "Avant la suppression d’un document de référence ou d’une version de l’analyse",
+      "Vor dem Entfernen von Referenzmaterial oder einer Analyseversion",
+      "Prima di rimuovere un riferimento o una versione dell’analisi",
+      "Antes de quitar material de referencia o una versión del análisis"
+    ],
+    [
+      "domain:project-source",
+      "/source_0d2e4c26863987fd03a31e25",
+      "{p0} · 作者笔记",
+      "{p0} · Author’s notes",
+      "{p0} · Notes de l’auteur",
+      "{p0} · Autorennotizen",
+      "{p0} · Note dell’autore",
+      "{p0} · Notas del autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_dba61b78bf55c6000dc58a9c",
+      "{p0} · 章节便签 #{p1}",
+      "{p0} · Chapter note #{p1}",
+      "{p0} · Note de chapitre nº {p1}",
+      "{p0} · Kapitelnotiz Nr. {p1}",
+      "{p0} · Nota del capitolo n. {p1}",
+      "{p0} · Nota del capítulo n.º {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_f8271c3de5bb32b7397f5c54",
+      "作品便签 #{p0}",
+      "Work note #{p0}",
+      "Note de l’œuvre nº {p0}",
+      "Werknotiz Nr. {p0}",
+      "Nota dell’opera n. {p0}",
+      "Nota de la obra n.º {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_8a6ca7a8145122de2eabcc59",
+      "{p0} · 新建章节便签",
+      "{p0} · New chapter note",
+      "{p0} · Nouvelle note de chapitre",
+      "{p0} · Neue Kapitelnotiz",
+      "{p0} · Nuova nota del capitolo",
+      "{p0} · Nueva nota del capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_b6a970d7be62bca3060f6eb0",
+      "新建作品便签",
+      "New work note",
+      "Nouvelle note de l’œuvre",
+      "Neue Werknotiz",
+      "Nuova nota dell’opera",
+      "Nueva nota de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_442a9453d7cf11883672b4eb",
+      "「{p0}」的整个工作区将被永久删除，包括作品、世界、本机快照和地图增强缓存。需要保留底图包时，请先另行导出。",
+      "The entire workspace “{p0}” will be permanently deleted, including works, worlds, local snapshots and the map enhancement cache. Export base map packages separately first if you want to keep them.",
+      "Tout l’espace de travail « {p0} » sera définitivement supprimé, y compris les œuvres, les mondes, les instantanés locaux et le cache d’amélioration des cartes. Pour conserver les fonds de carte, exportez d’abord leurs paquets séparément.",
+      "Der gesamte Arbeitsbereich „{p0}“ wird dauerhaft gelöscht, einschließlich der Werke, Welten, lokalen Momentaufnahmen und des Caches für Kartenverbesserungen. Exportieren Sie die Grundkartenpakete zuvor separat, wenn Sie sie behalten möchten.",
+      "L’intero spazio di lavoro «{p0}» verrà eliminato definitivamente, comprese le opere, i mondi, le istantanee locali e la cache dei miglioramenti delle mappe. Se vuoi conservare i pacchetti delle mappe di base, esportali prima separatamente.",
+      "Se eliminará permanentemente todo el espacio de trabajo «{p0}», incluidas las obras, los mundos, las instantáneas locales y la caché de mejoras de mapas. Si quieres conservar los paquetes de mapas base, expórtalos antes por separado."
+    ],
+    [
+      "domain:project-source",
+      "/source_0c7e98be6ca7643eb10b7abf",
+      "将永久删除「{p0}」及其正文、制作版本、媒资和存档。工作区和世界保留，引用此作品的改编可能失去原作来源。",
+      "“{p0}” and its manuscript, production versions, media and saves will be permanently deleted. The workspace and world will remain. Adaptations based on this work may lose their link to the original.",
+      "« {p0} », son texte, ses versions de production, ses médias et ses sauvegardes seront définitivement supprimés. L’espace de travail et le monde seront conservés. Les adaptations de cette œuvre risquent de perdre leur lien avec l’original.",
+      "„{p0}“ wird samt Manuskript, Produktionsversionen, Medien und Spielständen dauerhaft gelöscht. Arbeitsbereich und Welt bleiben erhalten. Adaptionen dieses Werks können den Bezug zur Vorlage verlieren.",
+      "«{p0}» e il relativo testo, le versioni di produzione, i contenuti multimediali e i salvataggi verranno eliminati definitivamente. Lo spazio di lavoro e il mondo rimarranno. Gli adattamenti di quest’opera potrebbero perdere il collegamento all’originale.",
+      "Se eliminarán permanentemente «{p0}», su texto, sus versiones de producción, sus archivos multimedia y sus partidas guardadas. Se conservarán el espacio de trabajo y el mundo. Las adaptaciones de esta obra podrían perder el vínculo con el original."
+    ],
+    [
+      "domain:project-source",
+      "/source_187a10170db71fdebd59dc30",
+      "删除世界分组前",
+      "Before deleting the world group",
+      "Avant la suppression du groupe de mondes",
+      "Vor dem Löschen der Weltengruppe",
+      "Prima di eliminare il gruppo di mondi",
+      "Antes de eliminar el grupo de mundos"
+    ],
+    [
+      "domain:project-source",
+      "/source_0e2034e65c212162b939a790",
+      "关闭多世界模式前",
+      "Before turning off multi-world mode",
+      "Avant la désactivation du mode à mondes multiples",
+      "Vor dem Deaktivieren des Mehrweltenmodus",
+      "Prima di disattivare la modalità a più mondi",
+      "Antes de desactivar el modo de varios mundos"
+    ],
+    [
+      "domain:project-source",
+      "/source_91a99d811f776c52dfbd7916",
+      "更新世界分组或通道前",
+      "Before updating a world group or passage",
+      "Avant la modification d’un groupe de mondes ou d’un passage",
+      "Vor dem Aktualisieren einer Weltengruppe oder eines Durchgangs",
+      "Prima di aggiornare un gruppo di mondi o un passaggio",
+      "Antes de actualizar un grupo de mundos o un pasaje"
     ]
   ]
 }

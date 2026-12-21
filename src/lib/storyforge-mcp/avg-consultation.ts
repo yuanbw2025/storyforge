@@ -106,14 +106,14 @@ export async function readMcpAvgConsultation(owner: Owner, input: Read) {
     if (!turn) throw mcpUnavailable()
     // Transport error details can contain a private local endpoint.
     const { error, ...stored } = turn
-    return { content: JSON.stringify({ ...stored, failed: !!error }), label: '会谈原文', title: current.summary.title, turnId: turn.id }
+    return { content: JSON.stringify({ ...stored, failed: !!error }), label: new ProjectCopyText('/source_cc9faeae5a77e655e8ef49a1', '会谈原文'), title: current.summary.title, turnId: turn.id }
   }
   const { candidate, turn, summary } = await originalRun(owner, current, part.runId, part.expectedLastSequence)
   if (part.kind === 'response') {
     if (!summary.responses.includes(part.responseHash)) throw mcpUnavailable()
     const content = await readAgentRunArtifactExactV1({ projectId: owner.scope.projectId, artifactKind: 'raw-response', contentHash: part.responseHash })
-    return { content, label: '模型原始回答', title: current.summary.title, turnId: turn.id }
+    return { content, label: new ProjectCopyText('/source_8302bccba3978b52e4026c7c', '模型原始回答'), title: current.summary.title, turnId: turn.id }
   }
   if (!candidate || summary.candidateHash !== part.candidateHash) throw changed()
-  return { content: JSON.stringify(candidate), label: '会谈候选方案', title: current.summary.title, turnId: turn.id }
+  return { content: JSON.stringify(candidate), label: new ProjectCopyText('/source_0f716bac6d69a4940162d633', '会谈候选方案'), title: current.summary.title, turnId: turn.id }
 }

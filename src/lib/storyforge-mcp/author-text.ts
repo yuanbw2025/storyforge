@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
@@ -146,7 +147,7 @@ export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, opera
           if (patch.content !== change.after.content || patch.wordCount !== change.after.wordCount) throw conflict()
           return (await commit(label)).snapshotId
         } })).snapshotId
-    : (await commit('「' + chapter.title + '」正文替换前')).snapshotId
+    : (await commit(getProjectCopy().text('/source_68ca4a650ff9125d09a69cca', { p0: chapter.title }))).snapshotId
   if (comparison) {
     // Style samples are derived after the manuscript commit, as in the editor.
     await useUserStyleStore.getState().captureRevisionPair(chapter.projectId, {
