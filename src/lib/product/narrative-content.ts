@@ -1,3 +1,5 @@
+import { appendIssue } from '../../i18n/validation-issues'
+import { ProjectCopyText as IssueText } from '../../i18n/project-copy-value'
 import {
   applyNarrativeEffects,
   evaluateNarrativeCondition,
@@ -62,10 +64,10 @@ export function validateNarrativeContentGraph(input: {
   const nodeKeys = new Set(input.nodes.map(node => node.key))
   const beatKeys = new Set<string>()
   const choiceKeys = new Set<string>()
-  if (nodeKeys.size !== input.nodes.length) errors.push('[narrative] 叙事节点 key 重复')
+  if (nodeKeys.size !== input.nodes.length) appendIssue(errors, new IssueText("/source_a09521c5fbd24eae2ccf9a1f", '[narrative] 叙事节点 key 重复'))
   const entryKey = input.entryNodeKey?.trim() || null
-  if (!entryKey) errors.push('[narrative] 缺少入口节点')
-  else if (!nodeKeys.has(entryKey)) errors.push('[narrative] 入口节点不存在')
+  if (!entryKey) appendIssue(errors, new IssueText("/source_10a4a270877d5b8c1b5d63bb", '[narrative] 缺少入口节点'))
+  else if (!nodeKeys.has(entryKey)) appendIssue(errors, new IssueText("/source_c6f141964cdf1828a7cc754a", '[narrative] 入口节点不存在'))
 
   const danglingSuccessors: NarrativeContentGraphReport['danglingSuccessors'] = []
   const invalidChoiceTargets: NarrativeContentGraphReport['invalidChoiceTargets'] = []
@@ -85,17 +87,17 @@ export function validateNarrativeContentGraph(input: {
     }
   }
   for (const beat of input.beats) {
-    if (beatKeys.has(beat.beatKey)) errors.push(`[narrative] Beat key 重复:${beat.beatKey}`)
+    if (beatKeys.has(beat.beatKey)) appendIssue(errors, ((p0) => new IssueText("/source_4babc0d0354b55b16f664d66", `[narrative] Beat key 重复:${p0}`, { p0: p0 }))(String(beat.beatKey)))
     beatKeys.add(beat.beatKey)
     if (!nodeKeys.has(beat.nodeKey)) orphanBeatKeys.push(beat.beatKey)
-    if (beat.kind === 'dialogue' && !beat.speakerKey) errors.push(`[narrative] 对话 Beat 缺少 speaker:${beat.beatKey}`)
+    if (beat.kind === 'dialogue' && !beat.speakerKey) appendIssue(errors, ((p0) => new IssueText("/source_4cb5b76c2168157a489506f2", `[narrative] 对话 Beat 缺少 speaker:${p0}`, { p0: p0 }))(String(beat.beatKey)))
     if (beat.speakerKey && input.knownSpeakerKeys && !input.knownSpeakerKeys.has(beat.speakerKey)) {
-      errors.push(`[narrative] Beat speaker 不在冻结产品包中:${beat.beatKey}`)
+      appendIssue(errors, ((p0) => new IssueText("/source_57a13f48dceaa969a2dfd1bb", `[narrative] Beat speaker 不在冻结产品包中:${p0}`, { p0: p0 }))(String(beat.beatKey)))
     }
-    if (!beat.text.trim()) errors.push(`[narrative] Beat 文本为空:${beat.beatKey}`)
+    if (!beat.text.trim()) appendIssue(errors, ((p0) => new IssueText("/source_3523b4dfa4ba6cd0f8426f6e", `[narrative] Beat 文本为空:${p0}`, { p0: p0 }))(String(beat.beatKey)))
   }
   for (const choice of input.choices) {
-    if (choiceKeys.has(choice.choiceKey)) errors.push(`[narrative] Choice key 重复:${choice.choiceKey}`)
+    if (choiceKeys.has(choice.choiceKey)) appendIssue(errors, ((p0) => new IssueText("/source_ec59cd5a0a0b1dde22f098f3", `[narrative] Choice key 重复:${p0}`, { p0: p0 }))(String(choice.choiceKey)))
     choiceKeys.add(choice.choiceKey)
     if (!nodeKeys.has(choice.sourceNodeKey)) orphanChoiceKeys.push(choice.choiceKey)
     if (!nodeKeys.has(choice.targetNodeKey)) {
@@ -103,7 +105,7 @@ export function validateNarrativeContentGraph(input: {
     } else if (nodeKeys.has(choice.sourceNodeKey)) {
       edges.get(choice.sourceNodeKey)!.push(choice.targetNodeKey)
     }
-    if (!choice.text.trim()) errors.push(`[narrative] Choice 文本为空:${choice.choiceKey}`)
+    if (!choice.text.trim()) appendIssue(errors, ((p0) => new IssueText("/source_741626067c3dd96e02afbe75", `[narrative] Choice 文本为空:${p0}`, { p0: p0 }))(String(choice.choiceKey)))
     try {
       parseNarrativeCondition(choice.displayConditionJson)
       parseNarrativeCondition(choice.availableConditionJson)
@@ -124,8 +126,8 @@ export function validateNarrativeContentGraph(input: {
   }
   const endingNodeKeys = input.nodes.filter(node => node.kind === 'ending').map(node => node.key).sort()
   const reachableEndingKeys = endingNodeKeys.filter(key => reachable.has(key))
-  if (!endingNodeKeys.length) errors.push('[narrative] 缺少结局节点')
-  else if (!reachableEndingKeys.length) errors.push('[narrative] 没有从入口可达的结局')
+  if (!endingNodeKeys.length) appendIssue(errors, new IssueText("/source_77c6dd95a4995097f953940d", '[narrative] 缺少结局节点'))
+  else if (!reachableEndingKeys.length) appendIssue(errors, new IssueText("/source_738a6d973d33a60a8ee84bd8", '[narrative] 没有从入口可达的结局'))
 
   const deadEndNodeKeys = input.nodes
     .filter(node => node.kind !== 'ending' && (edges.get(node.key)?.length ?? 0) === 0)
@@ -140,8 +142,8 @@ export function validateNarrativeContentGraph(input: {
     return !component.some(key => endingSet.has(key))
       && !component.some(key => (edges.get(key) ?? []).some(target => !members.has(target)))
   })
-  if (deadEndNodeKeys.length) errors.push(`[narrative] 非结局死路:${deadEndNodeKeys.join(',')}`)
-  if (blockingCycleKeys.length) errors.push(`[narrative] 无退出循环:${blockingCycleKeys.map(keys => keys.join('->')).join(';')}`)
+  if (deadEndNodeKeys.length) appendIssue(errors, ((p0) => new IssueText("/source_03fc18afa723709f6e9e1f5c", `[narrative] 非结局死路:${p0}`, { p0: p0 }))(String(deadEndNodeKeys.join(','))))
+  if (blockingCycleKeys.length) appendIssue(errors, ((p0) => new IssueText("/source_0a51d436b80fa0d7b67664fd", `[narrative] 无退出循环:${p0}`, { p0: p0 }))(String(blockingCycleKeys.map(keys => keys.join('->')).join(';'))))
   const unreachableNodeKeys = input.nodes.map(node => node.key).filter(key => !reachable.has(key)).sort()
 
   return {

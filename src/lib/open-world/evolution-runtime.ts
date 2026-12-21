@@ -1,3 +1,5 @@
+import { appendIssue } from '../../i18n/validation-issues'
+import { ProjectCopyText as IssueText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -282,7 +284,7 @@ export function validateOpenWorldEvolutionContent(input: {
     ...duplicates(content.themes.map(item => item.key)).map(key => `theme:${key}`),
     ...content.actors.flatMap(actor => duplicates(actor.strategyActions.map(action => action.key)).map(key => `actor-action:${actor.key}:${key}`)),
   ]
-  if (duplicateKeys.length) errors.push(`稳定 key 重复:${duplicateKeys.join(',')}`)
+  if (duplicateKeys.length) appendIssue(errors, ((p0) => new IssueText("/source_5fcf543698b9374f4f691268", `稳定 key 重复:${p0}`, { p0: p0 }))(String(duplicateKeys.join(','))))
   const values = new Set([...content.resources.map(item => `resource:${item.key}`), ...content.metrics.map(item => `metric:${item.key}`)])
   const conservedValues = new Set([
     ...content.resources.filter(item => item.conserved).map(item => `resource:${item.key}`),
@@ -321,7 +323,7 @@ export function validateOpenWorldEvolutionContent(input: {
     for (const action of actor.strategyActions) { action.requirements.forEach(checkCondition); action.effects.forEach(checkEffect) }
   }
   for (const issue of content.issues) {
-    if (!issue.stages.length || issue.stages[0]?.minimumPressure !== issue.minimumPressure) errors.push(`问题阶段未覆盖最小压力:${issue.key}`)
+    if (!issue.stages.length || issue.stages[0]?.minimumPressure !== issue.minimumPressure) appendIssue(errors, ((p0) => new IssueText("/source_798b721389cebb3f43c39fda", `问题阶段未覆盖最小压力:${p0}`, { p0: p0 }))(String(issue.key)))
     issue.affectedActorKeys.forEach(actor => { if (!actorKeys.has(actor)) missing.add(`actor:${actor}`) })
   }
   const nodeKeys = input.narrativeNodeKeys ? new Set(input.narrativeNodeKeys) : null
@@ -329,8 +331,8 @@ export function validateOpenWorldEvolutionContent(input: {
     ending.conditions.forEach(checkCondition)
     if (nodeKeys && !nodeKeys.has(ending.narrativeNodeKey)) missing.add(`narrative-node:${ending.narrativeNodeKey}`)
   }
-  if (!content.resources.length || !content.metrics.length || !content.actions.length || !content.actors.length || !content.issues.length || !content.endings.length) errors.push('模拟至少需要资源、指标、主体、行动、问题和结局')
-  if (!content.themes.length) errors.push('至少需要一套题材映射')
+  if (!content.resources.length || !content.metrics.length || !content.actions.length || !content.actors.length || !content.issues.length || !content.endings.length) appendIssue(errors, new IssueText("/source_2f961dc72a2f59bae43bdc14", '模拟至少需要资源、指标、主体、行动、问题和结局'))
+  if (!content.themes.length) appendIssue(errors, new IssueText("/source_d523cf051e519dc07929b0d7", '至少需要一套题材映射'))
   const unboundedGrowthKeys = new Set<string>()
   for (const action of content.actions.filter(item => item.cooldownTurns === 0 && item.costs.length === 0)) {
     for (const effect of action.immediateEffects) if (effect.op === 'change-value' && effect.delta > 0) unboundedGrowthKeys.add(`${effect.target}:${effect.key}`)
@@ -356,12 +358,12 @@ export function validateOpenWorldEvolutionContent(input: {
     }
     return false
   })).map(item => item.key)
-  if (missing.size) errors.push(`引用缺失:${[...missing].sort().join(',')}`)
-  if (conservedMutationKeys.size) errors.push(`守恒值不得被规则修改:${[...conservedMutationKeys].sort().join(',')}`)
-  if (unsolvedCrisisKeys.length) errors.push(`危机没有缓解路径:${unsolvedCrisisKeys.join(',')}`)
-  if (unreachableEndingKeys.length) errors.push(`结局条件不可达:${unreachableEndingKeys.join(',')}`)
-  if (dominatedActionKeys.length) warnings.push(`行动被严格支配:${dominatedActionKeys.join(',')}`)
-  if (unboundedGrowthKeys.size) warnings.push(`零成本无限增长风险:${[...unboundedGrowthKeys].join(',')}`)
+  if (missing.size) appendIssue(errors, ((p0) => new IssueText("/source_6116f1af5f31bde4810714e8", `引用缺失:${p0}`, { p0: p0 }))(String([...missing].sort().join(','))))
+  if (conservedMutationKeys.size) appendIssue(errors, ((p0) => new IssueText("/source_f1bdaa56ebaebe1e1cf9f076", `守恒值不得被规则修改:${p0}`, { p0: p0 }))(String([...conservedMutationKeys].sort().join(','))))
+  if (unsolvedCrisisKeys.length) appendIssue(errors, ((p0) => new IssueText("/source_c820c054e8eabc3c4d72e1ad", `危机没有缓解路径:${p0}`, { p0: p0 }))(String(unsolvedCrisisKeys.join(','))))
+  if (unreachableEndingKeys.length) appendIssue(errors, ((p0) => new IssueText("/source_9be1428f4aa180e97ad50632", `结局条件不可达:${p0}`, { p0: p0 }))(String(unreachableEndingKeys.join(','))))
+  if (dominatedActionKeys.length) appendIssue(warnings, ((p0) => new IssueText("/source_8297c55bbaab8a5515e95edd", `行动被严格支配:${p0}`, { p0: p0 }))(String(dominatedActionKeys.join(','))))
+  if (unboundedGrowthKeys.size) appendIssue(warnings, ((p0) => new IssueText("/source_35ce9e116c2b7f46509f9e18", `零成本无限增长风险:${p0}`, { p0: p0 }))(String([...unboundedGrowthKeys].join(','))))
   return { valid: errors.length === 0, errors, warnings, duplicateKeys, missingReferences: [...missing].sort(), dominatedActionKeys, unboundedGrowthKeys: [...unboundedGrowthKeys].sort(), conservedMutationKeys: [...conservedMutationKeys].sort(), unsolvedCrisisKeys, unreachableEndingKeys }
 }
 

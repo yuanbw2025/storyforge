@@ -1,3 +1,5 @@
+import { issueAt } from '../../i18n/validation-issues'
+import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { productProductionMessage as notice, ProductProductionUiError, type ProductProductionKey, type ProductProductionUiText } from '../../i18n/product-production'
 import { useProductProductionText, ProductProductionNotice } from './ProductProductionNotice'
@@ -219,7 +221,11 @@ function WorldPackagePreview({ preview, busy, hasOwner, onReadonly, onImport }: 
   return <div className={'sf-sharing-preview ' + (report.valid ? 'sf-sharing-preview-valid' : 'sf-sharing-preview-invalid')} data-testid="world-package-preview">
     <div className="sf-sharing-preview-heading">{report.valid ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}<strong>{report.valid ? productText('panels142') : productText('panels143')}</strong></div>
     {manifest && <SourceDeclarationDetails manifest={manifest} />}
-    {report.errors.map(error => <ProductProductionNotice key={error} className="sf-sharing-error" value={error} failure />)}
+    {report.errors.map((error, index) => {
+      const issue = issueAt(report.errors, index)
+      return <ProductProductionNotice key={index} className="sf-sharing-error"
+        value={typeof issue === 'string' ? error : new ProjectCopyDiagnosticError(issue)} failure />
+    })}
     {report.warnings.map(warning => <p key={warning} className="sf-sharing-warning">{warning}</p>)}
     {report.importable && <>
       <p>{productText('panels144')}{!hasOwner && productText('panels145')}</p>

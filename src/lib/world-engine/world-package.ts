@@ -1,3 +1,5 @@
+import { appendIssue, appendIssues, caughtIssue, joinIssues } from '../../i18n/validation-issues'
+import { ProjectCopyText as IssueText, ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { importProjectJSON } from '../export/json-export'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -167,7 +169,7 @@ export async function createWorldPackage(
     releaseHash: release.contentHash,
   }
   const metadata = inspectWorldPackageMetadata(manifest, verified.version)
-  if (metadata.errors.length) throw new Error(metadata.errors.join('；'))
+  if (metadata.errors.length) throw new ProjectCopyDiagnosticError(joinIssues(metadata.errors))
   const shared = { format: WORLD_PACKAGE_FORMAT, manifest } as const
   const released = { label: release.label, version: release.version, contentHash: release.contentHash }
   let withoutIntegrity: WorldPackagePayload = verified.version === 3
@@ -199,36 +201,36 @@ export async function inspectWorldPackage(input: unknown): Promise<WorldPackageT
   const errors: string[] = []
   const warnings: string[] = []
   try { input = detachPackage(input) }
-  catch (error) { return { valid: false, importable: false, manifest: null, errors: [error instanceof Error ? error.message : '分享包不是完整 JSON。'], warnings } }
+  catch (error) { return { valid: false, importable: false, manifest: null, errors: appendIssue(errors, caughtIssue(error, new IssueText("/source_51754a4b3cbccdf6ab9dabef", '分享包不是完整 JSON。'))), warnings } }
   if (!isRecord(input)) {
-    return { valid: false, importable: false, manifest: null, errors: ['分享包必须是 JSON 对象。'], warnings }
+    return { valid: false, importable: false, manifest: null, errors: appendIssue(errors, new IssueText("/source_58774c1b312fd1d2e6c3bff1", '分享包必须是 JSON 对象。')), warnings }
   }
   const unknownPackageKeys = Object.keys(input).filter(key => !WORLD_PACKAGE_KEYS.has(key))
-  if (unknownPackageKeys.length > 0) errors.push(`世界分享包包含未知顶层字段：${unknownPackageKeys.join('、')}。`)
-  if (input.format !== WORLD_PACKAGE_FORMAT) errors.push('这不是 StoryForge 世界分享包。')
+  if (unknownPackageKeys.length > 0) appendIssue(errors, ((p0) => new IssueText("/source_d66b2b064e8a31d817f27fe6", `世界分享包包含未知顶层字段：${p0}。`, { p0: p0 }))(String(unknownPackageKeys.join('、'))))
+  if (input.format !== WORLD_PACKAGE_FORMAT) appendIssue(errors, new IssueText("/source_106295647b1864c312f4f20b", '这不是 StoryForge 世界分享包。'))
   if (![3, 4, WORLD_PACKAGE_VERSION].includes(input.packageVersion as number)) {
-    errors.push(`不支持的世界分享包版本：${String(input.packageVersion)}。`)
+    appendIssue(errors, ((p0) => new IssueText("/source_184fb6994028df61731ee045", `不支持的世界分享包版本：${p0}。`, { p0: p0 }))(String(String(input.packageVersion))))
   }
 
   const metadata = inspectWorldPackageMetadata(input.manifest, input.packageVersion)
-  errors.push(...metadata.errors)
+  appendIssues(errors, metadata.errors)
   const manifest = errors.length === 0 ? metadata.manifest : null
 
   const wireRelease = isRecord(input.release) ? input.release : null
   let release: Record<string, unknown> | null = null
   try { release = await expandedPackageRelease(input) }
-  catch (error) { errors.push(error instanceof Error ? error.message : '打包内容无效。') }
+  catch (error) { appendIssue(errors, caughtIssue(error, new IssueText("/source_f704b1025c5f91652deb1079", '打包内容无效。'))) }
   let releaseManifest: VerifiedWorldReleaseV1['manifest'] | null = null
   if (!release || typeof release.contentHash !== 'string' || typeof release.version !== 'number') {
-    errors.push('世界分享包缺少冻结发布。')
+    appendIssue(errors, new IssueText("/source_12f43ac3935ffe8b1b58e852", '世界分享包缺少冻结发布。'))
   } else {
     const releaseKeys = input.packageVersion === 5 ? WORLD_PACKAGE_RELEASE_KEYS_V5
       : input.packageVersion === 4 ? WORLD_PACKAGE_RELEASE_KEYS_V4 : WORLD_PACKAGE_RELEASE_KEYS_V3
     const unknownReleaseKeys = Object.keys(wireRelease!).filter(key => !releaseKeys.has(key))
-    if (Object.keys(wireRelease!).length !== releaseKeys.size || [...releaseKeys].some(key => !(key in wireRelease!))) errors.push('冻结发布字段不完整。')
-    if (unknownReleaseKeys.length > 0) errors.push(`冻结发布包含未知字段：${unknownReleaseKeys.join('、')}。`)
+    if (Object.keys(wireRelease!).length !== releaseKeys.size || [...releaseKeys].some(key => !(key in wireRelease!))) appendIssue(errors, new IssueText("/source_472d42f4dd6e4816fe939134", '冻结发布字段不完整。'))
+    if (unknownReleaseKeys.length > 0) appendIssue(errors, ((p0) => new IssueText("/source_fcfe9fd8b95863b76c86bb92", `冻结发布包含未知字段：${p0}。`, { p0: p0 }))(String(unknownReleaseKeys.join('、'))))
     if (typeof release.label !== 'string' || !release.label.trim() || !Number.isInteger(release.version) || release.version < 1 || !/^[a-f0-9]{64}$/.test(release.contentHash)) {
-      errors.push('冻结发布身份无效。')
+      appendIssue(errors, new IssueText("/source_3ff5ac90cfc8ec9db51e5ed3", '冻结发布身份无效。'))
     }
     try {
       const verified = await verifyWorldReleaseManifestV1({
@@ -240,7 +242,7 @@ export async function inspectWorldPackage(input: unknown): Promise<WorldPackageT
       if (verified.version !== (input.packageVersion === 5 ? 4 : input.packageVersion)) throw new SfProjectCopyError("/source_1f22c6ebf1e0114472aa20bc", '包版本与冻结内容版本不一致。')
       releaseManifest = verified.manifest
     } catch (error) {
-      errors.push(error instanceof Error ? error.message : '冻结世界发布无效。')
+      appendIssue(errors, caughtIssue(error, new IssueText("/source_7e7a71e9e6129c14bec7113f", '冻结世界发布无效。')))
     }
   }
 
@@ -248,19 +250,19 @@ export async function inspectWorldPackage(input: unknown): Promise<WorldPackageT
     if (manifest.releaseHash !== release.contentHash
       || manifest.sourceWorldVersion !== release.version
       || manifest.name !== releaseManifest.worldName) {
-      errors.push('世界分享包的发布身份不一致。')
+      appendIssue(errors, new IssueText("/source_39d588d42a864c0941290729", '世界分享包的发布身份不一致。'))
     }
     try { assertWorldSemanticSnapshotV1(releaseManifest.semanticSnapshot) }
-    catch (error) { errors.push(error instanceof Error ? error.message : '世界语义快照无效。') }
+    catch (error) { appendIssue(errors, caughtIssue(error, new IssueText("/source_236a10349b7e6b27be1a32fa", '世界语义快照无效。'))) }
   }
 
   const integrity = input.integrity
   if (!isRecord(integrity) || integrity.algorithm !== 'SHA-256' || typeof integrity.digest !== 'string') {
-    errors.push('分享包缺少完整性校验。')
+    appendIssue(errors, new IssueText("/source_0aae05907f82870a0ad048af", '分享包缺少完整性校验。'))
   } else if (manifest && release) {
     const unknownIntegrityKeys = Object.keys(integrity).filter(key => !WORLD_PACKAGE_INTEGRITY_KEYS.has(key))
-    if (unknownIntegrityKeys.length > 0) errors.push(`完整性声明包含未知字段：${unknownIntegrityKeys.join('、')}。`)
-    if (!/^[a-f0-9]{64}$/.test(integrity.digest)) errors.push('分享包完整性摘要格式无效。')
+    if (unknownIntegrityKeys.length > 0) appendIssue(errors, ((p0) => new IssueText("/source_34644538548146f5198191b8", `完整性声明包含未知字段：${p0}。`, { p0: p0 }))(String(unknownIntegrityKeys.join('、'))))
+    if (!/^[a-f0-9]{64}$/.test(integrity.digest)) appendIssue(errors, new IssueText("/source_29b1bdaf06f1cdbafc0247f9", '分享包完整性摘要格式无效。'))
     const payload = {
       format: WORLD_PACKAGE_FORMAT,
       packageVersion: input.packageVersion,
@@ -268,7 +270,7 @@ export async function inspectWorldPackage(input: unknown): Promise<WorldPackageT
       release: wireRelease,
     }
     if (await sha256(packageBytes(payload)) !== integrity.digest) {
-      errors.push('分享包完整性校验失败，文件可能已被修改。')
+      appendIssue(errors, new IssueText("/source_6c77c7d4be348258ada60186", '分享包完整性校验失败，文件可能已被修改。'))
     }
   }
 
@@ -299,7 +301,7 @@ export async function captureWorldSourceWireV1(input: unknown): Promise<Captured
   const report = await inspectWorldPackage(packet)
   // Decoder importability is separate from editing/product permission.
   if (!report.valid || !report.importable || !report.manifest || !isRecord(packet) || !isRecord(packet.integrity)) {
-    throw ((sfErrorP0) => new SfProjectCopyError("/source_2db06fce931a94e75698d3fc", `世界分享包预检失败：${sfErrorP0}`, {p0: sfErrorP0}))(`${(report.errors.join('；'))}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_2db06fce931a94e75698d3fc", `世界分享包预检失败：${sfErrorP0}`, {p0: sfErrorP0}))(joinIssues(report.errors))
   }
   const release = (await expandedPackageRelease(packet))!
   const verified = await verifyWorldReleaseManifestV1({ manifest: release.manifest,
