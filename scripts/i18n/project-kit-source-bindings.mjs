@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import process from 'node:process'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 
@@ -8,6 +9,16 @@ const prefixes=[
   'public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/',
   'website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/',
 ]
+// These inputs are shipped through both localized archives. Only the exact
+// source confirmed by the kit manifest can share the native editions' proof.
+const originalDocuments=new Map([
+  ['SKILL.md','tools/plugin-sdk/authoring/SKILL.md'],
+  ['START-HERE.md','tools/plugin-sdk/authoring/START-HERE.md'],
+  ['developer-prompt.txt','tools/plugin-sdk/authoring/developer-prompt.txt'],
+  ['references/ACCEPTANCE.md','tools/plugin-sdk/authoring/ACCEPTANCE.md'],
+  ['references/PLUGIN-DEVELOPMENT.md','docs/guides/PLUGIN-DEVELOPMENT.md'],
+  ['references/MCP-BRIDGE.md','tools/mcp-bridge/README.md'],
+])
 const builder='tools/plugin-sdk/build-developer-kit.mjs'
 const projector='tools/plugin-sdk/kit-localization.mjs'
 const docs='scripts/i18n/project-documents.mjs'
@@ -67,7 +78,14 @@ export function bindCheckedKitSources(indexed,plans,manifestHash){
   /** @type {Map<string, {plan: KitSourcePlan; bindings: Map<string, KitBinding>; retained: Map<string, RetainedBinding>}>} */
   const selected=new Map();let verifiedOrigins=0,retainedOrigins=0
   for(const plan of plans){
-    if(!prefixes.some(prefix=>plan.path?.startsWith(prefix))||!safe(plan.path)||!hash(plan.sha256)||selected.has(plan.path)
+    const archive=prefixes.some(prefix=>plan.path?.startsWith(prefix))
+    const document=[...originalDocuments].find(([,source])=>source===plan.path)
+    if(!archive&&(!document||prefixes.some(prefix=>{
+      const witness=selected.get(prefix+document[0])?.plan
+      return !witness||witness.sha256!==plan.sha256||!same(witness.bindings,plan.bindings)
+        ||!same(witness.retained,plan.retained)||!same(witness.localeHashes,plan.localeHashes)
+    })))fail()
+    if(!safe(plan.path)||!hash(plan.sha256)||selected.has(plan.path)
       ||!Array.isArray(plan.bindings)||!Array.isArray(plan.retained)
       ||!same(Object.keys(plan.localeHashes??{}).sort(),[...locales].sort())
       ||Object.values(plan.localeHashes).some(value=>!hash(value)))fail()
@@ -143,7 +161,9 @@ function kitPlans(root,source,editions,documents){
         ||!same(value.bindings,bindings)||!same(value.retained??[],retained))fail()
       localeHashes[locale]=value.sha256
     }
-    for(const prefix of prefixes)plans.push({path:prefix+name,sha256:original.sha256,bindings,localeHashes,
+    const origins=prefixes.map(prefix=>prefix+name)
+    if(originalDocuments.get(name)===original.source&&!first.derivedGuide)origins.push(original.source)
+    for(const origin of origins)plans.push({path:origin,sha256:original.sha256,bindings,localeHashes,
       retained:retained.map(item=>({...item,source:text.slice(item.start,item.end)}))})
   }
   return plans
