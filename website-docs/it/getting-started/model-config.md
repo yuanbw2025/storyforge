@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="configurazione-del-modello-e-dell-api" class="project-doc-anchor" aria-hidden="true"></span>Configurazione del modello e dell’API {#模型与-api-配置}
 
+## <span id="seguire-gli-avvisi-ufficiali-su-modelli-e-chiavi-embedding" class="project-doc-anchor" aria-hidden="true"></span>Seguire gli avvisi ufficiali su modelli e chiavi embedding {#按官方提醒更换模型或向量密钥}
+
+Per una connessione OpenAI ufficiale, verifica l’ID esatto e l’avviso nelle impostazioni. OpenAI prevede di disattivare `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` e gli snapshot elencati il 2027-01-14; controlla ogni ID nella [tabella ufficiale](https://developers.openai.com/api/docs/deprecations). Gli avvisi in impostazioni e MCP non cambiano modello predefinito, chiavi o preset. Un servizio personalizzato dal nome simile non viene considerato automaticamente coinvolto.
+
+Se il servizio embedding separato usa una chiave SiliconFlow Cina creata prima del 2026-12-09 alle 20:00, segui la [guida ufficiale](https://docs.siliconflow.cn/docs/userguide/quickstart) prima della scadenza del 2027-01-01. Crea una chiave nella console del fornitore, sostituiscila e salvala nella configurazione embedding delle impostazioni generali, verifica il recupero con un piccolo esempio non privato, quindi elimina la vecchia chiave dal fornitore. L’avviso dipende dall’indirizzo e non sa se hai già cambiato chiave; indirizzi personalizzati e servizio internazionale non sono considerati automaticamente coinvolti.
+
+Quando cambi modello testuale, conserva il vecchio preset, prova il sostituto separatamente e verifica l’instradamento effettivo delle attività. Mantieni le attività in corso o con esito sconosciuto senza reinviarle automaticamente tramite un’altra connessione. Per errori di autenticazione o permessi, controlla prima il fornitore: una connessione fallita non prova il ritiro del modello.
+
 ## <span id="trunk-attuale-riferimento-completo-e-errore-di-servizio-effettivo" class="project-doc-anchor" aria-hidden="true"></span>Trunk attuale: riferimento completo e errore di servizio effettivo {#当前主干-完整资料与实际服务错误}
 
 Le nuove richieste non utilizzano più le metadati di capacità del modello, le vecchie riserve di Token o i valori predefiniti di 4k di capacità sconosciuta come motivo di rifiuto, troncamento, stop cumulativo o inidoneità dei candidati a livello di software. La selezione del materiale, la lunghezza del contenuto e l'autorizzazione per i costi e chiamate di questa esecuzione vengono ancora confermate da te; il misuramento dei Token continua a essere registrato. I propri limiti di contesto, output, saldo e velocità del provider possono ancora rifiutare le richieste; l'interfaccia conserva gli errori effettivi e non accorcia silenziosamente il testo originale né lo reinvia di conseguenza.

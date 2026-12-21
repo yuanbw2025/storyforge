@@ -6,6 +6,10 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="creazione-a-nodi" class="project-doc-anchor" aria-hidden="true"></span>Creazione a nodi {#节点创作}
 
+## <span id="quando-viene-eliminato-il-nodo-di-una-sessione-sospesa" class="project-doc-anchor" aria-hidden="true"></span>Quando viene eliminato il nodo di una sessione sospesa {#断点目标被删除时}
+
+Se il nodo di destinazione originale è stato eliminato dopo una pausa o un errore, Continua esecuzione viene disabilitato con una spiegazione; i risultati precedenti restano consultabili. Controlla prima grafo e sessione salvata. Per ricominciare con il grafo attuale, scegli esplicitamente Esegui tutto: crea una nuova sessione e può richiamare il modello. Il recupero non diventa automaticamente una riesecuzione completa e i vecchi risultati restano. Gestisci i conflitti di fonti, identità del grafo e salvataggio segnalati.
+
 ## <span id="walkthrough-generate-one-field-and-verify-it-in-step-mode" class="project-doc-anchor" aria-hidden="true"></span><span id="segui-l-esempio-genera-un-solo-campo-poi-torna-indietro-e-verificalo-passo-per-passo" class="project-doc-anchor" aria-hidden="true"></span>Segui l’esempio: genera un solo campo, poi torna indietro e verificalo passo per passo {#跟着做-只生成一个字段-再回分步骤核对}
 
 1. Apri «Creazione con nodi» per la stessa opera di narrativa lunga. Inizia con un nodo di campo predefinito di portata limitata, per esempio un singolo campo del nucleo della storia. Verifica l’opera e il campo di destinazione, invece di costruire l’intero libro su un’area di lavoro vuota.

@@ -16,6 +16,8 @@ The creative assistant is different from the [character chat product](/en/featur
 
 This entry point is located in **Standalone Long fiction Workbench → Agent → Forge Maiden Dialogue**. It sequentially prepares settings, characters, main and sub plots, volume outlines, chapter outlines, scene detailed outlines, main text, and inter-chapter handover memory; the generated content remains in the draft initially, and you decide whether to adopt it at the end. If you only want to review and proceed chapter by chapter, continue using the [Step-by-step Long fiction](/en/features/longform/) process.
 
+New interactive whole-book tasks treat length as guidance by default, so a complete but short chapter can proceed to review. Explicitly selecting “Automatically expand short chapters for this run” below the start button permits at most 2 extra calls per chapter, sharing that allowance with truncation continuation. A complete short draft takes precedence over a longer unfinished one. Incomplete chapters or missing valid handoff memory cannot be presented as a complete book candidate. Historical and externally authorized tasks retain their original authorization when resumed; settings changes do not silently rewrite it.
+
 ### <span id="do-a-small-scale-exercise-first" class="project-doc-anchor" aria-hidden="true"></span>Do a small-scale exercise first {#先做一次小规模练习}
 
 1. In the long fiction library, select "New Long Fiction", enter the book title, and click "Create and Open Workbench". For first-time practice, it is recommended to create a new empty work to avoid confusion between existing settings and the new draft.

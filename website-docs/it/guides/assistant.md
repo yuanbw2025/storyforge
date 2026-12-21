@@ -16,6 +16,8 @@ L’assistente creativo è diverso dal [prodotto per chattare con i personaggi](
 
 Questo punto di ingresso si trova in **Bancada di narrativa lunga autonoma → Agente → Dialogo con la Forge Maiden**. Prepara in sequenza impostazioni, personaggi, trame principali e secondarie, outline dei volumi, outline dei capitoli, outline dettagliati delle scene, testo principale e memoria di passaggio tra capitoli; il contenuto generato rimane inizialmente nella bozza, e tu decidi se adottarlo alla fine. Se desideri solo rivedere e procedere capitolo per capitolo, continua a usare il processo [Narrativa lunga passo dopo passo](/it/features/longform/).
 
+Le nuove attività interattive per un libro usano la lunghezza come indicazione: un capitolo completo ma breve può essere revisionato. Selezionando esplicitamente “Amplia automaticamente i capitoli troppo brevi per questa generazione” sotto il pulsante di avvio, sono consentite al massimo 2 chiamate aggiuntive per capitolo, condivise con la continuazione degli output troncati. Una bozza breve completa ha precedenza su una lunga incompleta. Capitoli incompleti o memoria di passaggio non valida non costituiscono un libro completo. Le attività storiche e autorizzate esternamente mantengono l’autorizzazione originale al recupero; le impostazioni non la riscrivono.
+
 ### <span id="prima-esegui-un-esercizio-su-piccola-scala" class="project-doc-anchor" aria-hidden="true"></span>Prima esegui un esercizio su piccola scala {#先做一次小规模练习}
 
 1. Nella libreria di narrativa lunga, seleziona "Nuova narrativa lunga", inserisci il titolo del libro e fai clic su "Crea e apri il laboratorio". Per la prima volta, è consigliato creare un'opera vuota per evitare confusione tra le impostazioni esistenti e la nuova bozza.

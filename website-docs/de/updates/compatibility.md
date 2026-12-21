@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versionen-upgrades-und-datenkompatibilitat" class="project-doc-anchor" aria-hidden="true"></span>Versionen, Upgrades und Datenkompatibilität {#版本、升级与数据兼容}
 
+## <span id="_2026-12-21-·-sechssprachiger-hauptzweig-und-releasevorbereitung" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Sechssprachiger Hauptzweig und Releasevorbereitung {#_2026-12-21-·-六语言主干与发行准备}
+
+Das neueste öffentliche stabile Paket bleibt [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), veröffentlicht am 2026-12-02T02:38:38Z aus der festen Quelle `b1fec6612a89024f98e651168248e5e108d8607d`. v4.0.13 ist weiterhin in Vorbereitung und hat kein neues offizielles Veröffentlichungsdatum. Sechs Sprachen, Längenhinweise, Knotenwiederaufnahme, Datenbankstart und Modellhinweise gehören zu späteren main-Änderungen. Prüfen Sie das [Änderungsprotokoll](/de/updates/changelog), statt diese Inhalte im alten Paket vorauszusetzen.
+
+Bei main `46f6f89c` bleibt die Datenbank v22 und die Vollsicherung v20. Speichern Sie Änderungen und bewahren Sie vor dem Upgrade eine vollständige Sicherung aus der ursprünglichen Umgebung auf. Öffnen Sie eine neuere Datenbank nicht direkt mit einer älteren Anwendung. Die Startkorrektur stuft keine Datenbank herab und ändert weder Werkidentität noch Import/Export oder Autorenübernahme.
+
 ## <span id="_2026-12-15-·-mcp-im-hauptzweig-und-datenbank-v22" class="project-doc-anchor" aria-hidden="true"></span>2026-12-15 · MCP im Hauptzweig und Datenbank v22 {#_2026-12-15-·-mcp主干与数据库v22}
 
 Das aktuelle stabile Paket ist weiterhin [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12). Den festgelegten Quellstand `b1fec661` und den Veröffentlichungszeitpunkt finden Sie im folgenden Eintrag. Die MCP-Projektfunktionen aus [#991](https://github.com/yuanbw2025/storyforge/pull/991) und die an das verbundene Fenster gekoppelte Autorisierung aus [#994](https://github.com/yuanbw2025/storyforge/pull/994) wurden erst später in den Hauptzweig aufgenommen und sind in diesem Paket nicht enthalten. Es gibt keinen neuen offiziellen Veröffentlichungstermin.

@@ -10359,7 +10359,7 @@
     },
     {
       "file": "website-docs/getting-started/install.md",
-      "contentHash": "b9a9054a2c9987e66afe624edf556cbad3e9e03cb17f80423d0b96a953564cca",
+      "contentHash": "b424bffa20bacbfe3a1a261261ed14d4605a9e4797f7581e333679fe2497489c",
       "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
       "count": 1,
       "category": "machine-contract",
@@ -10727,7 +10727,7 @@
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "5cb875dbea029e982ac698e18b510fde3e0c3891c25c457f2a4a8e8ba1f5131a",
+      "contentHash": "af0008efa5119031d404f8e526dec1f974368ec33b7a18b8f204aa5fe20ead01",
       "literalHash": "0df9e0d031398725c1811de3ee032603cb6687d6b206c51f0dd1828aa4240713",
       "count": 1,
       "category": "machine-contract",
@@ -23785,7 +23785,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "c1cfb93da02a9449fb92e7946089bae194351a47e172761dfac8bba1af90461d"
+          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",

@@ -6,6 +6,12 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span>Short fiction {#短篇小说}
 
+## <span id="confirm-chapter-lengths-and-recover-an-old-budget" class="project-doc-anchor" aria-hidden="true"></span>Confirm chapter lengths and recover an old budget {#确认章节字数与恢复旧预算}
+
+In the chapter-card candidate, compare the total chapter allocation, work target and difference, then check each chapter’s purpose before confirming. Valid positive integer allocations are no longer rejected solely because a chapter is below 500 characters or the total differs from the target. For example, with an 8000-character target and four chapters totaling 6668, decide whether the story needs more text. Keeping that allocation neither changes the work target nor writes additional prose.
+
+If an old task is blocked by its budget, return to that task and choose Return to edit budget. Review the recovered original candidate, edit and confirm again; choose End this task if you will not continue. Recovery is offered only when the work, unwritten prose and original production evidence satisfy the checks. Handle changes as instructed rather than deleting the work to unlock it. Returning does not resend a model request, and the old task record remains.
+
 ## <span id="example-inputs-and-stage-completion-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="examples-of-what-to-enter-and-how-to-tell-when-each-stage-is-complete" class="project-doc-anchor" aria-hidden="true"></span>Examples of what to enter and how to tell when each stage is complete {#填写示例与每阶段的完成标志}
 
 Start by trying the full workflow with a short story: **“A downpour is about to flood the old platform, and a daughter who broke a promise years ago must decide whether to stay before the last train leaves.”** In the creative intent, specify the target readers, the emotion you want to evoke, the length, and any constraints, such as “Don’t resolve the conflict abruptly by revealing it was all a misunderstanding.” This is more specific than just entering “a moving story.”

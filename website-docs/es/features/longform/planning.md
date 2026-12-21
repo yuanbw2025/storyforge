@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-settings-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-larga-ambientacion-personajes-y-diseno-de-la-historia" class="project-doc-anchor" aria-hidden="true"></span>Narrativa larga: ambientación, personajes y diseño de la historia {#长篇-设定、人物与故事设计}
 
+## <span id="esquemas-detallados-continuar-tras-un-fallo-de-confirmacion" class="project-doc-anchor" aria-hidden="true"></span>Esquemas detallados: continuar tras un fallo de confirmación {#精细生成章纲-确认失败后继续}
+
+Selecciona el volumen en Esquema y capítulos, abre Generar todos los capítulos del volumen → Generación detallada, revisa la configuración y confirma. Si cambian el resumen, la obra, el idioma o la revisión de fuentes durante la lectura, el inicio se detiene y conserva el panel y el diagnóstico. Guarda y relee el material actual, comprueba volumen y ajustes y confirma expresamente. La confirmación antigua no se reenvía automáticamente. Cancelar, cambiar de volumen o salir de la página impide iniciar la tarea con resultados tardíos.
+
 ## <span id="a-minimal-preparation-you-can-fill-in" class="project-doc-anchor" aria-hidden="true"></span><span id="preparacion-minima-un-modelo-para-rellenar" class="project-doc-anchor" aria-hidden="true"></span>Preparación mínima: un modelo para rellenar {#一套可照着填写的最小准备}
 
 Toma como ejemplo «La hija vuelve al antiguo andén antes del aguacero». Primero haz que estos campos se refuercen entre sí y luego amplía el mundo:

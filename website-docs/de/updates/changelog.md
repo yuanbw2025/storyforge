@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2026-12-21-·-sechs-sprachen-textlange-und-wiederaufnahme" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Sechs Sprachen, Textlänge und Wiederaufnahme {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
+
+- **Sprachen**: main enthält Oberflächen und Wissensdatenbank auf vereinfachtem Chinesisch, Englisch, Französisch, Deutsch, Italienisch und Spanisch. Ergänzt wurden [Schritte und ein echter Screenshot](/de/getting-started/install), einschließlich Grenzen für Autorentexte und laufende Aufgaben (#993 und Folgekorrekturen).
+- **Länge nach Autorenentscheidung**: vollständige kurze Entwürfe bleiben prüfbar; Langprosa nutzt standardmäßig eine Anfrage. Kurzprosa-Verteilungen zeigen Summe und Abweichung; geeignete alte Budgets lassen sich bearbeiten. [Kapitel](/de/features/longform/writing), [Kurzprosa](/de/features/shortform) und [Buchentwurf](/de/guides/assistant#one-click-book) erklären Grenzen und Wiederaufnahme (#997/#1001).
+- **Wiederaufnahme**: Anleitungen für [Planbestätigungskonflikte](/de/features/longform/planning), [gelöschte Zielknoten](/de/features/nodes) und [Versionsfehler beim Start](/de/getting-started/install), unter Erhalt von Einstellungen, Ergebnissen und Daten (#1015/#1094/#1138).
+- **Modelle**: offizielle OpenAI-Abschalthinweise und SiliconFlow-Embedding-Schlüsselwechsel. Genauen Dienst und Modell prüfen, separat testen und manuell wechseln; Vorgaben werden nicht automatisch ersetzt. Siehe [Anleitung](/de/getting-started/model-config) (#1011/#1144).
+- **Entwicklungsprüfung**: Releaseprüfung, Übersetzungsquellen, Typen und Regressionstestdaten zählen nicht einzeln als neue Funktionen. [Entwicklungsstand](/de/updates/development-status) dokumentiert nicht integrierte, nicht gepushte und nicht eingecheckte Arbeit; [Kompatibilität](/de/updates/compatibility) die veröffentlichten Pakete.
+
 ## <span id="_2026-12-15-·-projektbearbeitung-uber-mcp-mit-einem-lokalen-agenten" class="project-doc-anchor" aria-hidden="true"></span>2026-12-15 · Projektbearbeitung über MCP mit einem lokalen Agenten {#_2026-12-15-·-本地agent通过mcp操作项目}
 
 - **Verbindung und Berechtigungen** – Die neue [MCP-Praxisanleitung](/de/guides/local-agent-mcp) zeigt Screenshots der tatsächlichen chinesischen und englischen Oberfläche. Sie erläutert die Konfiguration von Codex/IDE, die getrennten Berechtigungen für die Werkliste, den Lesezugriff und Aktionen im Arbeitsbereich, lokale Einstellungen und das Löschen sowie den Widerruf und die Wiederherstellung von Belegen. Solange das Autorisierungsfenster verbunden bleibt, gilt keine feste Frist von einer Stunde. Schließen des Fensters, Widerruf oder Kontowechsel beenden den Zugriff (#991/#994).

@@ -6,6 +6,12 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-breve" class="project-doc-anchor" aria-hidden="true"></span>Narrativa breve {#短篇小说}
 
+## <span id="confirmar-extensiones-y-recuperar-un-presupuesto-antiguo" class="project-doc-anchor" aria-hidden="true"></span>Confirmar extensiones y recuperar un presupuesto antiguo {#确认章节字数与恢复旧预算}
+
+En el candidato de las fichas de capítulo, compara la suma, el objetivo de la obra y la diferencia; revisa la función de cada capítulo antes de confirmar. Las asignaciones válidas de enteros positivos ya no se rechazan solo por capítulos de menos de 500 caracteres o por un total distinto del objetivo. Ante un objetivo de 8000 caracteres y cuatro capítulos que suman 6668, decide si la historia necesita ampliarse. Conservar el reparto no cambia el objetivo ni añade prosa.
+
+Si una tarea antigua está bloqueada por su presupuesto de extensión, ábrela y elige Volver a editar el presupuesto. Revisa el candidato original recuperado, modifica y confirma de nuevo; si no continuarás, elige Terminar esta tarea. La recuperación exige coincidencia de obra, texto aún no escrito y pruebas originales de producción. Resuelve los cambios indicados sin borrar la obra para desbloquearla. Volver no reenvía solicitudes al modelo y conserva el registro anterior.
+
 ## <span id="example-inputs-and-stage-completion-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="ejemplos-de-como-rellenar-los-campos-y-criterios-para-dar-por-terminada-cada-etapa" class="project-doc-anchor" aria-hidden="true"></span>Ejemplos de cómo rellenar los campos y criterios para dar por terminada cada etapa {#填写示例与每阶段的完成标志}
 
 Puedes empezar probando todo el flujo de trabajo con una historia breve: **«Un aguacero está a punto de inundar el viejo andén. Una hija que faltó a su promesa años atrás debe decidir si se queda antes de que salga el último tren.»** En la intención creativa, indica a qué lectores te diriges, qué emoción quieres provocar, qué extensión buscas y qué quieres evitar, por ejemplo: «No resolver el conflicto de golpe revelando que todo fue un malentendido». Esto es más concreto que escribir solo «una historia conmovedora».

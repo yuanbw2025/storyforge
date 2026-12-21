@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-larga-esquema-esquema-detallado-y-texto-principal" class="project-doc-anchor" aria-hidden="true"></span>Narrativa larga: esquema, esquema detallado y texto principal {#长篇-大纲、细纲与正文}
 
+## <span id="que-hacer-con-un-borrador-mas-corto-de-lo-previsto" class="project-doc-anchor" aria-hidden="true"></span>Qué hacer con un borrador más corto de lo previsto {#正文篇幅不足时怎样处理}
+
+La generación y la continuación hacen una sola solicitud por defecto. Un texto completo y válido sigue siendo un candidato revisable aunque sea corto. Compara extensión real, objetivo e integridad narrativa y después edita, adopta o continúa. La continuación cuenta solo el texto añadido, sin volver a contar el capítulo existente. El aviso no cambia el objetivo ni añade texto automáticamente.
+
+Si activas expresamente la revisión o ampliación automática, se permiten como máximo 3 llamadas adicionales y se detiene si el texto deja de crecer. Aumentan el consumo y el coste: revisa primero el resultado original. El contenido vacío, las estructuras repetidas, las fuentes cambiadas, las salidas incompletas y los conflictos de guardado siguen requiriendo atención. Cumplir la extensión no basta para adoptar. La opción independiente del libro está en [novela con un clic](/es/guides/assistant#one-click-book).
+
 ## <span id="material-del-capitulo-y-edicion-con-un-agente" class="project-doc-anchor" aria-hidden="true"></span>Material del capítulo y edición con un agente {#章节资料与agent协作编辑}
 
 En la rama principal, #991 corrige la selección de fuentes para el texto según el orden canónico de los capítulos. Se excluyen los esquemas y los planes detallados de capítulos posteriores, así como los materiales futuros anidados. Se mantienen las reglas de las fuentes de lectura obligatoria, fijadas y vinculadas. La búsqueda anterior distingue los capítulos adyacentes de otros pasajes previos. Antes de generar, comprueba siempre el capítulo seleccionado y las pruebas de procedencia de las fuentes. Con la autorización del espacio de trabajo correspondiente, un agente local puede seguir el [procedimiento de MCP](/es/guides/local-agent-mcp) para solicitar que se comparta la selección, previsualizar una sustitución, revisar o aceptar propuestas y consultar el historial del editor. Al terminar, comprueba el texto guardado.

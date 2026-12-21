@@ -6,6 +6,12 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-breve" class="project-doc-anchor" aria-hidden="true"></span>Narrativa breve {#短篇小说}
 
+## <span id="confermare-le-lunghezze-e-recuperare-un-vecchio-piano" class="project-doc-anchor" aria-hidden="true"></span>Confermare le lunghezze e recuperare un vecchio piano {#确认章节字数与恢复旧预算}
+
+Nella candidata delle schede capitolo, confronta somma delle lunghezze, obiettivo e differenza; verifica poi il ruolo di ogni capitolo prima di confermare. Le assegnazioni valide con interi positivi non vengono più rifiutate solo per capitoli sotto 500 caratteri o per un totale diverso dall’obiettivo. Con un obiettivo di 8000 caratteri e quattro capitoli da 6668 complessivi, valuta se ampliare la storia. Mantenere il piano non modifica l’obiettivo e non aggiunge prosa.
+
+Se una vecchia attività è bloccata dal piano di lunghezza, riaprila e scegli Torna a modificare il piano. Rileggi la candidata originale recuperata, modifica e conferma di nuovo; altrimenti scegli Termina questa attività. Il recupero richiede corrispondenza dell’opera, prosa non ancora scritta e prove originali di produzione. Gestisci le modifiche indicate senza eliminare l’opera per sbloccarla. Il ritorno non richiama il modello e mantiene il registro originale.
+
 ## <span id="example-inputs-and-stage-completion-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="esempi-di-compilazione-e-criteri-di-completamento-di-ogni-fase" class="project-doc-anchor" aria-hidden="true"></span>Esempi di compilazione e criteri di completamento di ogni fase {#填写示例与每阶段的完成标志}
 
 Puoi iniziare provando l’intero flusso di lavoro con una breve storia: **«Un nubifragio sta per allagare la vecchia banchina. Una figlia che anni prima è venuta meno a una promessa deve decidere se restare prima che parta l’ultimo treno.»** Nell’intento creativo, indica il pubblico a cui ti rivolgi, l’emozione che vuoi suscitare, la lunghezza e ciò che vuoi evitare, per esempio: «Non risolvere di colpo il conflitto rivelando che era tutto un malinteso.» È più preciso che scrivere soltanto «una storia commovente».
