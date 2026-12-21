@@ -2,6 +2,8 @@ import fs from 'node:fs'
 import ts from 'typescript'
 import { expect, it } from 'vitest'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { HISTORY_TEXT_LABELS_V1, historyTextLabelsV1 } from '../../src/lib/agent/history-text-copilot'
 import { displayHistoryUI, historyTextLabel, type HistoryUIKey } from '../../src/i18n/history-ui'
 
 const files = ['event-creation-contract', 'event-creation-adoption', 'keyword-drafts', 'keyword-draft-creation', 'keyword-suggestions', 'keyword-content', 'keyword-refine', 'authoring-scope', 'agent-baseline'].map(name => `src/lib/history/${name}.ts`)
@@ -67,22 +69,46 @@ it('requires finite errors throughout history Copilot admission and dedicated sh
   }
 })
 
-it('keeps source-only history text metadata mapped by finite identities in every language', () => {
+it('binds all three history source labels to fixed keys and preserves the legacy values', () => {
   const file = 'src/lib/agent/history-text-copilot.ts', source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
+  const keys = {
+    overview: '/source_d3e10e5889a7dcdbd7a0be21',
+    eraSystem: '/source_d6a8d5bda13db31f91064838',
+    joint: '/source_a1d87162034f815d9867c160',
+  }
   const retained: string[] = []
   const visit = (node: ts.Node) => {
     if ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) && /\p{Script=Han}/u.test(node.text)) {
-      expect(ts.isPropertyAssignment(node.parent)).toBe(true)
-      const property = node.parent as ts.PropertyAssignment
-      let parent: ts.Node | undefined = property.parent
-      while (parent && !ts.isVariableDeclaration(parent)) parent = parent.parent
-      expect(parent && ts.isVariableDeclaration(parent) ? parent.name.getText(source) : undefined).toBe('HISTORY_TEXT_LABELS_V1')
-      const key = property.name.getText(source) as 'overview' | 'eraSystem' | 'joint'
+      const call = node.parent
+      if (!ts.isCallExpression(call) || call.expression.getText(source) !== 'formatProjectCopyText'
+        || call.arguments.length !== 3 || call.arguments[2] !== node || !ts.isPropertyAssignment(call.parent)) {
+        throw new Error('Unbound history label: ' + node.getText(source))
+      }
+      expect(call.arguments[0].getText(source)).toBe('locale')
+      const key = call.parent.name.getText(source)
+      if (key !== 'overview' && key !== 'eraSystem' && key !== 'joint') throw new Error('Unknown history field: ' + key)
+      const id = call.arguments[1]
+      expect(ts.isStringLiteral(id) && id.text).toBe(keys[key])
+      let parent: ts.Node | undefined = call.parent
+      while (parent && !ts.isFunctionDeclaration(parent)) parent = parent.parent
+      expect(parent?.name?.text).toBe('historyTextLabelsV1')
+      expect(HISTORY_TEXT_LABELS_V1[key]).toBe(node.text)
       expect(historyTextLabel('zh-CN', key)).toBe(node.text)
-      for (const locale of SUPPORTED_LOCALES.filter(locale => locale !== 'zh-CN')) expect(historyTextLabel(locale, key)).not.toMatch(/\p{Script=Han}/u)
       retained.push(key)
     }
     ts.forEachChild(node, visit)
   }
-  visit(source); expect(retained.sort()).toEqual(['eraSystem', 'joint', 'overview'])
+  visit(source)
+  expect(retained.sort()).toEqual(['eraSystem', 'joint', 'overview'])
+})
+
+it.each(SUPPORTED_LOCALES)('matches the history UI in %s without changing stored labels', async locale => {
+  await prepareProjectCopyLocale(locale)
+  const labels = historyTextLabelsV1(locale)
+  for (const field of ['overview', 'eraSystem', 'joint'] as const) {
+    expect(labels[field]).toBe(historyTextLabel(locale, field))
+    expect(labels[field].trim()).not.toBe('')
+    if (locale !== 'zh-CN') expect(labels[field]).not.toMatch(/\p{Script=Han}/u)
+    expect(HISTORY_TEXT_LABELS_V1[field]).toBe(historyTextLabel('zh-CN', field))
+  }
 })
