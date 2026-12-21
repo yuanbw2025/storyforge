@@ -1,10 +1,12 @@
 import type { LangCode } from './catalog'
 
+export const projectCopyBuckets: readonly string[]
+export function projectCopyBucket(key: string): string
 export type ProjectCopyKey = `/source_${string}`
 export type ProjectCopyParams = Readonly<Record<string, string | number>>
 export type ProjectCopyPart = Readonly<{ kind: 'literal'; text: string } | { kind: 'parameter'; name: string; text: string }>
 export type ProjectCopyManifest = Readonly<{
-  schema: 'storyforge.i18n.project-copy.v1'
+  schema: 'storyforge.i18n.project-copy.v2'
   locales: readonly LangCode[]
   buckets: Readonly<Record<string, Readonly<{
     count: number

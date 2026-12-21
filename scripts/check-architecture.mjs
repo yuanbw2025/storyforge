@@ -19,6 +19,7 @@
  *
  * 用法:node scripts/check-architecture.mjs
  */
+import { projectCopyBucket } from '../src/i18n/project-copy-core.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -2566,7 +2567,7 @@ if (!productEntrySource.includes('decision.entry.maturityNote')) {
     if (!sourceId) return false
     const catalogLine = productCatalogSource.split('\n').find(line => line.includes(`id: '${productId}'`))
     const catalogNote = /maturityNote:\s*'([^']+)'/.exec(catalogLine ?? '')?.[1]
-    const translatedSource = JSON.parse(read(`src/i18n/project-copy/zh-CN/${sourceId[8]}.json`))[sourceId]
+    const translatedSource = JSON.parse(read(`src/i18n/project-copy/zh-CN/${projectCopyBucket(sourceId)}.json`))[sourceId]
     return Boolean(catalogNote) && translatedSource === catalogNote
   })
   if (!checkedMaturityNotes) violations.push('[㉟入口成熟度闸门] 界面必须展示与产品目录一致的成熟度说明')

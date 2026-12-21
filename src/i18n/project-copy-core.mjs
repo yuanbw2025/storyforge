@@ -6,7 +6,14 @@ import { messageCatalogSourceHash } from './catalog-source-contract.mjs'
 
 const locales = /** @type {const} */ (['zh-CN', 'en', 'fr', 'de', 'it', 'es'])
 /** @typedef {typeof locales[number]} LangCode */
-const buckets = [... '0123456789abcdef']
+// Route by the first five digest bits. Key identity stays independent of
+// resource layout, including keys stored with historical receipts.
+export const projectCopyBuckets = Object.freeze([...'0123456789abcdef'].flatMap(prefix => [prefix, prefix + 'h']))
+const buckets = projectCopyBuckets
+/** @param {string} key */
+export function projectCopyBucket(key) {
+  return key[8] + (/[89a-f]/.test(key[9]) ? 'h' : '')
+}
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 /** @param {unknown} value */
@@ -22,7 +29,7 @@ const sameKeys = (value, expected) => record(value) && Object.keys(value).sort()
 export function createProjectCopyService(manifest, loadBucket) {
   /** @param {string} code @returns {never} */
   function fail(code, locale = '', key = '') { throw new MessageContractError(code, locale, key) }
-  if (!sameKeys(manifest, ['schema', 'locales', 'buckets']) || manifest.schema !== 'storyforge.i18n.project-copy.v1'
+  if (!sameKeys(manifest, ['schema', 'locales', 'buckets']) || manifest.schema !== 'storyforge.i18n.project-copy.v2'
     || JSON.stringify(manifest.locales) !== JSON.stringify(locales) || !sameKeys(manifest.buckets, buckets)
     || typeof loadBucket !== 'function') fail('I18N_PROJECT_MANIFEST_INVALID')
   for (const entry of Object.values(manifest.buckets)) {
@@ -46,7 +53,7 @@ export function createProjectCopyService(manifest, loadBucket) {
     if (!record(value)) fail('I18N_PROJECT_RESOURCE_CHANGED', locale, bucket)
     const messages = Object.entries(value)
     if (messages.length !== entry.count
-      || messages.some(([key, text]) => !/^\/source_[a-f0-9]{24}$/.test(key) || key[8] !== bucket || typeof text !== 'string' || !text.trim())
+      || messages.some(([key, text]) => !/^\/source_[a-f0-9]{24}$/.test(key) || projectCopyBucket(key) !== bucket || typeof text !== 'string' || !text.trim())
       || messageCatalogSourceHash(Object.keys(value).sort()) !== entry.keyHash
       || messageCatalogSourceHash(value) !== entry.resourceHashes[locale]) fail('I18N_PROJECT_RESOURCE_CHANGED', locale, bucket)
     return /** @type {[string, string][]} */ (messages)
@@ -62,7 +69,7 @@ export function createProjectCopyService(manifest, loadBucket) {
       check(locale)
       if (!/^\/source_[a-f0-9]{24}$/.test(key)) fail('I18N_MISSING_MESSAGE', locale, key)
       if (catalogs.has(locale)) return service.translator(locale).parts(key, params)
-      const messages = await readVerifiedBucket(locale, key[8])
+      const messages = await readVerifiedBucket(locale, projectCopyBucket(key))
       const row = messages.find(([id]) => id === key)
       if (!row) fail('I18N_MISSING_MESSAGE', locale, key)
       return formatMessageParts(locale, key, row[1], parameters(params))
