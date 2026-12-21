@@ -2338,12 +2338,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/chapter-organization.ts",
-      "sha256": "1b3307b4f20ca02ec9f7811490992a5d73980bc7c7ba6ab909ddc4518516360e",
+      "sha256": "004327376c3ca46c91e700fda71e45a922567d16e97a2d44a30ed82b22162cfd",
       "matches": [
         [
           224,
-          15122,
-          15148,
+          15737,
+          15763,
           "mime",
           "ConditionalExpression",
           "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
@@ -2744,12 +2744,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/world-group-generation.ts",
-      "sha256": "2c8e22a3d6ddad6f1fcbb574eca9c498b35d1cb642288e94f46b82e4e02a643e",
+      "sha256": "d7797888b1cf6c7a3d2212a1a8efb7ca2d3af99a2c6dc08055ab701049d12af7",
       "matches": [
         [
           201,
-          11909,
-          11935,
+          12137,
+          12163,
           "mime",
           "ConditionalExpression",
           "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"

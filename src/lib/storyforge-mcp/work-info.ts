@@ -1,4 +1,6 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
+import { getWorkGenreOptions } from '../../i18n/work-info'
+import { ProjectCopyError, ProjectCopyFragment, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify } from '../agent/run/hash'
 import { WORK_INFO_WORD_TARGET, type WorkInfoFields } from '../authoring/work-info'
@@ -17,8 +19,8 @@ type InfoChange = McpToolArguments['storyforge_work_info_update']
 type InfoField = keyof WorkInfoFields
 
 const genreLabels = new Map<string, string>(GENRE_OPTIONS.map(option => [option.value, option.label]))
-const fieldLabels: Record<InfoField, string> = {
-  title: '作品名称', genres: '流派', description: '作品简介', targetWordCount: '目标字数',
+const fieldLabels: Record<InfoField, ProjectCopyText> = {
+  title: new ProjectCopyText('/source_03b2675193cf688cbf3ca4c1', '作品名称'), genres: new ProjectCopyText('/source_a95e0463a41f3fe14087cd00', '流派'), description: new ProjectCopyText('/source_cd3a52bfeb48b19c69148017', '作品简介'), targetWordCount: new ProjectCopyText('/source_8655f2f1ea6537c16c71a65b', '目标字数'),
 }
 
 function requireNativeWorkInfo(work: Work, expectedUpdatedAt?: number) {
@@ -77,8 +79,23 @@ function requestedFields(work: Work, { expectedUpdatedAt, patch }: InfoChange) {
   return fields
 }
 
+// Keep the approval separate from the Work and the external option list.
+// Unregistered values remain the original author-provided IDs.
+class GenreSelection extends ProjectCopyFragment {
+  readonly #values: readonly string[]
+  constructor(values: readonly string[]) {
+    super(values.map(genre => genreLabels.get(genre) ?? genre).join(' · '))
+    this.#values = [...values]
+  }
+
+  formatNative(locale: LangCode): string {
+    const labels = new Map<string, string>(getWorkGenreOptions(locale).map(item => [item.value, item.label]))
+    return this.#values.map(value => labels.get(value) ?? value).join(' · ')
+  }
+}
+
 function describeField(value: WorkInfoFields[InfoField] | undefined) {
-  if (Array.isArray(value)) return value.map(genre => genreLabels.get(genre) ?? genre).join(' · ')
+  if (Array.isArray(value)) return new GenreSelection(value)
   return value === undefined ? '' : String(value)
 }
 

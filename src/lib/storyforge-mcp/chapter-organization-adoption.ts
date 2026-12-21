@@ -25,15 +25,15 @@ type Adopt = McpToolArguments['storyforge_work_chapter_organization_adopt']
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_d9ec62540a3a89584c2a42bd', 'The original organization decision, manuscript or reviewed records changed.'))
 
 const groups = (candidate: ChapterOrganizationCandidate) => ({
-  stateDiffs: { domain: 'state', label: '角色状态', rows: candidate.stateDiffs },
-  facts: { domain: 'facts', label: '事实候选', rows: candidate.facts },
-  inventoryEvents: { domain: 'inventory', label: '本章物品记录', rows: candidate.inventoryEvents },
-  storyEvents: { domain: 'timeline', label: '本章故事年表', rows: candidate.storyEvents },
-  relations: { domain: 'relations', label: '人物关系', rows: candidate.relations },
-  foreshadowUpdates: { domain: 'foreshadows', label: '伏笔进展', rows: candidate.foreshadowUpdates },
-  storylineProgress: { domain: 'storyline', label: '故事线进展', rows: candidate.storyline?.progress ?? [] },
-  storylineCrossings: { domain: 'storyline', label: '故事线交汇', rows: candidate.storyline?.crossings ?? [] },
-  newStoryArcs: { domain: 'storyline', label: '新故事线', rows: candidate.storyline?.newArcs ?? [] },
+  stateDiffs: { domain: 'state', label: new ProjectCopyText('/source_c7102e1adeb8f51ec5d6024e', '角色状态'), rows: candidate.stateDiffs },
+  facts: { domain: 'facts', label: new ProjectCopyText('/source_de6f5ac9542f119ecd1cd29e', '事实候选'), rows: candidate.facts },
+  inventoryEvents: { domain: 'inventory', label: new ProjectCopyText('/source_9d60e5750b181680b4aa8de1', '本章物品记录'), rows: candidate.inventoryEvents },
+  storyEvents: { domain: 'timeline', label: new ProjectCopyText('/source_6671bc38e635ebf2223d194b', '本章故事年表'), rows: candidate.storyEvents },
+  relations: { domain: 'relations', label: new ProjectCopyText('/source_a55f0fa9010ad40c6a53778f', '人物关系'), rows: candidate.relations },
+  foreshadowUpdates: { domain: 'foreshadows', label: new ProjectCopyText('/source_9823bb86bfc3867a30108b42', '伏笔进展'), rows: candidate.foreshadowUpdates },
+  storylineProgress: { domain: 'storyline', label: new ProjectCopyText('/source_5ec9e01cbd67da5f17cb01b3', '故事线进展'), rows: candidate.storyline?.progress ?? [] },
+  storylineCrossings: { domain: 'storyline', label: new ProjectCopyText('/source_c7ec94d7d53a7cc91289ff18', '故事线交汇'), rows: candidate.storyline?.crossings ?? [] },
+  newStoryArcs: { domain: 'storyline', label: new ProjectCopyText('/source_31238cb6ae55686913d7cf46', '新故事线'), rows: candidate.storyline?.newArcs ?? [] },
 } as const)
 
 async function domainRecords(owner: Owner, chapterId: number, domain: ChapterOrganizationDomain, transaction?: Transaction) {
@@ -72,7 +72,7 @@ export async function previewMcpOrganizationSelection(owner: Owner, input: SaveS
     const group = available[key]
     if (!group.rows.length) return []
     const rows = (idx: number[]) => JSON.stringify(idx.map(i => group.rows[i]), null, 2)
-    return [{ label: group.label + ' · 勾选草稿', value: previous.error ?? rows(previous.selection[key] ?? []),
+    return [{ label: ((p0) => new ProjectCopyText('/source_f5ae58eaa2a2d6e0bdcf0752', `${p0} · 勾选草稿`, { p0 }))(group.label), value: previous.error ?? rows(previous.selection[key] ?? []),
       proposed: rows(selection[key] ?? []) }]
   })
   return { stored, summary, selection, fields, run: snapshot.run }
@@ -129,8 +129,8 @@ export async function previewMcpChapterOrganizationAdoption(owner: Owner, input:
   return { summary, stored, selection, preState, prior, run: snapshot.run,
     approvalHash: hash({ input, projectionHash: snapshot.run.projectionHash, payload: stored.event.payload, preState: [...preState] }),
     fields: reviewed.map(group => ({ label: group.label,
-      value: group.alreadyWritten ? '原操作已写入' : preState.has(group.domain) && (group.domain === 'inventory' || group.domain === 'timeline')
-        ? JSON.stringify(preState.get(group.domain)?.[0]?.rows, null, 2) : '当前章节',
+      value: group.alreadyWritten ? new ProjectCopyText('/source_39d20c3b2b6f6cc25b8a43db', '原操作已写入') : preState.has(group.domain) && (group.domain === 'inventory' || group.domain === 'timeline')
+        ? JSON.stringify(preState.get(group.domain)?.[0]?.rows, null, 2) : new ProjectCopyText('/source_66a743057542c0651fba74d0', '当前章节'),
       proposed: JSON.stringify(group.rows, null, 2),
     })),
   }
