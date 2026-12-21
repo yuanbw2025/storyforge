@@ -5903,10 +5903,11 @@ export function productProductionModelMessagesV1(input: {
 }
 
 async function defaultTextRunner(input: Parameters<ProductionTextRunnerV1>[0]): Promise<ProductionTextExecutionV1> {
-  const result: ChatResult = {}
+  const result: ChatResult = { localCodexInstructionLocale: input.instructionLocale }
   const messages = productProductionModelMessagesV1(input)
   if (input.localRequestOwner) result.onCodexRequestPrepared = async request => {
-    await prepareProductProductionLocalRequestV1({ owner: input.localRequestOwner!, request, messages })
+    await prepareProductProductionLocalRequestV1({ owner: input.localRequestOwner!, request, messages,
+      instructionLocale: result.localCodexInstructionLocale })
   }
   const response = await runConfiguredProductionTextV1({
     projectId: input.projectId, category: input.category, requirementKey: input.requirementKey,

@@ -28,9 +28,10 @@ export function adventurePlayerTemplateDevPlugin() {
           response.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Length': archive.byteLength, 'Cache-Control': 'no-store' })
           response.end(request.method === 'HEAD' ? undefined : archive)
         }, error => {
-          server.config.logger.error(`StoryForge independent adventure player build failed: ${String(error)}`)
+          const code = 'STORYFORGE_ADVENTURE_TEMPLATE_BUILD_FAILED'
+          server.config.logger.error(code, { error: error instanceof Error ? error : new Error(String(error)) })
           response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' })
-          response.end('无法生成当前源码的独立播放器模板。')
+          response.end(request.method === 'HEAD' ? undefined : code)
         })
       })
     },

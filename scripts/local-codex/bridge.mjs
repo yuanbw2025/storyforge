@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync, renameSync, openSync, closeSync, unlinkSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { CodexRuntime, CodexTurnError } from './runtime.mjs'
+import { CodexRuntime, CodexTurnError, supportsInstructionLocale } from './runtime.mjs'
 
 export const PREFIX = '/storyforge/local-codex/v1'
 const UUID = /^[a-f0-9-]{36}$/i
@@ -43,8 +43,9 @@ export function validateInput(input) {
     || (input.outputSchema != null && (typeof input.outputSchema !== 'object' || Array.isArray(input.outputSchema)))
     || (input.responseFormat != null && input.responseFormat !== 'json_object')
     || (input.capacityPolicy !== undefined && input.capacityPolicy !== 'reference-service')
+    || (input.instructionLocale !== undefined && !supportsInstructionLocale(input.instructionLocale))
     || (input.receiptRetention !== undefined && input.receiptRetention !== DURABLE_RETENTION)
-    || Object.keys(input).some(k => !['id', 'model', 'messages', 'outputSchema', 'responseFormat', 'receiptRetention', 'capacityPolicy'].includes(k))) throw new Error('无效的 Codex 文本请求。')
+    || Object.keys(input).some(k => !['id', 'model', 'messages', 'outputSchema', 'responseFormat', 'receiptRetention', 'capacityPolicy', 'instructionLocale'].includes(k))) throw new Error('无效的 Codex 文本请求。')
   return input
 }
 
