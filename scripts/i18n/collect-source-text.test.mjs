@@ -859,3 +859,67 @@ test('only the precise picker filter syntax is machine data, never the button or
   assert.deepEqual(scan.records.map(entry => entry.text), ['上传封面', '允许此操作'])
   assert.ok(collectCodeText('src/Card.tsx', source, { includeEnglish: true }).records.some(entry => entry.text === '.png,image/png'))
 })
+
+test('isolated release tests and evaluation scripts leave adjacent product paths in discovery', () => {
+  const tests = [
+    'eslint.config.mjs',
+    'eslint.tooling.config.mjs',
+    'playwright.account.config.ts',
+    'playwright.clients.config.ts',
+    'playwright.config.ts',
+    'playwright.showcase.config.ts',
+    'vitest.config.ts',
+    'vitest.shard.config.ts',
+    'scripts/desktop/account-smoke.mjs',
+    'scripts/desktop/build-upgrade-fixture.mjs',
+    'scripts/desktop/diagnostic-smoke-evidence.mjs',
+    'scripts/desktop/diagnostic-smoke.mjs',
+    'scripts/desktop/diagnostic-write-probe.mjs',
+    'scripts/desktop/file-system-permissions-smoke.mjs',
+    'scripts/desktop/relay-smoke.mjs',
+    'scripts/desktop/smoke.mjs',
+    'scripts/desktop/upgrade-smoke.mjs',
+    'scripts/local-account/browser-smoke.mjs',
+    'scripts/generate-project-metrics.mjs',
+    'scripts/narrative-author-quality-review.mjs',
+    'scripts/narrative-impact-contract.mjs',
+    'scripts/narrative-reader-contract.mjs',
+    'scripts/narrative-reader-judge-contract.mjs',
+    'scripts/report-narrative-reader.mjs',
+    'scripts/run-narrative-world-baseline.mjs',
+    'scripts/avg-local-music/calibrate.py',
+    'scripts/avg-local-music/calibration_worker.py',
+    'scripts/ttrpg-local-tts/audit.mjs',
+    'scripts/ttrpg-local-tts/evaluate.mjs',
+    'scripts/ttrpg-local-tts/native-voice-evaluate.mjs',
+    'scripts/ttrpg-local-tts/native-voice-worker.py',
+    'scripts/ttrpg-local-tts/pin-product-profile.mjs',
+    'scripts/ttrpg-local-tts/prepare.py',
+    'scripts/ttrpg-local-tts/qwen-native-worker.py',
+    'scripts/ttrpg-local-tts/timbre-evaluate.mjs',
+    'scripts/ttrpg-local-tts/timbre-worker.py',
+  ]
+  const internal = [
+    '.github/pull_request_template.md',
+    'CONTRIBUTING.md',
+    'docs/CONSISTENCY-COVERAGE-MAP.md',
+    'docs/README.md',
+    'docs/ROADMAP.md',
+    'examples/ttrpg/fog-harbor/production-status.md',
+    'examples/world-map-atlas/visual-study/README.md',
+  ]
+  const product = [
+    'scripts/desktop/main.mjs', 'scripts/desktop/updater.mjs', 'scripts/desktop/custom-smoke.mjs',
+    'scripts/desktop/diagnostics.mjs', 'scripts/local-account/browser.mjs', 'scripts/distribution/build-portable.py',
+    'scripts/ttrpg-local-tts/engine.py', 'scripts/ttrpg-local-tts/reading-preview.mjs', 'scripts/ttrpg-local-tts/product-worker.py',
+    'scripts/ttrpg-local-tts/qwen-product.py', 'scripts/ttrpg-local-tts/qwen-native-eval-profile.json',
+    'scripts/ttrpg-local-tts/runtime-profile.json', 'scripts/ttrpg-local-tts/README.md',
+    'scripts/avg-local-music/engine.py', 'scripts/avg-local-music/server.py', 'scripts/avg-local-music/README.md',
+    'scripts/generate-ai-manual.mjs', 'scripts/narrative-reader-instructions.mjs',
+    'docs/MEMORY-WORKSPACE-GUIDE.md', 'docs/guides/CLIENT-DISTRIBUTION.md', 'README.md',
+    '.github/ISSUE_TEMPLATE/bug.yml', '.github/workflows/release.yml',
+  ]
+  for (const file of tests) assert.equal(sourceDisposition(file, 'text-scanned'), 'engineering-evidence-retained', file)
+  for (const file of internal) assert.equal(sourceDisposition(file, 'text-scanned'), 'engineering-instructions-retained', file)
+  for (const file of product) assert.equal(sourceDisposition(file, 'text-scanned'), 'project-source', file)
+})
