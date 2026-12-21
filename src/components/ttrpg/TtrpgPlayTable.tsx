@@ -176,7 +176,7 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
     if (!draft.trim() || !myTurn || !action) return
     const seat = seats.find(seat => seat.actorKey === heroKey)!
     setPhase(new SfMappedCopyText("/source_6f2888f5be86972e7541bed0", '正在结算你的行动'))
-    await submitTtrpgActionIntentV2({ ...await envelope('action'), intentKey: `intent.${crypto.randomUUID()}`, actorKey: heroKey,
+    await submitTtrpgActionIntentV2({ ...await envelope('action'), locale: getLang(), intentKey: `intent.${crypto.randomUUID()}`, actorKey: heroKey,
       rawInput: draft.trim(), actionKey: action.actionKey,
       targetKey: action.target === 'scene' ? null : action.target === 'self' ? heroKey : targets.find(actor => actor.actorKey === targetKey)?.actorKey ?? targets[0]?.actorKey ?? null,
       goal: draft.trim(), difficulty: action.defaultDifficulty ?? undefined, submittedBy: { role: 'player', viewerKey: seat.viewerKey } })

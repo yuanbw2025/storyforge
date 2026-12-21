@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
@@ -4312,6 +4314,7 @@ export function classifyTtrpgSubmittedIntentV2(input: {
  */
 export async function submitTtrpgActionIntentV2(
   input: FormalTtrpgCommandEnvelope & {
+    locale?: LangCode;
     intentKey: string;
     actorKey: string;
     rawInput: string;
@@ -4413,6 +4416,7 @@ export async function submitTtrpgActionIntentV2(
   });
   if (classification.status == null && actionKey) {
     return resolveTtrpgRuleAction({
+      locale: input.locale,
       sessionId: input.sessionId,
       commandId: input.commandId,
       baseSequence: input.baseSequence,
@@ -4922,6 +4926,7 @@ export async function resolveTtrpgRuleCheck(
 
 export async function resolveTtrpgRuleAction(
   input: FormalTtrpgCommandEnvelope & {
+    locale?: LangCode;
     actionKey: string;
     actorKey: string;
     targetKey?: string | null;
@@ -4941,6 +4946,7 @@ export async function resolveTtrpgRuleAction(
 
 async function resolveTtrpgRuleActionWithAuthority(
   input: FormalTtrpgCommandEnvelope & {
+    locale?: LangCode;
     actionKey: string;
     actorKey: string;
     targetKey?: string | null;
@@ -5168,6 +5174,7 @@ async function resolveTtrpgRuleActionWithAuthority(
         economyTransition?.nextRound ??
         (shouldAdvance ? ttrpg.round + (nextIndex === 0 ? 1 : 0) : ttrpg.round);
       const receipt = createTtrpgActionReceiptV2({
+        locale: input.locale,
         state,
         campaign,
         rulePack,
@@ -5765,6 +5772,7 @@ export async function commitTtrpgGmNarrationFromHarnessV1(
  */
 export async function commitTtrpgHumanGmNarrationV1(
   input: FormalTtrpgCommandEnvelope & {
+    locale?: LangCode;
     actionSequence: number;
     text: string;
     gmKey: string;
@@ -5825,7 +5833,7 @@ export async function commitTtrpgHumanGmNarrationV1(
           modelEvidence: null,
           modelCalls: [],
           repairApplied: false,
-          synthesisFrame: createDeterministicGmSynthesisFrameV2(receipt),
+          synthesisFrame: createDeterministicGmSynthesisFrameV2(receipt, input.locale),
         },
       };
     },
@@ -5836,20 +5844,22 @@ function deterministicTtrpgNarrationV1(
   state: ProductRuntimeState,
   action: import("../types").TtrpgRuntimeRuleActionResultV1,
   rulePack: ReturnType<typeof parseRulePackV1>,
+  locale?: LangCode,
 ): string {
+  const compact = locale === undefined || locale === "zh-CN";
   const actorName = state.entities[action.actorKey]?.name ?? action.actorKey;
   const degreeLabels = {
-    automatic: "规则自动生效",
-    "critical-failure": "严重失败",
-    failure: "失败，但场景仍可继续推进",
-    "partial-success": "部分成功，并伴随代价",
-    success: "成功",
-    "hard-success": "困难成功",
-    "extreme-success": "极难成功",
-    "critical-success": "卓越成功",
+    automatic: formatProjectCopyText(locale, '/source_a894b2f26d38f9df832032bc', "规则自动生效"),
+    "critical-failure": formatProjectCopyText(locale, '/source_f9eea85a778a1e56c7bd8c4e', "严重失败"),
+    failure: formatProjectCopyText(locale, '/source_85799f68678c3cac2d1db663', "失败，但场景仍可继续推进"),
+    "partial-success": formatProjectCopyText(locale, '/source_de58789771b3bf5e53c5fcd6', "部分成功，并伴随代价"),
+    success: formatProjectCopyText(locale, '/source_053461ce86d265729d98285c', "成功"),
+    "hard-success": formatProjectCopyText(locale, '/source_3839f4e647558410772bfde9', "困难成功"),
+    "extreme-success": formatProjectCopyText(locale, '/source_a64be1a090d67b5365fbe8b9', "极难成功"),
+    "critical-success": formatProjectCopyText(locale, '/source_1552122217c6ebcce2a17c4b', "卓越成功"),
   } as const;
   const parts = [
-    `${actorName}执行「${action.actionName}」：${degreeLabels[action.outcome]}。`,
+    ((p0, p1, p2) => formatProjectCopyText(locale, '/source_ca1a7f1294525ac74a118ebd', `${p0}执行「${p1}」：${p2}。`, { p0, p1, p2 }))(`${(actorName)}`, `${(action.actionName)}`, `${(degreeLabels[action.outcome])}`),
   ];
   if (action.check) {
     const signedModifier =
@@ -5859,7 +5869,7 @@ function deterministicTtrpgNarrationV1(
           ? ` + ${action.check.modifier}`
           : ` - ${Math.abs(action.check.modifier)}`;
     parts.push(
-      `检定 ${action.check.dice.join(" + ")}${signedModifier} = ${action.check.total}，难度 ${action.check.dc}。`,
+      ((p0, p1, p2, p3) => formatProjectCopyText(locale, '/source_3141a8916c3e19606c66790d', `检定 ${p0}${p1} = ${p2}，难度 ${p3}。`, { p0, p1, p2, p3 }))(`${(action.check.dice.join(" + "))}`, `${(signedModifier)}`, `${(action.check.total)}`, `${(action.check.dc)}`),
     );
   }
   if (action.resourceChanges.length) {
@@ -5871,9 +5881,9 @@ function deterministicTtrpgNarrationV1(
           const resourceName =
             rulePack.resources.find((item) => item.key === change.resourceKey)
               ?.name ?? change.resourceKey;
-          return `${targetName}的${resourceName}由 ${change.before} 变为 ${change.after}`;
+          return ((p0, p1, p2, p3) => formatProjectCopyText(locale, '/source_fd1e561c48938df40166b5e0', `${p0}的${p1}由 ${p2} 变为 ${p3}`, { p0, p1, p2, p3 }))(`${(targetName)}`, `${(resourceName)}`, `${(change.before)}`, `${(change.after)}`);
         })
-        .join("；") + "。",
+        .join(compact ? "；" : "; ") + (compact ? "。" : "."),
     );
   }
   if (action.conditionChanges.length) {
@@ -5886,17 +5896,17 @@ function deterministicTtrpgNarrationV1(
             rulePack.conditions.find((item) => item.key === change.conditionKey)
               ?.name ?? change.conditionKey;
           return change.stacks > 0
-            ? `${targetName}获得${conditionName}×${change.stacks}`
-            : `${targetName}移除${conditionName}`;
+            ? ((p0, p1, p2) => formatProjectCopyText(locale, '/source_5f3745497a6d1a0faf5f381b', `${p0}获得${p1}×${p2}`, { p0, p1, p2 }))(`${(targetName)}`, `${(conditionName)}`, `${(change.stacks)}`)
+            : ((p0, p1) => formatProjectCopyText(locale, '/source_9bc523b2d1854f0ef94e9889', `${p0}移除${p1}`, { p0, p1 }))(`${(targetName)}`, `${(conditionName)}`);
         })
-        .join("；") + "。",
+        .join(compact ? "；" : "; ") + (compact ? "。" : "."),
     );
   }
   if (action.nextActorKey)
     parts.push(
-      `接下来轮到${state.entities[action.nextActorKey]?.name ?? action.nextActorKey}。`,
+      ((p0) => formatProjectCopyText(locale, '/source_7cbe0cda6cc22c48b57932a3', `接下来轮到${p0}。`, { p0 }))(`${(state.entities[action.nextActorKey]?.name ?? action.nextActorKey)}`),
     );
-  return parts.join("");
+  return parts.join(compact ? "" : " ");
 }
 
 /**
@@ -5906,6 +5916,7 @@ function deterministicTtrpgNarrationV1(
  */
 export async function commitTtrpgDeterministicFallbackV1(
   input: FormalTtrpgCommandEnvelope & {
+    locale?: LangCode;
     actionSequence: number;
   },
 ): Promise<ProductRuntimeEvent> {
@@ -5949,14 +5960,14 @@ export async function commitTtrpgDeterministicFallbackV1(
         payload: {
           actionSequence: input.actionSequence,
           checkSequence: latest.check?.eventSequence ?? null,
-          text: deterministicTtrpgNarrationV1(state, latest, rulePack),
+          text: deterministicTtrpgNarrationV1(state, latest, rulePack, input.locale),
           candidateHash: null,
           runId: null,
           source: "deterministic-fallback",
           modelEvidence: null,
           modelCalls: [],
           repairApplied: false,
-          synthesisFrame: createDeterministicGmSynthesisFrameV2(receipt),
+          synthesisFrame: createDeterministicGmSynthesisFrameV2(receipt, input.locale),
         },
       };
     },

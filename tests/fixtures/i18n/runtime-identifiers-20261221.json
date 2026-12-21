@@ -1975,28 +1975,28 @@
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
-      "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e",
+      "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9",
       "matches": [
         [
-          945,
-          61703,
-          61709,
+          947,
+          61824,
+          61830,
           "error-kind",
           "commonOracleConfirmationError",
           "1e7dc6d6c16565406afd121a89164b990879f5f47695e03b9c3fd0f07395a4ca"
         ],
         [
-          1014,
-          68453,
-          68461,
+          1016,
+          68574,
+          68582,
           "error-kind",
           "commonOracleConfirmationError",
           "c97ace4c8fef2cee8fa0f3c9f52aab18dbd4f42438afe362ffb8f75ce4c04b84"
         ],
         [
-          1090,
-          76826,
-          76834,
+          1092,
+          76947,
+          76955,
           "error-kind",
           "TtrpgOpenOracleReceiptPendingError",
           "c97ace4c8fef2cee8fa0f3c9f52aab18dbd4f42438afe362ffb8f75ce4c04b84"

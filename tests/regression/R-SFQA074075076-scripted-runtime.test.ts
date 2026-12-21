@@ -1,3 +1,5 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentProductWorld, loadCurrentProductWorldSourceCatalogV1 } from '../helpers/current-product-world'
@@ -153,6 +155,35 @@ describe('SFQA074/075/076 real scripted command and replay closure', () => {
     expect(attributes['resourceMax.vigor']).toBe(8 + level * 5 + Math.floor((Number(attributes.constitution) - 10) / 2))
     expect(attributes['resourceMax.heroic-dice']).toBe(1 + Math.floor(level / 4))
     await assertReplayAndReopen(f)
+  })
+
+  it.each(SUPPORTED_LOCALES)('freezes the no-model narration in %s and reuses the same event', async locale => {
+    await prepareProjectCopyLocale(locale)
+    const f = await ready(), action = await act(f)
+    const before = await readProductRuntimeState(f.sessionId)
+    const latest = before.ttrpg!.product.actionHistory.at(-1)!
+    const input = { ...await f.envelope('scripted.localized.narration'), actionSequence: action.sequence, locale }
+    const event = await commitTtrpgDeterministicFallbackV1(input)
+    const payload = JSON.parse(event.payloadJson)
+    expect(payload.source).toBe('deterministic-fallback')
+    expect(payload.modelCalls).toEqual([])
+    const copy = projectCopyTranslator(locale)
+    const degrees = {
+      "automatic": '/source_a894b2f26d38f9df832032bc',
+      "critical-failure": '/source_f9eea85a778a1e56c7bd8c4e',
+      "failure": '/source_85799f68678c3cac2d1db663',
+      "partial-success": '/source_de58789771b3bf5e53c5fcd6',
+      "success": '/source_053461ce86d265729d98285c',
+      "hard-success": '/source_3839f4e647558410772bfde9',
+      "extreme-success": '/source_a64be1a090d67b5365fbe8b9',
+      "critical-success": '/source_1552122217c6ebcce2a17c4b',
+    } as const
+    expect(payload.text).toContain(copy.text('/source_ca1a7f1294525ac74a118ebd', {
+      p0: before.entities[latest.actorKey]?.name ?? latest.actorKey, p1: latest.actionName, p2: copy.text(degrees[latest.outcome]),
+    }))
+    const after = await readProductRuntimeState(f.sessionId)
+    expect(await commitTtrpgDeterministicFallbackV1(input)).toEqual(event)
+    expect(await readProductRuntimeState(f.sessionId)).toEqual(after)
   })
 
   it('074 additional: AI responses still require a model ledger and an existing zero-model decision remains idempotent', async () => {
