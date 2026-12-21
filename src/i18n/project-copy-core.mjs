@@ -40,7 +40,33 @@ export function createProjectCopyService(manifest, loadBucket) {
   const pending = new Map()
   /** @param {LangCode} locale */
   const check = locale => { if (!locales.includes(locale)) fail('I18N_UNSUPPORTED_LOCALE', String(locale)) }
+  /** @param {LangCode} locale @param {string} bucket */
+  async function readVerifiedBucket(locale, bucket) {
+    const value = await loadBucket(locale, bucket), entry = expected.buckets[bucket]
+    if (!record(value)) fail('I18N_PROJECT_RESOURCE_CHANGED', locale, bucket)
+    const messages = Object.entries(value)
+    if (messages.length !== entry.count
+      || messages.some(([key, text]) => !/^\/source_[a-f0-9]{24}$/.test(key) || key[8] !== bucket || typeof text !== 'string' || !text.trim())
+      || messageCatalogSourceHash(Object.keys(value).sort()) !== entry.keyHash
+      || messageCatalogSourceHash(value) !== entry.resourceHashes[locale]) fail('I18N_PROJECT_RESOURCE_CHANGED', locale, bucket)
+    return /** @type {[string, string][]} */ (messages)
+  }
+  // Original template/concatenation values stay verbatim. In particular,
+  // JSON numbers and indexes must not gain locale grouping or decimal marks.
+  /** @param {ProjectCopyParams | undefined} params */
+  const parameters = params => Object.fromEntries(Object.entries(params ?? {}).map(([key, item]) => [key, String(item)]))
   const service = {
+    /** Reconstruct a previously saved message without selecting or preparing an entire UI language.
+     * @param {LangCode} locale @param {string} key @param {ProjectCopyParams} params */
+    async historicalParts(locale, key, params) {
+      check(locale)
+      if (!/^\/source_[a-f0-9]{24}$/.test(key)) fail('I18N_MISSING_MESSAGE', locale, key)
+      if (catalogs.has(locale)) return service.translator(locale).parts(key, params)
+      const messages = await readVerifiedBucket(locale, key[8])
+      const row = messages.find(([id]) => id === key)
+      if (!row) fail('I18N_MISSING_MESSAGE', locale, key)
+      return formatMessageParts(locale, key, row[1], parameters(params))
+    },
     /** @param {LangCode} locale */
     isPrepared(locale) {
       check(locale)
@@ -52,16 +78,9 @@ export function createProjectCopyService(manifest, loadBucket) {
       if (catalogs.has(locale)) return
       const inFlight = pending.get(locale)
       if (inFlight) return inFlight
-      const loading = Promise.all(buckets.filter(bucket => expected.buckets[bucket].count).map(async bucket => {
-        const value = await loadBucket(locale, bucket), entry = expected.buckets[bucket]
-        if (!record(value)) fail('I18N_PROJECT_RESOURCE_CHANGED', locale, bucket)
-        const messages = Object.entries(value)
-        if (messages.length !== entry.count
-          || messages.some(([key, text]) => !/^\/source_[a-f0-9]{24}$/.test(key) || key[8] !== bucket || typeof text !== 'string' || !text.trim())
-          || messageCatalogSourceHash(Object.keys(value).sort()) !== entry.keyHash
-          || messageCatalogSourceHash(value) !== entry.resourceHashes[locale]) fail('I18N_PROJECT_RESOURCE_CHANGED', locale, bucket)
-        return /** @type {[string, string][]} */ (messages)
-      })).then(parts => { catalogs.set(locale, Object.freeze(Object.fromEntries(parts.flat()))) })
+      const loading = Promise.all(buckets.filter(bucket => expected.buckets[bucket].count)
+        .map(bucket => readVerifiedBucket(locale, bucket)))
+        .then(parts => { catalogs.set(locale, Object.freeze(Object.fromEntries(parts.flat()))) })
         .finally(() => { pending.delete(locale) })
       pending.set(locale, loading)
       return loading
@@ -76,10 +95,6 @@ export function createProjectCopyService(manifest, loadBucket) {
         if (!Object.hasOwn(resource, key)) fail('I18N_MISSING_MESSAGE', locale, key)
         return resource[key]
       }
-      // Original template/concatenation values stay verbatim. In particular,
-      // JSON numbers and indexes must not gain locale grouping or decimal marks.
-      /** @param {ProjectCopyParams | undefined} params */
-      const parameters = params => Object.fromEntries(Object.entries(params ?? {}).map(([key, item]) => [key, String(item)]))
       return Object.freeze({
         /** @param {string} key @param {ProjectCopyParams} [params] */
         text: (key, params) => formatMessage(locale, key, value(key), parameters(params)),

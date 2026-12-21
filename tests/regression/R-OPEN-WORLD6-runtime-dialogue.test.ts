@@ -6,6 +6,7 @@ import { db } from '../../src/lib/db/schema'
 import { executeTextOpenWorldActionV1 } from '../../src/lib/open-world/action-executor'
 import {
   generateTextOpenWorldRuntimeDialogueV1,
+  readTextOpenWorldRuntimeDialogueResolutionV1,
   TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1,
 } from '../../src/lib/open-world/runtime-dialogue'
 import { createGovernedTextOpenWorldSessionFixtureV1 } from '../helpers/text-open-world-product-session'
@@ -108,6 +109,13 @@ describe('R-OPEN-WORLD6 · vNext NPC受治理对白', () => {
     expect(await db.productRuntimeEvents.where('sessionId').equals(created.session.id!).count()).toBe(beforeEvents)
     const run = await readInstanceAgentRunV1(created.scope, result.runId)
     expect(run.projection.state).toBe('completed')
+    expect(await readTextOpenWorldRuntimeDialogueResolutionV1({
+      scope: created.scope, productRuntimeSessionId: created.session.id!, runId: result.runId,
+    })).toMatchObject({
+      utterance: '昨夜的异响是怎么回事？',
+      resolution: { runId: result.runId, actorKey: result.actorKey, selectedSceneKey: result.selectedSceneKey },
+    })
+    expect(await db.productRuntimeEvents.where('sessionId').equals(created.session.id!).count()).toBe(beforeEvents)
     expect(run.projection.terminalReceiptHash).toMatch(/^[a-f0-9]{64}$/)
     const manifest = await readContextGatewayManifestV3ForAttemptV1({
       scope: created.scope,

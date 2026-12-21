@@ -14,6 +14,7 @@ const service = createProjectCopyService(manifest, async (locale, bucket) => {
 installProjectCopyReader(service.translator)
 
 export const isProjectCopyLocalePrepared = service.isPrepared
+export const historicalProjectCopyParts = service.historicalParts
 export const projectCopyTranslator = service.translator
 
 /** Loaded before application modules and before a language selection commits. */

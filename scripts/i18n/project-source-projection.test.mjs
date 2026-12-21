@@ -128,3 +128,28 @@ test('player dependency projection excludes editor-only text and never executes 
     assert.deepEqual(appProjectSourceKeys(root), [key, secondKey].sort())
   } finally { fs.rmSync(root, { recursive: true }) }
 })
+
+test('historical messages verify one bucket and leave UI readiness untouched', async () => {
+  const { manifest, resources } = projection()
+  /** @type {Array<[string, string]>} */
+  const calls = []
+  const service = createProjectCopyService(manifest, async (locale, bucket) => {
+    calls.push([locale, bucket])
+    return resources[locale][bucket]
+  })
+  const params = { p0: 'A {p1} / 原文', p1: 15000 }
+  const parts = await service.historicalParts('en', key, params)
+  assert.deepEqual(calls, [['en', key[8]]])
+  assert.equal(service.isPrepared('en'), false)
+  assert.throws(() => service.translator('en'), /I18N_LOCALE_NOT_PREPARED/)
+  await service.prepare('en')
+  const preparedCalls = calls.length
+  assert.deepEqual(parts, service.translator('en').parts(key, params))
+  assert.deepEqual(await service.historicalParts('en', key, params), parts)
+  assert.equal(calls.length, preparedCalls)
+  const changed = createProjectCopyService(manifest, async (locale, bucket) => ({
+    ...resources[locale][bucket], [key]: 'substituted',
+  }))
+  await assert.rejects(changed.historicalParts('de', key, params), /I18N_PROJECT_RESOURCE_CHANGED/)
+  assert.equal(changed.isPrepared('de'), false)
+})
