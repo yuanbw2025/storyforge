@@ -115656,6 +115656,580 @@
           "sha256": "e89067a49d54509cb197a3f19878f0ef36a94905769b4a0888ed0385273b42ea"
         }
       ]
+    },
+    {
+      "file": "src/lib/ai/adapters/chapter-adapter.ts",
+      "contentHash": "aaac5a4d99d7bf58959f86f2627722b300268ce48c405e2871dfcfc8beb9a29c",
+      "literalHash": "0ce009c216003d0d4da4ba6f77f19341211852b336bc9b3e56df1032faf26b3e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chapter adapter excludes quarantined input chunks by exact substring. Translating these match operands could reintroduce excluded material.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/adapters/chapter-adapter.ts",
+      "contentHash": "aaac5a4d99d7bf58959f86f2627722b300268ce48c405e2871dfcfc8beb9a29c",
+      "literalHash": "41fb61fd2815d078651de898a816c4a0054baa30c72f962a1a15521244f81c8d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chapter adapter excludes quarantined input chunks by exact substring. Translating these match operands could reintroduce excluded material.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/adapters/chapter-adapter.ts",
+      "contentHash": "aaac5a4d99d7bf58959f86f2627722b300268ce48c405e2871dfcfc8beb9a29c",
+      "literalHash": "f6d2e2bf1f0d0937f4a09b00c058926874016f1e25ea4b4be1194c56c30b26d1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chapter adapter excludes quarantined input chunks by exact substring. Translating these match operands could reintroduce excluded material.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "2220060bb9489651e249cb8b28181be356e00fc1330ac626f07228195e46013f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "ad74296244652b230490b2339e7d2e140c8519ef3d338f29832ed93b358e5a94",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "788db1cfec2a3db586e72037c22ed21d09b3a370adc6212f896956a729e59cd3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "7d3dd37eb4e4ca9e9fa23b7b0bf5d16fc62aa1075d458da48d81aa76d7e2b3ab",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "cda94dafa7f233d6a87073f0fd70dec8f113e0a062ff100dbb05dc6fbf926d0c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "74e13e1514cad6ab59e122c606ebdb0ed8b11a4a6755abf3b473f7856e1e775b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "a2604de13df7c6d5b2702256ca3b2c3d8943ab700ee07bfe22ed0e41fa335f3a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "baf17c21dcdad10e936725a81fa142e1d3b1cec6d4dcfe0f4da7323f6fa221e3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "49d70e0c85a05a29abe3a5680e15b5812c20367e2d386ae580d478e8ba5559e3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "29dbcf0a29ebccdb8aa4bfe9d342dd7928eb84b61f80b2385cf68aef21ca98c0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "a1873fdbcbdaa338803bbbd749b31efe29bf3e904a75f3601f36823cba5c2d0f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "3e1b9afd89f0b8baf5e3461d7fa9f74c80267674e92c29e028617eb8d6ddfa83",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "6d06b6f139c11e1b7ee0e0538f8550ab4bb7221ecbb1eb7991aefe86c4d454f4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "32339cfe97fc725467be037a7054a5bebd0e5f6ec0f4aa7ed15dd2f5296ed488",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "f0a3427772860c66e2cf7404571c03689b44bd30a04bba090186b255ceb3b96c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "ecd366df7461a79beb46fa6c01fcdf00346c0cc0efebffcbc80037f91d92a760",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "literalHash": "41300ef5ec6d179f0b26a7b0d8962aa4e4a462966fd6c84e37efbbefeede16c8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authoritative object keys and point-of-view enum for exact memory workspace parsing, serialization and round-trip validation. Changing the storage language would invalidate existing files.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-resilience.ts",
+      "contentHash": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc",
+      "literalHash": "76aa758d3646ca43000c448a837454373d193c0e88151af8b21e0cfd1f6cc8e9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The player classifier tests previous error signatures to choose an existing failure category. This is a predicate, not the displayed localized recovery instruction.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-resilience.ts",
+      "contentHash": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc",
+      "literalHash": "18855969205a735bc522ce6107d370ede9280ce781728f2d1cb6179d3aefb88a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The player classifier tests previous error signatures to choose an existing failure category. This is a predicate, not the displayed localized recovery instruction.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-resilience.ts",
+      "contentHash": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc",
+      "literalHash": "7114911098c97b447052875a86eb8cb64fd8bc035bd8f25597c12cfeb3b50d12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The player classifier tests previous error signatures to choose an existing failure category. This is a predicate, not the displayed localized recovery instruction.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-resilience.ts",
+      "contentHash": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc",
+      "literalHash": "9f65ba11f9cc731f784bbb4dcc867c73bee78b03ec22aaf7f4ff9233250c56c1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The player classifier tests previous error signatures to choose an existing failure category. This is a predicate, not the displayed localized recovery instruction.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-resilience.ts",
+      "contentHash": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc",
+      "literalHash": "c349568acf34f752e963d5daa80f4c59d36d90ca3df3acbd0083a1ea13f1e85c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The player classifier tests previous error signatures to choose an existing failure category. This is a predicate, not the displayed localized recovery instruction.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-resilience.ts",
+      "contentHash": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc",
+      "literalHash": "7015255aa19be8d55726a6adc6176371f9ce669b66e45c181eb6c766dfa0745d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The player classifier tests previous error signatures to choose an existing failure category. This is a predicate, not the displayed localized recovery instruction.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-resilience.ts",
+      "contentHash": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc",
+      "literalHash": "ba142d17d8625821c701dd0d4050b7b52a2c63ab4d6abae00232d3fab0b41615",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The player classifier tests previous error signatures to choose an existing failure category. This is a predicate, not the displayed localized recovery instruction.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/player-resilience.ts",
+      "contentHash": "4450321c0d0591319acd7b53a192278c57c23ef64f6bcb3a5fc6e004ac16c9fc",
+      "literalHash": "26de3dd933ce00e391b9fd6b9747fbbd8f9fe577d61a010932953da381107513",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The player classifier tests previous error signatures to choose an existing failure category. This is a predicate, not the displayed localized recovery instruction.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "9ebcd4b0bd6f0a379ebed9ffbd01ebcdab82708eab4a79569a82f9fbd7b41279",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "5e740d7f83304509cb7fa909da9d0601f14a810864e7782cfce9b8890c96d44f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "0f4dc16cc0b71c96d2e930b86ae40ce50f2446082b845bd8bc0f0d73dcff8b91",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "d5ec702a7b0d6dac605fdd91263b4815375506d3818047d4f22a1eb6452e5b22",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "ba40014ff496f64e755492a5c6243cc0222a5d3e4b795ecfea7c9bed809adaab",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "7b29b22454c87f29dabb8ee90142abb5dd0913697cb25ce3c6994c01178d3ecf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "bd7e9fc2e2c1118be1b4e69e76837956bb20a49ad89061940c4937805ce23de7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "8e2156600c774974e3de233d89f12c0a6a6a9c933ddb1fec7c508b5f426048ee",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "47ad1de36522104315b5b3dba56a4280eb7464cad165ba28d9d1f544689c25fe",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "10493d06b90f6b186f60556f8a597819b8e4ba9dcaf18b97f7d467a2e948fc50",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "d2909f1647e7c891a8282759b2eaa961e84620ff04cda7b8b5478cb540d74fa4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "81a54d6edff7fb484189e051a43f5233c43934c4d3171ef434ea41cca62b26e5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/retired-history-cleanup.ts",
+      "contentHash": "2f39c795e65607ae8a4a2accae63a20756df12df14ddce2d28463e5dde6c3cc3",
+      "literalHash": "dfdcd4e5e7bb21697af2dd781e8d2ba43e734b2100eb7e8f74f4061a1051d90c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "One-time cleanup checks exact legacy built-in category names and serialized field schemas to protect renamed and user-defined records. These are equality operands only.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-comparisons-20261221.json",
+          "sha256": "2b16c61dc13eccc7280f73c9e9e395ee619de46d967785b3c4aba62006cb4612"
+        }
+      ]
     }
   ]
 }
