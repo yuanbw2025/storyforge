@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versions-mises-a-niveau-et-compatibilite-des-donnees" class="project-doc-anchor" aria-hidden="true"></span>Versions, mises à niveau et compatibilité des données {#版本、升级与数据兼容}
 
+## <span id="_2026-12-21-·-main-en-six-langues-et-preparation-de-version" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Main en six langues et préparation de version {#_2026-12-21-·-六语言主干与发行准备}
+
+Le dernier paquet stable public reste [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), publié le 2026-12-02T02:38:38Z depuis la source figée `b1fec6612a89024f98e651168248e5e108d8607d`. v4.0.13 reste en préparation sans nouvelle date officielle. Six langues, indications de longueur, reprise des nœuds, démarrage de base et avis de modèles sont des changements ultérieurs de main. Consultez le [journal](/fr/updates/changelog) sans supposer leur présence dans l’ancien paquet.
+
+Au point main `f3f1bde0`, la base reste en v22 et les sauvegardes complètes en v20. Enregistrez les modifications et gardez une sauvegarde complète de l’environnement initial avant mise à jour. N’ouvrez pas une base récente directement dans un ancien programme. Le correctif de démarrage ne rétrograde pas la base et ne change ni identité d’œuvre, ni import/export, ni adoption par l’auteur.
+
 ## <span id="_2026-12-15-·-mcp-sur-la-branche-principale-et-base-de-donnees-v22" class="project-doc-anchor" aria-hidden="true"></span>2026-12-15 · MCP sur la branche principale et base de données v22 {#_2026-12-15-·-mcp主干与数据库v22}
 
 La dernière version stable reste [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12). Le code source de référence `b1fec661` et la date de publication figurent ci-dessous. La prise en charge de MCP pour les projets introduite par [#991](https://github.com/yuanbw2025/storyforge/pull/991) et l’autorisation liée à la fenêtre en ligne de [#994](https://github.com/yuanbw2025/storyforge/pull/994) ont rejoint la branche principale après cette version. Ce paquet ne les inclut pas. Aucune nouvelle date de publication officielle n’a été fixée.

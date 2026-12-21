@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="install-and-launch" class="project-doc-anchor" aria-hidden="true"></span><span id="installation-und-start" class="project-doc-anchor" aria-hidden="true"></span>Installation und Start {#安装与启动}
 
+## <span id="anwendungssprache-wechseln" class="project-doc-anchor" aria-hidden="true"></span>Anwendungssprache wechseln {#切换应用语言}
+
+Der aktuelle main-Branch bietet 简体中文, English, Français, Deutsch, Italiano und Español. Wählen Sie die Sprache unten in der Startseiten-Seitenleiste oder unter Allgemeine Einstellungen → Sprache → Anwendungssprache. Öffnen Sie auf Mobilgeräten zuerst das Startmenü. Prüfen Sie die aktualisierten Schaltflächen und Meldungen; die Auswahl bleibt beim Neuladen erhalten. Beim ersten Öffnen gilt die Browsersprache, bei nicht unterstützten Sprachen Englisch.
+
+![Sprachauswahl in den tatsächlichen Einstellungen, hier auf vereinfachtem Chinesisch](/images/tutorials/settings/language-settings.png)
+
+Der Wechsel übersetzt keine Manuskripte, Werktitel, eigenen Vorlagen oder vorhandenen Modellantworten. Laufende Aufgaben mit mehreren Abschnitten behalten die beim Start festgelegte Sprache. Bearbeiten Sie erst die ursprüngliche Aufgabe und starten Sie dann ausdrücklich eine neue Aufgabe mit der neuen Sprache. Mitgelieferte Spiele und ihre eigenen Seiten behalten ihre jeweiligen Sprachen. Im oberen Sprachmenü der Wissensdatenbank stehen alle sechs Fassungen bereit.
+
+## <span id="inkompatible-datenbankversion-beim-start" class="project-doc-anchor" aria-hidden="true"></span>Inkompatible Datenbankversion beim Start {#启动时提示数据库版本不兼容}
+
+Bewahren Sie die Fehlermeldung und die ursprüngliche Umgebung. Löschen Sie weder die Datenbank noch Anwendungsdaten und wechseln Sie nicht ständig den Port. Stammt die Datenbank aus einer neueren Version, nutzen Sie eine kompatible neuere Anwendung unter der ursprünglichen Adresse oder im ursprünglichen Benutzerverzeichnis. Originale Sicherungen aufbewahren. Laden Sie nach der Korrektur über die Fehlerseite neu; bei weiterem Fehler Version und Diagnose melden. Die Korrektur begrenzt nur die Öffnungsversion und fügt keine Migration hinzu; siehe [Kompatibilität](/de/updates/compatibility).
+
 ## <span id="nach-dem-start-aus-dem-quellcode-einen-lokalen-agenten-verbinden" class="project-doc-anchor" aria-hidden="true"></span>Nach dem Start aus dem Quellcode einen lokalen Agenten verbinden {#源码启动后连接本地agent}
 
 Der aktuelle Hauptzweig enthält StoryForge MCP. Öffnen Sie nach dem Start „Allgemeine Einstellungen → StoryForge MCP“, wählen Sie den Berechtigungsumfang und kopieren Sie die Clientkonfiguration. Lassen Sie das Autorisierungsfenster online. Die Verbindung allein startet keine Modellaufgabe. Folgen Sie der [MCP-Praxisanleitung](/de/guides/local-agent-mcp). Den Funktionsumfang des festgelegten Versionspakets finden Sie in den [Kompatibilitätshinweisen](/de/updates/compatibility).

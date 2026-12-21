@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2026-12-21-·-six-languages-length-choices-and-task-recovery" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Six languages, length choices and task recovery {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
+
+- **Languages**: main now includes Simplified Chinese, English, French, German, Italian and Spanish interfaces and knowledge-base editions. Added [switching steps and an actual screenshot](/en/getting-started/install), including author-content and running-task boundaries (#993 and follow-ups).
+- **Author-controlled length**: complete short drafts remain reviewable; longform defaults to one request. Shortform allocations show totals and differences, and eligible old budgets can return for editing. [Chapter writing](/en/features/longform/writing), [shortform](/en/features/shortform) and [whole-book drafting](/en/guides/assistant#one-click-book) explain expansion limits and recovery (#997/#1001).
+- **Recovery**: added procedures for [outline confirmation conflicts](/en/features/longform/planning), [deleted node targets](/en/features/nodes) and [startup version errors](/en/getting-started/install), preserving settings, prior results and data (#1015/#1094/#1138).
+- **Model settings**: explained official OpenAI retirement notices and SiliconFlow embedding-key rotation. Check the exact service and model, test manually and then switch; presets are not replaced automatically. See [steps](/en/getting-started/model-config) (#1011/#1144).
+- **Development audit**: release verification, translation-source, type and regression-fixture changes are not each counted as new features. See [development records](/en/updates/development-status) for unmerged, unpushed and uncommitted work, and [compatibility](/en/updates/compatibility) for published packages.
+
 ## <span id="_2026-12-15-·-local-agents-operate-projects-through-mcp" class="project-doc-anchor" aria-hidden="true"></span>2026-12-15 · Local Agents operate projects through MCP {#_2026-12-15-·-本地agent通过mcp操作项目}
 
 - **Connection and authorization**: a new [MCP walkthrough](/en/guides/local-agent-mcp), with actual Chinese/English screenshots, explains Codex/IDE configuration, separate library/workspace/settings/deletion grants, revocation and receipt recovery. An online authorization window has no fixed one-hour expiry; closing, revoking or switching accounts ends access (#991/#994).

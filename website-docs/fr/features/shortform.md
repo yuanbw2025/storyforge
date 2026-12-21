@@ -6,6 +6,12 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span><span id="fiction-courte" class="project-doc-anchor" aria-hidden="true"></span>Fiction courte {#短篇小说}
 
+## <span id="confirmer-les-longueurs-et-recuperer-un-ancien-budget" class="project-doc-anchor" aria-hidden="true"></span>Confirmer les longueurs et récupérer un ancien budget {#确认章节字数与恢复旧预算}
+
+Dans le candidat des fiches de chapitre, comparez somme des longueurs, objectif et écart, puis vérifiez le rôle de chaque chapitre avant confirmation. Une répartition valide en entiers positifs n’est plus refusée pour un chapitre inférieur à 500 caractères ou un total différent de l’objectif. Avec un objectif de 8000 caractères et quatre chapitres totalisant 6668, décidez si l’histoire doit être étoffée. Conserver cette répartition ne modifie ni l’objectif ni le texte.
+
+Si une ancienne tâche est bloquée par son budget, ouvrez-la et choisissez Revenir modifier le budget. Relisez le candidat d’origine récupéré, modifiez-le et confirmez à nouveau ; sinon, choisissez Terminer cette tâche. La récupération exige la concordance de l’œuvre, de l’absence de prose rédigée et des preuves de production initiales. Traitez les changements signalés sans supprimer l’œuvre pour débloquer. Le retour ne relance pas le modèle et conserve l’ancienne tâche.
+
 ## <span id="example-inputs-and-stage-completion-checks" class="project-doc-anchor" aria-hidden="true"></span><span id="exemples-de-saisie-et-criteres-d-achevement-de-chaque-etape" class="project-doc-anchor" aria-hidden="true"></span>Exemples de saisie et critères d’achèvement de chaque étape {#填写示例与每阶段的完成标志}
 
 Vous pouvez commencer par parcourir toutes les étapes avec une histoire courte : **« Une pluie torrentielle menace de submerger le vieux quai, et une fille qui a manqué à sa promesse des années plus tôt doit décider si elle reste avant le départ du dernier train. »** Dans l’intention créative, indiquez le public visé, l’émotion que vous souhaitez susciter, la longueur et les écueils à éviter, par exemple : « Ne pas résoudre brusquement le conflit en révélant qu’il ne s’agissait que d’un malentendu. » C’est plus précis que d’écrire simplement « une histoire émouvante ».

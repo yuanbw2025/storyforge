@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-settings-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-lunga-ambientazione-personaggi-e-progettazione-della-storia" class="project-doc-anchor" aria-hidden="true"></span>Narrativa lunga: ambientazione, personaggi e progettazione della storia {#长篇-设定、人物与故事设计}
 
+## <span id="scaletta-dettagliata-riprendere-dopo-una-conferma-fallita" class="project-doc-anchor" aria-hidden="true"></span>Scaletta dettagliata: riprendere dopo una conferma fallita {#精细生成章纲-确认失败后继续}
+
+Seleziona il volume in Scaletta e capitoli, apri Genera tutti i capitoli del volume → Generazione dettagliata, verifica le impostazioni e conferma. Se durante la lettura cambiano riassunto del volume, opera, lingua o revisione delle fonti, l’avvio si ferma mantenendo pannello e diagnostica. Salva e rileggi il materiale attuale, ricontrolla volume e impostazioni, poi conferma esplicitamente. La vecchia conferma non viene reinviata. Annullare, cambiare volume o lasciare la pagina impedisce l’avvio da risultati tardivi.
+
 ## <span id="a-minimal-preparation-you-can-fill-in" class="project-doc-anchor" aria-hidden="true"></span><span id="preparazione-minima-un-modello-da-compilare" class="project-doc-anchor" aria-hidden="true"></span>Preparazione minima: un modello da compilare {#一套可照着填写的最小准备}
 
 Prendi come esempio «La figlia torna alla vecchia banchina prima del nubifragio». Prima assicurati che questi campi si sostengano a vicenda, poi amplia il mondo:

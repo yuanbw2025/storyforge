@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-settings-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span><span id="long-fiction-setting-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span>Long fiction: Setting, characters, and story design {#长篇-设定、人物与故事设计}
 
+## <span id="detailed-chapter-outlines-continue-after-confirmation-fails" class="project-doc-anchor" aria-hidden="true"></span>Detailed chapter outlines: continue after confirmation fails {#精细生成章纲-确认失败后继续}
+
+Select the volume under Outlines and chapter plans, open Generate all chapters in this volume → Detailed generation, review the settings and confirm. If the volume summary, work, language or source revision changes during source reading, startup stops while the settings panel and diagnostics remain. Save and reread the current material, check the volume and settings again, then explicitly confirm. The old confirmation is not resent automatically. Canceling, changing volumes or leaving the page prevents late results from starting the old task.
+
 ## <span id="a-minimal-preparation-you-can-fill-in" class="project-doc-anchor" aria-hidden="true"></span><span id="minimal-preparation-a-template-to-fill-in" class="project-doc-anchor" aria-hidden="true"></span>Minimal preparation: a template to fill in {#一套可照着填写的最小准备}
 
 Take “the daughter returns to the old platform before the downpour” as an example. First make sure these fields support one another, then expand the world:

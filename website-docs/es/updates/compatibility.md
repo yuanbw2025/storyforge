@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versiones-actualizaciones-y-compatibilidad-de-datos" class="project-doc-anchor" aria-hidden="true"></span>Versiones, actualizaciones y compatibilidad de datos {#版本、升级与数据兼容}
 
+## <span id="_2026-12-21-·-main-en-seis-idiomas-y-preparacion-de-la-version" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Main en seis idiomas y preparación de la versión {#_2026-12-21-·-六语言主干与发行准备}
+
+El último paquete estable público sigue siendo [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), publicado el 2026-12-02T02:38:38Z desde la fuente fija `b1fec6612a89024f98e651168248e5e108d8607d`. v4.0.13 continúa en preparación, sin nueva fecha oficial. Los seis idiomas, avisos de extensión, recuperación de nodos, inicio de base de datos y avisos de modelos son cambios posteriores de main. Consulta el [registro](/es/updates/changelog) sin suponer que el paquete antiguo los incluye.
+
+En main `f3f1bde0`, la base de datos sigue en v22 y el respaldo completo en v20. Guarda los cambios y conserva un respaldo completo del entorno original antes de actualizar. No abras una base más reciente directamente con una aplicación antigua. La corrección de inicio no reduce la versión de la base ni cambia identidad de obra, importación/exportación o adopción del autor.
+
 ## <span id="_2026-12-15-·-mcp-en-la-rama-principal-y-base-de-datos-v22" class="project-doc-anchor" aria-hidden="true"></span>2026-12-15 · MCP en la rama principal y base de datos v22 {#_2026-12-15-·-mcp主干与数据库v22}
 
 El último paquete estable sigue siendo [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12). El código fuente de referencia `b1fec661` y la fecha de publicación figuran más abajo. Las funciones de MCP para proyectos de [#991](https://github.com/yuanbw2025/storyforge/pull/991) y la autorización ligada a la ventana en línea de [#994](https://github.com/yuanbw2025/storyforge/pull/994) se incorporaron después a la rama principal y no están incluidas en este paquete. No hay una nueva fecha de publicación oficial.

@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="install-and-launch" class="project-doc-anchor" aria-hidden="true"></span><span id="installation-et-lancement" class="project-doc-anchor" aria-hidden="true"></span>Installation et lancement {#安装与启动}
 
+## <span id="changer-la-langue-de-l-application" class="project-doc-anchor" aria-hidden="true"></span>Changer la langue de l’application {#切换应用语言}
+
+La branche main actuelle propose 简体中文, English, Français, Deutsch, Italiano et Español. Choisissez une langue en bas de la barre latérale d’accueil ou dans Paramètres généraux → Langue → Langue de l’application. Sur mobile, ouvrez d’abord le menu d’accueil. Vérifiez les boutons et messages ; le choix est conservé après actualisation. À la première ouverture, la langue du navigateur est utilisée, ou l’anglais si elle n’est pas prise en charge.
+
+![Sélecteur de langue dans les paramètres réels, affiché en chinois simplifié](/images/tutorials/settings/language-settings.png)
+
+Le changement ne traduit pas vos manuscrits, titres, modèles personnalisés ni réponses déjà reçues. Une tâche segmentée en cours conserve la langue figée au démarrage. Pour utiliser une autre langue, traitez d’abord la tâche initiale, puis lancez explicitement une nouvelle tâche. Les jeux fournis et leurs pages dédiées conservent leurs langues. Le menu supérieur de la documentation donne accès aux six versions.
+
+## <span id="version-de-base-de-donnees-incompatible-au-demarrage" class="project-doc-anchor" aria-hidden="true"></span>Version de base de données incompatible au démarrage {#启动时提示数据库版本不兼容}
+
+Conservez l’erreur et l’environnement d’origine. Ne videz pas la base, ne supprimez pas les données et ne changez pas sans cesse de port. Si les données viennent d’une version plus récente, utilisez une version compatible à l’adresse ou dans le répertoire utilisateur d’origine ; gardez les sauvegardes originales. Après correction, rechargez depuis la page d’erreur. En cas d’échec, signalez la version et le diagnostic. Le correctif limite la version d’ouverture sans migration ; voir la [compatibilité](/fr/updates/compatibility).
+
 ## <span id="connecter-un-agent-local-apres-le-demarrage-depuis-le-code-source" class="project-doc-anchor" aria-hidden="true"></span>Connecter un agent local après le démarrage depuis le code source {#源码启动后连接本地agent}
 
 La branche principale intègre désormais StoryForge MCP. Après le démarrage, ouvrez « Paramètres généraux → StoryForge MCP », choisissez le périmètre et copiez la configuration du client. Gardez la fenêtre d’autorisation en ligne. La connexion seule ne lance aucune tâche du modèle. Suivez le [guide pratique MCP](/fr/guides/local-agent-mcp) et consultez les [notes de compatibilité](/fr/updates/compatibility) pour connaître les fonctions incluses dans le paquet de la version publiée.

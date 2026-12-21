@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="model-and-api-configuration" class="project-doc-anchor" aria-hidden="true"></span>Model and API configuration {#模型与-api-配置}
 
+## <span id="follow-official-model-and-embedding-key-notices" class="project-doc-anchor" aria-hidden="true"></span>Follow official model and embedding-key notices {#按官方提醒更换模型或向量密钥}
+
+For an official OpenAI connection, check the exact model ID and retirement notice in settings. OpenAI plans to shut down `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` and their listed snapshots on 2027-01-14; verify each ID in the [official deprecation table](https://developers.openai.com/api/docs/deprecations). Mainline settings and MCP notices do not change defaults, keys or saved presets. A similarly named custom service is not presumed to share that retirement.
+
+If the separate embedding service uses a SiliconFlow China key created before 2026-12-09 20:00, follow the [official rotation guide](https://docs.siliconflow.cn/docs/userguide/quickstart) before its 2027-01-01 expiry. Create a new key in the provider console, replace and save it in the embedding configuration under General settings, verify retrieval with a small non-private sample, then delete the old provider key. The notice depends on the service address and cannot tell whether you already rotated the key; custom addresses and the international service are not presumed affected.
+
+When changing a text model, retain the old preset, test the replacement separately, then inspect the actual task-model routing. Preserve ongoing or unknown-result tasks instead of automatically resending them through a different connection. For authentication or permission errors, check provider status first; a failed connection alone does not establish retirement.
+
 ## <span id="current-trunk-complete-reference-and-actual-service-error" class="project-doc-anchor" aria-hidden="true"></span>Current trunk: complete reference and actual service error {#当前主干-完整资料与实际服务错误}
 
 New requests no longer use model capacity metadata, old Token reservations, or 4k default values of unknown capacity as grounds for software-side rejection, truncation, cumulative stopping, or candidate ineligibility. Material selection, content length, and authorization for this run's cost and invocations are still confirmed by you; Token metering continues to be logged. The provider's own context, output, balance, and rate limits may still reject requests; the interface retains actual errors, and does not silently shorten the original text or resend as a result.

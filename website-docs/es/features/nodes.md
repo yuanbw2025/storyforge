@@ -6,6 +6,10 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="creacion-mediante-nodos" class="project-doc-anchor" aria-hidden="true"></span>Creación mediante nodos {#节点创作}
 
+## <span id="si-se-elimino-el-destino-de-una-ejecucion-pausada" class="project-doc-anchor" aria-hidden="true"></span>Si se eliminó el destino de una ejecución pausada {#断点目标被删除时}
+
+Si se eliminó el nodo de destino original tras una pausa o un fallo, Continuar ejecución queda desactivado con una explicación y los resultados previos siguen disponibles. Revisa el grafo y la ejecución guardada. Para empezar de nuevo con el grafo actual, elige expresamente Ejecutar todo: crea una nueva ejecución y puede volver a llamar al modelo. La recuperación no se convierte en una repetición completa sin avisar ni borra ejecuciones antiguas. Atiende los conflictos de fuentes, identidad del grafo y guardado indicados.
+
 ## <span id="walkthrough-generate-one-field-and-verify-it-in-step-mode" class="project-doc-anchor" aria-hidden="true"></span><span id="sigue-el-ejemplo-genera-un-solo-campo-y-luego-vuelve-para-comprobarlo-paso-a-paso" class="project-doc-anchor" aria-hidden="true"></span>Sigue el ejemplo: genera un solo campo y luego vuelve para comprobarlo paso a paso {#跟着做-只生成一个字段-再回分步骤核对}
 
 1. Abre «Creación con nodos» en la misma obra de narrativa larga. Empieza con un nodo de campo integrado de alcance reducido, como un solo campo del núcleo de la historia. Comprueba la obra y el campo de destino en lugar de construir todo el libro en un lienzo vacío.

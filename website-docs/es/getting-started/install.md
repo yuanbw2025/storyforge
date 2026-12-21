@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="install-and-launch" class="project-doc-anchor" aria-hidden="true"></span><span id="instalacion-e-inicio" class="project-doc-anchor" aria-hidden="true"></span>Instalación e inicio {#安装与启动}
 
+## <span id="cambiar-el-idioma-de-la-aplicacion" class="project-doc-anchor" aria-hidden="true"></span>Cambiar el idioma de la aplicación {#切换应用语言}
+
+La rama main actual ofrece 简体中文, English, Français, Deutsch, Italiano y Español. Elige el idioma al pie de la barra lateral de inicio o en Configuración general → Idioma → Idioma de la aplicación. En móvil, abre primero el menú de inicio. Comprueba los botones y mensajes; la elección se conserva al recargar. La primera visita usa el idioma del navegador o el inglés si no está disponible.
+
+![Selector de idioma en la configuración real, mostrado en chino simplificado](/images/tutorials/settings/language-settings.png)
+
+El cambio no traduce manuscritos, títulos, plantillas propias ni respuestas ya recibidas. Una tarea por segmentos en curso conserva el idioma fijado al comenzar. Para usar otro idioma, atiende primero la tarea original y después inicia explícitamente una nueva. Los juegos incluidos y sus páginas propias mantienen sus idiomas. El menú superior de la documentación permite cambiar entre las seis versiones.
+
+## <span id="version-de-base-de-datos-incompatible-al-iniciar" class="project-doc-anchor" aria-hidden="true"></span>Versión de base de datos incompatible al iniciar {#启动时提示数据库版本不兼容}
+
+Conserva el error y el entorno original. No borres la base de datos ni los datos de la aplicación, ni cambies de puerto repetidamente. Si los datos proceden de una versión más reciente, usa una versión compatible en la dirección o carpeta de usuario original; conserva los respaldos originales. Tras corregir el entorno, recarga desde la página de error. Si persiste, envía la versión y el diagnóstico. La corrección limita la versión de apertura sin añadir migraciones; consulta [compatibilidad](/es/updates/compatibility).
+
 ## <span id="conectar-un-agente-local-tras-iniciar-la-aplicacion-desde-el-codigo-fuente" class="project-doc-anchor" aria-hidden="true"></span>Conectar un agente local tras iniciar la aplicación desde el código fuente {#源码启动后连接本地agent}
 
 La rama principal ya integra StoryForge MCP. Tras iniciar la aplicación, abre «Ajustes generales → StoryForge MCP», elige el alcance y copia la configuración del cliente. Mantén en línea la ventana de autorización. La conexión por sí sola no inicia tareas del modelo. Sigue la [guía práctica de MCP](/es/guides/local-agent-mcp) y consulta las [notas de compatibilidad](/es/updates/compatibility) para conocer las funciones que incluye el paquete de la versión publicada.

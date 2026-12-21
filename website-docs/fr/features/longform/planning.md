@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-settings-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span><span id="fiction-longue-univers-personnages-et-conception-de-l-histoire" class="project-doc-anchor" aria-hidden="true"></span>Fiction longue : univers, personnages et conception de l’histoire {#长篇-设定、人物与故事设计}
 
+## <span id="plans-detailles-reprendre-apres-un-echec-de-confirmation" class="project-doc-anchor" aria-hidden="true"></span>Plans détaillés : reprendre après un échec de confirmation {#精细生成章纲-确认失败后继续}
+
+Dans les plans de volumes et chapitres, sélectionnez le volume puis Générer tous les chapitres du volume → Génération détaillée. Vérifiez les réglages et confirmez. Si résumé, œuvre, langue ou révision des sources changent pendant la lecture, le démarrage s’arrête et conserve panneau et diagnostic. Enregistrez, relisez les sources actuelles, vérifiez volume et réglages, puis confirmez explicitement. L’ancienne confirmation n’est pas relancée. Annuler, changer de volume ou quitter la page empêche un résultat tardif de démarrer la tâche.
+
 ## <span id="a-minimal-preparation-you-can-fill-in" class="project-doc-anchor" aria-hidden="true"></span><span id="preparation-minimale-un-modele-a-remplir" class="project-doc-anchor" aria-hidden="true"></span>Préparation minimale : un modèle à remplir {#一套可照着填写的最小准备}
 
 Prenons l’exemple suivant : « La fille revient sur l’ancien quai avant la pluie torrentielle. » Veillez d’abord à ce que ces champs se renforcent mutuellement, puis développez le monde :

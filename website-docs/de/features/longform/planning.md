@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-settings-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span><span id="lange-erzahlung-schauplatz-figuren-und-handlungsentwurf" class="project-doc-anchor" aria-hidden="true"></span>Lange Erzählung: Schauplatz, Figuren und Handlungsentwurf {#长篇-设定、人物与故事设计}
 
+## <span id="detaillierte-kapitelplane-nach-fehlgeschlagener-bestatigung-fortsetzen" class="project-doc-anchor" aria-hidden="true"></span>Detaillierte Kapitelpläne nach fehlgeschlagener Bestätigung fortsetzen {#精细生成章纲-确认失败后继续}
+
+Wählen Sie unter Gliederung und Kapitelpläne den Band und öffnen Sie Alle Kapitel dieses Bands erzeugen → Detaillierte Erzeugung. Prüfen und bestätigen Sie die Einstellungen. Ändern sich Bandzusammenfassung, Werk, Sprache oder Quellenrevision beim Lesen, stoppt der Start; Einstellungsfenster und Diagnose bleiben erhalten. Speichern und lesen Sie die aktuellen Quellen erneut, prüfen Sie Band und Einstellungen und bestätigen Sie ausdrücklich. Die alte Bestätigung wird nicht automatisch erneut gesendet. Abbrechen, Bandwechsel oder Verlassen der Seite verhindert einen verspäteten Start.
+
 ## <span id="a-minimal-preparation-you-can-fill-in" class="project-doc-anchor" aria-hidden="true"></span><span id="minimale-vorbereitung-eine-vorlage-zum-ausfullen" class="project-doc-anchor" aria-hidden="true"></span>Minimale Vorbereitung: eine Vorlage zum Ausfüllen {#一套可照着填写的最小准备}
 
 Nimm als Beispiel: „Die Tochter kehrt vor dem Platzregen zum alten Bahnsteig zurück.“ Sorge zuerst dafür, dass sich diese Felder gegenseitig stützen, und erweitere dann die Welt:

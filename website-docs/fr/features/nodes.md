@@ -6,6 +6,10 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="creation-par-nœuds" class="project-doc-anchor" aria-hidden="true"></span>Création par nœuds {#节点创作}
 
+## <span id="si-la-cible-d-une-execution-suspendue-a-ete-supprimee" class="project-doc-anchor" aria-hidden="true"></span>Si la cible d’une exécution suspendue a été supprimée {#断点目标被删除时}
+
+Si le nœud cible d’origine a été supprimé après une pause ou un échec, Continuer l’exécution est désactivé avec une explication, mais les résultats restent consultables. Vérifiez le graphe et l’exécution conservée. Pour recommencer avec le graphe actuel, choisissez explicitement Tout exécuter : cela crée une nouvelle exécution pouvant rappeler le modèle. La reprise ne devient pas silencieusement une relance complète et les anciens résultats restent conservés. Traitez les conflits de sources, d’identité ou de sauvegarde indiqués.
+
 ## <span id="walkthrough-generate-one-field-and-verify-it-in-step-mode" class="project-doc-anchor" aria-hidden="true"></span><span id="a-vous-de-jouer-generez-un-seul-champ-puis-revenez-le-verifier-etape-par-etape" class="project-doc-anchor" aria-hidden="true"></span>À vous de jouer : générez un seul champ, puis revenez le vérifier étape par étape {#跟着做-只生成一个字段-再回分步骤核对}
 
 1. Ouvrez « Création par nœuds » pour la même œuvre de fiction longue. Commencez par un nœud de champ intégré de portée limitée, par exemple un seul champ du cœur du récit. Vérifiez l’œuvre et le champ ciblés plutôt que de construire tout le livre sur un canevas vierge.

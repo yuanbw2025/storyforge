@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="configuracion-del-modelo-y-de-la-api" class="project-doc-anchor" aria-hidden="true"></span>Configuración del modelo y de la API {#模型与-api-配置}
 
+## <span id="seguir-los-avisos-oficiales-de-modelos-y-claves-de-embeddings" class="project-doc-anchor" aria-hidden="true"></span>Seguir los avisos oficiales de modelos y claves de embeddings {#按官方提醒更换模型或向量密钥}
+
+En una conexión oficial de OpenAI, revisa el ID exacto y el aviso en la configuración. OpenAI prevé retirar `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` y los snapshots indicados el 2027-01-14; comprueba cada ID en la [tabla oficial](https://developers.openai.com/api/docs/deprecations). Los avisos de configuración y MCP no cambian modelo por defecto, claves ni ajustes guardados. Un servicio propio con nombre similar no se considera afectado automáticamente.
+
+Si el servicio independiente de embeddings usa una clave de SiliconFlow China creada antes del 2026-12-09 a las 20:00, sigue la [guía oficial](https://docs.siliconflow.cn/docs/userguide/quickstart) antes de que caduque el 2027-01-01. Crea una clave en la consola del proveedor, sustitúyela y guárdala en la configuración de embeddings dentro de Configuración general, verifica la búsqueda con una muestra pequeña no privada y después elimina la clave antigua del proveedor. El aviso depende de la dirección y no sabe si ya cambiaste la clave; las direcciones propias y el servicio internacional no se consideran afectados automáticamente.
+
+Al cambiar un modelo de texto, conserva el ajuste anterior, prueba el sustituto por separado y revisa la ruta real de modelos por tarea. Conserva las tareas en curso o con resultado desconocido sin reenviarlas automáticamente por otra conexión. Ante errores de autenticación o permisos, comprueba primero el proveedor: un fallo de conexión no demuestra por sí solo una retirada.
+
 ## <span id="rama-actual-referencia-completa-y-error-de-servicio-real" class="project-doc-anchor" aria-hidden="true"></span>Rama actual: referencia completa y error de servicio real {#当前主干-完整资料与实际服务错误}
 
 Las nuevas solicitudes ya no utilizan metadatos de capacidad del modelo, reservas de Token antiguas ni valores predeterminados de 4k de capacidad desconocida como motivos para el rechazo, la truncación, la parada acumulada o la no elegibilidad de los candidatos a nivel de software. La selección de materiales, la extensión del contenido y la autorización de costos y llamadas para esta ejecución siguen siendo confirmadas por ti; la medición de Token sigue registrándose. Los propios límites de contexto, salida, saldo y velocidad del proveedor aún pueden rechazar solicitudes; la interfaz conserva los errores reales y no acorta en silencio el texto original ni lo reenvía como resultado.

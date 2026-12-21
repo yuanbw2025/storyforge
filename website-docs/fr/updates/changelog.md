@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="journal-des-modifications" class="project-doc-anchor" aria-hidden="true"></span>Journal des modifications {#更新日志}
 
+## <span id="_2026-12-21-·-six-langues-longueur-et-reprise-des-taches" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Six langues, longueur et reprise des tâches {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
+
+- **Langues** : main inclut désormais les interfaces et la documentation en chinois simplifié, anglais, français, allemand, italien et espagnol. Ajout des [étapes et d’une capture réelle](/fr/getting-started/install), avec les limites concernant les textes d’auteur et les tâches en cours (#993 et suites).
+- **Longueur choisie par l’auteur** : les textes courts complets restent révisables ; le roman utilise une requête par défaut. Les répartitions du récit court affichent somme et écart, et certains anciens budgets peuvent être modifiés. Les guides [chapitres](/fr/features/longform/writing), [récit court](/fr/features/shortform) et [livre complet](/fr/guides/assistant#one-click-book) précisent limites et reprise (#997/#1001).
+- **Reprise** : procédures pour [conflits de confirmation des plans](/fr/features/longform/planning), [nœuds cibles supprimés](/fr/features/nodes) et [erreurs de version au démarrage](/fr/getting-started/install), en conservant réglages, résultats et données (#1015/#1094/#1138).
+- **Modèles** : avis de retrait OpenAI officiels et renouvellement des clés vectorielles SiliconFlow. Vérifiez service et modèle exacts, testez puis changez manuellement ; aucun préréglage n’est remplacé automatiquement. Voir les [étapes](/fr/getting-started/model-config) (#1011/#1144).
+- **Développement** : contrôles de publication, sources de traduction, types et jeux de régression ne sont pas chacun une nouvelle fonction. Voir les [travaux non fusionnés, non poussés ou non enregistrés](/fr/updates/development-status) et la [compatibilité des paquets publiés](/fr/updates/compatibility).
+
 ## <span id="_2026-12-15-·-gerer-un-projet-via-mcp-avec-un-agent-local" class="project-doc-anchor" aria-hidden="true"></span>2026-12-15 · Gérer un projet via MCP avec un agent local {#_2026-12-15-·-本地agent通过mcp操作项目}
 
 - **Connexion et autorisations** — Le nouveau [guide pratique MCP](/fr/guides/local-agent-mcp) comporte des captures de l’interface réelle en chinois et en anglais. Il décrit la configuration de Codex/IDE, les autorisations distinctes pour la liste des œuvres, la lecture et les opérations dans un espace de travail, les paramètres locaux et la suppression, ainsi que la révocation et la récupération des reçus. Tant que la fenêtre d’autorisation reste connectée, aucun délai fixe d’une heure ne s’applique. Fermer la fenêtre, révoquer l’autorisation ou changer de compte met fin à l’accès (#991/#994).

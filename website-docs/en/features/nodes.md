@@ -6,6 +6,10 @@ lastVerified: 2026-12-02
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="node-based-authoring" class="project-doc-anchor" aria-hidden="true"></span>Node-based authoring {#节点创作}
 
+## <span id="when-a-paused-run-s-target-was-deleted" class="project-doc-anchor" aria-hidden="true"></span>When a paused run’s target was deleted {#断点目标被删除时}
+
+If the original target node was deleted after a pause or failure, Continue run is disabled with a reason, while prior results remain viewable. Inspect the current graph and saved run first. To restart using the current graph, explicitly choose Run all: this creates a new run and may call the model again. Recovery never silently becomes a full-graph rerun, and old runs are retained. Handle source, graph identity and save conflicts as reported.
+
 ## <span id="walkthrough-generate-one-field-and-verify-it-in-step-mode" class="project-doc-anchor" aria-hidden="true"></span><span id="follow-along-generate-just-one-field-then-go-back-and-check-it-step-by-step" class="project-doc-anchor" aria-hidden="true"></span>Follow along: Generate just one field, then go back and check it step by step {#跟着做-只生成一个字段-再回分步骤核对}
 
 1. Open “Node authoring” for the same long fiction work. Start with a narrowly scoped built-in field node, such as a single story core field. Check the target work and field rather than trying to build the whole book on a blank canvas.
