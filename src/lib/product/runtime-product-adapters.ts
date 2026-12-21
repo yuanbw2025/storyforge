@@ -1,3 +1,4 @@
+import type { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgReadingStateV1 } from '../avg/reading-contract'
 import { applyAvgOnceAudioEventV1, assertAvgOnceAudioStateV1 } from '../avg/once-audio-runtime'
@@ -106,7 +107,7 @@ export function productRuntimeContentReaderV1(kind: ProductRuntimeKind) {
 
 /** New-operation permission belongs to each product; historical readers and
  * receipt replay continue to use the independent strict source verifier. */
-export function assertProductOwnedRuntimeNewWorkV1(runtimePackage: AnyProductRuntimePackage, operation: string): void {
+export function assertProductOwnedRuntimeNewWorkV1(runtimePackage: AnyProductRuntimePackage, operation: string | ProjectCopyText): void {
   if (runtimePackage.productType === 'text-open-world') assertTextOpenWorldRuntimeNewWorkV1(runtimePackage, operation)
 }
 

@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { type ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TtrpgCampaignContentV1 } from "../types";
 import type { TtrpgCampaignContentV2 } from "./open-contract";
 
@@ -36,10 +36,10 @@ export function assertTtrpgOpenOnlyV1(
 
 export function assertTtrpgScriptedOnlyV1(
   runFormat: string,
-  operation: string,
+  operation: string | ProjectCopyText,
 ): asserts runFormat is "scripted" {
   if (runFormat !== "scripted") {
-    throw ((sfErrorP02) => new SfProjectCopyError("/source_6f0197c3a59227b0bf3e3cb0", `${sfErrorP02} 仅适用于 scripted 兼容作品`, {p0: sfErrorP02}))(`${(operation)}`);
+    throw ((sfErrorP02) => new SfProjectCopyError("/source_6f0197c3a59227b0bf3e3cb0", `${sfErrorP02} 仅适用于 scripted 兼容作品`, {p0: sfErrorP02}))(operation);
   }
 }
 

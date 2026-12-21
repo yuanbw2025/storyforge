@@ -28,9 +28,11 @@ const requiredSource = new ProjectCopyText('/source_a39770e420a478f376c76c3d', '
 export const TEXT_OPEN_WORLD_WORLD_SOURCE_REQUIRED_V1 = String(requiredSource)
 
 export class TextOpenWorldSourceAdmissionErrorV1 extends ProjectCopyDiagnosticError {
-  constructor(readonly operation: string) {
-    super(projectCopyParts([requiredSource, '（', openWorldAdmissionOperation(operation), '）']),
+  readonly operation: string
+  constructor(operation: string | ProjectCopyText) {
+    super(projectCopyParts([requiredSource, '（', typeof operation === 'string' ? openWorldAdmissionOperation(operation) : operation, '）']),
       '[text-open-world-source-admission] ')
+    this.operation = String(operation)
     this.name = 'TextOpenWorldSourceAdmissionErrorV1'
   }
 }
@@ -38,7 +40,7 @@ export class TextOpenWorldSourceAdmissionErrorV1 extends ProjectCopyDiagnosticEr
 /** Additional permission check for a new operation, never a replacement for
  * the existing strict source/owner/hash/rights verifiers. Historical codecs
  * and evidence readers must not call this write-admission boundary. */
-export function assertTextOpenWorldNewSourceV1(kind: unknown, operation: string): void {
+export function assertTextOpenWorldNewSourceV1(kind: unknown, operation: string | ProjectCopyText): void {
   if (kind !== 'world-release') throw new TextOpenWorldSourceAdmissionErrorV1(operation)
 }
 
@@ -129,7 +131,7 @@ export async function readTextOpenWorldProductionSourceKindV1(input: {
  * determines whether it can authorize new runtime state. */
 export function assertTextOpenWorldRuntimeNewWorkV1(
   runtimePackage: AnyProductRuntimePackage,
-  operation: string,
+  operation: string | ProjectCopyText,
 ): void {
   if (runtimePackage.productType !== 'text-open-world') return
   if (runtimePackage.textOpenWorldVNext) {

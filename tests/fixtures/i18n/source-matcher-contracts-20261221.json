@@ -1033,7 +1033,7 @@
     },
     {
       "file": "src/lib/adventure/narrative-location-plan.ts",
-      "sha256": "1662d24347aa559815f752bf55b8ce73dd19c404d1cc56756639428a4cc90fc9",
+      "sha256": "ee0741361daed8f0c00239e119c7839a7e95d415673455a224a2ab5a8df116c1",
       "matches": [
         {
           "line": 55,

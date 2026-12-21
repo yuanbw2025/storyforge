@@ -1,4 +1,4 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { joinProjectCopyMessages, ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   AdventureAbilityRoleV2,
@@ -439,18 +439,25 @@ export function validateTextAdventureQuestBundleLocationAnchorsV2(
   bundle: TextAdventureQuestBundleArtifactV2,
   locationTitles: readonly string[],
 ): string[] {
-  if (!locationTitles.length) return ['地点清单为空，无法核验任务发生地']
-  const issues: string[] = []
+  return textAdventureQuestBundleAnchorDiagnosticsV2(bundle, locationTitles).map(item => item.original)
+}
+
+function textAdventureQuestBundleAnchorDiagnosticsV2(
+  bundle: TextAdventureQuestBundleArtifactV2,
+  locationTitles: readonly string[],
+): SfProjectCopyText[] {
+  if (!locationTitles.length) return [new SfProjectCopyText('/source_69d948ce2dc78ff33e19f8b0', '地点清单为空，无法核验任务发生地')]
+  const issues: SfProjectCopyText[] = []
   bundle.entries.forEach((entry, index) => {
     entry.stages.forEach((stage, stageIndex) => {
       const assignedTitle = locationTitles[stage.locationOrdinal - 1]
       if (!assignedTitle) {
-        issues.push(`${bundle.bundleKind}[${index}].stages[${stageIndex}] locationOrdinal=${stage.locationOrdinal} 超出地点清单上限 ${locationTitles.length}`)
+        issues.push(((p0, p1, p2, p3, p4) => new SfProjectCopyText('/source_7f2190d22d1051e1bfabe77c', `${p0}[${p1}].stages[${p2}] locationOrdinal=${p3} 超出地点清单上限 ${p4}`, { p0, p1, p2, p3, p4 }))(String(bundle.bundleKind), String(index), String(stageIndex), String(stage.locationOrdinal), String(locationTitles.length)))
         return
       }
       const actionSurface = [stage.title, stage.objective, stage.successText, stage.costlySuccessText, stage.failureText].join('\n')
       if (!actionSurface.includes(assignedTitle)) {
-        issues.push(`${bundle.bundleKind}[${index}].stages[${stageIndex}] 未在阶段目标或结算文本中明确发生地「${assignedTitle}」`)
+        issues.push(((p0, p1, p2, p3) => new SfProjectCopyText('/source_5ca726746b554388065968c0', `${p0}[${p1}].stages[${p2}] 未在阶段目标或结算文本中明确发生地「${p3}」`, { p0, p1, p2, p3 }))(String(bundle.bundleKind), String(index), String(stageIndex), String(assignedTitle)))
       }
       // Outcomes may legitimately point toward the next registered place. Only
       // the stage title/objective are authoritative for where this action is
@@ -464,7 +471,7 @@ export function validateTextAdventureQuestBundleLocationAnchorsV2(
         && decisiveSurface.includes(title)
       ))
       if (conflictingTitles.length) {
-        issues.push(`${bundle.bundleKind}[${index}].stages[${stageIndex}] 绑定「${assignedTitle}」却把行动写在「${[...new Set(conflictingTitles)].join('、')}」`)
+        issues.push(((p0, p1, p2, p3, p4) => new SfProjectCopyText('/source_c60c12ad48b77db6bdd712ec', `${p0}[${p1}].stages[${p2}] 绑定「${p3}」却把行动写在「${p4}」`, { p0, p1, p2, p3, p4 }))(String(bundle.bundleKind), String(index), String(stageIndex), String(assignedTitle), String([...new Set(conflictingTitles)].join('、'))))
       }
     })
   })
@@ -674,8 +681,8 @@ export function parseTextAdventureQuestBundleArtifactV2(
     schema: 'storyforge.text-adventure-quest-bundle-artifact', version: 2, bundleKind: expectedKind, entries,
   }
   if (locationTitles.length) {
-    const locationIssues = validateTextAdventureQuestBundleLocationAnchorsV2(result, locationTitles)
-    if (locationIssues.length) fail(((sfDetailP030,sfDetailP110)=>new SfProjectCopyText("/source_08eb02700d5308befc13911e",`${sfDetailP030}Bundle 地点锚点无效:${sfDetailP110}`,{p0:sfDetailP030,p1:sfDetailP110}))(sfCopyParameter(expectedKind),sfCopyParameter(locationIssues.join('；'))))
+    const locationIssues = textAdventureQuestBundleAnchorDiagnosticsV2(result, locationTitles)
+    if (locationIssues.length) fail(((sfDetailP030,sfDetailP110)=>new SfProjectCopyText("/source_08eb02700d5308befc13911e",`${sfDetailP030}Bundle 地点锚点无效:${sfDetailP110}`,{p0:sfDetailP030,p1:sfDetailP110}))(sfCopyParameter(expectedKind),joinProjectCopyMessages(locationIssues, '；')))
   }
   return result
 }
