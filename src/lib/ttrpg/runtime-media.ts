@@ -781,7 +781,7 @@ async function terminalFailure(input: {
       "provider-failed",
     "errorCode",
   );
-  const detail = boundedText(input.detail || "媒资生成失败", new SfProjectCopyText("/source_db5cb5a070e6c5cc677737ab","失败详情"), 2_000);
+  const detail = boundedText(input.detail || getProjectCopy().text('/source_fccdff0cc38d978d771ce8df'), new SfProjectCopyText("/source_db5cb5a070e6c5cc677737ab","失败详情"), 2_000);
   return db.transaction(
     "rw",
     db.productRuntimeSessions,
@@ -901,7 +901,7 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
       requestId: claimed.id!,
       leaseId,
       errorCode: "network-policy-blocked",
-      detail: "当前网络策略不允许生成媒资。",
+      detail: getProjectCopy().text('/source_ca6214ccaceeb764dd933692'),
     });
   }
   const adapter =
@@ -1049,7 +1049,7 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
     if (current && (current.status !== "generating" || current.processorLeaseId !== leaseId)) return current;
     if (await sessionMediaCommittedCost(claimed.sessionId) > maximumUsd) {
       return terminalFailure({ context, requestId: claimed.id!, leaseId,
-        errorCode: "session-cost-budget-exceeded", detail: "provider 返回成本超过会话预算，候选未绑定。" });
+        errorCode: "session-cost-budget-exceeded", detail: getProjectCopy().text('/source_884f8b8ba287cf3c1c9e6c77') });
     }
     const settlementTables = [db.productRuntimeSessions, db.productRuntimeEvents, db.ttrpgRuntimeAssetRequests,
       db.productMediaAssets, db.ttrpgSessionParticipants];
@@ -1073,7 +1073,7 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
         if (input.authority) await assertMediaAuthority({ authority: input.authority, session });
         if (await sessionMediaCommittedCost(row.sessionId) > maximumUsd)
           return terminalFailure({ context, requestId: row.id!, leaseId,
-            errorCode: "session-cost-budget-exceeded", detail: "provider 返回成本超过会话预算，候选未绑定。" });
+            errorCode: "session-cost-budget-exceeded", detail: getProjectCopy().text('/source_884f8b8ba287cf3c1c9e6c77') });
         const { state } = await stateAndEvents(session);
         const participant = await db.ttrpgSessionParticipants.where("sessionId").equals(row.sessionId)
           .filter(item => item.viewerKey === row.requesterViewerKey).first();
@@ -1296,7 +1296,7 @@ export async function recoverTtrpgRuntimeMediaQueueV1(input: {
           processorLeaseId: null,
           processorLeaseExpiresAt: null,
           lastErrorCode: "processor-lease-expired",
-          lastErrorDetail: "处理器在发送前中断，任务已恢复到队列。",
+          lastErrorDetail: getProjectCopy().text('/source_c54ac3d7cfd8ba0a2bbb7cd0'),
           revision: row.revision + 1,
           updatedAt: now,
         });
@@ -1304,7 +1304,7 @@ export async function recoverTtrpgRuntimeMediaQueueV1(input: {
         const unknown = !attempt || attempt.costUsd === null;
         await terminalFailure({ context, requestId: row.id!, leaseId: row.processorLeaseId,
           errorCode: unknown ? "provider-outcome-unknown" : "processor-lease-expired",
-          detail: unknown ? "上次发送结果未确认，已保留预算，不能重复发送。" : "上次处理器在接收结果后中断。" });
+          detail: unknown ? getProjectCopy().text('/source_ac146942b4f04be8c5e195b7') : getProjectCopy().text('/source_6d93f3195f7a666003d7919c') });
       }
     }
     return expired.length;

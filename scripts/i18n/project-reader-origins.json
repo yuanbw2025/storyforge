@@ -55,7 +55,7 @@
     },
     {
       "path": "src/lib/open-world/creator-quality.ts",
-      "sha256": "f853fc3363ae47bf41df4b97e7667cc6186e2f3630f4fa257acf802e99e527e7"
+      "sha256": "8f0a73dbe609214131618bf16e90d1c9117ea80053a550f433ad3ccda4b2ed12"
     },
     {
       "path": "src/lib/product-production/capabilities.ts",
@@ -183,7 +183,7 @@
     },
     {
       "path": "src/lib/character-interaction/harness.ts",
-      "sha256": "7b5c22608373241ee4fc8468c0015293910fd396ad443d0fafd7d8554c65217a"
+      "sha256": "71714ab04e53af3aaff3cae2eb98d49f01a47c7b22aab1932207b873a3f25e03"
     },
     {
       "path": "src/lib/character-interaction/runtime-commands.ts",
@@ -469,7 +469,7 @@
     },
     {
       "path": "src/lib/character-interaction/harness.ts",
-      "sha256": "7b5c22608373241ee4fc8468c0015293910fd396ad443d0fafd7d8554c65217a"
+      "sha256": "71714ab04e53af3aaff3cae2eb98d49f01a47c7b22aab1932207b873a3f25e03"
     },
     {
       "path": "src/lib/ttrpg/open-context-caption.ts",
@@ -1197,15 +1197,15 @@
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_9a72ab45b14fd650e3316d35",
-      "start": 21283,
-      "end": 21339
+      "start": 21348,
+      "end": 21404
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_63c12d29b8a3ca361019828e",
-      "start": 21374,
-      "end": 21421
+      "start": 21439,
+      "end": 21486
     },
     {
       "file": "src/lib/product-production/capabilities.ts",
@@ -3533,15 +3533,15 @@
       "file": "src/lib/character-interaction/harness.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_7e6c846308607b1770d9d060",
-      "start": 32317,
-      "end": 32328
+      "start": 32382,
+      "end": 32393
     },
     {
       "file": "src/lib/character-interaction/harness.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_4133453a9467ab8e409564ef",
-      "start": 87141,
-      "end": 87153
+      "start": 87206,
+      "end": 87218
     },
     {
       "file": "src/lib/character-interaction/runtime-commands.ts",
@@ -3666,57 +3666,57 @@
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 107149,
-      "end": 107159
+      "start": 107688,
+      "end": 107698
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 108811,
-      "end": 108821
+      "start": 109350,
+      "end": 109360
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 119192,
-      "end": 119202
+      "start": 119731,
+      "end": 119741
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 124591,
-      "end": 124601
+      "start": 125130,
+      "end": 125140
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 133174,
-      "end": 133184
+      "start": 133713,
+      "end": 133723
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 153701,
-      "end": 153711
+      "start": 154240,
+      "end": 154250
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 157074,
-      "end": 157084
+      "start": 157613,
+      "end": 157623
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 173832,
-      "end": 173842
+      "start": 174371,
+      "end": 174381
     },
     {
       "file": "src/lib/open-world/creator-release.ts",

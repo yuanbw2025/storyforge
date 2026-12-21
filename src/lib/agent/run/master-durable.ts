@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { getLang } from '../../../i18n'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
@@ -1359,7 +1360,7 @@ export async function replanDurableMasterAgentRunV1(
             conversationId,
             kind: 'confirmation',
             role: 'system',
-            content: '候选因有限重规划失效，未写入正式数据。',
+            content: getProjectCopy().text('/source_ee77b4c85bf2550923740b38'),
             payload: {
               version: 1,
               runId: input.runId,
@@ -2892,8 +2893,8 @@ export async function runDurableMasterAgentPlanV1(
             kind: 'task',
             role: 'system',
             content: result.artifact.verdict === 'pass'
-              ? '候选已通过独立语义终验。'
-              : '候选未通过独立语义终验。',
+              ? getProjectCopy().text('/source_5289ec9b27cf3461fe846990')
+              : getProjectCopy().text('/source_64bc53a5dbd0b9c762d422dc'),
             payload: {
               version: 1,
               type: 'master-candidate-semantic-review-evidence',

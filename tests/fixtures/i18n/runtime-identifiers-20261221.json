@@ -279,12 +279,12 @@
     },
     {
       "file": "src/lib/agent/run/codex-extraction-durable.ts",
-      "sha256": "9c9cba399b24f3a1a57a260e0640a970cf199446e470ca37b7161f67e2e3e700",
+      "sha256": "67bcf4d5147c6f69d985aaf8461f57d97282e48d1ccf1d8f7279da48cb57162f",
       "matches": [
         [
-          65,
-          3815,
-          3843,
+          66,
+          3883,
+          3911,
           "trace-identity",
           "CODEX_EXTRACTION_STEP_ID_V1",
           "059df020edadfd152d58406c275a2f9996551c46e1a0aa06a65d2ad3c5f2caf8"
@@ -371,7 +371,7 @@
     },
     {
       "file": "src/lib/agent/run/impact-outline-regeneration-durable.ts",
-      "sha256": "677ac3abec2078b5b31febde7b0a9a946be6c7acb375582fca7873713bf74468",
+      "sha256": "f82f1f5cc66f3a273e32e97bb14dba178e2862f9217ff060b51c03e22a0e3286",
       "matches": [
         [
           64,
@@ -441,7 +441,7 @@
     },
     {
       "file": "src/lib/agent/run/impact-story-timeline-regeneration-durable.ts",
-      "sha256": "91931f2cc134f1a30c7cb4d164abe10a51a1f1d27e56ae6f301201c62d5dab75",
+      "sha256": "b1f2300135f1e61c7d33c7353a44f9008978589e844f8f921a4e61ce2fa2c465",
       "matches": [
         [
           58,
@@ -2213,7 +2213,7 @@
     },
     {
       "file": "src/stores/character-driven-plan.ts",
-      "sha256": "acc7c01829d78b6cc4b17e5eb813adb5570498fbc7810bcff91336f98f9eb2c7",
+      "sha256": "00d9a9b56e50f4958a2b2ec22a412bf974e76af1bc4beba61ce09fba87c7234a",
       "matches": [
         [
           111,
@@ -2225,16 +2225,16 @@
         ],
         [
           211,
-          10262,
-          10275,
+          10339,
+          10352,
           "error-kind",
           "PlanWriteError",
           "ba691ba042bcedd9a61a36f5969026bc95859dccdc7e47f24e6bce35673baf2f"
         ],
         [
           309,
-          16378,
-          16391,
+          16455,
+          16468,
           "error-kind",
           "PlanWriteError",
           "ba691ba042bcedd9a61a36f5969026bc95859dccdc7e47f24e6bce35673baf2f"

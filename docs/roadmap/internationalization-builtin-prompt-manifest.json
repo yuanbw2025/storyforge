@@ -36409,7 +36409,7 @@
     },
     {
       "path": "src/lib/agent/run/worldview-field-v2-durable.ts",
-      "sha256": "6cb7bde03eb93d99d043ee2b60d1d0075cb72336eb10fd2fa0c73216f5494862"
+      "sha256": "3ebdae9ef7aefb06ec73bcc56996e1adbc9cdfee86d50ef84baa5355c7298968"
     },
     {
       "path": "src/lib/agent/story-core-copilot.ts",
@@ -36421,7 +36421,7 @@
     },
     {
       "path": "src/lib/ai/adapters/structured-extract-adapter.ts",
-      "sha256": "aed51acd0943424d33280ddb02f5df859827bacf00351187a02a03fad76c5a54"
+      "sha256": "fa1d9dc7ed753731bd95647736b55578915400c540af21cb04d76cd5607eb380"
     },
     {
       "path": "src/lib/inspiration/prompt-selection-locale.ts",
@@ -36492,5 +36492,5 @@
       "sha256": "0d4e787d24b4180f6ac8cd1bf1cfa955fd6effde6594d3425c8bc54f9638ad88"
     }
   ],
-  "generatorHash": "046e424f94c4392c3f6e94bbab4ad565f75be0a4afe400415eba6b1ae099966a"
+  "generatorHash": "870b01bca882448348b6c85894bb381184761c84a6e68ae6d030f2f96e9b19fb"
 }

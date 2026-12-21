@@ -580,11 +580,11 @@ export async function projectTextOpenWorldPlayerSavesV1(input: {
       branches.push({
         uiId: `branch-${groupIndex + 1}-${branchIndex + 1}`,
         actionIdentity: { sessionId: session.id! },
-        title: trimLabel(session.title, '未命名旅程'),
+        title: trimLabel(session.title, getProjectCopy().text('/source_fb9a4e443859d39b04b1a2d5')),
         statusLabel: String(statusCopy),
         relationship,
         relationshipLabel: String(relationshipCopy),
-        parentTitle: parent ? trimLabel(parent.title, '未命名旅程') : null,
+        parentTitle: parent ? trimLabel(parent.title, getProjectCopy().text('/source_fb9a4e443859d39b04b1a2d5')) : null,
         depth: branchDepth(session, sessionsById),
         isCurrent: session.id === input.currentSessionId,
         updatedAt: session.updatedAt,
@@ -613,7 +613,7 @@ export async function projectTextOpenWorldPlayerSavesV1(input: {
       : isRelease ? new SfProjectCopyText('/source_140d86d8056a41005ebdba6d', '版本待核验') : sourceCopy
     groups.push({
       uiId: `save-group-${groupIndex + 1}`,
-      title: release ? trimLabel(release.label, '未命名游戏') : trimLabel(root.title, '未命名游戏'),
+      title: release ? trimLabel(release.label, getProjectCopy().text('/source_0840d76c6615ce2d449bde8f')) : trimLabel(root.title, getProjectCopy().text('/source_0840d76c6615ce2d449bde8f')),
       versionLabel: String(versionCopy),
       sourceKind: sourceCopy.original as TextOpenWorldPlayerSaveGroupV1['sourceKind'],
       presentation: { version: versionCopy, source: sourceCopy },
@@ -642,7 +642,7 @@ export async function createTextOpenWorldManualSaveV1(input: {
   if (input.expectedThroughSequence != null && canonical.throughSequence !== input.expectedThroughSequence) {
     fail(new SfProjectCopyText("/source_02a4591292639231c12fc16e",'存档基线已变化，请刷新后重试'))
   }
-  const name = trimLabel(input.name, '手动存档')
+  const name = trimLabel(input.name, getProjectCopy().text('/source_936fa802c547e94832c3a9c3'))
   const tables = [db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints]
   const created = await db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables, async () => {
     const session = await db.productRuntimeSessions.get(input.sessionId)
@@ -707,7 +707,7 @@ function automaticCandidates(boundary: CanonicalBoundaryV1): AutomaticSaveCandid
           purpose: 'milestone',
           throughSequence: event.sequence,
           subjectKey: milestoneSubject(definition.key, milestone.stageKey, event.sequence),
-          name: trimLabel(`里程碑 · ${definition.title}${stage ? ` · ${stage.title}` : ''}`, '故事里程碑'),
+          name: trimLabel(getProjectCopy().text('/source_ba6476ef5e0a86d4dd734546', { p0: `${(definition.title)}`, p1: `${(stage ? ` · ${stage.title}` : '')}` }), getProjectCopy().text('/source_c6c89d04646ef14204488317')),
           createdAt: event.createdAt,
         })
         return
@@ -724,7 +724,7 @@ function automaticCandidates(boundary: CanonicalBoundaryV1): AutomaticSaveCandid
       purpose: 'autosave',
       throughSequence: event.sequence,
       subjectKey: null,
-      name: trimLabel(`自动保存${location ? ` · 抵达${location.title}` : ''}`, '自动保存'),
+      name: trimLabel(getProjectCopy().text('/source_e3e81a1af1be91d1895b4be8', { p0: `${(location ? getProjectCopy().text('/source_79338cec88c9a912d1c2cf10', { p0: `${(location.title)}` }) : '')}` }), getProjectCopy().text('/source_f2db3712a685913a2866b58e')),
       createdAt: event.createdAt,
     })
   })
@@ -840,13 +840,13 @@ export async function branchTextOpenWorldPlayerSaveV1(input: {
   const child = runtimeFormat === 'vnext'
     ? await branchTextOpenWorldSessionFromCheckpointV1({
       checkpointId: input.checkpointId,
-      title: trimLabel(input.title, `${parent.title} · 分支`),
+      title: trimLabel(input.title, getProjectCopy().text('/source_4aee284fd0817dd33242a53b', { p0: `${(parent.title)}` })),
       seed: input.seed,
     }, assertCommitAuthority)
     : await branchProductRuntimeSession({
       parentSessionId: parent.id!,
       throughSequence: checkpoint.throughSequence,
-      title: trimLabel(input.title, `${parent.title} · 分支`),
+      title: trimLabel(input.title, getProjectCopy().text('/source_4aee284fd0817dd33242a53b', { p0: `${(parent.title)}` })),
       seed: input.seed,
     }, assertCommitAuthority)
   if (!sessionMatchesOwner(child, owner)
@@ -945,14 +945,14 @@ export async function repairTextOpenWorldPlayerRuntimeHeadV1(input: {
     const stateHash = await hashProductRuntimeStateV1(canonical.state)
     await writeTextOpenWorldVerifiedRuntimeHeadV1(session, { events: canonical.events, sequence: canonical.throughSequence, stateJson, stateHash }, authority)
     await canonicalBoundary(await ownedSession(owner, input.sessionId))
-    return { health: 'available', label: '运行状态可读取' }
+    return { health: 'available', label: getProjectCopy().text('/source_5d1911787549a0338affbfa6') }
   }
   const before = await inspectTextOpenWorldRuntimeHeadV1(input.sessionId)
   if (before.code !== 'valid' && !before.repairable) fail(new SfProjectCopyText("/source_8009994ff62f454d1f12b043",'该运行状态不能从规范事件安全修复'))
   const after = before.repairable ? await repairTextOpenWorldRuntimeHeadV1(input.sessionId, authority) : before
   await ownedSession(owner, input.sessionId)
   if (after.code !== 'valid') fail(new SfProjectCopyText("/source_613e99efc3bac138a42c4ad8",'运行状态修复未通过复验'))
-  return { health: 'available', label: '运行状态可读取' }
+  return { health: 'available', label: getProjectCopy().text('/source_5d1911787549a0338affbfa6') }
 }
 
 export async function deleteTextOpenWorldPlayerCheckpointV1(input: {

@@ -192,7 +192,7 @@ export function saveAtlasView(owner: string, art: AtlasPaintPackageV2, authority
       delete entry.error
       indicateArtworkChanged(owner, snapshot.style, snapshot.symbols)
     } catch {
-      entry.error = '增强图本机保存失败，当前仅本次查看可用。请导出底图包保留结果。'
+      entry.error = getProjectCopy().text('/source_81ee4d6a0611e87775699c56')
       throw Error(entry.error)
     }
   })

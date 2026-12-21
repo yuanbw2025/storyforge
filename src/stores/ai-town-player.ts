@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { preserveProjectUiMessage, type ProjectUiMessage } from '../i18n/project-message-state'
 import { getLang } from '../i18n'
 import { prepareProjectCopyLocale } from '../i18n/project-copy'
@@ -151,7 +152,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     const result = selectedSessionId == null ? emptySelection() : await details(scope, selectedSessionId)
     if (!isCurrent() || revision !== readRevision) return
     set({ releases, sessions, selectedSessionId, ...result,
-      error: selectedSessionId == null && typeof requested === 'number' ? '当前小镇没有这份存档。' : '' })
+      error: selectedSessionId == null && typeof requested === 'number' ? getProjectCopy().text('/source_6ca5de4cd784ad52b57a0ed5') : '' })
   }
   const withBusy = async <T>(operation: (isCurrent: () => boolean) => Promise<T>): Promise<T> => {
     const isCurrent = currentView()
@@ -214,7 +215,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       const session = await createAiTownInstance({
         scope,
         productReleaseId,
-        title: `${item.manifest.definition.title} · 第一次安顿`,
+        title: getProjectCopy().text('/source_e3df039169df192f6be29628', { p0: `${(item.manifest.definition.title)}` }),
         worldGroupId: get().worldGroupId,
       })
       await startAiTownInitialSceneV1({
@@ -338,14 +339,14 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
     }),
     forkCurrent: async title => withBusy(async isCurrent => {
       const base = await version()
-      const child = await branchProductRuntimeSession({ parentSessionId: base.sessionId, throughSequence: base.sequence, title: title.trim() || '小镇分支' })
+      const child = await branchProductRuntimeSession({ parentSessionId: base.sessionId, throughSequence: base.sequence, title: title.trim() || getProjectCopy().text('/source_969ab81c0320d0b5e1d8e6e6') })
       await reload(child.id!, isCurrent)
       return child.id!
     }),
     forkCheckpoint: async checkpointId => withBusy(async isCurrent => {
       const checkpoint = get().checkpoints.find(item => item.id === checkpointId)
       if (!checkpoint) throw new SfProjectCopyError("/source_9adf004b3837104c04195097", '[ai-town] 检查点不存在')
-      const child = await branchProductRuntimeSession({ parentSessionId: checkpoint.sessionId, throughSequence: checkpoint.throughSequence, title: `${checkpoint.name} · 分支` })
+      const child = await branchProductRuntimeSession({ parentSessionId: checkpoint.sessionId, throughSequence: checkpoint.throughSequence, title: getProjectCopy().text('/source_4aee284fd0817dd33242a53b', { p0: `${(checkpoint.name)}` }) })
       await reload(child.id!, isCurrent)
       return child.id!
     }),

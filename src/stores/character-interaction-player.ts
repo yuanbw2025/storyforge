@@ -367,7 +367,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
       const session = await createCharacterInteractionInstance({
         scope,
         productReleaseId,
-        title: title?.trim() || `${item.manifest.definition.title} · 新会话`,
+        title: title?.trim() || getProjectCopy().text('/source_d97d337560242058538bad66', { p0: `${(item.manifest.definition.title)}` }),
         worldGroupId: get().worldGroupId,
       })
       {
@@ -725,7 +725,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
         baseSequence: base.sequence,
         baseStateHash: base.stateHash,
         sceneId: state.activeScene.sceneId,
-        reason: reason?.trim() || '玩家结束场景',
+        reason: reason?.trim() || getProjectCopy().text('/source_ad38552abca017f9c0b6caf1'),
       })
       set({ generatingRunId: null })
       await refresh()
@@ -755,7 +755,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
       const scope = get().scope
       if (id == null || !scope) throw new SfProjectCopyError("/source_0e6512b0df90b302c1e1c1d1", '请先选择存档。')
       const state = await readProductRuntimeState(id)
-      const child = await branchProductRuntimeSession({ parentSessionId: id, throughSequence: state.lastSequence, title: title?.trim() || '互动分支' })
+      const child = await branchProductRuntimeSession({ parentSessionId: id, throughSequence: state.lastSequence, title: title?.trim() || getProjectCopy().text('/source_80cafe2a54de02e8f170b71b') })
       await reload(child.id!)
       return child.id!
     }),
@@ -766,7 +766,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
       const child = await branchProductRuntimeSession({
         parentSessionId: checkpoint.sessionId,
         throughSequence: checkpoint.throughSequence,
-        title: title?.trim() || `${checkpoint.name} · 分支`,
+        title: title?.trim() || getProjectCopy().text('/source_4aee284fd0817dd33242a53b', { p0: `${(checkpoint.name)}` }),
       })
       await reload(child.id!)
       return child.id!

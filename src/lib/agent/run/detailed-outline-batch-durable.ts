@@ -242,7 +242,7 @@ export async function buildDetailedOutlineBatchRunContractV3(input: {
       ...(target.adoptionExtension ? { adoptionExtension: target.adoptionExtension } : {}),
     })),
   })
-  await assertAgentSkillExecutionBindingIntegrityV2(binding, '批量细纲正式 binding')
+  await assertAgentSkillExecutionBindingIntegrityV2(binding, getProjectCopy().text('/source_79e64cdceb86dd250bb5d2a8'))
   const ids = [...new Set(input.outlineNodeIds)]
   return {
     ...baseContract,
@@ -323,7 +323,7 @@ function assertDetailedOutlineBatchExecutionBindingV1(
     }
     return
   }
-  assertAgentSkillExecutionBindingV1(skillBinding, getAgentSkillV1('outline.details', 'outline'), '批量细纲')
+  assertAgentSkillExecutionBindingV1(skillBinding, getAgentSkillV1('outline.details', 'outline'), getProjectCopy().text('/source_6f0111a74604836435b2492c'))
 }
 
 async function append(
@@ -394,7 +394,7 @@ export async function beginDetailedOutlineBatchGatewayStepV1(input: {
     ?.find(item => item.stepId === detailedOutlineBatchStepIdV1(input.outlineNodeId))
   if (frozenSkillBinding?.version === 2) {
     const { stepId: _stepId, formalEntry: _formalEntry, instructionLocale: _instructionLocale, ...skillBinding } = frozenSkillBinding
-    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, '批量细纲 required Gateway binding')
+    await assertAgentSkillExecutionBindingIntegrityV2(skillBinding, getProjectCopy().text('/source_1cf8bfdc2ee2ecf08716290c'))
   }
   const execution = detailedOutlineGatewayExecutionFromAssemblyV1(input.assembled)
   if (!execution) throw new SfProjectCopyError("/source_3926100a486eb9ec2a390562", '正式批量细纲缺少 required Context Gateway 执行结果。')
@@ -525,7 +525,7 @@ export async function pauseDetailedOutlineBatchRunV1(input: {
   return appendAgentRunEventV1({
     scope: input.scope, runId: input.snapshot.run.id, expectedLastSequence: input.snapshot.projection.lastSequence,
     type: 'run.paused', assertCommitAuthority: input.authority?.assertCommitAuthority,
-    payload: { reason: input.reason.trim().slice(0, 1_000) || '批量细纲任务已暂停。', recoverable: true,
+    payload: { reason: input.reason.trim().slice(0, 1_000) || getProjectCopy().text('/source_f14f53dcefdbdafcd923a7d0'), recoverable: true,
       ...(input.authority?.operationFingerprint && { operationFingerprint: input.authority.operationFingerprint }) },
   })
 }
@@ -542,7 +542,7 @@ export async function cancelDetailedOutlineBatchRunV1(input: {
   return appendAgentRunEventV1({
     scope: input.scope, runId: input.snapshot.run.id, expectedLastSequence: input.snapshot.projection.lastSequence,
     type: 'run.cancelled', assertCommitAuthority: input.authority?.assertCommitAuthority,
-    payload: { reason: input.reason?.trim().slice(0, 1_000) || '作者停止了批量细纲任务。',
+    payload: { reason: input.reason?.trim().slice(0, 1_000) || getProjectCopy().text('/source_0fb95dba12607cfde4f35e28'),
       ...(input.authority?.operationFingerprint && { operationFingerprint: input.authority.operationFingerprint }) },
   })
 }
@@ -565,7 +565,7 @@ export async function persistDetailedOutlineBatchCandidateV1(input: {
     projectId: input.scope.projectId,
     worldGroupId: input.candidate.worldGroupId,
     purpose: DETAILED_OUTLINE_BATCH_GENERATION_CONVERSATION_PURPOSE_V1,
-    title: '批量细纲生成记录',
+    title: getProjectCopy().text('/source_60a10eaf97240d3e975b6ade'),
     scope: input.scope,
   })
   if (conversation.id == null) throw new SfProjectCopyError("/source_11ecdbfe4be560c80d4243cd", '批量细纲候选对话缺少持久化 ID。')
@@ -789,7 +789,7 @@ export async function rejectDetailedOutlineBatchCandidateV1(input: {
     decision: 'reject' as const,
   }
   const pause = {
-    reason: input.pauseReason ?? '作者拒绝了批量细纲候选；任务保留断点，等待重新运行。',
+    reason: input.pauseReason ?? getProjectCopy().text('/source_a7d727f372e61fb57f9be1bd'),
     recoverable: true,
     ...(input.proof?.operationFingerprint && { operationFingerprint: input.proof.operationFingerprint }),
   }

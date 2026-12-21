@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
@@ -111,7 +112,7 @@ export async function runChapterPostAdoptionV1(input: {
       const resumePlan = buildChapterPostAdoptionResumePlanV1(snapshot)
       if (resumePlan.terminal) return
       if (!resumePlan.canResume) {
-        throw ((sfErrorP02) => new SfProjectCopyError("/source_29bdefe2365b43cc0b474e74", `章节后处理当前不可自动恢复：${sfErrorP02}`, {p0: sfErrorP02}))(`${(resumePlan.blockedReason ?? '需要检查运行证据')}`)
+        throw ((sfErrorP02) => new SfProjectCopyError("/source_29bdefe2365b43cc0b474e74", `章节后处理当前不可自动恢复：${sfErrorP02}`, {p0: sfErrorP02}))(`${(resumePlan.blockedReason ?? getProjectCopy().text('/source_2e987dfadfcb0a4b7163fcf1'))}`)
       }
     }
     callbacks.onSnapshot?.(snapshot)
@@ -285,7 +286,7 @@ export async function runChapterPostAdoptionV1(input: {
         ...failure,
       }))
       if (!signal?.aborted) {
-        callbacks.onError?.(error instanceof ChapterOrganizationInstructionErrorV1 ? error.formatNative(getLang()) : error instanceof Error ? error.message : '七域交接候选生成失败')
+        callbacks.onError?.(error instanceof ChapterOrganizationInstructionErrorV1 ? error.formatNative(getLang()) : error instanceof Error ? error.message : getProjectCopy().text('/source_a7208dbadb0c09055f68a95e'))
       }
       if (signal?.aborted) return
     } finally {
@@ -372,7 +373,7 @@ export async function runChapterPostAdoptionV1(input: {
         stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory,
         ...failure,
       }))
-      callbacks.onError?.(memoryLocale === undefined ? error instanceof Error ? error.message : '章节记忆后处理失败'
+      callbacks.onError?.(memoryLocale === undefined ? error instanceof Error ? error.message : getProjectCopy().text('/source_384d36bf56d0cf1b6174be13')
         : isKnownAuthorSaveFailure(error) ? authorSaveFailureText(getLang(), error) : chapterMemoryTextV1(getLang(), 'failed'))
     } finally {
       callbacks.onPhase?.('idle')
@@ -427,7 +428,7 @@ export async function runChapterPostAdoptionV1(input: {
         stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.retrieval,
         ...failure,
       }))
-      callbacks.onError?.(error instanceof Error ? error.message : '检索后处理失败')
+      callbacks.onError?.(error instanceof Error ? error.message : getProjectCopy().text('/source_e87e4738369f0f62cea51a0b'))
     }
 
     // 4. 零 token 确定性一致性守卫。报告进入同一 durable Run；语义深审仍由作者显式触发。
@@ -498,7 +499,7 @@ export async function runChapterPostAdoptionV1(input: {
         stepId: CHAPTER_POST_ADOPTION_STEP_IDS_V1.consistency,
         ...failure,
       }))
-      callbacks.onError?.(error instanceof Error ? error.message : '正文一致性守卫失败')
+      callbacks.onError?.(error instanceof Error ? error.message : getProjectCopy().text('/source_0af04e7da80bb5228a3270a5'))
     }
 
     const selectedStepIds = (snapshot.contract.automationAuthorization?.taskTypes
@@ -513,7 +514,7 @@ export async function runChapterPostAdoptionV1(input: {
         const verified = await verifyChapterPostAdoptionRunV1({ scope, runId: snapshot.run.id })
         updateSnapshot(verified.snapshot)
       } catch (error) {
-        callbacks.onError?.(error instanceof Error ? error.message : '章后终态验证失败')
+        callbacks.onError?.(error instanceof Error ? error.message : getProjectCopy().text('/source_e14071162eac3f63522a000a'))
       }
     }
 }

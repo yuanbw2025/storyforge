@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { chatInstructionLocaleV1 } from '../../i18n/chat-instruction-copy'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { runtimeInstructionTextV1 } from '../../i18n/runtime-instructions'
@@ -1218,10 +1219,10 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   }
   if (options && !confirmation) {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {stepId: INTERACTION_RUNTIME_STEP_ID_V1,
-      candidateHash: candidate.candidateHash, decision: 'adopt', reviewItemId: optionKey!, reviewDecision: 'acknowledged', note: `玩家选定行动候选 ${optionKey}`},
+      candidateHash: candidate.candidateHash, decision: 'adopt', reviewItemId: optionKey!, reviewDecision: 'acknowledged', note: getProjectCopy().text('/source_47ee4071f89a46d3e3edb3b4', { p0: `${(optionKey)}` })},
       assertOptionAuthority && (async transaction => {
         const session = await transaction!.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name).get(candidate.productRuntimeSessionId)
-        if (!session) fail('角色互动会话不存在。')
+        if (!session) fail(getProjectCopy().text('/source_16a8710929bef55ce42f1437'))
         await assertOptionAuthority(session)
       }))
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)

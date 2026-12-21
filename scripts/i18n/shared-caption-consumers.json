@@ -8,7 +8,7 @@
     },
     {
       "path": "src/stores/codex.ts",
-      "sha256": "03fd3741609c8dce8cb9a0b4ae11cc76fb136db5c4bb05a18e359308c60f700d",
+      "sha256": "b2028eaab99278c5f102b41aac9994d40efff557a55d67a6bfabb7bc34e4d044",
       "role": "canonical seed identity and source schema; no translated writes"
     },
     {

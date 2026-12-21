@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { projectUiFailure, type ProjectUiMessage } from '../i18n/project-message-state'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { commitAvgVoiceCommandV1 } from '../lib/avg/runtime-api'
@@ -161,12 +162,12 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
       catch(error){if(request===viewRequest&&isCurrentOwner(context))set({selectedSessionId:null,error:projectUiFailure(error)});throw error}
       finally{if(request===viewRequest&&isCurrentOwner(context))set({loading:false})}
     },
-    start: async (releaseId, title) => { let id = 0; await act(async context => { const item = get().releases.find(row => row.release.id === releaseId); if (!item?.manifest) throw new SfProjectCopyError("/source_142c8b404cbee9100065e479", '[avg] 请选择有效发布'); const session = await createAvgGameInstance({ scope: context.scope, productReleaseId: releaseId, title: title || `${item.manifest.definition.title} · 新游戏`, worldGroupId: context.worldGroupId }); id = session.id!; await ensureAutomaticCheckpoint(id); await reload(id,context) }); return id },
+    start: async (releaseId, title) => { let id = 0; await act(async context => { const item = get().releases.find(row => row.release.id === releaseId); if (!item?.manifest) throw new SfProjectCopyError("/source_142c8b404cbee9100065e479", '[avg] 请选择有效发布'); const session = await createAvgGameInstance({ scope: context.scope, productReleaseId: releaseId, title: title || getProjectCopy().text('/source_f6a2d2c104a01decdafa0103', { p0: `${(item.manifest.definition.title)}` }), worldGroupId: context.worldGroupId }); id = session.id!; await ensureAutomaticCheckpoint(id); await reload(id,context) }); return id },
     preloadMedia: async (maximumBytes = 64 * 1024 * 1024, windowKeys) => {
       const resolver = get().selectedMediaResolver
       const selected = get().selectedManifest
       const assets = selected ? avgRuntimeStage(selected)?.assets ?? [] : []
-      if (!resolver) return { urls: {}, failures: assets.map(asset => ({ assetKey: asset.assetKey, reason: '可玩媒资解析器未就绪' })) }
+      if (!resolver) return { urls: {}, failures: assets.map(asset => ({ assetKey: asset.assetKey, reason: getProjectCopy().text('/source_aec82cb94e8dc047a48192c5') })) }
       const result = await resolver.preload({ assetKeys: windowKeys ? [...windowKeys] : assets.map(asset => asset.assetKey), maximumBytes,
         ...(windowKeys ? {retainOnlyRequested:true} : {}) })
       return { urls: result.urls, failures: result.failures }
@@ -224,7 +225,7 @@ export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {
       })
     },
     saveCheckpoint: async name => act(async context => { const id = get().selectedSessionId; if (id == null) throw new SfProjectCopyError("/source_728f6aec0ce65a905f494b67", '[avg] 请先开始游戏'); await assertSession(context.scope,id);await createProductRuntimeCheckpoint({ sessionId: id, name }); await details(id,context) }),
-    forkCheckpoint: async (checkpointId, title) => { let id = 0; await act(async context => { const checkpoint = get().checkpoints.find(row => row.id === checkpointId); if (!checkpoint || !await verifyProductRuntimeCheckpoint(checkpointId)) throw new SfProjectCopyError("/source_7ca135f8b2b783aabebd7185", '[avg] 检查点无效'); const child = await branchProductRuntimeSession({ parentSessionId: checkpoint.sessionId, throughSequence: checkpoint.throughSequence, title: title || `AVG 分支 · ${checkpoint.name}` }); id = child.id!; await reload(id,context) }); return id },
+    forkCheckpoint: async (checkpointId, title) => { let id = 0; await act(async context => { const checkpoint = get().checkpoints.find(row => row.id === checkpointId); if (!checkpoint || !await verifyProductRuntimeCheckpoint(checkpointId)) throw new SfProjectCopyError("/source_7ca135f8b2b783aabebd7185", '[avg] 检查点无效'); const child = await branchProductRuntimeSession({ parentSessionId: checkpoint.sessionId, throughSequence: checkpoint.throughSequence, title: title || getProjectCopy().text('/source_2af6124fac995db9d113ff75', { p0: `${(checkpoint.name)}` }) }); id = child.id!; await reload(id,context) }); return id },
     remove: async id => act(async context => { const selected=get().selectedSessionId;await assertSession(context.scope, id); await deleteProductRuntimeSession(id); await reload(selected === id ? null : undefined,context) }),
   }
 })

@@ -338,7 +338,7 @@ async function runBatchDetails(opts: BatchDetailOptions): Promise<BatchDetailRes
         reviewed = typeof selected === 'string' ? undefined : selected
         const decision = typeof selected === 'string' ? selected : selected.kind
         if (decision === 'pause' || signal?.aborted) {
-          snapshot = await pauseDetailedOutlineBatchRunV1({ scope, snapshot, reason: '批量细纲已暂停；当前候选保留，等待作者明确采纳或放弃。',
+          snapshot = await pauseDetailedOutlineBatchRunV1({ scope, snapshot, reason: getProjectCopy().text('/source_e96c098a7106c6756b582ee6'),
             authority: reviewed?.proof ?? opts.cancellationAuthority?.() })
           reviewed?.settle(snapshot)
           return { generated, skipped: chapters.length - todo.length, failed, cancelled: true, elapsed: Date.now() - start, runIds }
@@ -417,7 +417,7 @@ async function runBatchDetails(opts: BatchDetailOptions): Promise<BatchDetailRes
       snapshot = await pauseDetailedOutlineBatchRunV1({
         scope,
         snapshot,
-        reason: `批量细纲有 ${failures.length} 个章节失败；保留断点等待重试。`,
+        reason: getProjectCopy().text('/source_94be9bda330d648ebad9cdc9', { p0: failures.length }),
       })
     } else {
       await verifyDetailedOutlineBatchRunV1({

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { prepareMasterGenerationLocale } from "../../../i18n/master-generation"
 import { prepareLocale } from "../../../i18n"
@@ -546,7 +547,7 @@ export async function endLongformBookV1(target: LongformDraftTarget, runId: numb
           ...previous, portable: false, bookOperation: { kind: 'end', fingerprint } satisfies BookOperationProof,
         } })).snapshot
       }
-      await appendLongformDraftEventInTransactionV1(target, current, 'run.cancelled', { reason: '作者结束炉娘全书写作任务' })
+      await appendLongformDraftEventInTransactionV1(target, current, 'run.cancelled', { reason: getProjectCopy().text('/source_f9e2a65ab20580cc7f764c18') })
       await authority?.assertAuthority(transaction)
     })
   })

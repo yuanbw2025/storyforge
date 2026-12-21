@@ -200,7 +200,7 @@ export const useDetailedOutlineStore = create<DetailedOutlineStore>((set, get) =
         if (new Set(rows.map(row => row.outlineNodeId)).size !== rows.length) throw new DetailUiErrorV1('storeDuplicateRead')
         if (request === loadSequence) set({ detailedOutlines: rows, loading: false, loadedScope: scope })
       } catch (cause) {
-        if (request === loadSequence) set({ loading: false, loadError: cause instanceof Error ? cause.message : '细纲读取失败。', loadFailure: cause })
+        if (request === loadSequence) set({ loading: false, loadError: cause instanceof Error ? cause.message : getProjectCopy().text('/source_81121fe69df6b60d0a7cc790'), loadFailure: cause })
       }
     },
     getOrCreate: async (input, outlineNodeId) => {

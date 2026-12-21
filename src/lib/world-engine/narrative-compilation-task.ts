@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyText, ProjectCopyDiagnosticError, projectCopyErrorMessage, readPreparedProjectCopy, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
@@ -175,7 +176,7 @@ export async function sealNarrativeCompilationTaskV1(input: { scope: WorkspaceSc
   const request = { ...input, scope: { ...input.scope } }
   const loaded = await readNarrativeCompilationTaskV1(request.scope, request.runId)
   if (loaded.historicalOnly || loaded.staleReason) {
-    if (authority) throw new WorldReleaseConflictError(loaded.staleReason ?? '历史副本不可封存')
+    if (authority) throw new WorldReleaseConflictError(loaded.staleReason ?? getProjectCopy().text('/source_982517c18b44a12446ddb5dd'))
     throw new ProjectCopyDiagnosticError(loaded.staleReasonCopy ?? loaded.staleReason ?? new ProjectCopyText('/source_982517c18b44a12446ddb5dd', '历史副本不可封存'))
   }
   if ((request.expectedLastSequence !== undefined && loaded.snapshot.projection.lastSequence !== request.expectedLastSequence)
@@ -295,7 +296,7 @@ export async function cancelNarrativeCompilationTaskV1(scope: WorkspaceScope, ru
   if (loaded.historicalOnly) throw new SfProjectCopyError("/source_84e42a72209912c1f4c55b38", '[narrative-compile-task] 历史副本不可操作')
   if (['completed', 'failed', 'cancelled'].includes(loaded.snapshot.projection.state)) return loaded.snapshot
   const cancelled = await appendAgentRunEventV1({ scope, runId, expectedLastSequence: loaded.snapshot.projection.lastSequence,
-    type: 'run.cancelled', payload: { reason: '作者取消叙事世界编译；未发布' },
+    type: 'run.cancelled', payload: { reason: getProjectCopy().text('/source_e290572b975b1d0ae8517510') },
     ...(authority && { assertCommitAuthority: transaction => authority.before(transaction!), commitRecord: {
       tables: authority.tables,
       write: (transaction, snapshot) => authority.record({ snapshot, checkpoint: loaded.checkpoint }, transaction),

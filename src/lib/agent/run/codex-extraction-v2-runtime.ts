@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { getLang } from '../../../i18n'
@@ -480,12 +481,12 @@ export async function generateCodexExtractionCandidateV2(input: CodexExtractionG
   snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV2
 }> {
   input.signal?.throwIfAborted()
-  if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new CodexExtractionAdmissionUnavailableV2('当前浏览器无法确认跨页面执行占用；输入已保留，不创建提取运行，请使用支持安全执行的浏览器。')
+  if (typeof navigator === 'undefined' || !navigator.locks?.request) throw new CodexExtractionAdmissionUnavailableV2(getProjectCopy().text('/source_e09237906d0aa4289d197dd0'))
   const frozen = { ...input, instructionLocale: getLang(), scope: { ...input.scope }, request: structuredClone(input.request), aiConfig: structuredClone(input.aiConfig) }
   const scope = frozen.scope, target = frozen.request
   const key = `storyforge:codex-extraction-start-v2:${db.name}:${scope.projectId}:${scope.worldId}:${scope.workId}:${target.categoryId}:${target.worldGroupId ?? 'null'}`
   const admitted = await navigator.locks.request(key, { ifAvailable: true, mode: 'exclusive' }, lock => {
-    if (!lock) throw new CodexExtractionAdmissionUnavailableV2('另一页面正在开始同一目标的提取；输入已保留，不重复创建或发送。')
+    if (!lock) throw new CodexExtractionAdmissionUnavailableV2(getProjectCopy().text('/source_f4d03f7ee45e49269e208096'))
     frozen.signal?.throwIfAborted()
     return admitCodexExtractionV2(frozen)
   })
@@ -812,7 +813,7 @@ export async function inspectCodexExtractionRunForLookupV2(input: { scope: Works
     }] : []) ?? []
     return Object.freeze({ version: 'codex-extraction-blocked-v2', runId, scope, target,
       reason: target ? 'incomplete-or-corrupt-evidence' : 'unverified-run-or-target',
-      message: target ? '原运行的完整证据缺失或损坏；保留原件，当前仅可只读核对。' : '原运行或目标尚无法核验；不能按当前分类重新发送。',
+      message: target ? getProjectCopy().text('/source_f5571f35528d0a00bcc8b393') : getProjectCopy().text('/source_95e7fa1bcc5b6a18250a1e68'),
       lastSequence: snapshot?.projection.lastSequence ?? null, contractHash: snapshot?.projection.contractHash ?? null,
       originalRefs: Object.freeze(refs.slice(0, 6).map(ref => Object.freeze(ref))), evidenceRefCount: refs.length })
   }
@@ -831,7 +832,7 @@ async function assertCodexExtractionStartTargetUnblockedV2(scopeInput: Workspace
     if (lookup.kind === 'unrelated') continue
     const originalTarget = lookup.kind === 'target' ? lookup.target : lookup.blocked.target
     if (!originalTarget || originalTarget.categoryId === target.categoryId && originalTarget.worldGroupId === target.worldGroupId) {
-      throw new CodexExtractionAdmissionUnavailableV2(`原提取运行 ${row.id} 尚未处理完毕或目标未核验；本页输入与原件已保留，不重新发送。`)
+      throw new CodexExtractionAdmissionUnavailableV2(getProjectCopy().text('/source_9ba8e7232c3fcb6fc6844439', { p0: `${(row.id)}` }))
     }
   }
 }

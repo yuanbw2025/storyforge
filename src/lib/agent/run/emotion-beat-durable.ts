@@ -373,7 +373,7 @@ async function emotionSourceFingerprint(baselineHash: string, assembled: Awaited
 export async function readEmotionBeatSourceV1(input: { scope: WorkspaceScope; chapterId: number; worldGroupId: number | null }) {
   const current = await baseline(input.scope, input.chapterId, input.worldGroupId)
   const assembled = await assembleEmotionBeatContext({ ...input, locale: getLang(), outlineNodeId: current.chapter.outlineNodeId })
-  if (!assembled.included.includes('chapterOutline')) throw new ExtractionEvidenceStaleError('当前章纲为空，不能生成情感节拍。')
+  if (!assembled.included.includes('chapterOutline')) throw new ExtractionEvidenceStaleError(getProjectCopy().text('/source_9d4ed45a1e5dde8fb2fa3ddc'))
   const messages = buildEmotionBeatPromptFromContext(assembled.text)
   return { sourceHash: await emotionSourceFingerprint(current.baselineHash, assembled, messages),
     contextSources: assembled.included, unfinishedRunIds: await unfinishedEmotionBeatRuns(input.scope, input.chapterId) }
