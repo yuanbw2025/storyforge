@@ -10,7 +10,7 @@ import { useCharacterStore } from '../../stores/character'
 import { useWorldviewStore } from '../../stores/worldview'
 import { useOutlineStore } from '../../stores/outline'
 import Dexie from 'dexie'
-import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
+import { adoptionSkipReason, adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import type { AdoptResult } from '../registry/types'
 import type { Character, OutlineNode, UnifiedParseResult, WorkspaceScope, Worldview } from '../types'
 import { CHARACTER_DIMENSIONS } from '../character/character-dimensions'
@@ -103,8 +103,8 @@ function* applyChunkInSequence(
     if (confirmedWrites) {
       if (!adopted.written.length || adopted.unknown.length || adopted.typeErrors.length ||
         adopted.fkErrors.length || adopted.skipped.length) {
-        throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_eb1c706077e9a88400757583", `导入候选未完整写入 ${sfErrorP02}：${sfErrorP1}`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(input.target)}`, `${(adopted.skipped[0]?.reason ??
-          [...adopted.unknown, ...adopted.typeErrors.map(item => item.field), ...adopted.fkErrors.map(item => item.field)].join('、'))}`)
+        throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_eb1c706077e9a88400757583", `导入候选未完整写入 ${sfErrorP02}：${sfErrorP1}`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(input.target)}`, adoptionSkipReason(adopted.skipped[0]) ??
+          [...adopted.unknown, ...adopted.typeErrors.map(item => item.field), ...adopted.fkErrors.map(item => item.field)].join('、'))
       }
       confirmedWrites.push({ target: input.target, rows: adopted.written })
     }

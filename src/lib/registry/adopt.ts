@@ -1,3 +1,4 @@
+import { ProjectCopyText as AdoptionCopy, projectCopyErrorMessage, type ProjectCopyFragment as AdoptionFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { HistoryGuardErrorV1, historyTaggedGuardErrorV1 } from '../history/guard-errors'
 import { adoptHistoryKeywordRefineV1, type AdoptHistoryKeywordRefineInputV1 } from '../history/keyword-refine'
@@ -282,7 +283,7 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   const result = emptyResult()
   const fieldSpecs = FIELD_BY_TARGET.get(input.target) ?? []
   if (!fieldSpecs.length) {
-    result.skipped.push({ reason: `target ${input.target} 未在 FIELD_REGISTRY 登记`, data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, ((p0) => new SfProjectCopyError("/source_afe45a4f309fe2110db9332c", `target ${p0} 未在 FIELD_REGISTRY 登记`, { p0: p0 }))(String(input.target))))
     return result
   }
 
@@ -303,12 +304,12 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   const payloads = Array.isArray(input.data) ? input.data : [input.data]
   if (payloads.some(payload => payload && (tableSpec.worldSemantic?.projector?.annotationFields ?? [])
     .some(field => Object.prototype.hasOwnProperty.call(payload, field)))) {
-    result.skipped.push({ reason: '叙事注释必须经过领域候选确认与来源 CAS；模型不能自行签发确认凭据', data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_39f9b1576829dcc7620c932b", '叙事注释必须经过领域候选确认与来源 CAS；模型不能自行签发确认凭据')))
     return result
   }
   if (payloads.some(payload => payload && (Object.prototype.hasOwnProperty.call(payload, 'worldId')
     || Object.prototype.hasOwnProperty.call(payload, 'workId')))) {
-    result.skipped.push({ reason: 'AI/结构化输入不得携带 World/Work owner ID；owner 由 WorkspaceScope 派生', data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_848cc2bb885452b0d2eb7682", 'AI/结构化输入不得携带 World/Work owner ID；owner 由 WorkspaceScope 派生')))
     return result
   }
 
@@ -321,7 +322,7 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   assertCallerAdoptionTransaction(owner)
   const scopedInput: AdoptInput = { ...input, projectId: scope.projectId, scope }
   if (input.compareAndSet && input.recordId == null) {
-    result.skipped.push({ reason: 'compareAndSet 必须指定 recordId', data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_455dd14645a333a3f7571ce8", 'compareAndSet 必须指定 recordId')))
     return result
   }
 
@@ -547,7 +548,7 @@ async function validateReferencePatch(
   for (const fk of adoption.fkChecks ?? []) {
     if (Object.prototype.hasOwnProperty.call(patch, fk.field)
       && adoption.required.includes(fk.field) && patch[fk.field] == null) {
-      result.skipped.push({ reason: `必填字段 ${fk.field} 缺失`, data: input.data })
+      result.skipped.push(skippedFieldUpdate(input.data, ((p0) => new SfProjectCopyError("/source_867a8cbcc4057bc39c8dd906", `必填字段 ${p0} 缺失`, { p0: p0 }))(String(fk.field))))
       return false
     }
   }
@@ -589,11 +590,11 @@ async function adoptCollectionRecord(
   owner?: CallerOwnedAdoptionV1,
 ): Promise<AdoptResult> {
   if (!ADOPTION_BY_TARGET.has(input.target)) {
-    result.skipped.push({ reason: `target ${input.target} 不是已登记的集合写回目标`, data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, ((p0) => new SfProjectCopyError("/source_f564a2a632a44e45d3293d01", `target ${p0} 不是已登记的集合写回目标`, { p0: p0 }))(String(input.target))))
     return result
   }
   if (Array.isArray(input.data)) {
-    result.skipped.push({ reason: 'recordId 定点更新只接受单条 data', data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_eb6117e940bd3ddb7fd8570c", 'recordId 定点更新只接受单条 data')))
     return result
   }
   const data = input.data
@@ -612,9 +613,7 @@ async function adoptCollectionRecord(
     const adoption = ADOPTION_BY_TARGET.get(input.target)!
     const target = await registeredAdoptionTable(owner, tableSpec.table).get(input.recordId!)
     if (!target || !await awaitCallerAdoptionRead(owner, () => registeredAdoptionRecordInScope(owner, input.scope!, input.target, target, adoption.ownerFrom))) {
-      result.skipped.push({
-        reason: `record ${input.recordId} 不存在、不属于当前项目或不属于当前 scope`, data: input.data,
-      })
+      result.skipped.push(skippedFieldUpdate(input.data, ((p0) => new SfProjectCopyError("/source_44c43e52fd0fe26e9b8ba897", `record ${p0} 不存在、不属于当前项目或不属于当前 scope`, { p0: p0 }))(String(input.recordId))))
       return
     }
     let patch = normalizedPatch
@@ -673,13 +672,32 @@ export async function hashAdoptRecordFieldsV1(
 
 // Keep the translation identity only for the original in-memory failure.
 // Neither the serialized result nor the write conditions depend on locale.
+type AdoptTypeFailure = AdoptResult['typeErrors'][number]
+const typeFailureMessages = new WeakMap<AdoptTypeFailure, AdoptionFragment>()
+
+function recordTypeFailure(result: AdoptResult, field: string, expected: string, error: unknown, fallback: AdoptionCopy) {
+  const detail = error instanceof Error ? projectCopyErrorMessage(error) : fallback
+  const failure = { field, expected, got: error instanceof Error ? error.message : String(fallback) }
+  if (detail) typeFailureMessages.set(failure, detail)
+  result.typeErrors.push(failure)
+}
+
+export function adoptionTypeFailure(failure: AdoptTypeFailure | undefined) {
+  const detail = failure && typeFailureMessages.get(failure)
+  return detail && String(detail) === failure?.got ? detail : failure?.got
+}
+
 type SkippedFieldUpdate = AdoptResult['skipped'][number]
 const fieldUpdateMessages = new WeakMap<SkippedFieldUpdate, SfProjectCopyError>()
 
-function skippedFieldUpdate(input: AdoptInput, message: SfProjectCopyError): SkippedFieldUpdate {
-  const skipped = { reason: message.message, data: input.data }
+function skippedFieldUpdate(data: unknown, message: SfProjectCopyError): SkippedFieldUpdate {
+  const skipped = { reason: message.message, data }
   fieldUpdateMessages.set(skipped, message)
   return skipped
+}
+
+export function adoptionSkipReason(skipped: SkippedFieldUpdate | undefined) {
+  return skipped && (fieldUpdateFailure(skipped)?.projectCopyMessageV1() ?? skipped.reason)
 }
 
 export function fieldUpdateFailure(skipped: SkippedFieldUpdate): SfProjectCopyError | undefined {
@@ -704,13 +722,13 @@ async function adoptRegisteredRecordFieldsWithCas(
     || new Set(cas.fields).size !== cas.fields.length
     || !adoption
   ) {
-    result.skipped.push({ reason: '字段集合 compareAndSet 仅支持已登记集合目标的定点 replace', data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_daa7ec11d0466db99bee81ef", '字段集合 compareAndSet 仅支持已登记集合目标的定点 replace')))
     return result
   }
   const registered = new Set(fieldSpecs.map(spec => spec.field))
   const unknownCasField = cas.fields.find(field => !registered.has(field))
   if (unknownCasField) {
-    result.skipped.push({ reason: `CAS 字段 ${input.target}.${unknownCasField} 未在 FIELD_REGISTRY 登记`, data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, ((p0, p1) => new SfProjectCopyError("/source_1d0397d56ecee941d6ad7437", `CAS 字段 ${p0}.${p1} 未在 FIELD_REGISTRY 登记`, { p0: p0, p1: p1 }))(String(input.target), String(unknownCasField))))
     return result
   }
   const patch = normalizeAndValidate(input.data, fieldSpecs, result, { preserveEmptyStrings: true })
@@ -722,7 +740,7 @@ async function adoptRegisteredRecordFieldsWithCas(
     || result.typeErrors.length > 0
     || patchKeys.some(field => !cas.fields.includes(field))
   ) {
-    result.skipped.push({ reason: '字段集合 compareAndSet 只能写入其声明的已登记字段', data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_d6fe657ef7e43bc5783adec6", '字段集合 compareAndSet 只能写入其声明的已登记字段')))
     return result
   }
 
@@ -732,13 +750,13 @@ async function adoptRegisteredRecordFieldsWithCas(
     if (cas.assertCommitAuthority) await cas.assertCommitAuthority()
     const target = await tableSpec.table.get(input.recordId!)
     if (!target || !await assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom })) {
-      result.skipped.push(skippedFieldUpdate(input, new SfProjectCopyError('/source_a201adec10fdbe6facd46675',
+      result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError('/source_a201adec10fdbe6facd46675',
         `record ${input.recordId} 不存在或不属于当前 scope`, { p0: input.recordId! })))
       return
     }
     const currentHash = await Dexie.waitFor(hashAdoptRecordFieldsV1(target, cas.fields))
     if (currentHash !== cas.expectedHash) {
-      result.skipped.push(skippedFieldUpdate(input, new SfProjectCopyError('/source_c12d08a6cb298b81f63b452b',
+      result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError('/source_c12d08a6cb298b81f63b452b',
         `CAS 失败：${input.target} 的工作区字段已变化`, { p0: input.target })))
       return
     }
@@ -790,12 +808,12 @@ async function adoptRegisteredRecordFieldWithCas(
     || Array.isArray(input.data)
     || !/^[a-f0-9]{64}$/.test(cas.expectedHash)
   ) {
-    result.skipped.push({ reason: '通用 compareAndSet 仅支持已登记 record-only 目标的定点 replace', data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_d3af7dad34875b3281b5724e", '通用 compareAndSet 仅支持已登记 record-only 目标的定点 replace')))
     return result
   }
   const registered = fieldSpecs.find(spec => spec.field === cas.field)
   if (!registered) {
-    result.skipped.push({ reason: `CAS 字段 ${input.target}.${cas.field} 未在 FIELD_REGISTRY 登记`, data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, ((p0, p1) => new SfProjectCopyError("/source_1d0397d56ecee941d6ad7437", `CAS 字段 ${p0}.${p1} 未在 FIELD_REGISTRY 登记`, { p0: p0, p1: p1 }))(String(input.target), String(cas.field))))
     return result
   }
   const patch = normalizeAndValidate(input.data, fieldSpecs, result)
@@ -806,7 +824,7 @@ async function adoptRegisteredRecordFieldWithCas(
     || Object.keys(patch).length !== 1
     || !Object.prototype.hasOwnProperty.call(patch, cas.field)
   ) {
-    result.skipped.push({ reason: '通用 compareAndSet 每次只允许替换其声明的单一字段', data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_f2be0bb0a68c925381aacbb1", '通用 compareAndSet 每次只允许替换其声明的单一字段')))
     return result
   }
   const historyGuard = cas.assertCommitAuthority && ['historicalTimelineEvents', 'historicalKeywords'].includes(input.target)
@@ -825,11 +843,11 @@ async function adoptRegisteredRecordFieldWithCas(
     const table = referenceGuard ? transaction.table(tableSpec.table.name) : tableSpec.table
     const target = await table.get(input.recordId!)
     if (!target || !('worldHistoryAnalysis' in input ? await assertRecordInScope(input.scope, input.target, target, { owner: 'world' }) && (target.worldGroupId ?? null) === (input.worldGroupId ?? null) : await assertRecordInScope(input.scope!, input.target, target, { owner: adoption.ownerFrom }))) {
-      result.skipped.push({ reason: `record ${input.recordId} 不存在或不属于当前 scope`, data: input.data })
+      result.skipped.push(skippedFieldUpdate(input.data, ((p0) => new SfProjectCopyError("/source_a201adec10fdbe6facd46675", `record ${p0} 不存在或不属于当前 scope`, { p0: p0 }))(String(input.recordId))))
       return
     }
     if (await Dexie.waitFor(hashAdoptFieldValueV1(target[cas.field])) !== cas.expectedHash) {
-      result.skipped.push({ reason: `CAS 失败：${input.target}.${cas.field} 已变化`, data: input.data })
+      result.skipped.push(skippedFieldUpdate(input.data, ((p0, p1) => new SfProjectCopyError("/source_f01848a8b2a3b5beae56a3f8", `CAS 失败：${p0}.${p1} 已变化`, { p0: p0, p1: p1 }))(String(input.target), String(cas.field))))
       return
     }
     if (!('worldHistoryAnalysis' in input) && !await validateReferencePatch(patch, input, adoption, result)) return
@@ -858,11 +876,11 @@ async function adoptChapterMemoryRecordWithCas(
     || cas.kind !== 'chapter-source-text-hash'
     || input.mode !== 'replace'
   ) {
-    result.skipped.push({ reason: 'compareAndSet 仅支持 chapters recordId replace', data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_3e4bc298e4fcd3b95243ae33", 'compareAndSet 仅支持 chapters recordId replace')))
     return result
   }
   if (cas.textNormalizationVersion !== CHAPTER_TEXT_NORMALIZATION_VERSION) {
-    result.skipped.push({ reason: `不支持的正文标准化版本 ${cas.textNormalizationVersion}`, data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, ((p0) => new SfProjectCopyError("/source_4925234818735870fcf33817", `不支持的正文标准化版本 ${p0}`, { p0: p0 }))(String(cas.textNormalizationVersion))))
     return result
   }
 
@@ -881,19 +899,19 @@ async function adoptChapterMemoryRecordWithCas(
     if (!target || !await assertWorkContentRevisionRowInTransactionV1(transaction, input.scope!, input.target, target, {
       owner: ADOPTION_BY_TARGET.get(input.target)?.ownerFrom,
     })) {
-      result.skipped.push({ reason: `record ${input.recordId} 不存在或不属于当前 scope`, data: input.data })
+      result.skipped.push(skippedFieldUpdate(input.data, ((p0) => new SfProjectCopyError("/source_a201adec10fdbe6facd46675", `record ${p0} 不存在或不属于当前 scope`, { p0: p0 }))(String(input.recordId))))
       return
     }
     const currentHash = await Dexie.waitFor(hashChapterText(String(target.content ?? '')))
     if (currentHash !== cas.expectedHash) {
-      result.skipped.push({ reason: 'CAS 失败：章节正文已变化，丢弃旧派生记忆', data: input.data })
+      result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_ddc3622b58da3faecdb79acf", 'CAS 失败：章节正文已变化，丢弃旧派生记忆')))
       return
     }
     if (
       cas.expectedContentHash
       && await Dexie.waitFor(sha256Text(String(target.content ?? ''))) !== cas.expectedContentHash
     ) {
-      result.skipped.push({ reason: 'CAS 失败：章节正文 HTML 或格式已变化，丢弃旧局部编辑候选', data: input.data })
+      result.skipped.push(skippedFieldUpdate(input.data, new SfProjectCopyError("/source_2ce0e2ea2686b536c829961a", 'CAS 失败：章节正文 HTML 或格式已变化，丢弃旧局部编辑候选')))
       return
     }
 
@@ -923,7 +941,7 @@ function validateChapterMemoryProvenance(
       patch.summarySourceTextHash !== expectedHash
       || patch.summaryTextNormalizationVersion !== normalizationVersion
     ) {
-      result.skipped.push({ reason: 'summary 来源 hash/version 与 CAS 条件不一致', data: raw })
+      result.skipped.push(skippedFieldUpdate(raw, new SfProjectCopyError("/source_f26a01903608368a0b96aa22", 'summary 来源 hash/version 与 CAS 条件不一致')))
       return false
     }
   }
@@ -934,7 +952,7 @@ function validateChapterMemoryProvenance(
       || handoff.sourceTextHash !== expectedHash
       || handoff.textNormalizationVersion !== normalizationVersion
     ) {
-      result.skipped.push({ reason: 'handoff 来源 chapter/hash/version 与 CAS 条件不一致', data: raw })
+      result.skipped.push(skippedFieldUpdate(raw, new SfProjectCopyError("/source_4b1f4932de436e3f36f4c11b", 'handoff 来源 chapter/hash/version 与 CAS 条件不一致')))
       return false
     }
   }
@@ -945,7 +963,7 @@ function validateChapterMemoryProvenance(
       || reconciliation.sourceTextHash !== expectedHash
       || reconciliation.textNormalizationVersion !== normalizationVersion
     ) {
-      result.skipped.push({ reason: 'plan reconciliation 来源 chapter/hash/version 与 CAS 条件不一致', data: raw })
+      result.skipped.push(skippedFieldUpdate(raw, new SfProjectCopyError("/source_535a71f3e4b3033add71af34", 'plan reconciliation 来源 chapter/hash/version 与 CAS 条件不一致')))
       return false
     }
   }
@@ -1040,7 +1058,7 @@ async function adoptCollection(
   const adoption = ADOPTION_BY_TARGET.get(input.target)
   if (!adoption) throw ((sfErrorP02) => new SfProjectCopyError("/source_9aadde9e1ab24fb659522676", `[adopt] target ${sfErrorP02} 是集合写回但未在 ADOPTION_SCHEMAS 登记`, {p0: sfErrorP02}))(`${(input.target)}`)
   if (adoption.recordOnly) {
-    result.skipped.push({ reason: `target ${input.target} 仅允许 recordId 定点更新`, data: input.data })
+    result.skipped.push(skippedFieldUpdate(input.data, ((p0) => new SfProjectCopyError("/source_595a0ad4f0e35740d5aa9381", `target ${p0} 仅允许 recordId 定点更新`, { p0: p0 }))(String(input.target))))
     return result
   }
 
@@ -1069,7 +1087,7 @@ async function adoptCollection(
       const existing = await awaitCallerAdoptionRead(owner, () => findExisting(input.scope!, tableSpec, item, adoption, owner))
       if (existing?.id != null) {
         if (adoption.duplicatePolicy === 'skip') {
-          result.skipped.push({ reason: '重复(skip)', data: raw })
+          result.skipped.push(skippedFieldUpdate(raw, new SfProjectCopyError("/source_a430c432ae35355c7dc78748", '重复(skip)')))
         } else if (adoption.duplicatePolicy === 'update') {
           // Null keeps its existing collection-update meaning of "not supplied".
           const patch: Record<string, unknown> = { updatedAt: Date.now() }
@@ -1141,7 +1159,7 @@ function normalizeAndValidate(
     const spec = byName.get(key)
     try { spec?.validate?.(val) }
     catch (error) {
-      result.typeErrors.push({ field: key, expected: spec!.type, got: error instanceof Error ? error.message : '字段结构无效' })
+      recordTypeFailure(result, key, spec!.type, error, new AdoptionCopy("/source_d9d2cd5b0226f30b0308c0ed", '字段结构无效'))
       continue
     }
 
@@ -1173,7 +1191,7 @@ function validateAndCoerce(spec: FieldSpec, value: unknown, result: AdoptResult,
   try {
     raw = spec.sanitize && !preserveAuthorText ? spec.sanitize(value) : value
   } catch (error) {
-    result.typeErrors.push({ field: spec.field, expected: spec.type, got: error instanceof Error ? error.message : '字段结构无效' })
+    recordTypeFailure(result, spec.field, spec.type, error, new AdoptionCopy("/source_d9d2cd5b0226f30b0308c0ed", '字段结构无效'))
     return undefined
   }
   if (spec.type === 'string' || spec.type === 'longtext') {
@@ -1266,7 +1284,7 @@ function applyRequired(
 ): boolean {
   for (const req of adoption.required) {
     if (item[req] == null || item[req] === '') {
-      result.skipped.push({ reason: `必填字段 ${req} 缺失`, data: raw })
+      result.skipped.push(skippedFieldUpdate(raw, ((p0) => new SfProjectCopyError("/source_867a8cbcc4057bc39c8dd906", `必填字段 ${p0} 缺失`, { p0: p0 }))(String(req))))
       return false
     }
   }
@@ -1289,7 +1307,7 @@ async function applyFkChecks(
     const exists = await registeredAdoptionTable(owner, targetSpec.table).get(refValue as number)
     if (!exists || !await registeredAdoptionRecordInScope(owner, scope, fk.target, exists, adoption.ownerFrom)) {
       result.fkErrors.push({ field: fk.field, refValue })
-      result.skipped.push({ reason: `FK 校验失败：${fk.field} -> ${fk.target}`, data: raw })
+      result.skipped.push(skippedFieldUpdate(raw, ((p0, p1) => new SfProjectCopyError("/source_1747a62b20d62dc437c2af4d", `FK 校验失败：${p0} -> ${p1}`, { p0: p0, p1: p1 }))(String(fk.field), String(fk.target))))
       return false
     }
   }

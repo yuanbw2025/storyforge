@@ -1,3 +1,4 @@
+import { ProjectCopyText as AdoptionCopy } from '../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { isPortableResourceUidV1 } from '../lib/context-gateway/resource-uid'
@@ -6,7 +7,7 @@ import { db } from '../lib/db/schema'
 import type { Worldview, StoryCore, PowerSystem, WorkspaceScope, DivineDesign, NaturalResources, WorldGroup } from '../lib/types'
 import { EMPTY_DIVINE_DESIGN, EMPTY_NATURAL_RESOURCES } from '../lib/types/worldview'
 import type { AdoptResult } from '../lib/registry/types'
-import { adopt, adoptionTransactionTablesV1, hashAdoptFieldValueV1 } from '../lib/registry/adopt'
+import { adoptionSkipReason, adoptionTypeFailure, adopt, adoptionTransactionTablesV1, hashAdoptFieldValueV1 } from '../lib/registry/adopt'
 import { refreshSettingAssertionSourceStatus } from '../lib/fact-ledger/setting-assertions'
 import { assertRecordInScope, scopeTransactionTables, readOwnedRows, readWorkContentRevisionRowsInTransactionV1, resolveScope, resolveScopeLike, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
@@ -75,7 +76,7 @@ function sameScope(left: WorkspaceScope | null, right: WorkspaceScope) {
 function requireWritten(result: AdoptResult, fields: string[]) {
   if (result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length
     || fields.some(field => !result.written.some(row => row.fields.includes(field)))) {
-    throw ((sfErrorP03) => new SfProjectCopyError("/source_b0759a70d06ef0258b6a9375", `编辑未保存：${sfErrorP03}`, {p0: sfErrorP03}))(`${(result.typeErrors[0]?.got || result.skipped[0]?.reason || (result.unknown.length ? '包含未登记字段' : '字段未写入'))}`)
+    throw ((sfErrorP03) => new SfProjectCopyError("/source_b0759a70d06ef0258b6a9375", `编辑未保存：${sfErrorP03}`, {p0: sfErrorP03}))(adoptionTypeFailure(result.typeErrors[0]) || adoptionSkipReason(result.skipped[0]) || (result.unknown.length ? new AdoptionCopy("/source_862a78aceefe12d7503530a5", '包含未登记字段') : new AdoptionCopy("/source_caf284011e6d686c83ccecc4", '字段未写入')))
   }
 }
 
