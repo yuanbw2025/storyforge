@@ -21,6 +21,7 @@ import { readAgentRunNodeProducerTupleV1, readRecord } from './schema-utils'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import {
   replayAgentRunEventsV1,
+  replayFailureMessage,
   toAgentRunProjectionBodyV1,
   completedAgentRunEvidencePrefixV1,
 } from './projection'
@@ -146,7 +147,7 @@ export async function verifyPortableAgentRunProjectionV1(
   const domainEvents = exportedDomainEvents(run, events)
   const projection = replayAgentRunEventsV1(domainEvents)
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-    fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_ab49715e6a1910470829448f",`run ${sfDetailP0} 导出前事件不可重放：${sfDetailP1}`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(run._exportId),sfCopyParameter(projection.errors.join('；'))))
+    fail(((sfDetailP0,sfDetailP1)=>new SfProjectCopyText("/source_ab49715e6a1910470829448f",`run ${sfDetailP0} 导出前事件不可重放：${sfDetailP1}`,{p0:sfDetailP0,p1:sfDetailP1}))(sfCopyParameter(run._exportId),sfCopyParameter(replayFailureMessage(projection))))
   }
   let storedProjection: unknown
   try {
@@ -604,7 +605,7 @@ export async function finalizeImportedAgentRunLedgersV1(input: {
     let domainEvents = events.map(storedEventToDomain)
     let projection = replayAgentRunEventsV1(domainEvents)
     if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-      fail(((sfDetailP031,sfDetailP111)=>new SfProjectCopyText("/source_78f2ce07aa3c2bf4137dd0d2",`导入 run ${sfDetailP031} 无法重放：${sfDetailP111}`,{p0:sfDetailP031,p1:sfDetailP111}))(sfCopyParameter(runId),sfCopyParameter(projection.errors.join('；'))))
+      fail(((sfDetailP031,sfDetailP111)=>new SfProjectCopyText("/source_78f2ce07aa3c2bf4137dd0d2",`导入 run ${sfDetailP031} 无法重放：${sfDetailP111}`,{p0:sfDetailP031,p1:sfDetailP111}))(sfCopyParameter(runId),sfCopyParameter(replayFailureMessage(projection))))
     }
     let appendedImportTerminalEvent = false
     const nodeRetirementReason = expectedNodeProducerImportRetirementReasonV1({
