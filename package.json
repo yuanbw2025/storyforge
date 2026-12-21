@@ -156,7 +156,7 @@
     "jsonrepair": "^3.15.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.468.0",
-    "mammoth": "1.12.2",
+    "mammoth": "1.12.3",
     "marked": "^15.0.12",
     "nanoid": "^5.1.16",
     "pdfjs-dist": "^4.10.38",
@@ -211,6 +211,7 @@
       "vite": "6.4.6"
     },
     "node-gyp": "13.2.0",
+    "plist": "5.0.1",
     "@capacitor/cli": {
       "tar": "8.1.3"
     },
