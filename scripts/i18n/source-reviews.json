@@ -9227,7 +9227,7 @@
     },
     {
       "file": "src/i18n/message-contract.mjs",
-      "contentHash": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c",
+      "contentHash": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253",
       "literalHash": "84f511499fe81f5b9a0233e3f5584f7b710985bcf6087f44de853385a8ae3c46",
       "count": 1,
       "category": "machine-contract",
@@ -9239,7 +9239,7 @@
         },
         {
           "path": "tests/registry/i18n.test.ts",
-          "sha256": "a46c5453a280ee6ac71b758071338d8a8c1919779b53a89a42c1bb767a25ca28"
+          "sha256": "635fd09d35aff4eaaf5fe089e7881e78e1e9df659939f900177ef06e7bde2184"
         },
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
@@ -9249,7 +9249,7 @@
     },
     {
       "file": "src/i18n/message-contract.mjs",
-      "contentHash": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c",
+      "contentHash": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253",
       "literalHash": "0c6caee6b3bf8ece8459dc46f7b4bed4c9bb7815eb53fa2ff8860a268a7222c0",
       "count": 1,
       "category": "machine-contract",
@@ -9261,7 +9261,7 @@
         },
         {
           "path": "tests/registry/i18n.test.ts",
-          "sha256": "a46c5453a280ee6ac71b758071338d8a8c1919779b53a89a42c1bb767a25ca28"
+          "sha256": "635fd09d35aff4eaaf5fe089e7881e78e1e9df659939f900177ef06e7bde2184"
         },
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
@@ -9271,7 +9271,7 @@
     },
     {
       "file": "src/i18n/message-contract.mjs",
-      "contentHash": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c",
+      "contentHash": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253",
       "literalHash": "3d516907a5ef76b37c2e8a1f4ab6001656ef35c4a5e00571a581ffbef3449fa0",
       "count": 1,
       "category": "machine-contract",
@@ -9283,7 +9283,7 @@
         },
         {
           "path": "tests/registry/i18n.test.ts",
-          "sha256": "a46c5453a280ee6ac71b758071338d8a8c1919779b53a89a42c1bb767a25ca28"
+          "sha256": "635fd09d35aff4eaaf5fe089e7881e78e1e9df659939f900177ef06e7bde2184"
         },
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
@@ -9551,7 +9551,7 @@
     },
     {
       "file": "src/i18n/catalog.ts",
-      "contentHash": "86b16ca1cb786bfb4a6583544b9465fbcb6b74b1981684548d3c4bf60c56ef7d",
+      "contentHash": "56ddcc22672b341d5c5c83380bd25d63d0048544727448b22c73f619516ce1d2",
       "literalHash": "d7fdc59f970e487428af9f9f25932fc68cd1e571fc25936b388254a382dec2bd",
       "count": 1,
       "category": "machine-contract",
@@ -9563,7 +9563,7 @@
         },
         {
           "path": "tests/registry/i18n.test.ts",
-          "sha256": "a46c5453a280ee6ac71b758071338d8a8c1919779b53a89a42c1bb767a25ca28"
+          "sha256": "635fd09d35aff4eaaf5fe089e7881e78e1e9df659939f900177ef06e7bde2184"
         },
         {
           "path": "tests/fixtures/i18n/source-index-protocol-revalidation-20261205.json",
@@ -9937,7 +9937,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "54aae4335d915e1b6fde0e90e9c9219d006c0c8dce7c17997e09ce12c449677d"
+          "sha256": "34c4dee437127d35a01a306fe37a613faf3596b1801e02aa95f7e3fc890c27c3"
         }
       ]
     },
@@ -9951,7 +9951,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "54aae4335d915e1b6fde0e90e9c9219d006c0c8dce7c17997e09ce12c449677d"
+          "sha256": "34c4dee437127d35a01a306fe37a613faf3596b1801e02aa95f7e3fc890c27c3"
         }
       ]
     },
@@ -10885,7 +10885,7 @@
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "contentHash": "edca797fcecbd0fa3733f0734cabc3db47c562d6f0fc7a7778ebb046c672918b",
       "literalHash": "5e30ae15588f8f014141a57300f8f4b77a0491527336d05b413fc899e803db1a",
       "count": 1,
       "category": "machine-contract",
@@ -10899,7 +10899,7 @@
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "contentHash": "edca797fcecbd0fa3733f0734cabc3db47c562d6f0fc7a7778ebb046c672918b",
       "literalHash": "6090e7218930587205046eb3ec4d62d0c5d068406fb372fbff6c5fec42ccc7ab",
       "count": 2,
       "category": "machine-contract",
@@ -10913,7 +10913,7 @@
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "contentHash": "edca797fcecbd0fa3733f0734cabc3db47c562d6f0fc7a7778ebb046c672918b",
       "literalHash": "c7512bd67c216b070c2a801281a225632d719ec5ddd0718a70f6aa33c3ad4378",
       "count": 1,
       "category": "machine-contract",
@@ -10927,7 +10927,7 @@
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "contentHash": "edca797fcecbd0fa3733f0734cabc3db47c562d6f0fc7a7778ebb046c672918b",
       "literalHash": "74df46b3ffd21949405c0d4180eac46a8f47973d07ecf48d0c9da21efa04d824",
       "count": 1,
       "category": "machine-contract",
@@ -10941,7 +10941,7 @@
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "9f78fe96aa5f25e2fca195e608b48e3c14cd39a4f1bdbdb5fc7a318ed26c74c4",
+      "contentHash": "edca797fcecbd0fa3733f0734cabc3db47c562d6f0fc7a7778ebb046c672918b",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -10983,7 +10983,7 @@
     },
     {
       "file": "scripts/local-codex/bridge.mjs",
-      "contentHash": "8c576b643aeb7a8bb0d1f48d2a31adb55ff5b23134ff02c345c4a0c33e51a668",
+      "contentHash": "ed5e1b07fd1cdc258fbe4cadb7754f99b3e42958b7b3bb1db0d49e0169fd318d",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -11051,7 +11051,7 @@
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "bed1cae59774f38757ffc5d83d7813b28c72c3cb4b6a3cb4bf2953711126edd7",
+      "contentHash": "ea1d47fcfcb159821afd9ab1810fd5b259b9c8f93efd423418111bba7c61c6c0",
       "literalHash": "7159c12469cfff5f5196e61fa12d57ae947980d459b69340fce71896bf21bf71",
       "count": 1,
       "category": "machine-contract",
@@ -11077,7 +11077,7 @@
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "bed1cae59774f38757ffc5d83d7813b28c72c3cb4b6a3cb4bf2953711126edd7",
+      "contentHash": "ea1d47fcfcb159821afd9ab1810fd5b259b9c8f93efd423418111bba7c61c6c0",
       "literalHash": "6d944866e954be5fbc10ab2c20139d3260fc1cee569c50e00c8e7eb11fa9b232",
       "count": 1,
       "category": "machine-contract",
@@ -11103,7 +11103,7 @@
     },
     {
       "file": "src/components/screenplay/ScreenplayStudio.tsx",
-      "contentHash": "5c81fe38203644b4a5b8e44eaa6f334b61a727828b64b0f36f38f56ea4123a6a",
+      "contentHash": "28fa69471ad80c6eb4202ad510a56a938f90b7acb0e2372eabf89b0a4cff02f9",
       "literalHash": "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85",
       "count": 1,
       "category": "machine-contract",
@@ -11281,7 +11281,7 @@
     },
     {
       "file": "src/lib/media/transport.ts",
-      "contentHash": "284ab33e17ab5f041794dc653e230fa352a878233ea8b1340910477ecfc0b6d3",
+      "contentHash": "4c0b5fb187cc4e128a23ed4ac4b621efab1c6ac4df246d4d61ff882cc3179ee2",
       "literalHash": "2f021bf6f477c344b26effd176f51e61f729fa87d9ed6cb797c99e2c8acebdd1",
       "count": 1,
       "category": "machine-contract",
@@ -11317,7 +11317,7 @@
     },
     {
       "file": "src/lib/online/room-gateway.ts",
-      "contentHash": "ffe2e00d7eaa41a59daba1c0791f0fded58a189c28b80808bfa7e47d535a9a08",
+      "contentHash": "0e85919ce79694a690180a0ab777673ba0fe209600d9c0f78f524a6284a3e48a",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -11367,7 +11367,7 @@
     },
     {
       "file": "src/lib/import/volume-detector.ts",
-      "contentHash": "7766718d4ab88d80e166c2c25791a205d8c457758c61e500c77f3d7abb9860e8",
+      "contentHash": "8b1b63a3f498de1ab1cd543bf64bd62148e9c974fd13b279f6bebd4ab888c4b1",
       "literalHash": "f3687c980ff1dc9ca3570cb6c43ff64fb54e38e25a661f897e2c90093e1bb8aa",
       "count": 1,
       "category": "machine-contract",
@@ -11465,7 +11465,7 @@
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "f46e24ae66eb488003936afbba949c6c2300e47f0db3ae5b5cd3d2187d7f41ef",
+      "contentHash": "0210a92ee178dcdeec2b01a17e34f24800ec00c1782e81d0e64054ceadba0e6d",
       "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
       "count": 1,
       "category": "machine-contract",
@@ -11507,7 +11507,7 @@
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "f46e24ae66eb488003936afbba949c6c2300e47f0db3ae5b5cd3d2187d7f41ef",
+      "contentHash": "0210a92ee178dcdeec2b01a17e34f24800ec00c1782e81d0e64054ceadba0e6d",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 3,
       "category": "machine-contract",
@@ -11549,7 +11549,7 @@
     },
     {
       "file": "src/components/home/HomeTools.tsx",
-      "contentHash": "f46e24ae66eb488003936afbba949c6c2300e47f0db3ae5b5cd3d2187d7f41ef",
+      "contentHash": "0210a92ee178dcdeec2b01a17e34f24800ec00c1782e81d0e64054ceadba0e6d",
       "literalHash": "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c",
       "count": 1,
       "category": "machine-contract",
@@ -11591,7 +11591,7 @@
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "bed1cae59774f38757ffc5d83d7813b28c72c3cb4b6a3cb4bf2953711126edd7",
+      "contentHash": "ea1d47fcfcb159821afd9ab1810fd5b259b9c8f93efd423418111bba7c61c6c0",
       "literalHash": "a2641b9a8fed9bd271ef7207b7a60b26eeeb50debac382e055ed3d8c0082bda1",
       "count": 1,
       "category": "machine-contract",
@@ -11617,7 +11617,7 @@
     },
     {
       "file": "src/components/motion-drama/MotionDramaStudio.tsx",
-      "contentHash": "bed1cae59774f38757ffc5d83d7813b28c72c3cb4b6a3cb4bf2953711126edd7",
+      "contentHash": "ea1d47fcfcb159821afd9ab1810fd5b259b9c8f93efd423418111bba7c61c6c0",
       "literalHash": "2516d15eebdf803a10e86de174228b5293da4bad0a88c9e4eeb630c683ab16b7",
       "count": 1,
       "category": "machine-contract",
@@ -11643,7 +11643,7 @@
     },
     {
       "file": "src/components/system/AutoBackupStatusNotice.tsx",
-      "contentHash": "7ef4958a31e152e1e7b4dfc982e804a86c8c0529ae90e0198bda3ca42833cd6b",
+      "contentHash": "805e3ca275f3265c8c5614157c2924dd0432833d7ac9bfcb70b9c663343061b3",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 1,
       "category": "machine-contract",
@@ -11677,7 +11677,7 @@
     },
     {
       "file": "src/components/system/AutoBackupStatusNotice.tsx",
-      "contentHash": "7ef4958a31e152e1e7b4dfc982e804a86c8c0529ae90e0198bda3ca42833cd6b",
+      "contentHash": "805e3ca275f3265c8c5614157c2924dd0432833d7ac9bfcb70b9c663343061b3",
       "literalHash": "be11b33c8307b8e2736baf13fb95c014f2856c2ea29563f30b32051eca674138",
       "count": 1,
       "category": "machine-contract",
@@ -11711,7 +11711,7 @@
     },
     {
       "file": "src/components/world-engine/navigation.ts",
-      "contentHash": "a3766e1a142a2ce8eb0497d289f6f687392cfc1ec30c68debe089618a83c214f",
+      "contentHash": "6a7183a8faf0e375a529c1e2c9dbca34c425409496411ce65867f5eb7ac906f3",
       "literalHash": "9a23a22d015f14b65b0da69ff06d4ac2a1ab23d62e329ae34f5a6a3f7582ff1b",
       "count": 1,
       "category": "machine-contract",
@@ -11725,7 +11725,7 @@
     },
     {
       "file": "src/lib/home/catalog.ts",
-      "contentHash": "1836cfb91e00ac789cd1a5dc2881bb38e7d267ef674305879ab80b33263cb7a1",
+      "contentHash": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2",
       "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
       "count": 1,
       "category": "machine-contract",
@@ -11747,7 +11747,7 @@
     },
     {
       "file": "src/lib/home/search.ts",
-      "contentHash": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13",
+      "contentHash": "6192077fee02bcfdefd607a4dda6614f489ffc1d326d4e3baeea0c36501a35dc",
       "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
       "count": 1,
       "category": "machine-contract",
@@ -11761,7 +11761,7 @@
     },
     {
       "file": "src/lib/home/search.ts",
-      "contentHash": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13",
+      "contentHash": "6192077fee02bcfdefd607a4dda6614f489ffc1d326d4e3baeea0c36501a35dc",
       "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
       "count": 1,
       "category": "machine-contract",
@@ -11775,7 +11775,7 @@
     },
     {
       "file": "src/pages/AiTownPage.tsx",
-      "contentHash": "2dd3f79b14137392d2fb3e6feeee21d7aa5cb90d2349aa954218577f778fa451",
+      "contentHash": "08f82ae2e5c4641a7f685588e95a5d388720b3fa37f95d5cbf1807d8c92ed0a4",
       "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
       "count": 2,
       "category": "machine-contract",
@@ -11825,7 +11825,7 @@
     },
     {
       "file": "src/pages/CharacterChatPage.tsx",
-      "contentHash": "3876ad85283a8d4253ce45e2edd9eb29f945b560961ac1059655814e553d22d0",
+      "contentHash": "c599dedde796ee68dfcd75862d3e28148308a275a8e9a990fe521251370df91d",
       "literalHash": "f1cfde06c04ccd7648c441a57db9790ebbe3b5c154252503e1c1963e452b11e6",
       "count": 2,
       "category": "machine-contract",
@@ -11873,7 +11873,7 @@
     },
     {
       "file": "src/pages/CommunityPage.tsx",
-      "contentHash": "b755bba210b673a1f3818d7dbd52e7c004fc97949240f24d4181f6e2333967c5",
+      "contentHash": "517a7217004cb520459061b894fce21d431d9335c04f0d3960eccc2682e4e39a",
       "literalHash": "41493b703c81003d0ea574d172a3ae4d046f5fca9d29f1ac0fbc6c9e1d258ef7",
       "count": 1,
       "category": "machine-contract",
@@ -11903,7 +11903,7 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "6f00217229ed7891f87d87e052a49d9245d0d8358d8f7b04749b475a98022ad3",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
       "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
       "count": 2,
       "category": "machine-contract",
@@ -11937,7 +11937,7 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "6f00217229ed7891f87d87e052a49d9245d0d8358d8f7b04749b475a98022ad3",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
       "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
       "count": 2,
       "category": "machine-contract",
@@ -11971,7 +11971,7 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "6f00217229ed7891f87d87e052a49d9245d0d8358d8f7b04749b475a98022ad3",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
       "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
       "count": 1,
       "category": "machine-contract",
@@ -12005,7 +12005,7 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "6f00217229ed7891f87d87e052a49d9245d0d8358d8f7b04749b475a98022ad3",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
       "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
       "count": 1,
       "category": "machine-contract",
@@ -12039,7 +12039,7 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "6f00217229ed7891f87d87e052a49d9245d0d8358d8f7b04749b475a98022ad3",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 1,
       "category": "machine-contract",
@@ -12107,7 +12107,7 @@
     },
     {
       "file": "src/pages/ShortformPage.tsx",
-      "contentHash": "1f6975e13e96e010a4e8415e95305d20215e9a1c3260bae28b6590bef1ac345b",
+      "contentHash": "1e5f231add741a1ee80542b3524e2444c22804cd107efc85c99a74e65e8a0a28",
       "literalHash": "a87118d0c7bf47a98fa03ae1a3ac5ce794682efbc6ad72107a5bdc5105ba35e8",
       "count": 1,
       "category": "machine-contract",
@@ -12171,7 +12171,7 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31",
+      "contentHash": "92b98919b89aa87cf2ed497a39e954b48fa03f91bb12c0218930b860b20ffc4e",
       "literalHash": "b59b8c4ce3cd7d29699cd4a2be32911db218893417f66252e3e095233fbecf47",
       "count": 1,
       "category": "machine-contract",
@@ -12229,7 +12229,7 @@
     },
     {
       "file": "src/pages/TtrpgPage.tsx",
-      "contentHash": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31",
+      "contentHash": "92b98919b89aa87cf2ed497a39e954b48fa03f91bb12c0218930b860b20ffc4e",
       "literalHash": "89cbf08fdefb8bf282ede15731791e59d4503a6622284479286b2f8a8d8b3a76",
       "count": 1,
       "category": "machine-contract",
@@ -12287,7 +12287,7 @@
     },
     {
       "file": "src/pages/TtrpgSessionPage.tsx",
-      "contentHash": "165b043f0267ae6adeae4a5915e0da5c31b9db6f378200e80d98fcf39a43703f",
+      "contentHash": "a1754f7f917d20caf15cf71622ed49e2219cfa91bdd24c9da434732172689a6c",
       "literalHash": "1a66565f63a5e742ca22db7d2b77630c30d4e0c1fa69f2b04341dd1ef545cd79",
       "count": 1,
       "category": "machine-contract",
@@ -12321,7 +12321,7 @@
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "f1ad7fa097fec513f6ad2039a034c2a0996a65ac8c2577ec33af12d166c14b69",
+      "contentHash": "c704bf2f5adba4570974c63d9205911421f217f245473251b0a16b52fc7102e4",
       "literalHash": "0ca3eacec5fdfb783bb0b6b9830658e191e0d98ca1bc774de86d0af812324a8d",
       "count": 2,
       "category": "machine-contract",
@@ -12371,7 +12371,7 @@
     },
     {
       "file": "src/pages/WorkshopPage.tsx",
-      "contentHash": "f1ad7fa097fec513f6ad2039a034c2a0996a65ac8c2577ec33af12d166c14b69",
+      "contentHash": "c704bf2f5adba4570974c63d9205911421f217f245473251b0a16b52fc7102e4",
       "literalHash": "33a77419dd8c3bc13f42b2d67ebe5ea17ae264005529190ccf94ec80a45d4f72",
       "count": 1,
       "category": "machine-contract",
@@ -12521,7 +12521,7 @@
     },
     {
       "file": "src/lib/product-production/in-app-browser-performance-lab.ts",
-      "contentHash": "3e68999d9fafb022e61eba9f6dd126a1c2c11b87ebc4c6d0d4a5fbd5ccbc71e3",
+      "contentHash": "f9cd63a565c2cfe294e79fd0fa03e282a5dcc511f8d6e8d819181096340ac38b",
       "literalHash": "13fb830d6935702992c1f408d146a7e5967b5928148fd54be014a20fc15922bc",
       "count": 1,
       "category": "machine-contract",
@@ -12565,7 +12565,7 @@
     },
     {
       "file": "src/components/extensions/ExtensionSurface.tsx",
-      "contentHash": "eddb91fcac1d38206cc917215b2f5f4d4f8f40d815333597178df8b0a8166edb",
+      "contentHash": "b3a36cb165b052503f810aa40aab9669f6f90c60b25a2e192cad9ee0a1f63569",
       "literalHash": "275976081ce1abf67779eb3c388b5e14531082e52137502e264776e1a6a11595",
       "count": 1,
       "category": "machine-contract",
@@ -12665,7 +12665,7 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
-      "contentHash": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
+      "contentHash": "7a08da5bc71d88eb63cc6fbb6ffea689ea227be7d1d750105ab23fbfb319cdd7",
       "literalHash": "1020b5fe614bb9b8b33437390ae77a5030eb34ad0c76c2e76e0376be8f5ac750",
       "count": 1,
       "category": "machine-contract",
@@ -12709,7 +12709,7 @@
         },
         {
           "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
-          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
+          "sha256": "c2a0af899c8199663d07ea4b92938a57448a0f12b74bc5b8aa9e0b1c2ed68341"
         }
       ]
     },
@@ -12753,7 +12753,7 @@
     },
     {
       "file": "src/lib/ai-town/director-harness.ts",
-      "contentHash": "0d3f8a230f5cca08905e54e6916bd2a80ac7a4f2adc72a88a6311e22659f44ae",
+      "contentHash": "7d9e5ff8186db7f998424f4971f3932d02901e8345e5d7846a366213619735b2",
       "literalHash": "08113971e891fe7df5602eb1efde28ac17421ed6fe28cb31067f3ffbaf50e73e",
       "count": 1,
       "category": "machine-contract",
@@ -12849,7 +12849,7 @@
     },
     {
       "file": "src/lib/editor/authoring-markdown-view.ts",
-      "contentHash": "e3ead03ab893a2421501bb682b1707bc2dca20124a2fed03da9ec720eef259c5",
+      "contentHash": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
       "literalHash": "0ab4b2c43447e27df3bdd80097e340991b09a7088b4d1495ccd8558742dafeb9",
       "count": 1,
       "category": "machine-contract",
@@ -12917,7 +12917,7 @@
     },
     {
       "file": "src/lib/types/note.ts",
-      "contentHash": "dad69cd64d9d9cd6c8aebd3e72f032418d0b2fd649d8a3d2f31ba10ca735359d",
+      "contentHash": "d99249af8873f3687e6b014d9c3c2ec7ba066a214d34e6ac65157b4c8c18778b",
       "literalHash": "13c2ceb87f6a5f200eea74b123bfa74c3385d05cecbc1f008bbb33300b61ccb2",
       "count": 1,
       "category": "machine-contract",
@@ -12959,7 +12959,7 @@
     },
     {
       "file": "src/stores/text-open-world-player.ts",
-      "contentHash": "f3439d0e906fb60f13ca4c844cb6d55aab6abe433f7aadd1f3acd094a282aa51",
+      "contentHash": "93683cc7bad84ce525b07a7c3575054de2ffb3adbdda1987b4780d55531bce1b",
       "literalHash": "07d6638c60a5d719a9c5e052864f3a9d3b2704fcf1001e8d61735ccb7b676a11",
       "count": 1,
       "category": "machine-contract",
@@ -13005,7 +13005,7 @@
     },
     {
       "file": "eslint.tooling.config.mjs",
-      "contentHash": "aaed9857f330cae6193062683163c527e35f7053c25652262eebd21ab6d01f9d",
+      "contentHash": "d669cab580fc3960bf34168c2da747253aa33c171783f054f3e6a916d3c1d205",
       "literalHash": "88c0c087d96c0977dbaccfa58fc6741b9169aa0af4c7bcb6f6be83889187dab4",
       "count": 1,
       "category": "machine-contract",
@@ -13461,7 +13461,7 @@
     },
     {
       "file": "playwright.config.ts",
-      "contentHash": "d99f2943e59b505d65aee24d85022bcd791b5d12e1c19265ba4f376a5967e7da",
+      "contentHash": "31d84f20d22efeb93717d7b4b1375acd41f5d2d0304dbf8e27ddb68e753989ca",
       "literalHash": "c18ab99d4644bdf9282a1121ca3848d0e0caa6c3605a34e8a0e4d9462d806213",
       "count": 1,
       "category": "machine-contract",
@@ -13587,7 +13587,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "contentHash": "13f8041db8ab62e4838cc4e9691e4bc19f1426091cec0afb04bbe3ab787d6a67",
       "literalHash": "4fb62348858c2f6fbd6db27fa4c11edd8559119869d1034e2bd3390fd92b1a04",
       "count": 1,
       "category": "machine-contract",
@@ -13601,7 +13601,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "contentHash": "13f8041db8ab62e4838cc4e9691e4bc19f1426091cec0afb04bbe3ab787d6a67",
       "literalHash": "9326092c835f2e4811e4875a73387f1a7e8cce8d19e1c856295e40bcd64d450f",
       "count": 1,
       "category": "machine-contract",
@@ -13615,7 +13615,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "contentHash": "13f8041db8ab62e4838cc4e9691e4bc19f1426091cec0afb04bbe3ab787d6a67",
       "literalHash": "6f56e31a90df60fb77def4b377f92d812fe4a8279538c8ba3b37af329cc808f2",
       "count": 1,
       "category": "machine-contract",
@@ -13629,7 +13629,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "contentHash": "13f8041db8ab62e4838cc4e9691e4bc19f1426091cec0afb04bbe3ab787d6a67",
       "literalHash": "d30acac2474d549e485144d1c722427f77aa2188eaab9e935c48f5b662bce76f",
       "count": 1,
       "category": "machine-contract",
@@ -13643,7 +13643,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "contentHash": "13f8041db8ab62e4838cc4e9691e4bc19f1426091cec0afb04bbe3ab787d6a67",
       "literalHash": "a69eba6473095d79e84da5284ca3c357632219fa35571c5af0b941418bfff2d5",
       "count": 1,
       "category": "machine-contract",
@@ -13657,7 +13657,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "ee701b2669010d8313608b8f537df4b7840108e56d284d1444e742e8edfc704c",
+      "contentHash": "13f8041db8ab62e4838cc4e9691e4bc19f1426091cec0afb04bbe3ab787d6a67",
       "literalHash": "e72833b0dd9a37c669d6f3ffed68f5dc82e64965c0fedd4a4a28ee1a6eec8189",
       "count": 1,
       "category": "machine-contract",
@@ -14265,7 +14265,7 @@
     },
     {
       "file": "src/components/settings/H86HumanReviewPanel.tsx",
-      "contentHash": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945",
+      "contentHash": "e78426776d01eec294870388a8ebb81cd52af3a596557b1e786cc2c133def975",
       "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
       "count": 1,
       "category": "machine-contract",
@@ -14283,7 +14283,7 @@
     },
     {
       "file": "src/components/settings/H86HumanReviewPanel.tsx",
-      "contentHash": "c7d81a2940a21c6b84209256c3c62487f0bd5602874943bf6e9d6eb819d05945",
+      "contentHash": "e78426776d01eec294870388a8ebb81cd52af3a596557b1e786cc2c133def975",
       "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
       "count": 1,
       "category": "machine-contract",
@@ -16877,7 +16877,7 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldQuestLogPanel.tsx",
-      "contentHash": "62d2ac025073111bfa0009d7093d8e4a8f6edba1a82065ef75aa5d2ff4253092",
+      "contentHash": "5d421ff518c14bcc35806bcb216c2abebbbabd833213687475dcb72624b43ba4",
       "literalHash": "259aa8ef98a8b91de574cd904138ef643240c23080cf24da4793a6f10a43fa9d",
       "count": 1,
       "category": "machine-contract",
@@ -16891,7 +16891,7 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldQuestLogPanel.tsx",
-      "contentHash": "62d2ac025073111bfa0009d7093d8e4a8f6edba1a82065ef75aa5d2ff4253092",
+      "contentHash": "5d421ff518c14bcc35806bcb216c2abebbbabd833213687475dcb72624b43ba4",
       "literalHash": "5ef5ef0364b6939c4ca61f34b393f7b368d1be8619647aaf83d5b395919ab629",
       "count": 1,
       "category": "machine-contract",
@@ -18835,7 +18835,7 @@
     },
     {
       "file": "src/components/outline/OutlinePanel.tsx",
-      "contentHash": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15",
+      "contentHash": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90",
       "literalHash": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
       "count": 1,
       "category": "machine-contract",
@@ -19849,7 +19849,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19899,7 +19899,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19949,7 +19949,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -19999,7 +19999,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20049,7 +20049,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20099,7 +20099,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20149,7 +20149,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20199,7 +20199,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20249,7 +20249,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20299,7 +20299,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20349,7 +20349,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20399,7 +20399,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20449,7 +20449,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20499,7 +20499,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20549,7 +20549,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20599,7 +20599,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20649,7 +20649,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20699,7 +20699,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20749,7 +20749,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20799,7 +20799,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20849,7 +20849,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20899,7 +20899,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20949,7 +20949,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -20999,7 +20999,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21049,7 +21049,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21099,7 +21099,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21149,7 +21149,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21199,7 +21199,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21249,7 +21249,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21299,7 +21299,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21349,7 +21349,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21399,7 +21399,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21449,7 +21449,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21499,7 +21499,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21549,7 +21549,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21599,7 +21599,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21649,7 +21649,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21699,7 +21699,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21749,7 +21749,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21799,7 +21799,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21849,7 +21849,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21899,7 +21899,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21949,7 +21949,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -21999,7 +21999,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -22049,7 +22049,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -22099,7 +22099,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -22149,7 +22149,7 @@
         },
         {
           "path": "src/components/outline/OutlinePanel.tsx",
-          "sha256": "a97c4bd415e2838cbda15da662aef19671417e204e25afab699a1dacda7aee15"
+          "sha256": "eeaab049c270117c7b8109615617925a23fe163e7acfaedd9ac12e470d104a90"
         },
         {
           "path": "tests/regression/R-I18N-outline-output-parser.test.ts",
@@ -22159,7 +22159,7 @@
     },
     {
       "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
-      "contentHash": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
+      "contentHash": "7a08da5bc71d88eb63cc6fbb6ffea689ea227be7d1d750105ab23fbfb319cdd7",
       "literalHash": "cdad4f9fc6ff46b914baaef1e59b8ceec7f56b33dbcd6cf4012477bf630eaccd",
       "count": 1,
       "category": "machine-contract",
@@ -22171,13 +22171,13 @@
         },
         {
           "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
-          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
+          "sha256": "c2a0af899c8199663d07ea4b92938a57448a0f12b74bc5b8aa9e0b1c2ed68341"
         }
       ]
     },
     {
       "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
-      "contentHash": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
+      "contentHash": "7a08da5bc71d88eb63cc6fbb6ffea689ea227be7d1d750105ab23fbfb319cdd7",
       "literalHash": "757ed40253fd14b80f0c3bb0546028dc30f9350ee8fb37f4edf6d5d6200c2666",
       "count": 1,
       "category": "machine-contract",
@@ -22189,13 +22189,13 @@
         },
         {
           "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
-          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
+          "sha256": "c2a0af899c8199663d07ea4b92938a57448a0f12b74bc5b8aa9e0b1c2ed68341"
         }
       ]
     },
     {
       "file": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
-      "contentHash": "1242bb57b6ecf366aa8de73716415414f6dbc08285ab1955947e151a7deb7eac",
+      "contentHash": "7a08da5bc71d88eb63cc6fbb6ffea689ea227be7d1d750105ab23fbfb319cdd7",
       "literalHash": "defbd30f4f7922c2feff1db0b3e13ae200556771c9bf14e81c7257c9cfcddb4f",
       "count": 1,
       "category": "machine-contract",
@@ -22207,7 +22207,7 @@
         },
         {
           "path": "tests/regression/R-OPEN-WORLD4-player-save-settings-ui.test.tsx",
-          "sha256": "e28295afdc226b88826ddd8632c5b0ce277fe6d55b31e0b2589bf30ad2b8c905"
+          "sha256": "c2a0af899c8199663d07ea4b92938a57448a0f12b74bc5b8aa9e0b1c2ed68341"
         }
       ]
     },
@@ -22297,7 +22297,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "cefd8a1f49c92c7a00e1d5ed6c67d82cd016fb2ef31ec3c134cccaf75c630cfd",
       "count": 1,
       "category": "machine-contract",
@@ -22311,7 +22311,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "4bcef3de76eaf574c6bac3fc98f364793a73aa3e31fe45a7d1dcc0239ed2a5c4",
       "count": 1,
       "category": "machine-contract",
@@ -22325,7 +22325,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "318678825324247b8176d59f83c30bd94d23d2e3ac5cd4a743b0683ee58b88cd",
       "count": 1,
       "category": "machine-contract",
@@ -22339,7 +22339,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "667b9327cc0b3ab64f0bea63ff617f1a7e3d085854965f76f502a02ebc62f075",
       "count": 1,
       "category": "machine-contract",
@@ -22353,7 +22353,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "1dc6a5021e62a78d5c0775d702a80fc8f492939d3d098850c7c3de55513d87b4",
       "count": 1,
       "category": "machine-contract",
@@ -22367,7 +22367,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "bf8e5ca0b2d5abd3393eb6d13e8bdfc8934628e0110dfb67071d2fb819928f0c",
       "count": 1,
       "category": "machine-contract",
@@ -22381,7 +22381,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "259aa8ef98a8b91de574cd904138ef643240c23080cf24da4793a6f10a43fa9d",
       "count": 1,
       "category": "machine-contract",
@@ -22395,7 +22395,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "52367a6622b19f08825e915fad80c542ad4f4c34dbcebad9f5007994b3e39208",
       "count": 1,
       "category": "machine-contract",
@@ -22409,7 +22409,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "e6eaea18e885e1078829b56df34896be5ab51439e8f0ba00cb1624b2c572c10e",
       "count": 1,
       "category": "machine-contract",
@@ -22423,7 +22423,7 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684",
+      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
       "literalHash": "8e35f8a5be32f314b4b73bc838f7b82859b5a55d0dd5f9114bf4fbc4efc52424",
       "count": 1,
       "category": "machine-contract",
@@ -22465,7 +22465,7 @@
     },
     {
       "file": "src/components/text-game/AvgGamePlayer.tsx",
-      "contentHash": "394df077f52ac732d6b60a93239ffbcd4f5a16a8c030cc7bfb0ac1ac521a0de4",
+      "contentHash": "f305f7fbee72d360bc5842197d638dade296a56b01d54fac953b886e5f920d7c",
       "literalHash": "17f79c61913e5a63585b9b87bc57649c764b17052659c28ce2abce9476825c76",
       "count": 1,
       "category": "machine-contract",
@@ -22535,7 +22535,7 @@
     },
     {
       "file": "scripts/desktop/preload.cjs",
-      "contentHash": "fbde22db760b777e2b51dfd43f59e59d0a3ab1cb00d315653ca8f244dd6cca61",
+      "contentHash": "fbfff5eb40a3dffe43d3ea83c21f60c6913cc7f3211c0dde72ef32cb1d2d0e5d",
       "literalHash": "6b89b67c5d3f8eaef732a9d263382a43a34d7ae7b83574ba3f2dbb9b6e85ddc3",
       "count": 1,
       "category": "machine-contract",
