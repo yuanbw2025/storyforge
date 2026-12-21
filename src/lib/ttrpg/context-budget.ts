@@ -1,3 +1,4 @@
+import { projectCopyParts as diagnosticParts } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
@@ -279,13 +280,13 @@ export function assembleTtrpgContextWithBudgetV1(
   }
 }
 
-function parseReceiptTier(value: unknown, label: string): TtrpgContextBudgetReceiptTierV1 {
+function parseReceiptTier(value: unknown, label: string | SfProjectCopyFragment): TtrpgContextBudgetReceiptTierV1 {
   const row = p.record(value, ['tierKey', 'demotable', 'includedTokens', 'demoted', 'demoteReason'], label)
   const tier = tierKey(row.tierKey, sfCopyPath(["",".tierKey"],[sfCopyParameter(label)]))
-  const demotable = p.bool(row.demotable, `${label}.demotable`)
-  const includedTokens = p.integer(row.includedTokens, `${label}.includedTokens`, 0, Number.MAX_SAFE_INTEGER)
-  const demoted = p.bool(row.demoted, `${label}.demoted`)
-  const demoteReason = p.nullable(row.demoteReason, (candidate, nestedLabel) => p.text(candidate, nestedLabel, 500), `${label}.demoteReason`)
+  const demotable = p.bool(row.demotable, diagnosticParts([label, '.demotable']))
+  const includedTokens = p.integer(row.includedTokens, diagnosticParts([label, '.includedTokens']), 0, Number.MAX_SAFE_INTEGER)
+  const demoted = p.bool(row.demoted, diagnosticParts([label, '.demoted']))
+  const demoteReason = p.nullable(row.demoteReason, (candidate, nestedLabel) => p.text(candidate, nestedLabel, 500), diagnosticParts([label, '.demoteReason']))
   if (FIXED_NON_DEMOTABLE_TIERS.has(tier) && demotable) {
     fail(((sfDetailP04)=>new SfProjectCopyText("/source_4af1e9650e2e3aa733e54710",`${sfDetailP04} 不可降级层不得标记 demotable`,{p0:sfDetailP04}))(sfCopyParameter(label)))
   }

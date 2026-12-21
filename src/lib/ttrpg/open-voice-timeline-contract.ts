@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -56,7 +57,7 @@ function parseClock(value: unknown, readingText: string, version: 1 | 2): TtrpgO
   if (originalPart.textOffset + originalPart.textLength > limits.maxOriginalUtf16) p.fail(new SfForwardedCopy("/source_06d9abdbd4dae01b56c7f2e2",'原配音片段超出完整叙述的版本边界'))
   const samples = p.integer(r.samples, new SfForwardedCopy2("/source_a4c6009a35da1968969a7d45",'actual total samples'), 1, limits.maxSamples)
   let offset = 0, sample = 0
-  const segments = p.list(r.segments, 'actual generated reading segments', (value, label) => {
+  const segments = p.list(r.segments, new SfForwardedCopy3("/source_35300e76f2995804ca00c636",'actual generated reading segments'), (value, label) => {
     const s = p.record(value, ['index', 'readingOffsetUtf16', 'readingLengthUtf16', 'textSha256', 'sampleOffset', 'sampleCount', 'gain'], label)
     const index = p.integer(s.index, new SfForwardedCopy2("/source_0afa4ce91b0b966fda1c60e6",'actual segment index'), 0, limits.maxSegments - 1)
     const readingLengthUtf16 = p.integer(s.readingLengthUtf16, new SfForwardedCopy2("/source_50fd378e054b4d7e71d1fa4b",'actual segment reading length'), 1, limits.maxSegmentUtf16)

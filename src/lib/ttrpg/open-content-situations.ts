@@ -1,9 +1,11 @@
+import { projectCopyParts as diagnosticParts } from '../../i18n/project-copy-value'
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type { TtrpgOpenCampaignClockV1, TtrpgOpenCampaignFrontV1, TtrpgSituationTemplateV1, TtrpgOpenDriverBindingV1 } from './open-contract'
 import { parsePredicate } from './open-content-predicates'
 import * as p from './open-contract-parse'
 
-export function clock(value: unknown, label: string): TtrpgOpenCampaignClockV1 {
+export function clock(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenCampaignClockV1 {
   const r = p.record(value, ['clockKey', 'title', 'description', 'initialValue', 'maximum', 'advanceTriggers', 'autoAdvance', 'onComplete', 'onCompleteEffectPlanRef', 'visibility', 'sourceRefs'], label)
   const maximum = p.integer(r.maximum, label, 2, 100)
   const advanceTriggers = p.list(r.advanceTriggers, label, (v, l) => {
@@ -23,7 +25,7 @@ export function clock(value: unknown, label: string): TtrpgOpenCampaignClockV1 {
     onComplete: p.text(r.onComplete, label), onCompleteEffectPlanRef: p.nullable(r.onCompleteEffectPlanRef, p.key, label),
     visibility: p.oneOf(r.visibility, ['gm-only', 'party', 'public'], label), sourceRefs: p.keys(r.sourceRefs, label, 100, 1) }
 }
-export function front(value: unknown, label: string): TtrpgOpenCampaignFrontV1 {
+export function front(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenCampaignFrontV1 {
   const r = p.record(value, ['frontKey', 'title', 'goal', 'participantKeys', 'clockKeys', 'escalation', 'escalationStages', 'telegraph', 'defeatConditions', 'defeatPredicates', 'sourceRefs'], label)
   const clockKeys = p.keys(r.clockKeys, label, 100, 1)
   const escalationStages = p.list(r.escalationStages, label, (v, l) => {
@@ -48,14 +50,14 @@ export function front(value: unknown, label: string): TtrpgOpenCampaignFrontV1 {
     escalationStages, telegraph, defeatConditions: p.texts(r.defeatConditions, label, 100, 1),
     defeatPredicates: p.list(r.defeatPredicates, label, parsePredicate, 32, 1), sourceRefs: p.keys(r.sourceRefs, label, 100, 1) }
 }
-function driver(value: unknown, label: string): TtrpgOpenDriverBindingV1 {
+function driver(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenDriverBindingV1 {
   const r = p.object(value, label)
   if (r.kind === 'npc') { p.exact(r, ['kind', 'characterKey'], label); return { kind: r.kind, characterKey: p.key(r.characterKey, label) } }
   if (r.kind === 'front') { p.exact(r, ['kind', 'frontKey'], label); return { kind: r.kind, frontKey: p.key(r.frontKey, label) } }
   p.exact(r, ['kind', 'factRef'], label)
   return { kind: p.oneOf(r.kind, ['world-event', 'player-commitment'], label), factRef: p.key(r.factRef, label) }
 }
-export function situation(value: unknown, label: string): TtrpgSituationTemplateV1 {
+export function situation(value: unknown, label: string | ProjectCopyFragment): TtrpgSituationTemplateV1 {
   const r = p.record(value, ['templateKey', 'title', 'motive', 'driverBinding', 'driverGoal', 'driverBeliefs', 'preconditions', 'obstacles', 'interventionPoints', 'evidence', 'whyNowRefs', 'noInterventionOutcome', 'consequences', 'sourceRefs'], label)
   const driverBeliefs = p.list(r.driverBeliefs, label, (v, l) => {
     const a = p.record(v, ['factRef', 'belief', 'isMistaken'], l)
@@ -69,7 +71,7 @@ export function situation(value: unknown, label: string): TtrpgSituationTemplate
   }, 100, 2)
   const obstacleKeys = p.unique(obstacles.map(o => o.obstacleKey), label)
   if (!obstacles.some(o => o.dependsOn.length)) p.fail(((sfForwardedP06) => new SfForwardedCopy("/source_86b4587f33b2c4a0ff0c2566",`${sfForwardedP06}: S1 缺障碍依赖`,{p0:sfForwardedP06}))(sfForwardedParameter(label)))
-  for (const o of obstacles) for (const k of o.dependsOn) p.known(k, obstacleKeys, `${label}.dependsOn`)
+  for (const o of obstacles) for (const k of o.dependsOn) p.known(k, obstacleKeys, diagnosticParts([label, '.dependsOn']))
   const visiting = new Set<string>(), visited = new Set<string>()
   function visit(k: string): void {
     if (visiting.has(k)) p.fail(((sfForwardedP07) => new SfForwardedCopy("/source_74df614745dc7ab27e028ce9",`${sfForwardedP07}: S1 障碍有环`,{p0:sfForwardedP07}))(sfForwardedParameter(label)))

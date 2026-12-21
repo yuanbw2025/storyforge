@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Ephemeral human review; no model artifact, stored authority or permission is inferred from a hash. */
@@ -37,6 +38,6 @@ export function parseTtrpgOpenFactDeskReviewV1(value: unknown): TtrpgOpenFactDes
     sessionId: p.integer(r.sessionId, new SfForwardedCopy("/source_634d92680d209cbf44327fdb",'fact session'), 1), sessionKey: p.key(r.sessionKey, new SfForwardedCopy2("/source_cdea679b169f8aacca674bc2",'fact session identity')), viewerKey: p.key(r.viewerKey, new SfForwardedCopy2("/source_d81ba034d2cf15d228f4cc9f",'fact human viewer')),
     runtimeSourceHash: p.hash(r.runtimeSourceHash, new SfForwardedCopy("/source_3783fd5b68cfab3482e30e76",'fact runtime source')), envelope: { commandId: p.key(envelope.commandId, new SfForwardedCopy2("/source_83b0b75e508a693eab421bde",'fact original command')),
       baseSequence: p.integer(envelope.baseSequence, new SfForwardedCopy("/source_403d87920f65298603f756ad",'fact original sequence')), baseStateHash: p.hash(envelope.baseStateHash, new SfForwardedCopy("/source_5e8f1c7ddb66595769324c3a",'fact original state')) }, change,
-    rows: p.list(r.rows, 'fact review rows', row => { const v = p.record(row, ['label', 'value'], new SfForwardedCopy("/source_240370910bc55af0068e2f18",'fact review row')); return { label: p.text(v.label, new SfForwardedCopy("/source_5a350ea44b402ec1102af6fe",'review label'), 200), value: p.text(v.value, new SfForwardedCopy("/source_9fe3b1a7bb7ddfd3b196ed27",'review text'), 2_000_000) } }, 30, 1),
+    rows: p.list(r.rows, new SfForwardedCopy3("/source_a6be2de090474c7a245bdccf",'fact review rows'), row => { const v = p.record(row, ['label', 'value'], new SfForwardedCopy("/source_240370910bc55af0068e2f18",'fact review row')); return { label: p.text(v.label, new SfForwardedCopy("/source_5a350ea44b402ec1102af6fe",'review label'), 200), value: p.text(v.value, new SfForwardedCopy("/source_9fe3b1a7bb7ddfd3b196ed27",'review text'), 2_000_000) } }, 30, 1),
     reviewHash: p.hash(r.reviewHash, new SfForwardedCopy("/source_8040fa2d80b6212049c3f94d",'human fact review digest')) }
 }

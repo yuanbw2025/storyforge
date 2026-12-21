@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -20,7 +21,7 @@ type Seat = Pick<TtrpgProductionSeatV2, 'seatKey' | 'role' | 'controller'>
 
 export function parseTtrpgOpenAuthoringSeatPlanV1(input: unknown): TtrpgOpenAuthoringSeatPlanV1 {
   const row = p.record(p.json(input), ['schema', 'version', 'seats'], 'authoringSeatPlan')
-  const seats = p.list(row.seats, 'reserved player seats', value => {
+  const seats = p.list(row.seats, new SfForwardedCopy4("/source_67c9420682e9ad798ba1df1b",'reserved player seats'), value => {
     const seat = p.record(value, ['seatKey', 'characterKey', 'controller'], new SfForwardedCopy2("/source_f4108434642a610322c01e2e",'reserved player seat'))
     const characterKey = p.key(seat.characterKey, new SfForwardedCopy3("/source_2930e81e879240ec8efd6bfe",'reserved characterKey'))
     if (characterKey === 'gm') p.fail(new SfForwardedCopy("/source_1b52b508a79d0e3caa7ee3f9",'authoringSeatPlan: gm 是主持身份，不能预留为玩家角色'))

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -16,7 +17,7 @@ export function ttrpgOpenDeliveredKpSourceKeysV1(values: readonly unknown[]): st
   if (contract.version === 3) {
     const packets = objects.filter(value => value.schema === 'storyforge.ttrpg-open-kp-input')
     if (packets.length !== 1 || packets[0].version !== 3 || canonicalStringify(packets[0].binding) !== canonicalStringify(contract.binding)) p.fail(new SfForwardedCopy("/source_8f8d14b8a4db6f38b6b8e50b",'公开行动叙述缺少唯一准确交付输入'))
-    p.keys(packets[0].recipientActorKeys, 'actual KP recipients', 256, 1)
+    p.keys(packets[0].recipientActorKeys, new SfForwardedCopy3("/source_78939ceab9662061a1e3f37c",'actual KP recipients'), 256, 1)
     const entries = packets[0].entries
     if (!Array.isArray(entries) || entries.length !== 1 || p.object(entries[0], new SfForwardedCopy2("/source_6ffb57aaa6f56c6da071efdc",'actual KP receipt')).sourceKey !== 'action.receipt') p.fail(new SfForwardedCopy("/source_6423be4fc346561885ccf1c7",'公开行动叙述缺少准确实际结算'))
   }
@@ -31,7 +32,7 @@ export function ttrpgOpenDeliveredKpSourceKeysV1(values: readonly unknown[]): st
   if (objects.some(value => value.schema === 'storyforge.ttrpg-open-common-identities-context' || value.schema === 'storyforge.ttrpg-open-common-identity')) {
     const packets = objects.filter(value => value.schema === 'storyforge.ttrpg-open-kp-input' && value.version === contract.version)
     if (packets.length !== 1) p.fail(new SfForwardedCopy("/source_830be2abdc834e3f12e32956",'共同身份缺少唯一准确结算接收者'))
-    const recipients = p.keys(packets[0].recipientActorKeys, 'actual KP recipients', 256, 1)
+    const recipients = p.keys(packets[0].recipientActorKeys, new SfForwardedCopy3("/source_78939ceab9662061a1e3f37c",'actual KP recipients'), 256, 1)
     for (const row of ttrpgOpenDeliveredCommonIdentitiesV1(objects, recipients)) keys.add(row.citationKey)
   }
   return [...keys]

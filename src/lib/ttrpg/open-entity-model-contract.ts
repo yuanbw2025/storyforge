@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
@@ -68,16 +69,16 @@ export function reviewTtrpgOpenEntityModelDeliveryV1(selectionValue: unknown, re
   const remaining = p.integer(oracles[0].remainingInstances, new SfForwardedCopy2("/source_878c8aff8a7b9b2557abcac2",'entity oracle remaining'), 1, 3)
   if (output === undefined) return { selection, proposals: null }
   const root = p.record(output, ['proposals'], new SfForwardedCopy2("/source_6d41c9b153e4842590abdf4a",'entity model output'))
-  const proposals = p.list(root.proposals, 'entity model proposals', parseTtrpgOpenEntityProposalV1, 3)
+  const proposals = p.list(root.proposals, new SfForwardedCopy4("/source_fcbbb9a81c62cd64829894cc",'entity model proposals'), parseTtrpgOpenEntityProposalV1, 3)
   let cost = 0
   for (const proposal of proposals) {
     const template = templates.find(t => t.templateKey === proposal.templateKey) ?? p.fail(new SfForwardedCopy("/source_5722793c770793ad14886f74",'实体候选使用未完整交付的模板'))
     const kind = p.oneOf(template.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_f1e8d8e83826f964f7bbd9b1",'entity delivered kind'))
-    const parameters = p.list(template.parameters, 'entity delivered parameters', v => p.object(v, new SfForwardedCopy2("/source_1d664e94549ecef761b147fe",'entity parameter')), 32)
+    const parameters = p.list(template.parameters, new SfForwardedCopy4("/source_8cc1b3f67ab3d7b245366a3f",'entity delivered parameters'), v => p.object(v, new SfForwardedCopy2("/source_1d664e94549ecef761b147fe",'entity parameter')), 32)
     if (proposal.name.length > p.integer(template.maximumNameLength, new SfForwardedCopy2("/source_a9d714d1c7a3de4c71da06b3",'entity name limit'), 1, 300)
       || Object.keys(proposal.parameters).some(key => !parameters.some(row => row.parameterKey === key))
       || parameters.some(row => row.required && !(String(row.parameterKey) in proposal.parameters)
-        || String(row.parameterKey) in proposal.parameters && !p.texts(row.allowedValues, 'entity allowed values', 1000).includes(proposal.parameters[String(row.parameterKey)]))) p.fail(new SfForwardedCopy("/source_70c82c088822024a764c9df9",'实体候选名称或参数超出完整交付模板'))
+        || String(row.parameterKey) in proposal.parameters && !p.texts(row.allowedValues, new SfForwardedCopy4("/source_8573d345ee7fbc05eb161ddf",'entity allowed values'), 1000).includes(proposal.parameters[String(row.parameterKey)]))) p.fail(new SfForwardedCopy("/source_70c82c088822024a764c9df9",'实体候选名称或参数超出完整交付模板'))
     if (kind === 'location' && (proposal.locationRef !== null || proposal.ownerRef !== null)
       || kind === 'actor' && (proposal.locationRef === null || proposal.ownerRef !== null)
       || kind === 'item' && (proposal.locationRef === null) === (proposal.ownerRef === null)) p.fail(new SfForwardedCopy("/source_5c688e15f7d832911f21b466",'实体候选初始位置不符合类别'))

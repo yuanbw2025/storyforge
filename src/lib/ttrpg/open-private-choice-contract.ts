@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -15,9 +16,9 @@ export interface TtrpgOpenPrivateChoiceDisclosureV1 {
 }
 export function parseTtrpgOpenPrivateChoiceBodyV1(value: unknown): TtrpgOpenPrivateChoiceBodyV1 {
   const r = p.record(value,['kind','templateKey','actorKey','authorizationEpochKey','planHash','riskHash','ruleSourceRef','mechanicalBasisJson','alternatives'],new SfForwardedCopy2("/source_9f7bad76793478ebaa775ada",'private choice body'))
-  const alternatives = p.list(r.alternatives,'private choice alternatives',value => {
+  const alternatives = p.list(r.alternatives,new SfForwardedCopy4("/source_508bb74a315f6f12284fb2ee",'private choice alternatives'),value => {
     const a = p.record(value,['alternativeKey','title','lines'],new SfForwardedCopy2("/source_2e661ea64bcd7ac1d3337dd0",'private choice alternative'))
-    return { alternativeKey: p.key(a.alternativeKey,new SfForwardedCopy3("/source_5c073dfc14e99dfffed9a94a",'private alternative')),title: p.text(a.title,new SfForwardedCopy2("/source_2f25f7e2983bbd47f8482fcb",'private alternative label'),300),lines: p.list(a.lines,'private consequence lines',v => p.text(v,new SfForwardedCopy2("/source_0326e86b98fb860083e9c40a",'private consequence'),2000),100,0) }
+    return { alternativeKey: p.key(a.alternativeKey,new SfForwardedCopy3("/source_5c073dfc14e99dfffed9a94a",'private alternative')),title: p.text(a.title,new SfForwardedCopy2("/source_2f25f7e2983bbd47f8482fcb",'private alternative label'),300),lines: p.list(a.lines,new SfForwardedCopy4("/source_023d7143ffc364db1fd616cc",'private consequence lines'),v => p.text(v,new SfForwardedCopy2("/source_0326e86b98fb860083e9c40a",'private consequence'),2000),100,0) }
   },100,1)
   if (new Set(alternatives.map(a => a.alternativeKey)).size !== alternatives.length) p.fail(new SfForwardedCopy("/source_8743b84569a7189b350c8d50",'保密后果选项重复'))
   return { kind: p.oneOf(r.kind,['effect','knowledge'],new SfForwardedCopy2("/source_2da2e3440c1fecda4ab7b911",'private choice kind')),templateKey: p.key(r.templateKey,new SfForwardedCopy3("/source_b0382caac4020cfc7091bd5d",'private choice template')),actorKey: p.key(r.actorKey,new SfForwardedCopy3("/source_8129c962768b4071ed76a951",'private choice actor')),

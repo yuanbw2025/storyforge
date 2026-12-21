@@ -13,6 +13,7 @@ const narrativeModules = new Set(['src/lib/narrative-domain/json', 'src/lib/worl
 // rejection. Values, expected literals, enum lists and property keys stay raw.
 /** @type {Readonly<Record<string, DiagnosticArgument>>} */
 export const NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS = Object.freeze({
+  nullable: [2, 3, 3], list: [1, 3, 5], keys: [1, 2, 4], texts: [1, 2, 4],
   fail: [0, 1, 1], object: [1, 2, 2], exact: [2, 3, 3], record: [2, 3, 3],
   text: [1, 2, 3], contentText: [1, 2, 2], hash: [1, 2, 2],
   number: [1, 2, 4], integer: [1, 2, 4], bool: [1, 2, 2],
@@ -23,6 +24,7 @@ export const NATIVE_PARSER_DIAGNOSTIC_ARGUMENTS = Object.freeze({
 
 /** @type {Readonly<Record<string, DiagnosticArgument>>} */
 export const AVG_DIAGNOSTIC_ARGUMENTS = Object.freeze({
+  avgList: [1, 3, 4], avgKeys: [1, 2, 2],
   avgRecord: [2, 3, 3], avgText: [1, 2, 4], avgKey: [1, 2, 2], avgHash: [1, 2, 2],
   avgEnum: [2, 3, 3], avgNumber: [1, 4, 5], avgBoolean: [1, 2, 2], avgUnique: [2, 3, 3],
 })

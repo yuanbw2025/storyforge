@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgAudioProcessingRecipeV1, type AvgAudioProcessingRecipeV1, type AvgAudioPcmKindV1 } from './audio-processing-contract'
@@ -28,7 +29,7 @@ export function parseAvgAudioProductionProcessingPlanV1(value: unknown): AvgAudi
   if (r.schema !== 'storyforge.avg.audio-production-processing-plan' || r.version !== 1) {
     throw new SfProjectCopyError("/source_632ef9e4c86f3bbabfe4a978", '[avg-audio-process] 正式音频加工方案版本无效')
   }
-  const entries = avgUnique(avgList(r.entries, 'audio processing entries', value => {
+  const entries = avgUnique(avgList(r.entries, new SfForwardedCopy2("/source_8b4d566ce02af2c1b89cca62",'audio processing entries'), value => {
     const e = avgRecord(value, ['domain', 'requirementKey', 'recipe'], new SfForwardedCopy("/source_e97c0dda020ef4939b0b2dbb",'audio processing entry'))
     const domain = avgEnum(e.domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_04eff0fd2ff99a9afc64f6d9",'audio processing domain'))
     const requirementKey = avgKey(e.requirementKey, new SfForwardedCopy("/source_102dd2f4b2e685f64f9e9c93",'audio processing requirement'))
@@ -79,7 +80,7 @@ export function parseAvgAudioProductionProcessingPlanV2(value: unknown): AvgAudi
   if (r.schema !== 'storyforge.avg.audio-production-processing-plan' || r.version !== 2) {
     throw new SfProjectCopyError("/source_ad2f9bf5200d378b4ddd4b5e", '[avg-audio-process] 后继音频加工方案版本无效')
   }
-  const entries = avgUnique(avgList(r.entries, 'audio processing entries', value => {
+  const entries = avgUnique(avgList(r.entries, new SfForwardedCopy2("/source_8b4d566ce02af2c1b89cca62",'audio processing entries'), value => {
     const e = avgRecord(value, ['domain', 'requirementKey', 'recipe'], new SfForwardedCopy("/source_e97c0dda020ef4939b0b2dbb",'audio processing entry'))
     const domain = avgEnum(e.domain, ['voice', 'sound'] as const, new SfForwardedCopy("/source_04eff0fd2ff99a9afc64f6d9",'audio processing domain'))
     const requirementKey = avgKey(e.requirementKey, new SfForwardedCopy("/source_102dd2f4b2e685f64f9e9c93",'audio processing requirement'))

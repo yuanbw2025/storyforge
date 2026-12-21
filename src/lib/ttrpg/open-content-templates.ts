@@ -1,3 +1,5 @@
+import { projectCopyParts as diagnosticParts } from '../../i18n/project-copy-value'
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import type {
   TtrpgOpenEffectPrimitiveV1, TtrpgOpenEffectPlanTemplateV1, TtrpgOpenDynamicEntityTemplateV1,
@@ -8,7 +10,7 @@ import { parsePredicate, sourceField } from './open-content-predicates'
 import { TTRPG_OPEN_STORY_EFFECT_OPERATIONS_V1 } from './open-contract'
 
 const ENTITY_KINDS = ['actor', 'location', 'item'] as const
-export function effect(value: unknown, label: string): TtrpgOpenEffectPrimitiveV1 {
+export function effect(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenEffectPrimitiveV1 {
   const r = p.object(value, label)
   const common = ['effectKey', 'family', 'operation', 'targetRef']
   const effectKey = p.key(r.effectKey, label), targetRef = p.key(r.targetRef, label)
@@ -62,7 +64,7 @@ export function effect(value: unknown, label: string): TtrpgOpenEffectPrimitiveV
     default: return p.fail(((sfForwardedP05) => new SfForwardedCopy("/source_e55e04643b09a21cfcb91738",`${sfForwardedP05}: 未知 effect family`,{p0:sfForwardedP05}))(sfForwardedParameter(label)))
   }
 }
-export function effectTemplate(value: unknown, label: string): TtrpgOpenEffectPlanTemplateV1 {
+export function effectTemplate(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenEffectPlanTemplateV1 {
   const r = p.record(value, ['planKey', 'degree', 'ruleRef', 'reason', 'audience', 'parameters', 'effects', 'alternatives'], label)
   const parameters = p.list(r.parameters, label, (v, l) => {
     const a = p.record(v, ['parameterKey', 'entityKinds', 'allowedRefs', 'allowDynamicFromTemplateKeys', 'required'], l)
@@ -84,7 +86,7 @@ export function effectTemplate(value: unknown, label: string): TtrpgOpenEffectPl
   return { planKey: p.key(r.planKey, label), degree: p.oneOf(r.degree, p.DEGREES, label), ruleRef: p.key(r.ruleRef, label),
     reason: p.text(r.reason, label), audience: p.effectAudience(r.audience, label), parameters, effects, alternatives }
 }
-export function dynamicTemplate(value: unknown, label: string): TtrpgOpenDynamicEntityTemplateV1 {
+export function dynamicTemplate(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenDynamicEntityTemplateV1 {
   const r = p.record(value, ['templateKey', 'kind', 'characterTemplateKey', 'itemDefinitionKey', 'description', 'parameters', 'maximumNameLength', 'maximumInstances', 'audience', 'knownByActorKeys', 'sourceRefs'], label)
   const kind = p.oneOf(r.kind, ENTITY_KINDS, label)
   const characterTemplateKey = p.nullable(r.characterTemplateKey, p.key, label), itemDefinitionKey = p.nullable(r.itemDefinitionKey, p.key, label)
@@ -100,7 +102,7 @@ export function dynamicTemplate(value: unknown, label: string): TtrpgOpenDynamic
     description: p.text(r.description, label), parameters, maximumNameLength: p.integer(r.maximumNameLength, label, 1, 300),
     maximumInstances: p.integer(r.maximumInstances, label, 1, 100), audience, knownByActorKeys, sourceRefs: p.keys(r.sourceRefs, label, 100, 1) }
 }
-export function entityBinding(value: unknown, label: string): TtrpgOpenEntityBindingV1 {
+export function entityBinding(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenEntityBindingV1 {
   const r = p.record(value, ['bindingKey', 'sourceResourceRef', 'kind', 'templateKey', 'initialLocationRef', 'initialInventoryRefs', 'sourceFieldRefs', 'audience', 'knownByActorKeys'], label)
   const result: TtrpgOpenEntityBindingV1 = {
     bindingKey: p.key(r.bindingKey, label), sourceResourceRef: p.nullable(r.sourceResourceRef, p.key, label),
@@ -115,25 +117,25 @@ export function entityBinding(value: unknown, label: string): TtrpgOpenEntityBin
   if (result.sourceResourceRef === null ? result.sourceFieldRefs.length > 0 : !result.sourceFieldRefs.some(f => f.resourceKey === result.sourceResourceRef)) p.fail(((sfForwardedP011) => new SfForwardedCopy("/source_b80bbdf39d329d04c34b06c3",`${sfForwardedP011}: sourceResourceRef/字段来源不闭合`,{p0:sfForwardedP011}))(sfForwardedParameter(label)))
   return result
 }
-export function companionPolicy(value: unknown, label: string): TtrpgOpenCompanionPolicyV1 {
+export function companionPolicy(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenCompanionPolicyV1 {
   const r = p.record(value, ['minimumCompanions', 'maximumCompanions', 'preauthorizedActionKinds', 'confirmationRequiredKinds', 'approvalBindings'], label)
   const minimumCompanions = p.integer(r.minimumCompanions, label, 2, 5)
   const maximumCompanions = p.integer(r.maximumCompanions, label, minimumCompanions, 5)
   // A draft may have no bindings yet, but every supplied binding must be complete.
-  const approvalBindings = p.list(r.approvalBindings, `${label}.approvalBindings`, (value, label) => {
+  const approvalBindings = p.list(r.approvalBindings, diagnosticParts([label, '.approvalBindings']), (value, label) => {
     const binding = p.record(value, ['companionActorKey', 'approverSeatKeys', 'partyResourceApprovalAllowed'], label)
     return {
-      companionActorKey: p.key(binding.companionActorKey, `${label}.companionActorKey`),
-      approverSeatKeys: p.keys(binding.approverSeatKeys, `${label}.approverSeatKeys`, 20, 1),
-      partyResourceApprovalAllowed: p.bool(binding.partyResourceApprovalAllowed, `${label}.partyResourceApprovalAllowed`),
+      companionActorKey: p.key(binding.companionActorKey, diagnosticParts([label, '.companionActorKey'])),
+      approverSeatKeys: p.keys(binding.approverSeatKeys, diagnosticParts([label, '.approverSeatKeys']), 20, 1),
+      partyResourceApprovalAllowed: p.bool(binding.partyResourceApprovalAllowed, diagnosticParts([label, '.partyResourceApprovalAllowed'])),
     }
   }, maximumCompanions)
-  p.unique(approvalBindings.map(binding => binding.companionActorKey), `${label}.approvalBindings`)
+  p.unique(approvalBindings.map(binding => binding.companionActorKey), diagnosticParts([label, '.approvalBindings']))
   return { minimumCompanions, maximumCompanions, approvalBindings,
     preauthorizedActionKinds: p.unique(p.list(r.preauthorizedActionKinds, label, (v, l) => p.oneOf(v, ['observe', 'talk', 'assist', 'move', 'low-risk-check'], l), 5), label),
     confirmationRequiredKinds: p.unique(p.list(r.confirmationRequiredKinds, label, (v, l) => p.oneOf(v, ['irreversible', 'resource-spend', 'party-relation-change', 'secret-reveal'], l), 4, 4), label) }
 }
-export function closurePolicy(value: unknown, label: string): TtrpgOpenStageClosurePolicyV1 {
+export function closurePolicy(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenStageClosurePolicyV1 {
   const r = p.record(value, ['triggers', 'maximumWorldTurns', 'continuation'], label)
   const maximumWorldTurns = p.integer(r.maximumWorldTurns, label, 10, 1000)
   const triggers = p.list(r.triggers, label, (v, l) => {
@@ -143,7 +145,7 @@ export function closurePolicy(value: unknown, label: string): TtrpgOpenStageClos
   p.unique(triggers.map(t => t.triggerKey), label)
   return { triggers, maximumWorldTurns, continuation: p.literal(r.continuation, 'author-confirmed-opening', label) }
 }
-export function runtimePolicy(value: unknown, label: string): TtrpgOpenRuntimePolicyV1 {
+export function runtimePolicy(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenRuntimePolicyV1 {
   const r = p.record(value, ['enabled', 'maximumCallsPerEpoch', 'maxAiActions', 'maximumOutputTokens', 'maximumEpochTokens', 'maximumEpochCostUsd', 'maximumRepairAttempts', 'failurePolicy', 'unknownResultPolicy', 'outputMode'], label)
   const maximumOutputTokens = p.integer(r.maximumOutputTokens, label, 1, Number.MAX_SAFE_INTEGER)
   return { enabled: p.bool(r.enabled, label), maximumCallsPerEpoch: p.integer(r.maximumCallsPerEpoch, label, 1, 9),

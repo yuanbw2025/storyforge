@@ -1,3 +1,5 @@
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -40,7 +42,7 @@ export function parseAvgRegionInputProofV1(value: unknown): AvgRegionInputProofV
     baseReferenceHash: avgHash(r.baseReferenceHash, 'region.baseReferenceHash'), baseGeneratedSourceHash: avgHash(r.baseGeneratedSourceHash, 'region.baseGeneratedSourceHash'),
     inputProofHash: avgHash(r.inputProofHash, 'region.inputProofHash') }
 }
-function parsePixelRect(value: unknown, label: string) {
+function parsePixelRect(value: unknown, label: string | ProjectCopyFragment) {
   const r = avgRecord(value, ['x', 'y', 'width', 'height'], label)
   return { x: avgNumber(r.x, label, 0, 32768), y: avgNumber(r.y, label, 0, 32768),
     width: avgNumber(r.width, label, 1, 32768), height: avgNumber(r.height, label, 1, 32768) }
@@ -56,7 +58,7 @@ export function parseAvgImageRegionCompositeReceiptV3(value: unknown): AvgImageR
   const renderer = avgRecord(r.renderer, ['userAgent', 'platform', 'codec'], new SfForwardedCopy("/source_b2f688473ba68fff84dc4b89",'region renderer'))
   const source = parseAvgRegionImagePhysicalV1(r.source), parsedBase = parseAvgRegionImagePhysicalV1(physicalBase), parsedOutput = parseAvgRegionImagePhysicalV1(physicalOutput)
   const regionPixelCount = avgNumber(p.regionPixelCount, new SfForwardedCopy("/source_5798c1f1dc2edba4561e9c1b",'region pixel count'), 1, parsedBase.width * parsedBase.height)
-  const geometry = avgList(r.geometry, 'region geometry', (value, label) => {
+  const geometry = avgList(r.geometry, new SfForwardedCopy2("/source_fb77a513e172c43a63b0624e",'region geometry'), (value, label) => {
     const g = avgRecord(value, ['source', 'target', 'featherPx'], label)
     return { source: parsePixelRect(g.source, label), target: parsePixelRect(g.target, label), featherPx: avgNumber(g.featherPx, label, 0, 16) }
   }, 4)

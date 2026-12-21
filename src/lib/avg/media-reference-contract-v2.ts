@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -28,7 +29,7 @@ export function avgReferenceMetadataV2(reference: AvgMediaReferenceV2): Omit<Avg
 }
 
 export function parseAvgMediaReferencesV2(value: unknown): AvgMediaReferenceV2[] {
-  const references = avgList(value, 'versioned references', value => {
+  const references = avgList(value, new SfForwardedCopy2("/source_a2a0f465a8e67ab1ea753715",'versioned references'), value => {
     const hasSource = !!value && Object.prototype.hasOwnProperty.call(value, 'generatedSource')
     const r = avgRecord(value, ['schema', 'version', 'assetKey', 'assetVersion', 'contentHash', 'mimeType', 'byteSize', 'purpose',
       'allowedChange', 'dataClass', 'license', 'providerInputAllowed', 'derivativeUseAllowed', 'crop', 'mask', 'contentPolicy',

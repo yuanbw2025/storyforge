@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -22,8 +23,8 @@ export function parseTtrpgOpenCommonOracleArchiveReceiptV1(value: unknown) {
     producer: p.oneOf(r.producer, ['imported', 'unavailable'], new SfForwardedCopy2("/source_55f7ee09dd5c020b2501c1d1",'unresumable producer')),
     observation: p.oneOf(r.observation, ['not-dispatched', 'retained-response', 'unverifiable-response', 'terminal-retained'], new SfForwardedCopy2("/source_3909b80f2f2947c4ad11dd0c",'archive observation')),
     priorStatus: p.oneOf(r.priorStatus, ['prepared', 'dispatched', 'succeeded', 'failed', 'unknown'], new SfForwardedCopy2("/source_ac8e8fb1887e093a089bd88c",'archive prior status')),
-    originHash: p.nullable(r.originHash, p.hash, 'archive imported origin'),
-    responseArtifactHash: p.nullable(r.responseArtifactHash, p.hash, 'archive retained answer'), receiptHash: p.hash(r.receiptHash, new SfForwardedCopy2("/source_0a3fcdfc0e0764b8f16f6b32",'archive receipt hash')),
+    originHash: p.nullable(r.originHash, p.hash, new SfForwardedCopy4("/source_efc76fe524a7e0238c14bc4c",'archive imported origin')),
+    responseArtifactHash: p.nullable(r.responseArtifactHash, p.hash, new SfForwardedCopy4("/source_8a9ac286674b35958841ee4f",'archive retained answer')), receiptHash: p.hash(r.receiptHash, new SfForwardedCopy2("/source_0a3fcdfc0e0764b8f16f6b32",'archive receipt hash')),
   }
 }
 export type TtrpgOpenCommonOracleArchiveReceiptV1 = ReturnType<typeof parseTtrpgOpenCommonOracleArchiveReceiptV1>

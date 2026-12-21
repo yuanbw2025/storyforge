@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -37,7 +38,7 @@ export function estimateTtrpgOpenRuntimeInputTokensV1(value: unknown): number {
   for (const key of ['schema', 'version', 'method', 'overheadReserveTokens'] as const) {
     if (method[key] !== TTRPG_OPEN_RUNTIME_INPUT_ESTIMATION_V1[key]) p.fail(new SfForwardedCopy("/source_8b7df9a8fa9fb1c997703aba",'runtime input estimation: 不支持的估算版本或预留'))
   }
-  const messages = p.list(rendered.messages, 'runtime request messages', (value, label) => {
+  const messages = p.list(rendered.messages, new SfForwardedCopy3("/source_dddc6859d2fe67baed1d00e3",'runtime request messages'), (value, label) => {
     const message = p.record(value, ['role', 'content'], label)
     p.oneOf(message.role, ['system', 'user', 'assistant'], label + '.role')
     if (typeof message.content !== 'string') p.fail(label + '.content: 必须是原始文本')

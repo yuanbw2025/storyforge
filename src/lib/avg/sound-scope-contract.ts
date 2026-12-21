@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgBoolean, avgEnum, avgHash, avgKey, avgList, avgNumber, avgProtocolBody, avgRecord, avgText, avgUnique } from './protocol-validation'
@@ -61,7 +62,7 @@ export function parseAvgSoundTemplateV1(value: unknown): AvgSoundTemplateV1 {
       seed: avgNumber(sourceRow.seed, new SfForwardedCopy("/source_0f68ef70657c73ad43b11401",'music seed'), 0, 2147483647), bpm: avgNumber(sourceRow.bpm, new SfForwardedCopy("/source_83b8b90c01149b5a108fac9e",'music BPM'), 30, 300), keyscale }
   } else {
     if (sourceRow.kind !== 'licensed-library' || channel === 'bgm') throw new SfProjectCopyError("/source_f9d9ecf5b62ddc59b1db434f", '[avg-sound] 当前音效库用于环境/一次性音效，不冒充音乐生成')
-    const allowedSourceKeys = avgUnique(avgList(sourceRow.allowedSourceKeys, 'allowed sound sources', avgKey, 8), v => v, new SfForwardedCopy("/source_f928efec5e0747db0c070a68",'allowed sound sources'))
+    const allowedSourceKeys = avgUnique(avgList(sourceRow.allowedSourceKeys, new SfForwardedCopy2("/source_f928efec5e0747db0c070a68",'allowed sound sources'), avgKey, 8), v => v, new SfForwardedCopy("/source_f928efec5e0747db0c070a68",'allowed sound sources'))
     if (!allowedSourceKeys.length) throw new SfProjectCopyError("/source_f1a970e7d4bbaca3ae624ed4", '[avg-sound] 音效库需求缺少明确来源范围')
     source = { kind: 'licensed-library', allowedSourceKeys }
   }
@@ -70,18 +71,18 @@ export function parseAvgSoundTemplateV1(value: unknown): AvgSoundTemplateV1 {
     avgKey(prefix + requirementKey, new SfForwardedCopy("/source_bc88d30b27cdf7e0a2559152",'derived sound task/artifact'))
   }
   return { requirementKey, assetKey: avgKey(r.assetKey, new SfForwardedCopy("/source_e78f4540713e3a43a1d3efed",'sound asset')), channel, consumer, cue, source,
-    purpose: avgText(r.purpose, new SfForwardedCopy("/source_94a4962482b9eeee6cfd8a5e",'sound purpose'), 2000), constraints: avgList(r.constraints, 'sound constraints', (v, label) => avgText(v, label, 1000), 16) }
+    purpose: avgText(r.purpose, new SfForwardedCopy("/source_94a4962482b9eeee6cfd8a5e",'sound purpose'), 2000), constraints: avgList(r.constraints, new SfForwardedCopy2("/source_47aede2e155dbfe433fdfc27",'sound constraints'), (v, label) => avgText(v, label, 1000), 16) }
 }
 
 export function parseAvgSoundPlanningScopeV1(value: unknown): AvgSoundPlanningScopeV1 {
   const r = avgRecord(avgProtocolBody(value), ['schema', 'version', 'sourceInputHash', 'templates', 'librarySources'], new SfForwardedCopy("/source_2dff9966d783f312dbf4ff03",'sound planning scope'))
   if (r.schema !== 'storyforge.avg.sound-planning-scope' || r.version !== 1) throw new SfProjectCopyError("/source_9be611bae844743d629fa069", '[avg-sound] 声音范围版本无效')
-  const templates = avgUnique(avgList(r.templates, 'sound templates', parseAvgSoundTemplateV1, 8), t => t.requirementKey, new SfForwardedCopy("/source_8189f4c0f79559c639b3bc08",'sound templates'))
+  const templates = avgUnique(avgList(r.templates, new SfForwardedCopy2("/source_8189f4c0f79559c639b3bc08",'sound templates'), parseAvgSoundTemplateV1, 8), t => t.requirementKey, new SfForwardedCopy("/source_8189f4c0f79559c639b3bc08",'sound templates'))
   if (!templates.length) throw new SfProjectCopyError("/source_61ae53ca283ca6231f3b68af", '[avg-sound] 声音范围不能为空')
   avgUnique(templates, t => t.assetKey, new SfForwardedCopy("/source_e78f4540713e3a43a1d3efed",'sound asset')); avgUnique(templates, t => t.consumer.consumerKey, new SfForwardedCopy("/source_2134a18123913ac225ee530a",'sound consumer'))
   avgUnique(templates, t => t.cue.cueKey, new SfForwardedCopy("/source_843c708c86b4956bd46a9264",'sound Cue'))
   avgUnique(templates, t => JSON.stringify([t.cue.beatKey, t.cue.phase, t.channel]), new SfForwardedCopy("/source_662c938485454de70dd0dd93",'同拍同阶段声音通道'))
-  const librarySources = avgUnique(avgList(r.librarySources, 'audio library sources', parseLibrary, 32), s => s.sourceKey, new SfForwardedCopy("/source_dc18acb3572dc904bb7af02a",'audio library sources'))
+  const librarySources = avgUnique(avgList(r.librarySources, new SfForwardedCopy2("/source_dc18acb3572dc904bb7af02a",'audio library sources'), parseLibrary, 32), s => s.sourceKey, new SfForwardedCopy("/source_dc18acb3572dc904bb7af02a",'audio library sources'))
   const used = new Set(templates.flatMap(t => t.source.kind === 'licensed-library' ? t.source.allowedSourceKeys : []))
   if (used.size !== librarySources.length || librarySources.some(s => !used.has(s.sourceKey))
     || [...used].some(key => !librarySources.some(s => s.sourceKey === key))) throw new SfProjectCopyError("/source_a90cf1f09b6ada2a2076b208", '[avg-sound] 声音来源目录须准确覆盖授权闭集')

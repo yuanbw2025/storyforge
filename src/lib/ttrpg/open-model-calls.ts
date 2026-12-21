@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -96,14 +97,14 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
   const terminalRef = r.terminalRef === null ? null : parseTtrpgOpenSourceRefV1(r.terminalRef)
   const status = p.oneOf(r.status, ['prepared','dispatched','succeeded','failed','unknown'], new SfForwardedCopy2("/source_b8e356201564668a848e3514",'call status'))
   const terminal = ['succeeded','failed','unknown'].includes(status)
-  const responseArtifactHash = p.nullable(r.responseArtifactHash, p.hash, 'raw response artifact')
-  const terminalReason = p.nullable(r.terminalReason, (v,l) => p.text(v,l,2000), 'terminal reason')
+  const responseArtifactHash = p.nullable(r.responseArtifactHash, p.hash, new SfForwardedCopy4("/source_88d5d4479236a40eab09d811",'raw response artifact'))
+  const terminalReason = p.nullable(r.terminalReason, (v,l) => p.text(v,l,2000), new SfForwardedCopy4("/source_bff5b80ecfd6654f43f5d1ec",'terminal reason'))
   const usage = r.usage === null ? null : (() => {
     const u = p.record(r.usage, ['source','inputTokens','outputTokens','actualCostUsd'], new SfForwardedCopy2("/source_31ad435255b23ec4f147f982",'call usage'))
     return { source: p.oneOf(u.source, ['provider','estimated','unknown'], new SfForwardedCopy2("/source_f063a37f39a885ed0e67a432",'usage source')),
-      inputTokens: p.nullable(u.inputTokens, (v,l) => p.integer(v,l,0,Number.MAX_SAFE_INTEGER), 'input usage'),
-      outputTokens: p.nullable(u.outputTokens, (v,l) => p.integer(v,l,0,Number.MAX_SAFE_INTEGER), 'output usage'),
-      actualCostUsd: p.nullable(u.actualCostUsd, (v,l) => p.number(v,l,0,1_000_000), 'actual cost') }
+      inputTokens: p.nullable(u.inputTokens, (v,l) => p.integer(v,l,0,Number.MAX_SAFE_INTEGER), new SfForwardedCopy4("/source_511f281d832deea03bc9268a",'input usage')),
+      outputTokens: p.nullable(u.outputTokens, (v,l) => p.integer(v,l,0,Number.MAX_SAFE_INTEGER), new SfForwardedCopy4("/source_a4c280e77e71fc1517ffcc42",'output usage')),
+      actualCostUsd: p.nullable(u.actualCostUsd, (v,l) => p.number(v,l,0,1_000_000), new SfForwardedCopy4("/source_380508902036560689e42b5b",'actual cost')) }
   })()
   if (terminal !== (terminalRef !== null) || terminal !== (usage !== null) || terminal !== (terminalReason !== null)
     || (status === 'prepared' && dispatchRef !== null) || (['dispatched','succeeded','unknown'].includes(status) && dispatchRef === null)
@@ -122,7 +123,7 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
     return { sourceRef, candidateHash: p.hash(row.candidateHash, new SfForwardedCopy2("/source_6d2a9690d7b8af52919313fc",'rejected intent candidate')) }
   })()
   const intentClarifications = r.intentClarifications === undefined ? undefined
-    : p.list(r.intentClarifications, 'intent clarifications', parseTtrpgOpenIntentClarification, 3, 1)
+    : p.list(r.intentClarifications, new SfForwardedCopy4("/source_75851d4b95021cb624110c55",'intent clarifications'), parseTtrpgOpenIntentClarification, 3, 1)
   if (intentClarifications?.some((entry,index) => status !== 'succeeded' || !terminalRef
     || !['prose.ttrpg-open-intent','prose.ttrpg-open-companion'].includes(String(r.skillId))
     || entry.actorKey !== r.actorKey || entry.attempt !== index + 1 || entry.sourceRef.sessionKey !== createdRef.sessionKey
@@ -137,7 +138,7 @@ export function parseTtrpgOpenModelCallV1(value: unknown): TtrpgOpenModelCallV1 
     requestHash: p.hash(r.requestHash, new SfForwardedCopy2("/source_6a1eb52278af33cea0865caa",'request hash')), stepId: p.key(r.stepId, 'step'), attempt: p.integer(r.attempt, 'attempt',1,4),
     createdRef, dispatchRef, terminalRef, status, reservedInputTokens: p.integer(r.reservedInputTokens, new SfForwardedCopy2("/source_08fb8dfc8e97c25d9e456438",'reserved input'),0,Number.MAX_SAFE_INTEGER),
     reservedOutputTokens: p.integer(r.reservedOutputTokens, new SfForwardedCopy2("/source_8d8c7abe004dfea0b32bc2e6",'reserved output'),1,Number.MAX_SAFE_INTEGER), reservedCostUsd: p.number(r.reservedCostUsd, new SfForwardedCopy2("/source_d388b8c6d0120e36ca61685a",'reserved cost'),0,1000),
-    providerRequestId: p.nullable(r.providerRequestId, (v,l) => p.text(v,l,500), 'provider request ID'), responseArtifactHash, usage, terminalReason,
+    providerRequestId: p.nullable(r.providerRequestId, (v,l) => p.text(v,l,500), new SfForwardedCopy4("/source_54901d91eafb494427ea111e",'provider request ID')), responseArtifactHash, usage, terminalReason,
     ...(entityProposal ? { entityProposal } : {}), ...(hostingDelegationRef ? { hostingDelegationRef } : {}),...(oracleInterpretation ? { oracleInterpretation } : {}),...(supportSlot ? { supportSlot } : {}), ...(narrationBinding ? { narrationBinding } : {}), ...(intentRejection ? { intentRejection } : {}), ...(intentClarifications ? { intentClarifications } : {}) }
 }
 /** The new call scope must be the exact original epoch policy; historical V1 never acquires it. */

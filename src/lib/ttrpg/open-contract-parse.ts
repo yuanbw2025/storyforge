@@ -1,4 +1,4 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyParts as sfCopyParts, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { projectCopyPath, ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyParts as sfCopyParts, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Pure, closed JSON readers. No parser returns an unchecked domain cast. */
 export { parseTtrpgOpenAuthoringV1 } from './open-content-authoring'
@@ -66,21 +66,23 @@ export function oneOf<const T extends string>(value: unknown, values: readonly T
   for (const allowed of values) if (value === allowed) return allowed
   return fail(((sfDetailP014)=>new SfProjectCopyText("/source_584e8d1d281f2938967db1f2",`${sfDetailP014}: 枚举无效`,{p0:sfDetailP014}))(sfCopyParameter(label)))
 }
-export function nullable<T>(value: unknown, parse: (v: unknown, l: string) => T, label: string): T | null {
+export function nullable<T>(value: unknown, parse: (v: unknown, l: string | SfProjectCopyFragment) => T, label: string | SfProjectCopyFragment): T | null {
   return value === null ? null : parse(value, label)
 }
-export function list<T>(value: unknown, label: string, parse: (v: unknown, l: string) => T, max = 1000, min = 0): T[] {
+export function list<T>(value: unknown, label: string | SfProjectCopyFragment, parse: (v: unknown, l: string | SfProjectCopyFragment) => T, max = 1000, min = 0): T[] {
   if (!Array.isArray(value) || value.length < min || value.length > max) return fail(((sfDetailP015)=>new SfProjectCopyText("/source_071e249f55a938dcc2d45c61",`${sfDetailP015}: 数组长度越界`,{p0:sfDetailP015}))(sfCopyParameter(label)))
-  return Array.from(value, (v: unknown, i) => parse(v, `${label}[${i}]`))
+  return Array.from(value, (v: unknown, i) => parse(v, typeof label === 'string'
+    ? `${label}[${i}]`
+    : projectCopyPath(['', '[', ']'], [label, String(i)])))
 }
 export function unique<T>(values: T[], label: string | SfProjectCopyFragment): T[] {
   if (new Set(values).size !== values.length) fail(((sfDetailP016)=>new SfProjectCopyText("/source_7bccb20fcc044f2cf92b4e2c",`${sfDetailP016}: key 重复`,{p0:sfDetailP016}))(sfCopyParameter(label)))
   return values
 }
-export function keys(value: unknown, label: string, max = 1000, min = 0): string[] {
+export function keys(value: unknown, label: string | SfProjectCopyFragment, max = 1000, min = 0): string[] {
   return unique(list(value, label, key, max, min), label)
 }
-export function texts(value: unknown, label: string, max = 1000, min = 0): string[] {
+export function texts(value: unknown, label: string | SfProjectCopyFragment, max = 1000, min = 0): string[] {
   return unique(list(value, label, (v, l) => text(v, l, 2000), max, min), label)
 }
 export function known(ref: string | null, values: Iterable<string>, label: string | SfProjectCopyFragment): void {
