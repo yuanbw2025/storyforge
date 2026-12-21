@@ -128040,6 +128040,230 @@
           "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
         }
       ]
+    },
+    {
+      "file": "src/lib/agent/candidate-target-scope.ts",
+      "contentHash": "c06a979ff1d5bdd0d9ff62df876200e703c18a125394920d9f589ea830f5562d",
+      "literalHash": "20e851575fe2cec96e3f2f01b956c6d81b22dc08e0768636accb66800b02a256",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The normalized target union carries a deterministic reason when a create intent must become an unknown target. It is part of the canonical write footprint, including in repeated overlap comparisons, not a generated author instruction.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/canon-validator.ts",
+      "contentHash": "8116751b75622c67a7d119745dab1b9acb3757670c6ca616f680adfd28ec6ae3",
+      "literalHash": "1b2ebb794e7ab7cb21e88fd15a2a20a7df5edb4c928a8e85f3acb788007661d6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original held-item gate issue combining a finding and the verbatim quote. gateFindings retains the structured finding for the localized outline rules reader separately from this legacy issue.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/prose-length-task-v2.ts",
+      "contentHash": "342f9c28cabd78c0d0f11dc376a9345da8e69016380249d6c4df143d113f023c",
+      "literalHash": "cb419b76a921b65be03eca147c20982050cfe2ca457e196f63dbf5cd4c359815",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Prose task evidence validates this exact author-edited discriminator together with the measured count. The edit command and verification must agree for a historical revision.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/reading-runtime.ts",
+      "contentHash": "f73be312d844a8edfbbf4bb3c9db1a7f8b755f939901c716669d66d4bfd5ecad",
+      "literalHash": "101f6e6d6095ef5e9c57dc2f71e38d0f4d62423cc5fa4d0b069ac78434020272",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The narrator fallback is stored in the original V1 line record. Initial reading lines are recreated from the package and compared in full during validation of release, preview and branch states.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/voice-request-contract.ts",
+      "contentHash": "25a4bc75dbd665cb21f345c00f6f67d843720c81e0bb95eb2b359a80384f98d5",
+      "literalHash": "e85b444df1b4d091bc37a6ebd23c26513ab6ea37351d65298ddde4791e85d730",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This V1 speech protocol only admits zh-CN voices. The literal precedes the exact performance and pronunciation JSON in the provider request. Assembly hashes requestBodyJson and rejects any change in the stored speech identity, independently of UI language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/workshop.ts",
+      "contentHash": "b6a6b570f7c105d9e2899d41f6c3b06d28baaf582ce334c2f0bae52f9f97955a",
+      "literalHash": "5e756f7184f37e1bf48f43f6cbe79c291d370a8f94f6c086b0391183cb42badd",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Original category fallback in parsed advisory data. withWorkshopDefaultCategoryV1 separately marks generated defaults, so workshopAdvisoryCategoryV1 localizes only defaults and never substitutes an author category.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/workshop.ts",
+      "contentHash": "b6a6b570f7c105d9e2899d41f6c3b06d28baaf582ce334c2f0bae52f9f97955a",
+      "literalHash": "1b2ebb794e7ab7cb21e88fd15a2a20a7df5edb4c928a8e85f3acb788007661d6",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Original finding, quote or author-confirmed fact in the gate issue. The attached structured presentation drives workshopIssuePresentationV1. The original message remains available as a diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/workshop.ts",
+      "contentHash": "b6a6b570f7c105d9e2899d41f6c3b06d28baaf582ce334c2f0bae52f9f97955a",
+      "literalHash": "ce5b87f5a42ad820674ec2cceb1dab5694645b24692398fe61479cc9ef172da6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original finding, quote or author-confirmed fact in the gate issue. The attached structured presentation drives workshopIssuePresentationV1. The original message remains available as a diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "contentHash": "8f90b47459ba77fc52406556a8c5a18a6cb7b8823c9de6b9e5daf78bf5b7f126",
+      "literalHash": "76238f65dfe1d206c1dc15e1d96d8b91c7b82f811ee34a33383b932e3aa6f1d6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The sorted media fallback entries are in the versioned build manifest alongside artifact receipts and the package hash. Recompilation of the same build must recover the same manifest and preview identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-gate-recovery.ts",
+      "contentHash": "4f4f30cd9d5276d06ed55ceb1e33497aa34c13e1a0e604ac9b46f3eae5161179",
+      "literalHash": "2f179dda8d0ca65adafce7f6a83b5e2b0aac3e2cb1f779ac8bcb69a618c25884",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original unavailable recovery reason in the settled TTRPG receipt. The reducer recomputes settlement and rejects any difference against the entire stored receipt.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-private-choice.ts",
+      "contentHash": "80a163a767a303d0d3d59ccf5e065bf3d5950ce7e8db352d3df9c2004578370b",
+      "literalHash": "a70c9140a315e1ba639e94eb678858e93d4bd2aa624945f361aff785d3336874",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned private choice body committed with the frozen plan and authorization epoch. The current-body comparison includes ordinal titles and must remain equal when another participant reads the decision.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "contentHash": "dd3b40af5bc1b5f70d7c6d7cbf2556e79e3f49d52997b2146befed0cc68c0668",
+      "literalHash": "396363381c7092757ccf783e9f6b1299b48af52517408aeb7f2300217de86c70",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact RulePack sentinel accepted by productionStartingProgression for both numeric and tier progression. Replacing the token would change the selected starting level or invalidate the tier.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/verified-contract-fields-20261222.json",
+          "sha256": "f85b674c26c4b887190cef8f23887d2ec435e5b0287d826408652892c749ab72"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "contentHash": "3c193aaf97b04863a1f52426850f4538164554cb9697d9f3710f957d3b60b7b2",
+      "literalHash": "138a64fff6113115db089d012020b2605aa6241385061f4c2996723e4ba2ad4e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Without a concrete character or named world, the original subject name is the fallback identity used to compare TemporalFacts. Changing it with the active locale would split existing records and conflict checks.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-basis-records-20261222.json",
+          "sha256": "e062fe8b4ed953777b65bcee2ae5b31583228d36125f4c645144d73a396301b7"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/product-config.ts",
+      "contentHash": "0d570975327e7c2ce3edc0af926ee8918ba49105c83ff73184524a8d20bd8a41",
+      "literalHash": "1ab11f051d3327c6df56dd9ff62df6cea75398a719f79eeb18ee9bf14878c08d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original protected quest explanation in the default V1 calibration, copied into frozen packages and the bundled demo. It is part of serialized game content with the same validation as custom author explanations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-basis-records-20261222.json",
+          "sha256": "e062fe8b4ed953777b65bcee2ae5b31583228d36125f4c645144d73a396301b7"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/responsibility-contract.ts",
+      "contentHash": "c7da5b61f561bfece226d26652b73309f3ac60535658f33f869d47c86fe2ac9c",
+      "literalHash": "817a4bdbf3d7224a88417269ac418d8b6597833c76c566ea478cf98cdf0865be",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The V1 progress contract carries a stable source label. TextOpenWorldResponsibilityOverview renders the active language using trackLabels keyed by responsibilityTrack.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-basis-records-20261222.json",
+          "sha256": "e062fe8b4ed953777b65bcee2ae5b31583228d36125f4c645144d73a396301b7"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/director-context.ts",
+      "contentHash": "73ffc9c64aeabb4561256f5052a593ac6e37fa692c5d091682096f02ad016302",
+      "literalHash": "10aa0c7c54e65ed20051c05abdbd2f002ee2adef9a517a7291f600994a2e2e1b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The captured director view hashes the original set of eligible reveals alongside the GM and action basis. These include the successful consequence or original fail-forward rule. Changing that basis after capture invalidates the decision.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/source-basis-records-20261222.json",
+          "sha256": "e062fe8b4ed953777b65bcee2ae5b31583228d36125f4c645144d73a396301b7"
+        }
+      ]
     }
   ]
 }
