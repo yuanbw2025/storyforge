@@ -547,12 +547,12 @@
     },
     {
       "file": "src/lib/agent/story-arc-copilot.ts",
-      "sha256": "9ac3073a87917f74e534306ac26fda5ee5c2d0a87977be58ea0857a1a27e6688",
+      "sha256": "85fed92eaee86b016df0c19cb50183ccb05ff9b43d74e04309fee17542dde456",
       "matches": [
         [
           1562,
-          71749,
-          71818,
+          71831,
+          71900,
           "trace-identity",
           "ArrowFunction",
           "9702a0c23263c5cd22325b75ee99bf469752fed6f0f11ff4d549ba8311cb62dc"
