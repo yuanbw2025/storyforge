@@ -7621,7 +7621,7 @@ test('MCP reads the immutable world outlet and its original evidence for the aut
 
 async function openMcpAuthoringCopilot(page: Page, purpose: 'independent-work' | 'world-engine') {
   const open = purpose === 'world-engine' ? page.getByRole('button', { name: '打开 AI 对话副驾' })
-    : page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true })
+    : page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: '代理', exact: true })
   await open.click()
 }
 

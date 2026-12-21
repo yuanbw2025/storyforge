@@ -36,8 +36,12 @@ async function generate(page: Page, options: { delayCandidate?: boolean; output?
     await expect(page.getByRole('status').filter({ hasText: '正在建立可恢复候选' })).toBeVisible()
     await expect(page.getByRole('button', { name: '预览候选', exact: true })).toHaveCount(0)
   }
-  if (options.blocked) await expect(page.getByTestId('outline-drag-scroll').getByText('模型输出无法确定性解析为大纲条目。', { exact: true })).toBeVisible()
-  else await expect(page.getByRole('button', { name: '预览候选', exact: true })).toBeEnabled()
+  if (options.blocked) {
+    const failure = page.getByTestId('outline-drag-scroll').getByRole('alert')
+    await expect(failure.getByText('生成失败', { exact: true })).toBeVisible()
+    await failure.getByText('原始诊断信息', { exact: true }).click()
+    await expect(failure.getByText('模型输出无法确定性解析为大纲条目。', { exact: true })).toBeVisible()
+  } else await expect(page.getByRole('button', { name: '预览候选', exact: true })).toBeEnabled()
   return () => calls
 }
 async function snapshot(page: Page) {

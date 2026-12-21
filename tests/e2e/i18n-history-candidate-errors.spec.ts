@@ -33,6 +33,8 @@ for (const locale of locales) for (const owner of ['world', 'work'] as const) te
       load<typeof import('../../src/lib/ai/prompt-seeds')>('/storyforge/src/lib/ai/prompt-seeds.ts'),
       load<typeof import('../../src/lib/theme-bootstrap')>('/storyforge/src/lib/theme-bootstrap.ts'),
     ])
+    // The first draft save already formats storage diagnostics in the active locale.
+    if (!await language.changeLanguage(locale as import('../../src/i18n/catalog').LangCode)) throw new Error('Fixture language did not load')
     theme.applyStoryForgeTheme('storyforge'); const { db } = schema; await db.delete(); await db.open()
     const f = await workspace.seedCurrentWorkspace('Original author workspace', { purpose: owner === 'world' ? 'world-engine' : 'independent-work' })
     const world = { projectId: f.scope.projectId, worldId: f.scope.worldId }
@@ -43,7 +45,6 @@ for (const locale of locales) for (const owner of ['world', 'work'] as const) te
     const first = await draftModule.saveHistoryKeywordDraftsV1({ ...selection, expectedRevision: null, value: { version: 1, drafts: [draft] } })
     const templates = seeds.SYSTEM_PROMPT_SEEDS.filter(row => row.moduleKey.startsWith('history.')).map((row, index) => ({ ...structuredClone(row), id: index + 1, createdAt: 1, updatedAt: 1 }))
     await db.promptTemplates.bulkAdd(templates); prompts.usePromptStore.setState({ templates, loaded: true, initializationIssue: null })
-    await language.changeLanguage(locale as import('../../src/i18n/catalog').LangCode)
     const project = (await db.projects.get(world.projectId))!, h = react.React.createElement, root = react.createRoot(document.getElementById('fixture')!)
     root.render(h(dialogs.DialogProvider, null, h(toasts.ToastProvider, null, h(editor.default, { project, worldGroupId: null, keywords: [], onCreated: async () => undefined, onOpen: () => { throw Error('Formal entry must not be opened') }, onClose: () => { throw Error('Draft must not close during failed save') } }))))
     Reflect.set(window, '__candidateErrors', { db, language, ui, errorText, format, root, draftModule, selection, first, original, snapshot: async () => JSON.stringify(await Promise.all(db.tables.map(async table => [table.name, await table.toArray()]))) })

@@ -32,7 +32,7 @@ async function setup(page: Page, browserVoice = true) {
   }, { browserVoice })
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl: 'https://companion-test.invalid/v1', model: 'isolated-test' }, 64000)
   await createLongform(page, '炉娘隔离验收')
-  await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true }).click()
+  await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: '代理', exact: true }).click()
   await expect(page.getByRole('textbox', { name: '告诉主 Agent 你的目标' })).toBeEnabled()
 }
 

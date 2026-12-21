@@ -77,7 +77,7 @@ async function setup(page: Page, name: string) {
 async function agent(page: Page) {
   await page
     .getByRole('navigation', { name: '工作台创作方式' })
-    .getByRole('button', { name: 'Agent', exact: true })
+    .getByRole('button', { name: '代理', exact: true })
     .click()
   await expect(page.getByRole('textbox', { name: '告诉主 Agent 你的目标' })).toBeEnabled()
 }
@@ -214,7 +214,8 @@ test('sparse chapter can be written, discussed, restored, edited and adopted wit
     .fill('只写第一章正文：邮差收到来自自己的信，不要补全世界设定和角色卡。')
   await page.getByRole('button', { name: '讨论与规划', exact: true }).click()
   await page.getByRole('button', { name: '确认计划并开始', exact: true }).click()
-  const candidate = page.getByRole('textbox', { name: '《第1章》正文候选内容', exact: true })
+  await expect(page.getByText('写入位置：《第1章》正文。确认采纳前，作品原文保持不变。', { exact: true })).toBeVisible()
+  const candidate = page.getByRole('textbox', { name: '正文候选内容', exact: true })
   await expect(candidate).toHaveValue(draft)
   expect((await storedCounts(page)).chapters).toHaveLength(0)
   const discussionDraft = `${draft}\n作者补充：信封封蜡已经碎裂。`
@@ -349,7 +350,7 @@ test('a blank work starts with one visible chapter plan and reaches saved prose 
   expect((await storedCounts(page)).outlines).toHaveLength(0)
   await page.getByRole('button', { name: '确认计划并开始', exact: true }).click()
   await expect(page.getByRole('textbox', { name: '标题 · 候选 1', exact: true })).toHaveValue('来信')
-  await expect(page.getByText(/本轮团队约使用 [1-9][\d,]* tokens，1 次调用/)).toBeVisible()
+  await expect(page.getByText(/本轮团队约使用 [1-9][\d,]* tokens，\s*1 次调用/)).toBeVisible()
   await page.getByRole('button', { name: '采纳', exact: true }).click()
   await expect(page.getByRole('textbox', { name: '标题 · 候选 1', exact: true })).toHaveValue('雨夜来信')
   await expect(page.getByRole('button', { name: '采纳', exact: true })).toBeEnabled()
@@ -362,7 +363,8 @@ test('a blank work starts with one visible chapter plan and reaches saved prose 
   await page.getByRole('button', { name: '返回内容编辑', exact: true }).click()
   await expect(page.getByRole('textbox', { name: '标题 · 候选 1', exact: true })).toHaveValue('作者改名：未来来信')
   await page.getByRole('button', { name: '采纳', exact: true }).click()
-  await expect(page.getByRole('textbox', { name: '《作者改名：未来来信》正文候选内容', exact: true })).toHaveValue(
+  await expect(page.getByText('写入位置：《作者改名：未来来信》正文。确认采纳前，作品原文保持不变。', { exact: true })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: '正文候选内容', exact: true })).toHaveValue(
     draft,
   )
   await expect(page.getByRole('button', { name: '采纳', exact: true })).toBeEnabled()
