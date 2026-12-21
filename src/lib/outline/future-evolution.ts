@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { getAgentSkillV1, type AgentSkillId, type DomainAgentId } from '../agent/skill-registry'
 import { normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import { buildBestChapterByOutlineMap } from '../chapters/selectors'
@@ -30,6 +31,35 @@ export interface FutureEvolutionSkillContractV1 {
   contextSourceKeys: string[]
   writeTargets: Array<{ table: string; fields: string[] }>
   contextGatewayRequired: boolean
+}
+
+// Plans retain their original labels and purposes for planHash and stale checks.
+const STAGE_COPY: Record<FutureEvolutionStageIdV1, { label: ProjectCopyText; purpose: ProjectCopyText }> = {
+  foundation: {
+    label: new ProjectCopyText('/source_a59045ff5bf84527e823cf29', '未来故事线与新角色'),
+    purpose: new ProjectCopyText('/source_fd778fe10a27609733708570', '只新增或扩展未来故事阶段与角色候选；已推进阶段、已有角色和已写历史保持只读。'),
+  },
+  outline: {
+    label: new ProjectCopyText('/source_e485d60c67a22f0bad2fbbe1', '未来章纲'),
+    purpose: new ProjectCopyText('/source_9666f657c330f33475471695', '在最后已写章之后追加或调整未写章纲；不得重写保护区。'),
+  },
+  detail: {
+    label: new ProjectCopyText('/source_de5978eb9a41e119073ce14e', '未来细纲'),
+    purpose: new ProjectCopyText('/source_7b04006dd5cf1960aa028d48', '只为未写章节生成或增强场景细纲。'),
+  },
+  prose: {
+    label: new ProjectCopyText('/source_4ec759aa3c2a0a93ada3eadb', '下一章正文'),
+    purpose: new ProjectCopyText('/source_d34c543ab1cf84ba703d477b', '基于已采纳章纲与细纲生成下一未写章候选。'),
+  },
+  settlement: {
+    label: new ProjectCopyText('/source_452252b35ee566313c79b8c0', '章后结算与重新规划'),
+    purpose: new ProjectCopyText('/source_a2a747c041a585ef9dbb1368', '采纳正文后更新七域候选、派生记忆和影响计划，再以新 Canon 重算下一轮。'),
+  },
+}
+
+export function presentFutureStageTextV1(locale: LangCode, stage: FutureEvolutionStageV1, field: 'label' | 'purpose'): string {
+  const text = STAGE_COPY[stage.id]?.[field]
+  return text?.original === stage[field] ? text.formatNative(locale) : stage[field]
 }
 
 export interface FutureEvolutionStageV1 {
@@ -188,8 +218,8 @@ export async function buildFutureEvolutionPlanV1(input: {
   const stages: FutureEvolutionStageV1[] = [
     {
       id: 'foundation',
-      label: '未来故事线与新角色',
-      purpose: '只新增或扩展未来故事阶段与角色候选；已推进阶段、已有角色和已写历史保持只读。',
+      label: STAGE_COPY.foundation.label.original,
+      purpose: STAGE_COPY.foundation.purpose.original,
       dependsOnStageIds: [],
       skillContracts: [
         skillContract('outline.story-arcs', 'outline'),
@@ -202,8 +232,8 @@ export async function buildFutureEvolutionPlanV1(input: {
     },
     {
       id: 'outline',
-      label: '未来章纲',
-      purpose: '在最后已写章之后追加或调整未写章纲；不得重写保护区。',
+      label: STAGE_COPY.outline.label.original,
+      purpose: STAGE_COPY.outline.purpose.original,
       dependsOnStageIds: ['foundation'],
       skillContracts: [skillContract('outline.chapters', 'outline')],
       targetOutlineNodeIds: futureTargets.map(target => target.outlineNodeId),
@@ -213,8 +243,8 @@ export async function buildFutureEvolutionPlanV1(input: {
     },
     {
       id: 'detail',
-      label: '未来细纲',
-      purpose: '只为未写章节生成或增强场景细纲。',
+      label: STAGE_COPY.detail.label.original,
+      purpose: STAGE_COPY.detail.purpose.original,
       dependsOnStageIds: ['outline'],
       skillContracts: [skillContract('outline.details', 'outline')],
       targetOutlineNodeIds: futureTargets.map(target => target.outlineNodeId),
@@ -224,8 +254,8 @@ export async function buildFutureEvolutionPlanV1(input: {
     },
     {
       id: 'prose',
-      label: '下一章正文',
-      purpose: '基于已采纳章纲与细纲生成下一未写章候选。',
+      label: STAGE_COPY.prose.label.original,
+      purpose: STAGE_COPY.prose.purpose.original,
       dependsOnStageIds: ['detail'],
       skillContracts: [skillContract('prose.generate', 'prose')],
       targetOutlineNodeIds: nextProseTarget ? [nextProseTarget.outlineNodeId] : [],
@@ -235,8 +265,8 @@ export async function buildFutureEvolutionPlanV1(input: {
     },
     {
       id: 'settlement',
-      label: '章后结算与重新规划',
-      purpose: '采纳正文后更新七域候选、派生记忆和影响计划，再以新 Canon 重算下一轮。',
+      label: STAGE_COPY.settlement.label.original,
+      purpose: STAGE_COPY.settlement.purpose.original,
       dependsOnStageIds: ['prose'],
       skillContracts: [skillContract('prose.organize', 'prose')],
       targetOutlineNodeIds: nextProseTarget ? [nextProseTarget.outlineNodeId] : [],

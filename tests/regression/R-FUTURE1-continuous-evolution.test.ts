@@ -1,9 +1,12 @@
 import 'fake-indexeddb/auto'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import {
   assertFutureEvolutionPlanFreshV1,
   buildFutureEvolutionPlanV1,
+  presentFutureStageTextV1,
 } from '../../src/lib/outline/future-evolution'
 import type { WorkspaceScope } from '../../src/lib/types'
 import { finalizeCurrentFixtureV1 } from '../helpers/current-resource-identity'
@@ -135,6 +138,19 @@ describe.sequential('FUTURE-1 · 只向未来的持续演化控制面', () => {
       contract.contextSourceKeys.length > 0 && contract.writeTargets.length > 0
     ))).toBe(true)
     expect(plan).not.toHaveProperty('productBoundary')
+    const saved = JSON.stringify(plan)
+    for (const locale of SUPPORTED_LOCALES) {
+      await prepareProjectCopyLocale(locale)
+      for (const stage of plan.stages) {
+        for (const field of ['label', 'purpose'] as const) {
+          const text = presentFutureStageTextV1(locale, stage, field)
+          expect(text.length).toBeGreaterThan(0)
+          expect(text === stage[field]).toBe(locale === 'zh-CN')
+          expect(presentFutureStageTextV1(locale, { ...stage, [field]: 'legacy' }, field)).toBe('legacy')
+        }
+      }
+    }
+    expect(JSON.stringify(plan)).toBe(saved)
   })
 
   it('任何正文或上游 Canon 变化都会使旧计划 stale，重新规划后推进边界', async () => {

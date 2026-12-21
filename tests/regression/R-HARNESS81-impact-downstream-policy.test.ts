@@ -1,6 +1,8 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { describe, expect, it } from 'vitest'
 import type { ImpactRemediationItemV1 } from '../../src/lib/consistency/impact-remediation-plan'
-import { resolveImpactDownstreamExecutorPolicyV1 } from '../../src/lib/agent/run/impact-downstream-policy'
+import { presentImpactPolicyReasonV1, resolveImpactDownstreamExecutorPolicyV1 } from '../../src/lib/agent/run/impact-downstream-policy'
 
 function item(input: Partial<ImpactRemediationItemV1> & Pick<ImpactRemediationItemV1, 'kind' | 'table' | 'action' | 'mode'>): ImpactRemediationItemV1 {
   const recordId = input.recordId === undefined ? 7 : input.recordId
@@ -30,7 +32,7 @@ function item(input: Partial<ImpactRemediationItemV1> & Pick<ImpactRemediationIt
 }
 
 describe('R-HARNESS81 · H57 下游执行器政策闭集', () => {
-  it('为当前 planner 的全部合法节点形状登记唯一执行器和人工落点', () => {
+  it('为当前 planner 的全部合法节点形状登记唯一执行器和人工落点', async () => {
     const sourceOutlineNodeId = 5
     const sourceRecords = [
       ['worldRules', 'world-rules'],
@@ -108,6 +110,7 @@ describe('R-HARNESS81 · H57 下游执行器政策闭集', () => {
       },
     ]
 
+    await Promise.all(SUPPORTED_LOCALES.map(prepareProjectCopyLocale))
     for (const expected of cases) {
       const { value, ...shape } = expected
       const resolved = resolveImpactDownstreamExecutorPolicyV1({
@@ -116,6 +119,14 @@ describe('R-HARNESS81 · H57 下游执行器政策闭集', () => {
       })
       expect(resolved).toMatchObject(shape)
       expect(resolved.reason.length).toBeGreaterThan(10)
+      const { reason, policyId } = resolved
+      for (const locale of SUPPORTED_LOCALES) {
+        const label = presentImpactPolicyReasonV1(locale, policyId, reason)
+        expect(label.length).toBeGreaterThan(0)
+        expect(label === reason).toBe(locale === 'zh-CN')
+        expect(presentImpactPolicyReasonV1(locale, policyId, 'archived reason')).toBe('archived reason')
+      }
+      expect(resolved.reason).toBe(reason)
     }
   })
 
