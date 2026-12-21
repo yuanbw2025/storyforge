@@ -1,3 +1,4 @@
+import { hostCopy } from './distribution/project-copy.mjs'
 import { build } from 'vite'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -39,10 +40,10 @@ export async function buildAdventurePlayerTemplate({ root, writeAssets = false }
       packageRoots.add(normalized.slice(0, marker) + '/node_modules/' + packageName)
     }
   }
-  const notices = ['Third-party notices for the bundled StoryForge player. Game content and media retain their own rights metadata.']
+  const notices = [['en', 'zh-CN', 'fr', 'de', 'it', 'es'].map(locale => hostCopy(locale, 'en').text('/source_145c02db43d0719649d3bc74')).join(' / ')]
   for (const packageRoot of [...packageRoots].sort()) {
     const metadata = JSON.parse(await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8'))
-    notices.push(`\n${metadata.name} ${metadata.version}\nLicense: ${typeof metadata.license === 'string' ? metadata.license : JSON.stringify(metadata.license ?? 'See package notices')}\n`)
+    notices.push(`\n${metadata.name} ${metadata.version}\nLicense: ${typeof metadata.license === 'string' ? metadata.license : JSON.stringify(metadata.license ?? ['en', 'zh-CN', 'fr', 'de', 'it', 'es'].map(locale => hostCopy(locale, 'en').text('/source_6801d9339f48457b87deed14')).join(' / '))}\n`)
     const entries = await fs.readdir(packageRoot, { withFileTypes: true })
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
       if (entry.isFile() && /^(?:licen[cs]e|notice|copying)(?:[.-].*)?$/i.test(entry.name)) {

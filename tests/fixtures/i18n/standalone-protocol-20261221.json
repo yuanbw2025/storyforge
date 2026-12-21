@@ -1,0 +1,103 @@
+{
+  "schema": "storyforge.i18n.standalone-protocol.v1",
+  "roles": {
+    "http-mime": "Exact HTTP Content-Type for the local template. The charset and media type are parsed by the client.",
+    "windows-open": "The entry name passed to rundll32 to open the system browser. The URL remains a separate argument.",
+    "issue-label": "Exact configured GitHub label for the issue API. The visible title, body sections and errors have separate localized readers.",
+    "bearer": "HTTP Authorization header syntax. A credential must never be interpolated into a visible or translated message.",
+    "issue-query": "Repository-scoped GitHub search terms. Editing an API qualifier would change the repository or response filter.",
+    "issue-collection": "GitHub issue comments URL with fixed query keys and pagination bounds. Preserve API path semantics."
+  },
+  "files": [
+    {
+      "file": "scripts/adventure-player-template-dev.mjs",
+      "sha256": "2283f5a001bdb6bdb45b90a9138b358981b69af19dcb8a087ad27dd1bb6d40a8",
+      "matches": [
+        [
+          33,
+          1832,
+          1859,
+          "http-mime",
+          "'Content-Type'",
+          "74df46b3ffd21949405c0d4180eac46a8f47973d07ecf48d0c9da21efa04d824"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/distribution/server.mjs",
+      "sha256": "ee44ec7b58de6480a9fb2efb2cad93971065af92c4a60c0bc6d430d4cc132c6c",
+      "matches": [
+        [
+          151,
+          12568,
+          12597,
+          "windows-open",
+          "ArrayLiteralExpression",
+          "92f5b5223573128b78599800d2fac2652cb47deb3ee95eea37b0475a02a6204c"
+        ]
+      ]
+    },
+    {
+      "file": "services/feedback/server.mjs",
+      "sha256": "a88d14b227e4e9c6564376f6079afb49160b0f19a9671155d8af75e15b5cdd12",
+      "matches": [
+        [
+          187,
+          5198,
+          5203,
+          "issue-label",
+          "label",
+          "ecb53f367b3541da3a14236d9a091f9bcc7a9903953f36577c2664fdd2a68a55"
+        ],
+        [
+          195,
+          5387,
+          5400,
+          "issue-label",
+          "label",
+          "ca9626dfa1b13e7e22edb5b263f67b17a6b0bb5f5d0db29239707bd07d319c3b"
+        ],
+        [
+          203,
+          5587,
+          5602,
+          "issue-label",
+          "label",
+          "caf9f906b16a91cb0160c50abdac8bd6db9a283fa9751f9801ef991554b46a8a"
+        ],
+        [
+          250,
+          6845,
+          6869,
+          "bearer",
+          "headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ],
+        [
+          440,
+          18076,
+          18100,
+          "bearer",
+          "response.headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ],
+        [
+          271,
+          8591,
+          8630,
+          "issue-query",
+          "data.q",
+          "9cbead99f24acabb8da2af129de5285214a4a8621436466a082d10784832090e"
+        ],
+        [
+          283,
+          9821,
+          9881,
+          "issue-collection",
+          "github",
+          "d3f13f0bfae1e0c1303fe70357596abdbd866992e4a331cb8792f573ecb38f5a"
+        ]
+      ]
+    }
+  ]
+}

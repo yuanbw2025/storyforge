@@ -1,3 +1,4 @@
+import { generateStandaloneHosts } from './project-standalone-hosts.mjs'
 import { projectCopyBucket, projectCopyBuckets } from '../../src/i18n/project-copy-core.mjs'
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 import { messageCatalogSourceHash } from '../../src/i18n/catalog-source-contract.mjs'
@@ -197,7 +198,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const mode = process.argv[2]
   if (!['--write', '--check'].includes(mode)) throw Error('I18N_PROJECT_PROJECTION_MODE_INVALID')
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-  const report = [generateAppProjectSourceResources(root, mode === '--write'), generatePlayerProjectSourceResources(root, mode === '--write')]
+  const report = [generateAppProjectSourceResources(root, mode === '--write'), generatePlayerProjectSourceResources(root, mode === '--write'), generateStandaloneHosts(root, mode === '--write')]
   console.log(JSON.stringify(report))
   if (mode === '--check' && report.some(host => host.changedFiles.length)) process.exitCode = 1
 }
