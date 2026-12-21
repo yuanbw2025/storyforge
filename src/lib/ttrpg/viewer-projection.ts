@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError, joinProjectCopyMessages } from "../../i18n/project-copy-value"
@@ -553,6 +555,7 @@ export interface TtrpgViewerProjectionV1 {
 /** Converts the already viewer-safe factual projection into durable, bounded recap prose. */
 export function summarizeTtrpgSessionFactRecapV2(
   recap: TtrpgViewerProjectionV1["recap"],
+  locale?: LangCode,
 ): string {
   const resource = recap.resourceChanges.slice(-12).map(change => (
     `${change.actorName}${change.resourceName}${change.delta >= 0 ? "+" : ""}${change.delta}`
@@ -566,28 +569,29 @@ export function summarizeTtrpgSessionFactRecapV2(
     .slice(-12)
     .map(change => `${change.family}/${change.operation}:${change.targetRef}`);
   const outstanding = [
-    ...recap.outstanding.exhaustedAbilityNames.map(name => `恢复${name}`),
+    ...recap.outstanding.exhaustedAbilityNames.map(name => ((p0) => formatProjectCopyText(locale, '/source_d5a17099ead5d0ddf1605048', `恢复${p0}`, { p0 }))(`${(name)}`)),
     ...recap.outstanding.activeConditionNames,
-    ...recap.outstanding.activeQuestTitles.map(name => `任务:${name}`),
+    ...recap.outstanding.activeQuestTitles.map(name => ((p0) => formatProjectCopyText(locale, '/source_b4e72784131d476cc65f46be', `任务:${p0}`, { p0 }))(`${(name)}`)),
     ...recap.outstanding.incompleteClockTitles.map(name => `Clock:${name}`),
   ];
   const lines = [
-    `${recap.scope.title}（事件 ${recap.scope.fromSequence}–${recap.scope.toSequence}）`,
-    `已历场景：${recap.openedSceneTitles.join("、") || "无"}。`,
-    `本场行动 ${recap.resolvedActionCount} 次，未进入规则结算的意图 ${recap.intentDispositionCount} 次。`,
-    `本场新发现：${recap.discoveredThisSessionTitles.join("、") || "无"}。`,
-    `未解必需线索：${recap.unresolvedRequiredClues.visibleTitles.join("、") || `${recap.unresolvedRequiredClues.hiddenCount} 条未公开`}。`,
-    resource.length ? `资源变化：${resource.join("；")}。` : "",
-    abilities.length ? `能力次数：${abilities.join("；")}。` : "",
-    items.length ? `物品变化：${items.join("；")}。` : "",
-    ledgers.length ? `奖惩与剧情：${ledgers.join("；")}。` : "",
-    outstanding.length ? `待处理：${outstanding.join("；")}。` : "待处理：无。",
-    recap.nextPreparation,
+    ((p0, p1, p2) => formatProjectCopyText(locale, '/source_fe8409f356ada2b259660466', `${p0}（事件 ${p1}–${p2}）`, { p0, p1, p2 }))(`${(recap.scope.title)}`, `${(recap.scope.fromSequence)}`, `${(recap.scope.toSequence)}`),
+    ((p0) => formatProjectCopyText(locale, '/source_383a91f7128e7d1d464bfbba', `已历场景：${p0}。`, { p0 }))(`${(recap.openedSceneTitles.join("、") || formatProjectCopyText(locale, '/source_764b0851069b349e4069086c', "无"))}`),
+    ((p0, p1) => formatProjectCopyText(locale, '/source_35a4851105928b1d4299f68c', `本场行动 ${p0} 次，未进入规则结算的意图 ${p1} 次。`, { p0, p1 }))(`${(recap.resolvedActionCount)}`, `${(recap.intentDispositionCount)}`),
+    ((p0) => formatProjectCopyText(locale, '/source_43783c69c4f113ccc447e752', `本场新发现：${p0}。`, { p0 }))(`${(recap.discoveredThisSessionTitles.join("、") || formatProjectCopyText(locale, '/source_764b0851069b349e4069086c', "无"))}`),
+    ((p0) => formatProjectCopyText(locale, '/source_95a1fb7c275f2814d3a4cc0c', `未解必需线索：${p0}。`, { p0 }))(`${(recap.unresolvedRequiredClues.visibleTitles.join("、") || ((p0) => formatProjectCopyText(locale, '/source_1f230c7b1b9052c72b7b2c7e', `${p0} 条未公开`, { p0 }))(`${(recap.unresolvedRequiredClues.hiddenCount)}`))}`),
+    resource.length ? ((p0) => formatProjectCopyText(locale, '/source_603efce3ac7123dab32d53cf', `资源变化：${p0}。`, { p0 }))(`${(resource.join("；"))}`) : "",
+    abilities.length ? ((p0) => formatProjectCopyText(locale, '/source_41a6da5dd9624c0267b6e6b9', `能力次数：${p0}。`, { p0 }))(`${(abilities.join("；"))}`) : "",
+    items.length ? ((p0) => formatProjectCopyText(locale, '/source_31b374be57c1551a74e200ea', `物品变化：${p0}。`, { p0 }))(`${(items.join("；"))}`) : "",
+    ledgers.length ? ((p0) => formatProjectCopyText(locale, '/source_bb692087cee72fd62e3c6c19', `奖惩与剧情：${p0}。`, { p0 }))(`${(ledgers.join("；"))}`) : "",
+    outstanding.length ? ((p0) => formatProjectCopyText(locale, '/source_528ff3ed98efe7666936950a', `待处理：${p0}。`, { p0 }))(`${(outstanding.join("；"))}`) : formatProjectCopyText(locale, '/source_978d6d4356d9702be0689fc4', "待处理：无。"),
+    locale ? ttrpgPreparationText(recap, locale) : recap.nextPreparation,
   ].filter(Boolean);
   return lines.join("\n").slice(0, 10_000);
 }
 
 export function createTtrpgAutomaticSessionRecapsV2(input: {
+  locale?: LangCode;
   state: ProductRuntimeState;
   campaign: TtrpgCampaignContentV1;
   rulePack: RulePackV1;
@@ -607,11 +611,11 @@ export function createTtrpgAutomaticSessionRecapsV2(input: {
   const publicSummary = summarizeTtrpgSessionFactRecapV2(createTtrpgViewerProjectionV1({
     state: input.state, campaign: input.campaign, rulePack: input.rulePack,
     role: "spectator", actorKey: null,
-  }).recap);
+  }).recap, input.locale);
   const gmSummary = summarizeTtrpgSessionFactRecapV2(createTtrpgViewerProjectionV1({
     state: input.state, campaign: input.campaign, rulePack: input.rulePack,
     role: "gm", actorKey: null,
-  }).recap);
+  }).recap, input.locale);
   return {
     publicSummary,
     gmSummary,
@@ -634,7 +638,7 @@ export function createTtrpgAutomaticSessionRecapsV2(input: {
         summary: summarizeTtrpgSessionFactRecapV2(createTtrpgViewerProjectionV1({
           state: input.state, campaign: input.campaign, rulePack: input.rulePack,
           role: "player", actorKey: characterKey,
-        }).recap).slice(0, 4_000),
+        }).recap, input.locale).slice(0, 4_000),
         audience: `actor:${characterKey}` as const,
       })),
     ],
@@ -649,7 +653,8 @@ export function planTtrpgSessionRecapCommitV2(input: Parameters<typeof createTtr
 }) {
   const automatic = createTtrpgAutomaticSessionRecapsV2(input);
   const supplement = input.publicSupplement?.trim();
-  const summary = supplement ? (input.formatSupplement?.(automatic.publicSummary, supplement) ?? `${automatic.publicSummary}\n主持补充：${supplement}`).slice(0, 20_000) : automatic.publicSummary;
+  const summary = supplement ? (input.formatSupplement?.(automatic.publicSummary, supplement) ?? ((p0, p1) => formatProjectCopyText(input.locale, '/source_ec5619df9f363ddef4ceae89', `${p0}
+主持补充：${p1}`, { p0, p1 }))(`${(automatic.publicSummary)}`, `${(supplement)}`)).slice(0, 20_000) : automatic.publicSummary;
   const memories = [...automatic.memories];
   const manual = input.memory?.summary.trim();
   if (input.memory && manual) {
@@ -1547,8 +1552,8 @@ export function createTtrpgViewerProjectionV1(input: {
   const displayLedgerValue = (json: string) => {
     const value = parseLedgerJson(json);
     if (value == null || ["string", "number", "boolean"].includes(typeof value)) return JSON.stringify(value);
-    if (Array.isArray(value)) return `[${value.length} 项]`;
-    return `{${Object.keys(value as Record<string, unknown>).length} 项}`;
+    if (Array.isArray(value)) return getProjectCopy().text('/source_6556d959626c6cbb20c8a895', { p0: value.length });
+    return '{' + getProjectCopy().text('/source_980fda45d8ef30186d314726', { p0: Object.keys(value as Record<string, unknown>).length }) + '}';
   };
   const scopedEffectEntries = visibleEffectLedgerEntries.filter(entry => inRecapScope(entry.eventSequence));
   const ledgerChanges = scopedEffectEntries.flatMap(entry => entry.transitions.map(transition => ({

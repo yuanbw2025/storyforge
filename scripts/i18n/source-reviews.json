@@ -14027,7 +14027,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "972440f7e8202dfe46ac70c7b7f6b1998890b0092cb29bbe796b4ea242e73ac7",
+      "contentHash": "dd97bff6fd879354cd5e1f80e6f83651f0b430057396f6a3f2aea6cac6b96c23",
       "literalHash": "3423fd54aebe768c61583c8e0561ab6e6247ac3411ee5c85cd19a21fe9fd8df6",
       "count": 1,
       "category": "canonical-source",
@@ -14041,7 +14041,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "972440f7e8202dfe46ac70c7b7f6b1998890b0092cb29bbe796b4ea242e73ac7",
+      "contentHash": "dd97bff6fd879354cd5e1f80e6f83651f0b430057396f6a3f2aea6cac6b96c23",
       "literalHash": "451755e3831fa39eeec844bf3c3a3b3cf5fa48c0b64d5ed8217d71d5b0e8461d",
       "count": 1,
       "category": "canonical-source",
@@ -14055,7 +14055,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "972440f7e8202dfe46ac70c7b7f6b1998890b0092cb29bbe796b4ea242e73ac7",
+      "contentHash": "dd97bff6fd879354cd5e1f80e6f83651f0b430057396f6a3f2aea6cac6b96c23",
       "literalHash": "d821b243bda7264e8ad0e6a9fc1ce1df99ed4e113a0ed32731c2d42861ddac03",
       "count": 1,
       "category": "canonical-source",
@@ -14069,7 +14069,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "972440f7e8202dfe46ac70c7b7f6b1998890b0092cb29bbe796b4ea242e73ac7",
+      "contentHash": "dd97bff6fd879354cd5e1f80e6f83651f0b430057396f6a3f2aea6cac6b96c23",
       "literalHash": "a850d56fa243424c07eb4727705f501e49f982b73dd421afe97e967db8823b20",
       "count": 1,
       "category": "canonical-source",
@@ -14083,7 +14083,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-model-desk.ts",
-      "contentHash": "972440f7e8202dfe46ac70c7b7f6b1998890b0092cb29bbe796b4ea242e73ac7",
+      "contentHash": "dd97bff6fd879354cd5e1f80e6f83651f0b430057396f6a3f2aea6cac6b96c23",
       "literalHash": "9984b1f37c7c44bd730aca4ded9d5f3eb1d9b43f80b38941d8c5570671bd70c0",
       "count": 1,
       "category": "canonical-source",
@@ -14097,7 +14097,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "43aa8a1e14c970c0e8bf466959bdc560510a67d3f2461228d3bd20a8f53740bb",
+      "contentHash": "ce42c17273264707c86da0967afce63b1828b1c6ca1ed4ab2d3ef42e15711694",
       "literalHash": "2993c39f67dd3b5ef2a4eb8f86692b5fcfd94b8af9f6852c588f9a3b5f235040",
       "count": 1,
       "category": "canonical-source",
@@ -14111,7 +14111,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "43aa8a1e14c970c0e8bf466959bdc560510a67d3f2461228d3bd20a8f53740bb",
+      "contentHash": "ce42c17273264707c86da0967afce63b1828b1c6ca1ed4ab2d3ef42e15711694",
       "literalHash": "1561e3b8c8fd136785b0c1a3d421ce57ce9c9c2c7646eab8dc08f6a08fa58d78",
       "count": 1,
       "category": "canonical-source",
@@ -14125,7 +14125,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "43aa8a1e14c970c0e8bf466959bdc560510a67d3f2461228d3bd20a8f53740bb",
+      "contentHash": "ce42c17273264707c86da0967afce63b1828b1c6ca1ed4ab2d3ef42e15711694",
       "literalHash": "3423fd54aebe768c61583c8e0561ab6e6247ac3411ee5c85cd19a21fe9fd8df6",
       "count": 1,
       "category": "canonical-source",
@@ -14139,7 +14139,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "43aa8a1e14c970c0e8bf466959bdc560510a67d3f2461228d3bd20a8f53740bb",
+      "contentHash": "ce42c17273264707c86da0967afce63b1828b1c6ca1ed4ab2d3ef42e15711694",
       "literalHash": "c160eef18c565bca6adab15330f2a4e229d75fa29efded742c1114a6ca3de590",
       "count": 1,
       "category": "canonical-source",
@@ -14153,7 +14153,7 @@
     },
     {
       "file": "src/lib/ttrpg/open-semantic-model-desk.ts",
-      "contentHash": "43aa8a1e14c970c0e8bf466959bdc560510a67d3f2461228d3bd20a8f53740bb",
+      "contentHash": "ce42c17273264707c86da0967afce63b1828b1c6ca1ed4ab2d3ef42e15711694",
       "literalHash": "0b45b2ef8c7cf7a0a7470f2c506274325d1e34e810fd7dce0b2ea832698bf542",
       "count": 1,
       "category": "canonical-source",
