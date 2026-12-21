@@ -1,8 +1,11 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import { referenceDimensionLabel } from '../../i18n/reference-dimensions'
 /**
  * Phase 28.1 — 分析结果去重、合并与结构化
  *
  * - 维度合并：每个维度聚合所有 chunk 的分析，按 chunk 顺序排列并保留每条来源证据
- * - 角色合并：由 AI 完成（见 buildCharacterMergePrompt / parseCharacterMergeOutput）。
+ * - 角色合并：由 AI 完成（见 reference-derived-durable / parseCharacterMergeOutput）。
  *   原 Phase 28.1 用正则从分析文本抠人名 + 句子切分，准确率低、同一角色会重复，
  *   现按"文本提取一律用 AI 不用正则"原则改为 AI 聚合。
  */
@@ -61,6 +64,7 @@ export interface MergedAnalysisResult {
 export function mergeAnalysisResults(
   chunks: ReferenceChunkAnalysis[],
   isHistorical: boolean,
+  locale?: LangCode,
 ): MergedAnalysisResult {
   const sorted = [...chunks].sort((a, b) => a.chunkIndex - b.chunkIndex)
   const totalChunks = sorted.length
@@ -90,20 +94,20 @@ export function mergeAnalysisResults(
       items.push({
         text,
         sourceLabel: chunk.label
-          ? `块 ${chunk.chunkIndex + 1} · ${chunk.label}`
-          : `块 ${chunk.chunkIndex + 1}`,
+          ? ((p0, p1) => formatProjectCopyText(locale, '/source_17658487a8048e9e22c0b94d', `块 ${p0} · ${p1}`, { p0, p1 }))(`${(chunk.chunkIndex + 1)}`, `${(chunk.label)}`)
+          : ((p0) => formatProjectCopyText(locale, '/source_6fb0b768c3ca4e8e8b63ccc4', `块 ${p0}`, { p0 }))(`${(chunk.chunkIndex + 1)}`),
         chunkIndex: chunk.chunkIndex,
       })
     }
 
     dimensions.push({
       dimension: dim,
-      label: DIMENSION_LABELS[dim],
+      label: locale ? referenceDimensionLabel(locale, dim) : DIMENSION_LABELS[dim],
       items,
     })
   }
 
-  // 角色合并由 AI 完成（见 buildCharacterMergePrompt / parseCharacterMergeOutput），
+  // 角色合并由 AI 完成（见 reference-derived-durable / parseCharacterMergeOutput），
   // 此处不再用正则从分析文本抠人名。characters 留空，由组件触发 AI 聚合后从
   // reference.mergedCharacters 读取展示。
   const characters: MergedCharacterCard[] = []
@@ -122,45 +126,6 @@ export function collectCharacterCraftTexts(chunks: ReferenceChunkAnalysis[]): st
       return `【${label}】\n${text.trim()}`
     })
     .filter(Boolean)
-}
-
-/**
- * 构建「AI 角色卡聚合」prompt。
- * 让 AI 阅读所有分块的人物塑造分析，把同一角色（含不同称呼、不同分块出现）
- * 归并为一张去重后的角色卡，彻底避免正则抠名导致的角色重复。
- */
-export function buildCharacterMergePrompt(
-  title: string,
-  author: string,
-  craftTexts: string[],
-): { system: string; user: string } {
-  const system = `你是一位资深的小说人物分析专家。下面给你的是同一部作品被分成多个文本块后、每一块各自的「人物塑造手法」分析。同一个角色往往会在多个块里出现，也可能用不同的称呼（本名、绰号、身份代称等）指代同一人。
-
-你的任务：把这些分块分析归并成一份**去重后的角色清单**。要求：
-1. 同一个角色（即使在不同块、用不同称呼出现）必须合并成**一条**，绝不能重复列出。
-2. 只保留确有人物塑造分析价值的角色（主角、重要配角、关键反派等），忽略一笔带过、没有塑造手法可言的龙套。
-3. 每个角色给出：统一的角色名（取最常用、最正式的称呼）、角色定位（如主角/反派/配角）、一句话定位、以及综合所有分块后的人物塑造手法分析。
-4. 严格输出纯 JSON，不要任何解释、不要 markdown 代码围栏。`
-
-  const user = `作品：「${title}」 作者：${author || '未知'}
-
-以下是各分块的「人物塑造手法」分析：
-
-${craftTexts.join('\n\n')}
-
-请输出去重合并后的角色清单，格式为 JSON：
-{
-  "characters": [
-    {
-      "name": "角色名",
-      "role": "主角/反派/配角等",
-      "summary": "一句话定位（20 字内）",
-      "analysis": "综合所有分块后的人物塑造手法分析（100-300 字）"
-    }
-  ]
-}`
-
-  return { system, user }
 }
 
 /** 解析 AI 角色聚合输出为 AIMergedCharacter[] */
@@ -203,42 +168,4 @@ export function parseCharacterMergeOutput(raw: string): AIMergedCharacter[] {
     })
   }
   return result
-}
-
-/**
- * 生成 AI 全书总结的 prompt
- */
-export function buildSummaryPrompt(
-  title: string,
-  author: string,
-  merged: MergedAnalysisResult,
-  isHistorical: boolean,
-): { system: string; user: string } {
-  // Legacy pure formatter: keep complete source-labelled evidence.
-  const dimSummaries = merged.dimensions
-    .filter(d => d.items.length > 0)
-    .map(d => {
-      const samples = d.items.map(i => `【${i.sourceLabel}】\n${i.text}`).join('\n')
-      return `【${d.label}】\n${samples}`
-    })
-    .join('\n\n')
-
-  const system = isHistorical
-    ? `你是一位历史文献分析专家。请根据以下分块分析的汇总，为这部历史资料撰写一份精炼的全书总结。每个维度 100-200 字，重点提炼可直接用于小说创作的时代细节和考证要点。输出纯 JSON。`
-    : `你是一位资深文学评论家。请根据以下分块分析的汇总，为这部小说撰写一份精炼的全书总结。每个维度 100-200 字，重点提炼最核心的创作方法论和值得学习的技巧。输出纯 JSON。`
-
-  const dimKeys = merged.dimensions.filter(d => d.items.length > 0).map(d => d.dimension)
-
-  const user = `作品：「${title}」 作者：${author || '未知'}
-
-以下是各维度的分块分析汇总：
-
-${dimSummaries}
-
-请为以上每个维度输出一段 100-200 字的精炼总结，格式为 JSON：
-{
-${dimKeys.map(k => `  "${k}": "（该维度的全书总结）"`).join(',\n')}
-}`
-
-  return { system, user }
 }

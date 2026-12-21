@@ -610,12 +610,12 @@
     },
     {
       "file": "src/lib/reference-analysis/content-skill.ts",
-      "sha256": "dba069442e75a45a9cba5ef87a78347fb3d4bba4b67b8b345ccf463de78ace54",
+      "sha256": "0452684c49dee05563ba29da31ead035fec60c691c104587b09570b521c17c87",
       "matches": [
         [
-          23,
-          1639,
-          2154,
+          2,
+          136,
+          651,
           "reference-canon",
           "REFERENCE_APPLICATION_SKILL",
           "9c14c69d5ceb5950c4e196a6033beb5f1fbe0ea5300f4974742d221e9945ba56"

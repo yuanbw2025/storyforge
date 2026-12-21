@@ -1,0 +1,30 @@
+{
+  "schema": "storyforge.i18n.reference-character-samples.v1",
+  "roles": {
+    "chunk-receipt": "ReferenceDerivedBaselineV1 stores formatted sample and character evidence with the original block ordinal and label. Durable input hashes and consumed offsets are recomputed against that data. AnalysisReportViewer gets localized sourceLabel from mergeAnalysisResults separately from the recorded samples."
+  },
+  "files": [
+    {
+      "file": "src/lib/reference-analysis/merge-analysis.ts",
+      "sha256": "3b5b5421c9b6a590a3c7072313f867c78111e69d598fe7b89fb9d667a8329cbc",
+      "matches": [
+        [
+          125,
+          3882,
+          3918,
+          "chunk-receipt",
+          "ConditionalExpression",
+          "17658487a8048e9e22c0b94d330d369be01603ffbbafe38bf6988d75666ca7b9"
+        ],
+        [
+          125,
+          3921,
+          3944,
+          "chunk-receipt",
+          "ConditionalExpression",
+          "6fb0b768c3ca4e8e8b63ccc4b04149fac1b8432df6c1e8a6dfd3180fa5bbdd85"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { openImportBlobTextSourceV1 } from '../import/blob-text-source'
 import type { ReferenceSourceChunkPlanV1, ReferenceSourceReaderV1 } from './source-storage'
@@ -7,6 +9,7 @@ import type { ReferenceSourceChunkPlanV1, ReferenceSourceReaderV1 } from './sour
 const WINDOW_CHARS = 512 * 1024
 
 export async function planReferenceUploadSourceV1(blob: Blob, options: {
+  locale?: LangCode
   signal?: AbortSignal
   onProgress?: (readBytes: number, totalBytes: number) => void
 } = {}) {
@@ -23,7 +26,7 @@ export async function planReferenceUploadSourceV1(blob: Blob, options: {
       if (boundary === '\r\n' || (lead >= 0xd800 && lead <= 0xdbff && tail >= 0xdc00 && tail <= 0xdfff)) endChar--
     }
     chunks.push({ index: chunks.length, startChar, endChar, charCount: endChar - startChar,
-      label: `第 ${chunks.length + 1} 块` })
+      label: ((p0) => formatProjectCopyText(options.locale, '/source_175d1d687a707a5c3eea3bb8', `第 ${p0} 块`, { p0 }))(`${(chunks.length + 1)}`) })
     startChar = endChar
   }
   const sourceReader: ReferenceSourceReaderV1 = {
