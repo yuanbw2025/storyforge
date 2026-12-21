@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { LangCode } from '../../i18n/catalog'
 import { captureOutlineRequestInstructionsV1 } from '../outline/prompt-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -237,7 +238,7 @@ async function runOutlineBatch(options: BatchOutlineOptions & { work: Work }, sc
       currentVolumeTitle: volume.title,
       parsedChapters: [],
       completedVolumes: index,
-      stage: `正在生成「${volume.title}」的章节大纲...`,
+      stage: getProjectCopy().text('/source_fb7eda2f246c4a4857e70b41', { p0: `${(volume.title)}` }),
     })
 
     let trace: OutlineGenerationTraceV1 | null = null
@@ -327,7 +328,7 @@ async function runOutlineBatch(options: BatchOutlineOptions & { work: Work }, sc
         currentVolumeTitle: volume.title,
         parsedChapters: parsed,
         completedVolumes: index + 1,
-        stage: `「${volume.title}」完成，生成了 ${parsed.length} 章`,
+        stage: getProjectCopy().text('/source_5818cc77ddf3fc5f33f97bbf', { p0: `${(volume.title)}`, p1: parsed.length }),
       })
       if (signal?.aborted) {
         await finalizeFailedTrace({
@@ -363,7 +364,7 @@ async function runOutlineBatch(options: BatchOutlineOptions & { work: Work }, sc
         currentVolumeTitle: volume.title,
         parsedChapters: [],
         completedVolumes: index + 1,
-        stage: `「${volume.title}」生成失败，已保留诊断并跳过`,
+        stage: getProjectCopy().text('/source_2678f73761bb9229ac1d6707', { p0: `${(volume.title)}` }),
       })
     }
   }

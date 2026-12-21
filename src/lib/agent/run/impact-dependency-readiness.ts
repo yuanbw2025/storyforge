@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { ImpactRemediationItemV1 } from '../../consistency/impact-remediation-plan'
@@ -86,27 +87,27 @@ export async function resolveImpactDependencyReadinessV1(input: {
   const blockers: string[] = []
   const targetReview = reviewByItem.get(input.item.id)
   if (targetReview?.output.decision === 'acknowledged') {
-    blockers.push(`目标 ${input.item.id} 已由作者确认，无需创建生成式 child。`)
+    blockers.push(getProjectCopy().text('/source_2c76664c86e6f5e69535af56', { p0: `${(input.item.id)}` }))
   } else if (targetReview?.output.decision === 'needs-manual-action') {
-    blockers.push(`目标 ${input.item.id} 已标记为需人工处理，必须先走可信修正与 replan。`)
+    blockers.push(getProjectCopy().text('/source_56262d17b2e1fe6df2de7e84', { p0: `${(input.item.id)}` }))
   }
   for (const nodeId of [...new Set(input.item.dependencyNodeIds)].sort()) {
     const dependency = itemByNode.get(nodeId)
     if (!dependency) {
-      blockers.push(`直接依赖 ${nodeId} 未映射到 H57 当前计划。`)
+      blockers.push(getProjectCopy().text('/source_578f9f63174e7b9f7443d30a', { p0: `${(nodeId)}` }))
       continue
     }
     if (dependency.mode !== 'author-confirmed') {
-      blockers.push(`直接依赖 ${dependency.id} 必须先完成确定性重建证明。`)
+      blockers.push(getProjectCopy().text('/source_8b165c667da585c4a54525ef', { p0: `${(dependency.id)}` }))
       continue
     }
     const review = reviewByItem.get(dependency.id)
     if (!review) {
-      blockers.push(`直接依赖 ${dependency.id} 尚无作者复核回执。`)
+      blockers.push(getProjectCopy().text('/source_2d9c9d6ac46da49e7e2aa930', { p0: `${(dependency.id)}` }))
       continue
     }
     if (review.output.decision !== 'acknowledged') {
-      blockers.push(`直接依赖 ${dependency.id} 仍标记为需人工处理。`)
+      blockers.push(getProjectCopy().text('/source_aed23fc0ff154ad5a0e8c10d', { p0: `${(dependency.id)}` }))
       continue
     }
     proofs.push({

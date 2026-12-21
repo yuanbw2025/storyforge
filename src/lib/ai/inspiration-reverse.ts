@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 /**
  * Phase 26.4 — 灵感反推
  *
@@ -164,7 +165,7 @@ export function parseReverseMultiWorldOutput(output: string): ReverseMultiWorldR
     }
     const worlds: ReverseWorld[] = Array.isArray(p.worlds)
       ? p.worlds.map((w: Record<string, unknown>): ReverseWorld => ({
-          name: asText(w.name) || '未命名世界',
+          name: asText(w.name) || getProjectCopy().text('/source_a82be9187087a2c48960a36f'),
           type: VALID_WG_TYPES.includes(w.type as WorldGroupType) ? (w.type as WorldGroupType) : 'traversal',
           worldOrigin: asText(w.worldOrigin),
           powerHierarchy: asText(w.powerHierarchy),

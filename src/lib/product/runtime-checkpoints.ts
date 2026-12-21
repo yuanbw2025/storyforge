@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import { db } from "../db/schema";
@@ -153,7 +154,7 @@ export async function createProductRuntimeCheckpoint(input: {
         throw new SfProjectCopyError('/source_1e648096932b5e882ca6b6f8', "检查点序号不是可重放的会话事件边界。");
       }
       const stateJson = JSON.stringify(state);
-      const name = input.name.trim() || `检查点 ${throughSequence}`;
+      const name = input.name.trim() || getProjectCopy().text('/source_9cc534c84621e7a7ed2a49da', { p0: `${(throughSequence)}` });
       if (name.length > 200) throw new SfProjectCopyError('/source_82c8939719fe27c801fb8dcf', "检查点名称不能超过 200 个字符。");
       const createdAt = input.createdAt ?? Date.now();
       if (!Number.isSafeInteger(createdAt) || createdAt < 0) {
@@ -253,7 +254,7 @@ export async function recoverProductRuntimeCheckpointFromEventsV1(
   if (!Number.isInteger(damaged.throughSequence) || damaged.throughSequence < 0 || damaged.throughSequence > latestSequence) {
     throw new SfProjectCopyError('/source_bacd062590febd7bf9cd8fb0', "损坏检查点序号超出可恢复事件范围。");
   }
-  const recoveryName = `恢复 #${checkpointId} · ${damaged.name}`.slice(0, 200);
+  const recoveryName = getProjectCopy().text('/source_704c5dfdb51961c3fe91eedc', { p0: `${(checkpointId)}`, p1: `${(damaged.name)}` }).slice(0, 200);
   const candidates = (await db.productRuntimeCheckpoints
     .where("sessionId").equals(session.id!).toArray())
     .filter(row => row.id !== checkpointId && row.throughSequence <= damaged.throughSequence)

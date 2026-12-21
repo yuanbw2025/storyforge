@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { SPECIAL_NOVEL_CHAPTER_LABELS } from './volume-detector'
 
@@ -52,7 +53,7 @@ export function chunkDocument(text: string, opts: ChunkOptions = {}): ChunkPlan[
       startChar: 0,
       endChar: text.length,
       charCount: text.length,
-      label: '全文',
+      label: getProjectCopy().text('/source_77d5da80683b528ce14bc998'),
       text,
     }]
   }
@@ -82,9 +83,9 @@ export function splitDocumentChapters(text: string, options: { fullTextLabel?: s
     const latin = findChapterBoundaries(text, /^[^\S\r\n]*(?:#{1,6}[ \t]+)?(?:chapter|chapitre|kapitel|capitolo|cap[ií]tulo)[ \t]+(?:[0-9]+|[IVXLCDM]+)(?:[ \t]+[^\r\n]{0,200}|[ \t]*[.:—–-][^\r\n]{0,200}|[ \t]*)$/gim)
     headings.push(...latin);headings.sort((a,b)=>a.start-b.start)
   }
-  if (!headings.length) return [{ index: 0, startChar: 0, endChar: text.length, charCount: text.length, label: options.fullTextLabel??'全文', text }]
+  if (!headings.length) return [{ index: 0, startChar: 0, endChar: text.length, charCount: text.length, label: options.fullTextLabel??getProjectCopy().text('/source_77d5da80683b528ce14bc998'), text }]
   const starts = headings.map(heading => ({ ...heading }))
-  if (text.slice(0, starts[0].start).trim()) starts.unshift({ start: 0, title: options.prefaceLabel??'前言' })
+  if (text.slice(0, starts[0].start).trim()) starts.unshift({ start: 0, title: options.prefaceLabel??getProjectCopy().text('/source_1019730aab6b64f31626a00e') })
   else starts[0].start = 0
   return starts.map((heading, index) => {
     const endChar = starts[index + 1]?.start ?? text.length
@@ -124,7 +125,7 @@ function chunkByChapters(
   const chunks: ChunkPlan[] = []
   let bufStart = preface ? 0 : chapters[0].start
   let bufEnd = bufStart
-  let bufLabels: string[] = preface ? ['（前言）'] : []
+  let bufLabels: string[] = preface ? [getProjectCopy().text('/source_300f55dfa24874e2062f6712')] : []
 
   const flush = () => {
     if (bufEnd <= bufStart) return
@@ -135,7 +136,7 @@ function chunkByChapters(
       endChar: bufEnd,
       charCount: slice.length,
       label: bufLabels.length > 3
-        ? `${bufLabels[0]} … ${bufLabels[bufLabels.length - 1]}（共 ${bufLabels.length} 节）`
+        ? getProjectCopy().text('/source_61ba9d20a46eedc8d785e98e', { p0: `${(bufLabels[0])}`, p1: `${(bufLabels[bufLabels.length - 1])}`, p2: bufLabels.length })
         : bufLabels.join(' · '),
       text: slice,
     })
@@ -175,7 +176,7 @@ function chunkByParagraphs(text: string, target: number): ChunkPlan[] {
       startChar: from,
       endChar: to,
       charCount: slice.length,
-      label: `段落 ${chunks.length + 1}`,
+      label: getProjectCopy().text('/source_a59a343191791b3f931956bb', { p0: `${(chunks.length + 1)}` }),
       text: slice,
     })
   }
@@ -205,7 +206,7 @@ function chunkByCharacters(text: string, target: number, overlap: number): Chunk
       startChar: pos,
       endChar: end,
       charCount: slice.length,
-      label: `区段 ${chunks.length + 1}`,
+      label: getProjectCopy().text('/source_f555d671b79a90c22f0ef11a', { p0: `${(chunks.length + 1)}` }),
       text: slice,
     })
     if (end >= text.length) break
@@ -255,7 +256,7 @@ export function planAdaptiveDocumentParseChunksV1(
   const upperTotal = text.length
   const make = (startChar: number, endChar: number, index: number): ChunkPlan => ({
     index, startChar, endChar, charCount: endChar - startChar,
-    label: `区段 ${index + 1}`, text: text.slice(startChar, endChar),
+    label: getProjectCopy().text('/source_f555d671b79a90c22f0ef11a', { p0: `${(index + 1)}` }), text: text.slice(startChar, endChar),
   })
   if (!fits(make(0, 0, 0), upperTotal)) throw new SfProjectCopyError("/source_aaf956a992e9b9d7ef2f11ef", '文档解析的完整空请求框架已超预算，不能通过缩小原文解决。')
   const safeEnd = (end: number): number => {

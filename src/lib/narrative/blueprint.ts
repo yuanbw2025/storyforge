@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { parseStages } from '../types/story-arc'
@@ -255,7 +256,7 @@ export async function createStarterNarrativeModule(input: {
       moduleId: module.id!,
       key: 'entry',
       kind: 'entry',
-      title: `${input.title.trim()} · 入口`,
+      title: getProjectCopy().text('/source_0563100cd7ffba4da0ca360e', { p0: `${(input.title.trim())}` }),
       successorKeys: ['ending'],
       order: 0,
     })
@@ -264,7 +265,7 @@ export async function createStarterNarrativeModule(input: {
       moduleId: module.id!,
       key: 'ending',
       kind: 'ending',
-      title: input.kind === 'free' ? '结束本次探索' : `${input.title.trim()} · 结局`,
+      title: input.kind === 'free' ? getProjectCopy().text('/source_99b173f3f85515da4ce5db76') : getProjectCopy().text('/source_e08587a03763c08348dc4c3a', { p0: `${(input.title.trim())}` }),
       order: 1,
     })
     const created = await db.narrativeModules.get(module.id!)

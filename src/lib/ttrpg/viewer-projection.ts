@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError, joinProjectCopyMessages } from "../../i18n/project-copy-value"
 import type {
@@ -796,7 +797,7 @@ export function createTtrpgViewerProjectionV1(input: {
         ...structuredClone(completeSheet.identity),
         background: privateFieldsVisible
           ? completeSheet.identity.background
-          : "仅该角色与主持人可见",
+          : getProjectCopy().text('/source_340a4b5752f7cba6ce8648f8'),
         personalityTraits: privateFieldsVisible
           ? structuredClone(completeSheet.identity.personalityTraits)
           : [],
@@ -817,10 +818,10 @@ export function createTtrpgViewerProjectionV1(input: {
           : [],
         shortTermGoal: privateFieldsVisible
           ? completeSheet.identity.shortTermGoal
-          : "仅该角色与主持人可见",
+          : getProjectCopy().text('/source_340a4b5752f7cba6ce8648f8'),
         longTermGoal: privateFieldsVisible
           ? completeSheet.identity.longTermGoal
-          : "仅该角色与主持人可见",
+          : getProjectCopy().text('/source_340a4b5752f7cba6ce8648f8'),
         privateKnowledge: privateFieldsVisible
           ? structuredClone(completeSheet.identity.privateKnowledge)
           : [],
@@ -829,8 +830,8 @@ export function createTtrpgViewerProjectionV1(input: {
           : [],
         portrayal: privateFieldsVisible
           ? completeSheet.identity.portrayal
-          : "由该角色操作者控制",
-        voice: privateFieldsVisible ? completeSheet.identity.voice : "未公开",
+          : getProjectCopy().text('/source_caf45d20677af438f07aa3d3'),
+        voice: privateFieldsVisible ? completeSheet.identity.voice : getProjectCopy().text('/source_abcd7f6085638921a934af72'),
         sampleLines: privateFieldsVisible
           ? structuredClone(completeSheet.identity.sampleLines)
           : [],
@@ -889,7 +890,7 @@ export function createTtrpgViewerProjectionV1(input: {
         ...structuredClone(completeSheet.authoring),
         rationale: privateFieldsVisible
           ? completeSheet.authoring.rationale
-          : "机械权限已经冻结 RulePack 校验。",
+          : getProjectCopy().text('/source_5943cf802472c17ff0a7f89d'),
         sourceRefs: privateFieldsVisible
           ? structuredClone(completeSheet.authoring.sourceRefs)
           : [],
@@ -1329,7 +1330,7 @@ export function createTtrpgViewerProjectionV1(input: {
           input.role === "gm" || visibleConclusionKeys.has(conclusionKey)
             ? (input.campaign.clues.find(
                 (clue) => clue.conclusionKey === conclusionKey,
-              )?.title ?? "已确认结论")
+              )?.title ?? getProjectCopy().text('/source_3943b6b41bf5f46fdff26b08'))
             : null,
         discovered:
           input.role === "gm"
@@ -1411,7 +1412,7 @@ export function createTtrpgViewerProjectionV1(input: {
             };
           });
   const actorName = (key: string | null) => key == null
-    ? "无"
+    ? getProjectCopy().text('/source_764b0851069b349e4069086c')
     : (input.state.entities[key]?.name ?? key);
   const campaignSessions = input.state.ttrpg?.campaign?.playSessions ?? [];
   const recapSession = campaignSessions.find(session => (

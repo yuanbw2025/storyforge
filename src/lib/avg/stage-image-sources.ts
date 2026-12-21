@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { FrozenRuntimeMediaAssetV2, ProductBuildRecordV1, WorkspaceScope } from '../types'
@@ -76,7 +77,7 @@ export async function prepareAvgInheritedStageDraftV1(input:{scope:WorkspaceScop
       if(!await assertRecordInScope(input.scope,'productBuildArtifacts',matches[0],{owner:'work'}))throw new SfProjectCopyError("/source_5396f34abf0b15c4e8202b25", '[avg-media] 旧演出来源跨作品')
       const image=await prepareAvgAdoptedGeneratedImageV2({scope:input.scope,choiceId:matches[0].id!})
       if(image.referenceOnly||image.sourceWorldContentHash!==input.worldContentHash)throw new SfProjectCopyError("/source_742df488a172410715e732b4", '[avg-media] 不能把参考图或其他世界来源自动提升为演出图')
-      entries.push({assetKey:asset.assetKey,source:image.source,declaration:'在此编辑草稿中保留准确旧图；待本版本作者核对演出、用途与来源后确认采用'})
+      entries.push({assetKey:asset.assetKey,source:image.source,declaration:getProjectCopy().text('/source_1e3377211c34020b1931f6a6')})
     }else{
       // A rejected/revised author review invalidates its old choice while the
       // editable layout remains. Retain an exact producer-proved placeholder

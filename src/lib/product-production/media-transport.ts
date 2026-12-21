@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -481,7 +482,7 @@ export function inspectAuthoredImagePackConfigurationV1(input: {
   const manifestUrl = input.manifestUrl === undefined ? configuredAuthoredImagePackUrlV1() : input.manifestUrl
   if (!manifestUrl) return {
     configured: false, ready: false, manifestPath: null,
-    issue: '当前部署未绑定作者媒资包。',
+    issue: getProjectCopy().text('/source_37274382ea1857ba626a0961'),
   }
   try {
     const environment = input.environment
@@ -491,7 +492,7 @@ export function inspectAuthoredImagePackConfigurationV1(input: {
   } catch (cause) {
     return {
       configured: true, ready: false, manifestPath: null,
-      issue: cause instanceof Error ? cause.message : '作者媒资包配置无效。',
+      issue: cause instanceof Error ? cause.message : getProjectCopy().text('/source_c6e84c7f9ce6eef483ab7ba7'),
     }
   }
 }

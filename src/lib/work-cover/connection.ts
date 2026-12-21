@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { getAIConfigPresetApiKeyV1, readPersistedAIConfigPresetV1, useAIConfigStore, WORK_COVER_PRESET_KEY_V1 } from '../../stores/ai-config'
 import { workCoverAgnesBaseV1 } from './image-recipes'
@@ -18,6 +19,6 @@ export function readWorkCoverConnectionV1(): CoverImageConnectionV1 {
 
 export function workCoverConnectionLabelV1(): string {
   const connection = readWorkCoverConnectionV1()
-  const name = readPersistedAIConfigPresetV1(connection.presetId)?.name ?? '图片连接'
-  return `${name} · ${connection.imageModel} · 单张，费用未知`
+  const name = readPersistedAIConfigPresetV1(connection.presetId)?.name ?? getProjectCopy().text('/source_b4f34a3faa8e4f7f03397629')
+  return getProjectCopy().text('/source_e77dbf0c94b82fab9b517658', { p0: `${(name)}`, p1: `${(connection.imageModel)}` })
 }

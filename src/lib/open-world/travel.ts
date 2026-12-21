@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { cloneActionReason } from './action-reason'
 import type { TextOpenWorldActionUnavailableReasonV1, TextOpenWorldSessionProjectionV1 } from '../types'
 import { createTextOpenWorldActionRegistryV1 } from './action-registry'
@@ -104,7 +105,7 @@ function fastOptions(dependencies: ReturnType<typeof projectionDependencies>): T
         ? []
         : projectedAction.unavailableReasons.length
           ? projectedAction.unavailableReasons.map(cloneActionReason)
-          : [{ code: 'route-closed' as const, message: '当前没有通往该地点的开放路线。', conditionKey: null }]
+          : [{ code: 'route-closed' as const, message: getProjectCopy().text('/source_ad5c3a009b143e329665d676'), conditionKey: null }]
       return {
         actionKey: projectedAction.action.key,
         fastTravelPointKey: point.key,

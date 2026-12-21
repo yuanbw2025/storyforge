@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { db } from '../db/schema'
 import { createProductRuntimeCheckpoint, hashProductRuntimeStateV1, readProductRuntimeState } from '../product/runtime-core'
 import type { ProductRuntimeSession } from '../types'
@@ -14,5 +15,5 @@ export async function ensureAvgAutomaticCheckpointV1(sessionId: number, authorit
   if (existing) return
   const authorization = authority && { commandId: authority.commandId, assertCurrent: authority.assertCurrent,
     expectedStateHash: await hashProductRuntimeStateV1(state) }
-  await createProductRuntimeCheckpoint({ sessionId, name: `自动 · ${node.title}`, throughSequence: state.lastSequence }, authorization)
+  await createProductRuntimeCheckpoint({ sessionId, name: getProjectCopy().text('/source_587d621f0259a5feb28938bf', { p0: `${(node.title)}` }), throughSequence: state.lastSequence }, authorization)
 }

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 /**
  * 状态候选解析器 — 整理本章共用链路使用。
  * 正式请求由 chapter-organization 构建；旧独立模型提示词入口已下线。
@@ -30,7 +31,7 @@ export function parseStateDiffs(raw: string, allowedCharacterNames: string[] = [
   const arrEnd = jsonStr.lastIndexOf(']')
   if (arrStart === -1 || arrEnd === -1 || arrEnd <= arrStart) {
     console.warn('[StateExtract] 未找到 JSON 数组:', jsonStr.slice(0, 200))
-    return { diffs: [], error: '未能从 AI 输出中解析到 JSON 数组' }
+    return { diffs: [], error: getProjectCopy().text('/source_e219546a7366623484931e30') }
   }
 
   jsonStr = jsonStr.slice(arrStart, arrEnd + 1)
@@ -39,7 +40,7 @@ export function parseStateDiffs(raw: string, allowedCharacterNames: string[] = [
     const parsed = JSON.parse(jsonStr)
     if (!Array.isArray(parsed)) {
       console.error('[StateExtract] 解析结果不是数组:', typeof parsed)
-      return { diffs: [], error: '解析结果不是数组' }
+      return { diffs: [], error: getProjectCopy().text('/source_52838c3ad8451cfe8e0a3503') }
     }
 
     // 验证每个 item 的必要字段
@@ -75,6 +76,6 @@ export function parseStateDiffs(raw: string, allowedCharacterNames: string[] = [
     } catch {
       // 修复也失败了
     }
-    return { diffs: [], error: `JSON 解析失败：${(err as Error).message}` }
+    return { diffs: [], error: getProjectCopy().text('/source_a6b445b094734b540b7456ab', { p0: `${((err as Error).message)}` }) }
   }
 }

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
@@ -460,13 +461,13 @@ export async function completeReferenceAnalysisRun(
       status: 'failed',
       completedChunks: 0,
       progress: 0,
-      error: error || '没有可用分析结果',
+      error: error || getProjectCopy().text('/source_9fa824fa671fa12367a8675e'),
       completedAt: Date.now(),
     }, transaction)
     const active = await getActiveReferenceAnalysisRun(run.referenceId, transaction)
     if (!active) await patchReferenceActiveProjection(run.referenceId, {
       analysisStatus: 'failed',
-      analysisError: error || '没有可用分析结果',
+      analysisError: error || getProjectCopy().text('/source_9fa824fa671fa12367a8675e'),
       analysisProgress: 0,
     }, transaction)
     return 'failed'

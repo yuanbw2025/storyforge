@@ -55,7 +55,7 @@
     },
     {
       "path": "src/lib/ai/prompt-template-exchange.ts",
-      "sha256": "b79e978c8472795370a86e56ed0f5765167ea86200549cb9136aaa3b05e9720a"
+      "sha256": "df8c3c04e9de7becc159d7ccf3260adab3ccd05dbd839b12d8bc4096ce0362f0"
     },
     {
       "path": "src/lib/ai/world-generation-request-text.ts",
@@ -416,8 +416,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1464,
-      "end": 1471,
+      "start": 1529,
+      "end": 1536,
       "sourceHash": "1b372af47add1660bdb60a68fcf4785f6378108c191c4c3b5ad1f44ffde8dd25",
       "view": "exchange",
       "id": "object",
@@ -428,8 +428,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1491,
-      "end": 1497,
+      "start": 1556,
+      "end": 1562,
       "sourceHash": "0f79064ffe34cb3fff0766f1d562b84d844e234572c142c90e1210cb3e76d473",
       "view": "exchange",
       "id": "unknownField",
@@ -440,8 +440,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1511,
-      "end": 1519,
+      "start": 1576,
+      "end": 1584,
       "sourceHash": "3c17ffab477a822f6fef0920e0ab1b14672dea83ed68c9093b74e42db24d2007",
       "view": "exchange",
       "id": "string",
@@ -452,8 +452,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1534,
-      "end": 1542,
+      "start": 1599,
+      "end": 1607,
       "sourceHash": "6fc81ffd50c45e3d9326aa6ca1016ff3059fc624984670145ef61ba2202dbd14",
       "view": "exchange",
       "id": "boolean",
@@ -464,8 +464,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1562,
-      "end": 1571,
+      "start": 1627,
+      "end": 1636,
       "sourceHash": "b1fc54e00e2b3fa1972351e4e2b268871d01be3c09d8c50f4ef2b503477efd73",
       "view": "exchange",
       "id": "finiteNumber",
@@ -476,8 +476,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1594,
-      "end": 1602,
+      "start": 1659,
+      "end": 1667,
       "sourceHash": "294819197917edabf1ebb444307d3c400697e01e1c3dc7402dd5c5cd72fee654",
       "view": "exchange",
       "id": "positiveInteger",
@@ -488,8 +488,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1619,
-      "end": 1630,
+      "start": 1684,
+      "end": 1695,
       "sourceHash": "8bdc71b01a514d0731c6316444a0f933445e5780fbc3ee61670baa787aa1f59b",
       "view": "exchange",
       "id": "timestamp",
@@ -500,8 +500,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1643,
-      "end": 1650,
+      "start": 1708,
+      "end": 1715,
       "sourceHash": "4c0c3a0228efde00e6520311007f9fe0c3c8b57f8067f27607b37c193f816ef2",
       "view": "exchange",
       "id": "array",
@@ -512,8 +512,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1674,
-      "end": 1681,
+      "start": 1739,
+      "end": 1746,
       "sourceHash": "a634d29223a770111e21ff799a4c722bcd3327962a989de579b74844a7ff00f6",
       "view": "exchange",
       "id": "unsupportedValue",
@@ -524,8 +524,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1701,
-      "end": 1716,
+      "start": 1766,
+      "end": 1781,
       "sourceHash": "f3bf6956043463e82c6246777ac525c0c875be6e6fd8e3eabcfe589e7f436bd4",
       "view": "exchange",
       "id": "parameterKey",
@@ -536,8 +536,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1733,
-      "end": 1748,
+      "start": 1798,
+      "end": 1813,
       "sourceHash": "318c96ff8895022f88643c0e13597edaa84ed2976edbb2b23d2fd261399aba97",
       "view": "exchange",
       "id": "primitive",
@@ -548,8 +548,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1761,
-      "end": 1775,
+      "start": 1826,
+      "end": 1840,
       "sourceHash": "7baee05bd1abb4c2e12fe880706809cb38afc8d6e2e459aa317d490002831c74",
       "view": "exchange",
       "id": "range",
@@ -560,8 +560,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1791,
-      "end": 1798,
+      "start": 1856,
+      "end": 1863,
       "sourceHash": "58de8df6867864d1a97db5cd9ecdb42d8486c735e795d19c1a183950144e7fec",
       "view": "exchange",
       "id": "positive",
@@ -572,8 +572,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1812,
-      "end": 1826,
+      "start": 1877,
+      "end": 1891,
       "sourceHash": "8983ddad901cfb62052835f32771edb95ef41477d3e94c34b5c7e34bc1f8af55",
       "view": "exchange",
       "id": "rating",
@@ -584,8 +584,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1843,
-      "end": 1862,
+      "start": 1908,
+      "end": 1927,
       "sourceHash": "e3f042febb1e0b563d5740e49eb4a3112abee84d03df12be454c47226f900783",
       "view": "exchange",
       "id": "maxTokens",
@@ -596,8 +596,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1881,
-      "end": 1895,
+      "start": 1946,
+      "end": 1960,
       "sourceHash": "6955667529d2391da31ffcb58380018a4bdf2fdd0eba0f05b259c398d8e8af3b",
       "view": "exchange",
       "id": "temperature",
@@ -608,8 +608,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1909,
-      "end": 1922,
+      "start": 1974,
+      "end": 1987,
       "sourceHash": "9c4d1f51a24bad7af5a2052fe8eb05133bf7fc0891a145514720e361898770b1",
       "view": "exchange",
       "id": "format",
@@ -620,8 +620,8 @@
     },
     {
       "file": "src/lib/ai/prompt-template-exchange.ts",
-      "start": 1937,
-      "end": 1945,
+      "start": 2002,
+      "end": 2010,
       "sourceHash": "f3d2cba650f79cca8deabc6d53ac6a36dd2edbdeef4fb94ec69c5aa6f6d4e249",
       "view": "exchange",
       "id": "version",
