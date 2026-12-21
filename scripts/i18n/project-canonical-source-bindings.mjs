@@ -215,7 +215,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "src/lib/open-world/creator-artifact-governance.ts",
-      "sha256": "4104da307083fcc80f9b7be1a5123df4037cb5b7b03f5995f579d421b33d8ae2"
+      "sha256": "df28fc247e70af2a4b69a2c95dc2d78ac6790bf59fd627a49189e49c09f22670"
     }
   ],
   "worldRules": [

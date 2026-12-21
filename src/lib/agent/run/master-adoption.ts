@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError } from '../../../i18n/project-copy-value'
 import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
@@ -857,14 +858,14 @@ export async function isMasterAgentCandidateBusinessStateMatchingV1(
   return businessAlreadyMatches(input, candidate)
 }
 
-class MasterRecoveryStaleError extends Error {}
+class MasterRecoveryStaleError extends ProjectCopyDiagnosticError {}
 
 async function readOutlineRecoveryPlan(input: MasterAgentCandidateAdoptionRefV1, candidate: MasterAgentDurableCandidateV1) {
   if (!isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError("/source_444ccc84e29adf3ec32c2fe7", '大纲恢复需要作品作用域。')
   const mode = candidate.payload.outlineMode
   const base = candidate.payload.baseSnapshot as OutlineCopilotSnapshot
   if (!mode || !base || !Number.isInteger(base.startingOrder) || base.startingOrder < 0
-    || typeof base.serialized !== 'string') throw new MasterRecoveryStaleError('大纲候选缺少可恢复的冻结基线，已过期。')
+    || typeof base.serialized !== 'string') throw new MasterRecoveryStaleError(new ProjectCopyText('/source_1c60f514a869a2e26f9ed617', '大纲候选缺少可恢复的冻结基线，已过期。'))
   const items = parseOutlineCandidateDraft(candidate.draft)
   const parentId = mode === 'volumes' ? null : (candidate.payload.outlineParentId ?? null)
   const type = mode === 'volumes' ? 'volume' as const : 'chapter' as const
@@ -882,7 +883,7 @@ async function readOutlineRecoveryPlan(input: MasterAgentCandidateAdoptionRefV1,
     }
     const [row] = occupants
     if (occupants.length !== 1 || row.id == null || row.title !== item.title || row.summary !== item.summary) {
-      throw new MasterRecoveryStaleError('大纲目标标题、摘要或顺序已变化，停止补写过期候选。')
+      throw new MasterRecoveryStaleError(new ProjectCopyText('/source_505d4a6ba74d7519f798f8de', '大纲目标标题、摘要或顺序已变化，停止补写过期候选。'))
     }
     matched.add(row.id)
   }
@@ -914,7 +915,7 @@ async function repairPartialOutlineAdoption(
       ({ id, parentId, type, title, summary, order, worldGroupId: worldGroupId ?? null, updatedAt }))
     .sort((left, right) => (left.id ?? 0) - (right.id ?? 0))
   if (canonicalStringify(withoutOwnAdditions) !== canonicalStringify(JSON.parse(plan.base.serialized))) {
-    throw new MasterRecoveryStaleError('冻结大纲来源或目标顺序已变化，停止补写过期候选。')
+    throw new MasterRecoveryStaleError(new ProjectCopyText('/source_172165f79b44b19893b7937c', '冻结大纲来源或目标顺序已变化，停止补写过期候选。'))
   }
   try {
     if (candidate.payload.contentRevision) {
@@ -923,7 +924,7 @@ async function repairPartialOutlineAdoption(
       const ownRows = plan.rows.filter(row => row.id != null && plan.matched.has(row.id))
       const additions = await Dexie.waitFor(Promise.all(ownRows.map(async row => {
         if (!started || row.createdAt < started.createdAt || row.updatedAt !== row.createdAt || !row.ragDocumentId) {
-          throw new MasterRecoveryStaleError('已有大纲行缺少精确写入证据，候选已过期。')
+          throw new MasterRecoveryStaleError(new ProjectCopyText('/source_00917560fffc8d9551bba3d4', '已有大纲行缺少精确写入证据，候选已过期。'))
         }
         return { id: row.id!, resourceUid: row.ragDocumentId, contentHash: await hashCanonicalValue(row) }
       })))
@@ -1033,7 +1034,7 @@ export async function recoverPendingMasterAgentAdoptionsV1(
             }
             if (!await businessAlreadyMatches(ref, pending)) {
               if (pending.payload.outlineMode) {
-                if (!before) throw new MasterRecoveryStaleError('大纲目标已变化，不能补写过期候选。')
+                if (!before) throw new MasterRecoveryStaleError(new ProjectCopyText('/source_6d5383b13aaece630412abb6', '大纲目标已变化，不能补写过期候选。'))
                 try {
                   await assertWorkspaceContentRevisionFreshV1(before, revisionScope)
                 } catch (error) {

@@ -1,3 +1,4 @@
+import { projectCopyParts } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError, joinProjectCopyMessages, projectCopyErrorMessage } from "../../i18n/project-copy-value"
@@ -398,7 +399,7 @@ function parseAdventureContentV2(source: Record<string, unknown>): AdventureCont
   const rawConditions = Array.isArray(source.conditions) ? source.conditions.map(item => record(item, new SfProjectCopyText("/source_5d4af34b3e4b3e397920de9f",'V2 状态'))) : fail(new SfProjectCopyText("/source_ea698577a061d119c5333a79",'V2 状态必须是数组'))
   const rawResources = Array.isArray(source.resources) ? source.resources.map(item => record(item, new SfProjectCopyText("/source_540450220befa6ac0a5e192e",'V2 资源'))) : fail(new SfProjectCopyText("/source_0c1a11c091f1a780be3fc8da",'V2 资源必须是数组'))
   const rawQuests = Array.isArray(source.quests) ? source.quests.map(item => record(item, new SfProjectCopyText("/source_664985729c5a65f6cc481f53",'V2 任务'))) : fail(new SfProjectCopyText("/source_128ecd3d958645e65c218e44",'V2 任务必须是数组'))
-  const byKey = (rows: Record<string, unknown>[], target: string, label: string) => rows.find(row => key(row.key, `${label} key`) === target) ?? fail(((sfDetailP016,sfDetailP13)=>new SfProjectCopyText("/source_68fd916a3767e0d863cf2a6c",`${sfDetailP016}缺失:${sfDetailP13}`,{p0:sfDetailP016,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(target)))
+  const byKey = (rows: Record<string, unknown>[], target: string, label: string | SfProjectCopyFragment) => rows.find(row => key(row.key, projectCopyParts([label, ' key'])) === target) ?? fail(((sfDetailP016,sfDetailP13)=>new SfProjectCopyText("/source_68fd916a3767e0d863cf2a6c",`${sfDetailP016}缺失:${sfDetailP13}`,{p0:sfDetailP016,p1:sfDetailP13}))(sfCopyParameter(label),sfCopyParameter(target)))
 
   const capabilities = (Array.isArray(source.capabilities) ? source.capabilities : fail(new SfProjectCopyText("/source_adcb6fd4175cc4c22a7b0a49",'V2 capabilities 必须是数组'))).map(raw => {
     const row = record(raw, 'V2 capability')
@@ -483,18 +484,18 @@ function parseAdventureContentV2(source: Record<string, unknown>): AdventureCont
     regions,
     areas,
     locations: base.locations.map(item => {
-      const row = byKey(rawLocations, item.key, 'V2 地点')
+      const row = byKey(rawLocations, item.key, new SfProjectCopyText('/source_976b88a625586690cc4244a7', 'V2 地点'))
       exactKeys(row, ['key', 'title', 'description', 'tags', 'areaKey', 'sceneKeys'], new SfProjectCopyText("/source_976b88a625586690cc4244a7",'V2 地点'))
       return { ...item, areaKey: key(row.areaKey, new SfProjectCopyText("/source_64a80aa22fb37ae7591c8a9c",'地点区域 key')), sceneKeys: strings(row.sceneKeys, new SfProjectCopyText("/source_3861fc8cdf5117d36f5b85e5",'地点 sceneKeys')) }
     }),
     scenes,
     objects: base.objects.map(item => {
-      const row = byKey(rawObjects, item.key, 'V2 交互物')
+      const row = byKey(rawObjects, item.key, new SfProjectCopyText('/source_9d0acc661b715042cded3609', 'V2 交互物'))
       exactKeys(row, ['key', 'locationKey', 'title', 'description', 'tags', 'sceneKey'], new SfProjectCopyText("/source_9d0acc661b715042cded3609",'V2 交互物'))
       return { ...item, sceneKey: optionalStableKey(row.sceneKey, new SfProjectCopyText("/source_aedc464fd53e76b7764cbb0c",'交互物场景 key')) }
     }),
     items: base.items.map(item => {
-      const row = byKey(rawItems, item.key, 'V2 物品')
+      const row = byKey(rawItems, item.key, new SfProjectCopyText('/source_c9001232d15682cbb8d010c8', 'V2 物品'))
       exactKeys(row, ['key', 'title', 'description', 'tags', 'stackable', 'consumable', 'category', 'equipmentSlotKey', 'modifiers', 'usableActionKey'], new SfProjectCopyText("/source_c9001232d15682cbb8d010c8",'V2 物品'))
       const category = String(row.category) as AdventureContentV2['items'][number]['category']
       if (!['consumable', 'equipment', 'quest', 'material', 'key', 'misc'].includes(category)) fail(((sfDetailP019)=>new SfProjectCopyText("/source_f70f0419eff0b7b5ad484060",`物品分类无效:${sfDetailP019}`,{p0:sfDetailP019}))(sfCopyParameter(item.key)))
@@ -507,26 +508,26 @@ function parseAdventureContentV2(source: Record<string, unknown>): AdventureCont
     }),
     equipmentSlots,
     abilities: base.abilities.map(item => {
-      const row = byKey(rawAbilities, item.key, 'V2 属性能力')
+      const row = byKey(rawAbilities, item.key, new SfProjectCopyText('/source_8d5524d75d0718da45f208f9', 'V2 属性能力'))
       exactKeys(row, ['key', 'title', 'description', 'initial', 'minimum', 'maximum', 'role', 'group'], new SfProjectCopyText("/source_8d5524d75d0718da45f208f9",'V2 属性能力'))
       const role = String(row.role)
       if (role !== 'stat' && role !== 'skill') fail(((sfDetailP020)=>new SfProjectCopyText("/source_0ebb259791be0c8f59adc601",`能力 role 无效:${sfDetailP020}`,{p0:sfDetailP020}))(sfCopyParameter(item.key)))
       return { ...item, role, group: text(row.group, new SfProjectCopyText("/source_4751ba52ec6f4ce75a5f218a",'能力分组'), 240) }
     }),
     conditions: base.conditions.map(item => {
-      const row = byKey(rawConditions, item.key, 'V2 状态')
+      const row = byKey(rawConditions, item.key, new SfProjectCopyText('/source_5d4af34b3e4b3e397920de9f', 'V2 状态'))
       exactKeys(row, ['key', 'title', 'description', 'tags'], new SfProjectCopyText("/source_5d4af34b3e4b3e397920de9f",'V2 状态'))
       return { ...item, tags: strings(row.tags, new SfProjectCopyText("/source_3cf45f685654a77bf2e84d89",'状态标签')) }
     }),
     resources: base.resources.map(item => {
-      const row = byKey(rawResources, item.key, 'V2 资源')
+      const row = byKey(rawResources, item.key, new SfProjectCopyText('/source_540450220befa6ac0a5e192e', 'V2 资源'))
       exactKeys(row, ['key', 'title', 'initial', 'minimum', 'maximum', 'role', 'description'], new SfProjectCopyText("/source_540450220befa6ac0a5e192e",'V2 资源'))
       const role = String(row.role) as AdventureContentV2['resources'][number]['role']
       if (!['health', 'mana', 'stamina', 'experience', 'skill-points', 'currency', 'clock', 'custom'].includes(role)) fail(((sfDetailP021)=>new SfProjectCopyText("/source_ea7b10ba9c5f358f8d0372cf",`资源 role 无效:${sfDetailP021}`,{p0:sfDetailP021}))(sfCopyParameter(item.key)))
       return { ...item, role, description: text(row.description, new SfProjectCopyText("/source_58be215c3f07fb2e207b123a",'资源说明'), 8_000) }
     }),
     quests: base.quests.map(item => {
-      const row = byKey(rawQuests, item.key, 'V2 任务')
+      const row = byKey(rawQuests, item.key, new SfProjectCopyText('/source_664985729c5a65f6cc481f53', 'V2 任务'))
       exactKeys(row, ['key', 'title', 'description', 'initialStatus', 'prerequisites', 'category', 'stages', 'objectives', 'rewardEffects', 'completionNodeKey', 'failureNodeKey'], new SfProjectCopyText("/source_664985729c5a65f6cc481f53",'V2 任务'))
       const category = String(row.category) as AdventureContentV2['quests'][number]['category']
       if (!['main', 'side', 'ambient'].includes(category)) fail(((sfDetailP022)=>new SfProjectCopyText("/source_5fbcab0c4c9de353782e9f04",`任务分类无效:${sfDetailP022}`,{p0:sfDetailP022}))(sfCopyParameter(item.key)))
@@ -541,7 +542,7 @@ function parseAdventureContentV2(source: Record<string, unknown>): AdventureCont
         ...item,
         category,
         stages,
-        objectives: item.objectives.map(objective => ({ ...objective, stageKey: key(byKey(rawObjectives, objective.key, 'V2 任务目标').stageKey, new SfProjectCopyText("/source_80b53a8debd90b19eb379c45",'任务目标阶段 key')) })),
+        objectives: item.objectives.map(objective => ({ ...objective, stageKey: key(byKey(rawObjectives, objective.key, new SfProjectCopyText('/source_de630a8c19719de7478ad242', 'V2 任务目标')).stageKey, new SfProjectCopyText("/source_80b53a8debd90b19eb379c45",'任务目标阶段 key')) })),
       }
     }),
     progression,

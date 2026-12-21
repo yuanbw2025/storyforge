@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../agent/run/owner-scope'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -252,7 +253,7 @@ export async function assertWorkspaceContentRevisionAfterOutlineAppendV1(
 ): Promise<void> {
   const result = await verifyRevision(frozen, input, input.additions)
   if (!result.fresh) {
-    throw ((sfErrorP04) => new SfProjectCopyError("/source_0b5b542696a4995936cb28b0", `候选生成后项目内容已变化，必须重新审查。变化表：${sfErrorP04}`, {p0: sfErrorP04}))(`${(result.changedTables.join('、') || '未知')}`)
+    throw ((sfErrorP04) => new SfProjectCopyError("/source_0b5b542696a4995936cb28b0", `候选生成后项目内容已变化，必须重新审查。变化表：${sfErrorP04}`, {p0: sfErrorP04}))(result.changedTables.join('、') || new SfProjectCopyText('/source_f1632d9b47563ba85c183880', '未知'))
   }
 }
 
@@ -392,7 +393,7 @@ export async function assertOutlineBatchContentRevisionFreshV1(
     throw new SfProjectCopyError("/source_4cb6d53eeaa567d2b27a1c05", '批次候选不能替换原始冻结内容向量')
   }
   const result = await verifyRevision(frozen, input, await completedOutlineBatchAdditions(input, context))
-  if (!result.fresh) throw ((sfErrorP03) => new SfProjectCopyError("/source_aa0a9ce1726a866fa5c176a3", `候选生成后项目内容已变化，必须重新生成。变化表：${sfErrorP03}`, {p0: sfErrorP03}))(`${(result.changedTables.join('、') || '未知')}`)
+  if (!result.fresh) throw ((sfErrorP03) => new SfProjectCopyError("/source_aa0a9ce1726a866fa5c176a3", `候选生成后项目内容已变化，必须重新生成。变化表：${sfErrorP03}`, {p0: sfErrorP03}))(result.changedTables.join('、') || new SfProjectCopyText('/source_f1632d9b47563ba85c183880', '未知'))
 }
 
 /** Prove only the actual confirmed append in this run. A concurrent or unknown
@@ -429,6 +430,6 @@ export async function assertWorkspaceContentRevisionFreshV1(
 ): Promise<void> {
   const result = await verifyWorkspaceContentRevisionV1(frozen, input)
   if (!result.fresh) {
-    throw ((sfErrorP0) => new SfProjectCopyError("/source_aa0a9ce1726a866fa5c176a3", `候选生成后项目内容已变化，必须重新生成。变化表：${sfErrorP0}`, {p0: sfErrorP0}))(`${(result.changedTables.join('、') || '未知')}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_aa0a9ce1726a866fa5c176a3", `候选生成后项目内容已变化，必须重新生成。变化表：${sfErrorP0}`, {p0: sfErrorP0}))(result.changedTables.join('、') || new SfProjectCopyText('/source_f1632d9b47563ba85c183880', '未知'))
   }
 }

@@ -133,7 +133,7 @@ function boundedText(
 ): string | null {
   if (nullable && value == null) return null;
   if (typeof value !== "string")
-    fail(((sfDetailP03,sfDetailP1)=>new SfProjectCopyText("/source_07c5edbcdffca65eb262f664",`${sfDetailP03}必须是文本${sfDetailP1}`,{p0:sfDetailP03,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(nullable ? "或 null" : "")));
+    fail(((sfDetailP03,sfDetailP1)=>new SfProjectCopyText("/source_07c5edbcdffca65eb262f664",`${sfDetailP03}必须是文本${sfDetailP1}`,{p0:sfDetailP03,p1:sfDetailP1}))(sfCopyParameter(label),sfCopyParameter(nullable ? new SfProjectCopyText('/source_9da31a59a00ea4fb100d6c8f', "或 null") : "")));
   const parsed = value.trim().normalize("NFC");
   if (!parsed || parsed.length > maximum) fail(((sfDetailP04)=>new SfProjectCopyText("/source_a02a101b9f8d52b5699a36a8",`${sfDetailP04}无效`,{p0:sfDetailP04}))(sfCopyParameter(label)));
   return parsed;
