@@ -898481,6 +898481,606 @@
       "Diese Liste der Orte vor der Küste mit der aktuellen Verbindung teilen",
       "Condividi questo elenco di luoghi al largo con la connessione attuale",
       "Compartir esta lista de lugares en alta mar con la conexión actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_19af61af831aa48df4e4aa01",
+      "建议（确认后运行）",
+      "Suggest (run after confirmation)",
+      "Suggérer (exécuter après confirmation)",
+      "Vorschlagen (nach Bestätigung ausführen)",
+      "Suggerisci (esegui dopo conferma)",
+      "Sugerir (ejecutar tras confirmar)"
+    ],
+    [
+      "domain:project-source",
+      "/source_dc2f6ab676659c93943d973a",
+      "调用上限 {p0}",
+      "Call limit {p0}",
+      "Limite d’appels {p0}",
+      "Maximale Aufrufe {p0}",
+      "Limite di chiamate {p0}",
+      "Límite de llamadas {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_4cda711d4d1578d65c5e4b7c",
+      "输入 token {p0}",
+      "Input tokens {p0}",
+      "Tokens d’entrée {p0}",
+      "Eingabetoken {p0}",
+      "Token di input {p0}",
+      "Tokens de entrada {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_0d0f992c4d7a95f8df0d9d6c",
+      "输出 token {p0}",
+      "Output tokens {p0}",
+      "Tokens de sortie {p0}",
+      "Ausgabetoken {p0}",
+      "Token di output {p0}",
+      "Tokens de salida {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_353652840c021c8370aefad6",
+      "费用上限 USD {p0}",
+      "Spending limit USD {p0}",
+      "Plafond de dépenses en USD {p0}",
+      "Kostenlimit in USD {p0}",
+      "Limite di spesa in USD {p0}",
+      "Límite de gasto en USD {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_813bef664a99d0b7f017b1c5",
+      "允许费用未知的模型 {p0}",
+      "Allow models with unknown costs · {p0}",
+      "Autoriser les modèles au coût inconnu · {p0}",
+      "Modelle mit unbekannten Kosten zulassen · {p0}",
+      "Consenti modelli con costi sconosciuti · {p0}",
+      "Permitir modelos con costes desconocidos · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_1c16a6c6a170dbeb983a58d2",
+      "{p0} · 正文采纳后的运行方式",
+      "{p0} · Run mode after accepting the text",
+      "{p0} · Mode d’exécution après acceptation du texte",
+      "{p0} · Ausführung nach Übernahme des Texts",
+      "{p0} · Esecuzione dopo l’accettazione del testo",
+      "{p0} · Ejecución tras aceptar el texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_61555593c0f64ec54337f607",
+      "选择的章后任务",
+      "Selected post-chapter tasks",
+      "Tâches sélectionnées après le chapitre",
+      "Ausgewählte Aufgaben nach dem Kapitel",
+      "Attività selezionate dopo il capitolo",
+      "Tareas seleccionadas tras el capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_0920e18f3ce249fc3440b702",
+      "自动运行预算",
+      "Budget for automatic runs",
+      "Budget des exécutions automatiques",
+      "Budget für automatische Ausführungen",
+      "Budget per le esecuzioni automatiche",
+      "Presupuesto para ejecuciones automáticas"
+    ],
+    [
+      "domain:project-source",
+      "/source_de6f5ac9542f119ecd1cd29e",
+      "事实候选",
+      "Proposed facts",
+      "Faits proposés",
+      "Vorgeschlagene Fakten",
+      "Fatti proposti",
+      "Hechos propuestos"
+    ],
+    [
+      "domain:project-source",
+      "/source_9d60e5750b181680b4aa8de1",
+      "本章物品记录",
+      "Item records for this chapter",
+      "Objets consignés dans ce chapitre",
+      "Gegenstände in diesem Kapitel",
+      "Oggetti registrati in questo capitolo",
+      "Objetos registrados en este capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_6671bc38e635ebf2223d194b",
+      "本章故事年表",
+      "Story timeline for this chapter",
+      "Chronologie du récit pour ce chapitre",
+      "Zeitleiste der Handlung für dieses Kapitel",
+      "Cronologia della storia per questo capitolo",
+      "Cronología narrativa de este capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_9823bb86bfc3867a30108b42",
+      "伏笔进展",
+      "Foreshadowing progress",
+      "Suivi des indices narratifs",
+      "Entwicklung der Vorausdeutungen",
+      "Progressi delle anticipazioni",
+      "Avance de las pistas narrativas"
+    ],
+    [
+      "domain:project-source",
+      "/source_5ec9e01cbd67da5f17cb01b3",
+      "故事线进展",
+      "Storyline progress",
+      "Progression des fils narratifs",
+      "Fortschritt der Handlungsstränge",
+      "Avanzamento dei filoni narrativi",
+      "Avance de las tramas"
+    ],
+    [
+      "domain:project-source",
+      "/source_f5ae58eaa2a2d6e0bdcf0752",
+      "{p0} · 勾选草稿",
+      "{p0} · Draft selection",
+      "{p0} · Sélection provisoire",
+      "{p0} · Vorläufige Auswahl",
+      "{p0} · Selezione provvisoria",
+      "{p0} · Selección provisional"
+    ],
+    [
+      "domain:project-source",
+      "/source_39d20c3b2b6f6cc25b8a43db",
+      "原操作已写入",
+      "Already saved by the original operation",
+      "Déjà enregistré par l’opération initiale",
+      "Bereits beim ursprünglichen Vorgang gespeichert",
+      "Già salvato dall’operazione originale",
+      "Ya guardado por la operación original"
+    ],
+    [
+      "domain:project-source",
+      "/source_3fcb6322cbd700f1cb371123",
+      "整理关注卡",
+      "Organize focus cards",
+      "Organiser les fiches de suivi",
+      "Fokuskarten ordnen",
+      "Organizza le schede in evidenza",
+      "Organizar fichas de seguimiento"
+    ],
+    [
+      "domain:project-source",
+      "/source_87cd6dfa6f25b3db039f8df5",
+      "未勾选",
+      "Unchecked",
+      "Non coché",
+      "Nicht ausgewählt",
+      "Non selezionato",
+      "Sin marcar"
+    ],
+    [
+      "domain:project-source",
+      "/source_4f7c6e4d41e0f2c681416d14",
+      "手动追加到本章整理",
+      "Manually include in this chapter’s review",
+      "Inclure manuellement dans la revue de ce chapitre",
+      "Manuell in die Auswertung dieses Kapitels aufnehmen",
+      "Includi manualmente nella revisione del capitolo",
+      "Incluir manualmente en la revisión del capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_b61a6969861d44aa0c40d60e",
+      "移除本章的手动追加",
+      "Remove the manual addition for this chapter",
+      "Retirer l’ajout manuel de ce chapitre",
+      "Manuellen Eintrag für dieses Kapitel entfernen",
+      "Rimuovi l’aggiunta manuale per questo capitolo",
+      "Quitar la incorporación manual de este capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_737aadf020beb0fea52333d2",
+      "{p0} · 整理关注卡 {p1} 张",
+      "{p0} · Focus cards to review · {p1}",
+      "{p0} · Fiches à examiner · {p1}",
+      "{p0} · Zu prüfende Fokuskarten · {p1}",
+      "{p0} · Schede da esaminare · {p1}",
+      "{p0} · Fichas por revisar · {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_79bd4f3acbaa0fd57276bef0",
+      "打开原整理候选 #{p0}",
+      "Open original review proposal #{p0}",
+      "Ouvrir la proposition initiale n° {p0}",
+      "Ursprünglichen Prüfungsvorschlag Nr. {p0} öffnen",
+      "Apri proposta di revisione originale n. {p0}",
+      "Abrir propuesta de revisión original n.º {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_1260de97a82446f959af38d3",
+      "按已保存的正文和当前关注卡整理一次",
+      "Run one review using the saved text and current focus cards",
+      "Effectuer une seule revue avec le texte enregistré et les fiches actuelles",
+      "Den gespeicherten Text mit den aktuellen Fokuskarten einmal auswerten",
+      "Esegui una revisione usando il testo salvato e le schede attuali",
+      "Hacer una revisión con el texto guardado y las fichas actuales"
+    ],
+    [
+      "domain:project-source",
+      "/source_3e46916055430ab3754b4fad",
+      "{p0} · 叙事视角角色",
+      "{p0} · Viewpoint character",
+      "{p0} · Personnage focal",
+      "{p0} · Perspektivfigur",
+      "{p0} · Personaggio punto di vista",
+      "{p0} · Personaje focal"
+    ],
+    [
+      "domain:project-source",
+      "/source_7f8d47ee8d5bf6d6b44b9af3",
+      "{p0} · 章节状态",
+      "{p0} · Chapter status",
+      "{p0} · État du chapitre",
+      "{p0} · Kapitelstatus",
+      "{p0} · Stato del capitolo",
+      "{p0} · Estado del capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_39eae64cfc41ef3799b26df6",
+      "开",
+      "On",
+      "Activé",
+      "Ein",
+      "Attivo",
+      "Activado"
+    ],
+    [
+      "domain:project-source",
+      "/source_5d0ae622f61f8ebf1e88af1f",
+      "关",
+      "Off",
+      "Désactivé",
+      "Aus",
+      "Disattivo",
+      "Desactivado"
+    ],
+    [
+      "domain:project-source",
+      "/source_096fdeba3f74c05da2562d5e",
+      "行距 {p0}",
+      "Line spacing {p0}",
+      "Interligne {p0}",
+      "Zeilenabstand {p0}",
+      "Interlinea {p0}",
+      "Interlineado {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_220f885ec7ce3ffdefab95fc",
+      "高对比度 {p0}",
+      "High contrast · {p0}",
+      "Contraste élevé · {p0}",
+      "Hoher Kontrast · {p0}",
+      "Contrasto elevato · {p0}",
+      "Contraste alto · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_de9a7a27b3e3313074bf2a7c",
+      "减少动画 {p0}",
+      "Reduce motion · {p0}",
+      "Réduire les animations · {p0}",
+      "Bewegung reduzieren · {p0}",
+      "Riduci movimento · {p0}",
+      "Reducir movimiento · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_d4f51fc22a7cf7b25a430230",
+      "静音 {p0}",
+      "Mute · {p0}",
+      "Couper le son · {p0}",
+      "Stummschaltung · {p0}",
+      "Disattiva audio · {p0}",
+      "Silenciar · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_1b901d422cfd6d96ef650ccd",
+      "音量 {p0}%",
+      "Volume {p0}%",
+      "Volume {p0} %",
+      "Lautstärke {p0} %",
+      "Volume {p0}%",
+      "Volumen {p0} %"
+    ],
+    [
+      "domain:project-source",
+      "/source_dbbc652d0726b768eb710647",
+      "导演建议 {p0}",
+      "Director suggestions · {p0}",
+      "Suggestions de mise en scène · {p0}",
+      "Regievorschläge · {p0}",
+      "Suggerimenti di regia · {p0}",
+      "Sugerencias de dirección · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_a8630f9d16752aeafde2fac9",
+      "恢复本机默认，同时关闭导演建议",
+      "Restore local defaults and turn off director suggestions",
+      "Rétablir les paramètres locaux par défaut et désactiver les suggestions de mise en scène",
+      "Lokale Standardwerte wiederherstellen und Regievorschläge deaktivieren",
+      "Ripristina i valori locali predefiniti e disattiva i suggerimenti di regia",
+      "Restaurar los ajustes locales predeterminados y desactivar las sugerencias de dirección"
+    ],
+    [
+      "domain:project-source",
+      "/source_1b4008a4be2010615a79904f",
+      "此作品各版本和存档共用的本机偏好",
+      "Local preferences shared by all versions and saves of this work",
+      "Préférences locales communes à toutes les versions et sauvegardes de cette œuvre",
+      "Lokale Einstellungen für alle Versionen und Spielstände dieses Werks",
+      "Preferenze locali condivise da tutte le versioni e i salvataggi di quest’opera",
+      "Preferencias locales compartidas por todas las versiones y partidas guardadas de esta obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_eded065eb1284482169db3b6",
+      "诊断并分享本卷章纲报告及模型原答",
+      "Check this volume’s chapter outlines and share the report and original model reply",
+      "Vérifier les plans des chapitres du volume et partager le rapport et la réponse originale du modèle",
+      "Kapitelentwürfe dieses Bands prüfen und Bericht und ursprüngliche Modellantwort teilen",
+      "Verifica le scalette dei capitoli del volume e condividi il rapporto e la risposta originale del modello",
+      "Revisar los esquemas de los capítulos del volumen y compartir el informe y la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_97d70dd0f165c04e3ccebefe",
+      "{p0} · {p1} 章",
+      "{p0} · Chapters · {p1}",
+      "{p0} · Chapitres · {p1}",
+      "{p0} · Kapitel · {p1}",
+      "{p0} · Capitoli · {p1}",
+      "{p0} · Capítulos · {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_ddc10cba00cf980cef75c651",
+      "检查设定与章纲的一致性",
+      "Check consistency between the setting and the chapter outlines",
+      "Vérifier la cohérence entre l’univers et les plans des chapitres",
+      "Übereinstimmung von Setting und Kapitelentwürfen prüfen",
+      "Controlla la coerenza tra ambientazione e scalette dei capitoli",
+      "Comprobar la coherencia entre la ambientación y los esquemas de los capítulos"
+    ],
+    [
+      "domain:project-source",
+      "/source_f7097e7abf40019f9e611fc4",
+      "生成并分享章纲改写候选及模型原答",
+      "Generate and share the proposed outline revision and original model reply",
+      "Générer et partager la révision proposée du plan et la réponse originale du modèle",
+      "Überarbeitungsvorschlag für den Kapitelentwurf erstellen und mit der ursprünglichen Modellantwort teilen",
+      "Genera e condividi la revisione proposta della scaletta e la risposta originale del modello",
+      "Generar y compartir la revisión propuesta del esquema y la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_23552f713bc569a07a9198d1",
+      "只将选中修改写入章纲 · {p0}",
+      "Apply only the selected changes to the outline · {p0}",
+      "Appliquer uniquement les modifications sélectionnées au plan · {p0}",
+      "Nur ausgewählte Änderungen in den Kapitelentwurf übernehmen · {p0}",
+      "Applica alla scaletta solo le modifiche selezionate · {p0}",
+      "Aplicar al esquema solo los cambios seleccionados · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_b13968cf9e8dd717f25173b7",
+      "打开五阶段章纲工坊",
+      "Open the five-stage chapter outline workshop",
+      "Ouvrir l’atelier de plan de chapitre en cinq étapes",
+      "Werkstatt für Kapitelentwürfe in fünf Schritten öffnen",
+      "Apri il laboratorio in cinque fasi per la scaletta del capitolo",
+      "Abrir el taller de esquemas de capítulo en cinco fases"
+    ],
+    [
+      "domain:project-source",
+      "/source_8bc670883edcabd01eeba9c3",
+      "关闭工坊并丢弃本次会话的临时产物",
+      "Close the workshop and discard this session’s temporary results",
+      "Fermer l’atelier et supprimer les résultats temporaires de cette session",
+      "Werkstatt schließen und vorläufige Ergebnisse dieser Sitzung verwerfen",
+      "Chiudi il laboratorio e scarta i risultati temporanei della sessione",
+      "Cerrar el taller y descartar los resultados temporales de esta sesión"
+    ],
+    [
+      "domain:project-source",
+      "/source_b30135f6f529dbb4db44ad3b",
+      "按当前章节重新读取工坊证据",
+      "Reload workshop evidence from the current chapter",
+      "Recharger les éléments de référence de l’atelier à partir du chapitre actuel",
+      "Belege für die Werkstatt aus dem aktuellen Kapitel neu laden",
+      "Ricarica i riscontri del laboratorio dal capitolo attuale",
+      "Volver a cargar las evidencias del taller desde el capítulo actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_47d933d0c94c8a5691689ec0",
+      "预览本步最终消息",
+      "Preview the final messages for this step",
+      "Prévisualiser les messages finaux de cette étape",
+      "Endgültige Nachrichten dieses Schritts anzeigen",
+      "Anteprima dei messaggi finali del passaggio",
+      "Vista previa de los mensajes finales de este paso"
+    ],
+    [
+      "domain:project-source",
+      "/source_048e6a23cebedaa3a1489f1a",
+      "采纳最终场景卡与不可写约束",
+      "Accept final scene cards and writing restrictions",
+      "Accepter les fiches de scène finales et les restrictions d’écriture",
+      "Endgültige Szenenkarten und Schreibbeschränkungen übernehmen",
+      "Accetta le schede scena finali e i vincoli di scrittura",
+      "Aceptar las fichas de escena finales y las restricciones de escritura"
+    ],
+    [
+      "domain:project-source",
+      "/source_d6e9d2f650dd4a387d9b9e02",
+      "逐步预览最终消息",
+      "Preview final messages step by step",
+      "Prévisualiser les messages finaux étape par étape",
+      "Endgültige Nachrichten schrittweise anzeigen",
+      "Anteprima dei messaggi finali passo per passo",
+      "Ver los mensajes finales paso a paso"
+    ],
+    [
+      "domain:project-source",
+      "/source_e34021829a4d89dbe2d16fb0",
+      "编辑本步草稿",
+      "Edit the draft for this step",
+      "Modifier le brouillon de cette étape",
+      "Entwurf dieses Schritts bearbeiten",
+      "Modifica la bozza del passaggio",
+      "Editar el borrador de este paso"
+    ],
+    [
+      "domain:project-source",
+      "/source_c4025de7111f93d345c2cd11",
+      "采用原尝试继续编辑",
+      "Continue editing from the original attempt",
+      "Poursuivre la modification à partir de la tentative initiale",
+      "Bearbeitung mit dem ursprünglichen Versuch fortsetzen",
+      "Continua a modificare dal tentativo originale",
+      "Continuar editando desde el intento original"
+    ],
+    [
+      "domain:project-source",
+      "/source_dfba442212dbb0e07504f650",
+      "回到之前的步骤",
+      "Return to an earlier step",
+      "Revenir à une étape précédente",
+      "Zu einem früheren Schritt zurückkehren",
+      "Torna a un passaggio precedente",
+      "Volver a un paso anterior"
+    ],
+    [
+      "domain:project-source",
+      "/source_1028ffc923e73b4f81eb0577",
+      "六字段扩写",
+      "Expand six fields",
+      "Développer six champs",
+      "Sechs Felder erweitern",
+      "Espandi sei campi",
+      "Ampliar seis campos"
+    ],
+    [
+      "domain:project-source",
+      "/source_5756850bd2cc4a8d1602420b",
+      "沿用作品简介和已有世界建议新世界",
+      "Suggest a new world using the work synopsis and existing worlds",
+      "Proposer un nouveau monde à partir du résumé de l’œuvre et des mondes existants",
+      "Neue Welt anhand der Werkbeschreibung und vorhandener Welten vorschlagen",
+      "Proponi un nuovo mondo usando la sinossi dell’opera e i mondi esistenti",
+      "Proponer un mundo nuevo a partir de la sinopsis y los mundos existentes"
+    ],
+    [
+      "domain:project-source",
+      "/source_1e75e2ae91d0fabf06f03a42",
+      "以所选世界组的原生资料生成六字段候选",
+      "Generate proposals for six fields from the selected world group’s own data",
+      "Proposer six champs à partir des données propres au groupe de mondes sélectionné",
+      "Vorschläge für sechs Felder aus den eigenen Daten der ausgewählten Weltengruppe erstellen",
+      "Genera proposte per sei campi dai dati del gruppo di mondi selezionato",
+      "Generar propuestas para seis campos con los datos del grupo de mundos seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_65dd588991a2d79cc951f5f4",
+      "大陆格局",
+      "Continental layout",
+      "Disposition des continents",
+      "Verteilung der Kontinente",
+      "Disposizione dei continenti",
+      "Distribución de los continentes"
+    ],
+    [
+      "domain:project-source",
+      "/source_f8dcbeb064821d8dabaac07f",
+      "气候分布",
+      "Climate distribution",
+      "Répartition des climats",
+      "Klimaverteilung",
+      "Distribuzione dei climi",
+      "Distribución de los climas"
+    ],
+    [
+      "domain:project-source",
+      "/source_26897d36707a74bb47b684c2",
+      "种族分布",
+      "Distribution of peoples",
+      "Répartition des peuples",
+      "Verteilung der Völker",
+      "Distribuzione dei popoli",
+      "Distribución de los pueblos"
+    ],
+    [
+      "domain:project-source",
+      "/source_b5f22012a67be85aaebc091c",
+      "势力格局",
+      "Balance of power",
+      "Équilibre des forces",
+      "Machtverhältnisse",
+      "Equilibrio delle forze",
+      "Equilibrio de fuerzas"
+    ],
+    [
+      "domain:project-source",
+      "/source_6d0a36e126d722b29e1cff40",
+      "结束原任务及本次等待",
+      "End the original task and stop waiting",
+      "Mettre fin à la tâche initiale et arrêter l’attente",
+      "Ursprüngliche Aufgabe beenden und nicht länger warten",
+      "Termina l’attività originale e interrompi l’attesa",
+      "Finalizar la tarea original y dejar de esperar"
+    ],
+    [
+      "domain:project-source",
+      "/source_c49817257ea65e6d52efdf64",
+      "原候选 · {p0}",
+      "Original proposal · {p0}",
+      "Proposition initiale · {p0}",
+      "Ursprünglicher Vorschlag · {p0}",
+      "Proposta originale · {p0}",
+      "Propuesta original · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_a340435dfeb881cc46c69749",
+      "恢复原候选至待作者审阅",
+      "Restore the original proposal for author review",
+      "Rétablir la proposition initiale pour examen par l’auteur",
+      "Ursprünglichen Vorschlag zur Prüfung durch den Autor wiederherstellen",
+      "Ripristina la proposta originale per la revisione dell’autore",
+      "Restaurar la propuesta original para que la revise el autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_05b2721ff4c8770fc1c3f969",
+      "拒绝本次候选",
+      "Reject this proposal",
+      "Rejeter cette proposition",
+      "Diesen Vorschlag ablehnen",
+      "Rifiuta questa proposta",
+      "Rechazar esta propuesta"
     ]
   ]
 }

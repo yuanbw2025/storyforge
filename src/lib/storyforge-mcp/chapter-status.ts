@@ -20,7 +20,7 @@ export async function prepareMcpChapterStatus(auth: McpAuthorization, owner: Wor
     await assertMcpEditableNovel(auth, owner, transaction)
     const { chapter } = await readMcpChapter(owner, input)
     if (chapter.status === input.status) throw new McpActionError('invalid_input', new ProjectCopyText('/source_58dd24605df26d80a21fd831', 'The chapter already has this status.'))
-    return { label: `${chapter.title} · 章节状态`, value: chapter.status, proposed: input.status }
+    return { label: ((p0) => new ProjectCopyText('/source_7f8d47ee8d5bf6d6b44b9af3', `${p0} · 章节状态`, { p0 }))(chapter.title), value: chapter.status, proposed: input.status }
   })
 }
 

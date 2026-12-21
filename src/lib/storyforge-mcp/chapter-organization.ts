@@ -1,4 +1,4 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText, projectCopyParts } from '../../i18n/project-copy-value'
 import { flushSync } from 'react-dom'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { isChapterOrganizationCurrent, readLatestChapterOrganizationRun } from '../agent/chapter-organization'
@@ -124,8 +124,8 @@ async function checkedFocus(auth: McpAuthorization, owner: Owner, input: FocusCh
 
 export async function previewMcpChapterOrganizationFocus(auth: McpAuthorization, owner: Owner, input: FocusChange) {
   const { title, card } = await checkedFocus(auth, owner, input)
-  return { title, field: { label: '整理关注卡', value: `${STATE_CATEGORY_LABELS[card.category]} · ${card.entityName} · ${input.selected ? '未勾选' : '手动追加'}`,
-    proposed: input.selected ? '手动追加到本章整理' : '移除本章的手动追加', currentView: true as const } }
+  return { title, field: { label: new ProjectCopyText('/source_3fcb6322cbd700f1cb371123', '整理关注卡'), value: projectCopyParts([STATE_CATEGORY_LABELS[card.category], ' · ', card.entityName, ' · ', input.selected ? new ProjectCopyText('/source_87cd6dfa6f25b3db039f8df5', '未勾选') : new ProjectCopyText('/source_2632c55208f8b2ae01f928dc', '手动追加')]),
+    proposed: input.selected ? new ProjectCopyText('/source_4f7c6e4d41e0f2c681416d14', '手动追加到本章整理') : new ProjectCopyText('/source_b61a6969861d44aa0c40d60e', '移除本章的手动追加'), currentView: true as const } }
 }
 
 export async function applyMcpChapterOrganizationFocus(auth: McpAuthorization, owner: Owner, input: FocusChange) {
@@ -146,8 +146,8 @@ export async function previewMcpChapterOrganization(auth: McpAuthorization, owne
   if (editor.busy || editor.expectedRevision !== input.expectedRevision) throw changed()
   const existing = input.mode === 'run' ? editor.reopen : null
   if (existing && (existing.step !== stepId || !existing.runId)) throw mcpUnavailable()
-  return { usesModel: !existing, review: { label: '整理本章', value: `${editor.title} · 整理关注卡 ${editor.focusCardCount} 张`,
-    proposed: existing ? `打开原整理候选 #${existing.runId}` : '按已保存的正文和当前关注卡整理一次' } }
+  return { usesModel: !existing, review: { label: new ProjectCopyText('/source_e9477608b29892a38122bac6', '整理本章'), value: ((p0, p1) => new ProjectCopyText('/source_737aadf020beb0fea52333d2', `${p0} · 整理关注卡 ${p1} 张`, { p0, p1 }))(editor.title, editor.focusCardCount),
+    proposed: existing?.runId ? ((p0) => new ProjectCopyText('/source_79bd4f3acbaa0fd57276bef0', `打开原整理候选 #${p0}`, { p0 }))(existing.runId) : new ProjectCopyText('/source_1260de97a82446f959af38d3', '按已保存的正文和当前关注卡整理一次') } }
 }
 
 export async function recoverMcpChapterOrganization(owner: Owner, chapterId: number, runId: number) {

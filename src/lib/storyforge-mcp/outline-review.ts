@@ -60,15 +60,15 @@ export async function reviewMcpOutlineAction(owner: Owner, auth: McpAuthorizatio
   const approvalHash = await hashCanonicalValue({ input, vectorHash: revision.vectorHash })
   const common = { approvalHash, source, worldGroupId, chapters, title: volume.title }
   if (action.kind === 'diagnose') return { ...common, kind: 'diagnose' as const, action, category: 'outline.review',
-    field: { label: '诊断并分享本卷章纲报告及模型原答', value: volume.title + ' · ' + chapters.length + ' 章',
-      proposed: [action.instruction, action.question].filter(Boolean).join('\n') || '检查设定与章纲的一致性' } }
+    field: { label: new ProjectCopyText('/source_eded065eb1284482169db3b6', '诊断并分享本卷章纲报告及模型原答'), value: ((p0, p1) => new ProjectCopyText('/source_97d70dd0f165c04e3ccebefe', `${p0} · ${p1} 章`, { p0, p1 }))(volume.title, chapters.length),
+      proposed: [action.instruction, action.question].filter(Boolean).join('\n') || new ProjectCopyText('/source_ddc10cba00cf980cef75c651', '检查设定与章纲的一致性') } }
   if (action.kind === 'rewrite') {
     if (prior?.kind !== 'diagnosis') throw mcpUnavailable()
     const issue = prior.report.issues.find(row => row.id === action.issueId)
     const chapter = issue && chapters[issue.affectedChapters[0]]
     if (!issue || !chapter) throw mcpUnavailable()
     return { ...common, kind: 'rewrite' as const, action, issue, context: prior.context, target: await freezeOutlineReviewTarget(chapter),
-      category: 'outline.rewrite', field: { label: '生成并分享章纲改写候选及模型原答', value: chapter.title + ' · ' + issue.description,
+      category: 'outline.rewrite', field: { label: new ProjectCopyText('/source_f7097e7abf40019f9e611fc4', '生成并分享章纲改写候选及模型原答'), value: chapter.title + ' · ' + issue.description,
         proposed: action.suggestion ?? issue.suggestion } }
   }
   if (prior?.kind !== 'rewrite') throw mcpUnavailable()
@@ -80,7 +80,7 @@ export async function reviewMcpOutlineAction(owner: Owner, auth: McpAuthorizatio
   const chapter = chapters.find(row => row.id === prior.target.id)
   if (!chapter || (await freezeOutlineReviewTarget(chapter)).hash !== prior.target.hash) throw changed()
   return { ...common, kind: 'apply' as const, target: prior.target, summary,
-    field: { label: '只将选中修改写入章纲 · ' + chapter.title, value: prior.target.sourceSummary, proposed: summary } }
+    field: { label: ((p0) => new ProjectCopyText('/source_23552f713bc569a07a9198d1', `只将选中修改写入章纲 · ${p0}`, { p0 }))(chapter.title), value: prior.target.sourceSummary, proposed: summary } }
 }
 
 export async function runMcpOutlineReview(owner: Owner, auth: McpAuthorization, files: McpAttachments, input: Review,

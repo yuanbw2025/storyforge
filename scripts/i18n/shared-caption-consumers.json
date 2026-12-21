@@ -68,8 +68,8 @@
     },
     {
       "path": "src/lib/storyforge-mcp/work-info.ts",
-      "sha256": "963c313ebdde1ef8350ec3cadfda0668d4799800c5445f5f493e1b9a6c0ce2bf",
-      "role": "MCP reads canonical genre options to verify the existing work record and action fields."
+      "sha256": "ef8ddd82c531450969a4eb5fe6d826d58c177aecf460764a965eb67b8fc479fa",
+      "role": "MCP validates the original genre IDs and keeps the external options unchanged. The approval uses getWorkGenreOptions to display the current native labels and preserves unregistered values."
     }
   ]
 }

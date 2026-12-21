@@ -1,4 +1,4 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText, joinProjectCopyMessages } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { createTextOpenWorldPlayerPreferencesStoreV1, DEFAULT_TEXT_OPEN_WORLD_PLAYER_PREFERENCES_V1 } from '../open-world/player-preferences'
@@ -26,9 +26,9 @@ export async function readMcpOpenWorldPreferences(owner: WorkspaceOwnershipResol
 
 function describe(value: Pick<ReturnType<typeof snapshot>, 'settings' | 'directionEnabled'>) {
   const { fontSizePx, lineHeight, highContrast, reducedMotion, muted, volume } = value.settings
-  const state = (on: boolean) => on ? '开' : '关'
-  return [fontSizePx + ' px', '行距 ' + lineHeight, '高对比度 ' + state(highContrast), '减少动画 ' + state(reducedMotion),
-    '静音 ' + state(muted), '音量 ' + Math.round(volume * 100) + '%', '导演建议 ' + state(value.directionEnabled)].join(' · ')
+  const state = (on: boolean) => on ? new ProjectCopyText('/source_39eae64cfc41ef3799b26df6', '开') : new ProjectCopyText('/source_5d0ae622f61f8ebf1e88af1f', '关')
+  return joinProjectCopyMessages([fontSizePx + ' px', ((p0) => new ProjectCopyText('/source_096fdeba3f74c05da2562d5e', `行距 ${p0}`, { p0 }))(lineHeight), ((p0) => new ProjectCopyText('/source_220f885ec7ce3ffdefab95fc', `高对比度 ${p0}`, { p0 }))(state(highContrast)), ((p0) => new ProjectCopyText('/source_de9a7a27b3e3313074bf2a7c', `减少动画 ${p0}`, { p0 }))(state(reducedMotion)),
+    ((p0) => new ProjectCopyText('/source_d4f51fc22a7cf7b25a430230', `静音 ${p0}`, { p0 }))(state(muted)), ((p0) => new ProjectCopyText('/source_1b901d422cfd6d96ef650ccd', `音量 ${p0}%`, { p0 }))(Math.round(volume * 100)), ((p0) => new ProjectCopyText('/source_dbbc652d0726b768eb710647', `导演建议 ${p0}`, { p0 }))(state(value.directionEnabled))], ' · ')
 }
 
 export async function previewMcpOpenWorldPreferences(owner: WorkspaceOwnershipResolution, input: Change) {
@@ -42,7 +42,7 @@ export async function previewMcpOpenWorldPreferences(owner: WorkspaceOwnershipRe
   const desired = change.setting === 'reset'
     ? { settings: DEFAULT_TEXT_OPEN_WORLD_PLAYER_PREFERENCES_V1, directionEnabled: false }
     : { settings: { ...before.settings, [change.setting]: change.value }, directionEnabled: before.directionEnabled }
-  const label = change.setting === 'reset' ? '恢复本机默认，同时关闭导演建议' : '此作品各版本和存档共用的本机偏好'
+  const label = change.setting === 'reset' ? new ProjectCopyText('/source_a8630f9d16752aeafde2fac9', '恢复本机默认，同时关闭导演建议') : new ProjectCopyText('/source_1b4008a4be2010615a79904f', '此作品各版本和存档共用的本机偏好')
   return { before, product, desired, field: { label, value: describe(before), proposed: describe(desired) } }
 }
 

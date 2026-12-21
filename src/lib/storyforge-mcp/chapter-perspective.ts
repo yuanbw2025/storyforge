@@ -68,9 +68,9 @@ export async function prepareMcpChapterPerspective(auth: McpAuthorization, owner
     }
     const perspective = await readPerspective(owner, chapter, input.characterId)
     if (input.characterId !== null && !perspective.proposed) throw mcpUnavailable()
-    const name = (character: ChapterPerspectiveCharacter | null) => character ? `${character.name} (#${character.characterId})` : '不指定视角'
+    const name = (character: ChapterPerspectiveCharacter | null) => character ? `${character.name} (#${character.characterId})` : new ProjectCopyText('/source_77ab1665b9e4200686a9b65e', '不指定视角')
     return {
-      field: { label: `${chapter.title} · 叙事视角角色`, value: name(perspective.current), proposed: name(perspective.proposed) },
+      field: { label: ((p0) => new ProjectCopyText('/source_3e46916055430ab3754b4fad', `${p0} · 叙事视角角色`, { p0 }))(chapter.title), value: name(perspective.current), proposed: name(perspective.proposed) },
       approval: { revision: reviewRevision(chapter, perspective), current: perspective.current, proposed: perspective.proposed },
     }
   })
