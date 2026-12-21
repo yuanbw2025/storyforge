@@ -1,6 +1,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
+import { InteractiveWorkReviewDetails } from '../../src/components/settings/mcp-approval/Interactive'
 import { DeviceSection } from '../../src/components/settings/mcp-approval/DeviceSection'
 import { ExtensionToolApproval } from '../../src/components/settings/mcp-approval/Extensions'
 import { NarrativeReviewDetails } from '../../src/components/settings/mcp-approval/Narrative'
@@ -277,5 +278,40 @@ it('uses the selected language for the approved run label and keeps the candidat
     await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
     host.remove()
     history.replaceState(null, '', originalUrl)
+  }
+})
+
+it('rerenders save deletion consequences, counts and author notes without changing the request', async () => {
+  const approval: McpApproval = {
+    name: 'storyforge_town_player_save_delete',
+    operationId: 'localized-town-delete',
+    title: 'Remove a town save',
+    townPlayer: { title: 'Town', action: 'remove-save', day: 23, slot: 'noon', baseSequence: 8,
+      branchCount: 7, digestCount: 13, messageCount: 42, note: '作者原文 {p0} — α' },
+  }
+  const original = structuredClone(approval)
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  function View() {
+    const { lang } = useTranslation()
+    return <InteractiveWorkReviewDetails approval={approval} zh={lang === 'zh-CN'} />
+  }
+  try {
+    await act(async () => { await changeLanguage('zh-CN'); root.render(<View />) })
+    for (const [locale, day, keep] of [
+      ['zh-CN', '第 23 天', '删除存档后保留 7 个独立分支'],
+      ['en', 'Day 23', 'Keep 7 independent branches after deleting the save'],
+      ['fr', 'Jour 23', 'branches indépendantes (7)'],
+      ['de', 'Tag 23', 'unabhängigen Zweige (7)'],
+      ['it', 'Giorno 23', 'rami indipendenti (7)'],
+      ['es', 'Día 23', 'ramas independientes (7)'],
+    ] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      for (const value of [day, keep, 'α', '作者原文 {p0}', '13', '42']) expect(container.textContent).toContain(value)
+      expect(container.textContent).not.toContain('remove-save')
+      expect(approval).toEqual(original)
+    }
+  } finally {
+    await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
   }
 })

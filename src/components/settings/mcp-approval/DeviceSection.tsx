@@ -9,7 +9,7 @@ import {
 import type { ApprovalView } from './use-approval'
 
 export function DeviceSection({
-  approval, zh, experimentEnabled, setExperimentEnabled, referenceRightsConfirmed, setReferenceRightsConfirmed,
+  approval, experimentEnabled, setExperimentEnabled, referenceRightsConfirmed, setReferenceRightsConfirmed,
 }: ApprovalView['device']) {
  const sfDisplayCopy=useSfDisplayCopy()
  const { lang } = useTranslation()
@@ -23,19 +23,19 @@ export function DeviceSection({
       {!!approval.worldRevision.sections?.length && <p>{approval.worldRevision.sections.join(' · ')}</p>}
       <p>{sfDisplayCopy.text('/source_587f686ab753c916644f462c')} <code>{approval.worldRevision.hash}</code></p>
     </div>}
-    {approval.format && <p className="mt-2 text-sm">{zh ? <SfProjectMessage2 id="/source_7a1260e05e2987ccd1b425f0" /> : 'Export format'} <strong>{approval.format}</strong></p>}
+    {approval.format && <p className="mt-2 text-sm">{sfDisplayCopy.text('/source_7a1260e05e2987ccd1b425f0')} <strong>{approval.format}</strong></p>}
     {approval.view && <p className="mt-2 text-sm">{VIEW_NAMES[approval.view]?.(lang) ?? approval.view}</p>}
     {approval.search && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? <SfProjectMessage2 id="/source_7b656ed69c4053d6ec19aeb6" /> : 'Content type'} · {SEARCH_NAMES[approval.search.kind ?? 'all']?.(lang) ?? approval.search.kind ?? 'all'}</p>
+      <p>{sfDisplayCopy.text('/source_7b656ed69c4053d6ec19aeb6')} · {SEARCH_NAMES[approval.search.kind ?? 'all']?.(lang) ?? approval.search.kind ?? 'all'}</p>
       <p>{sfDisplayCopy.text('/source_18dc0e3e89cd19334f211ebc')} · {approval.search.query}</p>
     </div>}
     {approval.metadata && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
-      {approval.metadata.title !== undefined && <p>{zh ? <SfProjectMessage2 id="/source_a2b4bc2c6b2ad58a9cd50a35" /> : 'New title'} · {approval.metadata.title}</p>}
+      {approval.metadata.title !== undefined && <p>{sfDisplayCopy.text('/source_a2b4bc2c6b2ad58a9cd50a35')} · {approval.metadata.title}</p>}
       {approval.metadata.description !== undefined && <p>{approval.metadata.description || (sfDisplayCopy.text('/source_ba9962d8b2d182fcff5f6311'))}</p>}
     </div>}
     {approval.appearance && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{APPEARANCE_NAMES[approval.appearance.typographyProperty ?? approval.appearance.setting](lang)}</p>
-      <p>{zh ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : 'Current'} · {approval.appearance.current}</p>
+      <p>{sfDisplayCopy.text('/source_cb62ebd689ee8f2076e71579')} · {approval.appearance.current}</p>
       <p>{sfDisplayCopy.text('/source_cba20898b637e45270bd6415')} · {approval.appearance.desired ?? (sfDisplayCopy.text('/source_203a2cc01ca692e1b4afa0d1'))}</p>
     </div>}
     {approval.account && <p className="mt-2 text-sm">{({
@@ -91,7 +91,7 @@ export function DeviceSection({
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.experiment.messages, null, 2)}</pre>
       </> : <p>{approval.experiment.kind === 'skip' ? (<SfProjectMessage id="/source_67c3b774495af4bcf45fd176" />) : (sfDisplayCopy.text('/source_00ac40410ef4a484095ca44d'))}</p>}
       {approval.experiment.original !== undefined && <pre className="max-h-36 overflow-auto whitespace-pre-wrap">
-        {zh ? <SfProjectMessage2 id="/source_108f10396addd1f9d7572fd4" /> : 'Original'} · {approval.experiment.original}</pre>}
+        {sfDisplayCopy.text('/source_108f10396addd1f9d7572fd4')} · {approval.experiment.original}</pre>}
       {approval.experiment.edited !== undefined && <pre className="max-h-36 overflow-auto whitespace-pre-wrap">
         {sfDisplayCopy.text('/source_df7dc01c2f31a0b11c1826f1')} · {approval.experiment.edited}</pre>}
       {!!approval.experiment.invalidated.length && <p>{sfDisplayCopy.text('/source_5097ee5ccced15ea6d0c6a88')}
@@ -124,22 +124,20 @@ export function DeviceSection({
       <p>{STYLE_PROFILE_ACTIONS[approval.styleProfile.action](lang)}</p>
       <p className="break-all"><code>{approval.styleProfile.digest}</code></p>
       {approval.styleProfile.current !== undefined && <div>
-        <p>{zh ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : 'Current'}</p>
+        <p>{sfDisplayCopy.text('/source_cb62ebd689ee8f2076e71579')}</p>
         <pre className="max-h-32 overflow-auto whitespace-pre-wrap">{approval.styleProfile.current}</pre>
       </div>}
       {approval.styleProfile.proposed !== undefined && <div>
         <p>{sfDisplayCopy.text('/source_6486461133a80d402429dabd')}</p>
         <pre className="max-h-32 overflow-auto whitespace-pre-wrap">{approval.styleProfile.proposed}</pre>
       </div>}
-      {approval.styleProfile.discardedSamples && <p>{zh
-        ? `将同时清除 ${approval.styleProfile.discardedSamples.revisions} 组改稿样本和 ${approval.styleProfile.discardedSamples.feedback} 条校准反馈。`
-        : `This also clears ${approval.styleProfile.discardedSamples.revisions} revision samples and ${approval.styleProfile.discardedSamples.feedback} calibration records.`}</p>}
+      {approval.styleProfile.discardedSamples && <p>{sfDisplayCopy.text('/source_4238447b407614f558e2f43a', { p0: String(approval.styleProfile.discardedSamples.revisions), p1: String(approval.styleProfile.discardedSamples.feedback) })}</p>}
     </div>}
     {(approval.name === 'storyforge_document_reference_remove' || approval.name === 'storyforge_document_reference_analysis_discard') &&
       <p className="mt-2 text-sm text-text-secondary">{sfDisplayCopy.text('/source_c6828d8688639d9b24100c37')}</p>}
     {approval.referenceAnalysis && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.referenceAnalysis.title} · v{approval.referenceAnalysis.version} · {approval.referenceAnalysis.depth === 'deep'
-        ? (zh ? <SfProjectMessage2 id="/source_d94c1ab9bb5845d0906fa358" /> : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} <SfProjectMessage2 id="/source_6e436861f8ebc92a9e69f8e0" /></p>
+        ? (sfDisplayCopy.text('/source_d94c1ab9bb5845d0906fa358')) : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} <SfProjectMessage2 id="/source_6e436861f8ebc92a9e69f8e0" /></p>
       <p>{approval.referenceAnalysis.action === 'resume'
         ? (sfDisplayCopy.text('/source_19842108528b42218f815f90'))
         : approval.referenceAnalysis.action === 'read'
@@ -153,12 +151,12 @@ export function DeviceSection({
       </details>}
     </div>}
     {approval.referenceSource && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.referenceSource.title} · {approval.referenceSource.depth === 'deep' ? (zh ? <SfProjectMessage2 id="/source_d94c1ab9bb5845d0906fa358" /> : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)}</p>
-      <p>{zh ? {
+      <p>{approval.referenceSource.title} · {approval.referenceSource.depth === 'deep' ? (sfDisplayCopy.text('/source_d94c1ab9bb5845d0906fa358')) : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)}</p>
+      <p>{({
         'own-work': sfDisplayCopy.text("/source_c5a9f92c470ab2d372156fe0"), authorized: sfDisplayCopy.text("/source_e2a7b494b5790730a4145adb"), 'public-domain': sfDisplayCopy.text("/source_71a5d9b9b1df966088f81647"), research: sfDisplayCopy.text("/source_e7a8dc093f5a7e726c9e04f9"), unknown: sfDisplayCopy.text("/source_980ad8407d16e07b1fa00cb6"),
-      }[approval.referenceSource.sourceKind] : approval.referenceSource.sourceKind} · {zh ? {
+      }[approval.referenceSource.sourceKind] ?? approval.referenceSource.sourceKind)} · {({
         'analysis-only': sfDisplayCopy.text("/source_d9b405017f108017c83edf41"), 'creative-reference': sfDisplayCopy.text("/source_756c9966a8498e36069bf69f"), 'continuation-authorized': sfDisplayCopy.text("/source_e834c765d2ed0b17bb4b3a74"),
-      }[approval.referenceSource.usageScope] : approval.referenceSource.usageScope}</p>
+      }[approval.referenceSource.usageScope] ?? approval.referenceSource.usageScope)}</p>
       {approval.referenceSource.rightsNote && <p className="whitespace-pre-wrap">{approval.referenceSource.rightsNote}</p>}
       <label className="flex items-start gap-2">
         <input type="checkbox" className="mt-1" disabled={!approval.file} checked={referenceRightsConfirmed}
@@ -179,12 +177,12 @@ export function DeviceSection({
       </div>}
       {approval.styleCalibration.verdict && <p>{approval.styleCalibration.verdict === 'closer'
         ? (sfDisplayCopy.text('/source_95188fd53c17583fbe504eff'))
-        : (zh ? <SfProjectMessage2 id="/source_e6be460bdae9fecad8ff9980" /> : 'Needs adjustment')}</p>}
+        : (sfDisplayCopy.text('/source_e6be460bdae9fecad8ff9980'))}</p>}
       {approval.styleCalibration.note && <p className="whitespace-pre-wrap">{approval.styleCalibration.note}</p>}
     </div>}
     {approval.modelSettings && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind](lang)} · {approval.modelSettings.target}</p>
-      {approval.modelSettings.current && <p>{zh ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : 'Current'} · {approval.modelSettings.current}</p>}
+      {approval.modelSettings.current && <p>{sfDisplayCopy.text('/source_cb62ebd689ee8f2076e71579')} · {approval.modelSettings.current}</p>}
       {approval.modelSettings.next && <p>{sfDisplayCopy.text('/source_cba20898b637e45270bd6415')} · {approval.modelSettings.next}</p>}
       {approval.modelSettings.destination && <p>{sfDisplayCopy.text('/source_09db8820bf53db8306c8459b')} · {approval.modelSettings.destination}</p>}
       {approval.modelSettings.kind === 'connection-test' && <>
@@ -197,8 +195,7 @@ export function DeviceSection({
       {approval.modelSettings.kind === 'remember-credential' && <p>{sfDisplayCopy.text('/source_eb01b6b1148c063ce4945e6d')}</p>}
       {approval.modelSettings.kind === 'codex-control' && <p>{approval.modelSettings.action === 'login'
         ? (sfDisplayCopy.text('/source_b976c3df06a8eda47c4c6116'))
-        : (zh ? `停止此连接，并中止当前 ${approval.modelSettings.activeRequestCount} 个请求。`
-          : `Stop this connection and interrupt its ${approval.modelSettings.activeRequestCount} active requests.`)}</p>}
+        : (sfDisplayCopy.text('/source_72dfa50c3ed2051f7941d04f', { p0: String(approval.modelSettings.activeRequestCount) }))}</p>}
       {!!approval.modelSettings.affectedRoutes.length && <p>{sfDisplayCopy.text('/source_494d4e20181a566c32efe820')} · {approval.modelSettings.affectedRoutes.join(' · ')}</p>}
       {approval.modelSettings.affectsCover && <p>{sfDisplayCopy.text('/source_eaf8b5d02c3d3ff620ce2a9e')}</p>}
     </div>}

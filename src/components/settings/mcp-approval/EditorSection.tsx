@@ -26,9 +26,7 @@ export function EditorSection({
     {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.liveEditor.title} · {EDITOR_MODE_LABELS[approval.liveEditor.mode](lang)}</p>
       {chapterContext ? <>
-        <p>{CHAPTER_CONTEXT_LABELS[chapterContext.operation](lang)} · {zh
-          ? `包含 ${chapterContext.packet.sourceRefs.length} 条来源引用`
-          : `${chapterContext.packet.sourceRefs.length} source references`}</p>
+        <p>{CHAPTER_CONTEXT_LABELS[chapterContext.operation](lang)} · {sfProjectCopy.text('/source_a677a86126fd40e6a67e2ccd', { p0: String(chapterContext.packet.sourceRefs.length) })}</p>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
           aria-label={sfProjectCopy.text('/source_a02f676f76364405e9d426e2')}>{chapterContext.packet.content}</pre>
       </> : approval.liveEditor.targetMode ? <>
@@ -55,7 +53,7 @@ export function EditorSection({
         <p>{EDITOR_FORMAT_LABELS[editorFormat.command.kind](lang)}
           {editorFormat.command.kind === 'heading' && <> · H{editorFormat.command.level}</>}
           {'color' in editorFormat.command && <> · {editorFormat.command.color === null
-            ? (zh ? <SfProjectMessage id="/source_f3de6398b1c81c67417e9b78" /> : 'Clear')
+            ? (sfProjectCopy.text('/source_f3de6398b1c81c67417e9b78'))
             : <><span aria-hidden="true" className="inline-block size-3 rounded border border-border"
               style={{ backgroundColor: editorFormat.command.color }} /> <code>{editorFormat.command.color}</code></>}</>}
         </p>
@@ -74,7 +72,7 @@ export function EditorSection({
             : approval.liveEditor.mode === 'richtext' ? (sfProjectCopy.text('/source_231de7bed5d9f89abd4f318b'))
             : (sfProjectCopy.text('/source_961e96cda2884ebb2aa70d00'))}</p>
           {approval.liveEditor.replacement !== '' && <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-            aria-label={zh ? sfProjectCopy.text("/source_94cd111fd9c51ce9d379bb69") : 'Replacement text'}>{approval.liveEditor.replacement}</pre>}
+            aria-label={sfProjectCopy.text('/source_94cd111fd9c51ce9d379bb69')}>{approval.liveEditor.replacement}</pre>}
         </>}
       </> : <p>{approval.liveEditor.action === 'undo'
         ? (sfProjectCopy.text('/source_812162b4c11b69a153265023'))
@@ -83,8 +81,7 @@ export function EditorSection({
     {approval.usageClear && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.usageClear.target.kind === 'device' ? (sfProjectCopy.text('/source_6a035c1943d35505e828011a'))
         : `${approval.usageClear.title ?? (sfProjectCopy.text('/source_b7b0a17bf387a0a5daa84834'))} · ${approval.usageClear.target.workspaceUid}`}</p>
-      <p>{zh ? `将清空 ${approval.usageClear.recordCount.toLocaleString()} 条消耗记录。此操作不可撤销。`
-        : `${approval.usageClear.recordCount.toLocaleString()} usage records will be cleared. This action cannot be undone.`}</p>
+      <p>{sfProjectCopy.text('/source_da42cd68938bc63b7afacff5', { p0: String(approval.usageClear.recordCount.toLocaleString()) })}</p>
     </div>}
     {connectionEdit && modelConnectionDraft && <div className="mt-3 grid gap-2 text-sm">
       <label className="grid gap-1">
@@ -161,13 +158,12 @@ export function EditorSection({
         ? (sfProjectCopy.text('/source_168c4e98d532267ef14bbdd5'))
         : (sfProjectCopy.text('/source_4203d175f319f0112e981b82'))}
       {approval.document.worldGroupName && <> · {approval.document.worldGroupName}</>}
-      {approval.document.depth && <> · {zh ? (approval.document.depth === 'deep' ? '深度分析' : '浅层分析') : approval.document.depth}</>}</p>}
+      {approval.document.depth && <> · {approval.document.depth === 'deep' ? sfProjectCopy.text('/source_d193408d95aab8c7111ddbd1') : sfProjectCopy.text('/source_f6a1335af298cb51c61716db')}</>}</p>}
       {approval.document.chunkIndex !== undefined && <p>{sfProjectCopy.text('/source_a3354eb1c36846d14c41080c')} {approval.document.chunkIndex + 1}
-        {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString()} {zh ? <SfProjectMessage id="/source_556c52be5c7e6ebbfd76bedd" /> : 'characters'}</>}</p>}
+        {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString()} {sfProjectCopy.text('/source_19165ca63ad32429f91303a3')}</>}</p>}
       {choosingDocument && !archivingDocument && <p>{approval.document.manualChunkChars === undefined
-        ? (zh ? <SfProjectMessage id="/source_862c53e4aa7d0063b95ba57a" /> : 'Automatic chunking')
-        : (zh ? `手动分块，每块目标 ${approval.document.manualChunkChars.toLocaleString()} 字符`
-          : `Manual chunking, aiming for ${approval.document.manualChunkChars.toLocaleString()} characters per chunk`)}</p>}
+        ? (sfProjectCopy.text('/source_862c53e4aa7d0063b95ba57a'))
+        : (sfProjectCopy.text('/source_e21749ea83128cdba547e608', { p0: String(approval.document.manualChunkChars.toLocaleString(lang)) }))}</p>}
       {restoringDocumentOriginal && <p>{sfProjectCopy.text('/source_cae8ffe59fc4de43b73ceb3e')}</p>}
       {approval.document.hash && <p className="break-all">SHA-256 <code>{approval.document.hash}</code></p>}
       {approval.name === 'storyforge_document_import_parse_next' && <p>{sfProjectCopy.text('/source_d3c692070774aed8096d6421')}</p>}
@@ -181,9 +177,9 @@ export function EditorSection({
       {approval.name === 'storyforge_document_import_apply_to_reference' && <p>{approval.document.depth === 'deep'
         ? (sfProjectCopy.text('/source_35c1c8022ba7718fa939b0c4'))
         : (sfProjectCopy.text('/source_ee57f6421d6d637af346f3c3'))}</p>}
-      {approval.document.cleanup && <p>{zh
-        ? `将删除此会话与 ${approval.document.cleanup.logCount} 条本机日志${approval.document.cleanup.originalBytes == null ? '' : `及原文件（${approval.document.cleanup.originalBytes.toLocaleString()} 字节）`}。保留已入库的项目内容。`
-        : `Delete this session and ${approval.document.cleanup.logCount} local logs${approval.document.cleanup.originalBytes == null ? '' : `, along with the original file (${approval.document.cleanup.originalBytes.toLocaleString()} bytes)`}. Adopted project content is retained.`}</p>}
+      {approval.document.cleanup && <p>{approval.document.cleanup.originalBytes == null
+        ? sfProjectCopy.text('/source_060b8958dd947f064bf776bb', { p0: String(approval.document.cleanup.logCount) })
+        : sfProjectCopy.text('/source_1dd20df44c8523373ec2c86b', { p0: String(approval.document.cleanup.logCount), p1: approval.document.cleanup.originalBytes.toLocaleString(lang) })}</p>}
       {approval.document.responseExcerpt !== undefined && <details open>
         <summary>{sfProjectCopy.text('/source_9f0d29d7cf5a7431ac08574b')}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.document.responseExcerpt}</pre>
@@ -198,7 +194,7 @@ export function EditorSection({
       </details>}
     </div>}
     {approval.chapterOpening && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.chapterOpening.title} · {zh ? <SfProjectMessage id="/source_28f55b4b28b4776cd4e9aae1" /> : 'Outline'} #{approval.chapterOpening.outlineNodeId}</p>
+      <p>{approval.chapterOpening.title} · {sfProjectCopy.text('/source_28f55b4b28b4776cd4e9aae1')} #{approval.chapterOpening.outlineNodeId}</p>
       {approval.chapterOpening.chapterId == null
         ? <p>{sfProjectCopy.text('/source_05ebc34479a404340406b702')}</p>
         : <p>{sfProjectCopy.text('/source_9c399ea62c11509ad4f05ca6')} #{approval.chapterOpening.chapterId}</p>}
@@ -207,15 +203,19 @@ export function EditorSection({
     {approval.authorText && <AuthorTextReview edit={approval.authorText} zh={zh} />}
     {approval.outline && <OutlineChangeReview outline={approval.outline} zh={zh} />}
     {approval.outlineGeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p>{(zh ? { start: '生成待确认候选', candidate: '披露原候选', response: '披露模型原答',
-        adopt: '写入以下大纲', reject: '拒绝本次候选', stop: '停止本次大纲生成' } : {
-        start: 'Generate an outline for review', candidate: 'Disclose the original candidate', response: 'Disclose the original model response',
-        adopt: 'Save the outline below', reject: 'Reject this candidate', stop: 'Stop this outline run',
+      <p>{({
+        start: sfProjectCopy.text('/source_3bc4dd991c8272125057eada'),
+        candidate: sfProjectCopy.text('/source_702d3fc3aeb6370def400630'),
+        response: sfProjectCopy.text('/source_028229da3caff02d7da2198b'),
+        adopt: sfProjectCopy.text('/source_4cb3a819e2d82bac9ac5f2e0'),
+        reject: sfProjectCopy.text('/source_b2a0a99a2971f59e70e65d21'),
+        stop: sfProjectCopy.text('/source_da927711f2b915dc0995da6f'),
       })[approval.outlineGeneration.action]}</p>
-      <p className="font-medium">{(zh ? { volumes: '新增卷纲', 'single-volume': '指定卷的摘要',
-        chapters: '指定卷的章纲', 'single-chapter': '指定章的摘要' } : {
-        volumes: 'New volume outlines', 'single-volume': 'Selected volume summary',
-        chapters: 'Chapter outlines for the selected volume', 'single-chapter': 'Selected chapter summary',
+      <p className="font-medium">{({
+        volumes: sfProjectCopy.text('/source_6092cb9dee9bf5c502f6458a'),
+        'single-volume': sfProjectCopy.text('/source_5b3b6fdf367b9f4c07631d3c'),
+        chapters: sfProjectCopy.text('/source_a797779f6829565b57717280'),
+        'single-chapter': sfProjectCopy.text('/source_599565daea0b45d20257eb0f'),
       })[approval.outlineGeneration.kind]}{approval.outlineGeneration.target && ' · ' + approval.outlineGeneration.target}
       {approval.outlineGeneration.template && ' · ' + approval.outlineGeneration.template}</p>
       {approval.outlineGeneration.items?.map((item, index) => <details key={index} open={approval.outlineGeneration?.items?.length === 1}>
@@ -226,14 +226,17 @@ export function EditorSection({
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.outlineGeneration.prompt, null, 2)}</pre></details>}
     </div>}
     {approval.outlineBatch && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p>{(zh ? { start: '生成待确认候选', candidate: '披露原候选', response: '披露模型原答', adopt: '按原卷顺序写入所列章纲',
-        reject: '拒绝本次待确认章纲', stop: '停止本次跨卷生成' } : {
-        start: 'Generate candidates for review', candidate: 'Disclose the original candidate', response: 'Disclose the original model response',
-        adopt: 'Save the listed outlines in volume order', reject: 'Reject the pending outlines', stop: 'Stop this batch',
+      <p>{({
+        start: sfProjectCopy.text('/source_48544f01f666615b7c0d2a3d'),
+        candidate: sfProjectCopy.text('/source_702d3fc3aeb6370def400630'),
+        response: sfProjectCopy.text('/source_028229da3caff02d7da2198b'),
+        adopt: sfProjectCopy.text('/source_5df64c98f5632c710bc8950b'),
+        reject: sfProjectCopy.text('/source_4993a293f30f52d9046cde91'),
+        stop: sfProjectCopy.text('/source_861dfcf8ad1648c492f77514'),
       })[approval.outlineBatch.action]}{approval.outlineBatch.template && ' · ' + approval.outlineBatch.template}</p>
       {approval.outlineBatch.volumes.map(volume => <section key={volume.volumeId}>
         <p className="font-medium">#{volume.volumeId} · {volume.title}
-          {volume.chapterCount !== undefined && (zh ? ` · ${volume.chapterCount} 章` : ` · ${volume.chapterCount} chapters`)}</p>
+          {volume.chapterCount !== undefined && (sfProjectCopy.text('/source_84fbb195a5e8539c03a923d3', { p0: String(volume.chapterCount) }))}</p>
         {volume.chapters?.map((chapter, index) => <details key={index}><summary>{chapter.title}</summary>
           <p className="whitespace-pre-wrap">{chapter.summary}</p></details>)}
       </section>)}
@@ -246,7 +249,7 @@ export function EditorSection({
       <p>{sfProjectCopy.text('/source_f8d633a95eb5ce6df33b1bff')}</p>
       <p>{approval.cloudBackupRestore.projectName ?? approval.cloudBackupRestore.filename} · GitHub @{approval.cloudBackupRestore.account}</p>
       <p>{approval.cloudBackupRestore.filename} · {approval.cloudBackupRestore.size.toLocaleString()} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
-      <p className="break-all">{zh ? <SfProjectMessage id="/source_71fa2ce89be16bee46b03e88" /> : 'Revision'} <code>{approval.cloudBackupRestore.revision}</code></p>
+      <p className="break-all">{sfProjectCopy.text('/source_30a531f5b8a637a4ea738294')} <code>{approval.cloudBackupRestore.revision}</code></p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupRestore.sourceSha256}</code></p>
       {approval.cloudBackupRestore.warnings.map(warning => <p key={warning} className="text-warning">{warning}</p>)}
     </div>}

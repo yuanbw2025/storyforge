@@ -19,8 +19,12 @@ export function AdventureSection({
       {approval.adventureAuthorReview.license && <p>{<SfProjectMessage id="/source_2e1ad00d88a33ad10fac47d2" />} · {approval.adventureAuthorReview.license}</p>}
       <p className="break-all"><code>{approval.adventureAuthorReview.contentHash}</code></p>
       {approval.adventureAuthorReview.action && <>
-        <p>{zh ? ({ lock: '锁定图片', unlock: '解锁图片', regenerate: '按原评审意见准备重生成', 'upload-replacement': '上传作者原图替换' })[approval.adventureAuthorReview.action]
-          : ({ lock: 'Lock image', unlock: 'Unlock image', regenerate: 'Prepare regeneration from the author review', 'upload-replacement': 'Replace with an original author image' })[approval.adventureAuthorReview.action]}</p>
+        <p>{({
+        lock: consentCopy.text('/source_feceba034ed4b3f8ad624c2c'),
+        unlock: consentCopy.text('/source_4d7ef33e2c8bc2f463782945'),
+        regenerate: consentCopy.text('/source_0cf50a71842e5fb58db7797c'),
+        'upload-replacement': consentCopy.text('/source_022a89e5e3d7f876d0724f2d'),
+      })[approval.adventureAuthorReview.action]}</p>
         {approval.adventureAuthorReview.reason && <p>{approval.adventureAuthorReview.reason}</p>}
         <p>{consentCopy.text('/source_5ed30a79fcc949c0b4bf39d8')}</p>
       </>}
@@ -29,8 +33,8 @@ export function AdventureSection({
         <p>{<SfProjectMessage id="/source_dec1838814be097734dca142" />} · {adventureReplacement.declaration}</p>
         {adventureReplacement.attribution && <p>{consentCopy.text('/source_ec7ca115e8e44b8912312213')} · {adventureReplacement.attribution}</p>}
         {adventureReplacement.altText && <p>{consentCopy.text('/source_3629c60952c5a53f32e449fb')} · {adventureReplacement.altText}</p>}
-        <p>{zh ? <SfProjectMessage2 id="/source_ce6d7926b0bfaa2e2af24d29" /> : 'Commercial use'} · {adventureReplacement.commercialUse ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
-        <p>{zh ? <SfProjectMessage2 id="/source_96c1dc8c7973ae38b6a3fde5" /> : <SfProjectMessage2 id="/source_089b54d9433b3869c39f609a" />} · {adventureReplacement.redistribution ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
+        <p>{consentCopy.text('/source_ce6d7926b0bfaa2e2af24d29')} · {adventureReplacement.commercialUse ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
+        <p>{consentCopy.text('/source_96c1dc8c7973ae38b6a3fde5')} · {adventureReplacement.redistribution ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
       </div>}
     </div>}
     {adventureRevision && <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
@@ -87,7 +91,7 @@ export function AdventureSection({
     </div>}
     {approval.chatAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.chatAuthoring.title}</p>
-      <p>{zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : 'Draft revision'} {approval.chatAuthoring.revision}</p>
+      <p>{consentCopy.text('/source_38c87384e1640b5c67ab2707')} {approval.chatAuthoring.revision}</p>
       {approval.chatAuthoring.cardIdentity && <><p>{consentCopy.text('/source_2648cc964cb6644d9446fbb3')}</p>
         <p>{approval.chatAuthoring.cardIdentity}</p></>}
       {approval.chatAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.settings, null, 2)}</pre>}
@@ -106,7 +110,7 @@ export function AdventureSection({
     </div>}
     {approval.chatConsultation && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.chatConsultation.title}</p>
-      <p>{zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : 'Draft revision'} {approval.chatConsultation.revision}
+      <p>{consentCopy.text('/source_38c87384e1640b5c67ab2707')} {approval.chatConsultation.revision}
         {approval.chatConsultation.runId && ` · #${approval.chatConsultation.runId}`}</p>
       {approval.chatConsultation.question && <p>{approval.chatConsultation.question}</p>}
       {approval.chatConsultation.priorRunId && <p>{consentCopy.text('/source_66732941334695e18b802655')} #{approval.chatConsultation.priorRunId}</p>}
@@ -116,7 +120,7 @@ export function AdventureSection({
       {approval.chatConsultation.changes && <pre>{JSON.stringify(approval.chatConsultation.changes, null, 2)}</pre>}
       {approval.chatConsultation.responseHash && <code className="text-xs">{approval.chatConsultation.responseHash}</code>}
       {approval.chatConsultation.frozen && <>
-        <p>{zh ? '制作记录' : <SfProjectMessage2 id="/source_13a7c655a7d4213c0c7e77e8" />} #{approval.chatConsultation.frozen.productionId}</p>
+        <p>{consentCopy.text('/source_033771c8b6ebe0f419d83094')} #{approval.chatConsultation.frozen.productionId}</p>
         <p>{consentCopy.text('/source_4c1d4afde9891c8f1d7ccd3a')} {approval.chatConsultation.frozen.rows.length} / {approval.chatConsultation.frozen.total}</p>
         {approval.chatConsultation.frozen.rows.length < approval.chatConsultation.frozen.total &&
           <p>{consentCopy.text('/source_2f530165b057dfdbd57d5086')}</p>}

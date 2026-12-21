@@ -10,7 +10,7 @@ import {
   OpenWorldExperienceFeedbackApproval, TtrpgProductionOriginalReview, TtrpgProductionRevisionReview,
 } from './Production'
 import { DocumentImportSourceReview } from './Manuscript'
-import { UNARCHIVED_TEXT_LAYER_NOTICE_V1 } from '../../../lib/doc-parser'
+import { unarchivedTextLayerMessage } from '../../../lib/doc-parser'
 import type { ApprovalView } from './use-approval'
 
 export function EvidenceSection({
@@ -196,7 +196,7 @@ export function EvidenceSection({
         <p>{t.text("/source_86495f820fa5da5ece4dcf5e")}</p>
       </> : approval.file.kind === 'document-original-restore' ? <>
         <p>{approval.file.preview.chunks > 0
-          ? (zh ? `${approval.file.preview.chunks} 个分块已核对` : `${approval.file.preview.chunks} frozen ranges verified`)
+          ? (t.text('/source_8796ec3124b8d979e29354c3', { p0: String(approval.file.preview.chunks) }))
           : (t.text("/source_6614da8bc1b44594a15fe52f"))}</p>
         <p>{approval.file.preview.verification === 'original-bytes'
           ? (t.text("/source_0c9a4d8d5a4be29d1ce7338d"))
@@ -215,16 +215,15 @@ export function EvidenceSection({
         {approval.file.preview.notices?.map(notice => <p key={notice}>{notice}</p>)}
         {approval.file.preview.warnings?.includes('pdf-text-layer-sparse') && <p>{t.text("/source_a42994b9c24750c300d44e12")}</p>}
         {archivingDocument
-          ? <p role="status">{zh ? UNARCHIVED_TEXT_LAYER_NOTICE_V1
-            : 'The native parser found no copyable text. You can keep the original or provide readable text for a new import.'}</p>
+          ? <p role="status">{unarchivedTextLayerMessage.formatNative(lang)}</p>
           : <DocumentImportSourceReview review={approval.file.review} zh={zh} />}
         {!archivingDocument && !approval.pastedImport && <details>
           <summary>{t.text("/source_4307c1c1f20f2e830c505ce7")}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.sourceSnippet}</pre>
         </details>}
-      </> : <p>{zh
-        ? `${appending ? '将追加一个新卷，写入' : '将创建独立长篇并写入'} ${approval.file.preview.chapterCount} 章，共 ${approval.file.preview.characters.toLocaleString()} 字符。`
-        : `${appending ? 'Appends one new volume with' : 'Creates a new long novel with'} ${approval.file.preview.chapterCount} chapters and ${approval.file.preview.characters.toLocaleString()} source characters.`}</p>}
+      </> : <p>{appending
+        ? t.text('/source_ac44a60059bd45aba02dcdaa', { p0: String(approval.file.preview.chapterCount), p1: approval.file.preview.characters.toLocaleString(lang) })
+        : t.text('/source_d07b0a91c493959fe5ee8fdf', { p0: String(approval.file.preview.chapterCount), p1: approval.file.preview.characters.toLocaleString(lang) })}</p>}
       <details><summary>SHA-256</summary><code className="break-all">{approval.file.digest}</code></details>
     </div>}
   </>

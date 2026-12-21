@@ -1,6 +1,5 @@
 import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
-import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { SHORT_NOVEL_STAGES } from './labels'
 import { ApprovalMediaPreview } from './Media'
@@ -16,7 +15,7 @@ export function ProductionSection({
     {productionReview && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.name === 'storyforge_motion_prompt_pack_shot_copy'
         ? (consentCopy.text('/source_83436e34a44e271b641f3e0f'))
-        : productionReview.stage}{productionReview.episodeNumber !== undefined && <> · {zh ? '集号' : <SfProjectMessage2 id="/source_937aae1a9da2ebaaab230f95" />} {productionReview.episodeNumber}</>}
+        : productionReview.stage}{productionReview.episodeNumber !== undefined && <> · {consentCopy.text('/source_aed1051494455bd8b18531d7')} {productionReview.episodeNumber}</>}
         {productionReview.provider && <> · {productionReview.provider}</>}</p>
       {productionReview.providerProfile && <p>{productionReview.providerProfile.label} · {productionReview.providerProfile.id}</p>}
       {productionReview.sourceCount !== undefined && <p>{consentCopy.text('/source_26a7d2a1f227f4ec2a64df68')} · {productionReview.sourceCount}</p>}
@@ -32,8 +31,8 @@ export function ProductionSection({
       {!!productionReview.targets?.length && <p>{consentCopy.text('/source_b69bcf498b8d3c50af872f12')} · {productionReview.targets.join('，')}</p>}
       {productionReview.publication && <div>
         <p>{productionReview.publication.label} · v{productionReview.publication.version}
-          {productionReview.publication.sceneCount !== undefined && <> · {productionReview.publication.sceneCount} {zh ? <SfProjectMessage2 id="/source_c1ccd5f761e7d4aad3f99623" /> : 'scenes'}</>}
-          {productionReview.publication.pageCount !== undefined && <> · {productionReview.publication.pageCount} {zh ? <SfProjectMessage2 id="/source_5741bf1e5dd0460a7eee4151" /> : 'pages'}</>}</p>
+          {productionReview.publication.sceneCount !== undefined && <> · {productionReview.publication.sceneCount} {consentCopy.text('/source_3e5a325c7b398bb8647fa262')}</>}
+          {productionReview.publication.pageCount !== undefined && <> · {productionReview.publication.pageCount} {consentCopy.text('/source_2620191c9f95246f8c71ade4')}</>}</p>
         {!!productionReview.publication.warnings.length && <ul>{productionReview.publication.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
       </div>}
       {productionReview.recovery && <p>{consentCopy.text('/source_58bd886376d2328e5f4875d0')}</p>}
@@ -64,7 +63,7 @@ export function ProductionSection({
     {approval.shortNovel && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{SHORT_NOVEL_STAGES[approval.shortNovel.stage](lang)}</p>
       {approval.shortNovel.runId && <p>{consentCopy.text('/source_e9105ccb053d1e642e9c9661')} · #{approval.shortNovel.runId}</p>}
-      {approval.shortNovel.chapterKey && <p>{zh ? <SfProjectMessage2 id="/source_f3cf056a6a4cebb1d064ee2d" /> : 'Chapter'} · {approval.shortNovel.chapterKey}</p>}
+      {approval.shortNovel.chapterKey && <p>{consentCopy.text('/source_f3cf056a6a4cebb1d064ee2d')} · {approval.shortNovel.chapterKey}</p>}
       {approval.shortNovel.issueKey && <p>{consentCopy.text('/source_5be4e72c7ccd8dad904aa73c')} · {approval.shortNovel.issueKey}</p>}
       {approval.shortNovel.authorInstruction && <p>{approval.shortNovel.authorInstruction}</p>}
       {approval.shortNovel.workbenchInput && <details open>
@@ -73,7 +72,7 @@ export function ProductionSection({
       </details>}
       {approval.shortNovel.sourceHash && <p className="break-all">{consentCopy.text('/source_194578d9bebc8cd64f4fddc3')} <code>{approval.shortNovel.sourceHash}</code></p>}
       {approval.shortNovel.taskAction && <p className="font-medium">{approval.shortNovel.taskAction === 'close'
-        ? (zh ? <SfProjectMessage2 id="/source_41b6d51e1441d22ab3abee76" /> : 'Close this task')
+        ? (consentCopy.text('/source_41b6d51e1441d22ab3abee76'))
         : (consentCopy.text('/source_4dea29734ecfe983a06b7d7c'))}</p>}
       {approval.shortNovel.original && <details>
         <summary>{consentCopy.text('/source_c92cf887a5b065bd63da10be')}</summary>
@@ -107,12 +106,12 @@ export function ProductionSection({
         <p>{consentCopy.text('/source_25f74898312f7c87f2f5270d')}<br />{approval.worldview.authorEdit.before}</p>
         <p>{consentCopy.text('/source_c1e9e63ca6deb8976be22c61')}<br />{approval.worldview.authorEdit.after}</p>
       </>}
-      {approval.worldview.draft && <p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}<br />{approval.worldview.draft}</p>}
+      {approval.worldview.draft && <p>{consentCopy.text('/source_711193dea267612f9b62c0de')}<br />{approval.worldview.draft}</p>}
       {approval.worldview.revisedDraft && <p>{consentCopy.text('/source_90e6f522c529db686b33c530')}<br />{approval.worldview.revisedDraft}</p>}
     </div>}
     {approval.productBrief && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.productBrief.productType} · {approval.productBrief.source}</p>
-      <p className="break-all">{zh ? <SfProjectMessage2 id="/source_da28ec208e6fe32d4d2abd55" /> : 'Frozen source'} <code>{approval.productBrief.releaseHash}</code></p>
+      <p className="break-all">{consentCopy.text('/source_da28ec208e6fe32d4d2abd55')} <code>{approval.productBrief.releaseHash}</code></p>
       <p>{[approval.productBrief.authorName, approval.productBrief.license, approval.productBrief.attribution].filter(Boolean).join(' · ')}</p>
       {approval.productBrief.contentWarnings?.length ? <p>{approval.productBrief.contentWarnings.join('；')}</p> : null}
       {approval.productBrief.previewHash && <p className="break-all">{consentCopy.text('/source_2032914f814830401d1292d3')} <code>{approval.productBrief.previewHash}</code></p>}
@@ -126,7 +125,7 @@ export function ProductionSection({
       <p className="break-all">{consentCopy.text('/source_6abd2eb8e9dad4e0263df606')} · <code>{approval.productStart.sourcePlanHash}</code></p>
       {approval.productStart.revisionBaseHash && <p>{consentCopy.text('/source_04c25190cca4c1f286ad7b96')}
         {' · '}<code>{approval.productStart.revisionBaseHash}</code></p>}
-      {approval.productStart.avgBuild && <p>Build #{approval.productStart.avgBuild.buildId} · {zh ? <SfProjectMessage2 id="/source_71fa2ce89be16bee46b03e88" /> : 'Revision'} {approval.productStart.avgBuild.expectedBuildRevision}
+      {approval.productStart.avgBuild && <p>Build #{approval.productStart.avgBuild.buildId} · {consentCopy.text('/source_30a531f5b8a637a4ea738294')} {approval.productStart.avgBuild.expectedBuildRevision}
         {' · '}<code>{approval.productStart.avgBuild.planHash}</code></p>}
       {approval.productStart.publicProviders?.image && <p>{approval.productStart.publicProviders.image.model} · {approval.productStart.publicProviders.image.destination}</p>}
       {approval.productStart.publicProviders?.voice && <p>{approval.productStart.publicProviders.voice.model} · {approval.productStart.publicProviders.voice.destination}</p>}
@@ -137,7 +136,7 @@ export function ProductionSection({
     {approval.productPublish && <div className="mt-2 space-y-1 break-words text-sm">
       <p>Build #{approval.productPublish.buildNumber} · v{approval.productPublish.releaseVersion}</p>
       {approval.productPublish.label && <p>{approval.productPublish.label}</p>}
-      <p className="break-all">{zh ? <SfProjectMessage2 id="/source_1cfcdaa84bee0b58608dd919" /> : 'Runtime package'} · <code>{approval.productPublish.packageHash}</code></p>
+      <p className="break-all">{consentCopy.text('/source_1cfcdaa84bee0b58608dd919')} · <code>{approval.productPublish.packageHash}</code></p>
       <p className="break-all">{consentCopy.text('/source_e039226f4753b60967f09d0d')} · <code>{approval.productPublish.adoptionIntentHash}</code></p>
     </div>}
     <ProductRuntimeApproval review={approval.productRuntime} zh={zh} />
