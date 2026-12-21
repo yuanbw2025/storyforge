@@ -363,7 +363,7 @@
     },
     {
       "path": "src/lib/ai/parse-outline-output.ts",
-      "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad"
+      "sha256": "cd8a30dddb1a352bafd7251ce269c560b1d6e793a28b04107bb6f96fdfc05bb9"
     },
     {
       "path": "src/lib/avg/module-capabilities.ts",
@@ -4495,29 +4495,29 @@
       "file": "src/lib/ai/parse-outline-output.ts",
       "reader": "src/i18n/outline-output-parser.ts",
       "key": "/source_c888653ad7dde9658fee7f99",
-      "start": 8371,
-      "end": 8405
+      "start": 8535,
+      "end": 8569
     },
     {
       "file": "src/lib/ai/parse-outline-output.ts",
       "reader": "src/i18n/outline-output-parser.ts",
       "key": "/source_51f7e122448968556b5ccaa4",
-      "start": 8416,
-      "end": 8433
+      "start": 8580,
+      "end": 8597
     },
     {
       "file": "src/lib/ai/parse-outline-output.ts",
       "reader": "src/i18n/outline-output-parser.ts",
       "key": "/source_89711e9961e8bdf4ecf48134",
-      "start": 11396,
-      "end": 11422
+      "start": 11568,
+      "end": 11594
     },
     {
       "file": "src/lib/ai/parse-outline-output.ts",
       "reader": "src/i18n/outline-output-parser.ts",
       "key": "/source_89711e9961e8bdf4ecf48134",
-      "start": 11899,
-      "end": 11930
+      "start": 12167,
+      "end": 12198
     },
     {
       "file": "src/lib/avg/module-capabilities.ts",

@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { outlineOutputLexiconV1, type OutlineOutputLexiconV1 } from '../../i18n/outline-output-parser'
 /**
@@ -24,9 +25,9 @@ export interface ParsedChapter {
 /** null means ordinary Markdown, [] means structured output must be blocked.
  * Never reinterpret malformed JSON as headings, coerce fields, or salvage a
  * subset of an invalid array. The original response stays in the durable run. */
-function parseJSONOutline(text: string): ParsedVolume[] | null {
+function parseJSONOutline(text: string, locale?: LangCode): ParsedVolume[] | null {
   try {
-    const parsed: unknown = JSON.parse(wholeJSONContainerTextV1(text, '大纲候选'))
+    const parsed: unknown = JSON.parse(wholeJSONContainerTextV1(text, formatProjectCopyText(locale, '/source_f8ce4ae7d5359104e7754dca', '大纲候选')))
     if (!Array.isArray(parsed)) return []
     const result: ParsedVolume[] = []
     for (const item of parsed) {
@@ -217,7 +218,7 @@ function matchVolumeTitle(line: string, locale?: LangCode): { volNum: string; re
  * Phase 30.4: JSON 优先 → 正则降级
  */
 export function parseVolumeOutlineOutput(text: string, locale?: LangCode): ParsedVolume[] {
-  const structured = parseJSONOutline(text)
+  const structured = parseJSONOutline(text, locale)
   if (structured !== null) return structured
 
   // 降级：正则解析
@@ -317,7 +318,7 @@ function matchChapterTitle(line: string, locale?: LangCode): { chNum: string; re
  * 正则支持格式：第X章、## 第X章、**第X章**、数字序号
  */
 export function parseChapterOutlineOutput(text: string, locale?: LangCode): ParsedChapter[] {
-  const structured = parseJSONOutline(text)
+  const structured = parseJSONOutline(text, locale)
   if (structured !== null) return structured
 
   // 降级：正则解析
@@ -365,7 +366,7 @@ export function parseChapterOutlineOutput(text: string, locale?: LangCode): Pars
       const num = ch.chNum || String(autoChapterNum)
       const title = ch.originalTitle ?? (ch.restTitle
         ? `第${num}章：${ch.restTitle}`
-        : `第${num}章`)
+        : ((p0) => formatProjectCopyText(locale, '/source_8cc27bd2d9692135470e00b2', `第${p0}章`, { p0 }))(`${(num)}`))
       currentCh = { title, summaryLines: [] }
       continue
     }
