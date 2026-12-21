@@ -1,16 +1,18 @@
+import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 
-export function ExtensionPublicationApproval({ review, zh }: { review: NonNullable<McpApproval['extensionPublication']>; zh: boolean }) {
+export function ExtensionPublicationApproval({ review }: { review: NonNullable<McpApproval['extensionPublication']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (review.pluginId), p1: (review.version), p2: (review.contributionId)}} /></p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
     {review.kind === 'world-semantics' ? <>
-      <p>{zh ? '所选内容将写入可编辑的世界词条。' : 'The selected content will be copied into editable world entries.'}</p>
+      <p>{consentCopy.text('/source_54e5f403276788d2ee2a0e65')}</p>
       <div className="max-h-60 space-y-2 overflow-auto">
         {review.entries.map(entry => <article key={entry.key} className="rounded border border-border p-2">
-          <p className="font-medium">{entry.name} · {zh ? '记录修订' : 'Record revision'} {entry.revision}</p>
+          <p className="font-medium">{entry.name} · {consentCopy.text('/source_ff8f65cf0c8f97d395b9bcb6')} {entry.revision}</p>
           <p className="whitespace-pre-wrap">{entry.summary}</p>
           <p className="whitespace-pre-wrap">{entry.description}</p>
           {Object.entries(entry.fields).filter(([key]) => key !== 'extensionSource').map(([key, value]) =>
@@ -18,24 +20,24 @@ export function ExtensionPublicationApproval({ review, zh }: { review: NonNullab
         </article>)}
       </div>
     </> : <>
-      <p>{review.title} · {review.ruleSystemVersion} · {review.actionCount} {zh ? '种行动' : 'actions'}</p>
+      <p>{review.title} · {review.ruleSystemVersion} · {review.actionCount} {consentCopy.text('/source_8132307541ebdcfa37b3dcb7')}</p>
       <p>{review.ruleSystemId} · {review.attribution}</p>
       <p>SHA-256 · <code className="break-all">{review.contentHash}</code></p>
-      <p>{zh ? '规则将保存到当前跑团作品的规则库。制作时可选择这一版本。'
-        : 'The rules will be saved in this tabletop Work’s rule library. Select this version when configuring production.'}</p>
+      <p>{consentCopy.text('/source_b21fdf1358be13a89b90ac97')}</p>
     </>}
   </div>
 }
 
-export function ExtensionPublicationReadApproval({ review, zh }: { review: NonNullable<McpApproval['extensionPublicationRead']>; zh: boolean }) {
+export function ExtensionPublicationReadApproval({ review }: { review: NonNullable<McpApproval['extensionPublicationRead']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>{review.pluginId} · {review.contributionId} · {review.size} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
     <p>SHA-256 · <code className="break-all">{review.sha256}</code></p>
-    {review.changedSincePublication && <p>{zh ? '保存的记录在导入后有过更新。' : 'The saved records have changed since the import.'}</p>}
+    {review.changedSincePublication && <p>{consentCopy.text('/source_a626e6bea21e995daeeeab72')}</p>}
     <details>
-      <summary>{zh ? '核对当前保存的 JSON' : 'Review currently saved JSON'}</summary>
+      <summary>{consentCopy.text('/source_5b6081abce07379a29bad8f5')}</summary>
       <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
-      {review.previewTruncated && <p>{zh ? '此处显示开头。' : 'The preview shows the beginning.'}</p>}
+      {review.previewTruncated && <p>{consentCopy.text('/source_9879ab79b8db4f7ea7855dd0')}</p>}
     </details>
   </div>
 }
@@ -56,8 +58,9 @@ export const EXTENSION_TOOL_BUTTONS = {
   cancel: { zh: '取消已有外部任务', en: 'Cancel the existing external task' },
 }
 
-export function ExtensionToolApproval({ review, zh }: { review: NonNullable<McpApproval['extensionTool']>; zh: boolean }) {
-  const owner = review.owner === 'world' ? (zh ? '当前世界' : 'Current World') : (zh ? '当前作品' : 'Current Work')
+export function ExtensionToolApproval({ review }: { review: NonNullable<McpApproval['extensionTool']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
+  const owner = review.owner === 'world' ? (consentCopy.text('/source_dfc25b6aa4e94136bf47f635')) : (consentCopy.text('/source_9e672d69b5312acbb02f5636'))
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>{owner} · {review.kind === 'start' ? `${review.pluginName} · v${review.version}` : review.pluginId} · {review.tool}</p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
@@ -65,81 +68,80 @@ export function ExtensionToolApproval({ review, zh }: { review: NonNullable<McpA
       <p><SfProjectMessage id="/source_a2344135aa5b4002beaa8741" params={{p0: review.runId}} /> · <SfProjectMessage
         id="/source_006fd636e8b98c4e54bec8c1" params={{p0: review.size, p1: review.sha256}} /></p>
       <details>
-        <summary>{zh ? '核对将披露的结果 JSON' : 'Review the result JSON to disclose'}</summary>
+        <summary>{consentCopy.text('/source_c783441b8b690b9329071560')}</summary>
         <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
-        {review.previewTruncated && <p>{zh ? '完整结果可在工坊的外部工具记录查看。' : 'Workshop tool history shows the full result.'}</p>}
+        {review.previewTruncated && <p>{consentCopy.text('/source_e47397a3bc5585e8540ff3bd')}</p>}
       </details>
     </> : <>
       <p>{review.connector.title} · {review.connector.url} · {review.connector.protocol}</p>
       {review.kind === 'start' ? <>
-        <p>{zh ? '将向此服务发送下列参数，结果保存到工坊工具记录。' : 'These arguments will be sent to this service. Workshop saves the result in tool history.'}</p>
-        <pre aria-label={zh ? '将发送的工具参数' : 'Tool arguments to send'} className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.input}</pre>
-      </> : <p>{zh ? '已登记的外部任务' : 'Existing external task'} {review.taskId} · {review.remoteStatus}</p>}
+        <p>{consentCopy.text('/source_9fc7330154eccffde8395fcf')}</p>
+        <pre aria-label={consentCopy.text('/source_e28b7ad29668d9f13dd83c84')} className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.input}</pre>
+      </> : <p>{consentCopy.text('/source_62455aff6898a88bb5bef9dc')} {review.taskId} · {review.remoteStatus}</p>}
     </>}
   </div>
 }
 
 export function ExtensionAiApproval({ review, zh }: { review: NonNullable<McpApproval['extensionAi']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (review.pluginName), p1: (review.pluginVersion), p2: (review.taskTitle)}} /></p>
     <p>{review.owner === 'world' ? (zh ? <SfProjectMessage2 id="/source_a68bf12b8eb4fb35f7e95b0d" /> : 'Current World') : (zh ? <SfProjectMessage2 id="/source_3affe56c87ba204f25e52534" /> : 'Current Work')}
       {' · '}{review.recordKey} · {review.outputSchema}</p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
     {review.kind === 'start' ? <>
-      <p>{zh ? '读取来源' : 'Context sources'} · {review.contextSources.join('、')}</p>
-      <p>{zh ? '插件修订' : 'Plugin revision'} {review.profileRevision} · {review.recordRevision === null
-        ? (zh ? '新记录' : 'New record') : (zh ? '目标记录修订 ' : 'Target record revision ') + review.recordRevision}</p>
+      <p>{consentCopy.text('/source_1ae17b39fdb6c14f702418f6')} · {review.contextSources.join('、')}</p>
+      <p>{consentCopy.text('/source_8a2b71f4c0b34bc364417f7a')} {review.profileRevision} · {review.recordRevision === null
+        ? (consentCopy.text('/source_9e0a9f4f6bb2d2647f7c4b9d')) : (consentCopy.text('/source_afa763f99ba2163aeddb0f81')) + review.recordRevision}</p>
       {review.instruction && <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.instruction}</pre>}
     </> : <>
-      <p>{zh ? '原生运行' : 'Native run'} #{review.runId} · {zh ? '当前序号' : 'Current sequence'} {review.sequence}</p>
+      <p>{consentCopy.text('/source_cb80c76789a211892d78f70b')} #{review.runId} · {consentCopy.text('/source_aa33a5c207d71e4b5f260c2a')} {review.sequence}</p>
       {review.sha256 && <details>
-        <summary>{zh ? '核对本次内容' : 'Review the text'}</summary>
+        <summary>{consentCopy.text('/source_4c1f3fc30803ecb3c45f7e9c')}</summary>
         <p>{review.size} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /> · SHA-256 · <code className="break-all">{review.sha256}</code></p>
         <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
-        {review.previewTruncated && <p>{zh ? '此处显示开头。' : 'The preview shows the beginning.'}</p>}
+        {review.previewTruncated && <p>{consentCopy.text('/source_9879ab79b8db4f7ea7855dd0')}</p>}
       </details>}
     </>}
   </div>
 }
 
 export function ExtensionRecordApproval({ review, zh }: { review: NonNullable<McpApproval['extensionRecord']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   const { plugin, record } = review
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>{review.owner === 'world' ? (zh ? <SfProjectMessage2 id="/source_a68bf12b8eb4fb35f7e95b0d" /> : 'Current World') : (zh ? <SfProjectMessage2 id="/source_3affe56c87ba204f25e52534" /> : 'Current Work')}
       {' · '}{plugin.pluginId} · v{plugin.version}</p>
-    <p>{record.key} · {zh ? '数据代' : 'Data generation'} {record.generation} · {zh ? '记录修订' : 'Record revision'} {record.revision}</p>
+    <p>{record.key} · {consentCopy.text('/source_38a726f6c52e2f4940ee4869')} {record.generation} · {consentCopy.text('/source_ff8f65cf0c8f97d395b9bcb6')} {record.revision}</p>
     <p>{record.schemaId} v{record.schemaVersion} · {review.size} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
     <p>SHA-256 · <code className="break-all">{review.sha256}</code></p>
     <details>
-      <summary>{zh ? '核对保存的 JSON' : 'Review the saved JSON'}</summary>
+      <summary>{consentCopy.text('/source_3ec168169da5c50d97cff93c')}</summary>
       <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
-      {review.previewTruncated && <p>{zh ? '此处显示开头，完整记录可在当前范围的插件工作台查看。'
-        : 'The preview shows the beginning. The full record is available in this scope’s Workshop workbench.'}</p>}
+      {review.previewTruncated && <p>{consentCopy.text('/source_898e8c9570952ef2ae656784')}</p>}
     </details>
   </div>
 }
 
-export function ExtensionChangeApproval({ review, zh }: { review: NonNullable<McpApproval['extensionChange']>; zh: boolean }) {
+export function ExtensionChangeApproval({ review }: { review: NonNullable<McpApproval['extensionChange']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   const packages = review.packages.length ? review.packages : [review.target ?? review.current].filter(value => value !== undefined)
   return <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
-    <p>{review.owner === 'world' ? (zh ? '目标数据归当前世界' : 'The selected World owns the data')
-      : (zh ? '目标数据归当前作品' : 'The selected Work owns the data')}</p>
-    {review.profile && <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (zh ? '当前版本和数据代' : 'Current version and data generation'), p1: (review.profile.version), p2: (review.profile.generation)}} /></p>}
+    <p>{review.owner === 'world' ? (consentCopy.text('/source_9ec7a945db33eff1a2a20257'))
+      : (consentCopy.text('/source_62f286e09ee24fcbe7522130'))}</p>
+    {review.profile && <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (consentCopy.text('/source_33cfc7e0fa093859094dd9d3')), p1: (review.profile.version), p2: (review.profile.generation)}} /></p>}
     {packages.map(pkg => <div key={pkg.digest} className="rounded border border-border p-2">
       <p>{pkg.name} · {pkg.author} · v{pkg.version}</p>
       <p>{pkg.pluginId} · <code className="break-all">{pkg.digest}</code></p>
-      <p>{zh ? '声明的权限' : 'Declared permissions'} · {pkg.permissions.join('、') || (zh ? '无' : 'None')}</p>
-      {pkg.networkOrigins.length > 0 && <p>{zh ? '网络来源' : 'Network origins'} · {pkg.networkOrigins.join('、')}</p>}
-      {pkg.connectorOrigins.length > 0 && <p>{zh ? '外部工具服务来源' : 'External tool service origins'} · {pkg.connectorOrigins.join('、')}</p>}
+      <p>{consentCopy.text('/source_624c4aec3e87ac0641563f92')} · {pkg.permissions.join('、') || (consentCopy.text('/source_a854d44f5c7510b24a06471a'))}</p>
+      {pkg.networkOrigins.length > 0 && <p>{consentCopy.text('/source_c93ba8f5ef0d45f049bf76e1')} · {pkg.networkOrigins.join('、')}</p>}
+      {pkg.connectorOrigins.length > 0 && <p>{consentCopy.text('/source_c8ecebb7dd44baa6958dd9a2')} · {pkg.connectorOrigins.join('、')}</p>}
     </div>)}
     {review.packages.some(pkg => pkg.kind === 'feature') && <p>
-      {zh ? '功能插件属于可信本地代码，可访问同一浏览器中的数据。请确认你信任这些作者和文件。'
-        : 'Feature plugins run as trusted local code and can access data in this browser. Confirm you trust these authors and files.'}
+      {consentCopy.text('/source_a65e186bb54abb39e8bea8e3')}
     </p>}
-    {review.kind === 'upgrade' && <p>{zh ? '升级会执行该版本的迁移并校验结果，旧数据代留作恢复。'
-      : 'Upgrade runs this version’s migration and verifies its output. Earlier data generations are kept for recovery.'}</p>}
-    {review.kind === 'restore' && <p>{zh ? '将选定数据代复制到新数据代，保留较新的编辑。'
-      : 'Copy the selected generation into a new generation and keep the newer records.'}</p>}
-    {review.generation != null && <p>{zh ? '所选数据代' : 'Selected generation'} · {review.generation} · {review.records} <SfProjectMessage2 id="/source_86eb3e0ec9f3456e9572dda3" /></p>}
+    {review.kind === 'upgrade' && <p>{consentCopy.text('/source_deb107ed01156bca305fd123')}</p>}
+    {review.kind === 'restore' && <p>{consentCopy.text('/source_6e039b0796df86710ed366ff')}</p>}
+    {review.generation != null && <p>{consentCopy.text('/source_850453e186bde77be0276482')} · {review.generation} · {review.records} <SfProjectMessage2 id="/source_86eb3e0ec9f3456e9572dda3" /></p>}
   </div>
 }

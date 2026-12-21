@@ -18,17 +18,17 @@ export function CommunitySection({
 
   return <>
     {approval.cloudBackupUpload && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? '将以明文把以下完整工作区 JSON 上传到 GitHub 私密 Gist。' : 'StoryForge will upload this full workspace as plaintext JSON to a secret GitHub Gist.'}</p>
+      <p>{sfDisplayCopy.text('/source_9503d1a7266a053c96eeb653')}</p>
       <p>{approval.cloudBackupUpload.projectName} · GitHub @{approval.cloudBackupUpload.account}</p>
       <p>{new Date(approval.cloudBackupUpload.capturedAt).toLocaleString()}</p>
       <p>{approval.cloudBackupUpload.filename} · {approval.cloudBackupUpload.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupUpload.sourceSha256}</code></p>
       <p className="break-all">{approval.cloudBackupUpload.previousRevision ? <>
-        {zh ? '更新当前云备份' : 'Update the existing backup'} · <code>{approval.cloudBackupUpload.previousRevision}</code>
-      </> : (zh ? '创建新的云备份' : 'Create a new cloud backup')}</p>
+        {sfDisplayCopy.text('/source_22f65539556d571f22217cc8')} · <code>{approval.cloudBackupUpload.previousRevision}</code>
+      </> : (sfDisplayCopy.text('/source_01182bdafc6595859bb7404d'))}</p>
     </div>}
     {approval.cloudBackupEndWaiting && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? '结束等待后可以另行批准新备份。GitHub 可能已经收到了这次上传。' : 'Ending the wait permits a separate new backup approval. GitHub may have already accepted this upload.'}</p>
+      <p>{sfDisplayCopy.text('/source_fa5aa227aa211a25a6e1492b')}</p>
       <p>GitHub @{approval.cloudBackupEndWaiting.account} · {new Date(approval.cloudBackupEndWaiting.dispatchedAt).toLocaleString()}</p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupEndWaiting.sourceSha256}</code></p>
     </div>}
@@ -42,18 +42,18 @@ export function CommunitySection({
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={githubConnectionDraft.rememberOnDevice}
             onChange={event => setGitHubConnectionDraft({ ...githubConnectionDraft, rememberOnDevice: event.target.checked })} />
-          {zh ? '在本机记住 GitHub Token' : 'Remember the GitHub token on this device'}
+          {sfDisplayCopy.text('/source_f089eb356ce16c85e0a2da33')}
         </label>
       </>}
-      {cloudBackupChange?.kind === 'disconnect' && <p>{zh ? '在本机断开 GitHub，并关闭自动云备份。' : 'Disconnect GitHub on this device and turn off automatic cloud backups.'}</p>}
+      {cloudBackupChange?.kind === 'disconnect' && <p>{sfDisplayCopy.text('/source_b4d58b925ea2c19087c092bf')}</p>}
       {cloudBackupChange?.kind === 'automatic' && <>
-        <p>{cloudBackupChange.enabled ? (zh ? '开启本机自动云备份' : 'Turn on automatic cloud backups')
-          : (zh ? '关闭本机自动云备份' : 'Turn off automatic cloud backups')}</p>
-        {cloudBackupChange.enabled && <p>{zh ? '应用会定时将当前作品的完整工作区 JSON 推送到此 GitHub 账户。' : 'StoryForge will periodically send the active workspace’s full JSON to this GitHub account.'}</p>}
+        <p>{cloudBackupChange.enabled ? (sfDisplayCopy.text('/source_f94a0cb0d819b2ceb89516ed'))
+          : (sfDisplayCopy.text('/source_2d73d6d995ac6435c05edb32'))}</p>
+        {cloudBackupChange.enabled && <p>{sfDisplayCopy.text('/source_198825c08231f23c375d6955')}</p>}
       </>}
     </div>}
     {approval.communitySubmission && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{zh ? '以下内容将送交社区作品集审核。' : 'The community works collection will receive the following content for review.'}</p>
+      <p>{sfDisplayCopy.text('/source_a7d72d0772b6969de9c065f4')}</p>
       <p>{approval.communitySubmission.account} · {approval.communitySubmission.destination}</p>
       <p>{approval.communitySubmission.publicPenName} · {approval.communitySubmission.license === 'cc-by-4.0'
         ? 'CC BY 4.0' : <SfProjectMessage id="/source_488c89ffafe9c0d775697e86" />}</p>
@@ -61,7 +61,7 @@ export function CommunitySection({
       <CommunitySnapshotPreview snapshot={approval.communitySubmission.snapshot} />
       <label className="flex items-start gap-2">
         <input type="checkbox" checked={communityRightsConfirmed} onChange={event => setCommunityRightsConfirmed(event.target.checked)} />
-        {zh ? '我有权提交并按所选许可公开这份内容。' : 'I have the rights to submit and publish this content under the selected license.'}
+        {sfDisplayCopy.text('/source_f9b0fa8c770c8eaf8c19afde')}
       </label>
     </div>}
     {approval.communityAction && <div className="mt-2 space-y-2 break-words text-sm">
@@ -76,40 +76,39 @@ export function CommunitySection({
       {approval.communityCreator.current && <p>{approval.communityCreator.current.title} · {approval.communityCreator.current.listingId}
         {' · '}{approval.communityCreator.current.status} · {approval.communityCreator.current.releaseHash}</p>}
       {approval.communityCreator.terms && approval.communityCreator.upload ? <>
-        <p>{approval.communityCreator.current ? (zh ? '修订后重新送审' : 'Revise and resubmit') : (zh ? '新建发行申请' : 'Create submission')}</p>
+        <p>{approval.communityCreator.current ? (sfDisplayCopy.text('/source_ad1763ed8598eba91dab3c9e')) : (sfDisplayCopy.text('/source_63f55b9a8bb40756d0516654'))}</p>
         <strong>{approval.communityCreator.terms.title}</strong>
         <p className="whitespace-pre-wrap">{approval.communityCreator.terms.summary}</p>
-        <p>CNY {(approval.communityCreator.terms.amountMinor / 100).toFixed(2)} · {zh ? '作者分成' : 'Creator share'} {approval.communityCreator.terms.creatorShareBps / 100}%</p>
-        <p>{approval.communityCreator.terms.license.allowRemix ? (zh ? '允许派生' : 'Remix allowed') : (zh ? '禁止派生' : 'No remix')}
-          {' · '}{approval.communityCreator.terms.license.requiresAttribution ? (zh ? '要求署名' : 'Attribution required') : (zh ? <SfProjectMessage2 id="/source_83deb82fa843953f0aaffbaa" /> : 'Attribution optional')}
-          {' · '}{zh ? '允许离线导出，禁止商业复用' : 'Offline export allowed, no commercial reuse'}
+        <p>CNY {(approval.communityCreator.terms.amountMinor / 100).toFixed(2)} · {sfDisplayCopy.text('/source_7be26440258aaf08299c9411')} {approval.communityCreator.terms.creatorShareBps / 100}%</p>
+        <p>{approval.communityCreator.terms.license.allowRemix ? (sfDisplayCopy.text('/source_512fd1d6b52ad5197fb9b5e1')) : (sfDisplayCopy.text('/source_5c3649d622c99372fd76e425'))}
+          {' · '}{approval.communityCreator.terms.license.requiresAttribution ? (sfDisplayCopy.text('/source_1a8f33a26fee60257d4ece8f')) : (zh ? <SfProjectMessage2 id="/source_83deb82fa843953f0aaffbaa" /> : 'Attribution optional')}
+          {' · '}{sfDisplayCopy.text('/source_e448ec448fc281f3d0c48362')}
           {' · '}{approval.communityCreator.terms.license.licenseId} {approval.communityCreator.terms.license.licenseVersion}</p>
-        <p className="break-all">{zh ? '完整分发包' : 'Full package'} · {approval.communityCreator.upload.bundleHash}
-          {' · '}{approval.communityCreator.upload.mediaCount} {zh ? '项媒资' : 'media assets'} · {approval.communityCreator.upload.mediaBytes} B</p>
-        {approval.communityCreator.upload.candidate && <p className="break-all">{zh ? '随包上传候选证据' : 'Included candidate evidence'} · {approval.communityCreator.upload.candidate.hash}</p>}
+        <p className="break-all">{sfDisplayCopy.text('/source_6f2b8eb80fec1efcadf16a72')} · {approval.communityCreator.upload.bundleHash}
+          {' · '}{approval.communityCreator.upload.mediaCount} {sfDisplayCopy.text('/source_36e356ff2f08b332e359cb42')} · {approval.communityCreator.upload.mediaBytes} B</p>
+        {approval.communityCreator.upload.candidate && <p className="break-all">{sfDisplayCopy.text('/source_fe8e46f5aca5206f86be7659')} · {approval.communityCreator.upload.candidate.hash}</p>}
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={communityRightsConfirmed} onChange={event => setCommunityRightsConfirmed(event.target.checked)} />
-          {zh ? '我确认拥有分发权，同意按上述许可上传完整发行物，审核通过后公开。' : 'I hold distribution rights and consent to upload under these terms and publication after review.'}
+          {sfDisplayCopy.text('/source_f60e616c74756b6bc4c3839c')}
         </label>
-      </> : <p>{zh ? '撤回该发行申请。已导出的合法副本会保留。' : 'Withdraw this submission. Previously exported copies will remain.'}</p>}
+      </> : <p>{sfDisplayCopy.text('/source_ba52771a29ff3dddb0d5de89')}</p>}
     </div>}
     {approval.communityLfgChange && <CommunityLfgApproval review={approval.communityLfgChange} zh={zh} />}
     {approval.communityLfgRoom && <div className="mt-2 space-y-2 break-words text-sm">
       <p>{approval.communityLfgRoom.baseUrl}</p>
       <p>{approval.communityLfgRoom.postTitle} · {approval.communityLfgRoom.applicationId}</p>
       <p>{approval.communityLfgRoom.workTitle} · {approval.communityLfgRoom.releaseTitle} · <code>{approval.communityLfgRoom.releaseHash}</code></p>
-      <p>{zh ? 'StoryForge 将在跑团页加载获准的席位。请在跑团页核对房间并确认加入。'
-        : 'StoryForge loads the accepted seat in the tabletop page. Review the room there and confirm joining.'}</p>
+      <p>{sfDisplayCopy.text('/source_9155ac85a135b74a8380f6e5')}</p>
     </div>}
     {approval.onlineSetup && <div className="mt-2 space-y-2 break-words text-sm">
       <p>{approval.onlineSetup.workTitle} · {approval.onlineSetup.roomId}</p>
-      {approval.onlineSetup.displayName && <p>{zh ? '房间显示名' : 'Room display name'} · {approval.onlineSetup.displayName}</p>}
-      <p>{zh ? '战役发行版本' : 'Published campaign'} · <code>{approval.onlineSetup.releaseHash}</code></p>
-      {approval.onlineSetup.mode === 'create' && <p>{zh ? '选定角色' : 'Selected characters'} · {approval.onlineSetup.selectedCharacterKeys.join(' · ')}</p>}
+      {approval.onlineSetup.displayName && <p>{sfDisplayCopy.text('/source_b9ed877821db862a213838d1')} · {approval.onlineSetup.displayName}</p>}
+      <p>{sfDisplayCopy.text('/source_801ef54f7cea3c5aae169cb2')} · <code>{approval.onlineSetup.releaseHash}</code></p>
+      {approval.onlineSetup.mode === 'create' && <p>{sfDisplayCopy.text('/source_ebd3cffaf5394f3229294866')} · {approval.onlineSetup.selectedCharacterKeys.join(' · ')}</p>}
     </div>}
     {approval.onlineCommand && <div className="mt-2 space-y-2 break-words text-sm">
       <p>{approval.onlineCommand.room.roomId} · {approval.onlineCommand.room.member?.displayName} · {approval.onlineCommand.room.member?.role}</p>
-      <p>{approval.onlineCommand.kind} · {zh ? '游标' : 'Cursor'} #{approval.onlineCommand.cursor}{approval.onlineCommand.actorKey && ` · ${approval.onlineCommand.actorKey}`}</p>
+      <p>{approval.onlineCommand.kind} · {sfDisplayCopy.text('/source_5813f1d5e753ea3270711ca4')} #{approval.onlineCommand.cursor}{approval.onlineCommand.actorKey && ` · ${approval.onlineCommand.actorKey}`}</p>
       <pre className="max-h-60 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.onlineCommand.payload, null, 2)}</pre>
     </div>}
     {approval.onlineConnection && <div className="mt-2 space-y-2 break-words text-sm">
@@ -120,27 +119,25 @@ export function CommunitySection({
       <p>{approval.onlineManagement.workTitle} · {approval.onlineManagement.roomId} · #{approval.onlineManagement.cursor}</p>
       <p>{approval.onlineManagement.member?.displayName} · {approval.onlineManagement.member?.role}</p>
       {approval.onlineManagement.action.kind === 'invite' && <>
-        <p>{approval.onlineManagement.action.role === 'spectator' ? (zh ? '观战席位' : 'Spectator seat')
+        <p>{approval.onlineManagement.action.role === 'spectator' ? (sfDisplayCopy.text('/source_d1f15b34dc2b1430526ec953'))
           : `${zh ? sfDisplayCopy.text("/source_4d9fb9f3e16c900b96f9aa86") : 'Player character'} · ${approval.onlineManagement.action.actorKey}`}</p>
-        <p>{zh ? '邀请 30 分钟内可用一次。请在跑团房间内复制凭据。' : 'The invitation is single-use and expires after 30 minutes. Copy it in the tabletop room.'}</p>
+        <p>{sfDisplayCopy.text('/source_51f54f5c5cb1c46b1d3111b7')}</p>
       </>}
-      {approval.onlineManagement.targetMember && <p>{zh ? '新主持人' : 'New GM'} · {approval.onlineManagement.targetMember.displayName} · {approval.onlineManagement.targetMember.actorKey}</p>}
+      {approval.onlineManagement.targetMember && <p>{sfDisplayCopy.text('/source_82ff56f4c09d526835870488')} · {approval.onlineManagement.targetMember.displayName} · {approval.onlineManagement.targetMember.actorKey}</p>}
       {approval.onlineManagement.action.kind !== 'invite' && approval.onlineManagement.pending && <p>
-        {zh ? '当前待确认移交' : 'Current pending handover'} · {approval.onlineManagement.pending.fromDisplayName} → {approval.onlineManagement.pending.targetDisplayName} · {approval.onlineManagement.pending.transferId}
+        {sfDisplayCopy.text('/source_8e419129841010bedaa8de66')} · {approval.onlineManagement.pending.fromDisplayName} → {approval.onlineManagement.pending.targetDisplayName} · {approval.onlineManagement.pending.transferId}
       </p>}
       {approval.onlineManagement.action.kind === 'propose-transfer' && approval.onlineManagement.pending && <p>
-        {zh ? '新移交会取代这项待确认移交。' : 'This proposal will replace the pending handover.'}
+        {sfDisplayCopy.text('/source_49303a3a0d33e8c3cfb93a4a')}
       </p>}
-      {approval.onlineManagement.action.kind === 'accept-transfer' && <p>{zh
-        ? '接任后，旧主持人接管你的角色，未使用邀请失效。请重新授权你的主持席位。'
-        : 'The former GM takes over your character and outstanding invitations expire. Reauthorize your new GM seat.'}</p>}
+      {approval.onlineManagement.action.kind === 'accept-transfer' && <p>{sfDisplayCopy.text('/source_e11e21e4c95abbaf7126a1aa')}</p>}
     </div>}
     {approval.feedbackDiagnostics && <pre className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-      aria-label={zh ? '将共享的故障摘要' : 'Failure summary to share'}>{approval.feedbackDiagnostics}</pre>}
+      aria-label={sfDisplayCopy.text('/source_56888119f789fd9760fecb2c')}>{approval.feedbackDiagnostics}</pre>}
     {approval.feedbackReport && <div className="mt-2 space-y-3 text-sm">
       <FeedbackReportPreview review={approval.feedbackReport} zh={zh} />
       {approval.feedbackReport.screenshotCount > 0 && <>
-        <label className="block">{zh ? '选择要发送的反馈截图' : 'Select screenshots to send'} · {feedbackImages.length}/{approval.feedbackReport.screenshotCount}
+        <label className="block">{sfDisplayCopy.text('/source_2ab0c44aef20c1bbc8252ac8')} · {feedbackImages.length}/{approval.feedbackReport.screenshotCount}
           <input className="block" type="file" multiple accept="image/png,image/jpeg,image/gif,image/webp"
             disabled={reading || feedbackImages.length === approval.feedbackReport.screenshotCount} onChange={event => {
               const files = Array.from(event.target.files ?? [])
@@ -149,20 +146,20 @@ export function CommunitySection({
               setError('')
               setReading(true)
               void app.addFeedbackImages(approval.operationId, files)
-                .catch(cause => setError(cause instanceof Error ? cause.message : (zh ? '截图读取失败。' : 'Could not read the screenshots.')))
+                .catch(cause => setError(cause instanceof Error ? cause.message : (sfDisplayCopy.text('/source_592aca633eb2bb17ff991ad2'))))
                 .finally(() => setReading(false))
             }} />
         </label>
         <ul className="flex flex-wrap gap-2">{feedbackImages.map((image, index) => <li key={`${image.name}-${index}`} className="max-w-44 rounded border border-border p-2">
           <img src={`data:${image.mime};base64,${image.data}`} alt={zh ? `待发送截图 ${index + 1}` : `Screenshot ${index + 1} to send`} className="max-h-28 max-w-full object-contain" />
           <button type="button" className="lf-action" disabled={reading} onClick={() => {
-            try { app.removeFeedbackImage(approval.operationId, index) } catch { setError(zh ? '操作已不可用。' : 'The operation is unavailable.') }
+            try { app.removeFeedbackImage(approval.operationId, index) } catch { setError(sfDisplayCopy.text('/source_2409268e624f6a57bf779542')) }
           }}>{zh ? `移除截图 ${index + 1}` : `Remove screenshot ${index + 1}`}</button>
         </li>)}</ul>
       </>}
       {approval.feedbackReport.followup && <label className="flex items-start gap-2">
         <input type="checkbox" checked={feedbackFollowupConfirmed} onChange={event => setFeedbackFollowupConfirmed(event.target.checked)} />
-        {zh ? '接收本条反馈的处理进展，凭据保存在当前浏览器。' : 'Receive progress on this report and keep its credential in this browser.'}
+        {sfDisplayCopy.text('/source_f21ac095122e635e6ff3d7e4')}
       </label>}
     </div>}
     {approval.feedbackAction && <div className="mt-2 space-y-2 break-words text-sm">
@@ -179,26 +176,26 @@ export function CommunitySection({
         {approval.snapshot.size != null && <> · {approval.snapshot.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></>}</p>}
       {approval.snapshot.sourceSha256 && <p className="break-all">SHA-256 <code>{approval.snapshot.sourceSha256}</code></p>}
       {approval.name === 'storyforge_project_auto_snapshot_retry' && <>
-        {approval.snapshot.problem && <p>{zh ? '上次出现问题的步骤' : 'Previous failure'} · {({
-          quota: zh ? '本机储存空间' : 'Local storage space', export: zh ? '导出原稿' : 'Export the manuscript',
-          serialize: zh ? '保存快照数据' : 'Serialize the snapshot', write: zh ? '写入本机快照' : 'Write the local snapshot',
+        {approval.snapshot.problem && <p>{sfDisplayCopy.text('/source_807101d0d8d3c6dbf7f79420')} · {({
+          quota: sfDisplayCopy.text('/source_395bbbb1bfd701894d97213c'), export: sfDisplayCopy.text('/source_505f18e7e4938e9147d10ca5'),
+          serialize: sfDisplayCopy.text('/source_6ec68bd83d349d44f0adea65'), write: sfDisplayCopy.text('/source_facb1101f938981fe42b8bfd'),
         } as Record<string, string>)[approval.snapshot.problem]}</p>}
-        {!!approval.snapshot.maintenance?.length && <p>{zh ? '待完成快照维护' : 'Pending snapshot maintenance'} · {approval.snapshot.maintenance.map(task =>
-          task === 'prune' ? (zh ? '清理旧自动快照' : 'Prune old automatic snapshots') : (zh ? '刷新快照列表' : 'Refresh the snapshot list')).join(' · ')}</p>}
+        {!!approval.snapshot.maintenance?.length && <p>{sfDisplayCopy.text('/source_b3ba28555c3fbb81d63233f2')} · {approval.snapshot.maintenance.map(task =>
+          task === 'prune' ? (sfDisplayCopy.text('/source_336452b9b8573d8778bd3bbf')) : (sfDisplayCopy.text('/source_be5b7237125c263f16017a6a'))).join(' · ')}</p>}
       </>}
-      {approval.name === 'storyforge_project_snapshot_restore' && <p>{zh ? '将使用该快照创建独立的工作区副本。' : 'StoryForge will restore this snapshot into a separate workspace.'}</p>}
-      {approval.name === 'storyforge_project_snapshot_delete' && <p>{zh ? '所选快照会永久移出版本历史。' : 'The selected snapshot will be removed permanently from history.'}</p>}
+      {approval.name === 'storyforge_project_snapshot_restore' && <p>{sfDisplayCopy.text('/source_0b16ac4e6774c2c36707d854')}</p>}
+      {approval.name === 'storyforge_project_snapshot_delete' && <p>{sfDisplayCopy.text('/source_061da42b5d009e5ac8f1fe1b')}</p>}
     </div>}
     {approval.production && <p className="mt-2 text-sm">
       {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
-      {' · '}{zh ? '状态修订' : 'State revision'} {approval.production.expectedStateRevision}
+      {' · '}{sfDisplayCopy.text('/source_23755198683f37079603ae9a')} {approval.production.expectedStateRevision}
     </p>}
     <ProductBlockerReview review={approval.productBlocker} zh={zh} />
     <ProductResumeReview review={approval.productResume} zh={zh} />
     <ProductTaskEvidenceReview evidence={approval.productTaskEvidence} zh={zh} />
     {approval.productQuality && <div className="mt-2 space-y-1 break-words text-sm">
       <p>Build #{approval.productQuality.buildNumber} · {approval.productQuality.gateId} · {approval.productQuality.status}</p>
-      <p>{zh ? '原回执' : 'Original receipt'} · <code>{approval.productQuality.receiptHash}</code></p>
+      <p>{sfDisplayCopy.text('/source_dc8e63e50f25f2bc2f22d91d')} · <code>{approval.productQuality.receiptHash}</code></p>
     </div>}
   </>
 }

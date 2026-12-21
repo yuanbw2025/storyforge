@@ -1,3 +1,4 @@
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import {
   lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type ReactNode,
@@ -43,6 +44,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
   publishRemoteContext?: (context: McpSettingsContext) => void
   takeRemoteRequest?: () => McpAuthorizationRequest | undefined
 }) {
+  const consentCopy = useProjectCopy()
   const navigate = useNavigate()
   const accountWindow = useContext(ClientAccountWindowContext)
   const safePluginsInUrl = new URLSearchParams(useLocation().search).get('safe-plugins') === '1'
@@ -60,7 +62,6 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
   const [reviewing, setReviewing] = useState<string | null>(null)
   const proseStream = useAIStream()
   const { lang } = useTranslation()
-  const zh = lang === 'zh-CN'
 
   const close = useCallback(() => {
     const connection = current.current
@@ -80,8 +81,8 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
   const connectionLost = useCallback((connection: McpConnection) => {
     if (current.current !== connection) return
     close()
-    setNotice(zh ? '连接已断开。可以在设置中重新授权。' : 'The connection ended. Authorize again in Settings.')
-  }, [close, zh])
+    setNotice(readPreparedProjectCopy(lang).text('/source_04fc260fe3d302e89455f157'))
+  }, [close, lang])
 
   useEffect(() => {
     const lifetime = new AbortController()
@@ -231,11 +232,10 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       void receive(authorized)
     } catch {
       if (authorized && current.current === authorized) close()
-      setNotice(pairing ? (zh ? '远程配对失败。请检查 HTTPS 地址、配对码和允许的数据设备来源。'
-        : 'Remote pairing failed. Check the HTTPS URL, pairing code, and allowed data device origin.')
+      setNotice(pairing ? (readPreparedProjectCopy(lang).text('/source_b0b5dfbb789bf38c6cc7408e'))
         : capability === 'device-community-works' && !authorized
-          ? (zh ? '请先在此窗口的社区作品集投稿界面登录，再授权管理投稿。' : 'Sign in to the community works collection in this window and authorize again.')
-          : (zh ? '无法连接到此窗口。请检查应用和项目是否已经打开。' : 'This window could not connect. Check that the application and workspace are open.'))
+          ? (readPreparedProjectCopy(lang).text('/source_8325cf7c8246200ed8d7321f'))
+          : (readPreparedProjectCopy(lang).text('/source_fb79a37df1685d0d2e09c7a9')))
     } finally {
       if (accountOnly && !current.current && actor && authorWindow.current === actor) {
         actor.close()
@@ -244,7 +244,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       opening.current = false
       setBusy(false)
     }
-  }, [accountOnly, accountWindow, close, navigate, proseStream.start, proseStream.stop, receive, zh])
+  }, [accountOnly, accountWindow, close, navigate, proseStream.start, proseStream.stop, receive, lang])
 
   const context = useMemo<McpSettingsContext>(() => ({ connection: active, notice,
     busy: busy || Boolean(publishRemoteContext && !ready && !accountOnly), remote: Boolean(publishRemoteContext), open, disconnect: close,
@@ -259,19 +259,19 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
   const approval = approvals[0]
   const visibleApproval = approval && reviewing !== approval.operationId
   return <McpContext.Provider value={context}>
-    {accountOnly || ready ? children : !publishRemoteContext && <p role="status" className="p-5 text-sm">{zh ? '正在打开 StoryForge…' : 'Opening StoryForge…'}</p>}
-    <section aria-label={zh ? '浏览器性能验收' : 'Browser performance lab'} hidden={!performanceActivity}
+    {accountOnly || ready ? children : !publishRemoteContext && <p role="status" className="p-5 text-sm">{consentCopy.text('/source_216a5d94eba59ca8438d98b1')}</p>}
+    <section aria-label={consentCopy.text('/source_7ff613ed52313bfb4198866c')} hidden={!performanceActivity}
       className="fixed bottom-4 left-4 right-4 z-40 max-w-md space-y-2 rounded border border-border bg-bg-surface p-3 shadow-lg">
       {performanceActivity && <>
         <p className="truncate text-sm font-semibold">{performanceActivity.title} · Build #{performanceActivity.buildNumber}</p>
         <div className="flex items-center justify-between gap-2 text-xs">
-          <progress aria-label={zh ? '浏览器性能验收进度' : 'Browser performance progress'}
+          <progress aria-label={consentCopy.text('/source_d86cea6571c775ae8e794671')}
             max={performanceActivity.durationMs} value={performanceActivity.progress?.elapsedMs ?? 0} />
-          <span>{performanceActivity.progress?.sceneSamples ?? 0} {zh ? '场景采样' : 'scene samples'}</span>
+          <span>{performanceActivity.progress?.sceneSamples ?? 0} {consentCopy.text('/source_def607cea50f5ca9d576f5f1')}</span>
           <button type="button" className="lf-action" disabled={performanceActivity.stopping}
             onClick={() => { void active?.app.cancel(performanceActivity.operationId).catch(() =>
-              setNotice(zh ? '无法停止当前验收。' : 'The lab could not be stopped.')) }}>
-            {zh ? '停止性能验收' : 'Stop performance lab'}
+              setNotice(consentCopy.text('/source_0ea80464dff8efa669f47517'))) }}>
+            {consentCopy.text('/source_b8ed4728f98b3c794c94360e')}
           </button>
         </div>
       </>}
@@ -282,7 +282,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
         onReview={() => setReviewing(approval.operationId)} />
     </Suspense>}
     {active && approval && !visibleApproval && <button type="button" className="lf-action fixed bottom-4 right-4 z-40"
-      onClick={() => setReviewing(null)}>{zh ? '查看 MCP 请求' : 'View MCP request'}</button>}
+      onClick={() => setReviewing(null)}>{consentCopy.text('/source_bba45e264ec5ab6a0c70a7e8')}</button>}
   </McpContext.Provider>
 }
 

@@ -1,3 +1,4 @@
+import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import {
   ExtensionPublicationApproval, ExtensionPublicationReadApproval, ExtensionToolApproval,
@@ -8,37 +9,35 @@ import type { ApprovalView } from './use-approval'
 export function ExtensionSection({
   approval, zh, extensionToolToken, setExtensionToolToken,
 }: ApprovalView['extension']) {
+  const consentCopy = useConsentCopy()
   return <>
     {approval.workshop?.kind === 'open' && approval.workshop.enablePreview && <p className="mt-2 text-sm">
-      {zh ? '打开前启用创意工坊开发预览。' : 'Enable Workshop development preview before opening it.'}
+      {consentCopy.text('/source_011e06f9b6bc8f113df43a31')}
     </p>}
     {approval.workshop?.kind === 'safe-mode' && <p className="mt-2 text-sm">
-      {approval.workshop.reloading ? (zh ? '确认后此窗口会重载。重新授权同一标签页即可查询这次操作。'
-        : 'This window reloads after approval. Authorize the same tab again to check this operation.')
-        : (zh ? '当前窗口已经是请求的安全模式状态。' : 'This window already uses the requested safe mode setting.')}
+      {approval.workshop.reloading ? (consentCopy.text('/source_adffebc8ca39aee65dfb4584'))
+        : (consentCopy.text('/source_8a49f93a6236106c5325bfc3'))}
     </p>}
     {(approval.workshop?.kind === 'read-catalog' || approval.workshop?.kind === 'install-catalog') &&
       <div className="mt-2 space-y-1 break-words text-sm">
-        <p>{zh ? '目录地址' : 'Catalog address'} · <code className="break-all">{approval.workshop.address}</code></p>
+        <p>{consentCopy.text('/source_9ef24e3d3bb83c92a14bf8b6')} · <code className="break-all">{approval.workshop.address}</code></p>
         {approval.workshop.kind === 'install-catalog' && <>
           <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (approval.workshop.pluginId), p1: (approval.workshop.version)}} /></p>
           <p>SHA-256 · <code className="break-all">{approval.workshop.digest}</code></p>
-          <p>{zh ? '下载校验后的安装包及依赖。启用时需要作者确认。'
-            : 'Download the verified package and dependencies. Activation requires author approval.'}</p>
+          <p>{consentCopy.text('/source_35abf2bf5bb4300506c6888d')}</p>
         </>}
       </div>}
     {approval.workshop?.kind === 'uninstall' && <div className="mt-2 space-y-1 break-words text-sm">
       <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (approval.workshop.package.name), p1: (approval.workshop.package.version)}} /></p>
       <p>SHA-256 · <code className="break-all">{approval.workshop.package.digest}</code></p>
-      <p>{zh ? '重装相同文件后，可以继续使用项目里的插件数据。'
-        : 'Reinstall the same file to use the plugin’s existing project data again.'}</p>
+      <p>{consentCopy.text('/source_43b95301f0d4349d11c4285c')}</p>
     </div>}
     {approval.extensionChange && <ExtensionChangeApproval review={approval.extensionChange} zh={zh} />}
     {approval.extensionRecord && <ExtensionRecordApproval review={approval.extensionRecord} zh={zh} />}
     {approval.extensionTool && <>
       <ExtensionToolApproval review={approval.extensionTool} zh={zh} />
       {approval.extensionTool.kind !== 'read' && <label className="mt-2 grid gap-1 text-sm">
-        {zh ? '工具访问令牌（服务需要时填写，仅供本次连接）' : 'Tool access token (optional, for this connection)'}
+        {consentCopy.text('/source_5e6aea46599233d83453a7e3')}
         <input type="password" autoComplete="off" spellCheck={false} value={extensionToolToken}
           onChange={event => setExtensionToolToken(event.target.value)} />
       </label>}
@@ -49,9 +48,8 @@ export function ExtensionSection({
     {approval.workshopWorkflow && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.workshopWorkflow.name} · {approval.workshopWorkflow.pluginId} · v{approval.workshopWorkflow.version}</p>
       <p>SHA-256 · <code className="break-all">{approval.workshopWorkflow.packageDigest}</code></p>
-      <p>{approval.workshopWorkflow.nodes} {zh ? '个节点' : 'nodes'} · {approval.workshopWorkflow.edges} {zh ? '条连线' : 'connections'}</p>
-      <p>{zh ? '确认后可在节点工作台编辑副本，并在那里另行开始运行。'
-        : 'After approval, edit the copy in the node workbench and start it there when ready.'}</p>
+      <p>{approval.workshopWorkflow.nodes} {consentCopy.text('/source_cc2f99ad82d90c66adaac1df')} · {approval.workshopWorkflow.edges} {consentCopy.text('/source_cda402e5c03245e736c4723e')}</p>
+      <p>{consentCopy.text('/source_2b616cf727218acd3269e718')}</p>
     </div>}
   </>
 }

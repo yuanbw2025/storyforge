@@ -1,3 +1,4 @@
+import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { CREATE_PRODUCT_NAMES } from './labels'
@@ -8,6 +9,7 @@ import type { ApprovalView } from './use-approval'
 export function WritingSection({
   approval, zh, characterAffectedLabel, otherCharacterWorkReferences, chapterExtraction,
 }: ApprovalView['writing']) {
+  const consentCopy = useConsentCopy()
   return <>
     {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
     {approval.longformBook && <LongformDraftApproval review={approval.longformBook} zh={zh} />}
@@ -16,43 +18,40 @@ export function WritingSection({
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
       {approval.creation.tabletopFormat && <p>{approval.creation.tabletopFormat === 'open'
-        ? (zh ? '新建开放跑团（试用）' : 'Create an open campaign (preview)')
-        : (zh ? '新建剧本跑团' : 'Create a scripted campaign')}</p>}
+        ? (consentCopy.text('/source_9be4566b24ad4183d9552673'))
+        : (consentCopy.text('/source_a9209a79076efb5080b64577'))}</p>}
       {approval.creation.chatMode && <p>{approval.creation.chatMode === 'story-preview'
-        ? (zh ? '单角色故事（技术预览）' : 'Single-character story (technical preview)') : (zh ? '经典角色聊天' : 'Classic character chat')}</p>}
-      {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {zh ? '目标字数' : 'target words'}</p>}
+        ? (consentCopy.text('/source_d5d03843ffe8c23546cc5c98')) : (consentCopy.text('/source_b4a06ebb20e7cceb111f4d79'))}</p>}
+      {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {consentCopy.text('/source_f9f6d2c4a2a692f108cc1c9c')}</p>}
       {approval.creation.description && <p>{approval.creation.description}</p>}
     </div>}
     {approval.name === 'storyforge_world_map_generate' && <p className="mt-2 text-sm text-text-secondary">
-      {zh ? '应用会使用此工作区当前配置的模型和地图资料，可能产生模型费用。生成结果会保留为待采纳的候选。'
-        : 'This uses the workspace’s configured model and map sources and may incur model charges. The output awaits adoption.'}
+      {consentCopy.text('/source_e6c300aaa95dadec0b0ebcaa')}
     </p>}
     {approval.name === 'storyforge_short_novel_candidate_generate' && <p className="mt-2 text-sm text-text-secondary">
-      {zh ? '应用会使用所列模型读取已保存的短篇资料，可能产生模型费用。生成的候选等待作者采纳。'
-        : 'The listed model will receive saved short-novel material and may incur model charges. The result awaits author adoption.'}
+      {consentCopy.text('/source_83fc765e17ae395318bb5764')}
     </p>}
     {approval.name === 'storyforge_worldview_field_generate' && <p className="mt-2 text-sm text-text-secondary">
-      {zh ? '应用会将当前长篇的已保存设定交给所列模型。生成和按篇幅要求的修订可能产生模型费用，结果等待作者采纳。'
-        : 'The listed model receives the novel’s saved settings. Generation and native length revisions may incur model charges. The result awaits adoption.'}
+      {consentCopy.text('/source_1e5b77133a1ffc3c69e4e535')}
     </p>}
     {approval.chunkedOutline && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p>{approval.chunkedOutline.volume} · {zh ? `${approval.chunkedOutline.chapters} 章 · 已完成 ${approval.chunkedOutline.completedBlocks}/${approval.chunkedOutline.blockCount} 块`
         : `${approval.chunkedOutline.chapters} chapters · ${approval.chunkedOutline.completedBlocks}/${approval.chunkedOutline.blockCount} blocks complete`}</p>
       <p>{({
-        start: zh ? '生成首块剧情走向' : 'Generate the first story direction',
-        direction: zh ? '披露所选走向的原答' : 'Disclose the selected direction response',
-        response: zh ? '披露所选块的章纲模型原答' : 'Disclose the selected block response',
-        candidate: zh ? '披露截至所选块的累积章纲' : 'Disclose the candidate through the selected block',
-        choose: zh ? '选定此走向并生成本块章纲' : 'Select this direction and generate its chapter outlines',
-        favorite: approval.chunkedOutline.favorite ? (zh ? '收藏此剧情走向' : 'Favorite this direction') : (zh ? '取消收藏此剧情走向' : 'Unfavorite this direction'),
-        regenerate: zh ? '为当前块生成一个备选走向' : 'Generate another direction for the current block',
-        resume: zh ? '继续原精细章纲会话' : 'Continue the original fine-grained outline session',
-        stop: zh ? '停止当前模型请求并保留进度' : 'Stop the current request and keep saved progress',
-        adopt: zh ? '确认将完整章纲写入所示卷' : 'Adopt the complete outline into this volume',
-        dismiss: zh ? '关闭本次会话并保留历史' : 'Close the session and keep its history',
+        start: consentCopy.text('/source_a603e1d176e19b31eeb63885'),
+        direction: consentCopy.text('/source_5f744b0a768ec3c1bb4843f6'),
+        response: consentCopy.text('/source_ccf738fcc9c6c1ab067e78cd'),
+        candidate: consentCopy.text('/source_b4e6f728b15801d764b91f76'),
+        choose: consentCopy.text('/source_fbbbfa947f6d3284e0ab28cd'),
+        favorite: approval.chunkedOutline.favorite ? (consentCopy.text('/source_e5fbd79f9db14b78a17f28aa')) : (consentCopy.text('/source_961fee6db31f776549ddcd79')),
+        regenerate: consentCopy.text('/source_7a71fd334418674289175c4a'),
+        resume: consentCopy.text('/source_0d88b1de2df110cad5a3a3bc'),
+        stop: consentCopy.text('/source_344e55c4c52d5a4b852fe723'),
+        adopt: consentCopy.text('/source_83d446e9129af03f904fc7cb'),
+        dismiss: consentCopy.text('/source_97ec86d42aae38e117957c60'),
       })[approval.chunkedOutline.action]}</p>
       {approval.chunkedOutline.wordsPerChapter && <p>{zh ? `每章约 ${approval.chunkedOutline.wordsPerChapter} 字` : `Target ${approval.chunkedOutline.wordsPerChapter} words per chapter`}
-        {approval.chunkedOutline.narrativeEngine && (zh ? ' · 启用五轨叙事引擎' : ' · Five-track narrative engine enabled')}</p>}
+        {approval.chunkedOutline.narrativeEngine && (consentCopy.text('/source_281cce991eadfe5442bd5968'))}</p>}
       {approval.chunkedOutline.instruction && <p className="whitespace-pre-wrap">{approval.chunkedOutline.instruction}</p>}
       {approval.chunkedOutline.content && <pre className="whitespace-pre-wrap">{approval.chunkedOutline.content}</pre>}
     </div>}
@@ -63,21 +62,20 @@ export function WritingSection({
         adopt: 'Adopt this chapter’s outline', reject: 'Reject this candidate and pause the batch', stop: 'Stop the current batch',
       })[approval.sceneOutlineBatch.action]}</p>
       <ul className="space-y-1">{approval.sceneOutlineBatch.chapters.map(chapter => <li key={chapter.nodeId}>
-        {chapter.title || `#${chapter.nodeId}`}{chapter.hasOutline && (zh ? ' · 已有细纲，本次跳过' : ' · Existing outline, skipped')}
+        {chapter.title || `#${chapter.nodeId}`}{chapter.hasOutline && (consentCopy.text('/source_466a9eca2dafd0f99bb0cb5f'))}
       </li>)}</ul>
       {approval.sceneOutlineBatch.candidate && <pre className="whitespace-pre-wrap">{approval.sceneOutlineBatch.candidate}</pre>}
     </div>}
     {approval.sceneGeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.sceneGeneration.mode === 'scenes' ? (zh ? '拆分场景' : 'Split into scenes') : (zh ? <SfProjectMessage2 id="/source_0614fe5c7cfb82cac959a50d" /> : 'Enhance scene outline')}</p>
-      {approval.model && <p>{zh ? '所列模型会接收该章已保存的创作资料，可能产生费用。结果等待作者采纳。'
-        : 'The listed model receives saved material for this chapter and may incur charges. The result awaits adoption.'}</p>}
+      <p>{approval.sceneGeneration.mode === 'scenes' ? (consentCopy.text('/source_7ed59cf057c2e08904373c40')) : (zh ? <SfProjectMessage2 id="/source_0614fe5c7cfb82cac959a50d" /> : 'Enhance scene outline')}</p>
+      {approval.model && <p>{consentCopy.text('/source_83c7ebc9cfd389675a24032d')}</p>}
       {approval.sceneGeneration.summary && <pre className="whitespace-pre-wrap">{approval.sceneGeneration.summary}</pre>}
-      {approval.sceneGeneration.decision && <p>{approval.sceneGeneration.decision === 'adopt' ? (zh ? '采纳此候选' : 'Adopt this candidate') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
+      {approval.sceneGeneration.decision && <p>{approval.sceneGeneration.decision === 'adopt' ? (consentCopy.text('/source_a810a3d3fc2f00345e6a74bf')) : (consentCopy.text('/source_13098aaf27217723f33d05fc'))}</p>}
       {approval.sceneGeneration.draft && <div>
         {approval.sceneGeneration.revisedDraft && <p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>}
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.draft}</pre>
       </div>}
-      {approval.sceneGeneration.revisedDraft && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
+      {approval.sceneGeneration.revisedDraft && <div><p>{consentCopy.text('/source_e214612a9b21f876f8448042')}</p>
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.revisedDraft}</pre>
       </div>}
     </div>}
@@ -101,23 +99,23 @@ export function WritingSection({
         'copy-revision': 'Copy the native character-revision plan',
         'apply-revision': 'Apply the selected unwritten outline changes', 'reject-revision': 'Reject the character-revision candidate',
       })[approval.characterDriven.action]}{approval.characterDriven.title && ' · ' + approval.characterDriven.title}</p>
-      {approval.characterDriven.affected && <ul aria-label={zh ? '受影响的方案引用' : 'Affected plan references'}>
+      {approval.characterDriven.affected && <ul aria-label={consentCopy.text('/source_450f62e911fe154bcb510c2f')}>
         {approval.characterDriven.affected.map(ref => <li key={`${ref.id}:${ref.title}`}>{ref.title} · #{ref.id}</li>)}
       </ul>}
-      {approval.characterDriven.before && <div><p>{zh ? '原记录' : 'Original record'}</p>
+      {approval.characterDriven.before && <div><p>{consentCopy.text('/source_85d3c862bcbb3c893dc7a44a')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.before, null, 2)}</pre></div>}
-      {approval.characterDriven.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+      {approval.characterDriven.after && <div><p>{consentCopy.text('/source_118026f0d89543424d6072e6')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.after, null, 2)}</pre></div>}
       {approval.characterDriven.originalText !== undefined && <div><p>{zh ? '原文' : <SfProjectMessage2 id="/source_878da2a0e389865476f28268" />}</p>
         <pre className="whitespace-pre-wrap">{approval.characterDriven.originalText}</pre></div>}
-      {approval.characterDriven.proposedText !== undefined && <div><p>{zh ? '作者要求或修订' : 'Author instruction or revision'}</p>
+      {approval.characterDriven.proposedText !== undefined && <div><p>{consentCopy.text('/source_067f053e6855295bf8ef8a4d')}</p>
         <pre className="whitespace-pre-wrap">{approval.characterDriven.proposedText}</pre></div>}
     </div>}
     {approval.character && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.character.label}</p>
-      {approval.character.before && <div><p>{zh ? '已保存字段' : 'Saved fields'}</p>
+      {approval.character.before && <div><p>{consentCopy.text('/source_940c960bea86cacc8181edbe')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.before, null, 2)}</pre></div>}
-      {approval.character.after && <div><p>{zh ? '拟保存字段' : 'Proposed fields'}</p>
+      {approval.character.after && <div><p>{consentCopy.text('/source_c068e6379e80ac209ff907a0')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.after, null, 2)}</pre></div>}
       {approval.character.originalText !== undefined && <div><p>{zh ? '原文' : <SfProjectMessage2 id="/source_878da2a0e389865476f28268" />}</p>
         <pre className="whitespace-pre-wrap">{approval.character.originalText}</pre></div>}
@@ -127,8 +125,8 @@ export function WritingSection({
         <p>{characterAffectedLabel} · {approval.character.affected.length}</p>
         <CharacterReferenceList records={approval.character.affected} zh={zh} />
       </div>}
-      {otherCharacterWorkReferences && <section aria-label={zh ? '受影响的其他作品' : 'Other affected works'}>
-        <p className="font-medium">{zh ? '同一世界中受影响的其他作品' : 'Other affected works in this World'}</p>
+      {otherCharacterWorkReferences && <section aria-label={consentCopy.text('/source_c72d2f5ac237d428c8a68570')}>
+        <p className="font-medium">{consentCopy.text('/source_afce674c3635d3b261a1788a')}</p>
         {otherCharacterWorkReferences.map(work => <div key={work.workId}>
           <p>{work.title} · #{work.workId}</p>
           <CharacterReferenceList records={work.affected} zh={zh} />
@@ -137,78 +135,74 @@ export function WritingSection({
     </div>}
     {approval.storyArc && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.storyArc.label}</p>
-      {approval.storyArc.worldGroup && <p>{zh ? '所属世界分组' : 'World group'} · {approval.storyArc.worldGroup}</p>}
+      {approval.storyArc.worldGroup && <p>{consentCopy.text('/source_7e829d7f2c73d70efacf6b48')} · {approval.storyArc.worldGroup}</p>}
       {approval.storyArc.generation && <div>
-        <p>{zh ? '生成操作' : 'Generation action'} · {approval.storyArc.generation.operation}{approval.storyArc.generation.stage && ' · ' + approval.storyArc.generation.stage}</p>
+        <p>{consentCopy.text('/source_a2700dd16a0f1f049cbb7851')} · {approval.storyArc.generation.operation}{approval.storyArc.generation.stage && ' · ' + approval.storyArc.generation.stage}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.generation.instruction}</pre>
       </div>}
-      {approval.storyArc.decision && <p>{approval.storyArc.decision === 'adopt' ? (zh ? '采纳当前候选' : 'Adopt the current candidate') : (zh ? '拒绝当前候选' : 'Reject the current candidate')}</p>}
+      {approval.storyArc.decision && <p>{approval.storyArc.decision === 'adopt' ? (consentCopy.text('/source_e76794cf8e34745041c8ce23')) : (consentCopy.text('/source_5cdf62f15a20dd7de82c9644'))}</p>}
       {approval.storyArc.draft !== undefined && <div><p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.draft}</pre></div>}
-      {approval.storyArc.revisedDraft !== undefined && <div><p>{zh ? '拟保存候选' : 'Proposed current candidate'}</p>
+      {approval.storyArc.revisedDraft !== undefined && <div><p>{consentCopy.text('/source_bbf115182ceb9a2cb4dcb454')}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.revisedDraft}</pre></div>}
       {approval.storyArc.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyArc.before, null, 2)}</pre></div>}
-      {approval.storyArc.malformedStageJson !== undefined && <div><p>{zh ? '待修复的原始阶段数据' : 'Original stage data to repair'}</p>
+      {approval.storyArc.malformedStageJson !== undefined && <div><p>{consentCopy.text('/source_b75e0ed1f835ef48ae33151a')}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.malformedStageJson}</pre></div>}
-      {approval.storyArc.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+      {approval.storyArc.after && <div><p>{consentCopy.text('/source_118026f0d89543424d6072e6')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyArc.after, null, 2)}</pre></div>}
-      {approval.storyArc.removeProgressStage && <p>{zh ? '保存时清除原进度的当前阶段引用。' : 'Saving clears the current stage reference from native progress.'}</p>}
+      {approval.storyArc.removeProgressStage && <p>{consentCopy.text('/source_448ab4646ca5ad1983be97c1')}</p>}
       {approval.storyArc.affected && <div>
-        <p>{zh ? '将随故事线变更的原生记录' : 'Native records affected by this removal'} · {approval.storyArc.affected.length}</p>
+        <p>{consentCopy.text('/source_71b7cd58eaded12f13fae332')} · {approval.storyArc.affected.length}</p>
         <ul>{approval.storyArc.affected.map(item => <li key={`${item.table}:${item.id}`}>
-          {item.action === 'delete' ? (<SfProjectMessage id="/source_8b419ccfd7946b7829bd38fb" />) : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
+          {item.action === 'delete' ? (<SfProjectMessage id="/source_8b419ccfd7946b7829bd38fb" />) : (consentCopy.text('/source_993307e7c45ab2d5721b422c'))} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}
     </div>}
     {approval.nodeFlow && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.nodeFlow.label}</p>
       {approval.nodeFlow.action && <p>{<SfProjectMessage id="/source_a49a9c5f38692f1d881fa86b" />} · {approval.nodeFlow.action}</p>}
-      {approval.nodeFlow.group && <p>{zh ? '所属世界分组' : 'World group'} · {approval.nodeFlow.group}</p>}
+      {approval.nodeFlow.group && <p>{consentCopy.text('/source_7e829d7f2c73d70efacf6b48')} · {approval.nodeFlow.group}</p>}
       {!!approval.nodeFlow.models?.length && <ul>{approval.nodeFlow.models.map((entry, index) =>
         <li key={`${entry.node}:${index}`}>{entry.node} · {entry.provider} · {entry.model} · {entry.destination}</li>)}</ul>}
       {approval.nodeFlow.draft !== undefined && <div><p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.nodeFlow.draft}</pre></div>}
-      {approval.nodeFlow.proposedDraft !== undefined && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
+      {approval.nodeFlow.proposedDraft !== undefined && <div><p>{consentCopy.text('/source_e214612a9b21f876f8448042')}</p>
         <pre className="whitespace-pre-wrap">{approval.nodeFlow.proposedDraft}</pre></div>}
       {approval.nodeFlow.before !== undefined && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.before, null, 2)}</pre></div>}
-      {approval.nodeFlow.after !== undefined && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+      {approval.nodeFlow.after !== undefined && <div><p>{consentCopy.text('/source_118026f0d89543424d6072e6')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.after, null, 2)}</pre></div>}
       {approval.nodeFlow.affected && <div>
-        <p>{zh ? '将随节点图变更的原生记录' : 'Native records affected by this removal'} · {approval.nodeFlow.affected.length}</p>
+        <p>{consentCopy.text('/source_41dcf49774647da9e4dec347')} · {approval.nodeFlow.affected.length}</p>
         <ul>{approval.nodeFlow.affected.map(item => <li key={`${item.table}:${item.id}`}>
-          {item.action === 'delete' ? (<SfProjectMessage id="/source_8b419ccfd7946b7829bd38fb" />) : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
+          {item.action === 'delete' ? (<SfProjectMessage id="/source_8b419ccfd7946b7829bd38fb" />) : (consentCopy.text('/source_993307e7c45ab2d5721b422c'))} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}
     </div>}
     {approval.storyTimeline && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.storyTimeline.title}</p>
-      <p>{approval.storyTimeline.action === 'create' ? (zh ? '新建故事年表事件' : 'Create story timeline event')
-        : approval.storyTimeline.action === 'edit' ? (zh ? '保存故事年表事件修改' : 'Save story timeline edits')
-          : approval.storyTimeline.action === 'remove' ? (zh ? '删除故事年表事件' : 'Remove story timeline event')
-            : (zh ? '披露已保存的故事年表事件' : 'Disclose the saved story timeline event')}</p>
+      <p>{approval.storyTimeline.action === 'create' ? (consentCopy.text('/source_12b3db7de7ea4d59fb7450cb'))
+        : approval.storyTimeline.action === 'edit' ? (consentCopy.text('/source_069b768b43016610ff95738a'))
+          : approval.storyTimeline.action === 'remove' ? (consentCopy.text('/source_1df67e05de39d281caabca61'))
+            : (consentCopy.text('/source_2553409e24e7489385d8f63b'))}</p>
       {approval.storyTimeline.chapter && <p>{<SfProjectMessage id="/source_ab49a7d391a5b87136607dbe" />} · {approval.storyTimeline.chapter.title} · #{approval.storyTimeline.chapter.id}</p>}
       {approval.storyTimeline.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimeline.before, null, 2)}</pre></div>}
-      {approval.storyTimeline.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+      {approval.storyTimeline.after && <div><p>{consentCopy.text('/source_118026f0d89543424d6072e6')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimeline.after, null, 2)}</pre></div>}
       {!!approval.storyTimeline.affected?.length && <ul>{approval.storyTimeline.affected.map(item => <li key={`${item.table}:${item.id}`}>
-        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? <SfProjectMessage2 id="/source_8b419ccfd7946b7829bd38fb" /> : 'Remove') : (zh ? '解除引用' : 'Detach')}
+        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? <SfProjectMessage2 id="/source_8b419ccfd7946b7829bd38fb" /> : 'Remove') : (consentCopy.text('/source_48f5b60b3e09fccbb3233070'))}
       </li>)}</ul>}
     </div>}
     {chapterExtraction && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{chapterExtraction.title}</p>
-      {chapterExtraction.modelCalls !== undefined && <p>{zh ? '本次模型调用数' : 'Model calls in this request'} · {chapterExtraction.modelCalls}</p>}
-      {chapterExtraction.revision && <p className="break-all">{zh ? '原件版本' : 'Original revision'} · {chapterExtraction.revision}</p>}
+      {chapterExtraction.modelCalls !== undefined && <p>{consentCopy.text('/source_c1c22136eb91b0ac3bb690fa')} · {chapterExtraction.modelCalls}</p>}
+      {chapterExtraction.revision && <p className="break-all">{consentCopy.text('/source_8c2807da56cf6006859ece05')} · {chapterExtraction.revision}</p>}
       {chapterExtraction.action === 'adopt' && <p>{approval.inventoryExtraction
-        ? (zh ? '采纳会替换下列每一章的物品流水。某章没有所选候选时，会清除该章原有流水。'
-          : 'Adoption replaces the inventory movements for every chapter below. A chapter with no selected candidates will have its previous movements removed.')
-        : (zh ? '采纳会替换下列每一章的年表事件。某章没有所选候选时，会清除该章原有事件。'
-          : 'Adoption replaces the timeline events for every chapter below. A chapter with no selected candidates will have its previous events removed.')}</p>}
-      {chapterExtraction.action === 'abandon' && <p>{zh
-        ? '放弃此次提取，保留已保存的模型原答和正式记录。已发出的模型调用仍可能计费。'
-        : 'Abandon this extraction and retain saved model responses and formal records. Model calls already sent may still be billed.'}</p>}
+        ? (consentCopy.text('/source_00bcedd1fe90cc95d224bb78'))
+        : (consentCopy.text('/source_3ca8ebb7e6e9dbf2ee0074a4'))}</p>}
+      {chapterExtraction.action === 'abandon' && <p>{consentCopy.text('/source_5aa73e73ee0668a022838fa9')}</p>}
       {chapterExtraction.chapters && <ul className="space-y-1">{chapterExtraction.chapters.map(chapter => <li key={chapter.id}>
         {chapter.title} · #{chapter.id}
         {!!chapter.replaced?.length && <ul className="list-disc pl-5">{chapter.replaced.map((title, index) => <li key={index}>{title}</li>)}</ul>}

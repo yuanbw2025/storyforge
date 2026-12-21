@@ -87,8 +87,8 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
   const zh = lang === 'zh-CN'
   const copy = useProjectCopy()
   const characterAffectedLabel = approval.name === 'storyforge_character_relation_remove'
-    ? (zh ? '将标为来源已移除的引用' : 'References whose source will be marked as removed')
-    : (zh ? '受影响的原生记录' : 'Affected native records')
+    ? (copy.text('/source_9d903c0c53f1034db267a47e'))
+    : (copy.text('/source_c6b43cda5f085c7d07fb87fd'))
   const chatPictures = approval.chatBuild?.pictures
   const chatPicturesComplete = !!chatPictures?.length && chatPictures.every(image => chatImagesViewed.has(image.asset.assetKey))
   const chapterExtraction = approval.inventoryExtraction ?? approval.storyTimelineExtraction
@@ -103,42 +103,42 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
   const creatorEditComplete = !creatorEdit || creatorEdit.warnings.every(warning => creatorWarnings.includes(warning.code))
     && (creatorEdit.decision.kind !== 'abandon-unknown' || creatorPossibleCharge)
   const creatorEditLabels = {
-    revise: zh ? '修订候选' : 'Revise the candidate', confirm: zh ? '确认修改意图' : 'Confirm the edit intent',
-    reject: zh ? '拒绝候选' : 'Reject the candidate', resume: zh ? '续接原任务' : 'Resume the original Run',
-    'cancel-intake': zh ? '取消未派发任务' : 'Cancel the undispatched Run',
-    'abandon-unknown': zh ? '放弃结果未知的请求' : 'Abandon the request with an unknown outcome',
+    revise: copy.text('/source_42709b65d8e05d48d1e91e7a'), confirm: copy.text('/source_464dcc77e461842e3af1c59c'),
+    reject: copy.text('/source_e96c3d616350c183069e0b42'), resume: copy.text('/source_15d3782a1cb7bec9157a4aac'),
+    'cancel-intake': copy.text('/source_1c5d7f8409072e2ed7ffcd3d'),
+    'abandon-unknown': copy.text('/source_7c73b7b097d130bff4d728d9'),
   }
   const creatorImagesComplete = creatorVisual?.assets.every(asset => reviewImagesViewed.has(asset.artifactKey)) ?? false
   const adventureImagesComplete = adventureVisual?.assets.every(asset => reviewImagesViewed.has(asset.assetKey)) ?? false
   const qualityCheckLabels: Record<keyof McpCreatorQualityChecks, string> = {
-    sourceTextExcluded: zh ? '我确认问题报告没有引用来源原文' : 'I verified the report excludes original source text',
-    acceptAdvisoryRisk: zh ? '我接受此非阻断问题的风险' : 'I accept the risk for this advisory issue',
-    narrativeAndGuidanceReviewed: zh ? '我已检查叙事与玩家引导' : 'I reviewed narrative and player guidance',
-    regionalAndQuestVarietyReviewed: zh ? '我已检查地区与任务差异' : 'I reviewed regional and quest variety',
-    dialogueAndKnowledgeReviewed: zh ? '我已检查对话与知识边界' : 'I reviewed dialogue and knowledge boundaries',
-    mediaAndAccessibilityReviewed: zh ? '我已检查媒资与无障碍体验' : 'I reviewed media and accessibility',
-    issueListComplete: zh ? '我已提交所有发现的问题' : 'I reported all observed issues',
-    refreshedAndRecovered: zh ? '我已刷新并验证存档恢复' : 'I verified recovery after refreshing',
-    guidanceWasUnderstandable: zh ? '我确认试玩引导清楚' : 'I verified that play guidance was understandable',
-    narrativeExperienceReviewed: zh ? '我已检查叙事体验' : 'I reviewed the narrative experience',
-    mediaAndFallbacksReviewed: zh ? '我已检查媒资和回退表现' : 'I reviewed media and fallback behavior',
-    allObservedProblemsReported: zh ? '我已记录试玩遇到的问题' : 'I reported every problem found during play',
-    personallyPlayedAllRoutes: zh ? '我亲手完成了所选路线' : 'I personally played every selected route',
-    noAutomationOrModelProxy: zh ? '我亲自完成了本次试玩或核验，没有让脚本、测试样本或模型代替我判断。' : 'I completed the playtest or verification myself. No script, test fixture or model made the judgment for me.',
-    freeInputActuallyTested: zh ? '我实际测试了自由输入' : 'I tested free input during play',
-    reviewCalibration: zh ? '我确认本次独立质量校准' : 'I authorize this independent quality calibration',
-    repairedBehaviorRetested: zh ? '我已复测修复后的行为' : 'I retested the repaired behavior',
-    oldVersionStillAvailable: zh ? '我已验证旧版本仍可使用' : 'I verified the old release is still available',
-    savePolicyActuallyVerified: zh ? '我已验证所选存档策略' : 'I verified the selected save policy',
+    sourceTextExcluded: copy.text('/source_d5b3f04ccfc2f126fd1111c0'),
+    acceptAdvisoryRisk: copy.text('/source_d18a727d5524c95fb1a12f24'),
+    narrativeAndGuidanceReviewed: copy.text('/source_fe0deb855497e444db413c30'),
+    regionalAndQuestVarietyReviewed: copy.text('/source_ad47e8c7df306405bb4ef939'),
+    dialogueAndKnowledgeReviewed: copy.text('/source_d88d081a5fd23290bfe96138'),
+    mediaAndAccessibilityReviewed: copy.text('/source_7986fc8e64fb8d6f7c4ca690'),
+    issueListComplete: copy.text('/source_41692c11edc8c80006e6c878'),
+    refreshedAndRecovered: copy.text('/source_3985b47bc3201eb216a52bc1'),
+    guidanceWasUnderstandable: copy.text('/source_d9b31f007b6b222f4607e836'),
+    narrativeExperienceReviewed: copy.text('/source_384b4f6ef948bc9ff0202331'),
+    mediaAndFallbacksReviewed: copy.text('/source_0a55bd15154515fd1979b630'),
+    allObservedProblemsReported: copy.text('/source_2bd209025d9244c1089c165b'),
+    personallyPlayedAllRoutes: copy.text('/source_331f96a00edd1c7cd3b9d4ec'),
+    noAutomationOrModelProxy: copy.text('/source_b17eb75c442a238e2bae2875'),
+    freeInputActuallyTested: copy.text('/source_71f1d4453c7e44dff2c1164c'),
+    reviewCalibration: copy.text('/source_b83228d0e47b3ec7ab2d3bf4'),
+    repairedBehaviorRetested: copy.text('/source_09492b052b6285a7121cf5b7'),
+    oldVersionStillAvailable: copy.text('/source_3a8c30fd3d315896035f245a'),
+    savePolicyActuallyVerified: copy.text('/source_9b4d1d4ca8e2ff6f124a7519'),
   }
   const qualityChangeLabels = {
-    'report-issue': zh ? '提交问题' : 'File a problem report',
-    'waive-advisory': zh ? '接受非阻断风险' : 'Accept advisory risk',
-    finalize: zh ? '冻结发布质量结论' : 'Finalize release quality',
-    graybox: zh ? '冻结隔离灰盒试玩' : 'Record the isolated graybox playtest',
-    'full-playtest': zh ? '冻结真人完整试玩' : 'Record the full human playtest',
-    calibrate: zh ? '独立质量校准' : 'Independent quality calibration',
-    'verify-update': zh ? '冻结修复版更新验证' : 'Record the repair release update verification',
+    'report-issue': copy.text('/source_1f4fabf6f42e502afd91e7b9'),
+    'waive-advisory': copy.text('/source_3edd5b0c7b46255b4a99e6ab'),
+    finalize: copy.text('/source_d7f94de2fca1deadce3e43e4'),
+    graybox: copy.text('/source_7168481cda328f2993279cf4'),
+    'full-playtest': copy.text('/source_880c32b7c8f30b661213d599'),
+    calibrate: copy.text('/source_7156d56be26ea449276b485e'),
+    'verify-update': copy.text('/source_f95ac424ec2f5c481fb32b64'),
   }
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const importingBackup = approval.name === 'storyforge_project_import_backup'
