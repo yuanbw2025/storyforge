@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { productionCommandReason } from '../../i18n/production-command'
 import type { LangCode } from '../../i18n/catalog'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
@@ -1599,7 +1600,7 @@ type CreatorBriefRestoreV1 = {
 export async function prepareTextOpenWorldCreatorBriefCandidateRestoreV1(input: CreatorBriefRestoreV1) {
   const { session, runId, candidateHash, expectedRunSequence, expectedSequence } = structuredClone(input)
   assertCurrentProductEntryV1('upper.text-open-world')
-  assertTextOpenWorldNewSourceV1(session.sourceBinding.kind, '恢复制作简报候选')
+  assertTextOpenWorldNewSourceV1(session.sourceBinding.kind, getProjectCopy().text('/source_607a0c293e38c8f177553694'))
   await recheckSelection(requireSessionSelection(session))
   await assertTextOpenWorldCreatorBriefLifecycleV1({ scope: session.scope, production: session.production, phase: 'revise' })
   const snapshot = await readTextOpenWorldCreatorBriefRunV1(session, runId)

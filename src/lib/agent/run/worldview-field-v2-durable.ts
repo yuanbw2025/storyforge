@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import type { LangCode } from '../../../i18n/catalog'
 import { ownedMasterMessageV1, readOnlyCandidateMessageV1 } from '../../../i18n/master-message-presentation'
 import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
@@ -771,7 +772,7 @@ export async function reviseWorldviewMasterCandidateV2(input:{scope:WorkspaceSco
       await db.agentEvents.update(input.eventId,{content:input.draft,payload:encoded})
       if(input.authority){
         await Dexie.Promise.resolve(appendAgentEvent({scope:input.scope,projectId:input.scope.projectId,
-          conversationId:read.root.conversationId,durableRunId:expected.run.id,kind:'task',content:'作者已编辑世界基座候选。',
+          conversationId:read.root.conversationId,durableRunId:expected.run.id,kind:'task',content:getProjectCopy().text('/source_ddbea639bb31fd38e5c3376a'),
           payload:{candidateEventId:input.eventId,decision:'revised',candidateHash,operationId:input.authority.operationId}}))
         await Dexie.Promise.resolve(input.authority.assertMayCommit())
       }

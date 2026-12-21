@@ -78,7 +78,7 @@ async function activateTemplate(id: number, options?: PromptWriteOptions, operat
   const expectedModuleKey = options?.expectedModuleKey
   const now = Date.now()
   const target = await db.promptTemplates.get(id)
-  if (!target) throw new Error(`template ${id} not found`)
+  if (!target) throw ((p0) => new SfProjectCopyError('/source_3a0ae0f61f2ce1392f7435c2', `template ${p0} not found`, { p0 }))(id)
   if (expectedModuleKey !== undefined && target.moduleKey !== expectedModuleKey) {
     throw new SfProjectCopyError("/source_0f0041035f856d09d6f60f96", '模板所属模块已在其他位置改变，激活未执行；请先核对当前模块。')
   }

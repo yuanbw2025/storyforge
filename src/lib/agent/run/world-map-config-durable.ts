@@ -43,8 +43,8 @@ import { canonicalStringify, hashCanonicalValue } from './hash'
 
 export const WORLD_MAP_CONFIG_STEP_ID_V1 = 'world-origin:map-config' as const
 
-export class WorldMapConfigRunConflictV1 extends Error {
-  constructor() { super('当前世界节点已有地图运行或待确认候选，请先处理原运行。') }
+export class WorldMapConfigRunConflictV1 extends ProjectCopyDiagnosticError {
+  constructor() { super(new SfProjectCopyText('/source_8b6a76b6bd0227bcfbe8f078', '当前世界节点已有地图运行或待确认候选，请先处理原运行。')) }
 }
 
 /**

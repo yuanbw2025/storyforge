@@ -900611,6 +900611,506 @@
       "Der Autor hat den ursprünglichen Geschichtsvorschlag bearbeitet.",
       "L’autore ha modificato la proposta originale sulla storia.",
       "El autor editó la propuesta de historia original."
+    ],
+    [
+      "domain:project-source",
+      "/source_29b43d1f3e450c45369e5e32",
+      "作者已停止原任务。",
+      "The author stopped the native task.",
+      "L’auteur a arrêté la tâche d’origine.",
+      "Der Autor hat die ursprüngliche Aufgabe beendet.",
+      "L’autore ha interrotto l’attività originale.",
+      "El autor detuvo la tarea original."
+    ],
+    [
+      "domain:project-source",
+      "/source_3a0ae0f61f2ce1392f7435c2",
+      "找不到模板 {p0}",
+      "template {p0} not found",
+      "modèle {p0} introuvable",
+      "Vorlage {p0} nicht gefunden",
+      "modello {p0} non trovato",
+      "no se encontró la plantilla {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_a8dfcf0370ed1f7967ff3f32",
+      "当前要求与选定卷《{p0}》不一致。",
+      "The current request does not match the selected volume “{p0}”.",
+      "La demande actuelle ne correspond pas au volume sélectionné « {p0} ».",
+      "Die aktuelle Anfrage passt nicht zum ausgewählten Band „{p0}“.",
+      "La richiesta attuale non corrisponde al volume selezionato «{p0}».",
+      "La solicitud actual no coincide con el volumen seleccionado «{p0}»."
+    ],
+    [
+      "domain:project-source",
+      "/source_afb0a85266d9f8a791d5877c",
+      "生成章节 {p0} 的可确认章节记忆",
+      "Generate chapter memory for chapter {p0} for the author to confirm",
+      "Générer la mémoire du chapitre {p0} pour validation par l’auteur",
+      "Kapitelgedächtnis für Kapitel {p0} zur Bestätigung durch den Autor erstellen",
+      "Genera la memoria del capitolo {p0} per la conferma dell’autore",
+      "Generar la memoria del capítulo {p0} para que el autor la confirme"
+    ],
+    [
+      "domain:project-source",
+      "/source_795419646821c1ce3ca5b851",
+      "作者确认采纳本章细纲。",
+      "The author confirmed adoption of this chapter’s scene outline.",
+      "L’auteur a confirmé l’adoption du plan détaillé de ce chapitre.",
+      "Der Autor hat die Übernahme des Szenenplans für dieses Kapitel bestätigt.",
+      "L’autore ha confermato l’adozione della scaletta dettagliata di questo capitolo.",
+      "El autor confirmó la adopción del esquema detallado de este capítulo."
+    ],
+    [
+      "domain:project-source",
+      "/source_6774a237fa0774e170d078cb",
+      "开始批量生成场景细纲。",
+      "Started generating scene outlines in a batch.",
+      "La génération par lot des plans de scènes a commencé.",
+      "Die Stapelerstellung der Szenenpläne wurde gestartet.",
+      "È iniziata la generazione in serie delle scalette delle scene.",
+      "Se inició la generación por lotes de esquemas de escenas."
+    ],
+    [
+      "domain:project-source",
+      "/source_6c1f1391b600dbdf243211fd",
+      "导入 run {p0} 含不可迁移的本机参考凭据",
+      "Imported run {p0} contains a local reference credential that cannot be migrated",
+      "L’exécution importée {p0} contient un justificatif de référence local non transférable",
+      "Der importierte Lauf {p0} enthält einen lokalen Referenznachweis, der nicht migriert werden kann",
+      "L’esecuzione importata {p0} contiene una credenziale di riferimento locale non trasferibile",
+      "La ejecución importada {p0} contiene una credencial de referencia local que no puede migrarse"
+    ],
+    [
+      "domain:project-source",
+      "/source_3b1fab82f7174e1149a05705",
+      "角色状态已按作者选择保存。",
+      "The character’s state was saved as the author chose.",
+      "L’état du personnage a été enregistré selon le choix de l’auteur.",
+      "Der Figurenzustand wurde gemäß der Auswahl des Autors gespeichert.",
+      "Lo stato del personaggio è stato salvato secondo la scelta dell’autore.",
+      "El estado del personaje se guardó según la elección del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_2ead7ed2f7881e68f87e16f3",
+      "主 Agent 模型调用 {p0} 缺少登记的上下文证据",
+      "The main agent’s model call {p0} lacks registered context evidence",
+      "L’appel au modèle {p0} de l’agent principal ne dispose pas des preuves de contexte enregistrées",
+      "Für den Modellaufruf {p0} des Hauptagenten fehlen registrierte Kontextnachweise",
+      "La chiamata al modello {p0} dell’agente principale è priva delle prove del contesto registrate",
+      "La llamada al modelo {p0} del agente principal carece de pruebas registradas de contexto"
+    ],
+    [
+      "domain:project-source",
+      "/source_8b6a76b6bd0227bcfbe8f078",
+      "当前世界节点已有地图运行或待确认候选，请先处理原运行。",
+      "This world node already has a map run or a proposal awaiting confirmation. Resolve the original run first.",
+      "Ce nœud de monde a déjà une exécution de carte ou une proposition en attente de confirmation. Traitez d’abord l’exécution initiale.",
+      "Für diesen Weltknoten gibt es bereits einen Kartenlauf oder einen unbestätigten Vorschlag. Bearbeiten Sie zuerst den ursprünglichen Lauf.",
+      "Questo nodo del mondo ha già un’esecuzione della mappa o una proposta in attesa di conferma. Gestisci prima l’esecuzione originale.",
+      "Este nodo del mundo ya tiene una ejecución de mapa o una propuesta pendiente de confirmación. Resuelve primero la ejecución original."
+    ],
+    [
+      "domain:project-source",
+      "/source_ddbea639bb31fd38e5c3376a",
+      "作者已编辑世界基座候选。",
+      "The author edited the world foundation proposal.",
+      "L’auteur a modifié la proposition de fondations du monde.",
+      "Der Autor hat den Vorschlag für die Weltgrundlage bearbeitet.",
+      "L’autore ha modificato la proposta per le fondamenta del mondo.",
+      "El autor editó la propuesta de base del mundo."
+    ],
+    [
+      "domain:project-source",
+      "/source_23e97eeaac5773548affbaf7",
+      "生成授权或来源已变化。",
+      "The generation authorization or source has changed.",
+      "L’autorisation de génération ou la source a changé.",
+      "Die Freigabe für die Generierung oder die Quelle hat sich geändert.",
+      "L’autorizzazione alla generazione o la fonte è cambiata.",
+      "Ha cambiado la autorización de generación o la fuente."
+    ],
+    [
+      "domain:project-source",
+      "/source_aeb9ec874b96591b7cfcb54c",
+      "原模型回复未知。",
+      "The original model response is unknown.",
+      "La réponse initiale du modèle est inconnue.",
+      "Die ursprüngliche Modellantwort ist unbekannt.",
+      "La risposta originale del modello è sconosciuta.",
+      "Se desconoce la respuesta original del modelo."
+    ],
+    [
+      "domain:project-source",
+      "/source_138b02fefd45ceaa33ad6312",
+      "底图候选已变化或正在处理，请重新核对。",
+      "The base map proposal changed or is being processed. Check it again.",
+      "La proposition de fond de carte a changé ou est en cours de traitement. Vérifiez-la à nouveau.",
+      "Der Grundkartenvorschlag wurde geändert oder wird verarbeitet. Prüfen Sie ihn erneut.",
+      "La proposta di mappa di base è cambiata o è in elaborazione. Verificala di nuovo.",
+      "La propuesta de mapa base cambió o está en proceso. Vuelve a revisarla."
+    ],
+    [
+      "domain:project-source",
+      "/source_7a851efa6985c9137492bf23",
+      "增强图仅保留在本次查看。请导出底图包保留结果。",
+      "The enhanced image is available only in this view. Export the base map package to keep it.",
+      "L’image améliorée n’est disponible que dans cette vue. Exportez le paquet de fond de carte pour la conserver.",
+      "Das verbesserte Bild ist nur in dieser Ansicht verfügbar. Exportieren Sie das Grundkartenpaket, um es zu behalten.",
+      "L’immagine migliorata è disponibile solo in questa vista. Esporta il pacchetto della mappa di base per conservarla.",
+      "La imagen mejorada solo está disponible en esta vista. Exporta el paquete del mapa base para conservarla."
+    ],
+    [
+      "domain:project-source",
+      "/source_6745896ac06bd283feab9aff",
+      "本机底图缓存已变更，请重新核对。",
+      "The local base map cache changed. Check it again.",
+      "Le cache local du fond de carte a changé. Vérifiez-le à nouveau.",
+      "Der lokale Grundkartencache hat sich geändert. Prüfen Sie ihn erneut.",
+      "La cache locale della mappa di base è cambiata. Verificala di nuovo.",
+      "La caché local del mapa base ha cambiado. Vuelve a revisarla."
+    ],
+    [
+      "domain:project-source",
+      "/source_d7bfe7b5055c225a2aef372f",
+      "打印",
+      "print",
+      "impression",
+      "Druck",
+      "stampa",
+      "impresión"
+    ],
+    [
+      "domain:project-source",
+      "/source_3b15fa5b2ac08ae5e71e52f0",
+      "结构",
+      "structure",
+      "structure",
+      "Struktur",
+      "struttura",
+      "estructura"
+    ],
+    [
+      "domain:project-source",
+      "/source_4b81fe4792ece19423ec43f1",
+      "分镜脚本",
+      "storyboard",
+      "découpage",
+      "Storyboard",
+      "storyboard",
+      "guion-gráfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_cfb59c17c1833fcfda45225e",
+      "作者从已保存的检查点恢复了候选。",
+      "The author restored the proposal from a saved checkpoint.",
+      "L’auteur a récupéré la proposition depuis un point de contrôle enregistré.",
+      "Der Autor hat den Vorschlag aus einem gespeicherten Prüfpunkt wiederhergestellt.",
+      "L’autore ha recuperato la proposta da un punto di controllo salvato.",
+      "El autor recuperó la propuesta desde un punto de control guardado."
+    ],
+    [
+      "domain:project-source",
+      "/source_a9b4c111ec347742396290d7",
+      "漫画专业任务",
+      "Comic production task",
+      "Tâche de production de BD",
+      "Aufgabe zur Comicproduktion",
+      "Attività di produzione del fumetto",
+      "Tarea de producción de cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_b6fb2dec3b9e8fd34fbc4979",
+      "此内容或原文不在当前视角可读取的版本中。",
+      "This content or original text is not in a version accessible from the current perspective.",
+      "Ce contenu ou texte original ne figure pas dans une version accessible depuis le point de vue actuel.",
+      "Dieser Inhalt oder Originaltext ist aus der aktuellen Perspektive in keiner verfügbaren Version lesbar.",
+      "Questo contenuto o testo originale non è in una versione accessibile dal punto di vista attuale.",
+      "Este contenido o texto original no está en ninguna versión accesible desde la perspectiva actual."
+    ],
+    [
+      "domain:project-source",
+      "/source_88fb63ebfcc3e7a23454d77e",
+      "最终恢复核对身份",
+      "Final restoration verification identity",
+      "Identité de contrôle final de la restauration",
+      "Identität für die abschließende Wiederherstellungsprüfung",
+      "Identità per la verifica finale del ripristino",
+      "Identidad de verificación final de la restauración"
+    ],
+    [
+      "domain:project-source",
+      "/source_7b6803c8f03ca3f01b9c7c8a",
+      "恢复绑定原件",
+      "Original linked to the restoration",
+      "Original lié à la restauration",
+      "Mit der Wiederherstellung verknüpftes Original",
+      "Originale collegato al ripristino",
+      "Original vinculado a la restauración"
+    ],
+    [
+      "domain:project-source",
+      "/source_5bd2c7f493000b949bfc6a31",
+      "待恢复核对身份",
+      "Identity to verify before restoration",
+      "Identité à vérifier avant restauration",
+      "Vor der Wiederherstellung zu prüfende Identität",
+      "Identità da verificare prima del ripristino",
+      "Identidad que verificar antes de restaurar"
+    ],
+    [
+      "domain:project-source",
+      "/source_d37ec96bce63958354ed944a",
+      "[memory-workspace] 回收副本核对失败，请重新检查: {p0}",
+      "[memory-workspace] The recovered copy failed verification. Check again: {p0}",
+      "[memory-workspace] La vérification de la copie récupérée a échoué. Vérifiez à nouveau : {p0}",
+      "[memory-workspace] Die wiederhergestellte Kopie konnte nicht verifiziert werden. Bitte erneut prüfen: {p0}",
+      "[memory-workspace] Verifica della copia recuperata non riuscita. Controlla di nuovo: {p0}",
+      "[memory-workspace] Falló la verificación de la copia recuperada. Vuelve a comprobarla: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_434b0c96435835f188e8465b",
+      "{p0} 目标章节：《{p1}》",
+      "{p0} Target chapter: “{p1}”",
+      "{p0} Chapitre cible : « {p1} »",
+      "{p0} Zielkapitel: „{p1}“",
+      "{p0} Capitolo di destinazione: «{p1}»",
+      "{p0} Capítulo de destino: «{p1}»"
+    ],
+    [
+      "domain:project-source",
+      "/source_607a0c293e38c8f177553694",
+      "恢复制作简报候选",
+      "Restore the production brief proposal",
+      "Restaurer la proposition de cahier des charges de production",
+      "Vorschlag für das Produktionsbriefing wiederherstellen",
+      "Ripristina la proposta di brief di produzione",
+      "Restaurar la propuesta de plan de producción"
+    ],
+    [
+      "domain:project-source",
+      "/source_511570484e849268a0486452",
+      "旧版存档缓存与规范事件重放结果一致。",
+      "The legacy save cache matches the replay of canonical events.",
+      "Le cache de l’ancienne sauvegarde correspond à la relecture des événements de référence.",
+      "Der Cache des alten Spielstands stimmt mit der Wiedergabe der kanonischen Ereignisse überein.",
+      "La cache del vecchio salvataggio corrisponde alla riproduzione degli eventi canonici.",
+      "La caché de la partida anterior coincide con la reproducción de los eventos canónicos."
+    ],
+    [
+      "domain:project-source",
+      "/source_f11904fcf7fc79037aa52175",
+      "旧版存档缓存与规范事件重放结果不一致。",
+      "The legacy save cache does not match the replay of canonical events.",
+      "Le cache de l’ancienne sauvegarde ne correspond pas à la relecture des événements de référence.",
+      "Der Cache des alten Spielstands stimmt nicht mit der Wiedergabe der kanonischen Ereignisse überein.",
+      "La cache del vecchio salvataggio non corrisponde alla riproduzione degli eventi canonici.",
+      "La caché de la partida anterior no coincide con la reproducción de los eventos canónicos."
+    ],
+    [
+      "domain:project-source",
+      "/source_b99caf2a21f8bed725ec4c03",
+      "对白检查点",
+      "Dialogue checkpoint",
+      "Point de contrôle du dialogue",
+      "Dialogprüfpunkt",
+      "Punto di controllo del dialogo",
+      "Punto de control del diálogo"
+    ],
+    [
+      "domain:project-source",
+      "/source_24919db582c06c7728abd3f5",
+      "导演建议检查点",
+      "Director’s suggestion checkpoint",
+      "Point de contrôle des suggestions de mise en scène",
+      "Prüfpunkt für Regievorschläge",
+      "Punto di controllo dei suggerimenti di regia",
+      "Punto de control de sugerencias de dirección"
+    ],
+    [
+      "domain:project-source",
+      "/source_1c64b27f7724da77dea80c70",
+      "结果演绎检查点",
+      "Outcome narration checkpoint",
+      "Point de contrôle de la narration du résultat",
+      "Prüfpunkt für die Schilderung des Ergebnisses",
+      "Punto di controllo della narrazione dell’esito",
+      "Punto de control de la narración del resultado"
+    ],
+    [
+      "domain:project-source",
+      "/source_ad574900c5f391c8aaf06cde",
+      "长期记忆检查点",
+      "Long-term memory checkpoint",
+      "Point de contrôle de la mémoire à long terme",
+      "Prüfpunkt des Langzeitgedächtnisses",
+      "Punto di controllo della memoria a lungo termine",
+      "Punto de control de memoria a largo plazo"
+    ],
+    [
+      "domain:project-source",
+      "/source_e52aac21d5ce7b454455f949",
+      "大纲采纳事务在{p0}阶段提前结束（{p1}）。",
+      "The outline adoption transaction ended early at the {p0} stage ({p1}).",
+      "La transaction d’adoption du plan s’est terminée prématurément à l’étape « {p0} » ({p1}).",
+      "Die Transaktion zur Übernahme der Gliederung endete vorzeitig im Schritt „{p0}“ ({p1}).",
+      "La transazione di adozione della scaletta si è conclusa in anticipo nella fase «{p0}» ({p1}).",
+      "La transacción de adopción del esquema terminó antes de tiempo en la fase «{p0}» ({p1})."
+    ],
+    [
+      "domain:project-source",
+      "/source_57be80970708a90d00a946c5",
+      "原运行回执",
+      "Original run receipt",
+      "Reçu de l’exécution initiale",
+      "Beleg des ursprünglichen Laufs",
+      "Ricevuta dell’esecuzione originale",
+      "Comprobante de la ejecución original"
+    ],
+    [
+      "domain:project-source",
+      "/source_428cd16f1c65b37de3ef8d5d",
+      "原生大纲写入",
+      "Native outline write",
+      "Enregistrement du plan dans l’application",
+      "Schreiben der Gliederung in der Anwendung",
+      "Scrittura della scaletta nell’applicazione",
+      "Escritura del esquema en la aplicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_7a69363a41ee93fae56e9604",
+      "正式大纲当前值核对",
+      "Check of current approved outline values",
+      "Vérification des valeurs actuelles du plan validé",
+      "Prüfung der aktuellen Werte der bestätigten Gliederung",
+      "Verifica dei valori attuali della scaletta approvata",
+      "Verificación de los valores actuales del esquema aprobado"
+    ],
+    [
+      "domain:project-source",
+      "/source_7f162434c1d2e77bb5950885",
+      "项目内容修订核对",
+      "Project content revision check",
+      "Vérification de la révision du contenu du projet",
+      "Prüfung des Revisionsstands der Projektinhalte",
+      "Verifica della revisione dei contenuti del progetto",
+      "Comprobación de la revisión del contenido del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_76349f468108629e07644faa",
+      "原运行与候选核对",
+      "Verification of the original run and proposal",
+      "Vérification de l’exécution et de la proposition d’origine",
+      "Prüfung des ursprünglichen Laufs und Vorschlags",
+      "Verifica dell’esecuzione e della proposta originali",
+      "Verificación de la ejecución y la propuesta originales"
+    ],
+    [
+      "domain:project-source",
+      "/source_912603b87a38b03a50baba64",
+      "作者授权",
+      "Author authorization",
+      "Autorisation de l’auteur",
+      "Freigabe durch den Autor",
+      "Autorizzazione dell’autore",
+      "Autorización del autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_f5546a37d1040d153f081172",
+      "作者确认按所列原计划采纳跨卷章纲。",
+      "The author confirmed adoption of the cross-volume chapter outline according to the original plan shown.",
+      "L’auteur a confirmé l’adoption du plan des chapitres sur plusieurs volumes selon le plan initial affiché.",
+      "Der Autor hat die Übernahme der bandübergreifenden Kapitelübersicht gemäß dem angezeigten ursprünglichen Plan bestätigt.",
+      "L’autore ha confermato l’adozione della scaletta dei capitoli di più volumi secondo il piano originale mostrato.",
+      "El autor confirmó la adopción del esquema de capítulos de varios volúmenes según el plan original mostrado."
+    ],
+    [
+      "domain:project-source",
+      "/source_2d992d7bd2e5ba85cac65227",
+      "开始生成大纲候选。",
+      "Started generating outline proposals.",
+      "La génération de propositions de plan a commencé.",
+      "Die Erstellung von Gliederungsvorschlägen wurde gestartet.",
+      "È iniziata la generazione di proposte di scaletta.",
+      "Se ha iniciado la generación de propuestas de esquema."
+    ],
+    [
+      "domain:project-source",
+      "/source_eec4cd7898ce772ab11a7753",
+      "此 Build 已在另一个窗口进行浏览器性能验收",
+      "This Build is already undergoing browser performance testing in another window",
+      "Les performances de ce Build sont déjà en cours de vérification dans une autre fenêtre du navigateur",
+      "Die Browserleistung dieses Builds wird bereits in einem anderen Fenster geprüft",
+      "Le prestazioni di questo Build sono già in fase di verifica in un’altra finestra del browser",
+      "Ya se está comprobando el rendimiento de este Build en otra ventana del navegador"
+    ],
+    [
+      "domain:project-source",
+      "/source_629cb6948532e62260135ffe",
+      "无法保存 {p0} 的主世界归属；已撤销本次调整。",
+      "Could not save the primary world assignment for {p0}. This change was rolled back.",
+      "Impossible d’enregistrer le rattachement de {p0} au monde principal. Cette modification a été annulée.",
+      "Die Zuordnung von {p0} zur Hauptwelt konnte nicht gespeichert werden. Die Änderung wurde zurückgenommen.",
+      "Impossibile salvare l’assegnazione di {p0} al mondo principale. La modifica è stata annullata.",
+      "No se pudo guardar la asignación de {p0} al mundo principal. Se revirtió el cambio."
+    ],
+    [
+      "domain:project-source",
+      "/source_be3418482a14d8b7f3a59f54",
+      "无法唯一确认 {p0} 的原 World；未调整任何归属。",
+      "The original World for {p0} could not be uniquely identified. No ownership was changed.",
+      "Impossible d’identifier de manière unique le monde d’origine de {p0}. Aucune attribution n’a été modifiée.",
+      "Die ursprüngliche Welt für {p0} konnte nicht eindeutig bestimmt werden. Es wurden keine Zuordnungen geändert.",
+      "Impossibile identificare univocamente il mondo originale di {p0}. Nessuna assegnazione è stata modificata.",
+      "No se ha podido identificar de forma inequívoca el mundo original de {p0}. No se modificó ninguna asignación."
+    ],
+    [
+      "domain:project-source",
+      "/source_92287b1be2a8edfdbbf5561d",
+      "已有剧本检查点无法核实，请核对原任务",
+      "The saved screenplay checkpoint could not be verified. Check the original task.",
+      "Impossible de vérifier le point de contrôle du scénario. Vérifiez la tâche initiale.",
+      "Der gespeicherte Drehbuchprüfpunkt konnte nicht verifiziert werden. Prüfen Sie die ursprüngliche Aufgabe.",
+      "Impossibile verificare il punto di controllo della sceneggiatura. Controlla l’attività originale.",
+      "No se pudo verificar el punto de control del guion. Revisa la tarea original."
+    ],
+    [
+      "domain:project-source",
+      "/source_8b68648b186febe988374b43",
+      "剧本任务已结束或正在恢复",
+      "The screenplay task has finished or is being restored",
+      "La tâche de scénario est terminée ou en cours de restauration",
+      "Die Drehbuchaufgabe ist abgeschlossen oder wird wiederhergestellt",
+      "L’attività di sceneggiatura è terminata o in fase di ripristino",
+      "La tarea de guion ha finalizado o se está restaurando"
+    ],
+    [
+      "domain:project-source",
+      "/source_144e6e2838ab8b011df01fe1",
+      "{p0}-短篇转换前备份",
+      "{p0}-before-short-story-conversion",
+      "{p0}-avant-conversion-nouvelle",
+      "{p0}-vor-Kurzgeschichtenumwandlung",
+      "{p0}-prima-conversione-racconto",
+      "{p0}-antes-de-convertir-relato"
+    ],
+    [
+      "domain:project-source",
+      "/source_a68c5df5a051469f41df010a",
+      "{p0} 未登记为作品内容修订来源",
+      "{p0} is not a registered source of work content revisions",
+      "{p0} ne figure pas parmi les sources de révision du contenu de l’œuvre",
+      "{p0} ist keine registrierte Quelle für Inhaltsrevisionen des Werks",
+      "{p0} non è una fonte registrata di revisioni del contenuto dell’opera",
+      "{p0} no es una fuente registrada de revisiones del contenido de la obra"
     ]
   ]
 }

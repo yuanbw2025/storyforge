@@ -331,7 +331,7 @@ export async function readTextOpenWorldRuntimeDirectionResolutionV1(input: { sco
   const receiptHash = saved?.snapshot.projection.terminalReceiptHash
   if (!saved || !receiptHash || saved.snapshot.projection.state !== 'completed'
     || saved.snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId) return undefined
-  const candidate = record(saved.resumePayload, '导演建议检查点') as unknown as RuntimeDirectionCandidateV1
+  const candidate = record(saved.resumePayload, new SfProjectCopyText('/source_24919db582c06c7728abd3f5', '导演建议检查点')) as unknown as RuntimeDirectionCandidateV1
   const { candidateHash, contextManifestHash, ...body } = candidate
   const binding = saved.snapshot.contract.version === 3 ? saved.snapshot.contract.scope.runtime : undefined
   const stepId = TEXT_OPEN_WORLD_RUNTIME_DIRECTION_STEP_ID_V1

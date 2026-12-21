@@ -534,28 +534,28 @@
     },
     {
       "file": "src/lib/comic/durable-production.ts",
-      "sha256": "0e43afde9614fa09b494155c9ba28e0a88089794fe56b524d9058e49268ee151",
+      "sha256": "9154fbcb05442939ff6d1c72791d812455c2615110837c5a109f64cc4bdd2f06",
       "matches": [
         [
-          449,
-          33147,
-          33154,
+          450,
+          33212,
+          33219,
           "error-name",
           "ConditionalExpression",
           "54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78"
         ],
         [
-          460,
-          33646,
-          33653,
+          461,
+          33711,
+          33718,
           "error-name",
           "BinaryExpression",
           "54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78"
         ],
         [
-          751,
-          64735,
-          64755,
+          752,
+          64800,
+          64820,
           "comic-issue",
           "task.diagnostics.push",
           "82bb6b80004adcf6c5cc691d042307d562c1fd6e2d4dbb3b82c79e95dc30928e"

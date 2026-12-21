@@ -663,7 +663,7 @@ async function commitMemoryEvent(input: {
 export async function readTextOpenWorldRuntimeMemoryResultV1(input: { scope: WorkspaceScope; productRuntimeSessionId: number; runId: number }) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
   if (!saved || saved.snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId) return undefined
-  const candidate = record(saved.resumePayload, '长期记忆检查点') as unknown as RuntimeMemoryCandidateV1
+  const candidate = record(saved.resumePayload, new SfProjectCopyText('/source_ad574900c5f391c8aaf06cde', '长期记忆检查点')) as unknown as RuntimeMemoryCandidateV1
   const { candidateHash, contextManifestHash, ...body } = candidate
   const binding = saved.snapshot.contract.version === 3 ? saved.snapshot.contract.scope.runtime : undefined
   const stepId = TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1

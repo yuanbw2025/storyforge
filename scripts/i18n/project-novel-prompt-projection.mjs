@@ -30,7 +30,7 @@ const fail = () => { throw Error('I18N_NOVEL_PROMPT_PROJECTION_INVALID') }
 // consumer needs an actual review; --write cannot silently bless its new bytes.
 export const REVIEWED_NOVEL_PROMPT_CONSUMERS = {
   'src/i18n/builtin-prompts.ts': '47383ff529032f126e040a59ec7da7639d37e4bd7d15a6ff4e46ff1e3054f520',
-  'src/stores/prompt.ts': 'bf7c8f1a9d81339e513268a3088cd983a45d0231829e919ee13f4d30c5d47a13',
+  'src/stores/prompt.ts': '253f872d5d79725fbcd26c030dd4219c98f83326ebe7e9049bd52986d8e73428',
 }
 /** @param {ReadonlyMap<string, string>} sources */
 export function assertReviewedNovelPromptConsumers(sources) {

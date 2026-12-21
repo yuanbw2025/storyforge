@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
@@ -816,11 +817,11 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
   }
 }
 
-export function proseAuthoringRequestV1(node: AuthoringNodeInstance) {
+export function proseAuthoringRequestV1(node: AuthoringNodeInstance, locale?: LangCode) {
   const configuredTitle = configText(node, 'chapterTitle')
   const baseRequest = requestFor(node, '根据当前章纲生成正文。')
   const authorRequest = configuredTitle && !baseRequest.includes(configuredTitle)
-    ? `${baseRequest} 目标章节：《${configuredTitle}》`
+    ? getProjectCopy(locale).text('/source_434b0c96435835f188e8465b', { p0: baseRequest, p1: configuredTitle })
     : baseRequest
   return { authorRequest, targetChapterTitle: configuredTitle || undefined }
 }
@@ -837,7 +838,7 @@ async function executeProse(input: DomainExecutionInput): Promise<DomainExecutio
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    ...proseAuthoringRequestV1(input.node),
+    ...proseAuthoringRequestV1(input.node, executionLocale(input)),
     instructionLanguage: input.proseInstructionLanguage,
     beforeModelDispatch: input.assertResumeSourcesCurrent,
     supplementalContext,

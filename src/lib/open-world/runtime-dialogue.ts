@@ -426,7 +426,7 @@ async function readVerifiedRuntimeDialogueCandidate(input: { scope: WorkspaceSco
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
   if (!saved || !saved.snapshot.projection.terminalReceiptHash || saved.snapshot.projection.state !== 'completed'
     || saved.snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId) return undefined
-  const candidate = record(saved.resumePayload, '对白检查点') as unknown as RuntimeDialogueCandidateV1
+  const candidate = record(saved.resumePayload, new SfProjectCopyText('/source_b99caf2a21f8bed725ec4c03', '对白检查点')) as unknown as RuntimeDialogueCandidateV1
   const { candidateHash, contextManifestHash, ...body } = candidate
   const binding = saved.snapshot.contract.version === 3 ? saved.snapshot.contract.scope.runtime : undefined
   const stepId = TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1

@@ -464,9 +464,10 @@ async function commitMasterCandidate(
     const isHistory = isEvents || resolved.candidate.payload.skillId === 'world-origin.history-text'
     const history = resolved.candidate.payload.baseSnapshot as HistoryTextSnapshotV1
     const power = resolved.candidate.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1
-    const label = isLifecycle ? '角色状态已按作者选择保存。' : resolved.candidate.payload.label
+    const label = isLifecycle ? '' : resolved.candidate.payload.label
     const kind = isHistory ? '历史' : '力量'
-    resultText = isRefine ? new ProjectCopyText('/source_b5faa4096752d13d86f31e08', '原历史关键词所选字段已保存。')
+    resultText = isLifecycle ? new ProjectCopyText('/source_3b1fab82f7174e1149a05705', '角色状态已按作者选择保存。')
+      : isRefine ? new ProjectCopyText('/source_b5faa4096752d13d86f31e08', '原历史关键词所选字段已保存。')
       : isContent ? new ProjectCopyText('/source_3f70c48b92af379492bb9a30', '所选字段已采纳到关键词草稿，尚未自动新建正式词条。')
       : isSuggestions ? new ProjectCopyText('/source_ad0172013f0275934b04aa6e', '所选关键词建议已转入独立草稿，尚未成为正式设定。')
       : new ProjectCopyText('/source_9a0dfbb24169da2bae3799da', `${kind}设定“${label}”已按本次目标写入。`,

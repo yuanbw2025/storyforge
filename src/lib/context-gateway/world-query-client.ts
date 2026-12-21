@@ -59,7 +59,7 @@ export async function readWorldQueryOriginalsV1(access: WorldQueryAccessV1, targ
   const request = { scope: access.scope, resourceKey, maxTokens: 100_000 }
   const { descriptor } = await provider.read({ ...request, depth: 'index' })
   if (descriptor.contentRevision !== target.revisionHash || !descriptor.availableDepths.includes('original')) {
-    worldQueryFailV1('access-unavailable', '此内容或原文不在当前视角可读取的版本中。')
+    worldQueryFailV1('access-unavailable', new SfForwardedCopy('/source_b6fb2dec3b9e8fd34fbc4979', '此内容或原文不在当前视角可读取的版本中。'))
   }
   const originals = new Map<string, { content: string; contentHash: string }>()
   for (const sourceRef of descriptor.sourceRefs) {

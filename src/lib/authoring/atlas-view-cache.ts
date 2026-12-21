@@ -1,3 +1,5 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import type { AtlasGeometry } from '../world-map/atlas/geometry'
@@ -14,7 +16,7 @@ interface AtlasCacheAuthority {
   assertCurrent: (current: AtlasPaintPackageV2 | undefined) => void
   operationId?: string
 }
-export class AtlasViewCacheChanged extends Error {}
+export class AtlasViewCacheChanged extends ProjectCopyDiagnosticError {}
 type CacheDamageReason = 'invalid-entry' | 'unreadable-image'
 type CacheInspection =
   | { state: 'absent' | 'stored' | 'stale' | 'ownership-conflict' | 'unverifiable' }
@@ -150,12 +152,12 @@ export function clearDamagedAtlasView(owner: string, style: AtlasViewStyle, symb
     await authorViewCache.compareAndUpdate(key, undefined, current => {
       authority?.assertCurrent()
       if (hasDifferentOwner(current, owner, style, symbols) || !matchesDamageRevision(key, current, expectedRevision)) {
-        throw new AtlasViewCacheChanged('本机底图缓存已变更，请重新核对。')
+        throw new AtlasViewCacheChanged(new ProjectCopyText('/source_6745896ac06bd283feab9aff', '本机底图缓存已变更，请重新核对。'))
       }
     }, receipt)
     const currentView = memory.get(key)
     if (currentView && !matchesDamageRevision(key, currentView, expectedRevision)) {
-      currentView.error ??= '增强图仅保留在本次查看。请导出底图包保留结果。'
+      currentView.error ??= getProjectCopy().text('/source_7a851efa6985c9137492bf23')
     } else {
       memory.delete(key)
       rememberAtlasViewMode(owner, style, symbols, false)

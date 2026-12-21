@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { isLangCode } from '../../i18n/catalog'
 import type { LangCode } from '../../i18n/catalog'
@@ -1269,11 +1270,11 @@ export async function recoverComicProfessionalCandidateV1(scope: WorkspaceScope,
       const recovered = await appendPrivilegedAgentRunEventInTransactionV1(current, event, undefined, transaction)
       if (authority) {
         const conversation = await getOrCreateAgentConversation({ projectId: captured.scope.projectId, scope: captured.scope,
-          worldGroupId: null, purpose: 'comic-professional-tasks', title: '漫画专业任务' }, transaction)
+          worldGroupId: null, purpose: 'comic-professional-tasks', title: getProjectCopy().text('/source_a9b4c111ec347742396290d7') }, transaction)
         const payload: ComicCandidateRecoveryV1 = { version: 1, kind: 'comic-professional-candidate-recovery', operationId: authority.operationId,
           runId: captured.runId, generation: captured.generation, recoveredSequence: event.sequence, checkpointHash, candidateHash: candidate.candidateHash, stage }
         await appendAgentEvent({ projectId: captured.scope.projectId, conversationId: conversation.id!, scope: captured.scope, durableRunId: captured.runId,
-          kind: 'message', role: 'user', content: '作者从已保存的检查点恢复了候选。', payload }, transaction)
+          kind: 'message', role: 'user', content: getProjectCopy().text('/source_cfb59c17c1833fcfda45225e'), payload }, transaction)
         await authority.assertCommitAuthority(transaction)
       }
       return { snapshot: recovered, candidate }

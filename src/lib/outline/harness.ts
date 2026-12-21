@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -479,7 +480,7 @@ export async function createOutlineGenerationTraceV1(input: {
         async record(snapshot, transaction) {
           await input.authority?.assertCommitAuthority(transaction)
           if (batch || chunked || operationFingerprint) await appendAgentEvent({ scope: resolvedScope, projectId: resolvedScope.projectId, conversationId,
-            durableRunId: snapshot.run.id, kind: 'task', content: '开始生成大纲候选。',
+            durableRunId: snapshot.run.id, kind: 'task', content: getProjectCopy().text('/source_2d992d7bd2e5ba85cac65227'),
             payload: { version: 1, type: batch ? OUTLINE_BATCH_MEMBER_PAYLOAD_TYPE_V1 : OUTLINE_GENERATION_STARTED_PAYLOAD_TYPE_V1,
               runId: snapshot.run.id, operation: encodeGenerationOperation(input.request),
               ...(batch && { batch }), ...(chunked && { chunked }), ...(operationFingerprint && { operationFingerprint }) } })

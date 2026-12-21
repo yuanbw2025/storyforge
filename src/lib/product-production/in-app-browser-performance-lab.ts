@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import { subscribeLanguage } from '../../i18n'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
@@ -193,9 +194,9 @@ interface InAppBrowserPerformanceLabInputV1 {
   durationMs?: number
 }
 
-export class ProductBrowserPerformanceLabBusy extends Error {
+export class ProductBrowserPerformanceLabBusy extends ProjectCopyDiagnosticError {
   constructor() {
-    super('此 Build 已在另一个窗口进行浏览器性能验收')
+    super(new ProjectCopyText('/source_eec4cd7898ce772ab11a7753', '此 Build 已在另一个窗口进行浏览器性能验收'))
   }
 }
 

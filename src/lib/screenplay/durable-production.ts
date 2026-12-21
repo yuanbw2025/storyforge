@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { prepareScreenplayGenerationLocaleV1, screenplayGenerationTextV1, screenplayRoleLabelV1 } from '../../i18n/screenplay-generation'
@@ -1092,9 +1093,9 @@ export async function readScreenplayProfessionalTaskV1(scope: WorkspaceScope, ru
       && response.payload.stepId === event.payload.stepId && response.payload.attempt === event.payload.attempt)
   ))
   let closeBlocker: string | undefined
-  if (!['planned', 'running', 'awaiting_confirmation', 'verifying', 'paused'].includes(snapshot.projection.state)) closeBlocker = '剧本任务已结束或正在恢复'
+  if (!['planned', 'running', 'awaiting_confirmation', 'verifying', 'paused'].includes(snapshot.projection.state)) closeBlocker = getProjectCopy().text('/source_8b68648b186febe988374b43')
   else if (hasAdoptionIntent) closeBlocker = '已确认采纳的任务需要恢复采纳，不能丢弃正式写入证据'
-  else if (snapshot.projection.lastCheckpointHash && !saved) closeBlocker = '已有剧本检查点无法核实，请核对原任务'
+  else if (snapshot.projection.lastCheckpointHash && !saved) closeBlocker = getProjectCopy().text('/source_92287b1be2a8edfdbbf5561d')
   else if (inFlight) closeBlocker = '模型请求仍在途，不能提前结束本运行；取消或停止等待不代表供应商已取消，请保留原运行等待结果。'
   return { snapshot, stage, candidate: saved?.candidate, intent: saved?.intent, hasAdoptionIntent, closeBlocker }
 }

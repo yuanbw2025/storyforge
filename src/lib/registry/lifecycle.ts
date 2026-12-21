@@ -375,7 +375,7 @@ export async function readUnscopedWorldAssignmentsV1(
     ))
     const rows = unassigned.flatMap((row, index) => {
       const worlds = matchingWorlds[index]
-      if (worlds.length > 1) throw new Error(`无法唯一确认 ${spec.name} 的原 World；未调整任何归属。`)
+      if (worlds.length > 1) throw ((p0) => new SfProjectCopyError('/source_be3418482a14d8b7f3a59f54', `无法唯一确认 ${p0} 的原 World；未调整任何归属。`, { p0 }))(spec.name)
       return worlds.length === 1 ? [{ worldId: worlds[0], row }] : []
     })
     return { table: spec.name, field, rows, unresolvedCount: unassigned.length - rows.length }
@@ -390,7 +390,7 @@ export async function applyUnscopedWorldAssignmentsV1(
     for (const { worldId, row } of rows) {
       const groupId = primaryGroups.get(worldId)
       if (groupId == null || await records.update(row.id, { [field]: groupId }) !== 1) {
-        throw new Error(`无法保存 ${table} 的主世界归属；已撤销本次调整。`)
+        throw ((p0) => new SfProjectCopyError('/source_629cb6948532e62260135ffe', `无法保存 ${p0} 的主世界归属；已撤销本次调整。`, { p0 }))(table)
       }
     }
   }

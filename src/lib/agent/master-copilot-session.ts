@@ -1,3 +1,5 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { WorkspaceScope } from '../types'
 import { CandidateDraftSyncErrorV1, flushCandidateDraftV1, flushCandidateDraftsV1 } from './candidate-draft-coordinator'
@@ -83,9 +85,9 @@ export function masterCopilotStopTokenV1(scopeKey: string, runId?: number) {
   return stop && !stop.controller.signal.aborted && (runId === undefined || stop.runId === runId) ? stop.token : undefined
 }
 
-class AuthorRequestedMasterStop extends DOMException {
+class AuthorRequestedMasterStop extends ProjectCopyAbortError {
   constructor(readonly operationFingerprint: string) {
-    super('The author stopped the native task.', 'AbortError')
+    super(new ProjectCopyText('/source_29b43d1f3e450c45369e5e32', 'The author stopped the native task.'))
   }
 }
 

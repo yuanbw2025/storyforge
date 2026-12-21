@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { isLangCode, type LangCode } from '../../i18n/catalog'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { MessageContractError } from '../../i18n/message-contract.mjs'
@@ -978,7 +979,7 @@ export async function beginOutlineGenerationBatchAdoptionV1(entries: ReadonlyArr
     }
     if (authority?.operationFingerprint) {
       await appendAgentEvent({ projectId: first.projectId, conversationId: first.conversationId, durableRunId: first.runId, scope: firstScope,
-        kind: 'confirmation', content: '作者确认按所列原计划采纳跨卷章纲。', payload: {
+        kind: 'confirmation', content: getProjectCopy().text('/source_f5546a37d1040d153f081172'), payload: {
           version: 1, type: 'outline-batch-adoption-review', batchGroupId: first.batch!.batchGroupId,
           operationFingerprint: authority.operationFingerprint,
           runs: entries.map(({ candidate }) => ({ runId: candidate.runId, candidateHash: candidate.candidateHash })),
@@ -1044,35 +1045,35 @@ export async function adoptOutlineGenerationCandidateV1(input: {
     // A failed row/proof write rolls back this operation; receipt retry never
     // replays an already evidenced formal write.
     const original = await resolveOutlineCandidate(input.candidate)
-    let phase = '作者授权'
+    let phase = new ProjectCopyText('/source_912603b87a38b03a50baba64', '作者授权')
     const evidence = await db.transaction('rw', scopeTransactionTables(
       ...contentRevisionTableSpecsV1().map(spec => spec.table), db.agentConversations,
       db.agentEvents, db.agentRuns, db.agentRunEvents, db.worldGroups, ...adoptionTransactionTablesV1('outlineNodes', undefined, { callerOwned: true }),
     ), transaction => {
       const authorize = Dexie.Promise.resolve(input.authority?.assertCommitAuthority(transaction))
       return authorize.then(() => {
-        phase = '原运行与候选核对'
+        phase = new ProjectCopyText('/source_76349f468108629e07644faa', '原运行与候选核对')
         return assertOutlineCandidateSnapshotInTransaction(transaction, original)
       }).then(() => {
-        phase = '项目内容修订核对'
+        phase = new ProjectCopyText('/source_7f162434c1d2e77bb5950885', '项目内容修订核对')
         return Dexie.waitFor(assertOutlineCandidateContentFresh(input.candidate, scope, transaction))
       }).then(() => {
-        phase = '正式大纲当前值核对'
+        phase = new ProjectCopyText('/source_7a69363a41ee93fae56e9604', '正式大纲当前值核对')
         return Dexie.waitFor(assertOutlineAdoptionPreWriteCas(scope, input.intent, transaction))
       })
         .then(() => input.faultInjector ? inject('after-cas') : undefined)
         .then(() => {
-          phase = '原生大纲写入'
+          phase = new ProjectCopyText('/source_428cd16f1c65b37de3ef8d5d', '原生大纲写入')
           return executeOutlineAdoptionIntent(input.candidate, scope, input.intent,
             input.faultInjector && !import.meta.env.PROD ? input.faultInjector : undefined, transaction)
         }).then(written => {
-          phase = '原运行回执'
+          phase = new ProjectCopyText('/source_57be80970708a90d00a946c5', '原运行回执')
           return Dexie.Promise.resolve(recordOutlineGenerationAdoptionV1(input.candidate, written, { resolved: original, transaction }))
             .then(() => written)
         })
     }).catch(error => {
       if (error instanceof Error && ['PrematureCommitError', 'TransactionInactiveError', 'InvalidStateError'].includes(error.name)) {
-        throw new Error(`大纲采纳事务在${phase}阶段提前结束（${error.name}）。`)
+        throw new SfProjectCopyError('/source_e52aac21d5ce7b454455f949', `大纲采纳事务在${phase}阶段提前结束（${error.name}）。`, { p0: phase, p1: error.name })
       }
       throw error
     })

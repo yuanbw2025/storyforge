@@ -30334,7 +30334,7 @@
     },
     {
       "path": "src/stores/prompt.ts",
-      "sha256": "bf7c8f1a9d81339e513268a3088cd983a45d0231829e919ee13f4d30c5d47a13"
+      "sha256": "253f872d5d79725fbcd26c030dd4219c98f83326ebe7e9049bd52986d8e73428"
     },
     {
       "path": "src/lib/inspiration/prompt-selection-locale.ts",
@@ -30402,8 +30402,8 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "cf0ee18faabaf78d3a94ca8d3d383145fa2454af457bc7ffe99e2ca13c9989bc"
+      "sha256": "d261c109feb1456c8c2d77e301b871d49f5263f8ff67c63be983a104a45b704e"
     }
   ],
-  "generatorHash": "d3bed27fbb233e68852255b67f357956734869f2c18b308e55c086a1bf176496"
+  "generatorHash": "8f32875cd79bcb056895b5e8dc54159a8c7bf8103f48546d6836db29c8624091"
 }

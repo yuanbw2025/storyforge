@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
@@ -928,7 +929,7 @@ export async function inspectTextOpenWorldPlayerRuntimeHeadV1(input: {
     session.runtimeHeadStateHash !== canonicalStateHash || session.runtimeHeadStateJson !== JSON.stringify(canonical.state)
   return { runtimeFormat, inspection: { sessionId: input.sessionId, latestSequence: canonical.throughSequence, canonicalStateHash,
     cachedStateHash: session.runtimeHeadStateHash ?? null, repairable, code: repairable ? 'cache-replay-mismatch' : 'valid',
-    detail: repairable ? '旧版存档缓存与规范事件重放结果不一致。' : '旧版存档缓存与规范事件重放结果一致。' } }
+    detail: repairable ? getProjectCopy().text('/source_f11904fcf7fc79037aa52175') : getProjectCopy().text('/source_511570484e849268a0486452') } }
 }
 
 export async function repairTextOpenWorldPlayerRuntimeHeadV1(input: {

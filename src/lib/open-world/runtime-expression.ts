@@ -369,7 +369,7 @@ export async function readTextOpenWorldRuntimeExpressionPresentationV1(input: {
   const verified = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
   if (!verified || verified.snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId
     || verified.snapshot.projection.state !== 'completed' || !verified.snapshot.projection.terminalReceiptHash) return undefined
-  const candidate = record(verified.resumePayload, '结果演绎检查点') as unknown as RuntimeExpressionCandidateV1
+  const candidate = record(verified.resumePayload, new SfProjectCopyText('/source_1c64b27f7724da77dea80c70', '结果演绎检查点')) as unknown as RuntimeExpressionCandidateV1
   const { candidateHash, contextManifestHash, ...body } = candidate
   const step = verified.snapshot.projection.steps[TEXT_OPEN_WORLD_RUNTIME_EXPRESSION_STEP_ID_V1]
   const binding = verified.snapshot.contract.version === 3 ? verified.snapshot.contract.scope.runtime : undefined

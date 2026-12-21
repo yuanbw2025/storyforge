@@ -2517,7 +2517,7 @@ export async function runDurableMasterAgentPlanV1(
           const readsRegisteredContext = ['character-driven', 'character-revision', 'creative-rules', 'storyline-progress'].includes(skill.executionMode)
             || skill.id === 'inspiration.prepare' || skill.id === 'inspiration.reverse'
           if (!readsRegisteredContext || !call.registeredContextEvidence || requiredContextGatewayWriteTargetForTaskV1(task)) {
-            fail(`主 Agent 模型调用 ${task.id} 缺少登记的上下文证据`)
+            fail(((p0) => new SfProjectCopyText('/source_2ead7ed2f7881e68f87e16f3', `主 Agent 模型调用 ${p0} 缺少登记的上下文证据`, { p0 }))(task.id))
           }
           validateAgentSkillContextEvidenceV1(skill, call.registeredContextEvidence)
           const manifest = registeredMasterContextManifest(snapshot.run.id, stepId, step.attempt, call.registeredContextEvidence)

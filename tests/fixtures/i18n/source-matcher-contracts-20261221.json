@@ -2872,10 +2872,10 @@
     },
     {
       "file": "src/lib/inspiration/preparation.ts",
-      "sha256": "c4b8929310893fb624f2ba34c0576a4f42cdbb80c079e5ddbc043a04bc62aa2e",
+      "sha256": "c371881ad5a96ac7780a78b07387894e5229def7dd3e8d7f4aaece08804983fe",
       "matches": [
         {
-          "line": 29,
+          "line": 31,
           "owner": "inspirationDirectionIndexFromRequest",
           "role": "regexp",
           "group": "intent",
