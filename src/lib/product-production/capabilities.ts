@@ -1,5 +1,5 @@
 import type { LangCode } from '../../i18n/catalog'
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
   chat,
@@ -69,14 +69,14 @@ export type ConfiguredProductionTextFailureOutcomeV1 =
  * The original error is retained for deterministic classification, while the
  * outcome prevents callers from guessing dispatch state from its class/name.
  */
-export class ConfiguredProductionTextCallErrorV1 extends Error {
+export class ConfiguredProductionTextCallErrorV1 extends ProjectCopyDiagnosticError {
   constructor(
     readonly outcome: ConfiguredProductionTextFailureOutcomeV1,
     readonly originalError: unknown,
   ) {
     super(originalError instanceof Error
       ? originalError.message
-      : '[product-production-capability] 文本模型调用失败')
+      : new ProjectCopyText('/source_7c5713ab177422a4720a31fd', '[product-production-capability] 文本模型调用失败'))
     this.name = 'ConfiguredProductionTextCallErrorV1'
   }
 }

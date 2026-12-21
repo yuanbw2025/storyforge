@@ -60,7 +60,7 @@ export async function prepareComicDraftVisualBookV1(
 ): Promise<ComicBookRenderV1> {
   const report = await inspectComicQualityV1(scope)
   onQuality?.(report)
-  if (!report.canFormalExport) throw new ComicFormalExportBlockedV1('正式导出被 QA 阻止：' + report.visualBlockers.join('；'))
+  if (!report.canFormalExport) throw new ComicFormalExportBlockedV1(getProjectCopy().text('/source_9af0a444da8a74d1c86bd7c5', { p0: String(report.visualBlockers.join('；')) }))
   const assetDataUrls = new Map<string, string>()
   for (const group of groups) {
     for (const { selectedMediaAssetKey } of group.panels) {

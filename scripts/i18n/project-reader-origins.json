@@ -59,7 +59,7 @@
     },
     {
       "path": "src/lib/product-production/capabilities.ts",
-      "sha256": "659a89ca039348eaeca28f831457048167ffc1d1e877dcf1223cc406a5c194fc"
+      "sha256": "5835d3f8bc94e60222daecb698498e3e3d32414b59bbfbd7674197d2b65778fd"
     },
     {
       "path": "src/lib/product-production/media-transport.ts",
@@ -67,7 +67,7 @@
     },
     {
       "path": "src/lib/product-production/service.ts",
-      "sha256": "e6cecea763bfdcee28ffc719b3e36beee2503116166111ec551e7064d7201f1e"
+      "sha256": "fa392ad7e4afcb8c2bca279f6a5f01d0530f0b810bceb172fc69820d7bbff72e"
     },
     {
       "path": "src/lib/ttrpg/open-fact-desk-contract.ts",
@@ -335,7 +335,7 @@
     },
     {
       "path": "src/lib/product-production/scheduler.ts",
-      "sha256": "b2e233707d9bccc2a78f89619178f3cd33b3f494009b7172c5d45202f514a517"
+      "sha256": "8f90b47459ba77fc52406556a8c5a18a6cb7b8823c9de6b9e5daf78bf5b7f126"
     },
     {
       "path": "src/lib/product/runtime-media-library.ts",
@@ -1403,8 +1403,8 @@
       "file": "src/lib/product-production/capabilities.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_b4e567d142df414ce72981e0",
-      "start": 7648,
-      "end": 7673
+      "start": 7771,
+      "end": 7796
     },
     {
       "file": "src/lib/product-production/media-transport.ts",
@@ -1445,50 +1445,50 @@
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_6287116892ce4d4b0632b97d",
-      "start": 47816,
-      "end": 47840
+      "start": 47867,
+      "end": 47891
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_b24a3e84d925b750c28c552f",
-      "start": 47940,
-      "end": 47966
+      "start": 47991,
+      "end": 48017
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_17e4f19863f9ce37af8c67f9",
-      "start": 48799,
-      "end": 48816
+      "start": 48850,
+      "end": 48867
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_8b69a934e0f419013213c21c",
-      "start": 49801,
-      "end": 49821
+      "start": 49852,
+      "end": 49872
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_f375fe57b792e98ce159d167",
-      "start": 49946,
-      "end": 49964
+      "start": 49997,
+      "end": 50015
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_8b69a934e0f419013213c21c",
-      "start": 102019,
-      "end": 102039
+      "start": 102070,
+      "end": 102090
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_f375fe57b792e98ce159d167",
-      "start": 102050,
-      "end": 102068
+      "start": 102101,
+      "end": 102119
     },
     {
       "file": "src/lib/ttrpg/open-fact-desk-contract.ts",
@@ -4222,50 +4222,50 @@
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_c07621d404bc188664777f78",
-      "start": 78444,
-      "end": 78453
+      "start": 78589,
+      "end": 78598
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_996d07ee04098291ff756d01",
-      "start": 232334,
-      "end": 232349
+      "start": 232479,
+      "end": 232494
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b59adf3823ce742d304b334a",
-      "start": 245251,
-      "end": 245267
+      "start": 245396,
+      "end": 245412
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_5c8e44071d4631acb2988729",
-      "start": 268990,
-      "end": 269004
+      "start": 269135,
+      "end": 269149
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_bc64869bff16dbaf8ce54c9f",
-      "start": 415723,
-      "end": 415731
+      "start": 415865,
+      "end": 415873
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_32aeb7449751c713c7fcfc83",
-      "start": 415919,
-      "end": 415927
+      "start": 416061,
+      "end": 416069
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_d1d58eaf9610714d9701af36",
-      "start": 424594,
-      "end": 424603
+      "start": 424736,
+      "end": 424745
     },
     {
       "file": "src/lib/product-production/service.ts",
@@ -4292,15 +4292,15 @@
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_aa8240c87438900dad85f800",
-      "start": 94576,
-      "end": 94588
+      "start": 94627,
+      "end": 94639
     },
     {
       "file": "src/lib/product-production/service.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_021398cef8c44c0b31d8a0a8",
-      "start": 107736,
-      "end": 107759
+      "start": 107787,
+      "end": 107810
     },
     {
       "file": "src/lib/product/runtime-media-library.ts",

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductProductionBriefV3 } from '../types'
 import type { ResolvedProductMediaCapabilityV1 } from '../product-production/media-transport'
@@ -194,8 +195,8 @@ export async function executeAvgMediaImageTaskV2(input: ProductProductionTaskExe
   } catch (error) {
     if (error instanceof ProductProductionResultUnknownErrorV1) throw error
     const observed = response as MediaTransportResponseV1 | null
-    const detail = observed ? `[avg-media] 图片响应已保存但未通过原图校验（HTTP ${observed.status}）；请检查原始回执或修订需求`
-      : error instanceof Error ? error.message : '[avg-media] 图片调用前校验失败'
+    const detail = observed ? ((p0) => new ProjectCopyText('/source_bf84bf53c6fa40a907a1164d', `[avg-media] 图片响应已保存但未通过原图校验（HTTP ${p0}）；请检查原始回执或修订需求`, { p0 }))(String(observed.status))
+      : error instanceof Error ? error.message : new ProjectCopyText('/source_7107d6d3947fea93036ddd59', '[avg-media] 图片调用前校验失败')
     throw new ProductProductionDraftRejectedErrorV1(detail, usage(observed ? 1 : 0))
   }
 }
