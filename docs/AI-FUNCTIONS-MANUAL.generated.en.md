@@ -500,15 +500,15 @@ Uncategorized calls: 1. Calls with a dynamic category: 52.
 - `src/lib/character-interaction/harness.ts:920 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:89 · chat`
 - `src/lib/character-interaction/situation-harness.ts:178 · chat`
-- `src/lib/comic/durable-production.ts:579 · chat`
+- `src/lib/comic/durable-production.ts:580 · chat`
 - `src/lib/evals/agent-harness/story-arc-main-path-browser.ts:102 · chat`
 - `src/lib/evals/creative-reliability/browser.ts:91 · chat`
 - `src/lib/generation/workflow-generation-node.ts:25 · ai.start`
-- `src/lib/motion-drama/durable-production.ts:425 · chat`
-- `src/lib/node-authoring/domain-execution.ts:784 · chat`
-- `src/lib/node-authoring/domain-execution.ts:933 · chat`
+- `src/lib/motion-drama/durable-production.ts:426 · chat`
+- `src/lib/node-authoring/domain-execution.ts:785 · chat`
 - `src/lib/node-authoring/domain-execution.ts:934 · chat`
-- `src/lib/node-authoring/domain-execution.ts:934 · chat`
+- `src/lib/node-authoring/domain-execution.ts:935 · chat`
+- `src/lib/node-authoring/domain-execution.ts:935 · chat`
 - `src/lib/node-authoring/executor.ts:393 · chat`
 - `src/lib/node-authoring/executor.ts:394 · chat`
 - `src/lib/node-authoring/executor.ts:394 · chat`
@@ -516,7 +516,7 @@ Uncategorized calls: 1. Calls with a dynamic category: 52.
 - `src/lib/open-world/harness.ts:186 · chat`
 - `src/lib/product-production/authoring-consultation.ts:197 · chat`
 - `src/lib/product-production/capabilities.ts:331 · chat`
-- `src/lib/screenplay/durable-production.ts:550 · chat`
+- `src/lib/screenplay/durable-production.ts:551 · chat`
 - `src/lib/ttrpg/decision-harness.ts:163 · chat`
 - `src/lib/ttrpg/gm-actor-harness.ts:499 · chat`
 - `src/lib/ttrpg/gm-harness.ts:565 · chat`
@@ -637,4 +637,4 @@ Status across the three tracks reads only formal evidence from the scheduler and
 
 ---
 
-Generated from commit `57fe723ec`
+Generated from commit `902ebf755`
