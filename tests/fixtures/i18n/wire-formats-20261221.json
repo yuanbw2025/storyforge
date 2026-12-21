@@ -1,0 +1,1143 @@
+{
+  "schema": "storyforge.i18n.wire-formats.v1",
+  "roles": {
+    "auth-header": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+    "web-crypto-name": "Web Crypto algorithm name in an existing parameter object. The native API consumes the exact identifier.",
+    "retirement-url": "Provider retirement announcement URL in model metadata.",
+    "data-url": "Encoded binary data URL, including media type and base64 marker.",
+    "http-header": "HTTP response header value naming allowed methods, header fields or cache directives.",
+    "ua-family": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+    "source-format": "Document type identifier identifying the input format or its application.",
+    "rendering-font": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+    "editor-style": "Editor decorations use literal CSS class lists and border values.",
+    "markdown-node": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+    "heading-parser": "These regular-expression fragments recognize the supplied novel heading syntax and special headings during import. Locale changes must not change the characters matched in the manuscript.",
+    "named-format": "Canonical provider or file-format name used in the approval metadata.",
+    "redaction-token": "MCP privacy replacement tokens in safeLabel and model sanitization. The equality guard tests the original name against the redacted result. No credential value or endpoint is a translation parameter.",
+    "model-route-identity": "Connection review target and destination identifiers for the built-in Atlas and Local Codex providers, distinct from surrounding approval instructions.",
+    "blob-mime": "Blob media type and character encoding. The value is passed to the Blob constructor.",
+    "resume-command": "Exact native command type used to match the saved production operation when reading a receipt."
+  },
+  "files": [
+    {
+      "file": "src/lib/account/client-account.ts",
+      "sha256": "3ce81f0ecb939112ed64b7c40fc303d14988cad7530f0947628110ccc88f74ba",
+      "matches": [
+        [
+          103,
+          5188,
+          5210,
+          "auth-header",
+          "headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/adapters/embedding-adapter.ts",
+      "sha256": "4f04f4631058b5344eae9e1eb09e054d97b1f728c45ac0839ec174cd1ab02d69",
+      "matches": [
+        [
+          52,
+          2196,
+          2218,
+          "auth-header",
+          "res.headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/client.ts",
+      "sha256": "1dc680500287e7f703c341c183bf9a409cc7de821318cf3e7dbf277708e7163b",
+      "matches": [
+        [
+          321,
+          14535,
+          14560,
+          "auth-header",
+          "headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/credential-fingerprint.ts",
+      "sha256": "758524801c413b16c01bd79cb2bb21a1e0a0bb805419affb91efb989d3bb61c8",
+      "matches": [
+        [
+          21,
+          1325,
+          1331,
+          "web-crypto-name",
+          "key.name",
+          "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/model-capacity.ts",
+      "sha256": "6d154feba40fcc724c401a6cb1657abe49376b844fd3c8867b3360d016ccd493",
+      "matches": [
+        [
+          118,
+          8361,
+          8386,
+          "auth-header",
+          "response.headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/model-list.ts",
+      "sha256": "ed366aaff2b23ced9e62c40495ebee664794f1c81086dc6d58f29edc85b0cd1a",
+      "matches": [
+        [
+          25,
+          759,
+          777,
+          "auth-header",
+          "response.headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai/provider-model-lifecycle.ts",
+      "sha256": "c19a3103a887e6822fa15666bd6ed8391ac9bdf77ddd74e7f823e3806cc3aab8",
+      "matches": [
+        [
+          46,
+          3397,
+          3468,
+          "retirement-url",
+          "RETIRED_MODELS.sourceUrl",
+          "e4014369c9aca452b87ccd68f21d0b076c45ab0ea4de4c69fa0859c41e1a380b"
+        ],
+        [
+          47,
+          3567,
+          3638,
+          "retirement-url",
+          "RETIRED_MODELS.sourceUrl",
+          "e4014369c9aca452b87ccd68f21d0b076c45ab0ea4de4c69fa0859c41e1a380b"
+        ],
+        [
+          48,
+          3735,
+          3806,
+          "retirement-url",
+          "RETIRED_MODELS.sourceUrl",
+          "e4014369c9aca452b87ccd68f21d0b076c45ab0ea4de4c69fa0859c41e1a380b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/media-reference-adapter.ts",
+      "sha256": "eb4e7e8520337ed551efcb9f04acf007125a6f74587285dd6b393a872a244484",
+      "matches": [
+        [
+          35,
+          1954,
+          1995,
+          "data-url",
+          "ReturnStatement",
+          "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/voice-transport.ts",
+      "sha256": "2e63b69bff04f53d36c586a3be865b0cb1452180b6ab0634722c4b1c449e3eb5",
+      "matches": [
+        [
+          156,
+          9020,
+          9045,
+          "auth-header",
+          "headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/commercial/fetch-service.ts",
+      "sha256": "c7c251113247b3ce69f1898969d9dc53b4261f82ec7ddbea440aaf13f5912e16",
+      "matches": [
+        [
+          149,
+          7178,
+          7217,
+          "http-header",
+          "'access-control-expose-headers'",
+          "73237c62d40b6ab885e5197a56261552e523e28c61cd46d055114ee5d5c19f88"
+        ],
+        [
+          159,
+          7734,
+          7749,
+          "http-header",
+          "'access-control-allow-methods'",
+          "16f1efa415bfdd7abcf8fdd76cc05ae6fa66ffdfdc730368ecea89ecfe5c3a12"
+        ],
+        [
+          160,
+          7793,
+          7854,
+          "http-header",
+          "'access-control-allow-headers'",
+          "8ce6da8e8dacc8b4055eda100875fa842da23cebe874ba17354636039a621f89"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/commercial/http-client.ts",
+      "sha256": "c389b45ef360015bf85c3778e9b9411b8ddca41f680c9b9c171566089ab1eb9f",
+      "matches": [
+        [
+          513,
+          27482,
+          27505,
+          "auth-header",
+          "BinaryExpression",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/commercial/operations-fetch-service.ts",
+      "sha256": "cabb2654f0816a1ec0c78b643f9d3a835dc90a4bb24646068ea18ea80edec8dd",
+      "matches": [
+        [
+          42,
+          3154,
+          3169,
+          "http-header",
+          "'access-control-allow-methods'",
+          "16f1efa415bfdd7abcf8fdd76cc05ae6fa66ffdfdc730368ecea89ecfe5c3a12"
+        ],
+        [
+          42,
+          3203,
+          3240,
+          "http-header",
+          "'access-control-allow-headers'",
+          "50582642e2f3f696da709087ac4d95739d5fd131c526def3e62e43e8c8f3cd73"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/commercial/operations-http-client.ts",
+      "sha256": "f93c06dda4e385cfa38a04e59cf26ffc44925b96816517f96e610414d39ca0dc",
+      "matches": [
+        [
+          115,
+          14822,
+          14839,
+          "auth-header",
+          "response.headers.authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/commercial/release-delivery-gateway.ts",
+      "sha256": "8af4b5e6118422124e5d4fc42e608a35902e7e3c79c92d891876edca3b5c9ae6",
+      "matches": [
+        [
+          70,
+          3041,
+          3060,
+          "http-header",
+          "'cache-control'",
+          "a7cce5e08dbba56b725caec434e9ec5804b8b82a9537dd5db1af18850426c79d"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/commercial/webhook.ts",
+      "sha256": "2f15f5f9683e82df03ce2bb87c55f2e9e9cb0e14f7c3965f66e0af01cedea605",
+      "matches": [
+        [
+          86,
+          4617,
+          4623,
+          "web-crypto-name",
+          "key.name",
+          "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/community-works/client.ts",
+      "sha256": "919520ab503547ffbf0bf16ed3a98a5bc2eac0dd2a7d3611ea84fc300ef2eea5",
+      "matches": [
+        [
+          41,
+          1922,
+          1939,
+          "auth-header",
+          "response.headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/community/fetch-service.ts",
+      "sha256": "18740f3c5b8c11739c6ea050e2f2fae8ff882db5bf64f4d5b61a8a3841933bb4",
+      "matches": [
+        [
+          53,
+          3106,
+          3121,
+          "http-header",
+          "'access-control-allow-methods'",
+          "16f1efa415bfdd7abcf8fdd76cc05ae6fa66ffdfdc730368ecea89ecfe5c3a12"
+        ],
+        [
+          54,
+          3163,
+          3200,
+          "http-header",
+          "'access-control-allow-headers'",
+          "50582642e2f3f696da709087ac4d95739d5fd131c526def3e62e43e8c8f3cd73"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/community/http-client.ts",
+      "sha256": "2f82bc2ea0e5b579c15636a8bbed310da43f143f9f193cf8c7479c92f12f5f2f",
+      "matches": [
+        [
+          505,
+          32438,
+          32461,
+          "auth-header",
+          "BinaryExpression",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/build-failure-summary.ts",
+      "sha256": "0121609096df539775461cd8484f0fa2e7ba269789b06bdff92e539703a44b73",
+      "matches": [
+        [
+          8,
+          476,
+          485,
+          "ua-family",
+          "ConditionalExpression",
+          "6d612a86bee4b0a659b8b3affd6f1fbcad15c4cbbbbdc4996c6c01c786711a21"
+        ],
+        [
+          9,
+          546,
+          555,
+          "ua-family",
+          "ConditionalExpression",
+          "d598026a9cbc60505f138ce53ac78088d582100c196d0f70c7e2538d4a8d7e10"
+        ],
+        [
+          9,
+          610,
+          617,
+          "ua-family",
+          "ConditionalExpression",
+          "4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed"
+        ],
+        [
+          9,
+          620,
+          627,
+          "ua-family",
+          "ConditionalExpression",
+          "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1"
+        ],
+        [
+          13,
+          965,
+          972,
+          "ua-family",
+          "ConditionalExpression",
+          "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1"
+        ],
+        [
+          10,
+          671,
+          707,
+          "ua-family",
+          "ConditionalExpression",
+          "b88f51008b4b0c96322373a01015be8f7106ef84bcd7865eba66e6bb040a5855"
+        ],
+        [
+          11,
+          743,
+          786,
+          "ua-family",
+          "ConditionalExpression",
+          "093bbd6caad18767127a019a1a98cc0bc0fe0c7b47ebf1a9b3142a82ad5f8833"
+        ],
+        [
+          12,
+          823,
+          864,
+          "ua-family",
+          "ConditionalExpression",
+          "aee58d9706f6077121aebd36fe88d633543eeb06acd2ad1d20f20588dae64a96"
+        ],
+        [
+          13,
+          912,
+          962,
+          "ua-family",
+          "ConditionalExpression",
+          "4d1280a3eee366e952caa9184b1496ff606c860013518cc914bc5092052e95df"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/failure-summary.ts",
+      "sha256": "39adcfea8f2bd61c47858e55b5f93521ed7198c64744b47271f4be246c1af270",
+      "matches": [
+        [
+          63,
+          3952,
+          3961,
+          "ua-family",
+          "ArrayLiteralExpression",
+          "d598026a9cbc60505f138ce53ac78088d582100c196d0f70c7e2538d4a8d7e10"
+        ],
+        [
+          63,
+          3972,
+          3979,
+          "ua-family",
+          "ArrayLiteralExpression",
+          "4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed"
+        ],
+        [
+          63,
+          3981,
+          3990,
+          "ua-family",
+          "ArrayLiteralExpression",
+          "6d612a86bee4b0a659b8b3affd6f1fbcad15c4cbbbbdc4996c6c01c786711a21"
+        ],
+        [
+          63,
+          3999,
+          4006,
+          "ua-family",
+          "ArrayLiteralExpression",
+          "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/doc-parser.ts",
+      "sha256": "3b0e9a68cf4e1ae40e413b335b45548fb61f59b91ce8a39e69e3b0d0d2a3b64a",
+      "matches": [
+        [
+          41,
+          1541,
+          1551,
+          "source-format",
+          "FILE_LIMIT_HINTS.label",
+          "0e52f6b9d02515c59bb4fdeec2762fdbe701080c82986fc4dfbefcb1e2389817"
+        ],
+        [
+          42,
+          1589,
+          1594,
+          "source-format",
+          "FILE_LIMIT_HINTS.label",
+          "eb6b42f54c42d2832e296319f7fdad64d46aecd1ec19b0e9c80b85b7cfc6dcae"
+        ],
+        [
+          44,
+          1747,
+          1753,
+          "source-format",
+          "FILE_LIMIT_HINTS.label",
+          "3a2860ece5a4ee0b48b41ee96dd8054cf9bc6f113249ec601478b2582d72ead4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/editor-typography.ts",
+      "sha256": "cb1a43560fce1f182cfbb44dc50ee64ecbd75f450f018832589244f725c35140",
+      "matches": [
+        [
+          21,
+          558,
+          609,
+          "rendering-font",
+          "EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.value",
+          "4b88b28ff55c169e74a5485871070bc2d10aef402873966f99a66f4d66184175"
+        ],
+        [
+          21,
+          620,
+          650,
+          "rendering-font",
+          "EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.preview",
+          "4d1a886f2b68497436f6d08d10c97f7d99b34c444cb004ed5957dfb4f0fb158d"
+        ],
+        [
+          22,
+          680,
+          748,
+          "rendering-font",
+          "EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.value",
+          "3ec80288975469e3973355c121074c4f0f1b1990acd2b9a3f00d3a9cb758f2b5"
+        ],
+        [
+          22,
+          759,
+          800,
+          "rendering-font",
+          "EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.preview",
+          "175d3ec616417bd9a3fa5baeeee626f8ef5da10ae4449d9008272a22075d6716"
+        ],
+        [
+          24,
+          956,
+          995,
+          "rendering-font",
+          "EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.value",
+          "2a17c9747165976e11706a1b7d55af1387e595336cbdea91d246674c3fe45187"
+        ],
+        [
+          24,
+          1006,
+          1034,
+          "rendering-font",
+          "EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.preview",
+          "55d2df6adc613d501b439a5a739f50e4c2cf734c0079e4aa150028a7797af3c3"
+        ],
+        [
+          25,
+          1066,
+          1112,
+          "rendering-font",
+          "EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.value",
+          "4415351215e136291b0b0a79b74b4a33787a0f5c2a12ccb3255925df13e1b539"
+        ],
+        [
+          25,
+          1123,
+          1169,
+          "rendering-font",
+          "EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.preview",
+          "4415351215e136291b0b0a79b74b4a33787a0f5c2a12ccb3255925df13e1b539"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "sha256": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
+      "matches": [
+        [
+          152,
+          9181,
+          9231,
+          "editor-style",
+          "inlinePreview.class",
+          "44dc39e7da1105c07d72e087361eee327e9d6f392e203e9d4ef0126e756d8308"
+        ],
+        [
+          157,
+          9651,
+          9663,
+          "markdown-node",
+          "ArrayLiteralExpression",
+          "4a01eb35f1d2315fe706c75ebfad91f02c236dddab2a42d5a96cb79dc2a297c5"
+        ],
+        [
+          163,
+          10245,
+          10260,
+          "markdown-node",
+          "ArrayLiteralExpression",
+          "9aabbcb2c18def7b323acbf89232f99a3ffbb63f03c9e2716bd629d4135756dd"
+        ],
+        [
+          163,
+          10276,
+          10282,
+          "markdown-node",
+          "ArrayLiteralExpression",
+          "a6a32dbc5618ea39f6df5b0f9808e3588b19e00d5f6f96c69492e40386e5aeab"
+        ],
+        [
+          192,
+          12217,
+          12266,
+          "editor-style",
+          "entityPlugin.class",
+          "cbaea95f67b43683811d642557a6d987c29f277bde06cbcfb7bb657e11fe0b10"
+        ],
+        [
+          358,
+          21089,
+          21105,
+          "editor-style",
+          "borderTop",
+          "36c04201964eafa1a137e92250241e94757ee6a1e849cc0a0829a1f81c968463"
+        ],
+        [
+          362,
+          21456,
+          21472,
+          "editor-style",
+          "border",
+          "36c04201964eafa1a137e92250241e94757ee6a1e849cc0a0829a1f81c968463"
+        ],
+        [
+          361,
+          21371,
+          21387,
+          "editor-style",
+          "borderLeft",
+          "3c53a2efcbdc1af8e729ca936a1aa4bc7e07c603975899cd7fc5928142927803"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/editor/novel-markdown-codec.ts",
+      "sha256": "0051995f1f44d429c8cfad1a81be2b8b542b5631c7a7a8f5731fbce021a80060",
+      "matches": [
+        [
+          58,
+          2464,
+          2479,
+          "markdown-node",
+          "ArrayLiteralExpression",
+          "9aabbcb2c18def7b323acbf89232f99a3ffbb63f03c9e2716bd629d4135756dd"
+        ],
+        [
+          185,
+          9434,
+          9449,
+          "markdown-node",
+          "ArrayLiteralExpression",
+          "9aabbcb2c18def7b323acbf89232f99a3ffbb63f03c9e2716bd629d4135756dd"
+        ],
+        [
+          58,
+          2495,
+          2503,
+          "markdown-node",
+          "ArrayLiteralExpression",
+          "037c968467aa3fd7c059c7d0b57e3460aa332f30db816efcd98943724a1d8db0"
+        ],
+        [
+          58,
+          2505,
+          2513,
+          "markdown-node",
+          "ArrayLiteralExpression",
+          "2ed3bb60c9af04774f0ea421f81bd64e65083c969a43360c5887b6e17d050794"
+        ],
+        [
+          58,
+          2515,
+          2521,
+          "markdown-node",
+          "ArrayLiteralExpression",
+          "a6a32dbc5618ea39f6df5b0f9808e3588b19e00d5f6f96c69492e40386e5aeab"
+        ],
+        [
+          58,
+          2523,
+          2530,
+          "markdown-node",
+          "ArrayLiteralExpression",
+          "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125"
+        ],
+        [
+          68,
+          3206,
+          3217,
+          "markdown-node",
+          "cx.elt",
+          "c3b03dd28595bab26cafb9a1182c697ecd3179b8295b3e5b04aaea74573fa507"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/export/gist-export.ts",
+      "sha256": "78aa044970e50c5355ebdb94f11390c99fbcd9f5e90753b1da41dbe5eb91c545",
+      "matches": [
+        [
+          33,
+          1363,
+          1378,
+          "auth-header",
+          "Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-export.ts",
+      "sha256": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+      "matches": [
+        [
+          652,
+          37460,
+          37501,
+          "data-url",
+          "BinaryExpression",
+          "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/feedback/attachments.ts",
+      "sha256": "9072634ffd57b5a4e6570ad187fb9c7bcefea743e86e16c54776c6f72d787aac",
+      "matches": [
+        [
+          55,
+          3847,
+          3876,
+          "data-url",
+          "BinaryExpression",
+          "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/import/chunker.ts",
+      "sha256": "73818fb14f4e2327de95ff1fc7359c7ac65c8bac2106b430b8b20591be22fba4",
+      "matches": [
+        [
+          38,
+          1099,
+          1204,
+          "heading-parser",
+          "TaggedTemplateExpression",
+          "cccf0202fe0c4b6a2fe0a0880a493290271a8dd63c87c396c2c02fdf9ce05c4d"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/import/volume-detector.ts",
+      "sha256": "8b1b63a3f498de1ab1cd543bf64bd62148e9c974fd13b279f6bebd4ab888c4b1",
+      "matches": [
+        [
+          81,
+          1742,
+          1795,
+          "heading-parser",
+          "SPECIAL_NOVEL_CHAPTER_LABELS",
+          "f0f148c879977787a00b597688027a445dbc9e6071015a6d069eff97d87c99a5"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/longform-voice/session.ts",
+      "sha256": "4b8f1a3160c6c5f5ebd6d52fdc0208c11219c06d6383a5014b9b8da99a4db832",
+      "matches": [
+        [
+          278,
+          13161,
+          13186,
+          "auth-header",
+          "response.headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/media/blob-store.ts",
+      "sha256": "ab44cbaea15065aae64889866f629f83ca569ad0b673664fe5bda29952753a01",
+      "matches": [
+        [
+          45,
+          2044,
+          2085,
+          "data-url",
+          "ReturnStatement",
+          "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/media/transport.ts",
+      "sha256": "4c0b5fb187cc4e128a23ed4ac4b621efab1c6ac4df246d4d61ff882cc3179ee2",
+      "matches": [
+        [
+          42,
+          2744,
+          2776,
+          "auth-header",
+          "response.headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ],
+        [
+          83,
+          5197,
+          5229,
+          "auth-header",
+          "response.headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ],
+        [
+          110,
+          6475,
+          6507,
+          "auth-header",
+          "response.headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/capabilities.ts",
+      "sha256": "659a89ca039348eaeca28f831457048167ffc1d1e877dcf1223cc406a5c194fc",
+      "matches": [
+        [
+          359,
+          14127,
+          14183,
+          "data-url",
+          "ReturnStatement",
+          "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/media-transport.ts",
+      "sha256": "9d04d09b0a51446d657c1ef378e5c7fe5cd37f64464c9b63d1728aa9a70001bd",
+      "matches": [
+        [
+          375,
+          18078,
+          18109,
+          "auth-header",
+          "response.headers.authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/release-media.ts",
+      "sha256": "3fc1c05e14ed99152fcb305f8f462b78ec980021acacc12b0665642267952823",
+      "matches": [
+        [
+          64,
+          3139,
+          3198,
+          "data-url",
+          "ReturnStatement",
+          "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/review/adaptation.ts",
+      "sha256": "7d27600e1dc61eabe1fca37c14a6e5f856f79066fa3e648f25ad12bea5ee4c5c",
+      "matches": [
+        [
+          326,
+          24731,
+          24741,
+          "named-format",
+          "provider",
+          "17e8ed9672b1eafd9bdd9fb0fbee49cb126844988f10b8d1dc81b5147af27255"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/channel.ts",
+      "sha256": "0d38cd21ec3be5ef5ae54fee82ab6c04bfe91e88b6d6dd8b37ce71a44f87d2d7",
+      "matches": [
+        [
+          54,
+          1789,
+          1821,
+          "auth-header",
+          "BinaryExpression",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ],
+        [
+          69,
+          2868,
+          2900,
+          "auth-header",
+          "BinaryExpression",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/model-settings.ts",
+      "sha256": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "matches": [
+        [
+          45,
+          3037,
+          3043,
+          "web-crypto-name",
+          "name",
+          "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12"
+        ],
+        [
+          51,
+          3382,
+          3399,
+          "redaction-token",
+          "ConditionalExpression",
+          "a108204cd430e4c00063ee7d60e1f01cf92900bd6c1a5fa7417f325b621242e6"
+        ],
+        [
+          133,
+          8417,
+          8434,
+          "redaction-token",
+          "ConditionalExpression",
+          "a108204cd430e4c00063ee7d60e1f01cf92900bd6c1a5fa7417f325b621242e6"
+        ],
+        [
+          134,
+          8525,
+          8542,
+          "redaction-token",
+          "safeLabel(model).replace",
+          "a108204cd430e4c00063ee7d60e1f01cf92900bd6c1a5fa7417f325b621242e6"
+        ],
+        [
+          51,
+          3438,
+          3456,
+          "redaction-token",
+          "value.replace",
+          "747d066fa640f4ffd8d97a1181d328fa2bfab64d4e4e93ccec92ade4822c6146"
+        ],
+        [
+          212,
+          12691,
+          12698,
+          "model-route-identity",
+          "target",
+          "9dee1c0ed39ef4e2686f974b5d574531fa5091be91e7ea72875e763278293ad4"
+        ],
+        [
+          301,
+          17258,
+          17271,
+          "model-route-identity",
+          "destination",
+          "c8cab87064cce00ec444e47a3741cbcb4ed6ec7373bda0bee50fdba5aea3823f"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/product-exports.ts",
+      "sha256": "fc123fe7fda5912185a221cbe8d4e021e6b2dadcd5d4f8fdfe311096a1a8366d",
+      "matches": [
+        [
+          74,
+          3452,
+          3475,
+          "blob-mime",
+          "type",
+          "5c2712c53726282ae3c9308bf57c290c50180e33b880b5fba9a8cc7beb9250bc"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/retrieval.ts",
+      "sha256": "9353fc8583449ee14ceb2dc01514928bcc0065f709dd3f295f36db0a50c93819",
+      "matches": [
+        [
+          108,
+          6188,
+          6198,
+          "named-format",
+          "review.format",
+          "0e52f6b9d02515c59bb4fdeec2762fdbe701080c82986fc4dfbefcb1e2389817"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/ttrpg-production-revision.ts",
+      "sha256": "5df7b2743a18fe6411c55301bc866fdb7ccb4a690a03165c337d930ef9fbd11c",
+      "matches": [
+        [
+          103,
+          7487,
+          7495,
+          "resume-command",
+          "commandType.content",
+          "a83a31320d921b888a48fa5edd0b4b5a29984de6e96bf7b8ac7d29ba06caf616"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/creator-sdk.ts",
+      "sha256": "312facd5e9185dd31cd1c9b7561c2d84b772176fa387ca78bab5230659ffefde",
+      "matches": [
+        [
+          478,
+          23554,
+          23561,
+          "web-crypto-name",
+          "signature.name",
+          "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9"
+        ],
+        [
+          505,
+          25106,
+          25113,
+          "web-crypto-name",
+          "publicKey.name",
+          "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9"
+        ],
+        [
+          509,
+          25270,
+          25277,
+          "web-crypto-name",
+          "valid.name",
+          "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9"
+        ],
+        [
+          547,
+          26999,
+          27006,
+          "web-crypto-name",
+          "signature.name",
+          "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9"
+        ],
+        [
+          581,
+          29177,
+          29184,
+          "web-crypto-name",
+          "publicKey.name",
+          "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9"
+        ],
+        [
+          585,
+          29344,
+          29351,
+          "web-crypto-name",
+          "valid.name",
+          "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9"
+        ],
+        [
+          879,
+          44211,
+          44218,
+          "web-crypto-name",
+          "signature.name",
+          "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9"
+        ],
+        [
+          905,
+          45986,
+          45993,
+          "web-crypto-name",
+          "publicKey.name",
+          "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9"
+        ],
+        [
+          909,
+          46141,
+          46148,
+          "web-crypto-name",
+          "name",
+          "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/work-cover/card-state.ts",
+      "sha256": "3e2bfadaf2b24b028c406ed5d4e34ef45d67bf4cb210cd9fcfabffaf39a67320",
+      "matches": [
+        [
+          43,
+          3579,
+          3611,
+          "data-url",
+          "PropertyAccessExpression",
+          "bb20dc4e5ec968cc0d5c941d2fb1cdc7a6d28194faa47709ff40186049aaadc7"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/work-cover/run.ts",
+      "sha256": "e1b674cd2c040573f08d9fd43953f26ca9e504e21f3070bda8df578fd20f024e",
+      "matches": [
+        [
+          220,
+          16975,
+          17008,
+          "auth-header",
+          "headers.Authorization",
+          "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/world-map/atlas/paint-preview.ts",
+      "sha256": "245fb3442b9aac36642601dc7fa5033571148b9428f8c20adbd171a02cfda7e6",
+      "matches": [
+        [
+          56,
+          6763,
+          6804,
+          "data-url",
+          "image",
+          "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/world-map/atlas/paint.ts",
+      "sha256": "3ff4529b7d7a49979df69678901a684daee51f259abfbeacb45aa2df18e472c1",
+      "matches": [
+        [
+          13,
+          535,
+          583,
+          "rendering-font",
+          "serif",
+          "f17bcd071056dd2eb1e852ed00344256684f2e97aeb4ab23ed46c95027db040a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/world-map/atlas/sketch.ts",
+      "sha256": "05911f0646dfb018a6f0eaf6c17cf30910a7f8b05dad682dc929fef5de66f986",
+      "matches": [
+        [
+          164,
+          8718,
+          8741,
+          "rendering-font",
+          "BinaryExpression",
+          "762803cd4929c8abffae8062b7d96e25cfb7511f098dc4bd8ec67d58096b59cb"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/world-map/engine/renderer.ts",
+      "sha256": "7fb7562f440027bebd3e5a3abeb5ceef7bec85d7a92341a228f786c3c00a3d51",
+      "matches": [
+        [
+          527,
+          16855,
+          16906,
+          "rendering-font",
+          "BinaryExpression",
+          "556317837eef57f7546e6a1a7bfc4fad038ef5b614a64aaa808194fb643bd3e3"
+        ]
+      ]
+    }
+  ]
+}

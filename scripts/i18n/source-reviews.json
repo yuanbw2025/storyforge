@@ -106626,6 +106626,1196 @@
           "sha256": "aa6f6298790d0588d9a5e39092c6823a566daed9429f6965b2ac672d239679a0"
         }
       ]
+    },
+    {
+      "file": "src/lib/account/client-account.ts",
+      "contentHash": "3ce81f0ecb939112ed64b7c40fc303d14988cad7530f0947628110ccc88f74ba",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/adapters/embedding-adapter.ts",
+      "contentHash": "4f04f4631058b5344eae9e1eb09e054d97b1f728c45ac0839ec174cd1ab02d69",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/client.ts",
+      "contentHash": "1dc680500287e7f703c341c183bf9a409cc7de821318cf3e7dbf277708e7163b",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/credential-fingerprint.ts",
+      "contentHash": "758524801c413b16c01bd79cb2bb21a1e0a0bb805419affb91efb989d3bb61c8",
+      "literalHash": "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Web Crypto algorithm name in an existing parameter object. The native API consumes the exact identifier.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/model-capacity.ts",
+      "contentHash": "6d154feba40fcc724c401a6cb1657abe49376b844fd3c8867b3360d016ccd493",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/model-list.ts",
+      "contentHash": "ed366aaff2b23ced9e62c40495ebee664794f1c81086dc6d58f29edc85b0cd1a",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/provider-model-lifecycle.ts",
+      "contentHash": "c19a3103a887e6822fa15666bd6ed8391ac9bdf77ddd74e7f823e3806cc3aab8",
+      "literalHash": "e4014369c9aca452b87ccd68f21d0b076c45ab0ea4de4c69fa0859c41e1a380b",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Provider retirement announcement URL in model metadata.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/media-reference-adapter.ts",
+      "contentHash": "eb4e7e8520337ed551efcb9f04acf007125a6f74587285dd6b393a872a244484",
+      "literalHash": "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Encoded binary data URL, including media type and base64 marker.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/voice-transport.ts",
+      "contentHash": "2e63b69bff04f53d36c586a3be865b0cb1452180b6ab0634722c4b1c449e3eb5",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/fetch-service.ts",
+      "contentHash": "c7c251113247b3ce69f1898969d9dc53b4261f82ec7ddbea440aaf13f5912e16",
+      "literalHash": "73237c62d40b6ab885e5197a56261552e523e28c61cd46d055114ee5d5c19f88",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP response header value naming allowed methods, header fields or cache directives.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/fetch-service.ts",
+      "contentHash": "c7c251113247b3ce69f1898969d9dc53b4261f82ec7ddbea440aaf13f5912e16",
+      "literalHash": "16f1efa415bfdd7abcf8fdd76cc05ae6fa66ffdfdc730368ecea89ecfe5c3a12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP response header value naming allowed methods, header fields or cache directives.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/fetch-service.ts",
+      "contentHash": "c7c251113247b3ce69f1898969d9dc53b4261f82ec7ddbea440aaf13f5912e16",
+      "literalHash": "8ce6da8e8dacc8b4055eda100875fa842da23cebe874ba17354636039a621f89",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP response header value naming allowed methods, header fields or cache directives.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/http-client.ts",
+      "contentHash": "c389b45ef360015bf85c3778e9b9411b8ddca41f680c9b9c171566089ab1eb9f",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/operations-fetch-service.ts",
+      "contentHash": "cabb2654f0816a1ec0c78b643f9d3a835dc90a4bb24646068ea18ea80edec8dd",
+      "literalHash": "16f1efa415bfdd7abcf8fdd76cc05ae6fa66ffdfdc730368ecea89ecfe5c3a12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP response header value naming allowed methods, header fields or cache directives.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/operations-fetch-service.ts",
+      "contentHash": "cabb2654f0816a1ec0c78b643f9d3a835dc90a4bb24646068ea18ea80edec8dd",
+      "literalHash": "50582642e2f3f696da709087ac4d95739d5fd131c526def3e62e43e8c8f3cd73",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP response header value naming allowed methods, header fields or cache directives.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/operations-http-client.ts",
+      "contentHash": "f93c06dda4e385cfa38a04e59cf26ffc44925b96816517f96e610414d39ca0dc",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/release-delivery-gateway.ts",
+      "contentHash": "8af4b5e6118422124e5d4fc42e608a35902e7e3c79c92d891876edca3b5c9ae6",
+      "literalHash": "a7cce5e08dbba56b725caec434e9ec5804b8b82a9537dd5db1af18850426c79d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP response header value naming allowed methods, header fields or cache directives.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/commercial/webhook.ts",
+      "contentHash": "2f15f5f9683e82df03ce2bb87c55f2e9e9cb0e14f7c3965f66e0af01cedea605",
+      "literalHash": "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Web Crypto algorithm name in an existing parameter object. The native API consumes the exact identifier.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/community-works/client.ts",
+      "contentHash": "919520ab503547ffbf0bf16ed3a98a5bc2eac0dd2a7d3611ea84fc300ef2eea5",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/community/fetch-service.ts",
+      "contentHash": "18740f3c5b8c11739c6ea050e2f2fae8ff882db5bf64f4d5b61a8a3841933bb4",
+      "literalHash": "16f1efa415bfdd7abcf8fdd76cc05ae6fa66ffdfdc730368ecea89ecfe5c3a12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP response header value naming allowed methods, header fields or cache directives.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/community/fetch-service.ts",
+      "contentHash": "18740f3c5b8c11739c6ea050e2f2fae8ff882db5bf64f4d5b61a8a3841933bb4",
+      "literalHash": "50582642e2f3f696da709087ac4d95739d5fd131c526def3e62e43e8c8f3cd73",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP response header value naming allowed methods, header fields or cache directives.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/community/http-client.ts",
+      "contentHash": "2f82bc2ea0e5b579c15636a8bbed310da43f143f9f193cf8c7479c92f12f5f2f",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/build-failure-summary.ts",
+      "contentHash": "0121609096df539775461cd8484f0fa2e7ba269789b06bdff92e539703a44b73",
+      "literalHash": "6d612a86bee4b0a659b8b3affd6f1fbcad15c4cbbbbdc4996c6c01c786711a21",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/build-failure-summary.ts",
+      "contentHash": "0121609096df539775461cd8484f0fa2e7ba269789b06bdff92e539703a44b73",
+      "literalHash": "d598026a9cbc60505f138ce53ac78088d582100c196d0f70c7e2538d4a8d7e10",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/build-failure-summary.ts",
+      "contentHash": "0121609096df539775461cd8484f0fa2e7ba269789b06bdff92e539703a44b73",
+      "literalHash": "4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/build-failure-summary.ts",
+      "contentHash": "0121609096df539775461cd8484f0fa2e7ba269789b06bdff92e539703a44b73",
+      "literalHash": "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/build-failure-summary.ts",
+      "contentHash": "0121609096df539775461cd8484f0fa2e7ba269789b06bdff92e539703a44b73",
+      "literalHash": "b88f51008b4b0c96322373a01015be8f7106ef84bcd7865eba66e6bb040a5855",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/build-failure-summary.ts",
+      "contentHash": "0121609096df539775461cd8484f0fa2e7ba269789b06bdff92e539703a44b73",
+      "literalHash": "093bbd6caad18767127a019a1a98cc0bc0fe0c7b47ebf1a9b3142a82ad5f8833",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/build-failure-summary.ts",
+      "contentHash": "0121609096df539775461cd8484f0fa2e7ba269789b06bdff92e539703a44b73",
+      "literalHash": "aee58d9706f6077121aebd36fe88d633543eeb06acd2ad1d20f20588dae64a96",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/build-failure-summary.ts",
+      "contentHash": "0121609096df539775461cd8484f0fa2e7ba269789b06bdff92e539703a44b73",
+      "literalHash": "4d1280a3eee366e952caa9184b1496ff606c860013518cc914bc5092052e95df",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/failure-summary.ts",
+      "contentHash": "39adcfea8f2bd61c47858e55b5f93521ed7198c64744b47271f4be246c1af270",
+      "literalHash": "d598026a9cbc60505f138ce53ac78088d582100c196d0f70c7e2538d4a8d7e10",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/failure-summary.ts",
+      "contentHash": "39adcfea8f2bd61c47858e55b5f93521ed7198c64744b47271f4be246c1af270",
+      "literalHash": "4828e60247c1636f57b7446a314e7f599c12b53d40061cc851a1442004354fed",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/failure-summary.ts",
+      "contentHash": "39adcfea8f2bd61c47858e55b5f93521ed7198c64744b47271f4be246c1af270",
+      "literalHash": "6d612a86bee4b0a659b8b3affd6f1fbcad15c4cbbbbdc4996c6c01c786711a21",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/diagnostics/failure-summary.ts",
+      "contentHash": "39adcfea8f2bd61c47858e55b5f93521ed7198c64744b47271f4be246c1af270",
+      "literalHash": "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable browser and operating system inventory values in diagnostic reports parsed from the user agent.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/doc-parser.ts",
+      "contentHash": "3b0e9a68cf4e1ae40e413b335b45548fb61f59b91ce8a39e69e3b0d0d2a3b64a",
+      "literalHash": "0e52f6b9d02515c59bb4fdeec2762fdbe701080c82986fc4dfbefcb1e2389817",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Document type identifier identifying the input format or its application.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/doc-parser.ts",
+      "contentHash": "3b0e9a68cf4e1ae40e413b335b45548fb61f59b91ce8a39e69e3b0d0d2a3b64a",
+      "literalHash": "eb6b42f54c42d2832e296319f7fdad64d46aecd1ec19b0e9c80b85b7cfc6dcae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Document type identifier identifying the input format or its application.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/doc-parser.ts",
+      "contentHash": "3b0e9a68cf4e1ae40e413b335b45548fb61f59b91ce8a39e69e3b0d0d2a3b64a",
+      "literalHash": "3a2860ece5a4ee0b48b41ee96dd8054cf9bc6f113249ec601478b2582d72ead4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Document type identifier identifying the input format or its application.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor-typography.ts",
+      "contentHash": "cb1a43560fce1f182cfbb44dc50ee64ecbd75f450f018832589244f725c35140",
+      "literalHash": "4b88b28ff55c169e74a5485871070bc2d10aef402873966f99a66f4d66184175",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor-typography.ts",
+      "contentHash": "cb1a43560fce1f182cfbb44dc50ee64ecbd75f450f018832589244f725c35140",
+      "literalHash": "4d1a886f2b68497436f6d08d10c97f7d99b34c444cb004ed5957dfb4f0fb158d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor-typography.ts",
+      "contentHash": "cb1a43560fce1f182cfbb44dc50ee64ecbd75f450f018832589244f725c35140",
+      "literalHash": "3ec80288975469e3973355c121074c4f0f1b1990acd2b9a3f00d3a9cb758f2b5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor-typography.ts",
+      "contentHash": "cb1a43560fce1f182cfbb44dc50ee64ecbd75f450f018832589244f725c35140",
+      "literalHash": "175d3ec616417bd9a3fa5baeeee626f8ef5da10ae4449d9008272a22075d6716",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor-typography.ts",
+      "contentHash": "cb1a43560fce1f182cfbb44dc50ee64ecbd75f450f018832589244f725c35140",
+      "literalHash": "2a17c9747165976e11706a1b7d55af1387e595336cbdea91d246674c3fe45187",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor-typography.ts",
+      "contentHash": "cb1a43560fce1f182cfbb44dc50ee64ecbd75f450f018832589244f725c35140",
+      "literalHash": "55d2df6adc613d501b439a5a739f50e4c2cf734c0079e4aa150028a7797af3c3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor-typography.ts",
+      "contentHash": "cb1a43560fce1f182cfbb44dc50ee64ecbd75f450f018832589244f725c35140",
+      "literalHash": "4415351215e136291b0b0a79b74b4a33787a0f5c2a12ccb3255925df13e1b539",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "contentHash": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
+      "literalHash": "44dc39e7da1105c07d72e087361eee327e9d6f392e203e9d4ef0126e756d8308",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Editor decorations use literal CSS class lists and border values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "contentHash": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
+      "literalHash": "4a01eb35f1d2315fe706c75ebfad91f02c236dddab2a42d5a96cb79dc2a297c5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "contentHash": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
+      "literalHash": "9aabbcb2c18def7b323acbf89232f99a3ffbb63f03c9e2716bd629d4135756dd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "contentHash": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
+      "literalHash": "a6a32dbc5618ea39f6df5b0f9808e3588b19e00d5f6f96c69492e40386e5aeab",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "contentHash": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
+      "literalHash": "cbaea95f67b43683811d642557a6d987c29f277bde06cbcfb7bb657e11fe0b10",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Editor decorations use literal CSS class lists and border values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "contentHash": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
+      "literalHash": "36c04201964eafa1a137e92250241e94757ee6a1e849cc0a0829a1f81c968463",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Editor decorations use literal CSS class lists and border values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "contentHash": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
+      "literalHash": "3c53a2efcbdc1af8e729ca936a1aa4bc7e07c603975899cd7fc5928142927803",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Editor decorations use literal CSS class lists and border values.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/novel-markdown-codec.ts",
+      "contentHash": "0051995f1f44d429c8cfad1a81be2b8b542b5631c7a7a8f5731fbce021a80060",
+      "literalHash": "9aabbcb2c18def7b323acbf89232f99a3ffbb63f03c9e2716bd629d4135756dd",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/novel-markdown-codec.ts",
+      "contentHash": "0051995f1f44d429c8cfad1a81be2b8b542b5631c7a7a8f5731fbce021a80060",
+      "literalHash": "037c968467aa3fd7c059c7d0b57e3460aa332f30db816efcd98943724a1d8db0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/novel-markdown-codec.ts",
+      "contentHash": "0051995f1f44d429c8cfad1a81be2b8b542b5631c7a7a8f5731fbce021a80060",
+      "literalHash": "2ed3bb60c9af04774f0ea421f81bd64e65083c969a43360c5887b6e17d050794",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/novel-markdown-codec.ts",
+      "contentHash": "0051995f1f44d429c8cfad1a81be2b8b542b5631c7a7a8f5731fbce021a80060",
+      "literalHash": "a6a32dbc5618ea39f6df5b0f9808e3588b19e00d5f6f96c69492e40386e5aeab",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/novel-markdown-codec.ts",
+      "contentHash": "0051995f1f44d429c8cfad1a81be2b8b542b5631c7a7a8f5731fbce021a80060",
+      "literalHash": "1aa4cb0bcca76e92e30677e809bb3d4b5c066715ef4d558184e319496bcc5125",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/editor/novel-markdown-codec.ts",
+      "contentHash": "0051995f1f44d429c8cfad1a81be2b8b542b5631c7a7a8f5731fbce021a80060",
+      "literalHash": "c3b03dd28595bab26cafb9a1182c697ecd3179b8295b3e5b04aaea74573fa507",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact Markdown parser node name compared against the syntax tree when importing, rendering or round-tripping text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/gist-export.ts",
+      "contentHash": "78aa044970e50c5355ebdb94f11390c99fbcd9f5e90753b1da41dbe5eb91c545",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-export.ts",
+      "contentHash": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+      "literalHash": "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Encoded binary data URL, including media type and base64 marker.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/feedback/attachments.ts",
+      "contentHash": "9072634ffd57b5a4e6570ad187fb9c7bcefea743e86e16c54776c6f72d787aac",
+      "literalHash": "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Encoded binary data URL, including media type and base64 marker.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/import/chunker.ts",
+      "contentHash": "73818fb14f4e2327de95ff1fc7359c7ac65c8bac2106b430b8b20591be22fba4",
+      "literalHash": "cccf0202fe0c4b6a2fe0a0880a493290271a8dd63c87c396c2c02fdf9ce05c4d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These regular-expression fragments recognize the supplied novel heading syntax and special headings during import. Locale changes must not change the characters matched in the manuscript.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/import/volume-detector.ts",
+      "contentHash": "8b1b63a3f498de1ab1cd543bf64bd62148e9c974fd13b279f6bebd4ab888c4b1",
+      "literalHash": "f0f148c879977787a00b597688027a445dbc9e6071015a6d069eff97d87c99a5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These regular-expression fragments recognize the supplied novel heading syntax and special headings during import. Locale changes must not change the characters matched in the manuscript.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/longform-voice/session.ts",
+      "contentHash": "4b8f1a3160c6c5f5ebd6d52fdc0208c11219c06d6383a5014b9b8da99a4db832",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/media/blob-store.ts",
+      "contentHash": "ab44cbaea15065aae64889866f629f83ca569ad0b673664fe5bda29952753a01",
+      "literalHash": "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Encoded binary data URL, including media type and base64 marker.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/media/transport.ts",
+      "contentHash": "4c0b5fb187cc4e128a23ed4ac4b621efab1c6ac4df246d4d61ff882cc3179ee2",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/capabilities.ts",
+      "contentHash": "659a89ca039348eaeca28f831457048167ffc1d1e877dcf1223cc406a5c194fc",
+      "literalHash": "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Encoded binary data URL, including media type and base64 marker.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/media-transport.ts",
+      "contentHash": "9d04d09b0a51446d657c1ef378e5c7fe5cd37f64464c9b63d1728aa9a70001bd",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/release-media.ts",
+      "contentHash": "3fc1c05e14ed99152fcb305f8f462b78ec980021acacc12b0665642267952823",
+      "literalHash": "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Encoded binary data URL, including media type and base64 marker.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/review/adaptation.ts",
+      "contentHash": "7d27600e1dc61eabe1fca37c14a6e5f856f79066fa3e648f25ad12bea5ee4c5c",
+      "literalHash": "17e8ed9672b1eafd9bdd9fb0fbee49cb126844988f10b8d1dc81b5147af27255",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical provider or file-format name used in the approval metadata.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/channel.ts",
+      "contentHash": "0d38cd21ec3be5ef5ae54fee82ab6c04bfe91e88b6d6dd8b37ce71a44f87d2d7",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/model-settings.ts",
+      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "literalHash": "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Web Crypto algorithm name in an existing parameter object. The native API consumes the exact identifier.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/model-settings.ts",
+      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "literalHash": "a108204cd430e4c00063ee7d60e1f01cf92900bd6c1a5fa7417f325b621242e6",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "MCP privacy replacement tokens in safeLabel and model sanitization. The equality guard tests the original name against the redacted result. No credential value or endpoint is a translation parameter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/model-settings.ts",
+      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "literalHash": "747d066fa640f4ffd8d97a1181d328fa2bfab64d4e4e93ccec92ade4822c6146",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP privacy replacement tokens in safeLabel and model sanitization. The equality guard tests the original name against the redacted result. No credential value or endpoint is a translation parameter.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/model-settings.ts",
+      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "literalHash": "9dee1c0ed39ef4e2686f974b5d574531fa5091be91e7ea72875e763278293ad4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Connection review target and destination identifiers for the built-in Atlas and Local Codex providers, distinct from surrounding approval instructions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/model-settings.ts",
+      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "literalHash": "c8cab87064cce00ec444e47a3741cbcb4ed6ec7373bda0bee50fdba5aea3823f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Connection review target and destination identifiers for the built-in Atlas and Local Codex providers, distinct from surrounding approval instructions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/product-exports.ts",
+      "contentHash": "fc123fe7fda5912185a221cbe8d4e021e6b2dadcd5d4f8fdfe311096a1a8366d",
+      "literalHash": "5c2712c53726282ae3c9308bf57c290c50180e33b880b5fba9a8cc7beb9250bc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Blob media type and character encoding. The value is passed to the Blob constructor.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/retrieval.ts",
+      "contentHash": "9353fc8583449ee14ceb2dc01514928bcc0065f709dd3f295f36db0a50c93819",
+      "literalHash": "0e52f6b9d02515c59bb4fdeec2762fdbe701080c82986fc4dfbefcb1e2389817",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical provider or file-format name used in the approval metadata.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/ttrpg-production-revision.ts",
+      "contentHash": "5df7b2743a18fe6411c55301bc866fdb7ccb4a690a03165c337d930ef9fbd11c",
+      "literalHash": "a83a31320d921b888a48fa5edd0b4b5a29984de6e96bf7b8ac7d29ba06caf616",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact native command type used to match the saved production operation when reading a receipt.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/creator-sdk.ts",
+      "contentHash": "312facd5e9185dd31cd1c9b7561c2d84b772176fa387ca78bab5230659ffefde",
+      "literalHash": "389fa4507cd536c67db35b80b06ab0b0b034b7a5c67cf9a2d06ed00876d568f9",
+      "count": 9,
+      "category": "machine-contract",
+      "reason": "Web Crypto algorithm name in an existing parameter object. The native API consumes the exact identifier.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/work-cover/card-state.ts",
+      "contentHash": "3e2bfadaf2b24b028c406ed5d4e34ef45d67bf4cb210cd9fcfabffaf39a67320",
+      "literalHash": "bb20dc4e5ec968cc0d5c941d2fb1cdc7a6d28194faa47709ff40186049aaadc7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Encoded binary data URL, including media type and base64 marker.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/work-cover/run.ts",
+      "contentHash": "e1b674cd2c040573f08d9fd43953f26ca9e504e21f3070bda8df578fd20f024e",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-map/atlas/paint-preview.ts",
+      "contentHash": "245fb3442b9aac36642601dc7fa5033571148b9428f8c20adbd171a02cfda7e6",
+      "literalHash": "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Encoded binary data URL, including media type and base64 marker.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-map/atlas/paint.ts",
+      "contentHash": "3ff4529b7d7a49979df69678901a684daee51f259abfbeacb45aa2df18e472c1",
+      "literalHash": "f17bcd071056dd2eb1e852ed00344256684f2e97aeb4ab23ed46c95027db040a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-map/atlas/sketch.ts",
+      "contentHash": "05911f0646dfb018a6f0eaf6c17cf30910a7f8b05dad682dc929fef5de66f986",
+      "literalHash": "762803cd4929c8abffae8062b7d96e25cfb7511f098dc4bd8ec67d58096b59cb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-map/engine/renderer.ts",
+      "contentHash": "7fb7562f440027bebd3e5a3abeb5ceef7bec85d7a92341a228f786c3c00a3d51",
+      "literalHash": "556317837eef57f7546e6a1a7bfc4fad038ef5b614a64aaa808194fb643bd3e3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS or canvas font specification. Names are platform font family identifiers, not picker captions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
+          "sha256": "31425ef79a55e2f725ec9090181e424d95c8516c769213682ea01a1dbac40f7c"
+        }
+      ]
     }
   ]
 }
