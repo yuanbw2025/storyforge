@@ -447,9 +447,9 @@ Llamadas sin categoría: 1. Llamadas con categoría dinámica: 52.
 | `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:558` |
 | `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
 | `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
-| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:2007` |
-| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1983` |
-| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1972` |
+| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:2008` |
+| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1984` |
+| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1973` |
 | `detail.scene` | `src/components/outline/useDetailedOutlineGenerationController.ts:181` |
 | `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:666` |
 | `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:272`<br/>`src/lib/outline/generation-node.ts:64` |
@@ -637,4 +637,4 @@ El estado de las tres líneas solo lee las evidencias formales del planificador 
 
 ---
 
-Generado a partir del commit `526536771`
+Generado a partir del commit `fe6473b32`
