@@ -865,7 +865,7 @@
     },
     {
       "file": "src/components/text-game/AdventureGamePlayer.tsx",
-      "sha256": "d16fe23f5ea3d59141b734a09879835e2e98021d41c4d4f30294388453592af5",
+      "sha256": "96ad854a100d9eff9816ddb02a46a60fe321fa5bd307f6d01a2d3919ac79f574",
       "matches": [
         {
           "line": 147,
@@ -1060,7 +1060,7 @@
     },
     {
       "file": "src/lib/adventure/player-experience.ts",
-      "sha256": "57189c1a37abf427886ffbb965824ee83a110ae3ac32910ce046bcfa6e772bd7",
+      "sha256": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
       "matches": [
         {
           "line": 78,
@@ -1080,10 +1080,10 @@
     },
     {
       "file": "src/lib/adventure/player-runtime.ts",
-      "sha256": "dd189349ed37b7e1c64b8d65f8aaf9943d3e9cdfbc0b5dd22c7b644b95e9bc86",
+      "sha256": "870de6d181c697fa3b6572f7dd71a41464e9139f68561186a9616ace5367e2ed",
       "matches": [
         {
-          "line": 68,
+          "line": 70,
           "owner": "saveAutomaticAdventureCheckpointV1",
           "role": "startsWith search",
           "group": "legacy",
