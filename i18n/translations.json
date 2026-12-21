@@ -864861,6 +864861,2386 @@
       "StoryForge bereitet den Neustart vor. Prüfen Sie den Vorgang, sobald das Fenster bereit ist.",
       "StoryForge si sta preparando al riavvio. Verifica l’operazione quando la finestra sarà pronta.",
       "StoryForge se está preparando para reiniciarse. Revisa la operación cuando la ventana esté lista."
+    ],
+    [
+      "domain:project-source",
+      "/source_9376a0bbcd46ec016983b0f9",
+      "检查收件箱进展",
+      "Check inbox progress",
+      "Vérifier le suivi dans la boîte de réception",
+      "Status im Posteingang prüfen",
+      "Controlla gli aggiornamenti nella posta in arrivo",
+      "Consultar novedades en la bandeja de entrada"
+    ],
+    [
+      "domain:project-source",
+      "/source_511008459aec55d305ec34be",
+      "检查进展",
+      "Check progress",
+      "Vérifier l’avancement",
+      "Fortschritt prüfen",
+      "Verifica i progressi",
+      "Consultar el progreso"
+    ],
+    [
+      "domain:project-source",
+      "/source_81c131d84ca7e310dce65f2b",
+      "标为已读",
+      "Mark as read",
+      "Marquer comme lu",
+      "Als gelesen markieren",
+      "Segna come letto",
+      "Marcar como leído"
+    ],
+    [
+      "domain:project-source",
+      "/source_858df9a93254efe9457d64bc",
+      "停止跟进并移除",
+      "Stop and remove follow-up",
+      "Arrêter et supprimer le suivi",
+      "Nachverfolgung beenden und entfernen",
+      "Interrompi e rimuovi il monitoraggio",
+      "Detener y eliminar el seguimiento"
+    ],
+    [
+      "domain:project-source",
+      "/source_4abe33a43d1b9983bca469f0",
+      "清除本机记录",
+      "Clear local record",
+      "Effacer l’entrée locale",
+      "Lokalen Eintrag löschen",
+      "Elimina la voce locale",
+      "Borrar el registro local"
+    ],
+    [
+      "domain:project-source",
+      "/source_3d7ae1484a2ad8ee4b554b38",
+      "公开发布招募",
+      "Publish recruitment",
+      "Publier l’annonce de recrutement",
+      "Spielersuche veröffentlichen",
+      "Pubblica l’annuncio di reclutamento",
+      "Publicar la convocatoria"
+    ],
+    [
+      "domain:project-source",
+      "/source_a2dbd4c22de5b206fdd91908",
+      "向主持人提交申请",
+      "Send application to host",
+      "Envoyer la candidature à l’hôte",
+      "Bewerbung an die Spielleitung senden",
+      "Invia la candidatura a chi ospita la partita",
+      "Enviar la solicitud al anfitrión"
+    ],
+    [
+      "domain:project-source",
+      "/source_ca90d15a1267ded95930ab0b",
+      "处理招募申请",
+      "Decide application",
+      "Statuer sur la candidature",
+      "Über die Bewerbung entscheiden",
+      "Decidi sulla candidatura",
+      "Resolver la solicitud"
+    ],
+    [
+      "domain:project-source",
+      "/source_536e89f8a29d385b4bb77e73",
+      "结束招募",
+      "End recruitment",
+      "Clore le recrutement",
+      "Spielersuche beenden",
+      "Chiudi il reclutamento",
+      "Cerrar la convocatoria"
+    ],
+    [
+      "domain:project-source",
+      "/source_23af030359fc22a64711802f",
+      "登记实际出席情况",
+      "Record attendance",
+      "Enregistrer les présences",
+      "Anwesenheit erfassen",
+      "Registra le presenze",
+      "Registrar la asistencia"
+    ],
+    [
+      "domain:project-source",
+      "/source_24d4a240a25f02d5251dfa11",
+      "将候补补入正式席位",
+      "Promote waitlisted applicant",
+      "Attribuer une place à la personne en liste d’attente",
+      "Platz an eine Person auf der Warteliste vergeben",
+      "Assegna un posto alla persona in lista d’attesa",
+      "Asignar una plaza a la persona en lista de espera"
+    ],
+    [
+      "domain:project-source",
+      "/source_402d792bd45cfb645e861fbd",
+      "向正式席位发放在线房间交接",
+      "Assign online handoffs to accepted seats",
+      "Donner accès au salon en ligne aux personnes admises",
+      "Bestätigten Plätzen den Zugang zum Online-Raum zuweisen",
+      "Assegna l’accesso alla stanza online ai partecipanti ammessi",
+      "Dar acceso a la sala en línea a las plazas aceptadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_e946d4974c483863b22713d5",
+      "恢复账号席位",
+      "Resume account seat",
+      "Reprendre la place associée au compte",
+      "Platz des Kontos wieder einnehmen",
+      "Riprendi il posto associato all’account",
+      "Recuperar la plaza asociada a la cuenta"
+    ],
+    [
+      "domain:project-source",
+      "/source_2e83c792bebd93b7b5b14086",
+      "签发房间邀请",
+      "Issue room invitation",
+      "Envoyer une invitation au salon",
+      "Einladung zum Raum ausstellen",
+      "Emetti un invito alla stanza",
+      "Emitir una invitación a la sala"
+    ],
+    [
+      "domain:project-source",
+      "/source_cbce61ca217f3eb1c1d0af0b",
+      "提出主持权移交",
+      "Propose GM handover",
+      "Proposer un changement de meneur de jeu",
+      "Wechsel der Spielleitung vorschlagen",
+      "Proponi il passaggio di ruolo del GM",
+      "Proponer un cambio de dirección de partida"
+    ],
+    [
+      "domain:project-source",
+      "/source_eb50f4830f9a69024ba5f88f",
+      "确认接任主持",
+      "Confirm as new GM",
+      "Confirmer la prise de rôle de meneur de jeu",
+      "Übernahme der Spielleitung bestätigen",
+      "Conferma come nuovo GM",
+      "Confirmar que asumes la dirección de la partida"
+    ],
+    [
+      "domain:project-source",
+      "/source_c4775f563f0a8a7176cac02c",
+      "撤销主持权移交",
+      "Cancel GM handover",
+      "Annuler le changement de meneur de jeu",
+      "Wechsel der Spielleitung abbrechen",
+      "Annulla il passaggio di ruolo del GM",
+      "Cancelar el cambio de dirección de partida"
+    ],
+    [
+      "domain:project-source",
+      "/source_d6e0c1f04ac02a5ab184a97b",
+      "确认开始生成",
+      "Confirm generation",
+      "Confirmer la génération",
+      "Generierung bestätigen",
+      "Conferma la generazione",
+      "Confirmar la generación"
+    ],
+    [
+      "domain:project-source",
+      "/source_8f85e902585eb6dc01e4d2d5",
+      "披露任务原件",
+      "Disclose original text",
+      "Partager le texte original avec le client",
+      "Originaltext mit dem Client teilen",
+      "Condividi il testo originale con il client",
+      "Compartir el texto original con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_6163a51606f0a2607dcf3c25",
+      "保存候选修改",
+      "Save candidate draft",
+      "Enregistrer le brouillon proposé",
+      "Entwurf des Vorschlags speichern",
+      "Salva la bozza proposta",
+      "Guardar el borrador propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_52432d1a4e8312bc1b44a160",
+      "确认写入插件内容",
+      "Adopt into plugin records",
+      "Intégrer aux données de l’extension",
+      "In die Plugin-Daten übernehmen",
+      "Adotta nei dati del plugin",
+      "Incorporar a los registros del complemento"
+    ],
+    [
+      "domain:project-source",
+      "/source_cec9985205ae46df3401b2d7",
+      "确认执行一次外部工具",
+      "Run the external tool once",
+      "Exécuter une fois l’outil externe",
+      "Externes Werkzeug einmal ausführen",
+      "Esegui una volta lo strumento esterno",
+      "Ejecutar la herramienta externa una vez"
+    ],
+    [
+      "domain:project-source",
+      "/source_9c1ae55927dea69d49181896",
+      "披露工具结果 JSON",
+      "Disclose tool result JSON",
+      "Partager le résultat JSON de l’outil avec le client",
+      "JSON-Ergebnis des Werkzeugs mit dem Client teilen",
+      "Condividi con il client il risultato JSON dello strumento",
+      "Compartir con el cliente el resultado JSON de la herramienta"
+    ],
+    [
+      "domain:project-source",
+      "/source_5611b955dcbd54210b039d5e",
+      "查询已有外部任务",
+      "Query the existing external task",
+      "Consulter la tâche externe existante",
+      "Bestehende externe Aufgabe abfragen",
+      "Consulta l’attività esterna esistente",
+      "Consultar la tarea externa existente"
+    ],
+    [
+      "domain:project-source",
+      "/source_f615a444ad7efed9ec5bd11d",
+      "取消已有外部任务",
+      "Cancel the existing external task",
+      "Annuler la tâche externe existante",
+      "Bestehende externe Aufgabe abbrechen",
+      "Annulla l’attività esterna esistente",
+      "Cancelar la tarea externa existente"
+    ],
+    [
+      "domain:project-source",
+      "/source_8b8c9a567d9b894a56537a03",
+      "生成所选未锁定分区的提案",
+      "Generate proposals for the selected unlocked sections",
+      "Générer des propositions pour les sections sélectionnées non verrouillées",
+      "Vorschläge für die ausgewählten nicht gesperrten Abschnitte erstellen",
+      "Genera proposte per le sezioni selezionate non bloccate",
+      "Generar propuestas para las secciones seleccionadas sin bloquear"
+    ],
+    [
+      "domain:project-source",
+      "/source_d525c41a902a01bcb46e8c5c",
+      "披露已保存提案",
+      "Disclose the saved design",
+      "Partager la conception enregistrée avec le client",
+      "Gespeicherten Entwurf mit dem Client teilen",
+      "Condividi il progetto salvato con il client",
+      "Compartir el diseño guardado con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_3196e2d28c5d44345ea481bc",
+      "披露模型提案候选",
+      "Disclose the model candidate",
+      "Partager la proposition du modèle avec le client",
+      "Modellvorschlag mit dem Client teilen",
+      "Condividi la proposta del modello con il client",
+      "Compartir la propuesta del modelo con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_873f6fa2df09f6f0370952da",
+      "披露模型原答",
+      "Disclose the original response",
+      "Partager la réponse originale avec le client",
+      "Originalantwort mit dem Client teilen",
+      "Condividi la risposta originale con il client",
+      "Compartir la respuesta original con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_35837c14aa765bf295ad5024",
+      "把下列模型候选保存为待确认方案",
+      "Save this candidate for selection",
+      "Enregistrer cette proposition pour la sélection",
+      "Diesen Vorschlag zur Auswahl speichern",
+      "Salva questa proposta per la selezione",
+      "Guardar esta propuesta para seleccionarla"
+    ],
+    [
+      "domain:project-source",
+      "/source_bc91366cc45904c9a2419980",
+      "更换基底提案",
+      "Change the base proposal",
+      "Modifier la proposition de base",
+      "Grundvorschlag ändern",
+      "Modifica la proposta di base",
+      "Cambiar la propuesta de base"
+    ],
+    [
+      "domain:project-source",
+      "/source_f12bd1baa66336871bd8eb42",
+      "更换分区来源",
+      "Change a section source",
+      "Changer la source d’une section",
+      "Quelle eines Abschnitts ändern",
+      "Cambia la fonte di una sezione",
+      "Cambiar la fuente de una sección"
+    ],
+    [
+      "domain:project-source",
+      "/source_cfd5522e23692fcc6061d037",
+      "保存分区锁定选择",
+      "Save the section lock",
+      "Enregistrer le verrouillage de la section",
+      "Abschnittssperre speichern",
+      "Salva il blocco della sezione",
+      "Guardar el bloqueo de la sección"
+    ],
+    [
+      "domain:project-source",
+      "/source_806e13b66bedf9aed88b7a95",
+      "保存混合说明",
+      "Save selection notes",
+      "Enregistrer les notes de sélection",
+      "Auswahlnotizen speichern",
+      "Salva le note sulla selezione",
+      "Guardar las notas de selección"
+    ],
+    [
+      "domain:project-source",
+      "/source_27b7a461a81f48beb1c5c17e",
+      "保存下列确认状态",
+      "Save this confirmation state",
+      "Enregistrer cet état de confirmation",
+      "Diesen Bestätigungsstatus speichern",
+      "Salva questo stato di conferma",
+      "Guardar este estado de confirmación"
+    ],
+    [
+      "domain:project-source",
+      "/source_ad92aa394268ff94c3629fa1",
+      "本机作者",
+      "Local author",
+      "Auteur local",
+      "Lokaler Autor",
+      "Autore locale",
+      "Autor local"
+    ],
+    [
+      "domain:project-source",
+      "/source_5b7df5fd6982f617bcba9149",
+      "公开旁观",
+      "Public spectator",
+      "Spectateur de la partie publique",
+      "Öffentlicher Zuschauer",
+      "Spettatore pubblico",
+      "Espectador público"
+    ],
+    [
+      "domain:project-source",
+      "/source_9bb8165ceec0315375c5b8d0",
+      "读取此席位的桌面",
+      "Read the tabletop for this seat",
+      "Lire la partie depuis cette place",
+      "Partie aus Sicht dieses Platzes lesen",
+      "Leggi la partita da questo posto",
+      "Leer la partida desde esta plaza"
+    ],
+    [
+      "domain:project-source",
+      "/source_f947cc7867197ee1ad27d7c7",
+      "配置指定席位",
+      "Configure the selected seat",
+      "Configurer la place sélectionnée",
+      "Ausgewählten Platz einrichten",
+      "Configura il posto selezionato",
+      "Configurar la plaza seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_a1ba3887ba8bc3d8b091ddcc",
+      "确认原生开团约定",
+      "Confirm the native opening agreement",
+      "Confirmer l’accord de début de partie dans l’application",
+      "Startvereinbarung in der App bestätigen",
+      "Conferma l’accordo iniziale nell’app",
+      "Confirmar el acuerdo de inicio en la aplicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_578768cdccdd50c6ec8bba81",
+      "进入指定场景",
+      "Open the selected scene",
+      "Ouvrir la scène sélectionnée",
+      "Ausgewählte Szene öffnen",
+      "Apri la scena selezionata",
+      "Abrir la escena seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_771be7fcaf9bee132843dbc5",
+      "披露此角色的当前车卡资料",
+      "Disclose this character’s current builder data",
+      "Partager avec le client les données actuelles de création du personnage",
+      "Aktuelle Daten zur Figurenerstellung mit dem Client teilen",
+      "Condividi con il client i dati attuali di creazione del personaggio",
+      "Compartir con el cliente los datos actuales de creación del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_aaafcdd4386b9faa6d336424",
+      "保存下列角色卡内容",
+      "Save the character card shown below",
+      "Enregistrer la fiche de personnage ci-dessous",
+      "Folgenden Charakterbogen speichern",
+      "Salva la scheda del personaggio seguente",
+      "Guardar la siguiente ficha de personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_f7f02f4521d0a91142395b87",
+      "按冻结规则使用角色成长点",
+      "Spend the character’s growth points under the frozen rules",
+      "Dépenser les points de progression du personnage selon les règles figées",
+      "Entwicklungspunkte der Figur nach den festgeschriebenen Regeln ausgeben",
+      "Spendi i punti crescita del personaggio secondo le regole fissate",
+      "Gastar los puntos de progreso del personaje según las reglas fijadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_714b5aedb8c2118a23900562",
+      "披露此席位可见的媒资槽位和请求",
+      "Disclose the media slots and requests visible to this seat",
+      "Partager avec le client les emplacements et demandes de médias visibles depuis cette place",
+      "Für diesen Platz sichtbare Medienplätze und Anfragen mit dem Client teilen",
+      "Condividi con il client gli spazi multimediali e le richieste visibili da questo posto",
+      "Compartir con el cliente los espacios y solicitudes de medios visibles desde esta plaza"
+    ],
+    [
+      "domain:project-source",
+      "/source_35fe9074f11b698e4c0c07ff",
+      "披露所选媒资槽位的原始图片",
+      "Disclose the original image for the selected media slot",
+      "Partager avec le client l’image originale de l’emplacement sélectionné",
+      "Originalbild des ausgewählten Medienplatzes mit dem Client teilen",
+      "Condividi con il client l’immagine originale dello spazio selezionato",
+      "Compartir con el cliente la imagen original del espacio seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_83c45fd721242e412cfd28fb",
+      "按冻结视觉设定生成此槽位图片",
+      "Generate an image for this slot under the frozen visual design",
+      "Générer une image pour cet emplacement selon les choix visuels figés",
+      "Bild für diesen Platz nach den festgelegten visuellen Vorgaben erzeugen",
+      "Genera un’immagine per questo spazio secondo il progetto visivo fissato",
+      "Generar una imagen para este espacio según el diseño visual fijado"
+    ],
+    [
+      "domain:project-source",
+      "/source_3f966c4dbe03ca4be3c60a5a",
+      "继续原图片请求",
+      "Resume the original image request",
+      "Reprendre la demande d’image initiale",
+      "Ursprüngliche Bildanfrage fortsetzen",
+      "Riprendi la richiesta di immagine originale",
+      "Reanudar la solicitud de imagen original"
+    ],
+    [
+      "domain:project-source",
+      "/source_31e20861f7da59c28a8d6004",
+      "重试失败的原图片请求",
+      "Retry the failed original image request",
+      "Réessayer la demande d’image initiale qui a échoué",
+      "Fehlgeschlagene ursprüngliche Bildanfrage wiederholen",
+      "Riprova la richiesta di immagine originale non riuscita",
+      "Reintentar la solicitud de imagen original fallida"
+    ],
+    [
+      "domain:project-source",
+      "/source_6bca973a4575fd42efc1c629",
+      "取消原图片请求",
+      "Cancel the original image request",
+      "Annuler la demande d’image initiale",
+      "Ursprüngliche Bildanfrage abbrechen",
+      "Annulla la richiesta di immagine originale",
+      "Cancelar la solicitud de imagen original"
+    ],
+    [
+      "domain:project-source",
+      "/source_2c286cc6993d4234dd4f498b",
+      "按冻结规则提交此行动",
+      "Submit the action under the frozen rules",
+      "Soumettre l’action selon les règles figées",
+      "Aktion nach den festgeschriebenen Regeln einreichen",
+      "Invia l’azione secondo le regole fissate",
+      "Enviar la acción según las reglas fijadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_c755706e6744961433d91681",
+      "记入本人回应",
+      "Record this seat’s response",
+      "Enregistrer la réponse de cette place",
+      "Antwort dieses Platzes aufzeichnen",
+      "Registra la risposta di questo posto",
+      "Registrar la respuesta de esta plaza"
+    ],
+    [
+      "domain:project-source",
+      "/source_12669eb28a1179495b7bc487",
+      "撤回并记录这项行动",
+      "Withdraw and record this action",
+      "Retirer et consigner cette action",
+      "Aktion zurückziehen und protokollieren",
+      "Ritira e registra questa azione",
+      "Retirar y registrar esta acción"
+    ],
+    [
+      "domain:project-source",
+      "/source_ad0e64fa06784554852d8481",
+      "延迟并记录这项行动",
+      "Defer and record this action",
+      "Reporter et consigner cette action",
+      "Aktion aufschieben und protokollieren",
+      "Rinvia e registra questa azione",
+      "Aplazar y registrar esta acción"
+    ],
+    [
+      "domain:project-source",
+      "/source_a43557bee1c83d4814e9a5fb",
+      "记录主持裁定打断",
+      "Record the host’s interruption",
+      "Consigner l’interruption décidée par l’hôte",
+      "Unterbrechung durch die Spielleitung protokollieren",
+      "Registra l’interruzione decisa da chi ospita",
+      "Registrar la interrupción decidida por el anfitrión"
+    ],
+    [
+      "domain:project-source",
+      "/source_64b9096e23697a3cc0d73b1f",
+      "确认指定后果",
+      "Choose the selected consequence",
+      "Confirmer la conséquence choisie",
+      "Ausgewählte Folge bestätigen",
+      "Conferma la conseguenza scelta",
+      "Confirmar la consecuencia elegida"
+    ],
+    [
+      "domain:project-source",
+      "/source_d33c4f4f575371ad0ec73718",
+      "一次提交下列行动后果",
+      "Commit the listed action consequences together",
+      "Valider ensemble les conséquences indiquées",
+      "Aufgeführte Aktionsfolgen gemeinsam übernehmen",
+      "Conferma insieme le conseguenze elencate",
+      "Confirmar juntas las consecuencias indicadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_9e456c736c6905cf8d3e8b55",
+      "向指定席位提出下列互斥后果",
+      "Offer the listed alternatives to the selected seat",
+      "Proposer les alternatives indiquées à la place choisie",
+      "Dem gewählten Platz die aufgeführten Alternativen anbieten",
+      "Proponi le alternative elencate al posto scelto",
+      "Ofrecer las alternativas indicadas a la plaza elegida"
+    ],
+    [
+      "domain:project-source",
+      "/source_0004d0e17713538f97d51e1f",
+      "提交真人叙述",
+      "Submit the human narration",
+      "Soumettre la narration rédigée par une personne",
+      "Von einer Person verfasste Erzählung einreichen",
+      "Invia la narrazione scritta da una persona",
+      "Enviar la narración escrita por una persona"
+    ],
+    [
+      "domain:project-source",
+      "/source_1b4eff1b04e2186d12017861",
+      "使用规则旁白",
+      "Use narration from the rule result",
+      "Utiliser la narration issue des règles",
+      "Erzählung aus dem Regelergebnis verwenden",
+      "Usa la narrazione ricavata dall’esito delle regole",
+      "Usar la narración derivada del resultado de las reglas"
+    ],
+    [
+      "domain:project-source",
+      "/source_e59c0557344dd4e569bf6c2e",
+      "按所选范围披露线索",
+      "Disclose the clue to the selected audience",
+      "Révéler l’indice au public choisi",
+      "Hinweis für die ausgewählte Gruppe freigeben",
+      "Rivela l’indizio ai destinatari scelti",
+      "Revelar la pista al público elegido"
+    ],
+    [
+      "domain:project-source",
+      "/source_5e76e51ecdf1157d8081057d",
+      "为已确认的队伍完成规则化休息",
+      "Complete the rules-defined party rest",
+      "Terminer le repos du groupe selon les règles",
+      "Gruppenrast nach den Regeln abschließen",
+      "Completa il riposo del gruppo secondo le regole",
+      "Completar el descanso del grupo según las reglas"
+    ],
+    [
+      "domain:project-source",
+      "/source_f6862a3dff03480f2dfad20f",
+      "宣布长期战役本场开始",
+      "Start this campaign session",
+      "Démarrer cette séance de campagne",
+      "Diese Kampagnensitzung starten",
+      "Avvia questa sessione della campagna",
+      "Iniciar esta sesión de campaña"
+    ],
+    [
+      "domain:project-source",
+      "/source_fe5ec981a5173ab83756f800",
+      "结束本场并保存下列公开回顾",
+      "Complete this session and save the public recap below",
+      "Terminer la séance et enregistrer le résumé public ci-dessous",
+      "Sitzung beenden und folgende öffentliche Zusammenfassung speichern",
+      "Termina la sessione e salva il riepilogo pubblico qui sotto",
+      "Terminar la sesión y guardar el siguiente resumen público"
+    ],
+    [
+      "domain:project-source",
+      "/source_0348f583210e83175af23243",
+      "调整下场的活动角色编组",
+      "Change the roster for the next session",
+      "Modifier la liste des participants à la prochaine séance",
+      "Teilnehmerliste für die nächste Sitzung ändern",
+      "Modifica i partecipanti alla prossima sessione",
+      "Cambiar los participantes de la próxima sesión"
+    ],
+    [
+      "domain:project-source",
+      "/source_7ec125624cd2959d7ea97339",
+      "激活当前发布的补充包",
+      "Activate a supplement for this release",
+      "Activer un supplément pour cette version",
+      "Erweiterung für diese Version aktivieren",
+      "Attiva un supplemento per questa versione",
+      "Activar un suplemento para esta versión"
+    ],
+    [
+      "domain:project-source",
+      "/source_3ed7ec88fe5508944a85a14b",
+      "提交世界引擎复审候选",
+      "Record a candidate for World Engine review",
+      "Consigner une proposition à examiner dans le moteur de monde",
+      "Vorschlag zur Prüfung in der Welt-Engine erfassen",
+      "Registra una proposta per la revisione nel motore del mondo",
+      "Registrar una propuesta para revisión en el motor de mundos"
+    ],
+    [
+      "domain:project-source",
+      "/source_10f0bcd5bfc3fa32e3e57e1f",
+      "确认所选世界候选的复审决定",
+      "Confirm the review decision for the selected world candidate",
+      "Confirmer la décision concernant la proposition de monde choisie",
+      "Entscheidung zum gewählten Weltvorschlag bestätigen",
+      "Conferma la decisione sulla proposta di mondo scelta",
+      "Confirmar la decisión sobre la propuesta de mundo elegida"
+    ],
+    [
+      "domain:project-source",
+      "/source_8484818b21b41779cc946878",
+      "冻结下一发布的续团计划",
+      "Record a continuation plan for the next release",
+      "Consigner un plan de poursuite pour la prochaine version",
+      "Fortsetzungsplan für die nächste Version festhalten",
+      "Registra un piano di continuazione per la prossima versione",
+      "Registrar un plan de continuación para la próxima versión"
+    ],
+    [
+      "domain:project-source",
+      "/source_8ba9fc74de21c26ad87340db",
+      "授予物品",
+      "Grant the item",
+      "Attribuer l’objet",
+      "Gegenstand gewähren",
+      "Assegna l’oggetto",
+      "Otorgar el objeto"
+    ],
+    [
+      "domain:project-source",
+      "/source_9c8cfed848f74670be36bb20",
+      "转移物品",
+      "Transfer the item",
+      "Transférer l’objet",
+      "Gegenstand übertragen",
+      "Trasferisci l’oggetto",
+      "Transferir el objeto"
+    ],
+    [
+      "domain:project-source",
+      "/source_af91f2aab828826e41aaa72f",
+      "使用一次",
+      "Use the item once",
+      "Utiliser l’objet une fois",
+      "Gegenstand einmal benutzen",
+      "Usa l’oggetto una volta",
+      "Usar el objeto una vez"
+    ],
+    [
+      "domain:project-source",
+      "/source_734d4c167eea4c730677653d",
+      "装备",
+      "Equip the item",
+      "Équiper l’objet",
+      "Gegenstand anlegen",
+      "Equipaggia l’oggetto",
+      "Equipar el objeto"
+    ],
+    [
+      "domain:project-source",
+      "/source_869c7a02bb8b86e1dd129582",
+      "卸下装备",
+      "Unequip the item",
+      "Déséquiper l’objet",
+      "Gegenstand ablegen",
+      "Rimuovi l’oggetto dall’equipaggiamento",
+      "Desequipar el objeto"
+    ],
+    [
+      "domain:project-source",
+      "/source_871246ba8cba25e979daaf2b",
+      "绑定物品",
+      "Attune to the item",
+      "S’harmoniser avec l’objet",
+      "Auf den Gegenstand einstimmen",
+      "Entra in sintonia con l’oggetto",
+      "Sintonizarse con el objeto"
+    ],
+    [
+      "domain:project-source",
+      "/source_feb3be8a56efdb951a2a0d71",
+      "修理一点耐久",
+      "Repair one point of durability",
+      "Restaurer un point de durabilité",
+      "Einen Haltbarkeitspunkt wiederherstellen",
+      "Ripristina un punto di durabilità",
+      "Restaurar un punto de durabilidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_d799eef35137228a043f1010",
+      "扣除一点耐久",
+      "Remove one point of durability",
+      "Retirer un point de durabilité",
+      "Einen Haltbarkeitspunkt abziehen",
+      "Sottrai un punto di durabilità",
+      "Quitar un punto de durabilidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_5d70eb0a344b9a35011c1d7e",
+      "移除整组物品",
+      "Remove the full stack",
+      "Retirer toute la pile",
+      "Ganzen Stapel entfernen",
+      "Rimuovi l’intera pila",
+      "Quitar toda la pila"
+    ],
+    [
+      "domain:project-source",
+      "/source_326b0606f3284c6c9c967c11",
+      "更新指定物品",
+      "Update the selected item",
+      "Mettre à jour l’objet choisi",
+      "Ausgewählten Gegenstand aktualisieren",
+      "Aggiorna l’oggetto selezionato",
+      "Actualizar el objeto elegido"
+    ],
+    [
+      "domain:project-source",
+      "/source_446b2ec381a738701b39ac0e",
+      "更新当前棋盘",
+      "Update the current tabletop",
+      "Mettre à jour la partie en cours",
+      "Aktuelle Partie aktualisieren",
+      "Aggiorna la partita in corso",
+      "Actualizar la partida actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_6d53e8d37f03705a98ecf856",
+      "使用安全暂停",
+      "Pause the tabletop",
+      "Mettre la partie en pause",
+      "Partie pausieren",
+      "Metti in pausa la partita",
+      "Pausar la partida"
+    ],
+    [
+      "domain:project-source",
+      "/source_3f8c223ba3944e58891a18af",
+      "从安全暂停恢复",
+      "Resume the tabletop",
+      "Reprendre la partie",
+      "Partie fortsetzen",
+      "Riprendi la partita",
+      "Reanudar la partida"
+    ],
+    [
+      "domain:project-source",
+      "/source_7bc25926eb33fbbb9b645aac",
+      "采用可达结局",
+      "Complete the available ending",
+      "Conclure avec la fin disponible",
+      "Verfügbares Ende abschließen",
+      "Completa il finale disponibile",
+      "Completar el final disponible"
+    ],
+    [
+      "domain:project-source",
+      "/source_f2d0c45b0604c8916a97119c",
+      "根据原生规则结果生成主持候选",
+      "Generate a narration candidate from the native rule result",
+      "Proposer une narration à partir du résultat des règles dans l’application",
+      "Erzählvorschlag aus dem Regelergebnis der App erstellen",
+      "Genera una proposta narrativa dall’esito delle regole nell’app",
+      "Generar una propuesta narrativa a partir del resultado de las reglas de la aplicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_12382470a7a9ef9f29ccbd13",
+      "披露指定主持候选",
+      "Disclose the selected narration candidate",
+      "Partager avec le client la proposition de narration choisie",
+      "Ausgewählten Erzählvorschlag mit dem Client teilen",
+      "Condividi la proposta narrativa scelta con il client",
+      "Compartir la propuesta narrativa elegida con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_6fe377a2924570c851a4092b",
+      "披露指定模型原答",
+      "Disclose the selected original model response",
+      "Partager avec le client la réponse originale du modèle choisie",
+      "Ausgewählte Originalantwort des Modells mit dem Client teilen",
+      "Condividi con il client la risposta originale selezionata del modello",
+      "Compartir con el cliente la respuesta original seleccionada del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_e6c851850b607ca94598d454",
+      "采用下列主持叙述",
+      "Adopt this narration",
+      "Adopter cette narration",
+      "Diese Erzählung übernehmen",
+      "Adotta questa narrazione",
+      "Adoptar esta narración"
+    ],
+    [
+      "domain:project-source",
+      "/source_beb345bc3658332542d0e2ec",
+      "退回下列主持候选",
+      "Reject this narration candidate",
+      "Rejeter cette proposition de narration",
+      "Diesen Erzählvorschlag ablehnen",
+      "Rifiuta questa proposta narrativa",
+      "Rechazar esta propuesta narrativa"
+    ],
+    [
+      "domain:project-source",
+      "/source_36d54543fb4af1874755f7b8",
+      "根据当前规则回执生成导演候选",
+      "Generate a director decision from the current rule receipt",
+      "Proposer une décision de mise en scène à partir du relevé de règles actuel",
+      "Regieentscheidung aus dem aktuellen Regelprotokoll ableiten",
+      "Genera una decisione di regia dal resoconto attuale delle regole",
+      "Generar una decisión de dirección a partir del registro actual de reglas"
+    ],
+    [
+      "domain:project-source",
+      "/source_5292eb0b85817c68804435d8",
+      "为本人席位生成私密指引",
+      "Generate private guidance for this seat",
+      "Générer des conseils privés pour cette place",
+      "Private Hinweise für diesen Platz erstellen",
+      "Genera indicazioni private per questo posto",
+      "Generar indicaciones privadas para esta plaza"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce36586a78f2af5673f41b96",
+      "为当前 NPC 生成行动候选",
+      "Generate an action candidate for the current NPC",
+      "Proposer une action pour le PNJ actuel",
+      "Aktion für den aktuellen NSC vorschlagen",
+      "Proponi un’azione per il PNG attuale",
+      "Proponer una acción para el PNJ actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_f04c6f15dc6f2637861bb8bd",
+      "为当前同伴生成行动候选",
+      "Generate an action candidate for the current companion",
+      "Proposer une action pour le compagnon actuel",
+      "Aktion für die aktuelle Begleitfigur vorschlagen",
+      "Proponi un’azione per il compagno attuale",
+      "Proponer una acción para el compañero actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_ea15099a9c0cd71c76150f55",
+      "披露下列决策候选",
+      "Disclose the selected decision candidate",
+      "Partager avec le client la proposition de décision choisie",
+      "Gewählten Entscheidungsvorschlag mit dem Client teilen",
+      "Condividi con il client la proposta di decisione scelta",
+      "Compartir la propuesta de decisión elegida con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_bd371d45ed5c46837ec872c3",
+      "披露指定决策的模型原答",
+      "Disclose the exact original decision response",
+      "Partager avec le client la réponse originale du modèle pour cette décision",
+      "Originalantwort des Modells zu dieser Entscheidung mit dem Client teilen",
+      "Condividi con il client la risposta originale del modello per questa decisione",
+      "Compartir con el cliente la respuesta original del modelo para esta decisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_e03dbf964a32c9919c312529",
+      "采用下列决策候选",
+      "Adopt the decision shown below",
+      "Adopter la décision ci-dessous",
+      "Folgende Entscheidung übernehmen",
+      "Adotta la decisione seguente",
+      "Adoptar la siguiente decisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_6c4b38417b025ed2ee10b554",
+      "退回下列决策候选",
+      "Reject the decision shown below",
+      "Rejeter la décision ci-dessous",
+      "Folgende Entscheidung ablehnen",
+      "Rifiuta la decisione seguente",
+      "Rechazar la siguiente decisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_1f6178ea5ad9d31c80abe7ee",
+      "披露续团迁移计划",
+      "Disclose the continuation plan",
+      "Partager avec le client le plan de migration pour poursuivre la partie",
+      "Migrationsplan zur Fortsetzung mit dem Client teilen",
+      "Condividi con il client il piano di migrazione per continuare la partita",
+      "Compartir con el cliente el plan de migración para continuar la partida"
+    ],
+    [
+      "domain:project-source",
+      "/source_e49188e40bd73ec57f1135a5",
+      "确认迁移计划并创建独立存档",
+      "Confirm the plan and create an independent save",
+      "Confirmer la migration et créer une sauvegarde indépendante",
+      "Migrationsplan bestätigen und eigenen Spielstand erstellen",
+      "Conferma il piano di migrazione e crea un salvataggio indipendente",
+      "Confirmar el plan de migración y crear una partida guardada independiente"
+    ],
+    [
+      "domain:project-source",
+      "/source_6e72874ed5212c4d580716dc",
+      "仅自己与主持可见",
+      "Visible only to you and the host",
+      "Visible uniquement par vous et l’hôte",
+      "Nur für Sie und die Spielleitung sichtbar",
+      "Visibile solo a te e a chi ospita la partita",
+      "Visible solo para ti y el anfitrión"
+    ],
+    [
+      "domain:project-source",
+      "/source_f60a8f3b5590b89c39032f5f",
+      "仅指定玩家和主持可见",
+      "Visible to the selected player and the host",
+      "Visible uniquement par le joueur choisi et l’hôte",
+      "Nur für den gewählten Spieler und die Spielleitung sichtbar",
+      "Visibile solo al giocatore scelto e a chi ospita la partita",
+      "Visible solo para el jugador elegido y el anfitrión"
+    ],
+    [
+      "domain:project-source",
+      "/source_0c539ece727d83e48a215776",
+      "全队可见",
+      "Visible to the party",
+      "Visible par tout le groupe",
+      "Für die ganze Gruppe sichtbar",
+      "Visibile a tutto il gruppo",
+      "Visible para todo el grupo"
+    ],
+    [
+      "domain:project-source",
+      "/source_312809a248ac997516bc7019",
+      "扩展",
+      "Expand",
+      "Développer",
+      "Erweitern",
+      "Espandi",
+      "Ampliar"
+    ],
+    [
+      "domain:project-source",
+      "/source_79f96fc8c1d719768808982d",
+      "重写",
+      "Rewrite",
+      "Réécrire",
+      "Umschreiben",
+      "Riscrivi",
+      "Reescribir"
+    ],
+    [
+      "domain:project-source",
+      "/source_f7784012e897b531d004a7c4",
+      "润色",
+      "Polish",
+      "Peaufiner",
+      "Überarbeiten",
+      "Rifinisci",
+      "Pulir"
+    ],
+    [
+      "domain:project-source",
+      "/source_dc05d0db78fb1ad51a4751d8",
+      "角色",
+      "Character",
+      "Personnage",
+      "Figur",
+      "Personaggio",
+      "Personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_f26d7488b31d60e97c6f3e50",
+      "地点",
+      "Location",
+      "Lieu",
+      "Ort",
+      "Luogo",
+      "Lugar"
+    ],
+    [
+      "domain:project-source",
+      "/source_d59f2754b721ab9a45789115",
+      "词条",
+      "Codex entry",
+      "Entrée du codex",
+      "Kodexeintrag",
+      "Voce del codex",
+      "Entrada del códice"
+    ],
+    [
+      "domain:project-source",
+      "/source_5aea742a11943b953aa5d6fb",
+      "新增节点",
+      "Add node",
+      "Ajouter un nœud",
+      "Knoten hinzufügen",
+      "Aggiungi nodo",
+      "Añadir nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_689f82e96eeaa6925ea34d0b",
+      "修改大纲",
+      "Edit outline",
+      "Modifier le plan",
+      "Gliederung bearbeiten",
+      "Modifica la scaletta",
+      "Editar el esquema"
+    ],
+    [
+      "domain:project-source",
+      "/source_996e811debd0a9d797baf71e",
+      "移动章节",
+      "Move chapter",
+      "Déplacer le chapitre",
+      "Kapitel verschieben",
+      "Sposta il capitolo",
+      "Mover el capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_0088fe6355753ebee865f79a",
+      "调整同级顺序",
+      "Reorder siblings",
+      "Réordonner les éléments de même niveau",
+      "Reihenfolge auf gleicher Ebene ändern",
+      "Riordina gli elementi dello stesso livello",
+      "Reordenar elementos del mismo nivel"
+    ],
+    [
+      "domain:project-source",
+      "/source_ec8198f87bafde36fd2fd55f",
+      "删除节点及其下级内容",
+      "Remove node and its descendants",
+      "Supprimer le nœud et tous ses descendants",
+      "Knoten und alle untergeordneten Inhalte löschen",
+      "Elimina il nodo e tutti i suoi discendenti",
+      "Eliminar el nodo y todos sus descendientes"
+    ],
+    [
+      "domain:project-source",
+      "/source_1b7846e650dd3572e2977217",
+      "清空本卷章节",
+      "Clear chapters in this volume",
+      "Supprimer tous les chapitres de ce tome",
+      "Alle Kapitel dieses Bandes löschen",
+      "Elimina tutti i capitoli di questo volume",
+      "Borrar todos los capítulos de este volumen"
+    ],
+    [
+      "domain:project-source",
+      "/source_4625e09fb88ce1623f96067f",
+      "新增场景",
+      "Add scene",
+      "Ajouter une scène",
+      "Szene hinzufügen",
+      "Aggiungi scena",
+      "Añadir escena"
+    ],
+    [
+      "domain:project-source",
+      "/source_416f3ff63209a5aaed44a167",
+      "删除场景",
+      "Remove scene",
+      "Supprimer la scène",
+      "Szene löschen",
+      "Elimina scena",
+      "Eliminar escena"
+    ],
+    [
+      "domain:project-source",
+      "/source_2527bec7cb799dc74ea80326",
+      "确认开始写作",
+      "Authorize drafting",
+      "Autoriser la rédaction",
+      "Schreiben freigeben",
+      "Autorizza la stesura",
+      "Autorizar la redacción"
+    ],
+    [
+      "domain:project-source",
+      "/source_6a42934d7594f9bf5c7c7f07",
+      "确认继续写作",
+      "Authorize continuation",
+      "Autoriser la poursuite de la rédaction",
+      "Fortsetzung des Schreibens freigeben",
+      "Autorizza la continuazione",
+      "Autorizar la continuación"
+    ],
+    [
+      "domain:project-source",
+      "/source_885ab86cffe7d1a704eff6f1",
+      "确认披露初稿原件",
+      "Disclose draft evidence",
+      "Partager avec le client les pièces originales du brouillon",
+      "Originalbelege des Entwurfs mit dem Client teilen",
+      "Condividi con il client le prove originali della bozza",
+      "Compartir con el cliente los originales del borrador"
+    ],
+    [
+      "domain:project-source",
+      "/source_5740780dc2e9681fb12a1fd6",
+      "确认初稿任务操作",
+      "Confirm draft action",
+      "Confirmer l’action sur le brouillon",
+      "Aktion für den Entwurf bestätigen",
+      "Conferma l’azione sulla bozza",
+      "Confirmar la acción sobre el borrador"
+    ],
+    [
+      "domain:project-source",
+      "/source_28a0454a170910546df77b67",
+      "确认采纳为新卷",
+      "Adopt as a new volume",
+      "Adopter comme nouveau tome",
+      "Als neuen Band übernehmen",
+      "Adotta come nuovo volume",
+      "Adoptar como volumen nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_5f86fe9101da688119fe52f7",
+      "确认开始写全书",
+      "Authorize full-book drafting",
+      "Autoriser la rédaction du livre entier",
+      "Schreiben des gesamten Buches freigeben",
+      "Autorizza la stesura dell’intero libro",
+      "Autorizar la redacción del libro completo"
+    ],
+    [
+      "domain:project-source",
+      "/source_06465b83b55907a8e5cf1b9c",
+      "确认继续写全书",
+      "Continue the full-book draft",
+      "Poursuivre la rédaction du livre entier",
+      "Entwurf des gesamten Buches fortsetzen",
+      "Continua la stesura dell’intero libro",
+      "Continuar el borrador del libro completo"
+    ],
+    [
+      "domain:project-source",
+      "/source_3be05edd3b210cab053bdf4e",
+      "确认披露全书原件",
+      "Disclose full-book evidence",
+      "Partager avec le client les pièces originales du livre entier",
+      "Originalbelege des gesamten Buches mit dem Client teilen",
+      "Condividi con il client le prove originali dell’intero libro",
+      "Compartir con el cliente los originales del libro completo"
+    ],
+    [
+      "domain:project-source",
+      "/source_1e42e5a1dead604c02ab79a7",
+      "确认全书任务操作",
+      "Confirm full-book action",
+      "Confirmer l’action sur le livre entier",
+      "Aktion für das gesamte Buch bestätigen",
+      "Conferma l’azione sull’intero libro",
+      "Confirmar la acción sobre el libro completo"
+    ],
+    [
+      "domain:project-source",
+      "/source_0512f3347bdfa4f23e869121",
+      "确认采纳全书",
+      "Adopt the full-book draft",
+      "Adopter le brouillon du livre entier",
+      "Gesamten Buchentwurf übernehmen",
+      "Adotta la bozza dell’intero libro",
+      "Adoptar el borrador del libro completo"
+    ],
+    [
+      "domain:project-source",
+      "/source_eb70a08bfaee3b3d1e0f58e0",
+      "确认披露会谈原件",
+      "Disclose conversation record",
+      "Partager avec le client l’historique de la conversation",
+      "Gesprächsprotokoll mit dem Client teilen",
+      "Condividi il registro della conversazione con il client",
+      "Compartir el registro de la conversación con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_81de08981c7140bb7201c962",
+      "确认语音操作",
+      "Confirm voice action",
+      "Confirmer l’action vocale",
+      "Sprachaktion bestätigen",
+      "Conferma l’azione vocale",
+      "Confirmar la acción de voz"
+    ],
+    [
+      "domain:project-source",
+      "/source_c10c783cd3aadc2b95f5a86e",
+      "共享本次识别文字",
+      "Share this transcript",
+      "Partager cette transcription",
+      "Dieses Transkript teilen",
+      "Condividi questa trascrizione",
+      "Compartir esta transcripción"
+    ],
+    [
+      "domain:project-source",
+      "/source_b2a234cd4ac1d62f2661008c",
+      "确认发送会谈请求",
+      "Send conversation request",
+      "Envoyer la demande de conversation",
+      "Gesprächsanfrage senden",
+      "Invia la richiesta di conversazione",
+      "Enviar la solicitud de conversación"
+    ],
+    [
+      "domain:project-source",
+      "/source_f30b9311cddcd3b6f52e4a92",
+      "确认保存需求摘要",
+      "Save the requirements summary",
+      "Enregistrer le résumé des exigences",
+      "Zusammenfassung der Anforderungen speichern",
+      "Salva il riepilogo dei requisiti",
+      "Guardar el resumen de requisitos"
+    ],
+    [
+      "domain:project-source",
+      "/source_45e01607366105161ea9d5bf",
+      "确认计划并开始",
+      "Approve and start the plan",
+      "Approuver et démarrer le plan",
+      "Plan bestätigen und starten",
+      "Approva e avvia il piano",
+      "Aprobar e iniciar el plan"
+    ],
+    [
+      "domain:project-source",
+      "/source_fb6886d0878510f852d5770a",
+      "确认停止当前请求",
+      "Stop the current request",
+      "Arrêter la demande en cours",
+      "Aktuelle Anfrage stoppen",
+      "Interrompi la richiesta in corso",
+      "Detener la solicitud actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_be78be44a27c3d59105ba0c3",
+      "确认继续原执行",
+      "Continue the original run",
+      "Reprendre l’exécution initiale",
+      "Ursprünglichen Lauf fortsetzen",
+      "Riprendi l’esecuzione originale",
+      "Reanudar la ejecución original"
+    ],
+    [
+      "domain:project-source",
+      "/source_cc6059dda5e4e0d5005a38aa",
+      "本步完成后暂停",
+      "Pause after the current step",
+      "Suspendre après l’étape en cours",
+      "Nach diesem Schritt pausieren",
+      "Metti in pausa dopo questo passaggio",
+      "Pausar tras el paso actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_6a428da7f645a79509cde683",
+      "停止等待当前请求",
+      "Stop waiting for the current request",
+      "Cesser d’attendre la réponse à la demande en cours",
+      "Nicht länger auf die aktuelle Anfrage warten",
+      "Smetti di attendere la richiesta corrente",
+      "Dejar de esperar la solicitud actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_9d56c951ff578154e2f82b68",
+      "结束初稿任务",
+      "End the draft",
+      "Terminer la tâche de rédaction",
+      "Entwurfsaufgabe beenden",
+      "Termina l’attività di stesura",
+      "Finalizar la tarea de redacción"
+    ],
+    [
+      "domain:project-source",
+      "/source_21033f7c9d8f63ecbdc83b67",
+      "章纲模型",
+      "Outline model",
+      "Modèle du plan des chapitres",
+      "Modell für die Kapitelgliederung",
+      "Modello per la scaletta dei capitoli",
+      "Modelo del esquema de capítulos"
+    ],
+    [
+      "domain:project-source",
+      "/source_a02131a4bf001e4f03a5e1b4",
+      "正文模型",
+      "Prose model",
+      "Modèle de rédaction",
+      "Modell für den Erzähltext",
+      "Modello per il testo narrativo",
+      "Modelo de redacción"
+    ],
+    [
+      "domain:project-source",
+      "/source_0cd713c9123d761745e02feb",
+      "全书设定",
+      "Book foundation",
+      "Fondements du livre",
+      "Grundlagen des Buches",
+      "Fondamenti del libro",
+      "Bases del libro"
+    ],
+    [
+      "domain:project-source",
+      "/source_f027d599106c796a36908493",
+      "全书卷纲",
+      "Volume plan",
+      "Plan des tomes",
+      "Bandgliederung",
+      "Piano dei volumi",
+      "Plan de volúmenes"
+    ],
+    [
+      "domain:project-source",
+      "/source_4f88b2ff9f2b46fd548d1f0e",
+      "卷内章纲和细纲",
+      "Chapter and scene outlines",
+      "Plans des chapitres et des scènes",
+      "Kapitel- und Szenengliederungen",
+      "Scalette dei capitoli e delle scene",
+      "Esquemas de capítulos y escenas"
+    ],
+    [
+      "domain:project-source",
+      "/source_9274707214c93de23d1c85bf",
+      "逐章正文",
+      "Chapter prose",
+      "Texte des chapitres",
+      "Kapiteltext",
+      "Testo dei capitoli",
+      "Texto de los capítulos"
+    ],
+    [
+      "domain:project-source",
+      "/source_1cf9a7396f0472d275a31c85",
+      "章节交接",
+      "Chapter handoffs",
+      "Transitions entre chapitres",
+      "Kapitelübergaben",
+      "Passaggi tra capitoli",
+      "Enlaces entre capítulos"
+    ],
+    [
+      "domain:project-source",
+      "/source_7753cd30dd9a8bec9e4882d3",
+      "会谈与作品概况",
+      "Conversation and Work overview",
+      "Conversation et aperçu de l’œuvre",
+      "Gespräch und Werkübersicht",
+      "Conversazione e panoramica dell’opera",
+      "Conversación y resumen de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_5fe0576d381dde2efb8c0ceb",
+      "世界观",
+      "Worldview",
+      "Univers",
+      "Weltkonzept",
+      "Ambientazione",
+      "Ambientación"
+    ],
+    [
+      "domain:project-source",
+      "/source_378a060168c110528a26b733",
+      "角色资料",
+      "Characters",
+      "Fiches de personnages",
+      "Figurenprofile",
+      "Schede dei personaggi",
+      "Fichas de personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_a4a58c9540e37de957ee30d4",
+      "故事核心",
+      "Story core",
+      "Cœur de l’histoire",
+      "Kern der Geschichte",
+      "Nucleo della storia",
+      "Núcleo de la historia"
+    ],
+    [
+      "domain:project-source",
+      "/source_13b8064b78d430a9ae0b63bc",
+      "确认保存候选修改",
+      "Save the candidate revision",
+      "Enregistrer la proposition révisée",
+      "Überarbeiteten Vorschlag speichern",
+      "Salva la proposta modificata",
+      "Guardar la propuesta revisada"
+    ],
+    [
+      "domain:project-source",
+      "/source_727156ab0dd927c2af1d85de",
+      "确认采纳候选",
+      "Adopt the candidate",
+      "Adopter la proposition",
+      "Vorschlag übernehmen",
+      "Adotta la proposta",
+      "Adoptar la propuesta"
+    ],
+    [
+      "domain:project-source",
+      "/source_263ab8e31da0d660626fdd1b",
+      "确认拒绝候选",
+      "Reject the candidate",
+      "Rejeter la proposition",
+      "Vorschlag ablehnen",
+      "Rifiuta la proposta",
+      "Rechazar la propuesta"
+    ],
+    [
+      "domain:project-source",
+      "/source_8a3aa1bb105094c9effafa12",
+      "富文本",
+      "Rich text",
+      "Texte enrichi",
+      "Rich-Text",
+      "Testo formattato",
+      "Texto enriquecido"
+    ],
+    [
+      "domain:project-source",
+      "/source_61bb35fe5bf6412c42ec762d",
+      "实时预览",
+      "Live preview",
+      "Aperçu en direct",
+      "Live-Vorschau",
+      "Anteprima in tempo reale",
+      "Vista previa en directo"
+    ],
+    [
+      "domain:project-source",
+      "/source_3bb1fb1b2619641ee57a7574",
+      "Markdown 源码",
+      "Markdown source",
+      "Source Markdown",
+      "Markdown-Quelltext",
+      "Sorgente Markdown",
+      "Código Markdown"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e42d1b16393d76a3cfcc9f0",
+      "生成正文",
+      "Generate prose",
+      "Générer le texte",
+      "Erzähltext erstellen",
+      "Genera il testo narrativo",
+      "Generar el texto narrativo"
+    ],
+    [
+      "domain:project-source",
+      "/source_a8801067049db1f48e42b97b",
+      "续写正文",
+      "Continue prose",
+      "Poursuivre la rédaction",
+      "Erzähltext fortsetzen",
+      "Continua il testo narrativo",
+      "Continuar el texto narrativo"
+    ],
+    [
+      "domain:project-source",
+      "/source_95a4cb58410974fdace37a94",
+      "评审基础材料",
+      "Review materials",
+      "Examiner les documents de référence",
+      "Grundlagen prüfen",
+      "Esamina i materiali di base",
+      "Revisar los materiales de base"
+    ],
+    [
+      "domain:project-source",
+      "/source_5123f175f574d8cbf7b465a0",
+      "将光标移到章首",
+      "Move the caret to the start of the chapter",
+      "Placer le curseur au début du chapitre",
+      "Cursor an den Kapitelanfang setzen",
+      "Sposta il cursore all’inizio del capitolo",
+      "Mover el cursor al inicio del capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_a6e5b560a655f4ef6219b807",
+      "将光标移到章末",
+      "Move the caret to the end of the chapter",
+      "Placer le curseur à la fin du chapitre",
+      "Cursor ans Kapitelende setzen",
+      "Sposta il cursore alla fine del capitolo",
+      "Mover el cursor al final del capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_b159243f17f83f63af28c25a",
+      "将光标移到这段文字前",
+      "Move the caret before this quote",
+      "Placer le curseur avant cet extrait",
+      "Cursor vor diese Textstelle setzen",
+      "Sposta il cursore prima di questo brano",
+      "Mover el cursor antes de este fragmento"
+    ],
+    [
+      "domain:project-source",
+      "/source_754d8b6d0b12ac75b0ede899",
+      "将光标移到这段文字后",
+      "Move the caret after this quote",
+      "Placer le curseur après cet extrait",
+      "Cursor hinter diese Textstelle setzen",
+      "Sposta il cursore dopo questo brano",
+      "Mover el cursor después de este fragmento"
+    ],
+    [
+      "domain:project-source",
+      "/source_590bd2f5ac2e642e40bc6781",
+      "选择下方标出的文字",
+      "Select the marked text below",
+      "Sélectionner le texte indiqué ci-dessous",
+      "Unten markierten Text auswählen",
+      "Seleziona il testo indicato qui sotto",
+      "Seleccionar el texto marcado a continuación"
+    ],
+    [
+      "domain:project-source",
+      "/source_afce0b635d5821dc41748075",
+      "切换加粗",
+      "Toggle bold",
+      "Activer ou désactiver le gras",
+      "Fettdruck umschalten",
+      "Attiva o disattiva il grassetto",
+      "Alternar negrita"
+    ],
+    [
+      "domain:project-source",
+      "/source_2b30305ffeb5661e3e344836",
+      "切换斜体",
+      "Toggle italic",
+      "Activer ou désactiver l’italique",
+      "Kursivschrift umschalten",
+      "Attiva o disattiva il corsivo",
+      "Alternar cursiva"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e0f4faec83607c0b6b90843",
+      "切换删除线",
+      "Toggle strikethrough",
+      "Barrer ou rétablir le texte",
+      "Durchstreichen umschalten",
+      "Attiva o disattiva il barrato",
+      "Alternar tachado"
+    ],
+    [
+      "domain:project-source",
+      "/source_2fe0e3a311fbbaed9c02062d",
+      "切换行内代码",
+      "Toggle inline code",
+      "Activer ou désactiver le code en ligne",
+      "Inline-Code umschalten",
+      "Attiva o disattiva il codice in linea",
+      "Alternar código en línea"
+    ],
+    [
+      "domain:project-source",
+      "/source_97326cb503019648fc7f89ab",
+      "设为普通段落",
+      "Set as paragraph",
+      "Convertir en paragraphe normal",
+      "Als normalen Absatz formatieren",
+      "Imposta come paragrafo normale",
+      "Convertir en párrafo normal"
+    ],
+    [
+      "domain:project-source",
+      "/source_a003b408d0a420d5f7505c29",
+      "切换标题级别",
+      "Toggle heading level",
+      "Changer le niveau de titre",
+      "Überschriftenebene wechseln",
+      "Cambia livello del titolo",
+      "Cambiar el nivel de encabezado"
+    ],
+    [
+      "domain:project-source",
+      "/source_b9b6532492aece6adcfc2886",
+      "切换无序列表",
+      "Toggle bulleted list",
+      "Activer ou désactiver la liste à puces",
+      "Aufzählung umschalten",
+      "Attiva o disattiva l’elenco puntato",
+      "Alternar lista con viñetas"
+    ],
+    [
+      "domain:project-source",
+      "/source_a7ecd7db12f1621db06aff78",
+      "切换有序列表",
+      "Toggle numbered list",
+      "Activer ou désactiver la liste numérotée",
+      "Nummerierte Liste umschalten",
+      "Attiva o disattiva l’elenco numerato",
+      "Alternar lista numerada"
+    ],
+    [
+      "domain:project-source",
+      "/source_1a8c093d8e6853b0ced5e6f3",
+      "切换引用",
+      "Toggle block quote",
+      "Activer ou désactiver le bloc de citation",
+      "Blockzitat umschalten",
+      "Attiva o disattiva il blocco citazione",
+      "Alternar bloque de cita"
+    ],
+    [
+      "domain:project-source",
+      "/source_8fcf87269e4a31311c6e1376",
+      "切换代码块",
+      "Toggle code block",
+      "Activer ou désactiver le bloc de code",
+      "Codeblock umschalten",
+      "Attiva o disattiva il blocco di codice",
+      "Alternar bloque de código"
+    ],
+    [
+      "domain:project-source",
+      "/source_c9d0c15cb33a56932aea7738",
+      "插入分割线",
+      "Insert divider",
+      "Insérer un séparateur",
+      "Trennlinie einfügen",
+      "Inserisci separatore",
+      "Insertar separador"
+    ],
+    [
+      "domain:project-source",
+      "/source_24609081957c5cb104b4dc39",
+      "插入段内换行",
+      "Insert line break",
+      "Insérer un saut de ligne",
+      "Zeilenumbruch einfügen",
+      "Inserisci interruzione di riga",
+      "Insertar salto de línea"
+    ],
+    [
+      "domain:project-source",
+      "/source_d460f7be4da413302ed04b28",
+      "增加列表缩进",
+      "Indent list item",
+      "Augmenter le retrait de l’élément",
+      "Listeneintrag einrücken",
+      "Aumenta il rientro della voce",
+      "Aumentar la sangría del elemento"
+    ],
+    [
+      "domain:project-source",
+      "/source_5d3f6d88260ce523aea2a534",
+      "减少列表缩进",
+      "Outdent list item",
+      "Réduire le retrait de l’élément",
+      "Listeneintrag ausrücken",
+      "Riduci il rientro della voce",
+      "Reducir la sangría del elemento"
+    ],
+    [
+      "domain:project-source",
+      "/source_e934475a22771b45ea4509db",
+      "字色",
+      "Text color",
+      "Couleur du texte",
+      "Textfarbe",
+      "Colore del testo",
+      "Color del texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_cdb1f7fb74640817d05e0f37",
+      "文字背景色",
+      "Text background color",
+      "Couleur de fond du texte",
+      "Texthintergrundfarbe",
+      "Colore di sfondo del testo",
+      "Color de fondo del texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_33fa9ca2dc205ecfdeb2fa15",
+      "候选原图",
+      "Original candidate image",
+      "Image originale proposée",
+      "Originalbild des Vorschlags",
+      "Immagine originale proposta",
+      "Imagen original propuesta"
+    ],
+    [
+      "domain:project-source",
+      "/source_a4b6796dc53b6d99063b06ae",
+      "封面草稿",
+      "Cover brief",
+      "Ébauche de couverture",
+      "Coverentwurf",
+      "Bozza di copertina",
+      "Borrador de portada"
+    ],
+    [
+      "domain:project-source",
+      "/source_6a8a323960b0dd92491c0dca",
+      "保存的服务响应原文",
+      "Retained provider response",
+      "Réponse originale conservée du fournisseur",
+      "Gespeicherte Originalantwort des Anbieters",
+      "Risposta originale conservata del fornitore",
+      "Respuesta original guardada del proveedor"
+    ],
+    [
+      "domain:project-source",
+      "/source_ebe41ac8ab55c3cee33ff61b",
+      "服务响应凭据",
+      "Provider response receipt",
+      "Justificatif de réponse du fournisseur",
+      "Antwortbeleg des Anbieters",
+      "Ricevuta della risposta del fornitore",
+      "Comprobante de respuesta del proveedor"
+    ],
+    [
+      "domain:project-source",
+      "/source_b84fff8cc14db30e765f1577",
+      "实际输入清单",
+      "Input manifest",
+      "Liste des entrées utilisées",
+      "Liste der verwendeten Eingaben",
+      "Elenco degli input utilizzati",
+      "Lista de entradas utilizadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_ad34970014f4832fdcbdbc44",
+      "从正文提取地点",
+      "Extract locations from manuscript",
+      "Extraire les lieux du manuscrit",
+      "Orte aus dem Manuskript extrahieren",
+      "Estrai i luoghi dal manoscritto",
+      "Extraer lugares del manuscrito"
+    ],
+    [
+      "domain:project-source",
+      "/source_f8901a0b3b5bd07d6a1d6f8e",
+      "继续原检查点",
+      "Resume the original checkpoint",
+      "Reprendre au point de contrôle initial",
+      "Am ursprünglichen Prüfpunkt fortsetzen",
+      "Riprendi dal punto di controllo originale",
+      "Reanudar desde el punto de control original"
+    ],
+    [
+      "domain:project-source",
+      "/source_170f9b1a4c46ae253da7b602",
+      "披露地点候选",
+      "Disclose location candidates",
+      "Partager les lieux proposés avec le client",
+      "Ortsvorschläge mit dem Client teilen",
+      "Condividi con il client i luoghi proposti",
+      "Compartir los lugares propuestos con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_f28e9b644bde9c3a180456e0",
+      "披露模型原答",
+      "Disclose the original model reply",
+      "Partager avec le client la réponse originale du modèle",
+      "Originalantwort des Modells mit dem Client teilen",
+      "Condividi con il client la risposta originale del modello",
+      "Compartir la respuesta original del modelo con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_49c745b3e0ceb9ca9686e5ee",
+      "采纳选中的地点",
+      "Adopt the selected locations",
+      "Adopter les lieux sélectionnés",
+      "Ausgewählte Orte übernehmen",
+      "Adotta i luoghi selezionati",
+      "Adoptar los lugares seleccionados"
+    ],
+    [
+      "domain:project-source",
+      "/source_040759f2019f2d64339b6a28",
+      "拒绝本次地点候选",
+      "Reject these location candidates",
+      "Rejeter ces propositions de lieux",
+      "Diese Ortsvorschläge ablehnen",
+      "Rifiuta questi luoghi proposti",
+      "Rechazar estos lugares propuestos"
+    ],
+    [
+      "domain:project-source",
+      "/source_a23ccda4b2552363044138bb",
+      "结束本次提取",
+      "End this extraction",
+      "Terminer cette extraction",
+      "Diese Extraktion beenden",
+      "Termina questa estrazione",
+      "Finalizar esta extracción"
+    ],
+    [
+      "domain:project-source",
+      "/source_f82e043e29f986a369f6d43d",
+      "披露词条",
+      "Disclose entry",
+      "Partager l’entrée avec le client",
+      "Eintrag mit dem Client teilen",
+      "Condividi la voce con il client",
+      "Compartir la entrada con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_2c470bcbcdc2cb7217b83bb4",
+      "新增词条",
+      "Add entry",
+      "Ajouter une entrée",
+      "Eintrag hinzufügen",
+      "Aggiungi voce",
+      "Añadir entrada"
+    ],
+    [
+      "domain:project-source",
+      "/source_649ef5b880add2e3ebbb2782",
+      "保存词条",
+      "Save entry",
+      "Enregistrer l’entrée",
+      "Eintrag speichern",
+      "Salva voce",
+      "Guardar entrada"
+    ],
+    [
+      "domain:project-source",
+      "/source_3019a848b7bcfdbd10fe8c97",
+      "删除词条",
+      "Remove entry",
+      "Supprimer l’entrée",
+      "Eintrag löschen",
+      "Elimina voce",
+      "Eliminar entrada"
+    ],
+    [
+      "domain:project-source",
+      "/source_963dfcb8b79e86bbfcd85568",
+      "披露分类原件",
+      "Disclose category",
+      "Partager la catégorie originale avec le client",
+      "Originalkategorie mit dem Client teilen",
+      "Condividi la categoria originale con il client",
+      "Compartir la categoría original con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_5a2668a1d84946998d2da686",
+      "新增分类",
+      "Add category",
+      "Ajouter une catégorie",
+      "Kategorie hinzufügen",
+      "Aggiungi categoria",
+      "Añadir categoría"
+    ],
+    [
+      "domain:project-source",
+      "/source_2077702228b363ff52e134a0",
+      "保存分类",
+      "Save category",
+      "Enregistrer la catégorie",
+      "Kategorie speichern",
+      "Salva categoria",
+      "Guardar categoría"
+    ],
+    [
+      "domain:project-source",
+      "/source_ae2d70d8a5fe636c2adc81d2",
+      "删除分类及下属内容",
+      "Remove category and its contents",
+      "Supprimer la catégorie et son contenu",
+      "Kategorie samt Inhalt löschen",
+      "Elimina la categoria e il suo contenuto",
+      "Eliminar la categoría y su contenido"
+    ],
+    [
+      "domain:project-source",
+      "/source_d86ac052ee4168ecd41153f9",
+      "自然环境",
+      "Natural environment",
+      "Environnement naturel",
+      "Natürliche Umwelt",
+      "Ambiente naturale",
+      "Entorno natural"
+    ],
+    [
+      "domain:project-source",
+      "/source_62fb003344f00cbc5e115aa8",
+      "人文环境",
+      "Society",
+      "Société",
+      "Gesellschaft",
+      "Società",
+      "Sociedad"
+    ],
+    [
+      "domain:project-source",
+      "/source_a6bb2afb4c35f73e38beaffe",
+      "世界起源",
+      "World origins",
+      "Origines du monde",
+      "Ursprünge der Welt",
+      "Origini del mondo",
+      "Orígenes del mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_682a2b21776c75512e811723",
+      "生成候选",
+      "Generate candidates",
+      "Générer des propositions",
+      "Vorschläge erstellen",
+      "Genera proposte",
+      "Generar propuestas"
+    ],
+    [
+      "domain:project-source",
+      "/source_9ddd3f3fe65473d51198fd45",
+      "恢复原任务",
+      "Resume original run",
+      "Reprendre l’exécution initiale",
+      "Ursprünglichen Lauf fortsetzen",
+      "Riprendi l’esecuzione originale",
+      "Reanudar la ejecución original"
+    ],
+    [
+      "domain:project-source",
+      "/source_e6caf6e14c0745e218354a0d",
+      "保存作者稿",
+      "Save author draft",
+      "Enregistrer le brouillon de l’auteur",
+      "Autorenentwurf speichern",
+      "Salva la bozza dell’autore",
+      "Guardar el borrador del autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_30b0800a86cb1a8a08c25fc4",
+      "采纳所选词条",
+      "Adopt selected entries",
+      "Adopter les entrées sélectionnées",
+      "Ausgewählte Einträge übernehmen",
+      "Adotta le voci selezionate",
+      "Adoptar las entradas seleccionadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_c3e2832a30ceb4fbb1e1ffa7",
+      "拒绝候选",
+      "Reject candidates",
+      "Rejeter les propositions",
+      "Vorschläge ablehnen",
+      "Rifiuta le proposte",
+      "Rechazar las propuestas"
+    ],
+    [
+      "domain:project-source",
+      "/source_d12045911accb8a31f502552",
+      "披露原件",
+      "Disclose original",
+      "Partager l’original avec le client",
+      "Original mit dem Client teilen",
+      "Condividi l’originale con il client",
+      "Compartir el original con el cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_35fb79f04813ac0660e44d13",
+      "停用插件",
+      "Disable plugin",
+      "Désactiver l’extension",
+      "Plugin deaktivieren",
+      "Disattiva il plugin",
+      "Desactivar el complemento"
+    ],
+    [
+      "domain:project-source",
+      "/source_2c6c493d33ea574ec3e85816",
+      "保留现状并恢复",
+      "Keep current data and restore",
+      "Conserver les données actuelles et restaurer",
+      "Aktuelle Daten behalten und wiederherstellen",
+      "Mantieni i dati attuali e ripristina",
+      "Conservar los datos actuales y restaurar"
+    ],
+    [
+      "domain:project-source",
+      "/source_386d9ee4d026a2680cafa68c",
+      "保存为新预设",
+      "Save as new preset",
+      "Enregistrer comme nouveau préréglage",
+      "Als neue Voreinstellung speichern",
+      "Salva come nuova preimpostazione",
+      "Guardar como nuevo ajuste"
+    ],
+    [
+      "domain:project-source",
+      "/source_ecdb443aaf06d11ac71ef39f",
+      "切换活动模型预设",
+      "Apply model preset",
+      "Appliquer le préréglage du modèle",
+      "Modellvoreinstellung anwenden",
+      "Applica la preimpostazione del modello",
+      "Aplicar el ajuste del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_fb3aa03d1a5229fdb763e042",
+      "用当前配置覆盖预设",
+      "Replace preset with current configuration",
+      "Remplacer le préréglage par la configuration actuelle",
+      "Voreinstellung mit der aktuellen Konfiguration überschreiben",
+      "Sovrascrivi la preimpostazione con la configurazione attuale",
+      "Sobrescribir el ajuste con la configuración actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_302cb6fe49dede6598449ced",
+      "删除预设",
+      "Delete preset",
+      "Supprimer le préréglage",
+      "Voreinstellung löschen",
+      "Elimina la preimpostazione",
+      "Eliminar el ajuste"
+    ],
+    [
+      "domain:project-source",
+      "/source_66e6141b2a01bf0a17cf2442",
+      "修改任务路由",
+      "Change task routing",
+      "Modifier le routage des tâches",
+      "Aufgabenzuweisung ändern",
+      "Modifica l’instradamento delle attività",
+      "Cambiar el enrutamiento de tareas"
+    ],
+    [
+      "domain:project-source",
+      "/source_c98942b0a4ca7c1cde9ddf29",
+      "配置地图图片连接",
+      "Configure the map image connection",
+      "Configurer la connexion pour les images de carte",
+      "Verbindung für Kartenbilder einrichten",
+      "Configura la connessione per le immagini della mappa",
+      "Configurar la conexión para las imágenes del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_83b6b9e2eee8ec37f690835f",
+      "修改封面连接预设",
+      "Change the cover connection preset",
+      "Changer le préréglage de connexion pour les couvertures",
+      "Verbindungsvoreinstellung für Cover ändern",
+      "Cambia la preimpostazione di connessione per le copertine",
+      "Cambiar el ajuste de conexión para portadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_f4dd3afa2255a90b988db491",
+      "修改采样温度",
+      "Change temperature",
+      "Modifier la température d’échantillonnage",
+      "Sampling-Temperatur ändern",
+      "Modifica la temperatura di campionamento",
+      "Cambiar la temperatura de muestreo"
+    ],
+    [
+      "domain:project-source",
+      "/source_d94da5d9971e50a286f9bfca",
+      "修改 Agent 团队预算",
+      "Change Agent team budget",
+      "Modifier le budget de l’équipe d’agents",
+      "Budget des Agententeams ändern",
+      "Modifica il budget del gruppo di agenti",
+      "Cambiar el presupuesto del equipo de agentes"
+    ],
+    [
+      "domain:project-source",
+      "/source_0adf2e004f705db11cafa43d",
+      "设置语义检索连接开关",
+      "Change whether semantic search uses its connection",
+      "Activer ou désactiver la connexion pour la recherche sémantique",
+      "Verbindung für die semantische Suche ein- oder ausschalten",
+      "Attiva o disattiva la connessione per la ricerca semantica",
+      "Activar o desactivar la conexión para la búsqueda semántica"
+    ],
+    [
+      "domain:project-source",
+      "/source_2432c94eedd569730fbf2d5d",
+      "发送一次最小连接测试",
+      "Send one short connection probe",
+      "Envoyer un seul test de connexion minimal",
+      "Einen einzelnen kurzen Verbindungstest senden",
+      "Invia un solo test minimo di connessione",
+      "Enviar una única prueba mínima de conexión"
+    ],
+    [
+      "domain:project-source",
+      "/source_be689bf70f4939b3798304e1",
+      "读取服务元数据",
+      "Read service metadata",
+      "Lire les métadonnées du service",
+      "Dienstdaten auslesen",
+      "Leggi i metadati del servizio",
+      "Leer los metadatos del servicio"
+    ],
+    [
+      "domain:project-source",
+      "/source_f9619d1df52e9162f038ef19",
+      "编辑模型连接",
+      "Edit model connection",
+      "Modifier la connexion au modèle",
+      "Modellverbindung bearbeiten",
+      "Modifica la connessione al modello",
+      "Editar la conexión del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_d84bc90c4681b453e29ad10d",
+      "设置本机密钥保存期限",
+      "Set local credential retention",
+      "Définir la durée de conservation locale des identifiants",
+      "Lokale Speicherdauer für Zugangsdaten festlegen",
+      "Imposta la durata della conservazione locale delle credenziali",
+      "Definir el plazo de conservación local de credenciales"
+    ],
+    [
+      "domain:project-source",
+      "/source_e75eebcb4764c2d6f75d2f33",
+      "修改消耗统计的换算汇率",
+      "Set the usage display exchange rate",
+      "Définir le taux de change pour l’affichage de la consommation",
+      "Wechselkurs für die Verbrauchsanzeige festlegen",
+      "Imposta il tasso di cambio per la visualizzazione dei consumi",
+      "Definir el tipo de cambio para mostrar el consumo"
+    ],
+    [
+      "domain:project-source",
+      "/source_85078a503c0c4d90ea386a5f",
+      "确认本机 Codex 操作",
+      "Confirm local Codex action",
+      "Confirmer l’action locale de Codex",
+      "Lokale Codex-Aktion bestätigen",
+      "Conferma l’azione locale di Codex",
+      "Confirmar la acción local de Codex"
+    ],
+    [
+      "domain:project-source",
+      "/source_7b4c02e56cafab79d0ec147b",
+      "语言",
+      "Language",
+      "Langue",
+      "Sprache",
+      "Lingua",
+      "Idioma"
+    ],
+    [
+      "domain:project-source",
+      "/source_68100dcb71170d5bb46e3f22",
+      "主题外观",
+      "Theme",
+      "Thème",
+      "Design",
+      "Tema",
+      "Tema"
+    ],
+    [
+      "domain:project-source",
+      "/source_d29e336e2ead9cb603e74449",
+      "工作区底板不透明度",
+      "Workspace opacity",
+      "Opacité du fond de l’espace de travail",
+      "Deckkraft des Arbeitsbereichshintergrunds",
+      "Opacità dello sfondo dell’area di lavoro",
+      "Opacidad del fondo del espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_7c60610cf5350c03106e982e",
+      "长篇输入框尺寸偏好",
+      "Longform input size preference",
+      "Taille de la zone de saisie pour les romans",
+      "Größe des Eingabefeldes für Romane",
+      "Dimensioni del campo di testo per i romanzi",
+      "Tamaño del campo de texto para novelas"
+    ],
+    [
+      "domain:project-source",
+      "/source_e725f9c81a23a1fbe7547a6c",
+      "本机所有项目的记忆工作区开关，目录读取、恢复和同步另行确认",
+      "Device-wide memory workspace switch. Reading, restoring and syncing require separate approval.",
+      "Activer ou désactiver l’espace mémoire pour tous les projets de cet appareil. La lecture des dossiers, la restauration et la synchronisation nécessitent des autorisations distinctes.",
+      "Speicherarbeitsbereich für alle Projekte auf diesem Gerät umschalten. Ordnerzugriff, Wiederherstellung und Synchronisierung müssen getrennt bestätigt werden.",
+      "Attiva o disattiva l’area di memoria per tutti i progetti sul dispositivo. La lettura delle cartelle, il ripristino e la sincronizzazione richiedono autorizzazioni separate.",
+      "Activar o desactivar el espacio de memoria de todos los proyectos del dispositivo. La lectura de carpetas, la restauración y la sincronización requieren autorizaciones independientes."
+    ],
+    [
+      "domain:project-source",
+      "/source_82009ae66ea98552c3c0f063",
+      "开放跑团试用（实验性，仅显示入口）",
+      "Experimental tabletop preview (visibility only)",
+      "Aperçu expérimental du jeu de rôle ouvert (affichage de l’accès uniquement)",
+      "Experimentelle Vorschau des offenen Rollenspiels (nur Sichtbarkeit des Zugangs)",
+      "Anteprima sperimentale del gioco di ruolo aperto (solo visibilità dell’accesso)",
+      "Vista previa experimental del juego de rol abierto (solo visibilidad del acceso)"
+    ],
+    [
+      "domain:project-source",
+      "/source_680511846fe89f79baaaa338",
+      "新旁白声线",
+      "Voice for new narration",
+      "Voix des nouvelles narrations",
+      "Stimme für neue Erzählungen",
+      "Voce per le nuove narrazioni",
+      "Voz para nuevas narraciones"
+    ],
+    [
+      "domain:project-source",
+      "/source_06f7b12ea814be3b0ca17caf",
+      "旁白播放语速",
+      "Narration playback speed",
+      "Vitesse de lecture de la narration",
+      "Wiedergabegeschwindigkeit der Erzählung",
+      "Velocità di riproduzione della narrazione",
+      "Velocidad de reproducción de la narración"
+    ],
+    [
+      "domain:project-source",
+      "/source_6c1cd15d9caf4e56cf7a54a8",
+      "本机 AVG 阅读偏好",
+      "Local AVG reader preferences",
+      "Préférences locales de lecture AVG",
+      "Lokale AVG-Leseeinstellungen",
+      "Preferenze di lettura AVG locali",
+      "Preferencias locales de lectura AVG"
+    ],
+    [
+      "domain:project-source",
+      "/source_d8ea1dd74a51b7ba2d2b9c27",
+      "正文编辑器排版",
+      "Editor typography",
+      "Typographie de l’éditeur",
+      "Typografie des Editors",
+      "Tipografia dell’editor",
+      "Tipografía del editor"
+    ],
+    [
+      "domain:project-source",
+      "/source_ee420c20bffb371653a96571",
+      "正文字体",
+      "Editor font family",
+      "Police de l’éditeur",
+      "Schriftart im Editor",
+      "Carattere dell’editor",
+      "Fuente del editor"
+    ],
+    [
+      "domain:project-source",
+      "/source_4129ed2b1dce835d76a4c29c",
+      "正文字号",
+      "Editor font size",
+      "Taille du texte de l’éditeur",
+      "Schriftgröße im Editor",
+      "Dimensione del carattere nell’editor",
+      "Tamaño de letra del editor"
+    ],
+    [
+      "domain:project-source",
+      "/source_04dcc64b3a950e30bbd33bf8",
+      "正文行距",
+      "Editor line spacing",
+      "Interligne de l’éditeur",
+      "Zeilenabstand im Editor",
+      "Interlinea dell’editor",
+      "Interlineado del editor"
+    ],
+    [
+      "domain:project-source",
+      "/source_8573a24c2f5fa88ed3d72482",
+      "正文段距",
+      "Editor paragraph spacing",
+      "Espacement des paragraphes de l’éditeur",
+      "Absatzabstand im Editor",
+      "Spaziatura dei paragrafi nell’editor",
+      "Espaciado entre párrafos del editor"
     ]
   ]
 }

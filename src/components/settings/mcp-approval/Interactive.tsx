@@ -1,3 +1,6 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
+import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -6,6 +9,7 @@ import { ChatExperienceSummary } from './Production'
 import { WorldPatchReview } from './World'
 
 export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpApproval; zh: boolean }) {
+  const { lang } = useTranslation()
  const sfDisplayCopy=useSfDisplayCopy()
 
 
@@ -178,70 +182,70 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
     </div>}
     {approval.ttrpgCampaignProposal && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.ttrpgCampaignProposal.title} · {zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : <SfProjectMessage2 id="/source_a792eec7e6871bb37925beb8" />} #{approval.ttrpgCampaignProposal.revision}</p>
-      <p>{({ generate: ['生成所选未锁定分区的提案', 'Generate proposals for the selected unlocked sections'],
-        brief: ['披露已保存提案', 'Disclose the saved design'], candidate: ['披露模型提案候选', 'Disclose the model candidate'],
-        original: ['披露模型原答', 'Disclose the original response'], stage: ['把下列模型候选保存为待确认方案', 'Save this candidate for selection'],
-        base: ['更换基底提案', 'Change the base proposal'], section: ['更换分区来源', 'Change a section source'],
-        lock: ['保存分区锁定选择', 'Save the section lock'], notes: ['保存混合说明', 'Save selection notes'],
-        confirm: ['保存下列确认状态', 'Save this confirmation state'] })[approval.ttrpgCampaignProposal.action][zh ? 0 : 1]}</p>
+      <p>{({ generate: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8b8c9a567d9b894a56537a03'),
+        brief: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d525c41a902a01bcb46e8c5c'), candidate: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3196e2d28c5d44345ea481bc'),
+        original: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_873f6fa2df09f6f0370952da'), stage: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_35837c14aa765bf295ad5024'),
+        base: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_bc91366cc45904c9a2419980'), section: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f12bd1baa66336871bd8eb42'),
+        lock: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_cfd5522e23692fcc6061d037'), notes: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_806e13b66bedf9aed88b7a95'),
+        confirm: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_27b7a461a81f48beb1c5c17e') })[approval.ttrpgCampaignProposal.action](lang)}</p>
       {approval.ttrpgCampaignProposal.text && <p className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.ttrpgCampaignProposal.text}</p>}
       <p className="break-all font-mono text-xs">{approval.ttrpgCampaignProposal.hash}</p>
     </div>}
     {approval.ttrpgScripted && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.ttrpgScripted.title} · #{approval.ttrpgScripted.sequence}</p>
-      <p>{({ owner: ['本机作者', 'Local author'], host: ['真人主持席', 'Human host seat'],
-        player: ['真人玩家席', 'Human player seat'], spectator: ['公开旁观', 'Public spectator'] })[approval.ttrpgScripted.role][zh ? 0 : 1]}
+      <p>{({ owner: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ad92aa394268ff94c3629fa1'), host: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1a9aa5e46809d290cf494a3f'),
+        player: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_bb106cfee15b590b93a17696'), spectator: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5b7df5fd6982f617bcba9149') })[approval.ttrpgScripted.role](lang)}
         {approval.ttrpgScripted.name && ` · ${approval.ttrpgScripted.name}`}</p>
-      <p>{({ read: ['读取此席位的桌面', 'Read the tabletop for this seat'], 'configure-seat': ['配置指定席位', 'Configure the selected seat'],
-        'session-zero': ['确认原生开团约定', 'Confirm the native opening agreement'], 'scene-open': ['进入指定场景', 'Open the selected scene'],
-        'character-options': ['披露此角色的当前车卡资料', 'Disclose this character’s current builder data'],
-        'character-build': ['保存下列角色卡内容', 'Save the character card shown below'],
-        'character-grow': ['按冻结规则使用角色成长点', 'Spend the character’s growth points under the frozen rules'],
-        'media-list': ['披露此席位可见的媒资槽位和请求', 'Disclose the media slots and requests visible to this seat'],
-        'media-read': ['披露所选媒资槽位的原始图片', 'Disclose the original image for the selected media slot'],
-        'media-generate': ['按冻结视觉设定生成此槽位图片', 'Generate an image for this slot under the frozen visual design'],
-        'media-resume': ['继续原图片请求', 'Resume the original image request'],
-        'media-retry': ['重试失败的原图片请求', 'Retry the failed original image request'],
-        'media-cancel': ['取消原图片请求', 'Cancel the original image request'],
-        action: ['按冻结规则提交此行动', 'Submit the action under the frozen rules'], respond: ['记入本人回应', 'Record this seat’s response'],
-        'intent-disposition': ({ cancelled: ['撤回并记录这项行动', 'Withdraw and record this action'],
-          'queued/deferred': ['延迟并记录这项行动', 'Defer and record this action'], interrupted: ['记录主持裁定打断', 'Record the host’s interruption'] })[approval.ttrpgScripted.disposition ?? 'cancelled'],
-        'choose-consequence': ['确认指定后果', 'Choose the selected consequence'],
-        'gm-effect-apply': ['一次提交下列行动后果', 'Commit the listed action consequences together'],
-        'gm-effect-propose': ['向指定席位提出下列互斥后果', 'Offer the listed alternatives to the selected seat'],
-        'gm-narration': approval.ttrpgScripted.narrationSource === 'human' ? ['提交真人叙述', 'Submit the human narration'] : ['使用规则旁白', 'Use narration from the rule result'],
-        'gm-clue': ['按所选范围披露线索', 'Disclose the clue to the selected audience'],
-        'gm-rest': ['为已确认的队伍完成规则化休息', 'Complete the rules-defined party rest'],
-        'gm-campaign-start': ['宣布长期战役本场开始', 'Start this campaign session'],
-        'gm-campaign-complete': ['结束本场并保存下列公开回顾', 'Complete this session and save the public recap below'],
-        'gm-campaign-roster': ['调整下场的活动角色编组', 'Change the roster for the next session'],
-        'gm-campaign-supplement': ['激活当前发布的补充包', 'Activate a supplement for this release'],
-        'gm-campaign-world-candidate': ['提交世界引擎复审候选', 'Record a candidate for World Engine review'],
-        'gm-campaign-world-decision': ['确认所选世界候选的复审决定', 'Confirm the review decision for the selected world candidate'],
-        'gm-campaign-version-plan': ['冻结下一发布的续团计划', 'Record a continuation plan for the next release'],
-        inventory: approval.ttrpgScripted.inventoryAction ? ({ grant: ['授予物品', 'Grant the item'], transfer: ['转移物品', 'Transfer the item'],
-          use: ['使用一次', 'Use the item once'], equip: ['装备', 'Equip the item'], unequip: ['卸下装备', 'Unequip the item'],
-          attune: ['绑定物品', 'Attune to the item'], repair: ['修理一点耐久', 'Repair one point of durability'],
-          damage: ['扣除一点耐久', 'Remove one point of durability'], remove: ['移除整组物品', 'Remove the full stack'] })[approval.ttrpgScripted.inventoryAction]
-          : ['更新指定物品', 'Update the selected item'],
-        tabletop: ['更新当前棋盘', 'Update the current tabletop'],
-        safety: approval.ttrpgScripted.detail === 'paused' ? ['使用安全暂停', 'Pause the tabletop'] : ['从安全暂停恢复', 'Resume the tabletop'],
-        ending: ['采用可达结局', 'Complete the available ending'],
-        'kp-generate': ['根据原生规则结果生成主持候选', 'Generate a narration candidate from the native rule result'],
-        'kp-candidate': ['披露指定主持候选', 'Disclose the selected narration candidate'],
-        'kp-original': ['披露指定模型原答', 'Disclose the selected original model response'],
-        'kp-adopt': ['采用下列主持叙述', 'Adopt this narration'],
-        'kp-reject': ['退回下列主持候选', 'Reject this narration candidate'],
-        'decision-generate': ({ director: ['根据当前规则回执生成导演候选', 'Generate a director decision from the current rule receipt'],
-          'private-guidance': ['为本人席位生成私密指引', 'Generate private guidance for this seat'],
-          'npc-action': ['为当前 NPC 生成行动候选', 'Generate an action candidate for the current NPC'],
-          'companion-action': ['为当前同伴生成行动候选', 'Generate an action candidate for the current companion'] })[approval.ttrpgScripted.decisionKind ?? 'director'],
-        'decision-candidate': ['披露下列决策候选', 'Disclose the selected decision candidate'],
-        'decision-original': ['披露指定决策的模型原答', 'Disclose the exact original decision response'],
-        'decision-adopt': ['采用下列决策候选', 'Adopt the decision shown below'],
-        'decision-reject': ['退回下列决策候选', 'Reject the decision shown below'],
-        'continuation-preview': ['披露续团迁移计划', 'Disclose the continuation plan'],
-        'continuation-create': ['确认迁移计划并创建独立存档', 'Confirm the plan and create an independent save'] })[approval.ttrpgScripted.action][zh ? 0 : 1]}</p>
+      <p>{({ read: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9bb8165ceec0315375c5b8d0'), 'configure-seat': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f947cc7867197ee1ad27d7c7'),
+        'session-zero': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a1ba3887ba8bc3d8b091ddcc'), 'scene-open': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_578768cdccdd50c6ec8bba81'),
+        'character-options': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_771be7fcaf9bee132843dbc5'),
+        'character-build': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_aaafcdd4386b9faa6d336424'),
+        'character-grow': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f7f02f4521d0a91142395b87'),
+        'media-list': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_714b5aedb8c2118a23900562'),
+        'media-read': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_35fe9074f11b698e4c0c07ff'),
+        'media-generate': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_83c45fd721242e412cfd28fb'),
+        'media-resume': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3f966c4dbe03ca4be3c60a5a'),
+        'media-retry': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_31e20861f7da59c28a8d6004'),
+        'media-cancel': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6bca973a4575fd42efc1c629'),
+        action: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_2c286cc6993d4234dd4f498b'), respond: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_c755706e6744961433d91681'),
+        'intent-disposition': ({ cancelled: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_12669eb28a1179495b7bc487'),
+          'queued/deferred': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ad0e64fa06784554852d8481'), interrupted: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_a43557bee1c83d4814e9a5fb') })[approval.ttrpgScripted.disposition ?? 'cancelled'],
+        'choose-consequence': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_64b9096e23697a3cc0d73b1f'),
+        'gm-effect-apply': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d33c4f4f575371ad0ec73718'),
+        'gm-effect-propose': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9e456c736c6905cf8d3e8b55'),
+        'gm-narration': approval.ttrpgScripted.narrationSource === 'human' ? (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_0004d0e17713538f97d51e1f') : (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1b4eff1b04e2186d12017861'),
+        'gm-clue': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e59c0557344dd4e569bf6c2e'),
+        'gm-rest': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5e76e51ecdf1157d8081057d'),
+        'gm-campaign-start': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f6862a3dff03480f2dfad20f'),
+        'gm-campaign-complete': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_fe5ec981a5173ab83756f800'),
+        'gm-campaign-roster': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_0348f583210e83175af23243'),
+        'gm-campaign-supplement': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_7ec125624cd2959d7ea97339'),
+        'gm-campaign-world-candidate': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3ed7ec88fe5508944a85a14b'),
+        'gm-campaign-world-decision': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_10f0bcd5bfc3fa32e3e57e1f'),
+        'gm-campaign-version-plan': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8484818b21b41779cc946878'),
+        inventory: approval.ttrpgScripted.inventoryAction ? ({ grant: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8ba9fc74de21c26ad87340db'), transfer: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_9c8cfed848f74670be36bb20'),
+          use: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_af91f2aab828826e41aaa72f'), equip: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_734d4c167eea4c730677653d'), unequip: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_869c7a02bb8b86e1dd129582'),
+          attune: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_871246ba8cba25e979daaf2b'), repair: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_feb3be8a56efdb951a2a0d71'),
+          damage: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d799eef35137228a043f1010'), remove: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5d70eb0a344b9a35011c1d7e') })[approval.ttrpgScripted.inventoryAction]
+          : (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_326b0606f3284c6c9c967c11'),
+        tabletop: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_446b2ec381a738701b39ac0e'),
+        safety: approval.ttrpgScripted.detail === 'paused' ? (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6d53e8d37f03705a98ecf856') : (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3f8c223ba3944e58891a18af'),
+        ending: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_7bc25926eb33fbbb9b645aac'),
+        'kp-generate': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f2d0c45b0604c8916a97119c'),
+        'kp-candidate': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_12382470a7a9ef9f29ccbd13'),
+        'kp-original': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6fe377a2924570c851a4092b'),
+        'kp-adopt': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e6c851850b607ca94598d454'),
+        'kp-reject': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_beb345bc3658332542d0e2ec'),
+        'decision-generate': ({ director: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_36d54543fb4af1874755f7b8'),
+          'private-guidance': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_5292eb0b85817c68804435d8'),
+          'npc-action': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ce36586a78f2af5673f41b96'),
+          'companion-action': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f04c6f15dc6f2637861bb8bd') })[approval.ttrpgScripted.decisionKind ?? 'director'],
+        'decision-candidate': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_ea15099a9c0cd71c76150f55'),
+        'decision-original': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_bd371d45ed5c46837ec872c3'),
+        'decision-adopt': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e03dbf964a32c9919c312529'),
+        'decision-reject': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6c4b38417b025ed2ee10b554'),
+        'continuation-preview': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_1f6178ea5ad9d31c80abe7ee'),
+        'continuation-create': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_e49188e40bd73ec57f1135a5') })[approval.ttrpgScripted.action](lang)}</p>
       {approval.ttrpgScripted.action !== 'safety' && approval.ttrpgScripted.detail && <p>{approval.ttrpgScripted.detail}</p>}
       {approval.ttrpgScripted.tabletopOperation && <p>{(() => {
         const operation = approval.ttrpgScripted.tabletopOperation
@@ -253,9 +257,9 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         }
       })()}</p>}
       {approval.ttrpgScripted.action === 'gm-campaign-start' && <p>{approval.ttrpgScripted.characters?.join('、')}</p>}
-      {approval.ttrpgScripted.audience && <p>{({ 'gm-only': ['仅自己与主持可见', 'Visible only to you and the host'],
-        'clue-recipient': ['仅指定玩家和主持可见', 'Visible to the selected player and the host'],
-        party: ['全队可见', 'Visible to the party'] })[approval.ttrpgScripted.audience][zh ? 0 : 1]}</p>}
+      {approval.ttrpgScripted.audience && <p>{({ 'gm-only': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_6e72874ed5212c4d580716dc'),
+        'clue-recipient': (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_f60a8f3b5590b89c39032f5f'),
+        party: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_0c539ece727d83e48a215776') })[approval.ttrpgScripted.audience](lang)}</p>}
       {approval.ttrpgScripted.agreement && <div className="max-h-48 space-y-1 overflow-auto rounded bg-bg-base p-2">
         <p>{approval.ttrpgScripted.agreement.premise}</p>
         <p>{approval.ttrpgScripted.characters?.join('、')}</p>

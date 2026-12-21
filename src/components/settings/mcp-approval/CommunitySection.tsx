@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -13,7 +14,8 @@ export function CommunitySection({
   communityRightsConfirmed, setCommunityRightsConfirmed, feedbackImages, reading, setError, setReading, app,
   feedbackFollowupConfirmed, setFeedbackFollowupConfirmed,
 }: ApprovalView['community']) {
- const sfDisplayCopy=useSfDisplayCopy()
+  const { lang } = useTranslation()
+  const sfDisplayCopy = useSfDisplayCopy()
 
 
   return <>
@@ -163,7 +165,7 @@ export function CommunitySection({
       </label>}
     </div>}
     {approval.feedbackAction && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']}</p>
+      <p>{FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind](lang)}</p>
       <ul>{approval.feedbackAction.records.map(row => <li key={row.feedbackId}>
         {row.title} · {row.stage && zh ? feedbackStageLabels[row.stage] : row.stage ?? row.state} · {row.feedbackId}
       </li>)}</ul>
