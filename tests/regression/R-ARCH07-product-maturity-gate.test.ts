@@ -1,6 +1,8 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { describe, expect, it } from 'vitest'
 import {
-  PRODUCT_CATALOG_V1,
+  PRODUCT_CATALOG_V1, PRODUCT_SURFACES_V1,
+  productCatalogForLocaleV1, productSurfacesForLocaleV1, evaluateProductSurfaceV1,
   evaluateProductEntryV1,
 } from '../../src/lib/product/product-catalog'
 
@@ -74,4 +76,32 @@ describe('ARCH-07 · 世界能力边界与产品成熟度入口', () => {
       expect(enabled).toMatchObject({ visible: true, enterable: true, badge: '实验' })
     }
   })
+})
+
+it('localizes product descriptions without changing release policy, ownership or opt-in', async () => {
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareProjectCopyLocale(locale)
+    const localized = productCatalogForLocaleV1(locale)
+    expect(localized.map(entry => entry.id)).toEqual(PRODUCT_CATALOG_V1.map(entry => entry.id))
+    for (const [i, item] of localized.entries()) {
+      const base = PRODUCT_CATALOG_V1[i]
+      expect({ ...item, label: base.label, maturityNote: base.maturityNote }).toEqual(base)
+      expect(Object.isFrozen(item)).toBe(true)
+      const decision = evaluateProductEntryV1({ productId: item.id, channel: 'production', locale })
+      expect(decision.entry).toEqual(item)
+      expect(decision.enterable).toBe(item.status === 'released')
+      if (locale === 'zh-CN') expect(item).toEqual(base)
+      else expect([item.label, item.maturityNote, decision.badge, ...decision.blockers].join('')).not.toMatch(/\p{Script=Han}/u)
+    }
+    const surfaces = productSurfacesForLocaleV1(locale)
+    expect(surfaces).toHaveLength(PRODUCT_SURFACES_V1.length)
+    for (const [i, surface] of surfaces.entries()) {
+      const base = PRODUCT_SURFACES_V1[i]
+      expect({ ...surface, label: base.label }).toEqual(base)
+      const decision = evaluateProductSurfaceV1({ surfaceId: surface.id, channel: 'local-development', locale })
+      expect(decision.surface).toEqual(surface)
+      expect(decision.products.map(product => product.entry.id)).toEqual(surface.productIds)
+      if (locale !== 'zh-CN') expect([surface.label, decision.badge, ...decision.blockers].join('')).not.toMatch(/\p{Script=Han}/u)
+    }
+  }
 })

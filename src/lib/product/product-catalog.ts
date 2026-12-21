@@ -1,4 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * ARCH-07B · StoryForge product entry catalog.
  *
@@ -100,41 +101,51 @@ function surface(input: Omit<ProductSurfaceEntryV1, 'version'>): ProductSurfaceE
   return Object.freeze({ version: 1, ...input, productIds: Object.freeze([...input.productIds]) })
 }
 
-export const PRODUCT_CATALOG_V1: readonly ProductCatalogEntryV1[] = Object.freeze([
-  entry({ id: 'world-engine', label: '世界引擎', family: 'world-engine', status: 'released', charterPhase: 'D', sourcePolicy: 'world-engine-content', ownsRuntime: false, ownsMedia: false, maturityNote: '语义编辑、显式派生、冻结版本与中立读取出口。' }),
-  entry({ id: 'independent.longform', label: '分步骤长篇', family: 'independent-creation', status: 'released', charterPhase: 'B', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: false, maturityNote: '工程主链已验收；文学质量继续增量研究。' }),
-  entry({ id: 'independent.shortform', label: '短篇小说', family: 'independent-creation', status: 'released', charterPhase: 'C', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: false, maturityNote: '独立 Brief、故事设计、章节卡、逐章正文、审校、定向重写、冻结发布与三格式导出已形成闭环。' }),
-  entry({ id: 'independent.screenplay', label: '小说转剧本', family: 'independent-creation', status: 'released', charterPhase: 'C', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: false, maturityNote: '来源冻结、十步专业改编、双重审查、定点修订、不可变版本与 Fountain/FDX/打印导出已形成闭环。' }),
-  entry({ id: 'independent.comic', label: '小说转漫画', family: 'independent-creation', status: 'released', charterPhase: 'C', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: true, maturityNote: '十二步专业改编、页格与本地排字、双层审查、分镜/视觉不可变发布及 PNG/WebP/CBZ/PDF 导出已形成闭环；视觉版按 provider 实际能力和媒资权利严格放行。' }),
-  entry({ id: 'independent.motion-drama', label: '漫剧素材', family: 'independent-creation', status: 'released', charterPhase: 'C', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: true, maturityNote: '一句话或小说来源冻结、系列与物料圣经、逐集剧本、分镜、双 Prompt IR、Seedance 逐镜执行包、Runway/LTX 适配包、质量门与不可变发布已形成闭环；不包含视频生成和成片制作。' }),
-  entry({ id: 'authoring.nodes', label: '节点创作', family: 'authoring-view', status: 'preview', charterPhase: 'B', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: false, maturityNote: '已与分步骤领域后端同源；完整跨模式真实 UI 验收仍持续。' }),
-  entry({ id: 'upper.ttrpg', label: '跑团', family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: '架构入口与既有功能可预览，玩法和多人体验尚未专项封板。' }),
-  entry({ id: 'upper.character-interaction', label: '角色聊天', family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: '冻结来源生产与运行纵切面可预览，完整长期体验待专项验收。' }),
-  entry({ id: 'upper.ai-town', label: '后日谈 AI 小镇', family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: '冻结来源生产、发布、单机运行与私域演化纵切面可预览；长期内容量与商业化媒资仍待专项验收。' }),
-  entry({ id: 'upper.text-adventure', label: '文字冒险', family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: '专业生产、媒资、发布与确定性运行纵切面可验证；真实模型内容质量、真人试玩和首个社区推荐成品仍待专项验收。' }),
-  entry({ id: 'upper.avg', label: 'AVG', family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: '制作与运行基础可预览，真实视听资产和演出交付待专项验收。' }),
-  entry({ id: 'upper.text-open-world', label: '文字开放世界', family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: '正式生产引用封存世界版本；小说须先显式派生世界草稿、检查并封存。专属 Creator、确定性玩法、运行时 AI 与玩家端已有工程链路，仍待真实模型校准和真人双结局验收。' }),
-  entry({ id: 'platform.marketplace', label: '社区市场', family: 'platform', status: 'experimental', charterPhase: 'F', sourcePolicy: 'distribution-bundle', ownsRuntime: false, ownsMedia: false, maturityNote: '平台与商业化阶段后置，默认隐藏，仅允许本地显式研究。' }),
-])
+export function productCatalogForLocaleV1(locale?: LangCode): readonly ProductCatalogEntryV1[] {
+  return Object.freeze([
+    entry({ id: 'world-engine', label: formatProjectCopyText(locale, '/source_dc56e026267bb90e51406c01', '世界引擎'), family: 'world-engine', status: 'released', charterPhase: 'D', sourcePolicy: 'world-engine-content', ownsRuntime: false, ownsMedia: false, maturityNote: formatProjectCopyText(locale, '/source_5b217b1dc10f44cbaee7c895', '语义编辑、显式派生、冻结版本与中立读取出口。') }),
+    entry({ id: 'independent.longform', label: formatProjectCopyText(locale, '/source_ef141bee11f841b283924079', '分步骤长篇'), family: 'independent-creation', status: 'released', charterPhase: 'B', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: false, maturityNote: formatProjectCopyText(locale, '/source_7ef552d25da634819f9ad476', '工程主链已验收；文学质量继续增量研究。') }),
+    entry({ id: 'independent.shortform', label: formatProjectCopyText(locale, '/source_53fab347ec4bf1e1ad0be8f9', '短篇小说'), family: 'independent-creation', status: 'released', charterPhase: 'C', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: false, maturityNote: formatProjectCopyText(locale, '/source_f82db35c35ca395ea2cf9203', '独立 Brief、故事设计、章节卡、逐章正文、审校、定向重写、冻结发布与三格式导出已形成闭环。') }),
+    entry({ id: 'independent.screenplay', label: formatProjectCopyText(locale, '/source_881480be1980b2d218ecbf1e', '小说转剧本'), family: 'independent-creation', status: 'released', charterPhase: 'C', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: false, maturityNote: formatProjectCopyText(locale, '/source_1ffca62c3fc99787767e9a65', '来源冻结、十步专业改编、双重审查、定点修订、不可变版本与 Fountain/FDX/打印导出已形成闭环。') }),
+    entry({ id: 'independent.comic', label: formatProjectCopyText(locale, '/source_7d5a83c331a59cca1f7c580b', '小说转漫画'), family: 'independent-creation', status: 'released', charterPhase: 'C', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: true, maturityNote: formatProjectCopyText(locale, '/source_a971b5afe10b377667be3d82', '十二步专业改编、页格与本地排字、双层审查、分镜/视觉不可变发布及 PNG/WebP/CBZ/PDF 导出已形成闭环；视觉版按 provider 实际能力和媒资权利严格放行。') }),
+    entry({ id: 'independent.motion-drama', label: formatProjectCopyText(locale, '/source_fb775683a6e1b50ed9fd05b8', '漫剧素材'), family: 'independent-creation', status: 'released', charterPhase: 'C', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: true, maturityNote: formatProjectCopyText(locale, '/source_81f2769cd4d72ecf188da8f2', '一句话或小说来源冻结、系列与物料圣经、逐集剧本、分镜、双 Prompt IR、Seedance 逐镜执行包、Runway/LTX 适配包、质量门与不可变发布已形成闭环；不包含视频生成和成片制作。') }),
+    entry({ id: 'authoring.nodes', label: formatProjectCopyText(locale, '/source_e8f2182c37586a27802ea44b', '节点创作'), family: 'authoring-view', status: 'preview', charterPhase: 'B', sourcePolicy: 'independent-work', ownsRuntime: false, ownsMedia: false, maturityNote: formatProjectCopyText(locale, '/source_fce4716c54aacea626640300', '已与分步骤领域后端同源；完整跨模式真实 UI 验收仍持续。') }),
+    entry({ id: 'upper.ttrpg', label: formatProjectCopyText(locale, '/source_0f6269e3d60e6a02069ccd86', '跑团'), family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: formatProjectCopyText(locale, '/source_836ff039a4e204c841c815a6', '架构入口与既有功能可预览，玩法和多人体验尚未专项封板。') }),
+    entry({ id: 'upper.character-interaction', label: formatProjectCopyText(locale, '/source_22b735e5c74bb1573b885323', '角色聊天'), family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: formatProjectCopyText(locale, '/source_e547479f1302d368b700dbd1', '冻结来源生产与运行纵切面可预览，完整长期体验待专项验收。') }),
+    entry({ id: 'upper.ai-town', label: formatProjectCopyText(locale, '/source_97eb08285a3ab20069ed81e5', '后日谈 AI 小镇'), family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: formatProjectCopyText(locale, '/source_8427f12aed07e2fd56e6b7a4', '冻结来源生产、发布、单机运行与私域演化纵切面可预览；长期内容量与商业化媒资仍待专项验收。') }),
+    entry({ id: 'upper.text-adventure', label: formatProjectCopyText(locale, '/source_fdd98c4e5429081e3775c316', '文字冒险'), family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: formatProjectCopyText(locale, '/source_350d9e42f9c4e5efab0720b0', '专业生产、媒资、发布与确定性运行纵切面可验证；真实模型内容质量、真人试玩和首个社区推荐成品仍待专项验收。') }),
+    entry({ id: 'upper.avg', label: formatProjectCopyText(locale, '/source_249a90b07ed10bd0cd2bcc98', 'AVG'), family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: formatProjectCopyText(locale, '/source_7044629e8a56a10427e49f3f', '制作与运行基础可预览，真实视听资产和演出交付待专项验收。') }),
+    entry({ id: 'upper.text-open-world', label: formatProjectCopyText(locale, '/source_78aae56382b0cb425ad90007', '文字开放世界'), family: 'upper-product', status: 'preview', charterPhase: 'E', sourcePolicy: 'world-release-required', ownsRuntime: true, ownsMedia: true, maturityNote: formatProjectCopyText(locale, '/source_6436a821524569eb9aca71c6', '正式生产引用封存世界版本；小说须先显式派生世界草稿、检查并封存。专属 Creator、确定性玩法、运行时 AI 与玩家端已有工程链路，仍待真实模型校准和真人双结局验收。') }),
+    entry({ id: 'platform.marketplace', label: formatProjectCopyText(locale, '/source_80fffcfb010fe4af820375fa', '社区市场'), family: 'platform', status: 'experimental', charterPhase: 'F', sourcePolicy: 'distribution-bundle', ownsRuntime: false, ownsMedia: false, maturityNote: formatProjectCopyText(locale, '/source_de5b499fba02cc73e7c18595', '平台与商业化阶段后置，默认隐藏，仅允许本地显式研究。') }),
+  ])
+}
+
+// Keep the canonical read model stable for headless callers and admission checks.
+export const PRODUCT_CATALOG_V1 = productCatalogForLocaleV1()
 
 export const PRODUCT_CATALOG_BY_ID_V1: ReadonlyMap<StoryForgeProductIdV1, ProductCatalogEntryV1> = new Map(
   PRODUCT_CATALOG_V1.map(item => [item.id, item] as const),
 )
 
-export const PRODUCT_SURFACES_V1: readonly ProductSurfaceEntryV1[] = Object.freeze([
-  surface({ id: 'world-engine', label: '世界引擎', productIds: ['world-engine'] }),
-  surface({ id: 'independent-works', label: '作品创作', productIds: [
-    'independent.longform', 'independent.shortform', 'independent.screenplay', 'independent.comic', 'independent.motion-drama',
-  ] }),
-  surface({ id: 'node-authoring', label: '节点创作', productIds: ['authoring.nodes'] }),
-  surface({ id: 'ttrpg', label: '跑团', productIds: ['upper.ttrpg'] }),
-  surface({ id: 'character-interaction', label: '角色互动', productIds: ['upper.character-interaction'] }),
-  surface({ id: 'ai-town', label: '后日谈 AI 小镇', productIds: ['upper.ai-town'] }),
-  surface({ id: 'text-games', label: '文字游戏', productIds: [
-    'upper.text-adventure', 'upper.avg', 'upper.text-open-world',
-  ] }),
-  surface({ id: 'marketplace', label: '社区市场', productIds: ['platform.marketplace'] }),
-])
+export function productSurfacesForLocaleV1(locale?: LangCode): readonly ProductSurfaceEntryV1[] {
+  return Object.freeze([
+    surface({ id: 'world-engine', label: formatProjectCopyText(locale, '/source_dc56e026267bb90e51406c01', '世界引擎'), productIds: ['world-engine'] }),
+    surface({ id: 'independent-works', label: formatProjectCopyText(locale, '/source_564806e2aad1fc987356f525', '作品创作'), productIds: [
+      'independent.longform', 'independent.shortform', 'independent.screenplay', 'independent.comic', 'independent.motion-drama',
+    ] }),
+    surface({ id: 'node-authoring', label: formatProjectCopyText(locale, '/source_e8f2182c37586a27802ea44b', '节点创作'), productIds: ['authoring.nodes'] }),
+    surface({ id: 'ttrpg', label: formatProjectCopyText(locale, '/source_0f6269e3d60e6a02069ccd86', '跑团'), productIds: ['upper.ttrpg'] }),
+    surface({ id: 'character-interaction', label: formatProjectCopyText(locale, '/source_1bf917721df977c38b607462', '角色互动'), productIds: ['upper.character-interaction'] }),
+    surface({ id: 'ai-town', label: formatProjectCopyText(locale, '/source_97eb08285a3ab20069ed81e5', '后日谈 AI 小镇'), productIds: ['upper.ai-town'] }),
+    surface({ id: 'text-games', label: formatProjectCopyText(locale, '/source_9733de2fab4031c455a6c5da', '文字游戏'), productIds: [
+      'upper.text-adventure', 'upper.avg', 'upper.text-open-world',
+    ] }),
+    surface({ id: 'marketplace', label: formatProjectCopyText(locale, '/source_80fffcfb010fe4af820375fa', '社区市场'), productIds: ['platform.marketplace'] }),
+  ])
+}
+
+// Keep the canonical read model stable for headless callers and admission checks.
+export const PRODUCT_SURFACES_V1 = productSurfacesForLocaleV1()
 
 export const PRODUCT_SURFACE_BY_ID_V1: ReadonlyMap<ProductSurfaceIdV1, ProductSurfaceEntryV1> = new Map(
   PRODUCT_SURFACES_V1.map(item => [item.id, item] as const),
@@ -163,8 +174,10 @@ export function evaluateProductEntryV1(input: {
   channel: ProductCatalogChannelV1
   /** Explicit local opt-in is required for experimental research surfaces. */
   experimentalOptIn?: boolean
+  locale?: LangCode
 }): ProductEntryDecisionV1 {
-  const entry = PRODUCT_CATALOG_BY_ID_V1.get(input.productId)
+  const entry = input.locale === undefined ? PRODUCT_CATALOG_BY_ID_V1.get(input.productId)
+    : productCatalogForLocaleV1(input.locale).find(product => product.id === input.productId)
   if (!entry) throw ((sfErrorP017) => new SfProjectCopyError("/source_742fe3d5ba8e0d6406c9454f", `[product-catalog] 未登记产品：${sfErrorP017}`, {p0: sfErrorP017}))(`${(input.productId)}`)
   const local = input.channel === 'local-development' || input.channel === 'test'
   const released = entry.status === 'released'
@@ -174,15 +187,15 @@ export function evaluateProductEntryV1(input: {
     || (entry.status === 'experimental' && experimentalAllowed)
   const blockers = visible ? [] : [
     entry.status === 'experimental'
-      ? '实验产品默认隐藏，需要本地显式启用。'
-      : '该产品尚未发布，生产环境默认隐藏。',
+      ? formatProjectCopyText(input.locale, '/source_84e30f8314e7ae7926dbb209', '实验产品默认隐藏，需要本地显式启用。')
+      : formatProjectCopyText(input.locale, '/source_d155635ac7518600802f7496', '该产品尚未发布，生产环境默认隐藏。'),
   ]
   return {
     entry,
     channel: input.channel,
     visible,
     enterable: visible,
-    badge: released ? null : entry.status === 'preview' ? '预览' : entry.status === 'internal' ? '内部' : '实验',
+    badge: released ? null : entry.status === 'preview' ? formatProjectCopyText(input.locale, '/source_619fb7e35e869bcdfa8e88d4', '预览') : entry.status === 'internal' ? formatProjectCopyText(input.locale, '/source_6f225eb36d6d4e6a281fa9dc', '内部') : formatProjectCopyText(input.locale, '/source_5e42855db36df8e95a65b4c8', '实验'),
     blockers,
   }
 }
@@ -191,13 +204,16 @@ export function evaluateProductSurfaceV1(input: {
   surfaceId: ProductSurfaceIdV1
   channel: ProductCatalogChannelV1
   experimentalOptIn?: boolean
+  locale?: LangCode
 }): ProductSurfaceDecisionV1 {
-  const surface = PRODUCT_SURFACE_BY_ID_V1.get(input.surfaceId)
+  const surface = input.locale === undefined ? PRODUCT_SURFACE_BY_ID_V1.get(input.surfaceId)
+    : productSurfacesForLocaleV1(input.locale).find(item => item.id === input.surfaceId)
   if (!surface) throw ((sfErrorP016) => new SfProjectCopyError("/source_48b85b6f24f4896745113dee", `[product-catalog] 未登记产品界面：${sfErrorP016}`, {p0: sfErrorP016}))(`${(input.surfaceId)}`)
   const products = surface.productIds.map(productId => evaluateProductEntryV1({
     productId,
     channel: input.channel,
     experimentalOptIn: input.experimentalOptIn,
+    locale: input.locale,
   }))
   const visibleProducts = products.filter(item => item.visible)
   const nonReleasedVisible = visibleProducts.filter(item => item.entry.status !== 'released')
@@ -210,7 +226,7 @@ export function evaluateProductSurfaceV1(input: {
       ? null
       : visibleProducts.length === 1
         ? nonReleasedVisible[0]?.badge ?? null
-        : `${nonReleasedVisible.length} 项预览`,
+        : formatProjectCopyText(input.locale, '/source_21aa623d92018b3841c0cffd', `${nonReleasedVisible.length} 项预览`, { p0: nonReleasedVisible.length }),
     blockers: visibleProducts.length > 0
       ? []
       : products.flatMap(item => item.blockers),
@@ -231,10 +247,11 @@ export function currentExperimentalProductOptInV1(): boolean {
   catch { return false }
 }
 
-export function evaluateCurrentProductEntryV1(productId: StoryForgeProductIdV1): ProductEntryDecisionV1 {
+export function evaluateCurrentProductEntryV1(productId: StoryForgeProductIdV1, locale?: LangCode): ProductEntryDecisionV1 {
   return evaluateProductEntryV1({
     productId,
     channel: currentProductCatalogChannelV1(),
+    locale,
     experimentalOptIn: currentExperimentalProductOptInV1(),
   })
 }

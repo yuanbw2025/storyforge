@@ -2758,28 +2758,28 @@
     },
     {
       "file": "src/lib/storyforge-mcp/world-release.ts",
-      "sha256": "7c7aa4800a0c5ac81e60a1d6aaaa958b1111f15d548b56b61c2936dde49f2abc",
+      "sha256": "a9694257877c4b4b50c2261cdafda9060453485b3faac4b1376708bbf03118a7",
       "matches": [
         [
-          29,
-          1673,
-          1826,
+          30,
+          1710,
+          1863,
           "path",
           "ReturnStatement",
           "d201f744efbecf4d2f7f5d51b9db3c010dd917de6265224020652733804c4617"
         ],
         [
-          166,
-          8784,
-          8834,
+          167,
+          8832,
+          8882,
           "path",
           "path",
           "9a23a22d015f14b65b0da69ff06d4ac2a1ab23d62e329ae34f5a6a3f7582ff1b"
         ],
         [
-          203,
-          10691,
-          10741,
+          204,
+          10739,
+          10789,
           "path",
           "path",
           "9a23a22d015f14b65b0da69ff06d4ac2a1ab23d62e329ae34f5a6a3f7582ff1b"
