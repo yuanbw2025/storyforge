@@ -38,7 +38,7 @@ function validateUniqueEffectExecutionOwner(input: {
   ownerKind: 'reward-contract' | 'action'
   ownerKey: string
   effectKey: string
-  label: string
+  label: string | SfProjectCopyFragment
 }): void {
   const references: Array<{ kind: 'action-cost' | 'action-success' | 'action-failure' | 'reward-contract' | 'director-event'; ownerKey: string }> = []
   for (const action of input.quests.actions) {
@@ -95,7 +95,7 @@ function validateConfirmationBinding(input: {
     ownerKind: binding.effectOwnerKind,
     ownerKey: binding.effectOwnerKey,
     effectKey: binding.revealEffectKey,
-    label: 'Knowledge确认Effect',
+    label: new SfProjectCopyText('/source_d8394b690ddf61e4bb8e1893', 'Knowledge确认Effect'),
   })
   if (binding.sourceKind === 'quest-reward-claim') {
     const quest = quests.quests.find(item => item.key === binding.sourceKey)
@@ -139,7 +139,7 @@ function validateAchievementBinding(input: {
     ownerKind: binding.effectOwnerKind,
     ownerKey: binding.effectOwnerKey,
     effectKey: binding.earnEffectKey,
-    label: '成就Earn Effect',
+    label: new SfProjectCopyText('/source_12955849cdc4fa844edbd9d9', '成就Earn Effect'),
   })
   if (binding.sourceKind === 'quest-reward-claim') {
     const quest = quests.quests.find(item => item.key === binding.sourceKey)
