@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import {ProjectCopyError} from '../../i18n/project-copy-value'
 import {db} from '../db/schema'
 import {readLatestVerifiedAgentRunCheckpointV1} from '../agent/run/checkpoint'
@@ -144,13 +146,13 @@ export async function readChatHistoricalOptionsPlanV1(scope: WorkspaceScope, ses
     options: CHAT_NARRATIVE_OPTION_KEYS_V1.map(key => {const {action} = selectedChatNarrativeOptionV1(source.candidate.options, source.candidate.review, key); return {key, text: action.text, audienceKeys: [...action.audienceKeys]}})}
 }
 
-export async function forkChatHistoricalOptionV1(input: {scope: WorkspaceScope; plan: ChatHistoricalOptionsPlanV1; optionKey: ChatNarrativeOptionKeyV1; title?: string},
+export async function forkChatHistoricalOptionV1(input: {scope: WorkspaceScope; plan: ChatHistoricalOptionsPlanV1; optionKey: ChatNarrativeOptionKeyV1; title?: string; locale?: LangCode},
   authority?: {seed: string; assertMayCommit: NonNullable<Parameters<typeof branchProductRuntimeSession>[1]>}) {
   const plan = await readChatHistoricalOptionsPlanV1(input.scope, input.plan.edit.sessionId, input.plan.edit.messageId)
   if (canonicalStringify(plan) !== canonicalStringify(input.plan)) fail(new ProjectCopyError('/source_9a67c44dcb742017aad091e8', '当前时间线或候选已经变化，请重新查看影响。'))
   if (input.optionKey === plan.selectedOptionKey || !CHAT_NARRATIVE_OPTION_KEYS_V1.includes(input.optionKey)) fail(new ProjectCopyError('/source_ad6382e5102f46cf6ba52657', '请选择另一条候选；原选择保持在原时间线。'))
   return branchProductRuntimeSession({seed: authority?.seed, parentSessionId: plan.edit.sourceSessionId, throughSequence: plan.edit.sourceSequence - 1,
-    title: input.title?.trim() || '历史候选改选分支', intent: {kind: 'character-chat-option-switch', sourceMessageId: plan.edit.messageId,
+    title: input.title?.trim() || formatProjectCopyText(input.locale, '/source_e95b163747ad5dc8d78f6d3d', '历史候选改选分支'), intent: {kind: 'character-chat-option-switch', sourceMessageId: plan.edit.messageId,
       runId: plan.runId, candidateHash: plan.candidateHash, optionKey: input.optionKey}}, authority?.assertMayCommit)
 }
 
