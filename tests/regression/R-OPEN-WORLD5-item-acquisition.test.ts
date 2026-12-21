@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
+import type { LangCode } from '../../src/i18n/catalog'
 import { describe, expect, it } from 'vitest'
 import { compileTextOpenWorldItemAcquisitionsV1, parseTextOpenWorldItemAcquisitionsV1 } from '../../src/lib/open-world/item-acquisition-production'
 import type { TextOpenWorldQuestFinalizeInputContextV1 } from '../../src/lib/open-world/quest-finalize-production'
@@ -270,4 +272,30 @@ describe('fixed objective item acquisition', () => {
     expect(() => parseTextOpenWorldItemAcquisitionsV1(base.choices, legacy, base.fulfillment)).toThrow('字段不精确')
   })
 
+})
+
+it('compiles the requested language without changing pickup permissions, identities or grants', async () => {
+  const build = (locale?: LangCode) => {
+    const { actions, action, context, fulfillment, selections, interactionKey } = setup(true)
+    const accepted = parseTextOpenWorldItemAcquisitionsV1(selections, context, fulfillment)
+    const start: number = actions.conditions.length
+    compileTextOpenWorldItemAcquisitionsV1({ context, selections: accepted, fulfillment,
+      conditions: actions.conditions, effects: actions.effects, actions: actions.actions,
+      interactions: [{ interactionKey, actionKey: action.key, conditionKeys: [], effectKeys: [], questKeys: ['quest.main.1'] }],
+    }, locale)
+    const added: { failureMessage: string }[] = actions.conditions.splice(start)
+    const messages = added.map(row => row.failureMessage)
+    const requirements = added.map(row => ({ ...row, failureMessage: undefined }))
+    return { messages, requirements, actions }
+  }
+  const legacy = build()
+  expect(legacy.messages).toHaveLength(1)
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareProjectCopyLocale(locale)
+    const translated = build(locale)
+    expect(translated.messages).toEqual([projectCopyTranslator(locale).text('/source_accbe67c33814031687b851f')])
+    expect(translated.requirements).toEqual(legacy.requirements)
+    expect(translated.actions).toEqual(legacy.actions)
+    if (locale === 'zh-CN') expect(translated).toEqual(legacy)
+  }
 })

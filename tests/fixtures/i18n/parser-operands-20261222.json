@@ -376,20 +376,20 @@
     },
     {
       "file": "src/lib/open-world/objective-fulfillment-production.ts",
-      "sha256": "998cf8ef862528e1d3e8b96ca426c2516a4fa7c931e60601b8855c5028531d68",
+      "sha256": "1379d4c7ba8f2582948fa9ce95ff898af0c291f3b4f1b6f0ce5d51fed9b5914c",
       "matches": [
         [
-          157,
-          13058,
-          13075,
+          159,
+          13674,
+          13691,
           "validator-path",
           "itemRows",
           "33348bb9fab8d99aa4d3e2feadfd1958a6e022e5555ab6baa10baea4f2ffcc02"
         ],
         [
-          167,
-          14175,
-          14202,
+          169,
+          14791,
+          14818,
           "validator-path",
           "itemRows",
           "9e2824c13f055132b924299ecffc8aa1cc1d780c1908041127575297b063b310"
@@ -398,7 +398,7 @@
     },
     {
       "file": "src/lib/open-world/quest-finalize-production.ts",
-      "sha256": "79c944465092bf0e37329bea6afc3cd81e43a0366edfe742064949c03677a062",
+      "sha256": "4a45c664bb551a28e30a925a45380673814b581dfb040ecb0fae50b63804f315",
       "matches": [
         [
           643,
