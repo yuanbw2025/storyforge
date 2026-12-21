@@ -2,6 +2,7 @@
 export const hostCallers = new Map([
   ['services/feedback', ['services/feedback/server.mjs', 'services/feedback/start.mjs']],
   ['scripts/distribution', ['scripts/distribution/portable-readme.mjs', 'scripts/distribution/server.mjs', 'scripts/distribution/notices.mjs', 'scripts/adventure-player-template.mjs']],
+  ['tools/plugin-sdk', ['tools/plugin-sdk/cli.mjs']],
   ['tools/mcp-bridge', ['tools/mcp-bridge/bridge.mjs', 'tools/mcp-bridge/cli.mjs']],
 ])
 

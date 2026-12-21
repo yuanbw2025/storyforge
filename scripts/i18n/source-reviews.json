@@ -112363,13 +112363,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
     {
       "file": "src/entry.ts",
-      "contentHash": "c3d7a8e7d916c625f34e35cfdd677d643e4bcbd0443cf63899988aec2678e1b3",
+      "contentHash": "5b978a24090c855a5176be4ffd22be0f29fe164e8b9ea38f5428e9ee695716e6",
       "literalHash": "333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954",
       "count": 1,
       "category": "machine-contract",
@@ -112377,13 +112377,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
     {
       "file": "src/entry.ts",
-      "contentHash": "c3d7a8e7d916c625f34e35cfdd677d643e4bcbd0443cf63899988aec2678e1b3",
+      "contentHash": "5b978a24090c855a5176be4ffd22be0f29fe164e8b9ea38f5428e9ee695716e6",
       "literalHash": "ec0f84cc9ffe5f58447c767cb2058a27f0154af7825f7e03bbd0807912d286f4",
       "count": 1,
       "category": "machine-contract",
@@ -112391,7 +112391,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112405,7 +112405,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112419,7 +112419,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112433,7 +112433,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112447,7 +112447,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112461,7 +112461,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112475,7 +112475,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112489,7 +112489,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112503,7 +112503,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112517,7 +112517,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112531,7 +112531,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112545,7 +112545,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112559,7 +112559,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112573,7 +112573,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112587,7 +112587,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112601,7 +112601,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112615,7 +112615,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112629,7 +112629,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112643,7 +112643,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112657,7 +112657,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112671,7 +112671,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112685,7 +112685,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112699,7 +112699,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112713,7 +112713,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112727,7 +112727,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112741,7 +112741,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112755,7 +112755,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112769,7 +112769,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112783,7 +112783,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112797,7 +112797,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112811,7 +112811,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112825,7 +112825,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112839,7 +112839,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112853,7 +112853,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112867,7 +112867,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112881,7 +112881,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112895,7 +112895,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112909,7 +112909,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112923,7 +112923,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112937,7 +112937,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112951,7 +112951,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112965,7 +112965,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112979,7 +112979,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -112993,7 +112993,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113007,7 +113007,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113021,7 +113021,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113035,7 +113035,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113049,7 +113049,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113063,7 +113063,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113077,7 +113077,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113091,7 +113091,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113105,7 +113105,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113119,7 +113119,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113133,7 +113133,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113147,7 +113147,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113161,7 +113161,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113175,7 +113175,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113189,7 +113189,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113203,7 +113203,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113217,7 +113217,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113231,7 +113231,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113245,7 +113245,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113259,7 +113259,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113273,7 +113273,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113287,7 +113287,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113301,7 +113301,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113315,7 +113315,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113329,7 +113329,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113343,7 +113343,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113357,7 +113357,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113371,7 +113371,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113385,7 +113385,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113399,7 +113399,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113413,7 +113413,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113427,7 +113427,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113441,7 +113441,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113455,7 +113455,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113469,7 +113469,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113483,7 +113483,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113497,7 +113497,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113511,7 +113511,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113525,7 +113525,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113539,7 +113539,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113553,7 +113553,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113567,7 +113567,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113581,7 +113581,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113595,7 +113595,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113609,7 +113609,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113623,7 +113623,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113637,7 +113637,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113651,7 +113651,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113665,7 +113665,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113679,7 +113679,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113693,7 +113693,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113707,7 +113707,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113721,7 +113721,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113735,7 +113735,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113749,7 +113749,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113763,7 +113763,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113777,7 +113777,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113791,7 +113791,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113805,7 +113805,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113819,7 +113819,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113833,7 +113833,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113847,7 +113847,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113861,7 +113861,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113875,7 +113875,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113889,7 +113889,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113903,7 +113903,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113917,7 +113917,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113931,7 +113931,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113945,7 +113945,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113959,7 +113959,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113973,7 +113973,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -113987,7 +113987,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114001,7 +114001,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114015,7 +114015,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114029,7 +114029,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114043,7 +114043,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114057,7 +114057,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114071,7 +114071,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114085,7 +114085,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114099,7 +114099,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114113,7 +114113,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114127,7 +114127,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114141,7 +114141,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114155,7 +114155,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114169,7 +114169,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114183,7 +114183,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114197,7 +114197,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114211,7 +114211,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114225,7 +114225,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114239,7 +114239,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114253,7 +114253,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114267,7 +114267,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114281,7 +114281,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114295,7 +114295,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114309,7 +114309,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114323,7 +114323,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114337,7 +114337,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114351,7 +114351,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114365,7 +114365,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114379,7 +114379,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114393,7 +114393,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114407,7 +114407,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114421,7 +114421,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114435,7 +114435,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114449,7 +114449,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114463,7 +114463,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114477,7 +114477,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114491,7 +114491,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114505,7 +114505,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114519,7 +114519,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114533,7 +114533,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114547,7 +114547,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114561,7 +114561,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114575,7 +114575,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114589,7 +114589,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114603,7 +114603,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114617,7 +114617,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114631,7 +114631,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114645,7 +114645,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114659,7 +114659,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114673,7 +114673,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114687,7 +114687,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114701,7 +114701,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114715,7 +114715,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114729,7 +114729,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114743,7 +114743,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114757,7 +114757,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114771,7 +114771,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114785,7 +114785,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114799,7 +114799,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114813,7 +114813,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114827,7 +114827,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114841,7 +114841,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114855,7 +114855,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114869,7 +114869,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114883,7 +114883,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114897,7 +114897,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114911,7 +114911,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114925,7 +114925,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114939,7 +114939,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114953,7 +114953,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114967,7 +114967,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -114981,7 +114981,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "9cc9b16c1bbfd894da5248d19010bacb0804bf8b8ccb370d00ba463806f00dae"
+          "sha256": "1c0c80e3287229d8a9d7e75f79012cad3e3b686af346cebf4231d0009539cc7e"
         }
       ]
     },
@@ -118304,6 +118304,258 @@
         {
           "path": "tests/regression/R-TTRPGOPEN3-intent-clarification-ui.test.tsx",
           "sha256": "277e47be91618748c2b3032b41251c73d83c9858f09828eeedf3cd12515a6c7d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/demo/index.html",
+      "contentHash": "b9a576953aecc50aa21f91845430ffc8a882d5dcbee8a8a46f05ad47a10bb738",
+      "literalHash": "f4ae9f7c137bcda52f793b5fac862cfadda5d85ff16efddf5daa3d6831eaaba4",
+      "count": 2,
+      "category": "author-original",
+      "reason": "Original title of the supplied atlas example, retained in the document heading and title. Its status and file errors are separate localized messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "public/brand/xuanxiang-mark.svg",
+      "contentHash": "6839fce7305e8b3825450881be2520511bfbe6392f89059f21fa7a9b562c67fa",
+      "literalHash": "62e1495d21c0ff5c04d41dee5ba2e6fbaf50439a395d13dc27fb24d899b56024",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Title and description on the original brand artwork. The application uses only the geometry in #mark with aria-hidden. The source artwork metadata is not the accessible name of an application control.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "public/brand/xuanxiang-mark.svg",
+      "contentHash": "6839fce7305e8b3825450881be2520511bfbe6392f89059f21fa7a9b562c67fa",
+      "literalHash": "77d249c07c7bebd420f34551c9e78f13f5c2ad39c20ae546ef536d7459a5ec4c",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Title and description on the original brand artwork. The application uses only the geometry in #mark with aria-hidden. The source artwork metadata is not the accessible name of an application control.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "8bcece5e99d0a1ba4930fb7adc9137c3cf221092b0e5d1338fbe212af4534808",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Frozen offline audio recognition calibration stimulus with a specified response format and silence control. Used for the capability assessment rather than author generation. Results must be comparable between runs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-voice/requirements.txt",
+      "contentHash": "bcd733b4fe9aa54947b8a043949bf81f3595ffd14b05a447c04f1420d92b6368",
+      "literalHash": "381e1d74cf08c689e879c75f8c70b54eed195abb007f36e7d26490e84f85b130",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Source comments in the pinned Python requirements and offline runtime build input. The text documents the dependency installation recipe, outside the application UI and model requests.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-local-voice/runtime-pins.txt",
+      "contentHash": "95c63ccf2add643e60747da22bd9b5cf4ca3ef357cba947d7f00b690a7136870",
+      "literalHash": "7fe04a07173c1e4d2acf098fe1c53b3e4dc5a6e80d47e6b60e5104eb0f9f4c9d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Source comments in the pinned Python requirements and offline runtime build input. The text documents the dependency installation recipe, outside the application UI and model requests.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-star-history.mjs",
+      "contentHash": "1ec66893750025a7adc4b2f0e1e1747b1c5a56abccfe5deb8dd83f94310557fd",
+      "literalHash": "f47a910ea9c7e9a3a7979d1d77fd3b0190e4b92614b023015091dcf3817b9621",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Repository star history SVG template generated by the README workflow. It belongs to repository publication, not the StoryForge app or project data.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/browser.mjs",
+      "contentHash": "0fc4626d5a712305766b5c31de75b5e23b7ae6f4f8f281f49b9742a23bae8a58",
+      "literalHash": "c457dcf33acf412c71ae3939a3f4bec2236c2c340dc73bca4233333e8e11176a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal failure for the local synchronization queue. Caught during initial sync, publish and foreground refresh while retaining the local login. These values are never used as error display messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/browser.mjs",
+      "contentHash": "0fc4626d5a712305766b5c31de75b5e23b7ae6f4f8f281f49b9742a23bae8a58",
+      "literalHash": "dde0442ffc0487cb6f3a878d71e9651d963c14553a21d28580d040415dd1d49b",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Internal failure for the local synchronization queue. Caught during initial sync, publish and foreground refresh while retaining the local login. These values are never used as error display messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/motion-drama/motion-drama-showcase.css",
+      "contentHash": "1b0d6bf04f3a93d64d9adea4f9af5e2f4fd8beaa68435f80606587b958997aeb",
+      "literalHash": "cf14e0a74dc3da21978c778ba1176787ecd407d2c1d278a6e3cf96a202fb880b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Fictional name on the motion drama poster, part of the example artwork. Preserve character identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/cli.mjs",
+      "contentHash": "9b7985ad6905733eee8840084b392d1065c13a74e6b595349b2847ba0f3a653d",
+      "literalHash": "858a8a4d5044791b197c802fa749e94da6f651f7a9162007176b1079c76677e2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "JavaScript module source emitted by the React runtime adapter and entry wrapper. Preserve identifiers, exports and payload exactly in the packaged plugin.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/cli.mjs",
+      "contentHash": "9b7985ad6905733eee8840084b392d1065c13a74e6b595349b2847ba0f3a653d",
+      "literalHash": "886713ebbe84c828cbdda7ee6a30d9afb0a4c23a3eb6a11970fb7f6af2a2bf31",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "JavaScript module source emitted by the React runtime adapter and entry wrapper. Preserve identifiers, exports and payload exactly in the packaged plugin.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/cli.mjs",
+      "contentHash": "9b7985ad6905733eee8840084b392d1065c13a74e6b595349b2847ba0f3a653d",
+      "literalHash": "a32a5311659423141de250bad807b778c9e3e4b8d516a7d0f63481f93a9fa0da",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "JavaScript module source emitted by the React runtime adapter and entry wrapper. Preserve identifiers, exports and payload exactly in the packaged plugin.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "vite.config.ts",
+      "contentHash": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
+      "literalHash": "cb9c6cb1596e7ee4bdee486ef8c2c00138b2bf1449b516e47a5334d21adeced4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Pre-script and no-script HTML fallback for the default document language, including the filing links. The live page reads the six-column title and opening status by key in localizeShowcaseStartup without inserting translated HTML.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "vite.config.ts",
+      "contentHash": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
+      "literalHash": "836e2b9b7400447d72093a799003e5306c44d7ca19cd59497bc8584b89424ea3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Pre-script and no-script HTML fallback for the default document language, including the filing links. The live page reads the six-column title and opening status by key in localizeShowcaseStartup without inserting translated HTML.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/brand/storyforge-mark.svg",
+      "contentHash": "2188c3c3c469380b27299cbf7b254ea35b0d825b4857efe5b2de8ef1f96ef59f",
+      "literalHash": "08cdc5bfb77274da534b0fcac12e11968a420c55b79a9a736c6a89f5db14b820",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Metadata of the original brand graphic in the documentation repository. All six host pages supply their own localized alt text on the actual image.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/brand/storyforge-mark.svg",
+      "contentHash": "2188c3c3c469380b27299cbf7b254ea35b0d825b4857efe5b2de8ef1f96ef59f",
+      "literalHash": "8a711b00069e1a20df187f48c0c4eeb1bead45fdcebb75800ec49bd590003f67",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Metadata of the original brand graphic in the documentation repository. All six host pages supply their own localized alt text on the actual image.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/demo/index.html",
+      "contentHash": "b9a576953aecc50aa21f91845430ffc8a882d5dcbee8a8a46f05ad47a10bb738",
+      "literalHash": "e446d9966cba2f41adfe51f1dcbc6ef92322fa1f2a18929bfad2d79e4ac29821",
+      "count": 1,
+      "category": "author-original",
+      "reason": "HTML line retains the exact atlas work title alongside the nonverbal bootstrap ellipsis. Runtime status and errors use the selected locale in atlasExampleMessages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
+          "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
         }
       ]
     },
