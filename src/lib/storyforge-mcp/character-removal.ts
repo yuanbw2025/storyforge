@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -68,7 +69,7 @@ export async function prepareMcpCharacterRemoval(owner: Owner, input: Input) {
 export async function removeMcpCharacter(owner: Owner, auth: McpAuthorization, input: Input, operationId: string, approvalHash: string) {
   const preview = await prepareMcpCharacterRemoval(owner, input)
   if (preview.approvalHash !== approvalHash) throw conflict()
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除角色前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_7c1b136a81dd08785e320ab6'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await useCharacterStore.getState().deleteCharacter(input.characterId, {
     scope: owner.scope,

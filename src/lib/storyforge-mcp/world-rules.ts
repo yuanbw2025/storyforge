@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -157,7 +158,7 @@ export async function recoverMcpWorldRulesChange(owner: Owner, operationId: stri
 }
 
 function createRecoverySnapshot(owner: Owner, auth: McpAuthorization) {
-  return useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改真实与幻想规则前', 'manual',
+  return useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_1801660eee0eec4364459f48'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
 }
 

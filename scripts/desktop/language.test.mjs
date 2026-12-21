@@ -28,6 +28,14 @@ test('native locale persists separately without changing the author profile or r
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
+test('busy exit keeps the window open with both messages in the selected desktop language', () => {
+  for (const key of ['/source_096250a369c562ec8f345c3d', '/source_9ba995716754ff1cf1b12725']) {
+    const messages = Object.keys(CLIENT_LOCALES.catalog).map(locale => nativeClientText(locale, key))
+    assert.equal(new Set(messages).size, 6)
+    for (const message of messages) assert.ok(message.trim() && !message.includes(key))
+  }
+})
+
 test('an early startup failure uses the saved language before OS locale discovery', () => {
   const root = mkdtempSync(join(tmpdir(), 'storyforge-native-language-startup-'))
   try {

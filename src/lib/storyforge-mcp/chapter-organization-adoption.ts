@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -146,7 +147,7 @@ export async function adoptMcpChapterOrganization(owner: Owner, auth: McpAuthori
   const preview = await previewMcpChapterOrganizationAdoption(owner, input)
   if (preview.approvalHash !== approvalHash) throw changed()
   const assertMayWrite = () => assertWorkspaceCommitAuthority(auth)
-  if (!preview.prior) await useBackupStore.getState().createSnapshot(owner.scope.projectId, '采纳整理本章候选前', 'manual',
+  if (!preview.prior) await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_0412544abda71b286b58c0a6'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: assertMayWrite })
   const guarded = new WeakSet<Transaction>()
   const assertCommitAuthority = async (transaction?: Transaction) => {

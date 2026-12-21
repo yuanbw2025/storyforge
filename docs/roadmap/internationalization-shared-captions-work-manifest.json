@@ -87,7 +87,7 @@
     },
     {
       "path": "src/lib/storyforge-mcp/codex-categories.ts",
-      "sha256": "428889834957ede341f64dabe234d93e787b35d23d15c9015a09a6dcb3358019",
+      "sha256": "fc4ce9dff223dc4ab1ffa05da0a39e8840458f3ecc82a7efb37d68f641725c85",
       "role": "MCP verifies the original built-in category identity and schema before allowing a change."
     },
     {

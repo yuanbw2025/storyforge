@@ -118,7 +118,7 @@ const ownedRequestLocale=getLang()
       <div className="comic-export-grid">
         <button onClick={() => downloadDraftText('storyboard-markdown')}>
           <Download />
-          分镜脚本
+          {comicUiTextV1(getLang(), 'msg_4b81fe4792')}
         </button>
         <button onClick={() => downloadDraftText('structure-json')}>
           <FileJson />

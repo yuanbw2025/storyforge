@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
@@ -196,7 +197,7 @@ function recordMediaAction(
 
 export async function uploadMcpComicMedia(owner: Owner, auth: McpAuthorization, operationId: string, args: Upload, file: PreparedMcpComicMedia) {
   await requireMcpComicMediaTarget(owner, args.target)
-  const snapshotId = await snapshotMediaAction(owner, auth, '导入漫画原图前')
+  const snapshotId = await snapshotMediaAction(owner, auth, getProjectCopy().text('/source_d563bec8669e3a61580f98b4'))
   await commitUploadedComicAssetV1({ scope: owner.scope, ...targetId(args.target), expectedRevision: args.target.revision, data: file.data,
     rights: { ...args.rights, source: 'author-upload', version: 1, declaredAt: Date.now() },
     recordAsset: async (asset, contentHash) => {
@@ -212,7 +213,7 @@ export async function uploadMcpComicMedia(owner: Owner, auth: McpAuthorization, 
 
 export async function selectMcpComicMedia(owner: Owner, auth: McpAuthorization, operationId: string, args: Select) {
   const before = await previewMcpComicMediaSelection(owner, args)
-  const snapshotId = await snapshotMediaAction(owner, auth, '采用漫画图片前')
+  const snapshotId = await snapshotMediaAction(owner, auth, getProjectCopy().text('/source_d78cba03d4be8568d38336f3'))
   await selectComicMediaAssetV1({ scope: owner.scope, ...targetId(args.target), assetKey: args.assetKey, expectedRevision: args.target.revision, expectedContentHash: args.contentHash,
     recordSelection: async (next, asset) => {
       if (asset.id !== before.asset.id || asset.blobObjectId !== before.asset.blobObjectId
@@ -284,7 +285,7 @@ export async function removeMcpComicMedia(owner: Owner, auth: McpAuthorization, 
   const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_c028ded0d726e9d4ab21b463', 'The selected comic image or its current references changed during approval.'))
   const before = await prepareMcpComicMediaRemoval(owner, args)
   if (before.reviewHash !== reviewHash) throw stale()
-  const snapshotId = await snapshotMediaAction(owner, auth, '删除漫画图片候选前')
+  const snapshotId = await snapshotMediaAction(owner, auth, getProjectCopy().text('/source_adb42ea8b12c0de199c993e8'))
   const assertBeforeChange = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)
     await assertWorkspaceCommitAuthority(auth, transaction)

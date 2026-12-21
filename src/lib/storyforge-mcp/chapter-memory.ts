@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie from 'dexie'
@@ -100,7 +101,7 @@ export async function recoverMcpChapterReconciliation(owner: Owner, operationId:
 export async function saveMcpChapterReconciliation(owner: Owner, auth: McpAuthorization, args: Review, operationId: string) {
   const current = await previewMcpChapterReconciliation(owner, args)
   if (current.unchanged) return { ...current.summary, changed: false }
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存计划正文对账前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_5304a2d025d422b277fe3d6a'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const saved = await saveChapterPlanReconciliationReview({ scope: owner.scope, expected: current.report,
     outline: current.outline, actions: current.actions, authority: {
@@ -143,7 +144,7 @@ export async function saveMcpChapterReconciliationForeshadow(owner: Owner, auth:
   if (current.approvalHash !== approvalHash) throw changed()
   if (current.unchanged && current.existing) return { ...current.summary, changed: false, foreshadowId: current.existing.id }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存对账伏笔前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_aa1b9ce184974c112a55bbfe'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   let committedRow: (Foreshadow & { id: number }) | undefined
   const saved = await saveChapterPlanReconciliationReview({ scope: owner.scope, expected: current.report,
     outline: current.outline, actions: current.actions, authority: { tables: [db.foreshadows], assertCommitAuthority,

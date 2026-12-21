@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -156,7 +157,7 @@ export async function editMcpScreenplayScene(owner: Owner, auth: McpAuthorizatio
   await flushPendingEditsV1()
   const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_c07085a7f6b75cc604694fd4', 'The native screenplay changed after review. Seek approval for the current draft.'))
   if ((await inspectSceneEdit(owner, args)).reviewHash !== reviewHash) throw stale()
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '剧本场次修改前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_d0e324dc82dd840e45e27688'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await db.transaction('rw', [...screenplaySceneStructureTablesV1(), db.agentConversations, db.agentEvents, db.snapshots], async transaction => {
     guardMcpTransaction(auth, transaction)

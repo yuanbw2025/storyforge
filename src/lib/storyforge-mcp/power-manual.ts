@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -158,7 +159,7 @@ export async function applyMcpPowerManual(owner: Owner, auth: McpAuthorization, 
   const { action } = input.change
   const { scope } = owner
   if (!plan.changed) return { action, changed: false, recordId: plan.recordId, expectedRevision: input.expectedRevision, path: mcpPowerPath(owner) }
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修改力量与修炼前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_b6b28447bdea44b2c84efa16'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: PowerRecordWriteAuthorityV1 = {
     async assertCurrent(transaction) {

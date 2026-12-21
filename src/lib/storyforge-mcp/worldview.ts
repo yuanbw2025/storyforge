@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import type { Transaction } from 'dexie'
@@ -147,7 +148,7 @@ export async function saveMcpWorldviewField(owner: Owner, auth: McpAuthorization
   if (!changed) return { changed, field, worldGroupId, recordId: row?.id ?? null, recordRevision: input.expectedRevision, valueHash }
   const { scope, project } = owner
   return applyMcpWorkEditWithReceipt(() => recoverMcpWorldviewSave(owner, operationId), async () => {
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修改「' + label + '」前', 'manual', project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_5b5820414a4caf82b4ae1ca5', { p0: label }), 'manual', project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await useWorldviewStore.getState().saveWorldview({ id: row?.id, projectId: scope.projectId, worldGroupId, [field]: input.value }, scope, undefined, {
       async assertCurrent(transaction) {

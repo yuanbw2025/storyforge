@@ -112,7 +112,7 @@ export default function AuthorPlayer({
         )}
       </section>
       <div className="ttrpg-runtime">
-        {roomKey && persistedRoom?.key !== roomKey ? <p role="status">正在读取团局…</p> : <TtrpgRuntimePanel
+        {roomKey && persistedRoom?.key !== roomKey ? <p role="status"><SfProjectMessage id="/source_8cb78e3e9cb1a66f2dc81479" /></p> : <TtrpgRuntimePanel
           key={`${scope.workId}:${sessionId ?? ""}`}
           project={project}
           worldGroupId={worldGroupId}

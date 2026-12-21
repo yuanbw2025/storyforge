@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -144,7 +145,7 @@ export async function recoverMcpShortNovelAuthoring(owner: Owner, operationId: s
 
 export async function writeMcpShortNovelAuthoring(owner: Owner, auth: McpAuthorization, args: Write, operationId: string, approvedHash: string) {
   if ((await prepareMcpShortNovelAuthoring(owner, args)).reviewHash !== approvedHash) throw staleAuthoring()
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '短篇创作修改前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_4abe434a5e788d8bd3063198'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await db.transaction('rw', [...authoringTables(), db.snapshots], async transaction => {
     guardMcpTransaction(auth, transaction)

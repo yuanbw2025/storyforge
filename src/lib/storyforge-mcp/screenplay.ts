@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie from 'dexie'
@@ -88,7 +89,7 @@ export async function recoverMcpScreenplayStart(owner: Owner, operationId: strin
 
 export async function startMcpScreenplay(owner: Owner, auth: McpAuthorization, args: Start, operationId: string) {
   await prepareMcpScreenplayStart(owner, args)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '剧本开始制作前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_0c5cda7f91aaa6acb6f78f43'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await assertWorkspaceCommitAuthority(auth)
   const { root } = await prepareMcpScreenplayStart(owner, args)
@@ -131,7 +132,7 @@ export async function recoverMcpScreenplaySceneStatus(owner: Owner, operationId:
 
 export async function updateMcpScreenplaySceneStatus(owner: Owner, auth: McpAuthorization, args: SceneStatus, operationId: string) {
   await previewMcpScreenplaySceneStatus(owner, args)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '剧本场景状态修改前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_f48b9b494d1794743b9b3a9a'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await updateScreenplayScene({ scope: owner.scope, sceneId: args.sceneId, expectedRevision: args.revision, patch: { status: args.status },
     recordUpdate: actual => {
@@ -181,7 +182,7 @@ export async function recoverMcpScreenplayRelease(owner: Owner, operationId: str
 
 export async function publishMcpScreenplay(owner: Owner, auth: McpAuthorization, args: Publish, operationId: string) {
   await checkMcpScreenplayRelease(owner, args)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '发布剧本前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_5dcd9768f595d63670e8490f'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await publishScreenplayReleaseV1({ scope: owner.scope, expectedAdaptationRevision: args.adaptationRevision, label: args.label,
     expectedPreviewHash: args.previewHash,

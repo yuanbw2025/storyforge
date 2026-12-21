@@ -895961,6 +895961,1166 @@
       "Die lokale Nachkapitelregelung hat die Vorbereitung gestoppt.",
       "La politica post-capitolo originale è stata interrotta.",
       "La política nativa de postcapítulo detuvo la preparación."
+    ],
+    [
+      "domain:project-source",
+      "/source_88cda758bac8299b7099eefe",
+      "原件已存档",
+      "Original archived",
+      "Original archivé",
+      "Original archiviert",
+      "Originale archiviato",
+      "Original archivado"
+    ],
+    [
+      "domain:project-source",
+      "/source_8cb78e3e9cb1a66f2dc81479",
+      "正在读取团局…",
+      "Loading the game session…",
+      "Chargement de la partie…",
+      "Spielrunde wird geladen…",
+      "Caricamento della sessione di gioco…",
+      "Cargando la sesión de juego…"
+    ],
+    [
+      "domain:project-source",
+      "/source_096250a369c562ec8f345c3d",
+      "StoryForge 仍在保存编辑或等待已确认的操作完成。",
+      "StoryForge is still saving your edits or waiting for confirmed actions to finish.",
+      "StoryForge enregistre encore vos modifications ou attend la fin des opérations confirmées.",
+      "StoryForge speichert noch Ihre Änderungen oder wartet auf den Abschluss bestätigter Aktionen.",
+      "StoryForge sta ancora salvando le modifiche o attende il completamento delle operazioni confermate.",
+      "StoryForge sigue guardando los cambios o espera a que terminen las operaciones confirmadas."
+    ],
+    [
+      "domain:project-source",
+      "/source_9ba995716754ff1cf1b12725",
+      "作品窗口会继续运行。处理完成后可再次退出。",
+      "Your work will stay open. You can quit again when processing is complete.",
+      "La fenêtre de votre œuvre restera ouverte. Vous pourrez quitter à la fin du traitement.",
+      "Das Werk bleibt geöffnet. Sie können die Anwendung beenden, sobald der Vorgang abgeschlossen ist.",
+      "La finestra dell’opera rimarrà aperta. Potrai uscire al termine dell’elaborazione.",
+      "La ventana de la obra permanecerá abierta. Podrás salir cuando termine el proceso."
+    ],
+    [
+      "domain:project-source",
+      "/source_d5352fe87414a593a6d90ffa",
+      "改编作者审查确认前",
+      "Before confirming the author’s adaptation review",
+      "Avant de confirmer la révision de l’adaptation par l’auteur",
+      "Vor der Bestätigung der Autorenprüfung der Adaption",
+      "Prima di confermare la revisione dell’adattamento da parte dell’autore",
+      "Antes de confirmar la revisión de la adaptación por el autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_d9dfa9059d1a99d04cda1c21",
+      "改编规划修改前",
+      "Before editing the adaptation plan",
+      "Avant de modifier le plan d’adaptation",
+      "Vor der Bearbeitung des Adaptionsplans",
+      "Prima di modificare il piano di adattamento",
+      "Antes de editar el plan de adaptación"
+    ],
+    [
+      "domain:project-source",
+      "/source_8c9def95dfc34bdefef14dd7",
+      "改编重新打开审校前",
+      "Before reopening the adaptation review",
+      "Avant de rouvrir la révision de l’adaptation",
+      "Vor der Wiederaufnahme der Adaptionsprüfung",
+      "Prima di riaprire la revisione dell’adattamento",
+      "Antes de reabrir la revisión de la adaptación"
+    ],
+    [
+      "domain:project-source",
+      "/source_99ccc7f1d28a3f79b091c0fe",
+      "改编审查问题驳回前",
+      "Before dismissing an adaptation review issue",
+      "Avant de rejeter un problème signalé lors de la révision",
+      "Vor der Zurückweisung eines Befunds der Adaptionsprüfung",
+      "Prima di respingere un problema rilevato nella revisione",
+      "Antes de descartar un problema de la revisión de la adaptación"
+    ],
+    [
+      "domain:project-source",
+      "/source_ecd17f9688dc6994400d8fb3",
+      "改编原著同步前",
+      "Before syncing the original work for adaptation",
+      "Avant de synchroniser l’œuvre originale à adapter",
+      "Vor der Synchronisierung der Adaptionsvorlage",
+      "Prima di sincronizzare l’opera originale da adattare",
+      "Antes de sincronizar la obra original que se va a adaptar"
+    ],
+    [
+      "domain:project-source",
+      "/source_1fc337db7abee6276a5b080f",
+      "删除文字冒险导入副本前",
+      "Before deleting the imported text adventure copy",
+      "Avant de supprimer la copie importée de l’aventure textuelle",
+      "Vor dem Löschen der importierten Textabenteuer-Kopie",
+      "Prima di eliminare la copia importata dell’avventura testuale",
+      "Antes de eliminar la copia importada de la aventura de texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_c7d33db870095616c4d65d50",
+      "删除文字冒险存档前",
+      "Before deleting the text adventure save",
+      "Avant de supprimer la sauvegarde de l’aventure textuelle",
+      "Vor dem Löschen des Textabenteuer-Spielstands",
+      "Prima di eliminare il salvataggio dell’avventura testuale",
+      "Antes de eliminar la partida guardada de la aventura de texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_f03f6269d908e59a5363edf0",
+      "保存 AVG 方案前",
+      "Before saving the AVG plan",
+      "Avant d’enregistrer le plan AVG",
+      "Vor dem Speichern des AVG-Plans",
+      "Prima di salvare il piano AVG",
+      "Antes de guardar el plan de AVG"
+    ],
+    [
+      "domain:project-source",
+      "/source_21123ba3390361d702ed4067",
+      "删除 AVG 存档前",
+      "Before deleting the AVG save",
+      "Avant de supprimer la sauvegarde AVG",
+      "Vor dem Löschen des AVG-Spielstands",
+      "Prima di eliminare il salvataggio AVG",
+      "Antes de eliminar la partida guardada de AVG"
+    ],
+    [
+      "domain:project-source",
+      "/source_24cf24785b263e338834a664",
+      "采纳章后整理候选前",
+      "Before accepting the proposed post-chapter summary",
+      "Avant d’adopter la synthèse proposée après le chapitre",
+      "Vor der Übernahme der vorgeschlagenen Kapitelnachbereitung",
+      "Prima di accettare il riepilogo proposto a fine capitolo",
+      "Antes de aceptar el resumen propuesto al final del capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_d7d72661ef98231ffd2bd8f5",
+      "细纲与情感节拍调整前",
+      "Before editing the detailed outline and emotional beats",
+      "Avant de modifier le plan détaillé et les temps forts émotionnels",
+      "Vor der Bearbeitung des Detailplans und der emotionalen Wendepunkte",
+      "Prima di modificare la scaletta dettagliata e i passaggi emotivi",
+      "Antes de editar el esquema detallado y los momentos emocionales"
+    ],
+    [
+      "domain:project-source",
+      "/source_44b23c9beaa4a1236598bf31",
+      "标记事实证据失效前",
+      "Before invalidating the evidence for a fact",
+      "Avant d’invalider les preuves d’un fait",
+      "Vor der Entwertung der Belege für einen Fakt",
+      "Prima di invalidare le prove di un fatto",
+      "Antes de invalidar las pruebas de un hecho"
+    ],
+    [
+      "domain:project-source",
+      "/source_5304a2d025d422b277fe3d6a",
+      "保存计划正文对账前",
+      "Before saving the plan and draft comparison",
+      "Avant d’enregistrer le rapprochement entre le plan et le texte",
+      "Vor dem Speichern des Abgleichs von Plan und Text",
+      "Prima di salvare il confronto tra piano e testo",
+      "Antes de guardar la comparación del plan y el texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_aa1b9ce184974c112a55bbfe",
+      "保存对账伏笔前",
+      "Before saving the reconciled foreshadowing",
+      "Avant d’enregistrer les indices vérifiés",
+      "Vor dem Speichern der abgeglichenen Vorausdeutungen",
+      "Prima di salvare le anticipazioni verificate",
+      "Antes de guardar los indicios cotejados"
+    ],
+    [
+      "domain:project-source",
+      "/source_0412544abda71b286b58c0a6",
+      "采纳整理本章候选前",
+      "Before accepting the proposed chapter summary",
+      "Avant d’adopter la synthèse proposée pour le chapitre",
+      "Vor der Übernahme der vorgeschlagenen Kapitelzusammenfassung",
+      "Prima di accettare il riepilogo proposto per il capitolo",
+      "Antes de aceptar el resumen propuesto para el capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_b137316a4808418521a51461",
+      "修订角色驱动候选前",
+      "Before revising the proposed character motivation",
+      "Avant de réviser la motivation proposée pour le personnage",
+      "Vor der Überarbeitung des Motivationsvorschlags für die Figur",
+      "Prima di rivedere la motivazione proposta per il personaggio",
+      "Antes de revisar la motivación propuesta para el personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_a7248f7f993c93c45cda3afb",
+      "修改角色驱动方案前",
+      "Before editing the character motivation plan",
+      "Avant de modifier le plan de motivation du personnage",
+      "Vor der Bearbeitung des Motivationsplans der Figur",
+      "Prima di modificare il piano delle motivazioni del personaggio",
+      "Antes de editar el plan de motivación del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_53410d56e1081e7af4b1b4e6",
+      "修订新角色候选前",
+      "Before revising the proposed new character",
+      "Avant de réviser le nouveau personnage proposé",
+      "Vor der Überarbeitung der vorgeschlagenen neuen Figur",
+      "Prima di rivedere il nuovo personaggio proposto",
+      "Antes de revisar el nuevo personaje propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_cd435768b91027798a40e824",
+      "修订角色状态候选前",
+      "Before revising the proposed character state",
+      "Avant de réviser l’état proposé pour le personnage",
+      "Vor der Überarbeitung des vorgeschlagenen Figurenstatus",
+      "Prima di rivedere lo stato proposto per il personaggio",
+      "Antes de revisar el estado propuesto del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_c331d5062e8685dc7c105a32",
+      "修改角色关系前",
+      "Before editing a character relationship",
+      "Avant de modifier une relation entre personnages",
+      "Vor der Bearbeitung einer Figurenbeziehung",
+      "Prima di modificare una relazione tra personaggi",
+      "Antes de editar una relación entre personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_ab6ff59b37584f5a618ec3cd",
+      "删除角色关系前",
+      "Before deleting a character relationship",
+      "Avant de supprimer une relation entre personnages",
+      "Vor dem Löschen einer Figurenbeziehung",
+      "Prima di eliminare una relazione tra personaggi",
+      "Antes de eliminar una relación entre personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_7c1b136a81dd08785e320ab6",
+      "删除角色前",
+      "Before deleting a character",
+      "Avant de supprimer un personnage",
+      "Vor dem Löschen einer Figur",
+      "Prima di eliminare un personaggio",
+      "Antes de eliminar un personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_2d3e322456dde18583693c6e",
+      "角色变更修订章纲前",
+      "Before revising the chapter outline after character changes",
+      "Avant de réviser le plan du chapitre après modification des personnages",
+      "Vor der Überarbeitung des Kapitelplans nach Figurenänderungen",
+      "Prima di rivedere la scaletta del capitolo dopo le modifiche ai personaggi",
+      "Antes de revisar el esquema del capítulo tras los cambios en los personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_dc7769299f13d7cee1c37208",
+      "修订角色补全候选前",
+      "Before revising the proposed character details",
+      "Avant de réviser les précisions proposées sur le personnage",
+      "Vor der Überarbeitung der vorgeschlagenen Figurendetails",
+      "Prima di rivedere i dettagli proposti per il personaggio",
+      "Antes de revisar los detalles propuestos del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_290dbf24a0fc9d56128c7469",
+      "修改角色主档前",
+      "Before editing the character profile",
+      "Avant de modifier la fiche du personnage",
+      "Vor der Bearbeitung des Figurenprofils",
+      "Prima di modificare la scheda del personaggio",
+      "Antes de editar la ficha del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_fceef9165b097ff3b143bd82",
+      "保存角色聊天方案前",
+      "Before saving the character chat plan",
+      "Avant d’enregistrer le plan de discussion avec le personnage",
+      "Vor dem Speichern des Figurenchat-Plans",
+      "Prima di salvare il piano della chat con il personaggio",
+      "Antes de guardar el plan del chat con el personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_68fa154f941e89f2184177a7",
+      "安装角色聊天体验包前",
+      "Before installing the character chat experience pack",
+      "Avant d’installer le pack de discussion avec le personnage",
+      "Vor der Installation des Figurenchat-Erlebnispakets",
+      "Prima di installare il pacchetto di chat con il personaggio",
+      "Antes de instalar el paquete de chat con el personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_5b0ef7d7a27d95ad89d1d5fe",
+      "删除角色聊天存档前",
+      "Before deleting the character chat save",
+      "Avant de supprimer la sauvegarde de la discussion avec le personnage",
+      "Vor dem Löschen des Figurenchat-Spielstands",
+      "Prima di eliminare il salvataggio della chat con il personaggio",
+      "Antes de eliminar la partida guardada del chat con el personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_3fe0e5c7dc5bf44111b242ca",
+      "修改词条分类前",
+      "Before editing the entry category",
+      "Avant de modifier la catégorie de la fiche",
+      "Vor der Bearbeitung der Eintragskategorie",
+      "Prima di modificare la categoria della voce",
+      "Antes de editar la categoría de la entrada"
+    ],
+    [
+      "domain:project-source",
+      "/source_fe2ff3a928ce0b32e7c48a3c",
+      "漫画页格编辑前",
+      "Before editing the comic page panels",
+      "Avant de modifier les cases de la planche",
+      "Vor der Bearbeitung der Panels auf der Comicseite",
+      "Prima di modificare le vignette della tavola",
+      "Antes de editar las viñetas de la página de cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_d563bec8669e3a61580f98b4",
+      "导入漫画原图前",
+      "Before importing the original comic image",
+      "Avant d’importer l’image originale de la BD",
+      "Vor dem Import des Comic-Originalbilds",
+      "Prima di importare l’immagine originale del fumetto",
+      "Antes de importar la imagen original del cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_d78cba03d4be8568d38336f3",
+      "采用漫画图片前",
+      "Before accepting the comic image",
+      "Avant d’adopter l’image de la BD",
+      "Vor der Übernahme des Comicbilds",
+      "Prima di accettare l’immagine del fumetto",
+      "Antes de aceptar la imagen del cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_adb42ea8b12c0de199c993e8",
+      "删除漫画图片候选前",
+      "Before deleting a proposed comic image",
+      "Avant de supprimer une image proposée pour la BD",
+      "Vor dem Löschen eines vorgeschlagenen Comicbilds",
+      "Prima di eliminare un’immagine proposta per il fumetto",
+      "Antes de eliminar una imagen propuesta para el cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_0646715f3c32dbcc7f99f9a7",
+      "漫画视觉主体修改前",
+      "Before editing the comic’s visual subject",
+      "Avant de modifier le sujet visuel de la BD",
+      "Vor der Bearbeitung des Comicmotivs",
+      "Prima di modificare il soggetto visivo del fumetto",
+      "Antes de editar el sujeto visual del cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_e1e1b3ad7e533e0cfd0e04d1",
+      "漫画开始制作前",
+      "Before starting comic production",
+      "Avant de lancer la production de la BD",
+      "Vor dem Start der Comicproduktion",
+      "Prima di avviare la produzione del fumetto",
+      "Antes de iniciar la producción del cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_4e63deb0b6e6fe75483054b4",
+      "漫画发布前",
+      "Before publishing the comic",
+      "Avant de publier la BD",
+      "Vor der Veröffentlichung des Comics",
+      "Prima di pubblicare il fumetto",
+      "Antes de publicar el cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_03dfa606e35910836bce2242",
+      "漫画下游草稿替换前",
+      "Before replacing the subsequent comic draft",
+      "Avant de remplacer le brouillon suivant de la BD",
+      "Vor dem Ersetzen des nachfolgenden Comicentwurfs",
+      "Prima di sostituire la bozza successiva del fumetto",
+      "Antes de sustituir el borrador posterior del cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_ac36d706cc03374a48b38dec",
+      "修订创作规则候选前",
+      "Before revising the proposed writing rule",
+      "Avant de réviser la règle d’écriture proposée",
+      "Vor der Überarbeitung der vorgeschlagenen Schreibregel",
+      "Prima di rivedere la regola di scrittura proposta",
+      "Antes de revisar la regla de escritura propuesta"
+    ],
+    [
+      "domain:project-source",
+      "/source_b5e0867e59e15e25bcf02574",
+      "编辑创作规则前",
+      "Before editing writing rules",
+      "Avant de modifier les règles d’écriture",
+      "Vor der Bearbeitung der Schreibregeln",
+      "Prima di modificare le regole di scrittura",
+      "Antes de editar las reglas de escritura"
+    ],
+    [
+      "domain:project-source",
+      "/source_8ad05eea737ed3e491bf7415",
+      "删除修炼进度前",
+      "Before deleting cultivation progress",
+      "Avant de supprimer la progression spirituelle",
+      "Vor dem Löschen des Kultivierungsfortschritts",
+      "Prima di eliminare i progressi nella coltivazione spirituale",
+      "Antes de eliminar el progreso de cultivo espiritual"
+    ],
+    [
+      "domain:project-source",
+      "/source_ac1d5f39e028bb3815a6c3c3",
+      "更改修炼进度后续写作设置前",
+      "Before editing future writing settings for cultivation progress",
+      "Avant de modifier les paramètres d’écriture liés à la progression spirituelle",
+      "Vor der Bearbeitung der Schreibeinstellungen zum weiteren Kultivierungsfortschritt",
+      "Prima di modificare le impostazioni di scrittura per i progressi spirituali futuri",
+      "Antes de editar los ajustes de escritura sobre el progreso espiritual futuro"
+    ],
+    [
+      "domain:project-source",
+      "/source_f0500699f159fd4dac2ca6e7",
+      "修改情感节拍卡前",
+      "Before editing the emotional beat card",
+      "Avant de modifier la fiche du temps fort émotionnel",
+      "Vor der Bearbeitung der Karte zum emotionalen Wendepunkt",
+      "Prima di modificare la scheda del passaggio emotivo",
+      "Antes de editar la ficha del momento emocional"
+    ],
+    [
+      "domain:project-source",
+      "/source_f07e6e391d4c0a22041e6cff",
+      "复核事实候选前",
+      "Before reviewing the proposed fact",
+      "Avant de vérifier le fait proposé",
+      "Vor der Prüfung des vorgeschlagenen Fakts",
+      "Prima di esaminare il fatto proposto",
+      "Antes de evaluar el hecho propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_d34898f974fe3b953f979c46",
+      "修改伏笔前",
+      "Before editing foreshadowing",
+      "Avant de modifier les indices narratifs",
+      "Vor der Bearbeitung der Vorausdeutungen",
+      "Prima di modificare le anticipazioni",
+      "Antes de editar los indicios narrativos"
+    ],
+    [
+      "domain:project-source",
+      "/source_974e89aef3feef3f2426d30f",
+      "编辑地理设定前",
+      "Before editing the geographical setting",
+      "Avant de modifier le cadre géographique",
+      "Vor der Bearbeitung des geografischen Schauplatzes",
+      "Prima di modificare l’ambientazione geografica",
+      "Antes de editar el entorno geográfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_aeff4c82a2c8907d9b6c4d84",
+      "保存历史总述与纪年前",
+      "Before saving the historical overview and chronology",
+      "Avant d’enregistrer l’aperçu historique et la chronologie",
+      "Vor dem Speichern der historischen Übersicht und der Zeitrechnung",
+      "Prima di salvare il quadro storico e la cronologia",
+      "Antes de guardar el resumen histórico y la cronología"
+    ],
+    [
+      "domain:project-source",
+      "/source_9429d4a1e008816b42855f0f",
+      "修改历史条目前",
+      "Before editing a historical entry",
+      "Avant de modifier une fiche historique",
+      "Vor der Bearbeitung eines historischen Eintrags",
+      "Prima di modificare una voce storica",
+      "Antes de editar una entrada histórica"
+    ],
+    [
+      "domain:project-source",
+      "/source_85b43a89b018b6135f49d27b",
+      "采纳灵感反推版本前",
+      "Before accepting the reconstructed inspiration version",
+      "Avant d’adopter la version reconstituée de l’idée",
+      "Vor der Übernahme der rekonstruierten Ideenversion",
+      "Prima di accettare la versione ricostruita dell’idea",
+      "Antes de aceptar la versión reconstruida de la idea"
+    ],
+    [
+      "domain:project-source",
+      "/source_0e26fb8acacf9560552ac0fe",
+      "切换作品灵感模板前",
+      "Before switching the work’s inspiration template",
+      "Avant de changer le modèle d’inspiration de l’œuvre",
+      "Vor dem Wechsel der Ideenvorlage des Werks",
+      "Prima di cambiare il modello di ispirazione dell’opera",
+      "Antes de cambiar la plantilla de inspiración de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_74d2b306641df6ccb566983e",
+      "编辑灵感碎片前",
+      "Before editing an idea fragment",
+      "Avant de modifier un fragment d’idée",
+      "Vor der Bearbeitung eines Ideenfragments",
+      "Prima di modificare un frammento di idea",
+      "Antes de editar un fragmento de idea"
+    ],
+    [
+      "domain:project-source",
+      "/source_5429d0cd3a5599c56531dcab",
+      "修订灵感候选前",
+      "Before revising a proposed idea",
+      "Avant de réviser une idée proposée",
+      "Vor der Überarbeitung eines Ideenvorschlags",
+      "Prima di rivedere un’idea proposta",
+      "Antes de revisar una idea propuesta"
+    ],
+    [
+      "domain:project-source",
+      "/source_3ba42c954a3045ee3c1d436b",
+      "修改物品流水前",
+      "Before editing the item history",
+      "Avant de modifier l’historique des objets",
+      "Vor der Bearbeitung des Gegenstandsverlaufs",
+      "Prima di modificare il registro degli oggetti",
+      "Antes de editar el historial de objetos"
+    ],
+    [
+      "domain:project-source",
+      "/source_a7a632e11b4ced3fa3619a66",
+      "修改角色认知账本前",
+      "Before editing the character knowledge log",
+      "Avant de modifier le registre des connaissances du personnage",
+      "Vor der Bearbeitung des Wissensprotokolls der Figur",
+      "Prima di modificare il registro delle conoscenze del personaggio",
+      "Antes de editar el registro de conocimientos del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_697a1b8613fdcab49cc664e0",
+      "修改地点主档前",
+      "Before editing the location profile",
+      "Avant de modifier la fiche du lieu",
+      "Vor der Bearbeitung des Ortsprofils",
+      "Prima di modificare la scheda del luogo",
+      "Antes de editar la ficha del lugar"
+    ],
+    [
+      "domain:project-source",
+      "/source_01f38587b3870061020a0581",
+      "漫剧手工编辑前",
+      "Before editing the motion comic manually",
+      "Avant de modifier la BD animée à la main",
+      "Vor der Bearbeitung der animierten Comicserie von Hand",
+      "Prima di modificare manualmente il fumetto animato",
+      "Antes de editar manualmente el cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_dfebd7236f1c25c8fd94f3cf",
+      "漫剧素材编辑前",
+      "Before editing motion comic assets",
+      "Avant de modifier les ressources de la BD animée",
+      "Vor der Bearbeitung der Medien für die animierte Comicserie",
+      "Prima di modificare i materiali del fumetto animato",
+      "Antes de editar los recursos del cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_cf2e831ecb6b8d1feb57bafc",
+      "漫剧提示词编辑前",
+      "Before editing motion comic prompts",
+      "Avant de modifier les consignes de la BD animée",
+      "Vor der Bearbeitung der Prompts für die animierte Comicserie",
+      "Prima di modificare i prompt del fumetto animato",
+      "Antes de editar las instrucciones del cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_d40fd679fe0b68426459fb68",
+      "漫剧审查处理前",
+      "Before processing motion comic review findings",
+      "Avant de traiter les remarques sur la BD animée",
+      "Vor der Bearbeitung der Prüfergebnisse der animierten Comicserie",
+      "Prima di gestire le osservazioni sul fumetto animato",
+      "Antes de procesar las observaciones sobre el cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_9bd3f62a594ce2a0731206d7",
+      "漫剧切换当前集前",
+      "Before switching the current motion comic episode",
+      "Avant de changer l’épisode actuel de la BD animée",
+      "Vor dem Wechsel der aktuellen Folge der animierten Comicserie",
+      "Prima di cambiare l’episodio attuale del fumetto animato",
+      "Antes de cambiar el episodio actual del cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_6c979f2c952411f9517f7760",
+      "漫剧候选重建下游前",
+      "Before rebuilding later stages from the motion comic proposal",
+      "Avant de reconstruire les étapes suivantes à partir de la proposition de BD animée",
+      "Vor dem Neuaufbau der Folgeschritte aus dem Comicserienvorschlag",
+      "Prima di ricostruire le fasi successive dalla proposta di fumetto animato",
+      "Antes de reconstruir las fases posteriores a partir de la propuesta de cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_7ee6782417860940724fda84",
+      "编译漫剧制作包前",
+      "Before compiling the motion comic production package",
+      "Avant de compiler le dossier de production de la BD animée",
+      "Vor der Zusammenstellung des Produktionspakets der animierten Comicserie",
+      "Prima di compilare il pacchetto di produzione del fumetto animato",
+      "Antes de compilar el paquete de producción del cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_e6724bbc92f3787252f9af5b",
+      "发布漫剧前期交付包前",
+      "Before publishing the motion comic preproduction package",
+      "Avant de publier le dossier de préproduction de la BD animée",
+      "Vor der Veröffentlichung des Vorproduktionspakets der animierten Comicserie",
+      "Prima di pubblicare il pacchetto di preproduzione del fumetto animato",
+      "Antes de publicar el paquete de preproducción del cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_a895b2ce0e01d8d1a822c740",
+      "审核节点角色关系前",
+      "Before reviewing node character relationships",
+      "Avant de vérifier les relations entre personnages du nœud",
+      "Vor der Prüfung der Figurenbeziehungen im Knoten",
+      "Prima di esaminare le relazioni tra personaggi del nodo",
+      "Antes de evaluar las relaciones entre personajes del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_a28584b216108160c43e1e5d",
+      "采纳节点章后整理前",
+      "Before accepting the node’s post-chapter summary",
+      "Avant d’adopter la synthèse de fin de chapitre du nœud",
+      "Vor der Übernahme der Kapitelnachbereitung des Knotens",
+      "Prima di accettare il riepilogo di fine capitolo del nodo",
+      "Antes de aceptar el resumen de fin de capítulo del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_067932a3081bf7e716e7deac",
+      "转入节点事实候选前",
+      "Before transferring the proposed fact to the node",
+      "Avant de transférer le fait proposé vers le nœud",
+      "Vor der Übertragung des Faktenvorschlags in den Knoten",
+      "Prima di trasferire il fatto proposto nel nodo",
+      "Antes de transferir el hecho propuesto al nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_d083b84b20e229b3b7682c95",
+      "采纳节点细纲前",
+      "Before accepting the node’s detailed outline",
+      "Avant d’adopter le plan détaillé du nœud",
+      "Vor der Übernahme des Detailplans des Knotens",
+      "Prima di accettare la scaletta dettagliata del nodo",
+      "Antes de aceptar el esquema detallado del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_79fcd140f5b762dff22a7235",
+      "采纳节点正文前",
+      "Before accepting the node’s draft text",
+      "Avant d’adopter le texte du nœud",
+      "Vor der Übernahme des Knotentexts",
+      "Prima di accettare il testo del nodo",
+      "Antes de aceptar el texto del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_742bbb83e3789d7687e54db7",
+      "采纳节点大纲前",
+      "Before accepting the node’s outline",
+      "Avant d’adopter le plan du nœud",
+      "Vor der Übernahme der Gliederung des Knotens",
+      "Prima di accettare la scaletta del nodo",
+      "Antes de aceptar el esquema del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_10699c334ad46b863b24fec0",
+      "采纳节点故事线前",
+      "Before accepting the node’s storyline",
+      "Avant d’adopter le fil narratif du nœud",
+      "Vor der Übernahme des Handlungsstrangs des Knotens",
+      "Prima di accettare la trama del nodo",
+      "Antes de aceptar la trama del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_c96d102e5c04f8abe98c0ac7",
+      "采纳节点角色主档前",
+      "Before accepting the node’s character profile",
+      "Avant d’adopter la fiche de personnage du nœud",
+      "Vor der Übernahme des Figurenprofils des Knotens",
+      "Prima di accettare la scheda del personaggio del nodo",
+      "Antes de aceptar la ficha de personaje del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_6ede47918a6c38d27b3e2912",
+      "采纳节点角色维度前",
+      "Before accepting the node’s character dimensions",
+      "Avant d’adopter les dimensions du personnage du nœud",
+      "Vor der Übernahme der Figurendimensionen des Knotens",
+      "Prima di accettare le dimensioni del personaggio del nodo",
+      "Antes de aceptar las dimensiones del personaje del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_d2f102af893ba9e764e2a2a1",
+      "处理节点候选前",
+      "Before processing the node proposal",
+      "Avant de traiter la proposition du nœud",
+      "Vor der Bearbeitung des Knotenvorschlags",
+      "Prima di gestire la proposta del nodo",
+      "Antes de procesar la propuesta del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_e5a72371865649cb17f91aae",
+      "复制提示词工作流前",
+      "Before copying the prompt workflow",
+      "Avant de copier le flux de consignes",
+      "Vor dem Kopieren des Prompt-Ablaufs",
+      "Prima di copiare il flusso di lavoro dei prompt",
+      "Antes de copiar el flujo de instrucciones"
+    ],
+    [
+      "domain:project-source",
+      "/source_900048616d4691e563813a5f",
+      "保存节点图前",
+      "Before saving the node graph",
+      "Avant d’enregistrer le graphe de nœuds",
+      "Vor dem Speichern des Knotengraphen",
+      "Prima di salvare il grafo dei nodi",
+      "Antes de guardar el grafo de nodos"
+    ],
+    [
+      "domain:project-source",
+      "/source_e8bc9d6cd4480f5eda0f50c1",
+      "删除节点图前",
+      "Before deleting the node graph",
+      "Avant de supprimer le graphe de nœuds",
+      "Vor dem Löschen des Knotengraphen",
+      "Prima di eliminare il grafo dei nodi",
+      "Antes de eliminar el grafo de nodos"
+    ],
+    [
+      "domain:project-source",
+      "/source_e9259b9a93a0446cbc86b789",
+      "运行节点前",
+      "Before running the node",
+      "Avant d’exécuter le nœud",
+      "Vor der Ausführung des Knotens",
+      "Prima di eseguire il nodo",
+      "Antes de ejecutar el nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_1e558930327062887f2ec604",
+      "恢复原节点运行前",
+      "Before restoring the original node run",
+      "Avant de restaurer l’exécution initiale du nœud",
+      "Vor der Wiederherstellung des ursprünglichen Knotenlaufs",
+      "Prima di ripristinare l’esecuzione originale del nodo",
+      "Antes de restaurar la ejecución original del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_1698084d816bc03db8fa01be",
+      "续跑原节点断点前",
+      "Before resuming the original node from its checkpoint",
+      "Avant de reprendre le nœud initial au point de reprise",
+      "Vor der Fortsetzung des ursprünglichen Knotenlaufs am Prüfpunkt",
+      "Prima di riprendere il nodo originale dal punto di controllo",
+      "Antes de reanudar el nodo original desde su punto de control"
+    ],
+    [
+      "domain:project-source",
+      "/source_465af0294cbb63794275b8ea",
+      "删除文字开放世界存档前",
+      "Before deleting the text open-world save",
+      "Avant de supprimer la sauvegarde du monde ouvert textuel",
+      "Vor dem Löschen des Spielstands der textbasierten offenen Welt",
+      "Prima di eliminare il salvataggio del mondo aperto testuale",
+      "Antes de eliminar la partida guardada del mundo abierto de texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_a51e790c160bb0074a64d52d",
+      "采纳章纲审校前",
+      "Before accepting the chapter outline review",
+      "Avant d’adopter la révision du plan du chapitre",
+      "Vor der Übernahme der Kapitelplanprüfung",
+      "Prima di accettare la revisione della scaletta del capitolo",
+      "Antes de aceptar la revisión del esquema del capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_b5bcb3c79f82a37b6a99ceee",
+      "大纲修改前",
+      "Before editing the outline",
+      "Avant de modifier le plan",
+      "Vor der Bearbeitung der Gliederung",
+      "Prima di modificare la scaletta",
+      "Antes de editar el esquema"
+    ],
+    [
+      "domain:project-source",
+      "/source_b6b28447bdea44b2c84efa16",
+      "修改力量与修炼前",
+      "Before editing powers and cultivation",
+      "Avant de modifier les pouvoirs et la progression spirituelle",
+      "Vor der Bearbeitung der Kräfte und der Kultivierung",
+      "Prima di modificare i poteri e la coltivazione spirituale",
+      "Antes de editar los poderes y el cultivo espiritual"
+    ],
+    [
+      "domain:project-source",
+      "/source_5ccefa40b4dd487373d24cae",
+      "更新工作区制作授权前",
+      "Before updating workspace production permissions",
+      "Avant de mettre à jour les autorisations de production de l’espace de travail",
+      "Vor der Aktualisierung der Produktionsfreigabe im Arbeitsbereich",
+      "Prima di aggiornare i permessi di produzione dell’area di lavoro",
+      "Antes de actualizar los permisos de producción del espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_584631cf6e6ee42046328bbd",
+      "删除文字冒险制作草稿前",
+      "Before deleting the text adventure production draft",
+      "Avant de supprimer le brouillon de production de l’aventure textuelle",
+      "Vor dem Löschen des Produktionsentwurfs des Textabenteuers",
+      "Prima di eliminare la bozza di produzione dell’avventura testuale",
+      "Antes de eliminar el borrador de producción de la aventura de texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_81efdaff0c2cf191484820d8",
+      "修订正文候选前",
+      "Before revising the proposed draft text",
+      "Avant de réviser le texte proposé",
+      "Vor der Überarbeitung des Textvorschlags",
+      "Prima di rivedere il testo proposto",
+      "Antes de revisar el texto propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_0548b508cbaaee3fd54fde33",
+      "审核正文候选前",
+      "Before reviewing the proposed draft text",
+      "Avant de vérifier le texte proposé",
+      "Vor der Prüfung des Textvorschlags",
+      "Prima di esaminare il testo proposto",
+      "Antes de evaluar el texto propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_e62a6e257fe5fc1ed9127266",
+      "审核范围修订前",
+      "Before reviewing the scope revision",
+      "Avant de vérifier la modification du périmètre",
+      "Vor der Prüfung der Umfangsänderung",
+      "Prima di esaminare la modifica dell’ambito",
+      "Antes de evaluar la modificación del alcance"
+    ],
+    [
+      "domain:project-source",
+      "/source_fb3453ceb4bd653bfc9f63cb",
+      "激活参考资料分析前",
+      "Before activating reference analysis",
+      "Avant d’activer l’analyse des références",
+      "Vor der Aktivierung der Referenzanalyse",
+      "Prima di attivare l’analisi dei riferimenti",
+      "Antes de activar el análisis de referencias"
+    ],
+    [
+      "domain:project-source",
+      "/source_c3b2c6c4d599a16f126e39f4",
+      "更改资料库或导入事实候选前",
+      "Before editing the library or importing proposed facts",
+      "Avant de modifier la bibliothèque ou d’importer des faits proposés",
+      "Vor der Bearbeitung der Bibliothek oder dem Import vorgeschlagener Fakten",
+      "Prima di modificare la raccolta o importare le proposte di fatti",
+      "Antes de editar la biblioteca o importar los hechos propuestos"
+    ],
+    [
+      "domain:project-source",
+      "/source_23351bfaf5d80652c0d988db",
+      "场景细纲候选修订前",
+      "Before revising the proposed scene breakdown",
+      "Avant de réviser le découpage de scène proposé",
+      "Vor der Überarbeitung des vorgeschlagenen Szenenplans",
+      "Prima di rivedere la scaletta proposta per la scena",
+      "Antes de revisar el desglose de escena propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_b54b2a255c9b99706964cd5e",
+      "场景细纲候选确认前",
+      "Before confirming the proposed scene breakdown",
+      "Avant de confirmer le découpage de scène proposé",
+      "Vor der Bestätigung des vorgeschlagenen Szenenplans",
+      "Prima di confermare la scaletta proposta per la scena",
+      "Antes de confirmar el desglose de escena propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_5d194723fa7e77194cee3e90",
+      "场景细纲修改前",
+      "Before editing the scene breakdown",
+      "Avant de modifier le découpage de scène",
+      "Vor der Bearbeitung des Szenenplans",
+      "Prima di modificare la scaletta della scena",
+      "Antes de editar el desglose de la escena"
+    ],
+    [
+      "domain:project-source",
+      "/source_d0e324dc82dd840e45e27688",
+      "剧本场次修改前",
+      "Before editing the screenplay scenes",
+      "Avant de modifier les scènes du scénario",
+      "Vor der Bearbeitung der Drehbuchszenen",
+      "Prima di modificare le scene della sceneggiatura",
+      "Antes de editar las escenas del guion"
+    ],
+    [
+      "domain:project-source",
+      "/source_0c5cda7f91aaa6acb6f78f43",
+      "剧本开始制作前",
+      "Before starting screenplay production",
+      "Avant de lancer la production du scénario",
+      "Vor dem Start der Drehbuchproduktion",
+      "Prima di avviare la produzione della sceneggiatura",
+      "Antes de iniciar la producción del guion"
+    ],
+    [
+      "domain:project-source",
+      "/source_f48b9b494d1794743b9b3a9a",
+      "剧本场景状态修改前",
+      "Before editing the screenplay scene status",
+      "Avant de modifier l’état de la scène du scénario",
+      "Vor der Bearbeitung des Status der Drehbuchszene",
+      "Prima di modificare lo stato della scena della sceneggiatura",
+      "Antes de editar el estado de la escena del guion"
+    ],
+    [
+      "domain:project-source",
+      "/source_5dcd9768f595d63670e8490f",
+      "发布剧本前",
+      "Before publishing the screenplay",
+      "Avant de publier le scénario",
+      "Vor der Veröffentlichung des Drehbuchs",
+      "Prima di pubblicare la sceneggiatura",
+      "Antes de publicar el guion"
+    ],
+    [
+      "domain:project-source",
+      "/source_4abe434a5e788d8bd3063198",
+      "短篇创作修改前",
+      "Before editing the short story",
+      "Avant de modifier la nouvelle",
+      "Vor der Bearbeitung der Kurzgeschichte",
+      "Prima di modificare il racconto",
+      "Antes de editar el relato corto"
+    ],
+    [
+      "domain:project-source",
+      "/source_7484c384e1b2609277225017",
+      "短篇转换前备份",
+      "Before converting the short story",
+      "Avant de convertir la nouvelle",
+      "Vor der Umwandlung der Kurzgeschichte",
+      "Prima di convertire il racconto",
+      "Antes de convertir el relato corto"
+    ],
+    [
+      "domain:project-source",
+      "/source_9f4efbcf1774a45f95f056fa",
+      "修改状态卡前",
+      "Before editing the status card",
+      "Avant de modifier la fiche d’état",
+      "Vor der Bearbeitung der Statuskarte",
+      "Prima di modificare la scheda di stato",
+      "Antes de editar la ficha de estado"
+    ],
+    [
+      "domain:project-source",
+      "/source_b9a187d1bdc6d3aa0f0623b6",
+      "修订故事线候选前",
+      "Before revising the proposed storyline",
+      "Avant de réviser le fil narratif proposé",
+      "Vor der Überarbeitung des vorgeschlagenen Handlungsstrangs",
+      "Prima di rivedere la trama proposta",
+      "Antes de revisar la trama propuesta"
+    ],
+    [
+      "domain:project-source",
+      "/source_c8f97ca4dce35336c4d7bbcb",
+      "修改故事线前",
+      "Before editing the storyline",
+      "Avant de modifier le fil narratif",
+      "Vor der Bearbeitung des Handlungsstrangs",
+      "Prima di modificare la trama",
+      "Antes de editar la trama"
+    ],
+    [
+      "domain:project-source",
+      "/source_94cb52ccfc6a3ed92e330a6c",
+      "删除故事线前",
+      "Before deleting the storyline",
+      "Avant de supprimer le fil narratif",
+      "Vor dem Löschen des Handlungsstrangs",
+      "Prima di eliminare la trama",
+      "Antes de eliminar la trama"
+    ],
+    [
+      "domain:project-source",
+      "/source_4b144f09173f2b3acdf1aad0",
+      "修订故事核心候选前",
+      "Before revising the proposed story core",
+      "Avant de réviser le cœur narratif proposé",
+      "Vor der Überarbeitung des vorgeschlagenen Erzählkerns",
+      "Prima di rivedere il nucleo narrativo proposto",
+      "Antes de revisar el núcleo narrativo propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_5b5820414a4caf82b4ae1ca5",
+      "修改「{p0}」前",
+      "Before editing “{p0}”",
+      "Avant de modifier « {p0} »",
+      "Vor der Bearbeitung von „{p0}“",
+      "Prima di modificare «{p0}»",
+      "Antes de editar «{p0}»"
+    ],
+    [
+      "domain:project-source",
+      "/source_1b7eac383706350ad7ce0b34",
+      "修改故事年表前",
+      "Before editing the story timeline",
+      "Avant de modifier la chronologie du récit",
+      "Vor der Bearbeitung der Erzählchronik",
+      "Prima di modificare la cronologia della storia",
+      "Antes de editar la cronología del relato"
+    ],
+    [
+      "domain:project-source",
+      "/source_1902f68d3d54c20b092c964e",
+      "编辑文风画像前",
+      "Before editing the writing style profile",
+      "Avant de modifier le profil de style",
+      "Vor der Bearbeitung des Schreibstilprofils",
+      "Prima di modificare il profilo stilistico",
+      "Antes de editar el perfil de estilo"
+    ],
+    [
+      "domain:project-source",
+      "/source_ff42aa178297b31aec10dde8",
+      "保存 AI 小镇方案前",
+      "Before saving the AI Town plan",
+      "Avant d’enregistrer le plan de la ville IA",
+      "Vor dem Speichern des KI-Stadtplans",
+      "Prima di salvare il piano della città IA",
+      "Antes de guardar el plan de la ciudad de IA"
+    ],
+    [
+      "domain:project-source",
+      "/source_444ceb4bef91ddbb274518b0",
+      "删除 AI 小镇存档前",
+      "Before deleting the AI Town save",
+      "Avant de supprimer la sauvegarde de la ville IA",
+      "Vor dem Löschen des KI-Stadt-Spielstands",
+      "Prima di eliminare il salvataggio della città IA",
+      "Antes de eliminar la partida guardada de la ciudad de IA"
+    ],
+    [
+      "domain:project-source",
+      "/source_be3a13702bf650975ae161dc",
+      "保存跑团方案前",
+      "Before saving the tabletop role-playing plan",
+      "Avant d’enregistrer le plan de la partie de jeu de rôle",
+      "Vor dem Speichern des Rollenspielplans",
+      "Prima di salvare il piano della partita di ruolo",
+      "Antes de guardar el plan de la partida de rol"
+    ],
+    [
+      "domain:project-source",
+      "/source_9fdc6ae433540aa234b99fbe",
+      "作品封面变更前",
+      "Before editing the work’s cover",
+      "Avant de modifier la couverture de l’œuvre",
+      "Vor der Bearbeitung des Werkcovers",
+      "Prima di modificare la copertina dell’opera",
+      "Antes de editar la portada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_1c1ac5220b11418000ead757",
+      "编辑世界树或地图前",
+      "Before editing the world tree or map",
+      "Avant de modifier l’arbre du monde ou la carte",
+      "Vor der Bearbeitung des Weltenbaums oder der Karte",
+      "Prima di modificare l’albero del mondo o la mappa",
+      "Antes de editar el árbol del mundo o el mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_1801660eee0eec4364459f48",
+      "修改真实与幻想规则前",
+      "Before editing the rules for reality and fantasy",
+      "Avant de modifier les règles du réel et du fantastique",
+      "Vor der Bearbeitung der Regeln für Realität und Fantasie",
+      "Prima di modificare le regole di realtà e fantasia",
+      "Antes de editar las reglas de realidad y fantasía"
     ]
   ]
 }

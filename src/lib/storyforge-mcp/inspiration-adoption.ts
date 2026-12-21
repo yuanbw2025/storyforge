@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -74,7 +75,7 @@ export async function applyMcpInspirationVersion(owner: Owner, auth: McpAuthoriz
   const plan = await adoptionPlan(owner, input)
   if (plan.approvalHash !== approved) throw changed()
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳灵感反推版本前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_85b43a89b018b6135f49d27b'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await commitInspirationAdoptionV1(scope, plan.adoption, {
     tables: [db.snapshots, db.inspirationWorkspaces],

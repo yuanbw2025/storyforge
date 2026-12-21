@@ -95,7 +95,7 @@ export default function ImportReportModal({
               ? <CheckCircle2 className="w-5 h-5 text-success" />
               : <AlertTriangle className="w-5 h-5 text-warning" />}
             <h3 className="text-base font-semibold text-text-primary">
-              {archived ? '原件已存档' : allSuccess ? <SfProjectMessage2 id="/source_8bb7d5a4d8f180a0eb54480c" /> : <SfProjectMessage2 id="/source_5afb1c3aaed79bcae6013c40" params={{p0: (`${(done)}`), p1: (`${(failed)}`)}} />}
+              {archived ? <SfProjectMessage2 id="/source_88cda758bac8299b7099eefe" /> : allSuccess ? <SfProjectMessage2 id="/source_8bb7d5a4d8f180a0eb54480c" /> : <SfProjectMessage2 id="/source_5afb1c3aaed79bcae6013c40" params={{p0: (`${(done)}`), p1: (`${(failed)}`)}} />}
             </h3>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-bg-hover rounded">

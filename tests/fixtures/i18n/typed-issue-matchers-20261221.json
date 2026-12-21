@@ -425,10 +425,10 @@
     },
     {
       "file": "src/lib/storyforge-mcp/inspiration.ts",
-      "sha256": "9ba04734e792bc08a1d830acfc718947824e220913578ebc20f75283bf4f438f",
+      "sha256": "982e14253e2f36877b36dfb3731206db9900c286a87a073fb02b65abaccd5bc2",
       "matches": [
         {
-          "line": 221,
+          "line": 222,
           "owner": "getMcpInspirationRun",
           "role": "includes search",
           "group": "intent",

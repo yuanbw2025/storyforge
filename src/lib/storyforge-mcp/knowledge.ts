@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -111,7 +112,7 @@ export async function writeMcpKnowledge(owner: Owner, auth: McpAuthorization, in
   await assertCurrent()
   const action = 'decision' in input ? input.decision : 'create'
   const status = action === 'create' ? 'candidate' : action === 'confirm' ? 'confirmed' : 'rejected'
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改角色认知账本前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_a7a632e11b4ced3fa3619a66'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: KnowledgeWriteAuthority = { assertCurrent, record: async event => {
     if (event.status !== status || !await assertRecordInScope(owner.scope, 'knowledgeLedger', event, { owner: 'work' }))

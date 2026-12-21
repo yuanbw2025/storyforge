@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -147,7 +148,7 @@ export async function changeMcpInspirationFragment(owner: Owner, auth: McpAuthor
   const { source } = await previewMcpInspirationFragment(owner, input)
   const { scope } = owner
   const { change } = input
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '编辑灵感碎片前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_74d2b306641df6ccb566983e'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const assertBeforeWrite = async (current: InspirationWorkspace | null, transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)
@@ -310,7 +311,7 @@ export async function decideMcpInspirationCandidate(owner: Owner, auth: McpAutho
       }, ...(input.change.kind === 'adopt' && { assertReviewedAdoption: transaction => assertInspirationCandidateSourceV1(scope, base, transaction) }) }
     const ref = { scope, worldGroupId: snapshot.run.worldGroupId ?? null, runId: input.runId, candidateEventId, external }
     if (input.change.kind === 'revise') {
-      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修订灵感候选前', 'manual', owner.project.workspaceUid,
+      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_5429d0cd3a5599c56531dcab'), 'manual', owner.project.workspaceUid,
         { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
       await updateAgentEventCandidate(candidateEventId, scope.projectId, input.change.draft, scope, { revisionProof: {
         tables: [db.inspirationWorkspaces],

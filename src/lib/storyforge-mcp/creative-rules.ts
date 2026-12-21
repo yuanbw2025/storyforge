@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath } from '../../components/world-engine/navigation'
@@ -94,7 +95,7 @@ export async function writeMcpCreativeRules(owner: Owner, auth: McpAuthorization
   const { record, data, fields, unchanged } = await prepareMcpCreativeRulesWrite(owner, input)
   if (unchanged) return { recordId: record?.id ?? null, fields, expectedRevision: input.expectedRevision, changed: false, path: creativeRulesMcpPath(owner) }
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '编辑创作规则前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_b5e0867e59e15e25bcf02574'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await useCreativeRulesStore.getState().save(data, scope, { kind: 'creative-rules-form-v1', expected: record, authority: {
     async assertMayCommit(transaction) {

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -140,7 +141,7 @@ export async function writeMcpCodexCategory(owner: Owner, auth: McpAuthorization
   const change = input.change
   if (change.action === 'remove') await readReviewedCategory(owner, change.categoryId, change.expectedRevision)
   if (change.action === 'edit') await readEditSelection(owner, change)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改词条分类前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_3fe0e5c7dc5bf44111b242ca'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: CodexCategoryWriteAuthorityV1 = {
     async assertCurrent(transaction) {

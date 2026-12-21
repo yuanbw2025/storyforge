@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -51,7 +52,7 @@ export async function expandMcpShortNovel(owner: Owner, auth: McpAuthorization, 
             throw changed(new ProjectCopyText('/source_fa0a5ad496c2cd0f88ab5acb', 'The converted work does not match the reviewed short-novel production lineage.'))
           }
           const snapshotId = await transaction.table<Snapshot, number>(db.snapshots.name).add({
-            projectId: owner.scope.projectId, label: '短篇转换前备份', type: 'manual', data, size: backup.size, createdAt: work.updatedAt,
+            projectId: owner.scope.projectId, label: getProjectCopy().text('/source_7484c384e1b2609277225017'), type: 'manual', data, size: backup.size, createdAt: work.updatedAt,
           })
           const postStateHash = await Dexie.waitFor(hashCanonicalValue({ workId: work.id, workCode: work.code, profile: work.novelProfile,
             targetWordCount: work.targetWordCount, updatedAt: work.updatedAt, lineage: production?.expandedFromShort ?? null }))

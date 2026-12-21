@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -205,7 +206,7 @@ export async function removeMcpAdventureSave(owner: Owner, auth: McpAuthorizatio
   const { native } = await previewMcpAdventureSaveRemoval(owner, input)
   let snapshotId: number
   try {
-    snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除文字冒险存档前', 'manual', owner.project.workspaceUid,
+    snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_c7d33db870095616c4d65d50'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   } catch {
     await readAuthorizedWorkspace(auth)

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -96,7 +97,7 @@ export async function runMcpOutlineReview(owner: Owner, auth: McpAuthorization, 
     await assertWorkspaceCommitAuthority(auth, transaction)
   }
   if (reviewed.kind === 'apply') {
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳章纲审校前', 'manual',
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_a51e790c160bb0074a64d52d'), 'manual',
       owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await db.transaction('rw', scopeTransactionTables(db.snapshots, db.worldGroups,
       ...contentRevisionTableSpecsV1().map(spec => spec.table), ...adoptionTransactionTablesV1('outlineNodes')), async transaction => {

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
@@ -112,7 +113,7 @@ export async function confirmMcpAdaptationAuthorReview(owner: Owner, auth: McpAu
   const before = await prepareMcpAdaptationAuthorReview(owner, input)
   if (before.reviewHash !== reviewHash) throw stale()
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '改编作者审查确认前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_d5352fe87414a593a6d90ffa'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const beforeChange = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)

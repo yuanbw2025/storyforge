@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -155,7 +156,7 @@ export async function writeMcpStoryArc(owner: Owner, auth: McpAuthorization, inp
   const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_b22709797f1eca41c6e185ef', 'The original story arc, progress or World group changed after review.'))
   if (preview.approvalHash !== approvalHash) throw conflict()
   if (!preview.changed) return { changed: false, arcId: 'arcId' in input ? input.arcId : undefined, expectedRevision: input.expectedRevision }
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改故事线前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_c8f97ca4dce35336c4d7bbcb'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: StoryArcWriteAuthority = {
     assertCurrent: async () => {
       await assertCommitAuthority()
@@ -202,7 +203,7 @@ export async function removeMcpStoryArc(owner: Owner, auth: McpAuthorization, in
   const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_09e84f158ad13349f16cd2d7', 'The approved story arc or its registered references changed.'))
   if (preview.approvalHash !== approvalHash) throw conflict()
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除故事线前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_94cb52ccfc6a3ed92e330a6c'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: StoryArcWriteAuthority = {
     assertCurrent: async () => {
       await assertCommitAuthority()

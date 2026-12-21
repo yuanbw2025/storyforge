@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -137,7 +138,7 @@ export async function writeMcpInventory(owner: Owner, auth: McpAuthorization, in
     return { changed: false, entryId: change.entryId, expectedRevision: change.expectedRevision, path: workPath(owner, 'inventory') }
   }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改物品流水前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_3ba42c954a3045ee3c1d436b'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: ItemLedgerWriteAuthority = { scope: owner.scope,
     assertCurrent: async () => {
       await assertCommitAuthority()

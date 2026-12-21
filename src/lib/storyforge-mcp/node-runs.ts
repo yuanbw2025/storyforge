@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -381,7 +382,7 @@ export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, inpu
     throw new McpActionError('conflict', new ProjectCopyText('/source_f31aa272eb4596f0c4030e3f', 'The approved node model connections changed.'))
   }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '运行节点前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_e9259b9a93a0446cbc86b789'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const rerun = input.rerun
   const result = await runAuthoringGraph({ flow: prepared.flow, targetNodeId: input.targetNodeId, baseRunId: rerun?.runId, signal: auth.signal, startAuthority: {
     assertCurrent: async (flow, transaction) => {
@@ -441,7 +442,7 @@ export async function recoverMcpNodeRun(owner: Owner, auth: McpAuthorization, in
     async assertReviewed(currentFlow, currentRun) {
       if (await hashCanonicalValue(currentFlow) !== input.flowRevision || await hashCanonicalValue(currentRun) !== input.expectedRevision) throw recoveryChanged()
       const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-      snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '恢复原节点运行前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+      snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_1e558930327062887f2ec604'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
     },
     async assertWritable(transaction) {
       guardMcpTransaction(auth, transaction)
@@ -513,7 +514,7 @@ export async function resumeMcpNodeRun(owner: Owner, auth: McpAuthorization, inp
   const prepared = await previewMcpNodeRunResume(owner, input)
   if (await hashCanonicalValue(prepared.models) !== await hashCanonicalValue(approved)) throw recoveryChanged()
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '续跑原节点断点前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_1698084d816bc03db8fa01be'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const result = await runAuthoringGraph({ flow: prepared.flow, resumeRunId: input.runId, signal: auth.signal, resumeAuthority: {
     tables: [db.snapshots],
     async assertCurrent(flow, run, transaction) {

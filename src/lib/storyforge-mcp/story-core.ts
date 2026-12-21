@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -58,7 +59,7 @@ export async function saveMcpStoryCoreField(owner: Owner, auth: McpAuthorization
   if (witness.value === input.value) return { changed: false, field, recordId: witness.recordId, expectedRevision: input.expectedRevision, path }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   return applyMcpWorkEditWithReceipt(() => recoverMcpStoryCoreSave(owner, operationId), async () => {
-    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改「' + label + '」前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_5b5820414a4caf82b4ae1ca5', { p0: label }), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority })
     await useWorldviewStore.getState().saveStoryCore({ projectId: owner.scope.projectId, [field]: input.value }, owner.scope,
       { kind: 'natural-field-local-save-v1', expected: witness, session: operationId, generation: 0 }, {

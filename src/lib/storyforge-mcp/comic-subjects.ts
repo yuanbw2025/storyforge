@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
@@ -169,7 +170,7 @@ export async function changeMcpComicVisualSubject(owner: Owner, auth: McpAuthori
   const before = await prepareMcpComicVisualSubjectChange(owner, args)
   if (before.reviewHash !== approvalHash) throw stale()
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '漫画视觉主体修改前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_0646715f3c32dbcc7f99f9a7'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const { change } = args
   const approvalCheck = async (transaction: Transaction) => {

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import { nanoid } from 'nanoid'
@@ -167,7 +168,7 @@ export async function writeMcpSceneOutline(owner: Owner, auth: McpAuthorization,
   const edit: DetailedSceneEditV1 = change.type === 'add'
     ? { kind: 'add', scene: { ...review.after, sceneId } as DetailedScene }
     : change.type === 'edit' ? { kind: 'patch', sceneId, patch: change.fields } : { kind: 'remove', sceneId }
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '场景细纲修改前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_5d194723fa7e77194cee3e90'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await useDetailedOutlineStore.getState().editScene(undefined, edit, owner.scope, node.summary, {
     outlineNodeId: args.nodeId,

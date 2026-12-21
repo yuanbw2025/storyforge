@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
@@ -174,7 +175,7 @@ export async function changeMcpMotionMedia(owner: Owner, auth: McpAuthorization,
     await readMcpMotionMedia(owner, { target: before.target, reference: change.args.reference, requestKey: change.args.requestKey })
   }
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '漫剧素材编辑前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_dfebd7236f1c25c8fd94f3cf'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const check = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)

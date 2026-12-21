@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -134,7 +135,7 @@ export async function decideMcpCreativeRulesRun(owner: Owner, auth: McpAuthoriza
       }, ...(input.change.kind === 'adopt' && { assertReviewedAdoption: transaction => assertCreativeRulesCandidateSourceV1(scope, base, transaction) }) }
     const ref = { scope, worldGroupId, runId: input.runId, candidateEventId, external }
     if (input.change.kind === 'revise') {
-      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修订创作规则候选前', 'manual', owner.project.workspaceUid,
+      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_ac36d706cc03374a48b38dec'), 'manual', owner.project.workspaceUid,
         { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
       await updateAgentEventCandidate(candidateEventId, scope.projectId, input.change.draft, scope, { revisionProof: {
         tables: [db.creativeRules], expectedLastSequence: input.expectedLastSequence, expectedCandidateHash: input.candidateHash,

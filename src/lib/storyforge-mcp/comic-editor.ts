@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -274,7 +275,7 @@ export async function applyMcpComicEditorChange(owner: Owner, auth: McpAuthoriza
   const stale = () => conflict(new ProjectCopyText('/source_44b24c487994d5618a411160', 'The reviewed comic pages, local drafts or media references changed during author approval.'))
   const before = await prepareMcpComicEditorChange(owner, input)
   if (before.reviewHash !== reviewHash) throw stale()
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '漫画页格编辑前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_fe2ff3a928ce0b32e7c48a3c'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const kind = input.change.kind
   let commitBasis: typeof before | undefined

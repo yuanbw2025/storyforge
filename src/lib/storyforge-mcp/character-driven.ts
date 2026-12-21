@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -187,7 +188,7 @@ export async function applyMcpCharacterDrivenChange(owner: Owner, auth: McpAutho
   if (plan.approvalHash !== approvalHash) throw changed()
   if (plan.unchanged) return { changed: false, expectedRevision: input.expectedRevision, path: planPath(owner) }
   const { scope } = owner, { change } = input
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修改角色驱动方案前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_a7248f7f993c93c45cda3afb'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: CharacterDrivenPlanWriteAuthorityV1 = {
     scope,

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -181,7 +182,7 @@ export async function decideMcpCharacterRevision(owner: Owner, auth: McpAuthoriz
     else {
       if (!current.draft) throw changed()
       const draft = current.draft
-      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '角色变更修订章纲前', 'manual', owner.project.workspaceUid,
+      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_2d3e322456dde18583693c6e'), 'manual', owner.project.workspaceUid,
         { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
       const recordSelection = (candidateHash: string, transaction: Transaction) => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
         operationId, changedRecords: decision.outlineNodeIds.length, changeCount: decision.outlineNodeIds.length, postStateHash: candidateHash,

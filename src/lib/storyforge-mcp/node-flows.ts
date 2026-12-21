@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -180,7 +181,7 @@ export async function copyMcpLegacyWorkflow(owner: Owner, auth: McpAuthorization
   const plan = await reviewMcpLegacyWorkflowCopy(owner, input)
   const scope = owner.scope
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '复制提示词工作流前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_e5a72371865649cb17f91aae'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const id = await migrateLegacyWorkflowV1(plan.workflow, scope.projectId, plan.group?.id ?? null, {
     signal: auth.signal,
     transactionTables: [db.snapshots, db.worldGroups],
@@ -414,7 +415,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
   if (editing && !editing.changed) return { flowId: editing.row.id, changed: false, expectedRevision: input.expectedRevision }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const scope = owner.scope
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '保存节点图前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_900048616d4691e563813a5f'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   if (creating?.source && creating.source !== (await captureWorkspaceContentRevisionV1({ scope, worldGroupId: group?.id ?? null })).vectorHash) throw conflict()
   const authority: NodeFlowWriteAuthority = {
     scope,
@@ -482,7 +483,7 @@ export async function removeMcpNodeFlow(owner: Owner, auth: McpAuthorization, in
     if (preview.approvalHash !== approvalHash) throw conflict()
     const scope = owner.scope
     const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '删除节点图前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_e8bc9d6cd4480f5eda0f50c1'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
     const authority: NodeFlowWriteAuthority = {
       scope,
       assertCurrent: async () => {

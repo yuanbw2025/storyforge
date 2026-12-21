@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -121,7 +122,7 @@ export async function writeMcpCharacter(owner: Owner, auth: McpAuthorization, ar
   if (preview.approvalHash !== approvalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_a08eb989ac9b3f6493147153', 'The native character or references changed after review.'))
   if (!preview.changed) return { changed: false, characterId: preview.existing?.id, expectedRevision: args.expectedRevision }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改角色主档前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_290dbf24a0fc9d56128c7469'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority })
   const { existing, proposed } = preview
   const authority: CharacterWriteAuthority = {

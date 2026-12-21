@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -167,7 +168,7 @@ export async function decideMcpCharacterGeneration(owner: Owner, auth: McpAuthor
     const ref = { scope, worldGroupId, runId: input.runId, candidateEventId, external }
     if (input.change.kind === 'revise') {
       if (!current.draft) throw changed()
-      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修订新角色候选前', 'manual', owner.project.workspaceUid,
+      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_53410d56e1081e7af4b1b4e6'), 'manual', owner.project.workspaceUid,
         { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
       await updateAgentEventCandidate(candidateEventId, scope.projectId, current.draft, scope, {
         revisionProof: { expectedLastSequence: input.expectedLastSequence, expectedCandidateHash: input.candidateHash, assertCommitAuthority: external.assertCommitAuthority,

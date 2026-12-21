@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -204,7 +205,7 @@ export async function recoverMcpReferenceActivation(owner: Owner, operationId: s
 
 export async function commitMcpReferenceActivation(owner: Owner, auth: McpAuthorization, input: Revision, operationId: string) {
   const review = await previewMcpReferenceAnalysis(owner, input, 'activate')
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '激活参考资料分析前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_fb3453ceb4bd653bfc9f63cb'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
 
   await activateReferenceAnalysisRun(input.runId, {

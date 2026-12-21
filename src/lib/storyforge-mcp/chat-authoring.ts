@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -127,7 +128,7 @@ function sourceScope(owner: Owner, draft: ChatAuthoringDraftV1) {
 
 export async function prepareMcpChatDraftCommit(owner: Owner, auth: McpAuthorization, baseline: Summary, operationId: string, changedRecords: number,
   source?: Awaited<ReturnType<typeof prepareWorldSourcePurposeCasV1>>, importedCharacter?: ChatPrivateCharacterV1) {
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存角色聊天方案前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_fceef9165b097ff3b143bd82'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: ChatDraftCommitAuthorityV1 = {
     tables: [db.snapshots, db.worldReleases, ...(source ? worldSourcePurposeTransactionTablesV1() : [])],

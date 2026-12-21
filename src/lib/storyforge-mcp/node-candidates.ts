@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -319,7 +320,7 @@ async function applyRelationshipNodeDecision(owner: Owner, auth: McpAuthorizatio
   const { scope } = owner
   const originalOperationId = decision.decision.kind === 'resume' ? decision.decision.originalOperationId : operationId
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '审核节点角色关系前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_a895b2ce0e01d8d1a822c740'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const nodeRelationshipDecision = { runId: decision.runId, candidateHash: decision.candidateHash, originalOperationId }
   const native = await withAuthoringExecutionOwner(input.flowId, () => decideMcpRelationExtraction(owner, auth, decision, operationId, {
     tables: [db.nodeFlows, db.nodeRuns, db.snapshots],
@@ -356,7 +357,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       await assertWorkspaceCommitAuthority(auth)
       await db.transaction('r', [db.nodeFlows, db.nodeRuns], transaction => readApprovedNodeDecision(transaction, input, decision, approvalHash))
     }
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点章后整理前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_a28584b216108160c43e1e5d'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     try {
       await withAuthoringExecutionOwner(input.flowId, async () => {
@@ -383,7 +384,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.factDecision) {
     const decision = preview.factDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '转入节点事实候选前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_067932a3081bf7e716e7deac'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     const tables = scopeTransactionTables(...contentRevisionTableSpecsV1().map(spec => spec.table), db.worldGroups, db.nodeRuns, db.nodeFlows, db.snapshots)
     await withAuthoringExecutionOwner(input.flowId, () => db.transaction('rw', tables, async transaction => {
@@ -409,7 +410,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.detailDecision) {
     const decision = preview.detailDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点细纲前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_d083b84b20e229b3b7682c95'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptDetailAuthoringCandidateV1({ scope, ...decision,
       authority: {
@@ -436,7 +437,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.proseDecision) {
     const decision = preview.proseDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点正文前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_79fcd140f5b762dff22a7235'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptRestoredProseCandidate({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -463,7 +464,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.outlineDecision) {
     const decision = preview.outlineDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点大纲前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_742bbb83e3789d7687e54db7'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptRestoredOutlineCandidate({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -490,7 +491,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.storyArcDecision) {
     const decision = preview.storyArcDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点故事线前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_10699c334ad46b863b24fec0'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptRestoredStoryArcCandidate({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -517,7 +518,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.profileDecision) {
     const decision = preview.profileDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点角色主档前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_c96d102e5c04f8abe98c0ac7'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptCharacterCopilotCandidate({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -542,7 +543,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.dimensionDecision) {
     const decision = preview.dimensionDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点角色维度前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_6ede47918a6c38d27b3e2912'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptRestoredCharacterSupplementCandidateV1({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -585,7 +586,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
     return result
   }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '处理节点候选前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_d2f102af893ba9e764e2a2a1'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: NodeCandidateWriteAuthority = {
     assertCurrent: async (transaction = Dexie.currentTransaction ?? undefined) => {
       if (transaction) guardMcpTransaction(auth, transaction)

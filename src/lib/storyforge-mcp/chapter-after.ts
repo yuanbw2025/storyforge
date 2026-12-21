@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -185,7 +186,7 @@ export async function adoptMcpChapterAfter(owner: Owner, auth: McpAuthorization,
     }
   }
   await assertMayWrite()
-  await useBackupStore.getState().createSnapshot(owner.scope.projectId, '采纳章后整理候选前', 'manual', owner.project.workspaceUid,
+  await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_24cf24785b263e338834a664'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await assertMayWrite()
   const started = await beginChapterPostAdoptionOrganizationAdoptionV1({ scope: owner.scope, runId: args.childRunId, candidateHash: args.candidateHash })

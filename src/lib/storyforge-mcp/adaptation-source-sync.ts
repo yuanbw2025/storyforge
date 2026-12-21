@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
@@ -92,7 +93,7 @@ export async function syncMcpAdaptationSource(owner: Owner, auth: McpAuthorizati
   const approved = await prepareMcpAdaptationSync(owner, args)
   const { scope } = owner
   const stale = () => conflict(new ProjectCopyText('/source_a754cd2eff6d8b8b3a8bfb22', 'The linked source, draft records or releases changed during author approval.'))
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '改编原著同步前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_ecd17f9688dc6994400d8fb3'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const check = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)

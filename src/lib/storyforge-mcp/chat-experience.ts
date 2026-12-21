@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { characterChatPath } from '../character-interaction/navigation'
@@ -102,7 +103,7 @@ export async function recoverMcpChatExperienceInstall(owner: Owner, operationId:
 export async function importMcpChatExperience(owner: Owner, auth: McpAuthorization, file: PreparedMcpChatExperience, operationId: string) {
   assertMcpChatExperienceOwner(owner)
   if (file.preview.blocked) throw new McpActionError('conflict', new ProjectCopyText('/source_7928cd9c39fdfd262f19586c', 'A conflicting or damaged version is already installed in this Work.'))
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '安装角色聊天体验包前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_68fa154f941e89f2184177a7'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const release = await installChatExperiencePackageV1(file.review, {
     tables: [db.snapshots], assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction),
