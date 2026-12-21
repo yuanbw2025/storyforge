@@ -31877,15 +31877,15 @@
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "8d5d9301a577e5f547493a77b68e22422705eb84a437ab17e69d751d31baf9a9",
       "count": 1,
       "category": "locale-rule",
       "reason": "Unicode character class used for source segmentation, token estimation and field handling. Never chooses an application language.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "843c6c4fd540deaca1f6e1c468b71633849b49debb179c6b0e635abae8b368b6"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
@@ -92503,715 +92503,715 @@
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "084fcdded5fbf3ce9a049561e27259e84247000af02a11b84fa3b3fa132272f8",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for fieldsForRow. The corresponding localized view is generated on the same source path using itemEvent, itemGain, itemConsume, unknownHolder. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "614b43059f310b31d06de5baea61a2ba411a2ab7fea16e62842dda62527bb4c1",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for fieldsForRow. The corresponding localized view is generated on the same source path using itemEvent, itemGain, itemConsume, unknownHolder. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "0214e71438a47cd0d459b3a050c238fb335608a7b11d71f09126dd1d3f6485c7",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for fieldsForRow. The corresponding localized view is generated on the same source path using itemEvent, itemGain, itemConsume, unknownHolder. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "30d741a6aca6966f7414d84173f90090015a28a9435f8d3a839bfb85beb01ff2",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for fieldsForRow. The corresponding localized view is generated on the same source path using itemEvent, itemGain, itemConsume, unknownHolder. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "92b683520f92113c3823ed1fa5d721ac449f1dcabe89a5945d1552e3add82f60",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for rowTitle. The corresponding localized view is generated on the same source path using primaryWorldview, currentWorldview. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "24e6a9c1442c69fc2e69c4ba1afb14970a372492cf34091794976fc5bf6dfec8",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for rowTitle. The corresponding localized view is generated on the same source path using primaryWorldview, currentWorldview. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "e7a7321b0839912c3e816d2c405ef703c29714327fdb060181df8d0929defffd",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for temporalFactTitle. The corresponding localized view is generated on the same source path using factUnnamedSubject, factSourceChapter. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "4169de3b65c1032c7dcdd7b96021fd37397b29cea172d8a880d11e372a443dea",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for temporalFactTitle. The corresponding localized view is generated on the same source path using factUnnamedSubject, factSourceChapter. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "131d3711245ea1cee0b5c983cd8e7c6ed5284449355a65bd84eb7850704486ea",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for temporalFactTitle. The corresponding localized view is generated on the same source path using factUnnamedSubject, factSourceChapter. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "b765135deb7f70af7cab2cf3c8eda101f66dfac7f39b8161a7a7739c05e912b1",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for genericResources. The corresponding localized view is generated on the same source path using crossWorld, worldName, powerRuleRecordTitle. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "1d27e7a18b404ed86a0bd2aab216a48ada9a24779a3f35275f123c0210b5c42a",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for genericResources. The corresponding localized view is generated on the same source path using crossWorld, worldName, powerRuleRecordTitle. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "11477338b063d4cc475d3033a2be85825e81661874f628169c8cb495d2fd71ac",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for genericResources. The corresponding localized view is generated on the same source path using crossWorld, worldName, powerRuleRecordTitle. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "0680118915fcff617a263ec034ea71e3a59baf07b7b0da90819d28dfce98a703",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedStoryStages. The corresponding localized view is generated on the same source path using keyEvent. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "cb72a9b75bb66238d4cf1fc50b87a5758dcbaa3ba83a5fb2776ec6eb4f42a592",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedWrittenBoundary. The corresponding localized view is generated on the same source path using formatCanonWrittenBoundaryV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "966714b04a8f999c23bc48f9bbe6eb285a43a2fa03be1a8bf4cc8d84c57d176c",
       "count": 2,
       "category": "machine-contract",
       "reason": "The chapter title is part of both the canonical written boundary and the canonical chapter continuity record. Localized fields are constructed by formatCanonWrittenBoundaryV1 and formatCanonContinuityV1 without changing the original hash.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "3fa19082de2519720a62fc5b94c29a8ada66280b3d38e8269e6ba1093e4c9b81",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedWrittenBoundary. The corresponding localized view is generated on the same source path using formatCanonWrittenBoundaryV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "cdab6ec12f53a97f00bfe1cda7e496ff85194e119cf1c610384a963789287115",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedWrittenBoundary. The corresponding localized view is generated on the same source path using formatCanonWrittenBoundaryV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "d2448497a2c4b9a56c09cb5a7f5e44926f758db259244e91a419195105c57de9",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedWrittenBoundary. The corresponding localized view is generated on the same source path using formatCanonWrittenBoundaryV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "46a03c8465dbce9c3dae989d4d806b4b8cdacf76a128f1c5f3b6e43c29f8b49a",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedWrittenBoundary. The corresponding localized view is generated on the same source path using formatCanonWrittenBoundaryV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "d340c45a687d35651976424363c7f078f54f0e089e22b1a2ecc6d9a45c3d0a60",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedWrittenBoundary. The corresponding localized view is generated on the same source path using formatCanonWrittenBoundaryV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "95279aece3b39cb52e1752fb9183f4b5727fd4c86835c6c9aa5e5676d330e2aa",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedWrittenBoundary. The corresponding localized view is generated on the same source path using formatCanonWrittenBoundaryV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "86235e64b1ee39441e8e8255d54c6cc0d58945e544dbb6ad6e12159ac713da32",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedWrittenBoundary. The corresponding localized view is generated on the same source path using formatCanonWrittenBoundaryV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "0858e727113a9004735d3842cb6ebb30c116049f868e1b7f7c67674ea90743db",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedWrittenBoundary. The corresponding localized view is generated on the same source path using formatCanonWrittenBoundaryV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "9d9dfaa4ad66f37499c37200dad7af418bb8776f9932e77c86aa1d1b31491fe1",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedChapterContinuity. The corresponding localized view is generated on the same source path using formatCanonContinuityV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "5f6e61dbac38a5bef38930eec53fcfbc346d56d83cb37808c3e43c6ba223d2fd",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedChapterContinuity. The corresponding localized view is generated on the same source path using formatCanonContinuityV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "360fdaa5c8f82c4824d771dc8afb78a012816b00db98c433f628bfd890d26387",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedChapterContinuity. The corresponding localized view is generated on the same source path using formatCanonContinuityV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "fdee6ce51487fb7eb81967e77693c43b7577e0116a5296d8f326560001693743",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedChapterContinuity. The corresponding localized view is generated on the same source path using formatCanonContinuityV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "bbf2c3ac7378e44f55f2530b7c48b85a0e9e9d07a0271a2d8f4bada89537edfc",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedChapterContinuity. The corresponding localized view is generated on the same source path using formatCanonContinuityV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "d81c93db7931b0f8915866b5a43925f8dd4af03627be5738982dea65c93ad576",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedChapterContinuity. The corresponding localized view is generated on the same source path using formatCanonContinuityV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "9b79ba8d1fdec6b3a409380a8815aec1fde9491628713456a76a3a96b3f61bc4",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedChapterContinuity. The corresponding localized view is generated on the same source path using formatCanonContinuityV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "6106500dd87d7fc20e84891dd32cc9b01abbdddaea905f983140924a1cd51ca6",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedChapterContinuity. The corresponding localized view is generated on the same source path using formatCanonContinuityV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "4321e830fd0deb3e4b3d43172bef66cc09ebeb1617963c030878ebc1e988d01e",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedConsistencyDossier. The corresponding localized view is generated on the same source path using dossierTitle, dossierSummary. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "2a3ee6ac30fd49dc5eb66fe555cdc1b530cda4d8f851dfc12e30316f847c3b7f",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for nestedConsistencyDossier. The corresponding localized view is generated on the same source path using dossierTitle, dossierSummary. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "683537460ec0b5c01fe0f4306c51efacdfe241822f43ba2d427d40416a4460ee",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "cbf5b73993034e5a10a5a0678a50b10215188678ca9f997361898089247ebea0",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "80b7b378b11ee9a6e4ccb5c971b59dc879a08d4c44cf42cd57c5ac611b22de1d",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "b5141d3d19e9a04855acdb2dd5218b0924254b73d3cb663557ed0f9f73403750",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "0c70665b6eb65f1aebf3b59f684ce52ed3473b2443ed4b4e0b815e2e9d66b8c2",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "0b7636589f4badcb7926e4cb843b5e4260a31ecb9ee71dc28ca1b45eaf170453",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "2f5f1d6fbfb061ed02def5f4a3a151303da034681e38179744c7d1b1401f1caf",
       "count": 10,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "6ce9ab4cad524e4767a3d4842f901862e9edc727a60553273e712fae62ea3b84",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "bdd40a9fcf110069ea3fd0b14eed664d8cb619666ef8a4f3af2be296286d4288",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "e7e93b4016da5e88464627b173b2cd1c90f2fe1b80b624c7605eb01ef184d353",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "debf65dba18413fb74c9482943b17a60b1eece62702e1eb26e6efb89718e5759",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "2aaa79e3b13cce69130adc66d03da116f276d3cbbec627b1c0959ed3230e6034",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "b2f1ab89e2afb83dcc097a1442114597d9b1dafb85adfca32809c52c686e91f1",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "130b4797168ce9c05ec2e8db2b65327dbe576dc3dc06981d8b4b18f8fc41e37a",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "062e465b3674f86e4dbe12c2e1d9e0336410d6385f071304c8b4e10c096f03e7",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "acfb078d64d29e4acccda487a9baf5c0a1f87faf3af427708ded7263178fec64",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "52904a7c88f986da6dc73852b5cd5a49062b649bde5bbd1c85dca7b6d0c1e3af",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
     {
       "file": "src/lib/context-gateway/canon-provider.ts",
-      "contentHash": "a7a24249e911816eb4f9d28d2eebf0610f89f41db1f1580c763226687e1dcd55",
+      "contentHash": "58306d9dcfb730cad97a0be3af6497694f327e1050365fad1bd86e68f9a06850",
       "literalHash": "4eaae298bac7088508b604b3c2d92b25c5f330c06434e60b751d9a04e2091f9b",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original immutable context text for worldLinkAggregate. The corresponding localized view is generated on the same source path using formatCanonWorldLinkV1. Canonical evidence, payload hashes and original source references have to remain stable across locale changes. The Canon presentation and aggregate tests compare native and original results.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/canonical-contracts-20261221.json",
-          "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
+          "path": "tests/fixtures/i18n/canon-provider-528.json",
+          "sha256": "46f73f791be13f72d1daf4800b0159b8658889b416945d738ead7eabc1d79ae7"
         }
       ]
     },
