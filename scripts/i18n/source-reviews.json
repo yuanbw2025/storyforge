@@ -22471,7 +22471,7 @@
       "evidence": [
         {
           "path": "scripts/desktop/language.test.mjs",
-          "sha256": "51a0125b17cc7c6e79095d538ccff04829e3ae5c3a701c677923e68ce208948a"
+          "sha256": "74b53eecbf6ff5ba72a19ee2b1c3a705f5063e8a693d0086049af188bb8a7e89"
         }
       ]
     },
@@ -22485,7 +22485,7 @@
       "evidence": [
         {
           "path": "scripts/desktop/language.test.mjs",
-          "sha256": "51a0125b17cc7c6e79095d538ccff04829e3ae5c3a701c677923e68ce208948a"
+          "sha256": "74b53eecbf6ff5ba72a19ee2b1c3a705f5063e8a693d0086049af188bb8a7e89"
         }
       ]
     },
@@ -79464,6 +79464,3352 @@
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
           "sha256": "2e87b096aeb341cb09de5cf537f2a2d87da45e4e8ef21085aae7dc39b01e2660"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-client.yml",
+      "contentHash": "6e1a9d0563318b023bb1cebc53837fde6c8882fa4dfa910434057af7aa37d9c2",
+      "literalHash": "1a37142c8ce4d0628102f3164d137f015a9f61742e966ff9d0c2db2f64b533cd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-client.yml",
+      "contentHash": "6e1a9d0563318b023bb1cebc53837fde6c8882fa4dfa910434057af7aa37d9c2",
+      "literalHash": "1126f1335a69197b66f15dccc8f3d8f3d71be3eb6b8ac9b493c0a00fb16894df",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-client.yml",
+      "contentHash": "6e1a9d0563318b023bb1cebc53837fde6c8882fa4dfa910434057af7aa37d9c2",
+      "literalHash": "585e9b3c10376a2e3d3462fe3389bf7673da712fa36d3fb34f14bde8d3046c72",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-client.yml",
+      "contentHash": "6e1a9d0563318b023bb1cebc53837fde6c8882fa4dfa910434057af7aa37d9c2",
+      "literalHash": "eea0933c6e8a2433cc063f2b1c75952e3b3368a21d5447d49e07a49ec0f2ec27",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-upgrade-candidate.yml",
+      "contentHash": "70b63900c7ccf44908b3011e83124bddb4188520dfc1e2d5fc25c92d00dd5a9a",
+      "literalHash": "bedf0f9345e9b9665de824adfc24d32185cae9bd9dd8a2ce752832ec3f045e6f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-upgrade-candidate.yml",
+      "contentHash": "70b63900c7ccf44908b3011e83124bddb4188520dfc1e2d5fc25c92d00dd5a9a",
+      "literalHash": "024d3c120472b36de44ec0540c572602b9ae50cc71b8939379a839f7bbb34deb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-upgrade-candidate.yml",
+      "contentHash": "70b63900c7ccf44908b3011e83124bddb4188520dfc1e2d5fc25c92d00dd5a9a",
+      "literalHash": "2369080fb44ae7baa912d0956b7085d4d5268a64d605debd6e24ad885ea217e3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-upgrade-candidate.yml",
+      "contentHash": "70b63900c7ccf44908b3011e83124bddb4188520dfc1e2d5fc25c92d00dd5a9a",
+      "literalHash": "c5b2d4616d509b83d6c2229e9410eae83e6cef744ac40e0c65c01ab74ad43457",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-upgrade-candidate.yml",
+      "contentHash": "70b63900c7ccf44908b3011e83124bddb4188520dfc1e2d5fc25c92d00dd5a9a",
+      "literalHash": "0cb45ac2e34846aad75b65329e9dac81fb7e12118df79b22d2b1a6379316b594",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-upgrade-candidate.yml",
+      "contentHash": "70b63900c7ccf44908b3011e83124bddb4188520dfc1e2d5fc25c92d00dd5a9a",
+      "literalHash": "e911b145171c9a7f72f07159fb59bb3b1ea6a81ebf858ab6aadd8cef75e841cb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-upgrade-candidate.yml",
+      "contentHash": "70b63900c7ccf44908b3011e83124bddb4188520dfc1e2d5fc25c92d00dd5a9a",
+      "literalHash": "3e24a8454d7ad61631e6841d5cc200810f347b8a9a874f02315e9c5ebc0cb00a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/arch-upgrade-candidate.yml",
+      "contentHash": "70b63900c7ccf44908b3011e83124bddb4188520dfc1e2d5fc25c92d00dd5a9a",
+      "literalHash": "6087bc51f7ab3a8aadd25c45a2c2f1c81f43049ff2f16ada99e56d930a3f4e48",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "0ef2161374d177de5e7c3bce45157f9d75e9860aa0fe2231841d29bd0eb8be67",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "4c45a483b50558704e756dc5c17bc99b062e04b32f630ab45da8734548833567",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "28cf1ec4677d123b6bfaaa818c40ce8c4afba17ec6710c7645f3d5494e662e95",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "cc69e82650cef18f680a5f0ea269b26494e682657851751dd41640d8d53cf157",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "ea08c2b041df1dfbf3cdd1cf4abe263b7ac79082061523d7b72d717f1b15bd38",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "f27bc7c72151abc0372d609bb1b20ad36c09a5e0ab78a3234e1417ec8492e611",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "2618670888f3cd9632572ae6c945cda4cef90dba752ff8db225839384eaf9ac4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "188c10b7bad05c5977b6b3d59cf2b9bea897792dcd741ef1ab7aa7ff01d75f94",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "43aa1bc3af643fc35b4d3c34ec4410f85253a007c86f42c698376dc700721227",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "94b342c44f407dc82c4402488175c541c4d92c88c88bdfb291a9e02e515b9567",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "95adddacaa2413ae0319a71e20565557a0c79271e37924b2e786fd53dabd0cee",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "779e762776f7ce1af4147303816e2f4becaf71c4ab07321a6889ee0b717f2f92",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "314caed5631b669373c5f6e3c692e775645f9affadabb15ba348c2ec1ca24a74",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "2d5141bb6652bd9317a2f7874c889613d44a191ed139cb3e7d2c1aaebb3d8eb7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "1d851f81b4c3b4eeec22a8846aeadf28515353d8855bd531e9deab2f4f5369ae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "946b28669dadd74887d770b12897dfdc749081fc1782bd0669481cbc20c131e5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/avg-media.yml",
+      "contentHash": "dcc9fa4d5bb5447e35e0abc8adcafcbd4e26a99c5e30c5a62f93ab17774b6868",
+      "literalHash": "aff2f8834add20c703b5f7d3e71f9d17d5229040afcdb99af9f785dafd621ad3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "contentHash": "3332b1f4d05c089218c93a56b3ab5ae08f72b4c830ddd814ce9818e43e9a7349",
+      "literalHash": "9e67757efb851df719fe508423922825a7bce38a5572f13d39b8b69eb05b906b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "contentHash": "3332b1f4d05c089218c93a56b3ab5ae08f72b4c830ddd814ce9818e43e9a7349",
+      "literalHash": "9c520588dadc7cb7ca1202fa9752b16f802a113ca32569697a4580271d53e7c2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "contentHash": "3332b1f4d05c089218c93a56b3ab5ae08f72b4c830ddd814ce9818e43e9a7349",
+      "literalHash": "f05a965ffdd32f8e3de3cd0594ae245fde8691cabd9ec6a62e3a62b2ca542292",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "contentHash": "3332b1f4d05c089218c93a56b3ab5ae08f72b4c830ddd814ce9818e43e9a7349",
+      "literalHash": "d669979ed8c0e4b04dcf567615a5ba2d081cd49fa0ec713d797c4d0fc773d26d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/client-release-upgrade.yml",
+      "contentHash": "fe5e1a714a382a852888555b280e99ad5040f471dc1825a63656540de3567a85",
+      "literalHash": "45afeb41a04e12123b8440e99d68a5f22a08bb125684acd29f15da9a55df5f0f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/client-release-upgrade.yml",
+      "contentHash": "fe5e1a714a382a852888555b280e99ad5040f471dc1825a63656540de3567a85",
+      "literalHash": "316cfc16ce1396304e8e7a73a3477089d276a87c893e6abe15c1c25d1ef92147",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/client-release-upgrade.yml",
+      "contentHash": "fe5e1a714a382a852888555b280e99ad5040f471dc1825a63656540de3567a85",
+      "literalHash": "d87ed266439b53a26d4c7382b2237191c91dc2dbe440f999e0667f1a0b2802d5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/client-release-upgrade.yml",
+      "contentHash": "fe5e1a714a382a852888555b280e99ad5040f471dc1825a63656540de3567a85",
+      "literalHash": "300fac79b3c3aca82bd85057f6b9c440edb8e482879812d529125ddb36a17e90",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/client-release-upgrade.yml",
+      "contentHash": "fe5e1a714a382a852888555b280e99ad5040f471dc1825a63656540de3567a85",
+      "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/client-release-upgrade.yml",
+      "contentHash": "fe5e1a714a382a852888555b280e99ad5040f471dc1825a63656540de3567a85",
+      "literalHash": "fd4b14f874e148102c609db646198c48239522bd3c48260eab742456c4b20fc6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "817da9a7ffaf85c7040e7f02644df727e195904505b5a63f1978974957efc917",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "b6ebdc1b2a9bbba78f944117944161ed2e392d71830b4f5b218a91bf851aacc1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "0326bca2c77a71fc9f9a65e2dc328376b5dc8c6ac3a2b663d7b6c25fca231c0e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "167c8c97a642ef3c537d81ce1cbf96df68d296905a6ca6bced01342c6149a34f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "ed664897985555eda3d8ac5d973712162dc037ffa438ea3320443e8fc63296be",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "3d73e82bc1bf4019a21863ee26d2e2ca73930bca4b22a1028c06a3850f6e4513",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "139d9de7c98ef4f5826e9f48face3097db2bc531807a79f41839145b4ddb0060",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "a1d03dbb0d8b685433b070b655fe477f616b6d6a9a5e819d0ec88e20a57f6fc4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "9cc5b269ff852722736f0c04940fd1c23c6ecd55d77e48e04f471189df69c419",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "f0b07e48d4d4f65bba83cfcb5633ff43b4c0d593a12df9573098974ae7729498",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "37c8ac55c97459638f093577216fd297f9d29d4b7f894a61f2eea55b188ddcef",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "5c3b38d2b19fbd80a1e59aa0d238775d1acac8df419f73159da65e6cb22f0170",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "e5198ba3aab44e5ee4864ca180c8bcc9a36996cf3e48d561b8ac0eaa5cfe1848",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "5bcb7afff07ffabee01d44d6b4dcb082663019f13d054d174081e104fa2f2564",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "7c8f6ffaadfe4a9be5d9bf716a4a4bf3fec042d7b57e15e33e90762301d8df72",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "62a5ceee900896c7ba1a4c37e6bda6f0452242bf50dd8506d5460a8cc233b7c9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "literalHash": "ff5dd7a2b720d1145e7ba0274a01c44dab578e7cd09c4bc3a8ab356d21a4a61a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "32fe4a1c2c53e2f8a63f8e2ae048c04286c234f97d3f00ebb63240a90f6fe355",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "aaf7bc06aea01a49f4cfbdecb334b8c3268502b412f331667cb3ee34646c3a68",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "a7e486a23dd2321634ddebf1d9e8470f915d586df5be38d798d6631bc24e688e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "28cf1ec4677d123b6bfaaa818c40ce8c4afba17ec6710c7645f3d5494e662e95",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "1a04123b74ac7dc201c757cdcba114a58ea14c7ab022207b15235178f0eef4e9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "82825bee1cecd988a48bc4e6a7531d988e0487c47885ac3f6afb64382f3e683c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "720ff6d214779f16c24ee5b98bd6b0924f35307df9661ada644f96db206ca696",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "0a8124f9f80bb34f471f7db1a08365ee9067fb3390890f4338e5adc701070c3e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "a542cbb64bab8273821f6161fa3468ef6d3859e1c7123a70472eb25ce3a54918",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/deploy-docs.yml",
+      "contentHash": "13ed79233606fcb36e2f77fbda8af28dd618315d506dc24db06bb682adc0267b",
+      "literalHash": "196da2a500e3c08d6620ebac418de302a52ce68674945bc159ef21fd34d75257",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The runner interprets this entire multiline value as a shell program. It prepares the check, archive, deployment or maintenance job. This scalar is executable input, not the release body.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-native-folder.yml",
+      "contentHash": "635da913b53648fb076a833c4a47d7039f9f77c3be157b1a0f884e521d8068b7",
+      "literalHash": "eca7d01e6dd33f912613bf0fe3ed2313d4eb2dd263a41e08e97c49754704a6a8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-native-folder.yml",
+      "contentHash": "635da913b53648fb076a833c4a47d7039f9f77c3be157b1a0f884e521d8068b7",
+      "literalHash": "3f1fd39683acb96b7c1e88878afd1ea4782d26f7976ef0671d307cb08923298a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-native-folder.yml",
+      "contentHash": "635da913b53648fb076a833c4a47d7039f9f77c3be157b1a0f884e521d8068b7",
+      "literalHash": "00aec2ce501e156cc8d0afd2f1f03ea015a83322f16967729bc24cc051e455c7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "be03867434d80abc1d3634fb707b84d843dab23b0b182ee684d1d3002ad586b3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "2e12c03d2cd0d39413fb8acbc62cabbc2c042105576c4a838c4d49fa9afdf2df",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "0e66947db56fdc99720b8c0ed2886f4a16eeb897ad29c8a215b95f9587c8a003",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "9df27178a4061e90f82cd77acbd5cfbbd0515ee393fb6aa5cb73597723b55020",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "4f2517d5a4426561eab6537eacac46bed0d4f6ac4da8c377e6e4409fd3dcccfd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "5ed0464c9e12a32dd736fee61252276cecaa1c65ee9fdc14d9d06de6d6b78584",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "ac860428ba3932064d2817bda49b4822ae8d647a76c59da58c728f29b2dd10f9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "831704914cf1ec324c1e2e8bf5b93194b1493ee1c315d4d1c85fedcaa397725a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "285d4155e606831fde1501a1e3e724a64bdf730e350df2a2011b332a7046df08",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The runner interprets this entire multiline value as a shell program. It prepares the check, archive, deployment or maintenance job. This scalar is executable input, not the release body.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "92bd4ce4fa64796ab8a8d7fb1e46268429a74a7ad3ba9bfd3d729cf1aa1a925d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "9081c7f92fbc25f40cd553043095ccf982e9c28bbd688d1b8811a581343c1d28",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "2f27ebee63c194b5809d711702588d93c0ae77ede6acc63c0bfae295ad27339a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "b60674d04f64259e149da03e917e43f06d8d615edfb5b3de0ba595d3feb30352",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The runner interprets this entire multiline value as a shell program. It prepares the check, archive, deployment or maintenance job. This scalar is executable input, not the release body.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "02274fdcfd1f81cc4e4ca1f620fca03b0310c98a77517fef44b09de862d37484",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "affbcd459852283d538cee0a03360c9269c668098fbdc3dd04392ce90cf1e33f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "567b35c78c947ce801a02e889ed9b0ae8cd9b5b8456d814f30def831d1aa9392",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "9a3c41b9cbe6ea764e89fede0423c13b79b34c5a0370647bd257ad7e48c449d7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The runner interprets this entire multiline value as a shell program. It prepares the check, archive, deployment or maintenance job. This scalar is executable input, not the release body.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "959303de54de7b6355162c9cd0dfcc175e6262104ad082a3a8e696eef6b2978f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "2d21b7f2d31f4e5edee22ce6fbf33a7c183e261d86e21062ac0c07b0828e4af5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The runner interprets this entire multiline value as a shell program. It prepares the check, archive, deployment or maintenance job. This scalar is executable input, not the release body.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "fbe9fda6da9ca0fbfaac4841732190b4c7d1b18334dd3b76718d1c1f98a09ec8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-source-archive.yml",
+      "contentHash": "ab4d2f0ff86c5486f25797db062c242ba204c53b7b97e803259a822858dbf396",
+      "literalHash": "ec54842b36b448592f9b1bc48167b6a2fde917b9d540a413e7c4e4189441e771",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-vscode.yml",
+      "contentHash": "80b62d2623dcc41bcd9d1ff124936740e3c79be57b9acb33b95c950356b8844c",
+      "literalHash": "09f072149d9906a6b1e7710fa5a6348a30fe589a773abcdb1a90925f2901ed38",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-vscode.yml",
+      "contentHash": "80b62d2623dcc41bcd9d1ff124936740e3c79be57b9acb33b95c950356b8844c",
+      "literalHash": "29dbc61cd88638b46905dfc5e62d3c0cac737d9e8a06abe1c253a099e89941b3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-vscode.yml",
+      "contentHash": "80b62d2623dcc41bcd9d1ff124936740e3c79be57b9acb33b95c950356b8844c",
+      "literalHash": "22714d2ba60ed7a279b14244a3cac0d90a3843079884282a59aafd973442ac1c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/mcp-vscode.yml",
+      "contentHash": "80b62d2623dcc41bcd9d1ff124936740e3c79be57b9acb33b95c950356b8844c",
+      "literalHash": "589b59159cc339e4025a6fa55361ec20a8bd6e516a69949e8e2f64c1d32db2cd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "2fdd18c3914f0897802c0682ff21ec61c10fa6ac6c68abcaea23182da2288520",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "efbe6bee219eae11bc3d041812714b1217b6144eac1745fe4db3e30240fee802",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "a05540d22ad4ef44b36d10156ade9bae3010aa28cffe3e205e60a0c65e239dc9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal workflow_dispatch parameter specification for the repository operator. It describes the expected build input, producer, platform or optional validation mode in the Actions control form. It does not flow into packages or public release notes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "4411d2460a4e7ecb17fa366d09f65e2b7957df1c9c875e5cefab8866a6651d08",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "d8e3d1a89b4212e7296181785c04e7941f58d07cad6149703828a2a6293cd980",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "328dc51b6c39dc4e59907e1e82f93f7f06f0d6ca44473e20e703b5d9d6583a2f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "1b9702deee733b6ce2ec7e77b610b8d3bb7e093709639e7980c7d6177fce72f7",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "778d6d7e5bba41adce9229c02967f3e251aaff3a6f27ecbef063849c396ce314",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "1d1e93a1de90f7a232ecc0e5aeac351867765579ea3df7449d6f7d9d25b98408",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "10d62a45be3a21cb362ed810f55b06b9f16d73039c14da25afa0cbfe58ed8ca4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "89ebf8091fb68e90a63e9e939c8c07a8dd0e8c337bd55e217353d645ad50b260",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "1a31397b7d1ca88e5341cb9df8e51a042c84c0ca4eaecf220f8994044394c7f9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "1fd739651f3902332fd4a1b4e100b1b217612fdc96eb0f4d9105da7ba7dbd2c1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "d17e5d0dcbf89e39f1de8408d5de328078119d1992f82e896f210975a8a553d1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "c82cc75b6ca8e7c57c072acee1b284184974dbc62efc7d60d8ab6da5b55d5997",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "f7f371455735cda0b566adea355fd56e1378031a7d979de0c7e6cbe83a1de344",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "7d8331f0c42e899de3645dbe2b8ec9ccf5a4af2819b96ba04a31c51447659d60",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "ffcc192818d61a31a357ed0e2f609f01d5ea999ed21a2538f2a79f9401e19fba",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "d0ff2bf9381325788cb50c1ee8ddca57313e8176c7c4b5b1bfe5f4807c6ab834",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "b07b89b219535b2d43dece7985376b3f79e63bef257c75722be7d6fe7c78f24e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "literalHash": "9ce4b8a2d9c108257da05064afaf66ec576f237febe6839f27aefdf7a013a15d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/star-history.yml",
+      "contentHash": "01c32df9c81fe5426236cb262b39da6f7ff83a03aca80b4c670df485765ddcd3",
+      "literalHash": "e27cd9a1f7290af77124bf9e3e8423c6010868321b14658bcec2c8d7e402d3ac",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/star-history.yml",
+      "contentHash": "01c32df9c81fe5426236cb262b39da6f7ff83a03aca80b4c670df485765ddcd3",
+      "literalHash": "cb80be441f584b916528c42f26b5d7af1c7b8191885712a98e53664fe33cd380",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/star-history.yml",
+      "contentHash": "01c32df9c81fe5426236cb262b39da6f7ff83a03aca80b4c670df485765ddcd3",
+      "literalHash": "f89633056a0f2a0de46139cb7379fc105cb5b28ca293f59df4eefb3f709a41d3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/traffic-archive.yml",
+      "contentHash": "aec77ce88345efb76cbe8881319077f272861dde30054834c636494413bf131b",
+      "literalHash": "230645b6174ffeb2973e3a34e20464da800f8328e91cbac6d9e5ea7c9aa2db2a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/traffic-archive.yml",
+      "contentHash": "aec77ce88345efb76cbe8881319077f272861dde30054834c636494413bf131b",
+      "literalHash": "6f24aff435c037913726aafe4533774b1104a815ec4d1135d89ab0532a692014",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/traffic-archive.yml",
+      "contentHash": "aec77ce88345efb76cbe8881319077f272861dde30054834c636494413bf131b",
+      "literalHash": "d0053a27573a6e6c4443a17bc93ff508a3f4c1923f303959610237349c0d33ca",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/traffic-archive.yml",
+      "contentHash": "aec77ce88345efb76cbe8881319077f272861dde30054834c636494413bf131b",
+      "literalHash": "d309cc6bbed94476ccfea7fd38e7fb7e341f29c15c5e54199c51372b3b40665a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The runner interprets this entire multiline value as a shell program. It prepares the check, archive, deployment or maintenance job. This scalar is executable input, not the release body.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/traffic-archive.yml",
+      "contentHash": "aec77ce88345efb76cbe8881319077f272861dde30054834c636494413bf131b",
+      "literalHash": "cb4abdc3c7046abdd996f58cd6fe9f5fa7b063ec3bfec8262252ec90af55a5e0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/traffic-archive.yml",
+      "contentHash": "aec77ce88345efb76cbe8881319077f272861dde30054834c636494413bf131b",
+      "literalHash": "9b39f5c744e6c70524dbfb50307c3a9278db49b53c1ef21e39c983c41ee45332",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The runner interprets this entire multiline value as a shell program. It prepares the check, archive, deployment or maintenance job. This scalar is executable input, not the release body.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/traffic-archive.yml",
+      "contentHash": "aec77ce88345efb76cbe8881319077f272861dde30054834c636494413bf131b",
+      "literalHash": "26132481995fa497e86468aa51fcd2f8db36ae0bb1d3e7a95ea76134c3511d08",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ttrpg-open-preview.yml",
+      "contentHash": "515ab997d9f56db0066a153fa00cc411c50d2533c573c00ce5b2183df77c540c",
+      "literalHash": "0456d3aa7a738260d34fe1c3f001ac6eaf10439bb62dcd39c56a5f57f7b66b14",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ttrpg-open-preview.yml",
+      "contentHash": "515ab997d9f56db0066a153fa00cc411c50d2533c573c00ce5b2183df77c540c",
+      "literalHash": "28cf1ec4677d123b6bfaaa818c40ce8c4afba17ec6710c7645f3d5494e662e95",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ttrpg-open-preview.yml",
+      "contentHash": "515ab997d9f56db0066a153fa00cc411c50d2533c573c00ce5b2183df77c540c",
+      "literalHash": "cc69e82650cef18f680a5f0ea269b26494e682657851751dd41640d8d53cf157",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ttrpg-open-preview.yml",
+      "contentHash": "515ab997d9f56db0066a153fa00cc411c50d2533c573c00ce5b2183df77c540c",
+      "literalHash": "133c9c2958396089ee2e01f4cd2b735f944cd706137b893d1a51e7ea58bcb224",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ttrpg-open-preview.yml",
+      "contentHash": "515ab997d9f56db0066a153fa00cc411c50d2533c573c00ce5b2183df77c540c",
+      "literalHash": "1fd739651f3902332fd4a1b4e100b1b217612fdc96eb0f4d9105da7ba7dbd2c1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/ttrpg-open-preview.yml",
+      "contentHash": "515ab997d9f56db0066a153fa00cc411c50d2533c573c00ce5b2183df77c540c",
+      "literalHash": "75073aba226e843809486053e1e8fc0676835a31854c3c0a78775b22b4ee5e4b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "GitHub Actions identifies this workflow or step by this exact name in repository check runs and build logs. It is independent of any client or player language and is not part of a release description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/actions-20261221.json",
+          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/diagnostics.mjs",
+      "contentHash": "0939101d61d010a2e8a56002df725efcff40f86a5974ca9057d029db0704ce42",
+      "literalHash": "9450d833fa7707c73e6a08d3631b14ae4023721b11475f1bda7afdfe9fc89649",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The crash-record validator compares the process type in a received Electron record to an exact enum value.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "contentHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "literalHash": "d353a99eb4556847ceeb3c306ac886cf6b4fa13043eb1864b9aeb0607fd5f2cc",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "The stale request path throws before returning a cancelled response. The enclosing IPC handler catches this sentinel and supplies its registered native error to the caller.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "672c032bc7337236f68987c7f25cafea6b107faf412ca61f980d43bbf1b558dd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "f8b441d2d4ce2ef507764f7595ea9e74f771ee264358c5b30155d77b032dbb77",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "112ac9b257ab02890a0d5c1678b393def7dea9f29753af00e5c97464c17f1d6e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "e67779ff241a6d00fcd2e2ba57814b3d79c6aa7689d0db0225ca21de89b053f1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "eae34ccbc4432c1358da668b091e7c952fe8be24b02dd4f8ec5ea2edef5ca1a4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "ed1878b8d8f381048d6c94ee0a4e0c6af3622c66a646b5cd5cbb041a8881824b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "2061eaf5e91b15737db30f4a8acf3e74bebaa67604492f40ea5cb1d948ffe584",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "29142f78df0dd8242f9f2d2dabdb622a8bee6dc160a35df9fbab2700c44aec38",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "19c77a9b4e8b5360f79a7fc33a7c508b18ad3d60abe46ab98c97de00128d0991",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "63199820a1a7c4d8b5124a3768641e8c431cc51685893c3854927828d263f620",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "a7ff29b51090efe4d8cc8c1c9c4a2705bcc815970627d6e33ca6b7ff0a1f9041",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/mac-updater.mjs",
+      "contentHash": "d5385f4efe0a00287eb9e50b35c53c052c49e272e23ebf12ef0d03a25d64d957",
+      "literalHash": "d638dbb117ca4a426465e602554835db419f2ca6186ebba3d803f92fba0ee7e5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal release asset validation and installer exceptions. The desktop updater catches these and reports an update phase and the localized updateNetwork or openInstallerFailed error key, without forwarding error.message.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/main.mjs",
+      "contentHash": "21e19e7fdb1169b30ed6b02f0c75c575cae132e17677a8fc01f8ed78d39f9909",
+      "literalHash": "0daa6de9a82d096cfd2bb41e5438d06b5660b6bc3a6ad54bceb6b374892274eb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Background test stderr or startup server exception in main. The startup dialog reads the native startupTitle and startupDetail resources.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/main.mjs",
+      "contentHash": "21e19e7fdb1169b30ed6b02f0c75c575cae132e17677a8fc01f8ed78d39f9909",
+      "literalHash": "b437d163a5265a5434f809537c48d233eac7a7e24b06dcb755184e6116f16459",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Background test stderr or startup server exception in main. The startup dialog reads the native startupTitle and startupDetail resources.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/storyforge-mcp.mjs",
+      "contentHash": "93e3f13b5da29e7a7f69340aeb5ff8dbb2147ffdce252255ae2df6ee0b10bfa6",
+      "literalHash": "1bb66b6689633b8c6ffb35d64be81b00fb09941caff56447f051c0b4acb2c713",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Electron IPC caller, request shape and local server lifecycle errors at the broker boundary. StoryForgeMcp.tsx handles failure with its own UI state.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/storyforge-mcp.mjs",
+      "contentHash": "93e3f13b5da29e7a7f69340aeb5ff8dbb2147ffdce252255ae2df6ee0b10bfa6",
+      "literalHash": "2fa6ecad05e844a74ebf4532e2f740fb1ab596640bad362775b043af6bfa2fde",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Electron IPC caller, request shape and local server lifecycle errors at the broker boundary. StoryForgeMcp.tsx handles failure with its own UI state.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/storyforge-mcp.mjs",
+      "contentHash": "93e3f13b5da29e7a7f69340aeb5ff8dbb2147ffdce252255ae2df6ee0b10bfa6",
+      "literalHash": "f44c43b6034f7c696c1559e241a3196fb31d29933dce7ab7c207103ece7d7adc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Electron IPC caller, request shape and local server lifecycle errors at the broker boundary. StoryForgeMcp.tsx handles failure with its own UI state.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/storyforge-mcp.mjs",
+      "contentHash": "93e3f13b5da29e7a7f69340aeb5ff8dbb2147ffdce252255ae2df6ee0b10bfa6",
+      "literalHash": "bcf83d45d0280a160bf805205cfe7135323aaef408ddd677bc446d96f404b0cf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Electron IPC caller, request shape and local server lifecycle errors at the broker boundary. StoryForgeMcp.tsx handles failure with its own UI state.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/update-receipts.mjs",
+      "contentHash": "eb6ab8116208e726a6ff618dec41cdc1b7a0b345e1b7189fea8add2fcc180371",
+      "literalHash": "a8ea0e79f56bc17fe76f006e90198e52e1466987a8e4246b78ad27a66e3cc864",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Internal IPC preconditions, receipt parser failures and changed handoff guards. A failed install publishes a phase and a native errorKey. Receipt readers do not store an exception as an update label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/update-receipts.mjs",
+      "contentHash": "eb6ab8116208e726a6ff618dec41cdc1b7a0b345e1b7189fea8add2fcc180371",
+      "literalHash": "e38c1f8ad650f97e935aa8911ae68deb7603e0db7a87c8f092e4a5b0905d98cc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal IPC preconditions, receipt parser failures and changed handoff guards. A failed install publishes a phase and a native errorKey. Receipt readers do not store an exception as an update label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/updater.mjs",
+      "contentHash": "4221f4751000b817a10e7fa85269fa94fdc89c94c2878bc2e389b64bfaa57e6a",
+      "literalHash": "0311c10ab7586f2df5955ad9e39e25d318ed1b1291ce0e412ecfc113aafe424b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal IPC preconditions, receipt parser failures and changed handoff guards. A failed install publishes a phase and a native errorKey. Receipt readers do not store an exception as an update label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/updater.mjs",
+      "contentHash": "4221f4751000b817a10e7fa85269fa94fdc89c94c2878bc2e389b64bfaa57e6a",
+      "literalHash": "87cf02719652e3f903dd6d568569a9ccf507d6f4310831092713c5cc6e3aea3a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal IPC preconditions, receipt parser failures and changed handoff guards. A failed install publishes a phase and a native errorKey. Receipt readers do not store an exception as an update label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/updater.mjs",
+      "contentHash": "4221f4751000b817a10e7fa85269fa94fdc89c94c2878bc2e389b64bfaa57e6a",
+      "literalHash": "6ebfa0e2eff359f17d9403d60acc3179332cfa28417043f9842996c400cb5e58",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal IPC preconditions, receipt parser failures and changed handoff guards. A failed install publishes a phase and a native errorKey. Receipt readers do not store an exception as an update label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/updater.mjs",
+      "contentHash": "4221f4751000b817a10e7fa85269fa94fdc89c94c2878bc2e389b64bfaa57e6a",
+      "literalHash": "754ed401727e581c82612a94571c6a816b9575d1c9f1f3cd798ae313b885c0b0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal IPC preconditions, receipt parser failures and changed handoff guards. A failed install publishes a phase and a native errorKey. Receipt readers do not store an exception as an update label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/desktop/updater.mjs",
+      "contentHash": "4221f4751000b817a10e7fa85269fa94fdc89c94c2878bc2e389b64bfaa57e6a",
+      "literalHash": "cb548cb542d389ea40e7d43fe451eaf6b04dd7a30f9bbe5ef9077ceed860d71e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal IPC preconditions, receipt parser failures and changed handoff guards. A failed install publishes a phase and a native errorKey. Receipt readers do not store an exception as an update label.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "13de1db31f4839d37ebb73e08f61f654758face95a186db9db2afa0f30ee41f6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "bd8c3532a4fc1468ff499cf4f24ecaa721fe33d2d9c0ff7bc26088e1f763ebe0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "da71382484e61130ab6acccd18098842ce7526d34f9276b4fec68a8426663057",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "3625e64c6f147ad8917a77738f47a69520eb49abda8c1639cb09b276bb7c09c3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "fe8b029c00042e634f8d334a57e0f65d20541c6ffea357eb62c86de21b85e093",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "386df20aae1c705ce1b2db301fab8c062ea4b6b16ffbe1e86a1a35563d10ba1b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "50aed8007cb0497312a9cc196fcace02a5370ed7cb94905cc3537e751b12dd1e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "f6389753f7d1a88c5f250cfcda95859ece51195a734cddd6e06838642f0d5d71",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "af562661556e5b34c49dfb47af927769e9f3a0e683bc96cb30d0f674ba3532b0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "98b9d9b6949e1c0837fbe7143b363595e05690e63bbcb0ee5a6311dbc1c7bd2a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "a3de641ca13e0e65ce3929af0e796ea905b62f769f255c9daa04507ad9c55f25",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "9aaedb9573219a8b3131b2955e5fc72bb5c8a53504cf4dd273b88bcc870b6e0c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "78ffdc0019fee75c425b7797d5a6662b20d1047b5729b2daaa985b028eba392f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "41e832aa379eda83f0c9d2ee3eee5f6455c13bf6161ae1f4aca253f0f7d2c4e3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "761dcbb98ea05d8b48c5c8b29c47688b63dc100135e936222f3d1d6b499067d3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "b1f8d57aefb907033a4d699b1b2e360ac53ed37a00d32d3f68b0ed69f6a82c92",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/broker.mjs",
+      "contentHash": "c2c53b7f1ae0f0f5e6fcecbbb08b7c72783498eadd2778a03dc2976d8995bbe6",
+      "literalHash": "ee722b9f9e15b5b7b9e4d6bbf0a09b987a3dbc0e370d98e01242e72a8f426dd3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/build-portable.mjs",
+      "contentHash": "919a442de77204acc292120efededb1569056e10a04b82e51f70c199f1113f2d",
+      "literalHash": "e9844820f459dbce6157df78943e0e63c112ad752a23406c00ca475ca4927f09",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "JavaScript import banner used by the bundler to install createRequire in an ESM executable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/community-gallery.mjs",
+      "contentHash": "905f9a2577830a97d9449a8def11f9a2f400add56a6717a3a1994ee0840db0ff",
+      "literalHash": "18b75db8a26cb75c946bdf4c53357a013a00a3adca89ef1283b40ce7e15eea6f",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Host validation of the public response and protocol errors for the external community read. Client-facing community pages and their requests are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/community-gallery.mjs",
+      "contentHash": "905f9a2577830a97d9449a8def11f9a2f400add56a6717a3a1994ee0840db0ff",
+      "literalHash": "6fe687b0e36a037820f23c981b9e7d97ead446a509c0db7dc945da6fef22c037",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Host validation of the public response and protocol errors for the external community read. Client-facing community pages and their requests are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/community-gallery.mjs",
+      "contentHash": "905f9a2577830a97d9449a8def11f9a2f400add56a6717a3a1994ee0840db0ff",
+      "literalHash": "c2f9c773f59d038f28af0301f125bb193d6db06ccffbcc2b28398b7f627c0a6c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Host validation of the public response and protocol errors for the external community read. Client-facing community pages and their requests are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/community-gallery.mjs",
+      "contentHash": "905f9a2577830a97d9449a8def11f9a2f400add56a6717a3a1994ee0840db0ff",
+      "literalHash": "d9fbade091237483a1c3f1e558dbbf80666d04e1756d68adf0a7660f243155cc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Host validation of the public response and protocol errors for the external community read. Client-facing community pages and their requests are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/community-gallery.mjs",
+      "contentHash": "905f9a2577830a97d9449a8def11f9a2f400add56a6717a3a1994ee0840db0ff",
+      "literalHash": "c7121fc57f81663f8d708ee2704ec20153be3efafc70a93d08880d2deeedaacf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Host validation of the public response and protocol errors for the external community read. Client-facing community pages and their requests are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/community-gallery.mjs",
+      "contentHash": "905f9a2577830a97d9449a8def11f9a2f400add56a6717a3a1994ee0840db0ff",
+      "literalHash": "8940e94d0d9191ea8c5f9124b2607f31bf2ab4d31fb181dd6139f6833c01aa5d",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Host validation of the public response and protocol errors for the external community read. Client-facing community pages and their requests are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "f6d08b683f1a8e3de2152f8d6072012454f5486e4b45e3b86f74776e305f296a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "1368e3871e4d4d19e352b30a603a2f86cfac9d985637f7b2f0fc2ef057a6157c",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "d77d7b9fa6cab14fd351bc48a997dc0f2c416bc7f639b55333c9899491b75b68",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "d10843354fae8574bbb3ea66970438e35c3cafb0ed6c1990b4fa2fdaefab163a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP method, MIME, Vary, authorization scheme or accepted header names read by the transport.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "6fe687b0e36a037820f23c981b9e7d97ead446a509c0db7dc945da6fef22c037",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "bd8c3532a4fc1468ff499cf4f24ecaa721fe33d2d9c0ff7bc26088e1f763ebe0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "a51126152fe7a076875342fd4031f397846ff13e4a05103887f093d1e577b2c4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "26e348363f4f2a15799e0a6d3c1d49716d91b931a917f6563a97a26455e02988",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "792cb3bfdec620614c6ec3771064319bfbbbbf5ae81c52154d65d7601b0fe02f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "c754b0b7833b90fe4f1a7527db0d1dd9ed5c92e43dded06124d431c635aff4e8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "01f578c16d8b4cf83ff331ec11d8e193d84e74232ba5df25ecb6c0822e0c455d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "690a4486f8f945791487df1f2271e23f1a7c8f5ef55e25243f0378d98ca18f61",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/http.mjs",
+      "contentHash": "dccb6776012e6bd7df65ffe1686bf44e9f0534d47bf19be29e77e67e7a45b9c8",
+      "literalHash": "7a0c5db41e73cc6e9f5ed320bd2a0cdab33f36bb1441ebc594bb04c31e06700d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/local-client.mjs",
+      "contentHash": "681b2bd7e1d0d17276d4c8f19bcc57aa0664fc1e8913918bbf2ca242ebd6ead8",
+      "literalHash": "b7feedc047be1a967ddc3138854bac84be37f16598964a895992e4b5d5e1f0c4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/local-client.mjs",
+      "contentHash": "681b2bd7e1d0d17276d4c8f19bcc57aa0664fc1e8913918bbf2ca242ebd6ead8",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP method, MIME, Vary, authorization scheme or accepted header names read by the transport.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/local-client.mjs",
+      "contentHash": "681b2bd7e1d0d17276d4c8f19bcc57aa0664fc1e8913918bbf2ca242ebd6ead8",
+      "literalHash": "0766b9c8b052d663b0b0799d4b883e02e15049677100df5004431906a7792815",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/local-client.mjs",
+      "contentHash": "681b2bd7e1d0d17276d4c8f19bcc57aa0664fc1e8913918bbf2ca242ebd6ead8",
+      "literalHash": "c8895deacf0fc2ee44d681ea6172ea3c5750d480dcf94267b0222a4fbaaa863f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "e1cef8f37f4114a030ececd8cf4832d3fc2bebd54794192444048120d551b7f7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "a1eaff46a244b02ef73e4df321de5d749f971ff8d1c009e49be1d45260315431",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "d77d7b9fa6cab14fd351bc48a997dc0f2c416bc7f639b55333c9899491b75b68",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "1368e3871e4d4d19e352b30a603a2f86cfac9d985637f7b2f0fc2ef057a6157c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "d10843354fae8574bbb3ea66970438e35c3cafb0ed6c1990b4fa2fdaefab163a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "65a46b2b70a491885e6a6969abb49f401c946ebe02140ea32f98eb9a85f0ea1b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "d3e1c5f8a6e240fc97f057908e6f99feebc73acb865b641a38e28d6ae9b1264c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP method, MIME, Vary, authorization scheme or accepted header names read by the transport.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "3cdf60015a70e9bf7257fd0e18b2b26408ea4ef480af37bdf8a1cfbe4862d672",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP method, MIME, Vary, authorization scheme or accepted header names read by the transport.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "a61814ca0f5286ec1bcb5bb4868e116cb3a4b1b4160b53aba3135bc13e6a7abd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP method, MIME, Vary, authorization scheme or accepted header names read by the transport.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "9cad18ce380431d4110a65fba8f1e72e786477084621b3ad34da84343330a777",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "62e2dc3c142f79d0bcde4eb6146aa0ad17c4b1f47fe0658e8a01cedec41cf922",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "bd8c3532a4fc1468ff499cf4f24ecaa721fe33d2d9c0ff7bc26088e1f763ebe0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-browser-relay.mjs",
+      "contentHash": "7eacab7321f40e808442d4c781a52f0bbd49634d74c765076e1214bdccaa1c1f",
+      "literalHash": "9adfd151e8517f9fab8d34b7f6ce0e8e7f76eb42b35465c430d393f3175c1541",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "b5d77725b4d29a67c2e42020a672431f46b4c5429fd4e9cc236e062e1443b3e3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Server-only OAuth validation, token lifetime and subscription constraints. The external SDK receives the authentication or protocol failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "3014dc59f5ec79c707cc6c0bdbf5df1d6eb2ad42cf9316f7830353367b095cac",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Server-only OAuth validation, token lifetime and subscription constraints. The external SDK receives the authentication or protocol failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "060405bcaf6e4d4a92600d7f79c5515c7229126a8c80a22dd1d91b951b13a59a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Server-only OAuth validation, token lifetime and subscription constraints. The external SDK receives the authentication or protocol failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "d2096642345b85226ae446478821b58822aac9bd746ab03c4c855db0cf7434a2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP method, MIME, Vary, authorization scheme or accepted header names read by the transport.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "568879cdaf0fa34b37380163107e44509b3d5cd87889c01eaed24c6d1dd8d43d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Server-only OAuth validation, token lifetime and subscription constraints. The external SDK receives the authentication or protocol failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "d89b2b8e9857acd1cb15debe6124fe7ac9a1f57b4a941a29a82b1a27c21af4ad",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Server-only OAuth validation, token lifetime and subscription constraints. The external SDK receives the authentication or protocol failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "682fa1b80620359c92f46cd62bbf76f13cc9b6a3a6ff580a76e0b41179c48b1d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Server-only OAuth validation, token lifetime and subscription constraints. The external SDK receives the authentication or protocol failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "73493c86bd15c2cd55fb5d49138d1def93c35611795c1d4680a9001ebdca7722",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Server-only OAuth validation, token lifetime and subscription constraints. The external SDK receives the authentication or protocol failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "3de2f200eefc8c555b159263f88fb775ce2de9ec766b8d76a530121215d965fb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Server-only OAuth validation, token lifetime and subscription constraints. The external SDK receives the authentication or protocol failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/remote-http.mjs",
+      "contentHash": "35897b49b87c51e58938fdde850395057b70a67701006434245c84bc74f34a7a",
+      "literalHash": "1f6123b2551411cdcf06325be4a2decef86fc5f671799e4468b9a4eaf454b289",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Server-only OAuth validation, token lifetime and subscription constraints. The external SDK receives the authentication or protocol failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/serve-remote.mjs",
+      "contentHash": "b0da1335ecdb62e0861acb6c87b2230a933e7dbfaf18782f6f1de215664c39a7",
+      "literalHash": "d6d0dadf782da507aa711805eb184994af95b1f97ec06bd9b8b97bcbdd2d0321",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Remote host environment and listener configuration guards. serve-remote catches setup errors before accepting requests and emits a separate process diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/serve-remote.mjs",
+      "contentHash": "b0da1335ecdb62e0861acb6c87b2230a933e7dbfaf18782f6f1de215664c39a7",
+      "literalHash": "a8c5e946be7e723c3199fa80d925fcaa498868497b16fc228c9d57b1c3913ef5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Remote host environment and listener configuration guards. serve-remote catches setup errors before accepting requests and emits a separate process diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/serve-remote.mjs",
+      "contentHash": "b0da1335ecdb62e0861acb6c87b2230a933e7dbfaf18782f6f1de215664c39a7",
+      "literalHash": "642026db23e37cdafe6656c6db89ea0167d3dc05b66dc42c938f68cccb62afc9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Remote host environment and listener configuration guards. serve-remote catches setup errors before accepting requests and emits a separate process diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/serve-remote.mjs",
+      "contentHash": "b0da1335ecdb62e0861acb6c87b2230a933e7dbfaf18782f6f1de215664c39a7",
+      "literalHash": "3e9a52556457a41d74017c8c5dfe537d21dd73de8b466eca60723bffb8a78077",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "External MCP host startup and transport diagnostics sent to the process stderr channel. They accompany the SDK and operator logs and are not content in client settings or model instructions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/serve-remote.mjs",
+      "contentHash": "b0da1335ecdb62e0861acb6c87b2230a933e7dbfaf18782f6f1de215664c39a7",
+      "literalHash": "838b0dd244fef9a066a893445962ffb32e48c4df0da612ea19b04cf4cbf49e93",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "External MCP host startup and transport diagnostics sent to the process stderr channel. They accompany the SDK and operator logs and are not content in client settings or model instructions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/serve-remote.mjs",
+      "contentHash": "b0da1335ecdb62e0861acb6c87b2230a933e7dbfaf18782f6f1de215664c39a7",
+      "literalHash": "9dd682da058e9ea67ebe69bdc5d45f8305b56b4da0d61657bc0326652f80ab06",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "External MCP host startup and transport diagnostics sent to the process stderr channel. They accompany the SDK and operator logs and are not content in client settings or model instructions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/server.mjs",
+      "contentHash": "fe1b47b2c566f27615127b99dc8bbff5cdb93ca0cd6bf6b3c0053887f60d3882",
+      "literalHash": "654914d71840b784d013f76eda661451f5086c3d1b533a439ea17575968a7d3c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact MCP implementation identity returned in the server initialization handshake.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/server.mjs",
+      "contentHash": "fe1b47b2c566f27615127b99dc8bbff5cdb93ca0cd6bf6b3c0053887f60d3882",
+      "literalHash": "f6d08b683f1a8e3de2152f8d6072012454f5486e4b45e3b86f74776e305f296a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/server.mjs",
+      "contentHash": "fe1b47b2c566f27615127b99dc8bbff5cdb93ca0cd6bf6b3c0053887f60d3882",
+      "literalHash": "5395cefa28b33d462001878d10f23b0960b55710b3118db6de92d87895315b32",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/stdio.mjs",
+      "contentHash": "372554f9f154fba432a0cd3a99b808d882abea467befb6e9ce5f612e35ed976e",
+      "literalHash": "6ec02199f54167ec577568a1f09d07f6fa34f4341a98736d32d75b6ba08cbba5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "External MCP host startup and transport diagnostics sent to the process stderr channel. They accompany the SDK and operator logs and are not content in client settings or model instructions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/stdio.mjs",
+      "contentHash": "372554f9f154fba432a0cd3a99b808d882abea467befb6e9ce5f612e35ed976e",
+      "literalHash": "0283af28f86227b94f88e97f935be742348f0050401521537e6d7078111fe92d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "External MCP host startup and transport diagnostics sent to the process stderr channel. They accompany the SDK and operator logs and are not content in client settings or model instructions.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/workshop-tools.mjs",
+      "contentHash": "8bc2da504e59075b33c53ff28a21bf4380c8af921ef2e80421fb566dc642100d",
+      "literalHash": "f68e81a432517f58429018d421c8c39016baf7f9b025bd6561f39fa566ed02ee",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "English discovery contract for the generated tool in the external MCP client, including the supplied plugin identity. The author sees a separate in-app approval contract.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/workshop-tools.mjs",
+      "contentHash": "8bc2da504e59075b33c53ff28a21bf4380c8af921ef2e80421fb566dc642100d",
+      "literalHash": "86d2b731fad8b3c6fb179077bd11e39a4f8f632be3fea1fe9e58b308305aa93e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "English discovery contract for the generated tool in the external MCP client, including the supplied plugin identity. The author sees a separate in-app approval contract.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/workshop-tools.mjs",
+      "contentHash": "8bc2da504e59075b33c53ff28a21bf4380c8af921ef2e80421fb566dc642100d",
+      "literalHash": "7a88b2b5d24201341788722cc66b0ac1dd97046c8d29e5090d72788ee3a9d976",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/storyforge-mcp/workshop-tools.mjs",
+      "contentHash": "8bc2da504e59075b33c53ff28a21bf4380c8af921ef2e80421fb566dc642100d",
+      "literalHash": "f03af125c32420047482dbd0b054374eb2886ced7a464817e913033b5af9be46",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "MCP host exception, external SDK tool response or connection failure on the host side of the transport. The browser channel handles failed HTTP status with its own typed errors. The settings page handles failures without reading the host diagnostic as UI copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/bridges-20261221.json",
+          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
         }
       ]
     }
