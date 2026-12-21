@@ -1086,7 +1086,7 @@
     },
     {
       "file": "vite.config.ts",
-      "sha256": "d820c6fd975c103c9425e80716d806218344e0c40cbdf4574b6fc0e50d00655b",
+      "sha256": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
       "matches": [
         [
           60,
@@ -1097,17 +1097,17 @@
           "2b65f799de13103cb06724af6ef52eb0b1f000a89f74595d8dbf1976380e23b7"
         ],
         [
-          452,
-          33409,
-          33464,
+          453,
+          33530,
+          33585,
           "build-config",
           "html.replace('/src/main.tsx', '/src/entry.ts').replace(/<script>([\\s\\S]*?)<\\/script>/g, '')\n            .replace",
           "c1072ec26b75a0b505b6bd0ae7d1403776dabc5696e9dedff749c0dcc1e51974"
         ],
         [
-          500,
-          35315,
-          35353,
+          501,
+          35436,
+          35474,
           "build-config",
           "ArrayLiteralExpression",
           "d292ab1978e5139903377e469f9f5fbbc873424c2ec728c0f8dc3bebfde158a3"

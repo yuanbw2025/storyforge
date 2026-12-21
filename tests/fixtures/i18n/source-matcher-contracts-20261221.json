@@ -5676,10 +5676,10 @@
     },
     {
       "file": "vite.config.ts",
-      "sha256": "d820c6fd975c103c9425e80716d806218344e0c40cbdf4574b6fc0e50d00655b",
+      "sha256": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
       "matches": [
         {
-          "line": 453,
+          "line": 454,
           "owner": "handler",
           "role": "replace search",
           "group": "engineering",
