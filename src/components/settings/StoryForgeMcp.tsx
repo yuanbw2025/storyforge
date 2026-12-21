@@ -1,3 +1,4 @@
+import { useProjectMessageState } from '../../i18n/project-message-state'
 import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import {
   lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
@@ -52,7 +53,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
   const [performanceActivity, setPerformanceActivity] = useState<McpPerformanceLabActivity | null>(null)
   const performanceHost = useRef<HTMLDivElement>(null)
   const [approvals, setApprovals] = useState<McpApproval[]>([])
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useProjectMessageState('')
   const [busy, setBusy] = useState(false)
   const [ready, setReady] = useState(false)
   const current = useRef<McpConnection>(null)
@@ -82,7 +83,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
     if (current.current !== connection) return
     close()
     setNotice(readPreparedProjectCopy(lang).text('/source_04fc260fe3d302e89455f157'))
-  }, [close, lang])
+  }, [close, lang, setNotice])
 
   useEffect(() => {
     const lifetime = new AbortController()
@@ -209,7 +210,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       const controller = new AbortController()
       const app: McpApplication = new McpApplication({
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
-      }, actor, setApprovals, setNotice, navigate, { start: proseStream.start, stop: proseStream.stop },
+      }, actor, setApprovals, (message, localized) => setNotice(localized ?? message), navigate, { start: proseStream.start, stop: proseStream.stop },
       capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection, query, signal) : undefined,
       capability === 'device-account' ? accountWindow : undefined,
       capability === 'device-client-update' ? connection.browserToken : undefined, {
@@ -244,7 +245,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       opening.current = false
       setBusy(false)
     }
-  }, [accountOnly, accountWindow, close, navigate, proseStream.start, proseStream.stop, receive, lang])
+  }, [accountOnly, accountWindow, close, navigate, proseStream.start, proseStream.stop, receive, lang, setNotice])
 
   const context = useMemo<McpSettingsContext>(() => ({ connection: active, notice,
     busy: busy || Boolean(publishRemoteContext && !ready && !accountOnly), remote: Boolean(publishRemoteContext), open, disconnect: close,

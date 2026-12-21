@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { readClientAccount, signOutClient, type ClientAccountWindow } from '../account/client-account'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { getLang } from '../../i18n'
@@ -16,7 +17,7 @@ function assertAccountWindow(auth: McpAuthorization, window: ClientAccountWindow
 }
 
 function changedAccountWindow() {
-  return new McpActionError('conflict', 'The native account window changed. Check its current state before requesting an action.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_21b6aed01d0ca26e34eba979', 'The native account window changed. Check its current state before requesting an action.'))
 }
 
 export async function readMcpAccountWindow(auth: McpAuthorization, window: ClientAccountWindow | null | undefined) {
@@ -70,6 +71,6 @@ export async function executeMcpAccountAction(auth: McpAuthorization, window: Cl
   // The native sign-out releases the local session first, while its remote logout
   // is best-effort. The original account can recover the local result after reauthorization.
   await new Promise<void>((resolve, reject) => { void signOutClient(resolve).catch(reject) })
-  if (readClientAccount()) throw new Error('The local account sign-out could not be verified.')
+  if (readClientAccount()) throw new ProjectCopyError('/source_739bcdaa2b24f2e4f48f9178', 'The local account sign-out could not be verified.')
   return { state: 'committed' as const, result: { action: input.action, signedOutLocally: true, reconnectRequired: true } }
 }

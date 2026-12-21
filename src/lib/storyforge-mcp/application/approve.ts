@@ -1,3 +1,4 @@
+import { ProjectCopyText, projectCopyErrorMessage } from '../../../i18n/project-copy-value'
 import { isTextOpenWorldExperienceFeedbackConfirmedV1, type TextOpenWorldExperienceFeedbackDraftV1 } from '../../open-world/experience-feedback-form'
 import { creatorQualityChecksComplete } from '../open-world-creator-quality-checks'
 import { isMcpProductPlaytestConfirmed, type McpProductPlaytestAttestation } from '../production-playtest-attestation'
@@ -107,7 +108,8 @@ export async function approveCommand(app: McpSession, id: string, {
   const identify = approvalIdentity(id, pending, backupFolder)
   const finishDesktopApproval = trackDesktopMcpApproval(id, command.name === 'storyforge_device_update_control' && command.args.action === 'install')
   if (!finishDesktopApproval) {
-    app.onFailure('StoryForge is preparing to restart. Review the operation when the window is ready.')
+    const notice = new ProjectCopyText('/source_a66cb72677a00dac61516975', 'StoryForge is preparing to restart. Review the operation when the window is ready.')
+    app.onFailure(notice.original, notice)
     return
   }
   app.executing.add(id)
@@ -427,7 +429,12 @@ export async function approveCommand(app: McpSession, id: string, {
     await update(effects.clipboardWritten || effects.localViewChanged || effects.voiceStarted || needVerification || interruptedOnlineRequest ? { state: 'needs_verification', message: 'Check the native result before retrying.' } : {
       state: direct.state, message: direct.message,
     })
-    if (!app.auth.signal.aborted) app.onFailure(error instanceof Error ? error.message : String(error))
+    if (!app.auth.signal.aborted) {
+      const message = error instanceof Error ? error.message : String(error)
+      const localized = projectCopyErrorMessage(error)
+      if (localized) app.onFailure(message, localized)
+      else app.onFailure(message)
+    }
   } finally {
     nativeClipboard?.cancel()
     app.executing.delete(id)
