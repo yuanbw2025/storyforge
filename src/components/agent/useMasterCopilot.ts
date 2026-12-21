@@ -19,7 +19,7 @@ import {
   type MasterCopilotSyncDetail, type VisibleMasterCandidateDraftV1,
 } from '../../lib/agent/master-copilot-session'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
-import { MASTER_AUTHOR_CONVERSATION_PURPOSE, WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
+import { ensureAgentWelcomeV1, MASTER_AUTHOR_CONVERSATION_PURPOSE, WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
 import { planMasterConversationTurnV1, prepareMasterConversationExecutionV1, readPendingMasterConversationPlanV1,
   recordMasterConversationRequestV1 } from '../../lib/agent/master-conversation-workflow'
@@ -307,11 +307,9 @@ export function useMasterCopilot(input: {
       if (active && activeCandidateScope.current === scopeKey) setReceivedWorldviewRun(received)
       let rows = await projectWorldviewImportedHistoryV2(workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? workspaceScope : undefined,await readAgentEvents(conversation.id!, workspaceScope))
       if (!rows.length) {
-        await appendAgentEvent({
+        await ensureAgentWelcomeV1({
           projectId: project.id!,
           conversationId: conversation.id!,
-          kind: 'message',
-          role: 'assistant',
           ...ownedMasterMessageV1(getLang(), [{ key: 'systemWelcome', params: {} }]),
           scope: workspaceScope,
         })

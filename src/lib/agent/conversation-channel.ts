@@ -132,6 +132,22 @@ export async function readAgentEvents(conversationId: number, scope?: AgentAutho
   return events.filter((_, index) => ownership[index])
 }
 
+/** Multiple authoring panels can open the same empty conversation together.
+ * Recheck after acquiring its write transaction, including across tabs. */
+export async function ensureAgentWelcomeV1(input: {
+  projectId: number
+  conversationId: number
+  scope?: AgentAuthorChannelScopeV1
+  content: string
+  payload?: unknown
+}): Promise<void> {
+  const scope = input.scope ?? await resolveScope({ projectId: input.projectId })
+  await db.transaction('rw', scopeTransactionTables(db.agentConversations, db.agentEvents, db.worldGroups), async () => {
+    if ((await readAgentEvents(input.conversationId, scope)).length) return
+    await appendAgentEvent({ ...input, scope, kind: 'message', role: 'assistant' })
+  })
+}
+
 export async function appendAgentEvent(input: {
   projectId: number
   conversationId: number

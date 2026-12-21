@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import { useNavigate } from 'react-router'
 import type { Project } from '../../lib/types'
-import { resolveScope } from '../../lib/workspace/scope'
+import { db } from '../../lib/db/schema'
+import { scopeTransactionTables } from '../../lib/workspace/scope'
+import { resolveWorkspaceOwnership } from '../../lib/workspace/ownership'
 import { readLongformProgressV1 } from '../../lib/agent/longform-progress'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useTranslation } from '../../i18n'
@@ -30,9 +32,14 @@ export default function LongformAgentProgress({
   const [error, setError] = useState<{ cause: unknown } | null>(null)
   useEffect(() => {
     setProgress(null); setError(null)
-    const sub = liveQuery(async () =>
-      readLongformProgressV1(await resolveScope({ projectId: project.id! }), worldGroupId),
-    ).subscribe({ next: value => { setProgress(value); setError(null) }, error: cause => setError({ cause }) })
+    const sub = liveQuery(async () => {
+      // A live query must not share its in-flight ownership read with an adoption
+      // writer. The explicit read transaction isolates the active pointers.
+      const { scope } = await db.transaction('r', scopeTransactionTables(), transaction =>
+        resolveWorkspaceOwnership(project.id!, transaction),
+      )
+      return readLongformProgressV1(scope, worldGroupId)
+    }).subscribe({ next: value => { setProgress(value); setError(null) }, error: cause => setError({ cause }) })
     return () => sub.unsubscribe()
   }, [project.id, worldGroupId])
   const open = async (module: string, chapter?: number) => {
