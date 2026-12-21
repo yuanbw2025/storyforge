@@ -585,7 +585,7 @@ export async function applyChatFixedRelationshipActionV1(input: ProductRuntimeCo
   input = structuredClone(input)
   return db.transaction('rw', scopeTransactionTables(db.productRuntimeSessions, db.productRuntimeEvents, db.agentRuns), async () => {
     const session = await db.productRuntimeSessions.get(input.sessionId)
-    if (session?.kind !== 'character-interaction') throw Error('固定行动只属于经典角色聊天。')
+    if (session?.kind !== 'character-interaction') throw new SfProjectCopyError('/source_51de7c5e35247ba69147d8c9', '固定行动只属于经典角色聊天。')
     if (assertCommitAuthority) await assertCommitAuthority(session)
     const nativeId = normalizeCommandId(input.commandId)
     const playerCommand = `${nativeId}:player`
@@ -595,7 +595,7 @@ export async function applyChatFixedRelationshipActionV1(input: ProductRuntimeCo
       if (prior.type !== 'interaction.relationship.changed' || !message || message.type !== 'interaction.player.message.committed' ||
         message.baseSequence !== input.baseSequence || message.baseStateHash !== input.baseStateHash || prior.baseSequence !== message.sequence ||
         parseEventPayload(prior).ruleKey !== input.ruleKey || parseEventPayload(prior).sourceEventSequence !== message.sequence) {
-        throw Error('固定行动 commandId 已被不同命令使用。')
+        throw new SfProjectCopyError('/source_390521c70a3a728eeb31fb0c', '固定行动 commandId 已被不同命令使用。')
       }
       return prior
     }
@@ -607,7 +607,7 @@ export async function applyChatFixedRelationshipActionV1(input: ProductRuntimeCo
       baseStateHash: input.baseStateHash, commandId: playerCommand, messageId: `message:fixed:${nativeId}`,
       text: rule.playerText, audienceKeys: null}, assertCommitAuthority)
     const head = await readProductRuntimeStateVersion(input.sessionId)
-    if (head.sequence !== message.sequence) throw Error('固定行动的场景已变化，未提交关系后果。')
+    if (head.sequence !== message.sequence) throw new SfProjectCopyError('/source_a0163a63b74977b296cca2ce', '固定行动的场景已变化，未提交关系后果。')
     return changeInteractionRelationship({sessionId: input.sessionId, commandId: nativeId, baseSequence: head.sequence,
       baseStateHash: head.stateHash, fromParticipantKey: rule.fromParticipantKey, toParticipantKey: rule.toParticipantKey,
       dimensionKey: rule.dimensionKey, delta: rule.delta, reason: rule.reason, ruleKey: rule.ruleKey,

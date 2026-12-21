@@ -232,7 +232,7 @@ async function latest(scope: WorkspaceScope) {
 async function recover(scope: WorkspaceScope, runId: number, options?: ChatSourceRunRecoveryV1) {
   return withLock(scope, true, async () => {
     const {snapshot, payload} = await load(scope, runId)
-    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new Error('原资料整理已变化')
+    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new SfProjectCopyError('/source_d24d3e9f2b53384460881506', '原资料整理已变化')
     await options?.assertCurrent()
     if (!terminal.has(snapshot.projection.state)) await finish(scope, snapshot, payload)
     return read(scope, runId)
@@ -245,8 +245,8 @@ async function cancel(scope: WorkspaceScope, runId: number, options?: {
   return withLock(scope, true, async () => {
     const snapshot = await readAgentRunV1(scope, runId)
     if (snapshot.contract.executionBindings?.[0]?.skillId !== SKILL) throw new SfProjectCopyError("/source_70751a06f664fa7d3a9ea442", '当前任务不属于资料整理')
-    if (snapshot.events.some(event => event.type === 'adoption.committed')) throw new Error('已采纳的资料应恢复回执，不能取消')
-    if (options?.expectedLastSequence !== undefined && options.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('原资料整理已变化')
+    if (snapshot.events.some(event => event.type === 'adoption.committed')) throw new SfProjectCopyError('/source_208344828f09840bc03fa3b3', '已采纳的资料应恢复回执，不能取消')
+    if (options?.expectedLastSequence !== undefined && options.expectedLastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_d24d3e9f2b53384460881506', '原资料整理已变化')
     if (!terminal.has(snapshot.projection.state)) await appendAgentRunEventV1({scope, runId, type: 'run.cancelled',
       expectedLastSequence: snapshot.projection.lastSequence, payload: {reason: options?.reason ?? '作者结束此次资料整理；不自动重发'},
       assertCommitAuthority: options?.assertCommit})

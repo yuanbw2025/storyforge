@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { factPredicateLabel } from '../../i18n/fact-predicate-copy'
@@ -94,7 +95,7 @@ function dedupeKey(fact: Pick<TemporalFact, 'subjectName' | 'predicate' | 'value
 export async function exportFactMemoryMarkdown(projectId: number, target?: WorkspaceScope): Promise<string> {
   const locale = getLang(), copy = getProjectCopy(locale)
   const scope = await resolveReadScopeLike(target ?? projectId)
-  if (scope.projectId !== projectId) throw new Error('事实导出工作区不匹配')
+  if (scope.projectId !== projectId) throw new ProjectCopyError('/source_fa16046d13b210bd5a239308', '事实导出工作区不匹配')
   const [project, facts, summaries] = await Promise.all([
     db.projects.get(projectId),
     readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' }),
@@ -144,7 +145,7 @@ export async function exportFactMemoryMarkdown(projectId: number, target?: Works
 
 export async function importFactCandidateDiff(projectId: number, raw: unknown, target?: WorkspaceScope): Promise<ImportFactCandidateDiffResult> {
   const scope = await resolveScopeLike(target ?? projectId)
-  if (scope.projectId !== projectId) throw new Error('事实候选工作区不匹配')
+  if (scope.projectId !== projectId) throw new ProjectCopyError('/source_2818d4c4b518245fcd867f6f', '事实候选工作区不匹配')
   const result: ImportFactCandidateDiffResult = { written: 0, skippedInvalid: 0, skippedDuplicate: 0 }
   const rows = normalizeRows(raw)
   const existing = await readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' })

@@ -36,7 +36,7 @@ export default function LocationTreeMap({ locations }: Props) {
 
     // 添加虚拟根节点
     const allNodes: NodeDatum[] = [
-      { id: '__root__', name: '世界', type: 'continent', description: '', significance: '', parentId: null, order: 0 },
+      { id: '__root__', name: sfDisplayCopy.text('/source_924a5634fba4c68fd3077293'), type: 'continent', description: '', significance: '', parentId: null, order: 0 },
       ...locations.map(l => ({
         ...l,
         parentId: l.parentId || '__root__',
@@ -59,7 +59,7 @@ export default function LocationTreeMap({ locations }: Props) {
     } catch {
       return null
     }
-  }, [locations, svgSize])
+  }, [locations, svgSize, sfDisplayCopy])
 
   if (locations.length === 0) {
     return (

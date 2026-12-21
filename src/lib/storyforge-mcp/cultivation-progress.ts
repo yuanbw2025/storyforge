@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
@@ -98,7 +99,7 @@ export async function recoverMcpCultivationProgressRemove(owner: Owner, operatio
 export async function removeMcpCultivationProgress(owner: Owner, auth: McpAuthorization, input: RecordRequest, operationId: string) {
   await readMcpCultivationProgressRecord(owner, input)
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除修炼进度前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_8ad05eea737ed3e491bf7415'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority })
   await deleteCultivationProgressEvent(owner.scope, input.eventId, {
     verify: async (row, path) => {
@@ -134,7 +135,7 @@ export async function saveMcpCultivationProgressContext(owner: Owner, auth: McpA
   const { context } = previewMcpCultivationProgressContext(owner, input)
   if (context!.enabled === input.enabled) return { enabled: input.enabled, updatedAt: owner.work.updatedAt, changed: false }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '更改修炼进度后续写作设置前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_ac1d5f39e028bb3815a6c3c3'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority })
   await updateActiveWork(owner.scope.projectId, { includeCultivationProgressInAI: input.enabled }, owner.scope, async current => {
     await Dexie.Promise.resolve(assertCommitAuthority())

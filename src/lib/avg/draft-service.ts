@@ -127,7 +127,7 @@ export async function saveAvgDraftV1(
       if (title !== undefined) await updateWorkTitle(scope, title, transaction);
       if (authority) {
         const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
-        if (!work) throw new Error('AVG 方案所属作品不存在');
+        if (!work) throw new SfProjectCopyError('/source_f81109b3482e3b76d7a43798', 'AVG 方案所属作品不存在');
         await Dexie.waitFor(authority.record(next, work.title, transaction));
       }
       return next;
@@ -165,13 +165,13 @@ export async function selectAvgWorldV1(
       await transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next);
       if (authority) {
         const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
-        if (!work) throw new Error('AVG 方案所属作品不存在');
+        if (!work) throw new SfProjectCopyError('/source_f81109b3482e3b76d7a43798', 'AVG 方案所属作品不存在');
         await authority.draft.record(next, work.title, transaction);
       }
       saved = next;
     },
   });
-  if (!saved) throw new Error('未保存原生 AVG 世界选择');
+  if (!saved) throw new SfProjectCopyError('/source_656a9a7a74d4ae4d15dc31ba', '未保存原生 AVG 世界选择');
   return saved;
 }
 
@@ -254,7 +254,7 @@ export async function archiveAvgConversationV1(scope: WorkspaceScope, revision: 
     await db.avgAuthoringDrafts.put(next)
     if (authority) {
       const work = await db.works.get(scope.workId)
-      if (!work) throw new Error('AVG 会谈所属作品不存在')
+      if (!work) throw new SfProjectCopyError('/source_71d82874e091cd1fb6b28009', 'AVG 会谈所属作品不存在')
       await Dexie.waitFor(authority.record(await readAvgDraftV1(scope, transaction), work.title, transaction))
     }
   })

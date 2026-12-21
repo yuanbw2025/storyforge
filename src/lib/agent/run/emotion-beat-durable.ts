@@ -158,14 +158,14 @@ export async function readEmotionBeatChapterTargetV1(scope: WorkspaceScope, chap
   }
   const outline = await db.outlineNodes.get(chapter.outlineNodeId)
   if (!outline || !await assertRecordInScope(scope, 'outlineNodes', outline, { owner: 'work' }))
-    throw new Error('情感节拍目标章纲不存在或越界。')
+    throw new SfProjectCopyError('/source_e7d99793e1cad7c254a741e1', '情感节拍目标章纲不存在或越界。')
   let worldGroupId = outline.worldGroupId ?? null
   if (outline.parentId != null && worldGroupId === null) {
     const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
     worldGroupId = resolveCanonicalOutlineAncestry(chapter.outlineNodeId, new Map(nodes.flatMap(node => node.id == null ? [] : [[node.id, node]]))).worldGroupId
   }
   if (worldGroupId !== null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(worldGroupId), { owner: 'world' }))
-    throw new Error('情感节拍目标的世界分组已失效。')
+    throw new SfProjectCopyError('/source_27c5daf2dcd0fc505e109b99', '情感节拍目标的世界分组已失效。')
   return { chapter, outline: outline as OutlineNode, worldGroupId }
 }
 
@@ -174,7 +174,7 @@ async function baseline(scope: WorkspaceScope, chapterId: number, worldGroupId: 
   if (target.worldGroupId !== worldGroupId) throw new SfProjectCopyError("/source_8a69142a0093732450e4cc05", '情感节拍目标章纲不存在、越界或世界不匹配。')
   const { chapter, outline } = target
   const cards = (await readOwnedRows<any>(scope, 'emotionBeatCards', { owner: 'work' })).filter(row => row.chapterId === chapterId)
-  if (cards.length > 1) throw Error('同一章存在多张情感节拍卡，请先核对。')
+  if (cards.length > 1) throw new SfProjectCopyError('/source_2ba181a80330c94999794bd5', '同一章存在多张情感节拍卡，请先核对。')
   const card = cards[0] ?? null
   const sourceBaseline = {
     chapter: { id: chapter.id, outlineNodeId: chapter.outlineNodeId, title: chapter.title },
@@ -261,7 +261,7 @@ function isEmotionBeatRun(snapshot: AgentRunSnapshotV1) {
 export async function readEmotionBeatRunV1(scope: WorkspaceScope, runId: number) {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const snapshot = checkpoint?.snapshot ?? await readAgentRunV1(scope, runId)
-  if (!isEmotionBeatRun(snapshot) || snapshot.contract.scope.chapterIds?.length !== 1) throw Error('运行不属于原生情感节拍。')
+  if (!isEmotionBeatRun(snapshot) || snapshot.contract.scope.chapterIds?.length !== 1) throw new SfProjectCopyError('/source_01dff12653c429e549a79dc2', '运行不属于原生情感节拍。')
   const chapterId = snapshot.contract.scope.chapterIds[0]
   const state = checkpoint ? await parseEmotionCheckpoint(checkpoint.resumePayload) : undefined
   if (state) assertCandidateRunTarget(scope, snapshot, state.candidate)
@@ -479,7 +479,7 @@ export async function generateEmotionBeatCandidateV1(input: {
     const messages = buildEmotionBeatPromptFromContext(assembled.text)
     if (authority && (!input.aiConfig || input.runAI ||
       await emotionSourceFingerprint(before.baselineHash, assembled, messages) !== authority.sourceHash))
-      throw new ExtractionEvidenceStaleError('情感节拍审批后来源或模型已变化。')
+      throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_ad0bfdd9334caed4b7449426', '情感节拍审批后来源或模型已变化。'))
     const manifest = await createContextManifestFromAssemblyV1({
       runId: snapshot.run.id, stepId: EMOTION_BEAT_STEP_ID_V1, attempt: 1,
       projectId: input.scope.projectId, worldGroupId: input.worldGroupId,
@@ -501,10 +501,10 @@ export async function generateEmotionBeatCandidateV1(input: {
       await authority.assertDispatch(route.config)
       const currentSource = await readEmotionBeatSourceV1(input)
       if (currentSource.sourceHash !== authority.sourceHash || currentSource.unfinishedRunIds.some(id => id < snapshot.run.id))
-        throw new ExtractionEvidenceStaleError('情感节拍来源已变化，或本章已有未处理的运行。')
+        throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_4cc350fb765446660c7ac4c4', '情感节拍来源已变化，或本章已有未处理的运行。'))
       const currentRun = await readAgentRunV1(input.scope, snapshot.run.id)
       if (currentRun.projection.state !== 'running' || currentRun.projection.lastSequence !== snapshot.projection.lastSequence)
-        throw new ExtractionEvidenceStaleError('情感节拍运行已暂停或推进。')
+        throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_98203a35596549e7c655c25b', '情感节拍运行已暂停或推进。'))
       await authority.assertDispatch(route.config)
     } }
     waitingForModel = true
@@ -598,7 +598,7 @@ export async function adoptEmotionBeatCandidateV1(input: {
   const authority = input.authority
   if (authority) {
     if (!isEmotionBeatRun(snapshot) || authority.lastSequence !== snapshot.projection.lastSequence || authority.candidateHash !== candidate.candidateHash)
-      throw new ExtractionEvidenceStaleError('情感节拍候选确认后已变化。')
+      throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_ac737a0e1d59ac0bb3064cff', '情感节拍候选确认后已变化。'))
     await authority.assertCommitAuthority()
   }
   let intent = savedIntent
@@ -691,7 +691,7 @@ export async function adoptEmotionBeatCandidateV1(input: {
         const currentRun = await db.agentRuns.get(snapshot.run.id)
         if (!currentRun || currentRun.lastSequence !== snapshot.projection.lastSequence || currentRun.contractHash !== snapshot.projection.contractHash ||
           baselineNow.baselineHash !== candidate.baselineHash || await emotionSourceRevision(input.scope) !== sourceRevision)
-          throw new ExtractionEvidenceStaleError('正式写入前原情感节拍来源已变化。')
+          throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_b83924b173ffe83dcc2b473d', '正式写入前原情感节拍来源已变化。'))
         await authority.assertCommitAuthority()
       }, writeCard) : await writeCard()
     }
@@ -747,11 +747,11 @@ export async function adoptEmotionBeatCandidateV1(input: {
       verifySources: async () => {
         await authority.assertCommitAuthority()
         if (await emotionSourceRevision(input.scope) !== terminalSourceRevision)
-          throw new ExtractionEvidenceStaleError('签发回执前原情感节拍来源已变化。')
+          throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_56fe2a2351d4ca7c5ccf2c4f', '签发回执前原情感节拍来源已变化。'))
       }, verifyPostState: async () => {
         const current = await baseline(input.scope, candidate.chapterId, candidate.worldGroupId)
         if (await hashCanonicalValue(storedCardBody(current.card)) !== postStateHash)
-          throw new ExtractionEvidenceStaleError('签发回执前原情感节拍已变化。')
+          throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_f30a7a3c63497665a22cebbe', '签发回执前原情感节拍已变化。'))
         await authority.assertCommitAuthority()
       } })
   } else snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
@@ -769,7 +769,7 @@ export async function rejectEmotionBeatCandidateV1(input: {
   const { candidate } = await latestState(input.scope, input.runId)
   assertCandidateRunTarget(input.scope, snapshot, candidate)
   if (input.authority && (!isEmotionBeatRun(snapshot) || snapshot.projection.lastSequence !== input.authority.lastSequence ||
-    input.authority.candidateHash !== candidate.candidateHash)) throw new ExtractionEvidenceStaleError('情感节拍候选确认后已变化。')
+    input.authority.candidateHash !== candidate.candidateHash)) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_ac737a0e1d59ac0bb3064cff', '情感节拍候选确认后已变化。'))
   const confirmation = snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]?.confirmation
   if (confirmation !== 'reject') {
     if (snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_07867d4b6362e5ba65abc18e", '情感节拍候选不在等待确认状态。')
@@ -790,6 +790,6 @@ export async function abandonEmotionBeatRunV1(input: {
   const { snapshot, candidate } = await readEmotionBeatRunV1(input.scope, input.runId)
   if (candidate || !['paused', 'running'].includes(snapshot.projection.state) || snapshot.projection.lastSequence !== input.lastSequence ||
     snapshot.projection.steps[EMOTION_BEAT_STEP_ID_V1]?.confirmation === 'adopt')
-    throw new ExtractionEvidenceStaleError('情感节拍运行已经推进，请重新读取。')
+    throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_2728e3a9e9360e0177c6f658', '情感节拍运行已经推进，请重新读取。'))
   return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-emotion-beats', operationFingerprint: input.operationFingerprint }, input.assertCommitAuthority)
 }

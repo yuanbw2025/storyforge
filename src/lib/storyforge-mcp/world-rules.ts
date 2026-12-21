@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -143,7 +144,7 @@ export async function previewMcpWorldRulesChange(owner: Owner, input: ChangeInpu
   const nodeId = 'nodeId' in change ? change.nodeId : change.action === 'add-node' ? allocatedNodeId ?? newWorldRuleNodeIdV1() : undefined
   let next: WorldRulesContentV1
   try { next = applyWorldRulesChangeV1(part.content, change, nodeId) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the original rule dimension.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_e7b880044276c8c5de7e7053', 'Review the original rule dimension.')) }
   const review = changeReview(part.groupName, part.profile?.id, part.content, next, change, nodeId)
   return { ...part, review, next, nodeId, changed: serializeWorldRulesContentV1(part.content) !== serializeWorldRulesContentV1(next),
     approvalHash: fingerprint({ revision: part.expectedRevision, next, nodeId }) }
@@ -157,7 +158,7 @@ export async function recoverMcpWorldRulesChange(owner: Owner, operationId: stri
 }
 
 function createRecoverySnapshot(owner: Owner, auth: McpAuthorization) {
-  return useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改真实与幻想规则前', 'manual',
+  return useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_1801660eee0eec4364459f48'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
 }
 

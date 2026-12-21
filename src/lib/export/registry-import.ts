@@ -1633,7 +1633,7 @@ export async function deriveImportProjectJSON(input: unknown, options: ProjectIm
   input = structuredClone(input)
   const destinationWorkspaceUid = options.destinationWorkspaceUid
   if (destinationWorkspaceUid !== undefined && !isWorkspaceUid(destinationWorkspaceUid)) {
-    throw new Error('[deriveImport] 目标 workspaceUid 无效')
+    throw new SfProjectCopyError('/source_0ba0328d46640d65a88ef470', '[deriveImport] 目标 workspaceUid 无效')
   }
   const finalizeInTransaction = options.finalizeInTransaction
   const detachedChapters: BackupReferenceIssue[] = []
@@ -1681,7 +1681,7 @@ export async function deriveImportProjectJSON(input: unknown, options: ProjectIm
     if (!isWorkspaceUid(requestedWorkspaceUid)) throw new SfProjectCopyError("/source_ec0c443e724e0c1108583907", '[deriveImport] workspaceUid 无效')
     if (destinationWorkspaceUid && (destinationWorkspaceUid === requestedWorkspaceUid
       || await db.projects.where('workspaceUid').equals(destinationWorkspaceUid).first())) {
-      throw new Error('[deriveImport] 目标 workspaceUid 已被使用')
+      throw new SfProjectCopyError('/source_6ed9257336e9809b5cd9dc46', '[deriveImport] 目标 workspaceUid 已被使用')
     }
     const newProjectId = await db.projects.add({
       workspaceUid: destinationWorkspaceUid ?? (workspaceUidCollision ? generateWorkspaceUid() : requestedWorkspaceUid),

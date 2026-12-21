@@ -88,7 +88,7 @@ function commitAuthority(auth: McpAuthorization) {
 export async function startMcpReferenceDerived(owner: Owner, auth: McpAuthorization, input: Start,
   model: McpCapturedModel | undefined, onRunCreated: (runId: number) => Promise<void>) {
   await previewMcpReferenceDerivedStart(owner, input)
-  const config = await readMcpConfirmedModelConfig([model], 'Configure the StoryForge model connection before generating a reference report.')
+  const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_ac7c40dad1554f69314bbb33', 'Configure the StoryForge model connection before generating a reference report.'))
   const category = referenceDerivedModelCategory(input.mode)
   const native = await generateReferenceDerivedCandidateV1({ scope: owner.scope, ...runRequest(input), aiConfig: config,
     expectedInputHash: input.inputHash, resumeRunId: input.resume?.runId, expectedResumeSequence: input.resume?.expectedLastSequence,

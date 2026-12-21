@@ -285,7 +285,7 @@
     },
     {
       "path": "src/lib/fact-ledger/human-readable-io.ts",
-      "sha256": "bf7d22dfeed100c2e60a3f8a6dd3385043369bba708bb9a48cb4599b61ee00f0"
+      "sha256": "fd8dbc8aa7ef7614a88d253d18995111b1b9e27939acef5005992fc01dd9bbe6"
     },
     {
       "path": "src/components/facts/FactLibraryPanel.tsx",
@@ -296,6 +296,6 @@
       "sha256": "8a782597e3bb9555cde9a2fae5dff31bcea40839e76d6452a7e6f046cc125873"
     }
   ],
-  "generatorHash": "a816c7f25b0e2eeb7d4316753e9fce3f8068227165be4d2ebd2c3693d9386e0f",
+  "generatorHash": "46da5f26b3361ba955a6d90bcbff0e768682c0c268751803d6d84c32058b9f91",
   "boundary": "Only the sixteen registry-owned display labels. Canonical keys, enums, matching aliases, user values and unrelated source positions are unchanged and not accepted by this proof."
 }

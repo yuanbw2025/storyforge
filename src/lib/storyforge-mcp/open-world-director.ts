@@ -56,7 +56,7 @@ export async function prepareMcpOpenWorldDirectorAction(owner: Owner, auth: McpA
   input: { sessionId: number; runtimeSourceHash: string }, model: McpCapturedModel | undefined, onRunCreated: (runId: number) => Promise<void>) {
   const { sessionId, runtimeSourceHash } = input
   await requireMcpOpenWorldDirectorPreference(owner, sessionId, runtimeSourceHash)
-  const aiConfig = await readMcpConfirmedModelConfig([model], 'Configure the narrative director’s model before requesting it.')
+  const aiConfig = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_410be42d156d2c257c2f75a0', 'Configure the narrative director’s model before requesting it.'))
   return { runtimeDirectionAIConfig: aiConfig, runtimeDirectionAuthority: { signal: auth.signal, onRunCreated,
     assertBeforeModel: async (actual: AIConfig) => {
       await assertWorkspaceCommitAuthority(auth)

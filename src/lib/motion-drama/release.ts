@@ -108,7 +108,7 @@ export async function publishMotionDramaReleaseV1(input: MotionDramaReleaseReque
   recordRelease?: (release: CreationReleaseV1 & { id: number }) => Promise<void> }): Promise<CreationReleaseV1 & { id: number }> {
   const { roots, version, label, previewHash, guard, episodeNumbers, latestPacks, selectedVersions, selectedReferences,
     blobRows, latest, createdAt, manifestJson, contentHash, manifest } = await prepareMotionDramaReleaseV1(input)
-  if (input.expectedPreviewHash !== undefined && input.expectedPreviewHash !== previewHash) throw new Error('[motion-drama-release] 作者确认的发布预览已变化')
+  if (input.expectedPreviewHash !== undefined && input.expectedPreviewHash !== previewHash) throw new SfProjectCopyError('/source_ac0065373ed176444d632506', '[motion-drama-release] 作者确认的发布预览已变化')
   return db.transaction('rw', scopeTransactionTables(db.motionDramaProductions, db.creationReleases, db.creationReleaseAssets, db.motionDramaEpisodes, db.motionDramaScriptScenes, db.motionDramaShots, db.motionDramaPromptPacks, db.motionDramaAssetVersions, db.motionDramaShotReferences, db.mediaBlobObjects,
     db.adaptationProjects, ...(input.recordRelease ? [db.snapshots] : [])), async () => {
     const production = await db.motionDramaProductions.get(roots.production.id)

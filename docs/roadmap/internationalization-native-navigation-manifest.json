@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
   },
-  "generatorHash": "7f375d4539b8a70a802782fd761da538fb7d09d9183b9e1b7fdf0c46c757c03a",
+  "generatorHash": "40c36365a0efb678c68f26b0272d3dc975685d87ee38ce5c0c13b4205a3086a0",
   "locales": [
     "zh-CN",
     "en",
@@ -8734,7 +8734,7 @@
     },
     {
       "path": "src/components/longform/LongformLayout.tsx",
-      "sha256": "0e1d42d2257c4f8b6ac566fd54db6e6cf372f81970a436b842db0631fa9098f6"
+      "sha256": "d5496bfe98bad8c70024eda336c4adc8af274b8d5d3a4f205d168a4eacc4cecb"
     },
     {
       "path": "src/pages/WorkspacePage.tsx",
@@ -8832,7 +8832,7 @@
     },
     {
       "path": "src/components/longform/LongformLayout.tsx",
-      "sha256": "0e1d42d2257c4f8b6ac566fd54db6e6cf372f81970a436b842db0631fa9098f6"
+      "sha256": "d5496bfe98bad8c70024eda336c4adc8af274b8d5d3a4f205d168a4eacc4cecb"
     },
     {
       "path": "src/pages/WorkspacePage.tsx",

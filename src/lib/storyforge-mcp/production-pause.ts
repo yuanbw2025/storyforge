@@ -1,3 +1,4 @@
+import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -12,7 +13,7 @@ import type { McpResult } from './receipts'
 type Owner = WorkspaceOwnershipResolution
 type Options = McpToolArguments['storyforge_product_production_paused_get']
 type Resume = McpToolArguments['storyforge_product_production_resume']
-const changed = (message = 'Read the current paused production Build before requesting this change.') => new McpActionError('conflict', message)
+const changed = (message: string | ProjectCopyFragment = new ProjectCopyText('/source_868dce4ddacbe16f2bb4d144', 'Read the current paused production Build before requesting this change.')) => new McpActionError('conflict', message)
 
 async function requireBuild(owner: Owner, input: Options) {
   const build = await db.productBuilds.get(input.buildId)
@@ -25,7 +26,7 @@ export async function readMcpNativePause(owner: Owner, input: Options) {
   if (production.status !== 'paused' || build.status !== 'paused' || production.currentBuildNumber !== build.buildNumber
     || production.controlEpoch !== build.controlEpoch || !build.resumeState) throw changed()
   const pause = await readProductProductionPausedResumeV1(owner.scope, { ...build, id: input.buildId })
-    .catch(() => { throw changed('The native pause and its provider accounting evidence cannot be verified.') })
+    .catch(() => { throw changed(new ProjectCopyText('/source_fe7522be7243c6bb02ba2a1a', 'The native pause and its provider accounting evidence cannot be verified.')) })
   const pending = production.productType === 'text-open-world'
     ? (await import('../open-world/production-content-revision')).pendingTextOpenWorldRevisionV1(pause.after.failureJson) : undefined
   const pauseHash = await hashProductProductionValueV2({ productionId: production.id, stateRevision: production.stateRevision,
@@ -46,9 +47,9 @@ export async function readMcpProductionPausedOptions(owner: Owner, input: Option
 export async function checkMcpProductionResume(owner: Owner, input: Resume) {
   const context = await readMcpNativePause(owner, input)
   if (context.summary.pauseHash !== input.pauseHash) throw changed()
-  if (context.pending) throw changed('Use the native open world Creator resume action to review and continue the pending revision.')
+  if (context.pending) throw changed(new ProjectCopyText('/source_52752aabea27c72c2381411c', 'Use the native open world Creator resume action to review and continue the pending revision.'))
   if (Boolean(context.pause.reservations.length) !== Boolean(input.accounting)) {
-    throw changed('Select an accounting decision only when the native pause lists unresolved provider reservations.')
+    throw changed(new ProjectCopyText('/source_6dcc31fcd6ecd740b7bdd407', 'Select an accounting decision only when the native pause lists unresolved provider reservations.'))
   }
   return { ...context, review: { ...context.summary, accounting: input.accounting ?? null } }
 }
@@ -82,10 +83,10 @@ export async function commitMcpNativeResume(owner: Owner, auth: McpAuthorization
     const result = await recoverMcpProductionResume(await readAuthorizedWorkspace(auth), input, operationId)
     if (result) return result
     if (cause instanceof McpActionError) throw cause
-    throw changed('The native Build could not be resumed from this review.')
+    throw changed(new ProjectCopyText('/source_099433276e12e66fd41cb7a9', 'The native Build could not be resumed from this review.'))
   }
   const result = await recoverMcpProductionResume(await readAuthorizedWorkspace(auth), input, operationId)
-  if (!result) throw changed('The native resume receipt could not be verified.')
+  if (!result) throw changed(new ProjectCopyText('/source_4111bb2a639a658c504d807c', 'The native resume receipt could not be verified.'))
   return result
 }
 

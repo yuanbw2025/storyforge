@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { rejectTtrpgOpenIntentCandidateCommandV1, type FormalTtrpgCommandEnvelope } from './runtime-commands'
@@ -45,7 +45,7 @@ export async function rejectTtrpgOpenIntentCandidateV1(input: IntentRejectionInp
   if (!call || runtime!.openRun!.operations.some(o => o.intentEvidence?.runContractHash === call.runContractHash)) throw new SfProjectCopyError("/source_aea6f73e70a512acfbcbb909", '已进入规则确认的行动，请通过当前行动进行拒绝或撤销')
   const version = await readProductRuntimeStateVersion(input.sessionId)
   if (authority && (version.sequence !== authority.expectedHead.sequence || version.stateHash !== authority.expectedHead.stateHash))
-    throw new TtrpgOpenReadConflictV1('确认后进度已变化，请重新读取')
+    throw new TtrpgOpenReadConflictV1(new ProjectCopyText('/source_1f06174e1ac1795cbc0282a0', '确认后进度已变化，请重新读取'))
   await rejectTtrpgOpenIntentCandidateCommandV1({ ...input, commandId: 'intent-rejection', baseSequence: version.sequence,
     baseStateHash: version.stateHash, assertCurrentCommit: authority?.assertCurrent })
   await verifyTtrpgOpenRuntimeCandidateEvidenceV1(input)

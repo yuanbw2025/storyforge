@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -121,7 +122,7 @@ export async function recoverMcpSceneRevision(owner: Owner, operationId: string)
 
 export async function reviseMcpSceneCandidate(owner: Owner, auth: McpAuthorization, input: Revise, operationId: string) {
   const { event, creativeArtifact } = await previewMcpSceneRevision(owner, input)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '场景细纲候选修订前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_23351bfaf5d80652c0d988db'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const draftHash = await hashCanonicalValue(input.draft)
   await updateAgentEventCandidate(event.id, owner.scope.projectId, input.draft, owner.scope, {
@@ -224,7 +225,7 @@ export async function decideMcpSceneCandidate(owner: Owner, auth: McpAuthorizati
   const scope = owner.scope
   if (input.decision === 'adopt' && !status.adoptable) throw new McpActionError('invalid_input', new ProjectCopyText('/source_4541de8f15f11155bf2a5601', 'Repair the native candidate before adopting it.'))
   const current = await readMcpSceneOutlineRevision(owner, input.nodeId, outline.expectedRevision)
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '场景细纲候选确认前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_b54b2a255c9b99706964cd5e'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const proof = {
     assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),

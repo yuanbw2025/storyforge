@@ -383,7 +383,7 @@ export async function createProductRuntimeInstance(
   })
   if (input.initializeAiTownPreview &&
     (input.productSource.kind !== 'build' || playable.runtimePackage.productType !== 'ai-town')) {
-    throw new Error('[instance] 小镇预览的初始场景必须绑定当前小镇 Build')
+    throw new SfProjectCopyError('/source_44685c2fff9a4b84e37bfe9c', '[instance] 小镇预览的初始场景必须绑定当前小镇 Build')
   }
   const initializeAiTownPreview = input.initializeAiTownPreview
     ? await import('../ai-town/launch') : undefined
@@ -663,7 +663,7 @@ export async function createProductRuntimeInstance(
       })
       if (existing) {
         if (existing.runtimeSourceHash !== playable.runtimeSourceHash || existing.title !== preparedSession.title) {
-          throw new Error('[instance] 现有续团与已确认发布或标题不一致')
+          throw new SfProjectCopyError('/source_9fb1bbf3ad78e11511ade341', '[instance] 现有续团与已确认发布或标题不一致')
         }
         return existing
       }
@@ -783,7 +783,7 @@ export async function readScriptedTtrpgContinuationInstanceV2(parent: ProductRun
     return initial.ttrpg?.campaign?.versionTransitions.some(transition => transition.transitionKey === expected.transitionKey
       && transition.approvedBy === expected.approvedBy && transition.status === 'activated' && transition.updatedSequence === expected.parentSequence)
   })
-  if (matching.length > 1) throw new Error('[instance] 相同续团回执对应多个实例')
+  if (matching.length > 1) throw new SfProjectCopyError('/source_7c4fc899a3a1d9ee07e17ae2', '[instance] 相同续团回执对应多个实例')
   return matching[0]
 }
 

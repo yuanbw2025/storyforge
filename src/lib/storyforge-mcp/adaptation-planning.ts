@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Table, type Transaction } from 'dexie'
@@ -220,7 +221,7 @@ function parseAuthorProposal(medium: Medium, input: SaveInput) {
     }
     return parseScreenplayProfessionalPayloadV1(input.stage, value)
   } catch (error) {
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Enter a valid JSON draft.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_4e136abde70a5e703a8df21c', 'Enter a valid JSON draft.'))
   }
 }
 
@@ -265,7 +266,7 @@ export async function saveMcpAdaptationPlanning(owner: Owner, auth: McpAuthoriza
   if (prepared.reviewHash !== reviewHash) throw stale()
   const root = prepared.root
   const value = prepared.proposal
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '改编规划修改前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_d9dfa9059d1a99d04cda1c21'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const { scope } = owner
   const common = { scope, adaptationProjectId: root.id, expectedAdaptationRevision: root.revision,

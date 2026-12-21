@@ -116,9 +116,9 @@ async function assertMediaAuthority(input: {
 }) {
   if (!input.authority) return;
   if (input.sequence != null && input.authority.expectedSequence != null && input.authority.expectedSequence !== input.sequence)
-    fail("已审批的媒资会话序号发生变化");
+    fail(new SfProjectCopyText('/source_ce64d03109be0e718bd49dc6', "已审批的媒资会话序号发生变化"));
   if (input.revision != null && input.authority.expectedRevision != null && input.authority.expectedRevision !== input.revision)
-    fail("已审批的媒资请求版本发生变化");
+    fail(new SfProjectCopyText('/source_f0562453fa0c5e3a6df14e12', "已审批的媒资请求版本发生变化"));
   await Dexie.waitFor(input.authority.assertCurrent(input.session));
 }
 
@@ -665,7 +665,7 @@ export async function requestConfiguredTtrpgRuntimeAssetV1(input: ConfiguredMedi
     maximumRequestCostUsd,
   });
   if (input.expectedProviderBindingHash && capability.reviewBindingHash !== input.expectedProviderBindingHash)
-    fail("已审批的媒资提供方发生变化");
+    fail(new SfProjectCopyText('/source_a755dc19dd8a1ec18e670899', "已审批的媒资提供方发生变化"));
   const row = await enqueueTtrpgRuntimeAssetRequestV1({
     ...input,
     adapterId: capability.adapter.capability.adapterId,
@@ -697,7 +697,7 @@ export async function retryConfiguredTtrpgRuntimeAssetRequestV1(input: Configure
   const original = await db.ttrpgRuntimeAssetRequests.get(input.requestId);
   if (!original) fail(new SfProjectCopyText("/source_fdc4a1b9ad2df0c5c5c81e92","媒资请求不存在"));
   if (input.authority?.expectedRevision != null && original.revision !== input.authority.expectedRevision)
-    fail("已审批的媒资请求版本发生变化");
+    fail(new SfProjectCopyText('/source_f0562453fa0c5e3a6df14e12', "已审批的媒资请求版本发生变化"));
   const context = await loadContext(original.sessionId);
   const capability = await configuredRuntimeImageCapability({
     context,
@@ -707,7 +707,7 @@ export async function retryConfiguredTtrpgRuntimeAssetRequestV1(input: Configure
     ),
   });
   if (input.expectedProviderBindingHash && capability.reviewBindingHash !== input.expectedProviderBindingHash)
-    fail("已审批的媒资提供方发生变化");
+    fail(new SfProjectCopyText('/source_a755dc19dd8a1ec18e670899', "已审批的媒资提供方发生变化"));
   if (capability.adapter.capability.adapterId !== original.adapterId) {
     fail(new SfProjectCopyText("/source_b5ffaa2fa4ece466b9e902e1","重试时 provider 已变化；请取消旧请求并创建新的受预算请求"));
   }
@@ -850,7 +850,7 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
   );
   if (!slot) fail(new SfProjectCopyText("/source_0fb7e69aa2eac96917ac59fb","媒资请求槽位已漂移"));
   const leaseId = input.authority?.leaseId ?? crypto.randomUUID();
-  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(leaseId)) fail("媒资发送租约必须使用 UUID");
+  if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(leaseId)) fail(new SfProjectCopyText('/source_ec588d00f702d39b00e7909b', "媒资发送租约必须使用 UUID"));
   const now = Date.now();
   const claimed = await db.transaction(
     "rw",
@@ -867,7 +867,7 @@ export async function processTtrpgRuntimeAssetRequestV1(input: {
         fail(new SfProjectCopyText("/source_a66915e18ab66510deeeb5c0","媒资请求当前不可处理或已耗尽重试"));
       if (input.authority) {
         const session = await db.productRuntimeSessions.get(row.sessionId);
-        if (!session || !sameRuntimeMediaOwner(session, context)) fail("Instance 在领取任务前发生变化");
+        if (!session || !sameRuntimeMediaOwner(session, context)) fail(new SfProjectCopyText('/source_ca34c766111f6af6e5670bb8', "Instance 在领取任务前发生变化"));
         const { state } = await stateAndEvents(session);
         await assertMediaAuthority({ authority: input.authority, session, sequence: state.lastSequence, revision: row.revision });
       }
@@ -1170,7 +1170,7 @@ export async function retryTtrpgRuntimeAssetRequestV1(input: {
       const { state } = await stateAndEvents(session);
       const currentParticipant = await db.ttrpgSessionParticipants.get(participant.id!);
       if (!currentParticipant || currentParticipant.revision !== participant.revision || !visibleSlotKeys(context, currentParticipant, state).has(row.slotKey))
-        fail("viewer 不能重试当前不可见的媒资槽");
+        fail(new SfProjectCopyText('/source_db8412d8b7dcc1dd42c2670b', "viewer 不能重试当前不可见的媒资槽"));
       if (input.authority) await assertMediaAuthority({ authority: input.authority, session, sequence: state.lastSequence, revision: row.revision });
       const slot = state.ttrpg?.product?.media.slots.find(item => item.slotKey === row.slotKey);
       if (slot?.status !== "failed" || slot.requestKey !== row.requestKey)
@@ -1242,7 +1242,7 @@ export async function cancelTtrpgRuntimeAssetRequestV1(input: {
       const { state } = await stateAndEvents(session);
       const currentParticipant = await db.ttrpgSessionParticipants.get(participant.id!);
       if (!currentParticipant || currentParticipant.revision !== participant.revision || !visibleSlotKeys(context, currentParticipant, state).has(row.slotKey))
-        fail("viewer 不能取消当前不可见的媒资槽");
+        fail(new SfProjectCopyText('/source_b4b292a44465d0107106ca57', "viewer 不能取消当前不可见的媒资槽"));
       if (input.authority) await assertMediaAuthority({ authority: input.authority, session, sequence: state.lastSequence, revision: row.revision });
       const event = eventFor({
         session,

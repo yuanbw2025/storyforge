@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { parseAndVerifyCreationReleaseManifestV1 } from '../creation-release/contracts'
@@ -106,7 +107,7 @@ export async function publishScreenplayReleaseV1(input: ScreenplayReleaseRequest
 }): Promise<CreationReleaseV1 & { id: number }> {
   const { scope, root, work, key, latest, manifest, manifestJson, contentHash, draftGuard, version, label, previewHash, createdAt } =
     await prepareScreenplayReleaseV1(input)
-  if (input.expectedPreviewHash !== undefined && input.expectedPreviewHash !== previewHash) throw new Error('[screenplay-release] 作者确认的发布预览已变化')
+  if (input.expectedPreviewHash !== undefined && input.expectedPreviewHash !== previewHash) throw new ProjectCopyError('/source_c7f19a7df3dc21540945077d', '[screenplay-release] 作者确认的发布预览已变化')
   return db.transaction('rw', scopeTransactionTables(
     db.adaptationProjects, db.works, db.agentRuns, db.creationReleases, db.screenplayBeats, db.screenplaySceneCards, db.screenplayScenes, db.screenplayReviewIssues,
     ...(input.recordRelease ? [db.snapshots] : []),

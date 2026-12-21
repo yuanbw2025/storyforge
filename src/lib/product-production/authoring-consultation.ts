@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText, parseProductInstructionLocaleV1, productProductionMessage as notice, ProductProductionUiError, type ProductProductionKey } from '../../i18n/product-production'
 import type { MessageParams } from '../../i18n/types'
@@ -65,7 +66,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         throw new ProductProductionUiError(notice('direction54'));
     const initial = await readDraft(input.scope);
     const authority = input.authority;
-    if (authority && initial.revision !== authority.expectedRevision) throw new Error("方案已变化，请重新核对本轮问题。");
+    if (authority && initial.revision !== authority.expectedRevision) throw new ProjectCopyError('/source_b9b1bb89edcbfbb1bfe649ec', "方案已变化，请重新核对本轮问题。");
     const skill = getAgentSkillV1(port.skillId);
     const assembled = await assembleContext({
         projectId: input.scope.projectId,
@@ -74,7 +75,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         inputBudgetMaxTokens: 20000,
         locale,
     });
-    if (authority && assembled.overBudgetAfterTrim) throw new Error("会谈超出上下文容量，请先归档会谈并缩短本轮问题。");
+    if (authority && assembled.overBudgetAfterTrim) throw new ProjectCopyError('/source_7e70b6ef12e3044607fb5d0e', "会谈超出上下文容量，请先归档会谈并缩短本轮问题。");
     const binding = createAgentSkillExecutionBindingV1(skill);
     const resolved = input.config
         ? resolveRequestConfig({ ...input.config }, {

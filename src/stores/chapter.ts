@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
@@ -122,12 +122,12 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
 
   getOrCreateByOutlineNode: async (projectId, outlineNodeId, create, options) => {
     const scope = await resolveScopeLike(options?.scope ?? projectId)
-    if (scope.projectId !== projectId) throw new ChapterOpeningConflictV1('章节与当前作品不一致。')
+    if (scope.projectId !== projectId) throw new ChapterOpeningConflictV1(new ProjectCopyText('/source_b7b1e52d5e6b00abd3d82bc5', '章节与当前作品不一致。'))
     const { chapter, created } = await db.transaction('rw', scopeTransactionTables(db.chapters, db.outlineNodes), async transaction => {
       if (options) await Dexie.waitFor(options.assertCommitAuthority(transaction))
       const opening = await readChapterOpeningV1(scope, outlineNodeId, transaction)
       if (!opening || options && (canonicalStringify(opening.outline) !== options.expectedOutline
-        || (opening.chapter?.id ?? null) !== options.expectedChapterId)) throw new ChapterOpeningConflictV1('章纲或对应的正文已变化，请重新打开。')
+        || (opening.chapter?.id ?? null) !== options.expectedChapterId)) throw new ChapterOpeningConflictV1(new ProjectCopyText('/source_8ac39174fcaaf2a98682e866', '章纲或对应的正文已变化，请重新打开。'))
       if (opening.chapter?.id) return { chapter: opening.chapter, created: false }
       const initial = create ?? {
         title: opening.outline.title, content: '', wordCount: 0, status: 'outline', notes: '',
@@ -187,26 +187,26 @@ export const useChapterStore = create<ChapterStore>((set, get) => ({
               && Number.isSafeInteger(data.perspectiveCharacterId) && data.perspectiveCharacterId > 0))
           const notePatch = !changeStatus && !changePerspective && Object.keys(data).length === 1 && typeof data.notes === 'string'
           if (!statusPatch && !perspectivePatch && !notePatch) {
-            throw new Error('章节保存字段与原生编辑入口不一致。')
+            throw new SfProjectCopyError('/source_ec19f8caba4904b3417c64d7', '章节保存字段与原生编辑入口不一致。')
           }
           const tables = scopeTransactionTables(db.chapters, ...(changeStatus ? [db.narrativeSummaryNodes] : []), ...(authority?.tables ?? []))
           await db.transaction('rw', tables, async transaction => {
             const table = transaction.table<Chapter, number>('chapters'), current = await table.get(id)
             if (authority) await Dexie.Promise.resolve(authority.before(current, transaction))
-            if (!current) throw new Error('原章节已删除，输入已保留。')
-            if (!await assertRecordInScope(scope, 'chapters', current, { owner: 'work' })) throw new Error('原章节不属于当前作品。')
+            if (!current) throw new SfProjectCopyError('/source_3b8045dec6f375e5fd48a0fb', '原章节已删除，输入已保留。')
+            if (!await assertRecordInScope(scope, 'chapters', current, { owner: 'work' })) throw new SfProjectCopyError('/source_73b0b657930a062c01615851', '原章节不属于当前作品。')
             if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(current, confirmation, transaction))
             if (await db.chapters.update.bind(table)(id, { ...data, updatedAt: Math.max(now(), current.updatedAt + 1) }) !== 1) throw new SfProjectCopyError("/source_4e09a17ef3a2f6b421deb3b2", '章节写入0行，输入已保留。')
             const saved = await table.get(id)
             if (!saved || saved.createdAt !== current.createdAt || saved.ragDocumentId !== current.ragDocumentId
-              || !await assertRecordInScope(scope, 'chapters', saved, { owner: 'work' })) throw new Error('原章节保存后未能核对。')
+              || !await assertRecordInScope(scope, 'chapters', saved, { owner: 'work' })) throw new SfProjectCopyError('/source_504045e2eda6c1595e1a3a70', '原章节保存后未能核对。')
             if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(saved, confirmation, proof.raw))
             if (changeStatus) {
               assertChapterEditorSavedV1(current, saved, data)
               await invalidateChapterSummaries(scope, id)
             } else if (changePerspective) {
-              if (saved.perspectiveCharacterId !== data.perspectiveCharacterId) throw new Error('章节叙事视角未能精确保存。')
-            } else if (saved.notes !== data.notes) throw new Error('作者笔记未能精确保存。')
+              if (saved.perspectiveCharacterId !== data.perspectiveCharacterId) throw new SfProjectCopyError('/source_2161f8c30d647f958413a6c0', '章节叙事视角未能精确保存。')
+            } else if (saved.notes !== data.notes) throw new SfProjectCopyError('/source_22b33744907fd45460856450', '作者笔记未能精确保存。')
             if (authority) await Dexie.Promise.resolve(authority.record(saved, transaction))
           })
           const revision = ++writeRevision

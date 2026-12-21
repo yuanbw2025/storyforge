@@ -5,7 +5,7 @@
 
 El último paquete estable público sigue siendo [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), publicado el 2026-12-02T02:38:38Z desde la fuente fija `b1fec6612a89024f98e651168248e5e108d8607d`. v4.0.13 continúa en preparación, sin nueva fecha oficial. Los seis idiomas, avisos de extensión, recuperación de nodos, inicio de base de datos y avisos de modelos son cambios posteriores de main. Consulta el [registro](/es/updates/changelog) sin suponer que el paquete antiguo los incluye.
 
-En main `46f6f89c`, la base de datos sigue en v22 y el respaldo completo en v20. Guarda los cambios y conserva un respaldo completo del entorno original antes de actualizar. No abras una base más reciente directamente con una aplicación antigua. La corrección de inicio no reduce la versión de la base ni cambia identidad de obra, importación/exportación o adopción del autor.
+En main `f3f1bde0`, la base de datos sigue en v22 y el respaldo completo en v20. Guarda los cambios y conserva un respaldo completo del entorno original antes de actualizar. No abras una base más reciente directamente con una aplicación antigua. La corrección de inicio no reduce la versión de la base ni cambia identidad de obra, importación/exportación o adopción del autor.
 
 ## <span id="_2026-12-15-·-mcp-en-la-rama-principal-y-base-de-datos-v22" class="project-doc-anchor" aria-hidden="true"></span>2026-12-15 · MCP en la rama principal y base de datos v22 {#_2026-12-15-·-mcp主干与数据库v22}
 

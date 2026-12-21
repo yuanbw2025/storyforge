@@ -125,7 +125,7 @@ async function saveRulePack(input: SaveRulePackInput, rulePack: RulePackV1 | Rul
     if (input.boundary) {
       const actual = await db.ttrpgRulePacks.get(saved.id!)
       if (!actual || actual.contentHash !== contentHash || actual.status !== status) {
-        throw new Error('[ttrpg-rule-pack] 已保存规则无法回读')
+        throw new SfProjectCopyError('/source_f72a9b2c891dde036204ae4d', '[ttrpg-rule-pack] 已保存规则无法回读')
       }
       await verifyRulePackRow(scope, actual)
       await input.boundary.record(actual, changed, transaction)

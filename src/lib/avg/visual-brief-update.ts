@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import { executeProductProductionCommand } from '../product-production/commands'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -27,7 +28,7 @@ export async function commitAvgVisualBriefV1(input: { scope: WorkspaceScope; pro
   authority?: AvgVisualBriefAuthorityV1) {
   const { details, draft, parsed, unchanged, prefix } = preview
   if (!details.brief || (authority && await hashProductProductionValueV2(parsed) !== authority.expectedResultHash)) {
-    throw new Error('[avg-visual] 待确认的视觉方案已变化')
+    throw new ProjectCopyError('/source_2a898ecd304eb4afac433787', '[avg-visual] 待确认的视觉方案已变化')
   }
   await authority?.assertMayCommit()
   if (unchanged) return details
@@ -37,7 +38,7 @@ export async function commitAvgVisualBriefV1(input: { scope: WorkspaceScope; pro
       const current = await readAvgDraftV1(input.scope, transaction)
       const parent = details.build?.id ? await db.productBuilds.get(details.build.id) : null
       if (id !== input.productionId || !same(current, draft) || !same(parent ?? null, details.build ?? null)) {
-        throw new Error('[avg-visual] 保存前原版本或草稿已变化')
+        throw new ProjectCopyError('/source_c19fe2989ee49171c1bd0b2e', '[avg-visual] 保存前原版本或草稿已变化')
       }
       await authority.assertMayCommit()
     } },

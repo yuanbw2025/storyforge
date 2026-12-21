@@ -161,7 +161,7 @@ export async function parseWorldviewFieldTaskV2(value: unknown): Promise<Worldvi
     ...(prompt && Object.prototype.hasOwnProperty.call(prompt, 'instructionLanguage') ? ['instructionLanguage'] : [])], new SfProjectCopyText("/source_65de00a147abea28e4c7a9ac",'worldview prompt v2'))
   if (Object.prototype.hasOwnProperty.call(prompt, 'instructionLanguage')) {
     const language = prompt.instructionLanguage
-    assertWorldviewExactKeysV2(language, ['version','locale','resourceVersion'], 'worldview instruction language')
+    assertWorldviewExactKeysV2(language, ['version','locale','resourceVersion'], new SfProjectCopyText('/source_98b62d9aa0776efe41b34c4e', 'worldview instruction language'))
     if (language.version !== 1 || !isLangCode(language.locale) || typeof language.resourceVersion !== 'string'
       || !/^[a-f0-9]{64}$/.test(language.resourceVersion)) throw new Error('I18N_WORLD_FIELD_INSTRUCTION_IDENTITY_INVALID')
   }

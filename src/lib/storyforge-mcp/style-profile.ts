@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -87,7 +88,7 @@ export async function changeMcpStyleProfile(owner: Owner, auth: McpAuthorization
 export async function commitMcpStyleProfileEdit(owner: Owner, auth: McpAuthorization, row: UserStyleProfile & { id: number },
   edit: UserStyleProfileEdit, operationId: string) {
   const scope = owner.scope
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '编辑文风画像前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_1902f68d3d54c20b092c964e'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const saved = await changeUserStyleProfileV1({ scope, profileId: row.id, edit }, {
     signal: auth.signal,

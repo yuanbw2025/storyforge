@@ -462,7 +462,7 @@ async function adoptCandidate(input: {
         if (!row || row.title !== item.title || row.summary !== item.summary || row.order !== current.startingOrder + index
           || row.parentId !== (input.mode === 'volumes' ? null : input.parentVolumeId)
           || row.type !== (input.mode === 'volumes' ? 'volume' : 'chapter') || (row.worldGroupId ?? null) !== input.worldGroupId) {
-          throw new Error('未能按原作品和卷纲回读新增大纲。')
+          throw new SfProjectCopyError('/source_b43fe39677b1f671b356bfef', '未能按原作品和卷纲回读新增大纲。')
         }
         return row
       })
@@ -632,7 +632,7 @@ export async function prepareOutlineCopilot(input: {
     const meta = { ...route, category: route.category }
     const resolution = authorize && resolveRequestConfig(config, meta)
     if (authorize && resolution) {
-      if (dependencies.runAI) throw new Error('授权的大纲节点需要可核验的模型连接。')
+      if (dependencies.runAI) throw new SfProjectCopyError('/source_134289248be4aad9098b0ea5', '授权的大纲节点需要可核验的模型连接。')
       const upstream = result.beforeModelDispatch
       result.beforeModelDispatch = async () => { await upstream?.(); await authorize(resolution.config) }
     }

@@ -1,4 +1,5 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -22,7 +23,7 @@ type Read = McpToolArguments['storyforge_motion_manual_read']
 type Save = McpToolArguments['storyforge_motion_manual_save']
 type Stage = MotionDramaPromptStageV1
 
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function planningTables() {
   return scopeTransactionTables(...motionDramaDraftTransactionTablesV1(), ...adaptationBriefTransactionTablesV1(),
@@ -70,7 +71,7 @@ async function readNativeStage(owner: Owner, args: Read, transaction: Transactio
   if (studio.work.id !== owner.scope.workId || studio.scope.worldId !== owner.scope.worldId || adaptation.medium !== 'motion-drama') throw mcpUnavailable()
   if (production.revision !== args.productionRevision || adaptation.revision !== args.adaptationRevision
     || adaptation.activeSourceManifestHash !== args.manifestHash || production.currentEpisodeNumber !== args.episodeNumber) {
-    throw conflict('Read the current motion-drama revisions, frozen source and selected episode before working on the native stage.')
+    throw conflict(new ProjectCopyText('/source_52ad879dd7c5210059b2a36b', 'Read the current motion-drama revisions, frozen source and selected episode before working on the native stage.'))
   }
   const units = await transaction.table<AdaptationSourceUnit, number>(db.adaptationSourceUnits.name)
     .where('[adaptationProjectId+manifestVersion]').equals([production.adaptationProjectId, adaptation.activeSourceManifestVersion]).sortBy('order')
@@ -93,16 +94,16 @@ async function checkAuthorDrafts(owner: Owner, args: Save, current: Awaited<Retu
   const saved = current.result.authorDraft
   if (saved != null) {
     let pending: unknown
-    try { pending = JSON.parse(saved) } catch { throw conflict('Repair the local author draft in StoryForge before saving this stage.') }
+    try { pending = JSON.parse(saved) } catch { throw conflict(new ProjectCopyText('/source_94923969cd58348af591c472', 'Repair the local author draft in StoryForge before saving this stage.')) }
     if (canonicalStringify(pending) !== canonicalStringify(proposal) && canonicalStringify(pending) !== canonicalStringify(current.result.editable)) {
-      throw conflict('Save the open local motion-drama draft in StoryForge or submit its exact content.')
+      throw conflict(new ProjectCopyText('/source_dcbd5b2bdeeb58e6d40833a0', 'Save the open local motion-drama draft in StoryForge or submit its exact content.'))
     }
   }
   const others = await Promise.all(MOTION_DRAMA_PROMPT_STAGES_V1.filter(stage => stage !== args.stage).map(async stage => {
     const key = motionManualDraftKeyV1(stage, args.episodeNumber, args.productionRevision)
     return readMotionAuthorDraft(owner.scope, key, transaction)
   }))
-  if (others.some(draft => draft != null)) throw conflict('Save the other open manual draft before starting a new production revision.')
+  if (others.some(draft => draft != null)) throw conflict(new ProjectCopyText('/source_0e581cd06a80e9ec9a49f3e8', 'Save the other open manual draft before starting a new production revision.'))
 }
 
 async function prepareReview(owner: Owner, args: Read | Save, transaction: Transaction) {
@@ -111,14 +112,14 @@ async function prepareReview(owner: Owner, args: Read | Save, transaction: Trans
   const requiresReplacement = (current.effects.scenes?.length ?? 0) + (current.effects.shots?.length ?? 0)
     + (current.effects.shotReferences?.length ?? 0) > 0
   if (isSave(args)) {
-    if (current.result.sourceCoverage !== 'full-text') throw conflict('Confirm the full novel source in StoryForge before saving motion-drama stages.')
+    if (current.result.sourceCoverage !== 'full-text') throw conflict(new ProjectCopyText('/source_0f7934922768c49775d9d03f', 'Confirm the full novel source in StoryForge before saving motion-drama stages.'))
     try { proposed = parseMotionDramaCandidatePayloadV1(args.stage, JSON.parse(args.authorPayload)) }
-    catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Supply a valid native JSON draft.') }
-    if (requiresReplacement && !args.allowReplaceDownstream) throw conflict('Explicitly allow replacing the affected downstream scenes, shots or references before author review.')
+    catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_8e2f6e145398fd74687b84a5', 'Supply a valid native JSON draft.')) }
+    if (requiresReplacement && !args.allowReplaceDownstream) throw conflict(new ProjectCopyText('/source_2f6e5dc58faf1f584408b09d', 'Explicitly allow replacing the affected downstream scenes, shots or references before author review.'))
     const active = await transaction.table<AgentRunRecord, number>(db.agentRuns.name).where('workId').equals(owner.scope.workId)
       .filter(run => run.projectId === owner.scope.projectId && ['awaiting_confirmation', 'verifying'].includes(run.status)
         && run.contractJson.includes('motion-drama:')).count()
-    if (active) throw conflict('Complete the active motion-drama candidate before saving a manual stage.')
+    if (active) throw conflict(new ProjectCopyText('/source_3c6a65ea2e3df299eb28a0fe', 'Complete the active motion-drama candidate before saving a manual stage.'))
     await checkAuthorDrafts(owner, args, current, proposed, transaction)
   }
   const reviewHash = hashCanonicalValueInTransactionV1({ state: current.result, effects: current.effects, proposed })
@@ -139,11 +140,11 @@ export async function recoverMcpMotionManualSave(owner: Owner, operationId: stri
 }
 
 export async function saveMcpMotionManualStage(owner: Owner, auth: McpAuthorization, args: Save, reviewHash: string, operationId: string) {
-  const stale = () => conflict('The selected motion-drama stage, episode or local author draft changed during approval.')
+  const stale = () => conflict(new ProjectCopyText('/source_284b3c761493a864aab7cde8', 'The selected motion-drama stage, episode or local author draft changed during approval.'))
   const preview = await prepareMcpMotionManualReview(owner, args)
   if (preview.reviewHash !== reviewHash) throw stale()
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '漫剧手工编辑前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_01f38587b3870061020a0581'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const check = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)

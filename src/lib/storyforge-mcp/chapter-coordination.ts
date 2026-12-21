@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import Dexie, { type Transaction } from 'dexie'
@@ -84,7 +85,7 @@ export function applyMcpChapterCoordination(owner: Owner, auth: McpAuthorization
     const { direction, detailId, cardId } = plan
     const current = await getMcpChapterCoordination(owner, args.chapterId)
     if (current.expectedRevision !== args.expectedRevision || direction.priority !== args.priority) throw conflict()
-    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '细纲与情感节拍调整前', 'manual',
+    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_d7d72661ef98231ffd2bd8f5'), 'manual',
       owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     const tables = [...sources, db.shortNovelProductions, db.workNoteOperationReceipts]
     const before = async (transaction: Transaction) => {

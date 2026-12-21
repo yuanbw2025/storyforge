@@ -176,7 +176,7 @@ function exactAdoptedRelation(approved: MatchedRelation, row: CharacterRelation)
 async function assertRelationshipWriteHead(transaction: Transaction, snapshot: AgentRunSnapshotV1, scope: WorkspaceScope) {
   const latest = await transaction.table<AgentRunRecord, number>('agentRuns').get(snapshot.run.id)
   if (latest?.lastSequence !== snapshot.projection.lastSequence || latest.projectionHash !== snapshot.run.projectionHash
-    || latest.contractHash !== snapshot.run.contractHash || latest.workId !== scope.workId) throw new Error('关系确认状态已变化。')
+    || latest.contractHash !== snapshot.run.contractHash || latest.workId !== scope.workId) throw new SfProjectCopyError('/source_8826ea7af9b0993db72ff67f', '关系确认状态已变化。')
 }
 
 function appendRelationshipDecision(transaction: Transaction, snapshot: AgentRunSnapshotV1,
@@ -353,12 +353,12 @@ export async function generateCharacterRelationshipCandidateV1(input: {
   const authorizeModelDispatch = input.authorizeModelDispatch
   const resolution = authorizeModelDispatch && input.aiConfig && !input.runAI ? resolveRequestConfig(input.aiConfig, route) : undefined
   const dispatchResult: ChatResult = { beforeModelDispatch: authorizeModelDispatch ? async () => {
-    if (!resolution) throw new Error('没有可核验的原生关系模型路由。')
+    if (!resolution) throw new SfProjectCopyError('/source_2e7432a546709b0ea22311f2', '没有可核验的原生关系模型路由。')
     await input.assertBeforeDispatch?.()
     await authorizeModelDispatch(resolution.config)
   } : input.assertBeforeDispatch }
   try {
-    if (input.runAI && authorizeModelDispatch) throw new Error('授权的原生关系节点需要可核验的模型连接。')
+    if (input.runAI && authorizeModelDispatch) throw new SfProjectCopyError('/source_58598475009a002cc8b4cc47', '授权的原生关系节点需要可核验的模型连接。')
     if (input.runAI && input.assertBeforeDispatch) {
       try { await input.assertBeforeDispatch() }
       catch (cause) { throw new ModelDispatchGuardRejectedV1(cause) }
@@ -403,11 +403,11 @@ export async function generateCharacterRelationshipCandidateV1(input: {
 export async function readCharacterRelationshipRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
   if (snapshot.contract.executionBindings?.length !== 1 || snapshot.contract.executionBindings[0].skillId !== 'character.relationships') {
-    throw new Error('运行不属于原生角色关系提取。')
+    throw new SfProjectCopyError('/source_d22b7218a6f44101612d8dd1', '运行不属于原生角色关系提取。')
   }
   const step = snapshot.projection.steps[CHARACTER_RELATIONSHIP_STEP_ID_V1]
   const saved = step?.candidateHash ? await latestState(scope, runId) : null
-  if (saved && saved.candidate.candidateHash !== step.candidateHash) throw new Error('候选与原关系运行不匹配。')
+  if (saved && saved.candidate.candidateHash !== step.candidateHash) throw new SfProjectCopyError('/source_a6c4513056a3abd75a1b1ef7', '候选与原关系运行不匹配。')
   return { snapshot, step, candidate: saved?.candidate ?? null, intent: saved?.intent ?? null }
 }
 
@@ -459,7 +459,7 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { authority } = input
-  if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('角色关系原运行序号已变化。')
+  if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_60c3b908aa1839c9b30d65bc', '角色关系原运行序号已变化。')
   await authority?.assertCurrent()
   const { candidate, intent: persistedIntent } = await latestState(input.scope, input.runId)
   let intent = persistedIntent
@@ -470,7 +470,7 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
   if (intent && JSON.stringify(intent.selectedIndexes) !== JSON.stringify(indexes)) {
     throw new SfProjectCopyError("/source_5507582129978466f3675f84", '角色关系采纳选择与冻结意图不一致。')
   }
-  if (authority && intent?.authorOperation && intent.authorOperation !== authority.authorOperation) throw new Error('角色关系采纳属于另一项作者决定。')
+  if (authority && intent?.authorOperation && intent.authorOperation !== authority.authorOperation) throw new SfProjectCopyError('/source_6433a37541c6b0f003186795', '角色关系采纳属于另一项作者决定。')
   const selected = indexes.map(index => candidate.relations[index]).filter(relation => !relation.isDuplicate)
   if (!selected.length) throw new SfProjectCopyError("/source_6d35b53f73e842d623783cb5", '选中项均为已存在关系。')
   const step = snapshot.projection.steps[CHARACTER_RELATIONSHIP_STEP_ID_V1]
@@ -530,7 +530,7 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
         await authority.assertCurrent(transaction)
         await assertRelationshipWriteHead(transaction, snapshot, input.scope)
         currentState = await baseline(input.scope, snapshot.run.worldGroupId ?? null, transaction)
-        if (currentState.rosterHash !== candidate.rosterHash || currentState.relationHash !== candidate.relationHash) throw new Error('角色或关系基线已变化。')
+        if (currentState.rosterHash !== candidate.rosterHash || currentState.relationHash !== candidate.relationHash) throw new SfProjectCopyError('/source_1756fd669b4b3ec4b1d688e5', '角色或关系基线已变化。')
       }
       const adopted = await adopt({
         projectId: input.scope.projectId, scope: input.scope, target: 'characterRelations', mode: 'add-many',
@@ -552,7 +552,7 @@ export async function adoptCharacterRelationshipCandidateV1(input: {
           const refreshed = (await transaction.table<Character, number>('characters').bulkGet([row.fromCharacterId, row.toCharacterId]))
             .filter((character): character is Character => character !== undefined)
           if (refreshed.length !== 2 || buildRelationshipFieldPatches({ projectId: input.scope.projectId, relation: row, characters: refreshed }).length) {
-            throw new Error('未能确认原角色资料的关系同步。')
+            throw new SfProjectCopyError('/source_c2759918553404c3857320e1', '未能确认原角色资料的关系同步。')
           }
         }
       }
@@ -610,7 +610,7 @@ export async function rejectCharacterRelationshipCandidateV1(input: {
   const { candidate } = await latestState(input.scope, input.runId)
   if (snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_c1d6be0bc052bdc999a41a1a", '角色关系候选不在等待确认状态。')
   const { authority } = input
-  if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('角色关系原运行序号已变化。')
+  if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_60c3b908aa1839c9b30d65bc', '角色关系原运行序号已变化。')
   const payload = { stepId: CHARACTER_RELATIONSHIP_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'reject' }
   if (!authority) {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', payload)

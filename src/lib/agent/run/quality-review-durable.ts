@@ -50,7 +50,7 @@ function qualityReviewModeV1(contract: AgentRunContractV3, chapterId: number) {
 export async function readWholeChapterQualityReviewRunV1(input: { scope: WorkspaceScope; chapterId: number; runId: number }) {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   const mode = qualityReviewModeV1(snapshot.contract as AgentRunContractV3, input.chapterId)
-  if (!mode) throw new Error('不是所选章节的全文评审运行。')
+  if (!mode) throw new SfProjectCopyError('/source_772021dd65e2fc117e515648', '不是所选章节的全文评审运行。')
   return { snapshot, mode }
 }
 

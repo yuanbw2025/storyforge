@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import { powerTranslator } from '../../i18n/power-authoring'
 import type { Transaction } from 'dexie'
@@ -25,7 +26,7 @@ export function addCultivationStageV1(current: string, stageId = 'stage-' + cryp
 
 export function removeCultivationStageV1(current: string, stageId: string) {
   const stages = decodePowerStagesStrictV1(current)
-  if (!stages.some(stage => stage.id === stageId)) throw new Error('原境界不存在。')
+  if (!stages.some(stage => stage.id === stageId)) throw new ProjectCopyError('/source_68a2eb0dfcb544674ca913b3', '原境界不存在。')
   return writeGraph(stages.filter(stage => stage.id !== stageId).map(stage => ({ ...stage,
     parentStageIds: stage.parentStageIds.filter(parent => parent !== stageId),
   })))
@@ -33,7 +34,7 @@ export function removeCultivationStageV1(current: string, stageId: string) {
 
 export function editCultivationStageV1(scope: WorkspaceScope, record: CultivationSystem, stageId: string, patch: Partial<Pick<CultivationStage, PowerStageFieldV1>>) {
   const fields = Object.entries(patch)
-  if (!fields.length || record.id == null) throw new Error('阶段更新必须指定原境界和修改字段。')
+  if (!fields.length || record.id == null) throw new ProjectCopyError('/source_f28546b658dd302f3c570995', '阶段更新必须指定原境界和修改字段。')
   let stages = record.stages
   for (const [stageField, value] of fields) {
     stages = preparePowerAuthoringEditV1({

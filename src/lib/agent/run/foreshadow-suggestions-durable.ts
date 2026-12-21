@@ -1,4 +1,4 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment, ProjectCopyDiagnosticError } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { getLang, type LangCode } from '../../../i18n'
@@ -59,7 +59,7 @@ type ForeshadowDecisionAuthority = {
 async function assertForeshadowDecision(snapshot: AgentRunSnapshotV1, candidateHash: string | undefined, authority?: ForeshadowDecisionAuthority) {
   if (!authority) return
   if (snapshot.projection.lastSequence !== authority.lastSequence || candidateHash !== authority.candidateHash) {
-    throw new ForeshadowUpstreamStaleError('伏笔候选或原运行审批位置已变化。')
+    throw new ForeshadowUpstreamStaleError(new SfProjectCopyText('/source_fa2dd04e49c249ee586561b3', '伏笔候选或原运行审批位置已变化。'))
   }
   await authority.assertCommitAuthority()
 }
@@ -132,7 +132,9 @@ interface PreparedInputV1 {
   promptHash: string
 }
 
-class ForeshadowUpstreamStaleError extends Error {}
+class ForeshadowUpstreamStaleError extends ProjectCopyDiagnosticError {
+  constructor(message: string | SfProjectCopyFragment = '') { super(message) }
+}
 
 function isHash(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
@@ -572,7 +574,7 @@ export async function generateForeshadowSuggestionCandidateV1(input: {
   const request = normalizedRequest(input)
   const prepared = await prepareInput(input.scope, request)
   if (input.authority && await foreshadowSourceHash(prepared) !== input.authority.sourceHash) {
-    throw new ForeshadowUpstreamStaleError('待确认的伏笔建议来源已变化。')
+    throw new ForeshadowUpstreamStaleError(new SfProjectCopyText('/source_31ea234c7adad1f3a6f9f398', '待确认的伏笔建议来源已变化。'))
   }
   let snapshot = await createAgentRunV1({
     scope: input.scope,
@@ -608,16 +610,16 @@ export async function generateForeshadowSuggestionCandidateV1(input: {
   const dispatch: ChatResult | undefined = input.authority && approvedRoute ? { beforeModelDispatch: async () => {
     await input.authority!.assertDispatch(approvedRoute.config)
     if ((await unfinishedForeshadowRunIds(input.scope)).some(id => id < snapshot.run.id)) {
-      throw new ForeshadowUpstreamStaleError('本作品另有更早的未完成伏笔建议。')
+      throw new ForeshadowUpstreamStaleError(new SfProjectCopyText('/source_1da5816140c2280712e52714', '本作品另有更早的未完成伏笔建议。'))
     }
     if (await foreshadowSourceHash(await prepareInput(input.scope, request)) !== input.authority!.sourceHash) {
-      throw new ForeshadowUpstreamStaleError('原伏笔建议来源在派发前已变化。')
+      throw new ForeshadowUpstreamStaleError(new SfProjectCopyText('/source_95e2d93801e5667186d94d21', '原伏笔建议来源在派发前已变化。'))
     }
     await input.authority!.assertDispatch(approvedRoute.config)
   } } : undefined
   try {
     await input.onDurableBoundary?.('model.requested', snapshot)
-    if (input.authority && input.runAI) throw new ModelDispatchGuardRejectedV1(new Error('受控伏笔建议须通过应用原生模型入口。'))
+    if (input.authority && input.runAI) throw new ModelDispatchGuardRejectedV1(new SfProjectCopyError('/source_55b9f82bdfdeb214e0c8086b', '受控伏笔建议须通过应用原生模型入口。'))
     raw = await (input.runAI
       ? input.runAI(prepared.messages)
       : chat(prepared.messages, input.aiConfig!, meta, input.signal, dispatch, undefined, approvedRoute))
@@ -714,7 +716,7 @@ export async function readForeshadowSuggestionSourceV1(input: { scope: Workspace
 
 export async function readForeshadowSuggestionRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
-  if (!isForeshadowSuggestionRun(snapshot.run.contractJson)) throw new Error('运行不属于原生伏笔建议。')
+  if (!isForeshadowSuggestionRun(snapshot.run.contractJson)) throw new SfProjectCopyError('/source_0fb351e20636e7483fe184a4', '运行不属于原生伏笔建议。')
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const state = checkpoint ? await parseState(checkpoint.resumePayload) : undefined
   if (state) assertCandidateScope(scope, snapshot, state.candidate)
@@ -1004,8 +1006,8 @@ export async function abandonForeshadowSuggestionRunV1(input: {
   authority?: Pick<ForeshadowDecisionAuthority, 'lastSequence' | 'assertCommitAuthority'>
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (!isForeshadowSuggestionRun(snapshot.run.contractJson)) throw new Error('只能放弃原生伏笔建议运行。')
-  if (input.authority && snapshot.projection.lastSequence !== input.authority.lastSequence) throw new ForeshadowUpstreamStaleError('伏笔建议运行已变化。')
+  if (!isForeshadowSuggestionRun(snapshot.run.contractJson)) throw new SfProjectCopyError('/source_2af52eba2e86a1028fbbf77b', '只能放弃原生伏笔建议运行。')
+  if (input.authority && snapshot.projection.lastSequence !== input.authority.lastSequence) throw new ForeshadowUpstreamStaleError(new SfProjectCopyText('/source_fc3f52149ac2f187183f786a', '伏笔建议运行已变化。'))
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new SfProjectCopyError("/source_a70f2980dfac1f558b36a9d1", '伏笔建议运行不在可放弃状态。')
   }

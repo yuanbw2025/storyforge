@@ -32,8 +32,8 @@ export async function prepareOutlineReview(app: McpSession, command: RequestedCo
     const { inspectMcpLongformCompletion } = await import('../../longform-completion')
     const preview = await inspectMcpLongformCompletion(await readAuthorizedWorkspace(app.auth), command.args.expectedContentHash)
     pending.authorText = { field: { label: preview.title,
-      value: `${preview.chapterCount} 个章纲 · ${preview.words.toLocaleString()} 字 · 目标 ${preview.targetWordCount.toLocaleString()} 字`,
-      proposed: '我已核对全书目标、结局、卷章覆盖与必要修订，确认当前作品可以交付。',
+      value: ((p0, p1, p2) => new ProjectCopyText('/source_5919b8f39558f2fc3b589003', `${p0} 个章纲 · ${p1} 字 · 目标 ${p2} 字`, { p0, p1, p2 }))(preview.chapterCount, preview.words.toLocaleString(), preview.targetWordCount.toLocaleString()),
+      proposed: new ProjectCopyText('/source_c54e0a5670832fe7bca3baec', '我已核对全书目标、结局、卷章覆盖与必要修订，确认当前作品可以交付。'),
     } }
   }
   if (command.name === 'storyforge_work_note_change') {
@@ -104,7 +104,7 @@ export async function prepareOutlineReview(app: McpSession, command: RequestedCo
     if (command.name === 'storyforge_work_scene_outline_workshop_read') {
       const { title, part } = await api.readMcpOutlineWorkshopPart(owner, command.args)
       pending.target = [pending.target, title].filter(Boolean).join(' / ')
-      pending.authorText = { field: { label: '披露工坊中的原始内容', value: part.content, currentView: true } }
+      pending.authorText = { field: { label: new ProjectCopyText('/source_a4fdc383a995e857885f2358', '披露工坊中的原始内容'), value: part.content, currentView: true } }
     } else if (command.name === 'storyforge_work_scene_outline_workshop_change') {
       const { current, field } = await api.prepareMcpOutlineWorkshopChange(owner, command.args)
       pending.target = [pending.target, current.summary.chapterTitle].filter(Boolean).join(' / ')

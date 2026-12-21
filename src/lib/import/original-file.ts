@@ -20,6 +20,6 @@ export async function readOwnedImportOriginalV1(input: { scope: WorkspaceScope; 
     return { original, expectedSha256: session.originalSha256 }
   })
   if (expectedSha256 && await hashNarrativeBlobV1(original.blob, input.signal) !== expectedSha256)
-    throw new Error('本机原件字节已变化；请重新提供原始文件。')
+    throw new SfProjectCopyError('/source_44361abd8d1fc688c64117cd', '本机原件字节已变化；请重新提供原始文件。')
   return original
 }

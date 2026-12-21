@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { codexRequest } from './codex-transport'
 
 type LocalHandoff = { kind: 'idle' } | { kind: 'login-ready'; url: string } | { kind: 'disconnected' }
@@ -25,7 +26,7 @@ export async function startLocalCodexLogin(signal?: AbortSignal) {
   signal?.throwIfAborted()
   const target = new URL(url)
   if (target.protocol !== 'https:' || !['auth.openai.com', 'auth0.openai.com', 'chatgpt.com'].includes(target.hostname)) {
-    throw new Error('本机 Codex 未提供有效的登录入口。')
+    throw new ProjectCopyError('/source_ec9ac728ec06becbc87a2316', '本机 Codex 未提供有效的登录入口。')
   }
   updateHandoff({ kind: 'login-ready', url: target.href })
 }
@@ -36,7 +37,7 @@ export function readLocalCodexConnectionHead(signal?: AbortSignal) {
 
 export async function disconnectLocalCodex(expectedRevision?: string, signal?: AbortSignal) {
   const response = await codexRequest<{ disconnected: boolean }>('/disconnect', { expectedRevision }, signal)
-  if (response.disconnected !== true) throw new Error('本机 Codex 未确认断开。')
+  if (response.disconnected !== true) throw new ProjectCopyError('/source_f19a3832f50f53da6418fb66', '本机 Codex 未确认断开。')
   updateHandoff({ kind: 'disconnected' })
   return response
 }

@@ -171,7 +171,7 @@ export async function writeProjectSnapshotToFolder(
   }
   if (options?.readBack) {
     const persisted = await fileHandle.getFile()
-    if (await persisted.text() !== payload) throw new Error('未能读回原样保存的工作区快照。')
+    if (await persisted.text() !== payload) throw new SfProjectCopyError('/source_d4086579914228e45b23fc59', '未能读回原样保存的工作区快照。')
     await options.readBack(persisted)
   }
   return true

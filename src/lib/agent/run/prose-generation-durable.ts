@@ -1716,7 +1716,7 @@ export async function commitProseGenerationAdoptionV1(input: {
   }
   const outputContentHash = await hashChapterText(input.contentHtml)
   if (outputContentHash !== input.candidate.expectedContentHash) {
-    if (authority) throw new Error('预览的正文与原候选确认不一致。')
+    if (authority) throw new SfProjectCopyError('/source_f59c648034206a52e7e7624e', '预览的正文与原候选确认不一致。')
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: PROSE_GENERATION_STEP_ID_V1,
       candidateHash: input.candidate.durable.candidateHash,

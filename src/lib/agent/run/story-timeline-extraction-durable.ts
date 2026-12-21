@@ -732,7 +732,7 @@ async function latestState(scope: WorkspaceScope, runId: number) {
 
 function assertTimelineRun(snapshot: AgentRunSnapshotV1) {
   if (!snapshot.contract.executionBindings?.some(binding => binding.skillId === 'prose.story-timeline-extraction'
-    && binding.stepId === STORY_TIMELINE_EXTRACTION_STEP_ID_V1)) throw new Error('运行不属于原生故事年表提取。')
+    && binding.stepId === STORY_TIMELINE_EXTRACTION_STEP_ID_V1)) throw new SfProjectCopyError('/source_390889d4118df6ed4eb4f6d1', '运行不属于原生故事年表提取。')
 }
 
 export async function readStoryTimelineExtractionRunV1(scope: WorkspaceScope, runId: number) {
@@ -741,7 +741,7 @@ export async function readStoryTimelineExtractionRunV1(scope: WorkspaceScope, ru
   assertTimelineRun(snapshot)
   const state = checkpoint ? await parseTimelineCheckpoint(checkpoint) : undefined
   const plan = state?.candidate?.plan ?? state?.progress?.plan
-  if (plan && (plan.projectId !== scope.projectId || plan.workId !== scope.workId)) throw new Error('年表计划不属于当前作品。')
+  if (plan && (plan.projectId !== scope.projectId || plan.workId !== scope.workId)) throw new SfProjectCopyError('/source_533a1636c62e4c0a15409d15', '年表计划不属于当前作品。')
   return { snapshot, candidate: state?.candidate, selectedIndexes: state?.adoption?.selectedIndexes,
     nextChapterIndex: state?.adoption?.nextChapterIndex, nextCallIndex: state?.progress?.nextCallIndex,
     totalCalls: plan?.chunks.length, sourceHash: plan ? await storyTimelineSourceHash({ ...plan, callCount: plan.chunks.length }) : undefined,
@@ -816,16 +816,16 @@ async function continueExtraction(input: {
     let raw: string
     const dispatch: ChatResult | undefined = input.authority && approvedRoute ? { beforeModelDispatch: async () => {
       await input.authority!.assertDispatch(approvedRoute.config)
-      if ((await unfinishedTimelineRunIds(input.scope)).some(id => id < snapshot.run.id)) throw new ExtractionEvidenceStaleError('本作品另有更早的未完成故事年表提取。')
+      if ((await unfinishedTimelineRunIds(input.scope)).some(id => id < snapshot.run.id)) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_e2506e7c28c506d2af29af8e', '本作品另有更早的未完成故事年表提取。'))
       if (await storyTimelineSourceHash(await verifyCurrentPlan(input.scope, progress.plan)) !== input.authority!.sourceHash)
-        throw new ExtractionEvidenceStaleError('故事年表提取审批后来源已变化。')
+        throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_80b6a49a59709f1411f1acd1', '故事年表提取审批后来源已变化。'))
       const current = await readAgentRunV1(input.scope, snapshot.run.id)
       if (current.projection.state !== 'running' || current.projection.lastSequence !== snapshot.projection.lastSequence)
-        throw new ExtractionEvidenceStaleError('故事年表提取已经暂停或推进。')
+        throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_161ff0f1b8185a72be1b4462', '故事年表提取已经暂停或推进。'))
       await input.authority!.assertDispatch(approvedRoute.config)
     } } : undefined
     try {
-      if (input.authority && input.runAI) throw new ModelDispatchGuardRejectedV1(new Error('受控年表提取须通过应用原生模型入口。'))
+      if (input.authority && input.runAI) throw new ModelDispatchGuardRejectedV1(new SfProjectCopyError('/source_7f2111ef8b34a566bfaee573', '受控年表提取须通过应用原生模型入口。'))
       raw = await (input.runAI
         ? input.runAI(messages, callIndex)
         : chat(messages, input.aiConfig!, meta, input.signal, dispatch, undefined, approvedRoute))
@@ -915,7 +915,7 @@ export async function generateStoryTimelineExtractionCandidateV1(input: {
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: StoryTimelineExtractionCandidateV1 }> {
   const prepared = await prepareSources(input.scope, getLang())
   if (input.authority && await storyTimelineSourceHash(prepared) !== input.authority.sourceHash)
-    throw new ExtractionEvidenceStaleError('故事年表提取审批后来源已变化。')
+    throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_80b6a49a59709f1411f1acd1', '故事年表提取审批后来源已变化。'))
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: null,
@@ -999,7 +999,7 @@ export async function resumeStoryTimelineExtractionCandidateV1(input: {
     || checkpoint.snapshot.projection.lastSequence !== checkpoint.checkpoint.throughSequence + 1
   ) throw new SfProjectCopyError("/source_962255877c61f08f7c1a2e6a", '故事年表提取停在模型结果不可判定窗口，不会自动重试。')
   if (input.authority && checkpoint.snapshot.projection.lastSequence !== input.authority.lastSequence)
-    throw new ExtractionEvidenceStaleError('故事年表提取的原检查点已推进。')
+    throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_ee80be88354c37301f916ccc', '故事年表提取的原检查点已推进。'))
   let prepared: PreparedStoryTimelineSourcesV1
   try {
     prepared = await verifyCurrentPlan(input.scope, progress.plan)
@@ -1136,7 +1136,7 @@ export async function adoptStoryTimelineExtractionCandidateV1(input: {
   if (input.authority) {
     assertTimelineRun(snapshot)
     if (input.authority.candidateHash !== candidate.candidateHash || input.authority.lastSequence !== snapshot.projection.lastSequence)
-      throw new ExtractionEvidenceStaleError('故事年表候选确认后已变化。')
+      throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_3a55ef7776e3a85fbe37172c', '故事年表候选确认后已变化。'))
     await input.authority.assertCommitAuthority()
   }
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
@@ -1342,7 +1342,7 @@ export async function abandonStoryTimelineExtractionV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   if (input.authority) {
     assertTimelineRun(snapshot)
-    if (snapshot.projection.lastSequence !== input.authority.lastSequence) throw new ExtractionEvidenceStaleError('故事年表运行已变化。')
+    if (snapshot.projection.lastSequence !== input.authority.lastSequence) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_59544fd80f95344277763dd6', '故事年表运行已变化。'))
     await input.authority.assertCommitAuthority()
   }
   if (['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) return snapshot
@@ -1350,7 +1350,7 @@ export async function abandonStoryTimelineExtractionV1(input: {
   if (!checkpoint && snapshot.projection.state !== 'paused' && !input.authority) throw new SfProjectCopyError("/source_b34bf57561c0d2d0bcf7ee22", '故事年表提取运行缺少可验证检查点。')
   const state = checkpoint ? await parseTimelineCheckpoint(checkpoint) : undefined
   if (input.authority?.candidateHash !== undefined && state?.candidate?.candidateHash !== input.authority.candidateHash)
-    throw new ExtractionEvidenceStaleError('故事年表候选已变化。')
+    throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_00600afebf77919546e8c688', '故事年表候选已变化。'))
   if (snapshot.projection.steps[STORY_TIMELINE_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
     throw new SfProjectCopyError("/source_634d8fa4dded2a1883c2659e", '故事年表替换已经开始；请继续完成冻结采纳，不能留下半完成状态。')
   }

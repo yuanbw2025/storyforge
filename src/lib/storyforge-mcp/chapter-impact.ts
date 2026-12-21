@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie from 'dexie'
@@ -121,7 +122,7 @@ export async function recoverMcpImpactStale(owner: Owner, operationId: string) {
 
 export async function applyMcpImpactStale(owner: Owner, auth: McpAuthorization, args: Read, operationId: string) {
   await previewMcpImpactStaleApply(owner, args)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '标记事实证据失效前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_44b23c9beaa4a1236598bf31'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await propagateChapterEditStale(owner.scope, args.chapterId, {
     assertCurrent: async impact => {

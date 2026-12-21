@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { ShortNovelMessageErrorV1, ShortNovelCompletionGateErrorV1, shortNovelCardForLocaleV1, shortNovelModelCardV1, shortNovelNoticeTextV1, shortNovelTranslatorV1, type ShortNovelNoticeV1 } from '../../i18n/short-novel'
 import Dexie from 'dexie'
@@ -52,8 +53,8 @@ export interface ShortNovelCompletionReportV1 {
   manuscriptHash: string
 }
 
-export class ShortNovelPublicationConflictError extends Error {}
-export class ShortNovelCandidateConflictError extends Error {}
+export class ShortNovelPublicationConflictError extends ProjectCopyDiagnosticError {}
+export class ShortNovelCandidateConflictError extends ProjectCopyDiagnosticError {}
 
 export interface ShortNovelCandidateCommitV1 {
   manuscriptHash: string
@@ -66,7 +67,7 @@ function shortNovelCandidateTables() {
 
 async function assertShortNovelCandidateSource(scope: WorkspaceScope, guard: ShortNovelCandidateCommitV1) {
   const current = await Dexie.waitFor(buildShortNovelManuscriptSnapshotV1(scope))
-  if (current.manuscriptHash !== guard.manuscriptHash) throw new ShortNovelCandidateConflictError('[short-novel] 手稿已变化，候选已失效')
+  if (current.manuscriptHash !== guard.manuscriptHash) throw new ShortNovelCandidateConflictError(new ProjectCopyText('/source_752ab0f709ddf31ee8bb6876', '[short-novel] 手稿已变化，候选已失效'))
   await Dexie.waitFor(guard.assertCommitAuthority())
 }
 
@@ -441,7 +442,7 @@ export async function publishShortNovelReleaseV1(input: {
   if (production.revision !== input.expectedRevision
     || (input.expectedManuscriptHash !== undefined && snapshot.manuscriptHash !== input.expectedManuscriptHash)
     || (input.expectedWorkUpdatedAt !== undefined && snapshot.work.updatedAt !== input.expectedWorkUpdatedAt)) {
-    throw new ShortNovelPublicationConflictError('[short-novel] 生产状态或手稿已变化，请刷新后发布')
+    throw new ShortNovelPublicationConflictError(new ProjectCopyText('/source_c37c12a0683f3f746086a6e9', '[short-novel] 生产状态或手稿已变化，请刷新后发布'))
   }
   if (!report.ready || !production.brief || !production.storyDesign || !production.latestReview || !production.reviewedManuscriptHash) throw new ShortNovelCompletionGateErrorV1(report.blockerNotices ?? [])
   const priorReleases = (await db.creationReleases.where('workId').equals(input.scope.workId).toArray())

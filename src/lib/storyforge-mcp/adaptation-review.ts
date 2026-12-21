@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -78,7 +79,7 @@ export async function dismissMcpAdaptationIssue(owner: Owner, auth: McpAuthoriza
   const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_2b742e04c7886551f9920d99', 'The native review finding or its author reason changed during approval.'))
   if ((await prepareMcpAdaptationIssue(owner, input, true)).reviewHash !== reviewHash) throw stale()
   const { scope, project } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '改编审查问题驳回前', 'manual', project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_99ccc7f1d28a3f79b091c0fe'), 'manual', project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await db.transaction('rw', issueTables(), async transaction => {
     guardMcpTransaction(auth, transaction)

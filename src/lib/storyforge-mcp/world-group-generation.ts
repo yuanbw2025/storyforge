@@ -150,7 +150,7 @@ export async function startMcpWorldGroupGeneration(auth: McpAuthorization, owner
   return withWorldGroupRun(owner, input.target, async () => {
     if (stop?.aborted) return { state: 'cancelled' }
     await previewMcpWorldGroupGenerationStart(await readAuthorizedWorkspace(auth), input, locale)
-    const aiConfig = await readMcpConfirmedModelConfig([model], 'The confirmed world authoring model is not ready.')
+    const aiConfig = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_05cbe92f5373cdbb8e3f612f', 'The confirmed world authoring model is not ready.'))
     const signal = stop ? AbortSignal.any([auth.signal, stop]) : auth.signal
     const category = worldGroupModelCategory(input.target)
     let runId: number | undefined

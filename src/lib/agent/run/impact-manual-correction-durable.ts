@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError2, ProjectCopyDiagnosticError, ProjectCopyText } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
@@ -73,7 +73,7 @@ export interface CompletedImpactManualCorrectionV1 extends ImpactManualCorrectio
   baseline: ImpactManualCorrectionBaselineV1
 }
 
-export class ImpactManualCorrectionConflictError extends Error {}
+export class ImpactManualCorrectionConflictError extends ProjectCopyDiagnosticError {}
 
 type CorrectionAuthority = { expectedTargetHash: string; assertCommitAuthority: () => Promise<void> }
 
@@ -319,7 +319,7 @@ export async function readImpactManualCorrectionEvidenceV1(input: { scope: Works
     snapshot.contract.lineage?.parent.runId !== baseline.handoff.reviewRunId ||
     snapshot.contract.lineage.parent.receiptHash !== baseline.handoff.reviewReceiptHash ||
     snapshot.contract.lineage.parent.artifactHash !== baseline.plan.planHash ||
-    snapshot.contract.lineage.parent.relation !== await childRelation(baseline.handoff)) throw new Error('人工修正运行不属于指定章节或来源。')
+    snapshot.contract.lineage.parent.relation !== await childRelation(baseline.handoff)) throw new SfProjectCopyError('/source_97645709024c01db7d986612', '人工修正运行不属于指定章节或来源。')
   const accepted = snapshot.events.find(event => event.type === 'verification.accepted')
   return { snapshot, baseline, originalReceiptHash: accepted?.payload.receiptHash }
 }
@@ -337,7 +337,7 @@ export async function beginImpactManualCorrectionV1(input: {
     if (input.authority) {
       const actual = await hashImpactManualCorrectionTargetV1({ scope: input.scope, target: existing.baseline.target })
       if (actual !== input.authority.expectedTargetHash || existing.baseline.targetPreStateHash !== actual) {
-        throw new ImpactManualCorrectionConflictError('原人工修正或目标已推进。')
+        throw new ImpactManualCorrectionConflictError(new ProjectCopyText('/source_f524bd6e2888808474b1651d', '原人工修正或目标已推进。'))
       }
       await input.authority.assertCommitAuthority()
     }
@@ -360,14 +360,14 @@ export async function beginImpactManualCorrectionV1(input: {
     target: current.target,
   })
   if (input.authority) {
-    if (targetPreStateHash !== input.authority.expectedTargetHash) throw new ImpactManualCorrectionConflictError('人工修正目标已变化。')
+    if (targetPreStateHash !== input.authority.expectedTargetHash) throw new ImpactManualCorrectionConflictError(new ProjectCopyText('/source_3f1ee2da755c035aded376f8', '人工修正目标已变化。'))
     await input.authority.assertCommitAuthority()
   }
   const runtimeBindingHash = await hashCanonicalValue({ schema: 'storyforge.impact-manual-correction-runtime', version: 2,
     stepId: IMPACT_MANUAL_CORRECTION_STEP_ID_V1, verifierSet: IMPACT_MANUAL_CORRECTION_VERIFIER_SET_V1, targetPreStateHash })
   const interrupted = await readAgentRunChildV1({ scope: input.scope, parentRunId: current.review.runId, relation })
   if (interrupted && (interrupted.contract.runtimeBindingHash !== runtimeBindingHash || interrupted.projection.state !== 'running')) {
-    throw new ImpactManualCorrectionConflictError('未完成交接的原目标状态已变化。')
+    throw new ImpactManualCorrectionConflictError(new ProjectCopyText('/source_2f3fbdf21bcee45536742efb', '未完成交接的原目标状态已变化。'))
   }
   let snapshot = interrupted ?? await createAgentRunV1({
     scope: input.scope,
@@ -419,7 +419,7 @@ export async function beginImpactManualCorrectionV1(input: {
   })
   const originalContext = snapshot.events.find(event => event.type === 'context.assembled' && event.payload.stepId === IMPACT_MANUAL_CORRECTION_STEP_ID_V1)
   if (originalContext?.type === 'context.assembled' && originalContext.payload.manifestHash !== manifest.manifestHash) {
-    throw new ImpactManualCorrectionConflictError('未完成交接的原登记上下文已变化。')
+    throw new ImpactManualCorrectionConflictError(new ProjectCopyText('/source_f7eeafc82949d5c64e11cee6', '未完成交接的原登记上下文已变化。'))
   }
   if (!originalContext) snapshot = await appendAgentRunEventV1({
     scope: input.scope,
@@ -447,7 +447,7 @@ export async function beginImpactManualCorrectionV1(input: {
   if (input.authority) {
     const latest = await validateCurrentImpactHandoffV2(input)
     if (!latest || await hashImpactManualCorrectionTargetV1({ scope: input.scope, target: latest.target }) !== targetPreStateHash) {
-      throw new ImpactManualCorrectionConflictError('原人工修正交接或目标已变化。')
+      throw new ImpactManualCorrectionConflictError(new ProjectCopyText('/source_91e4a031ca5ca3127f907781', '原人工修正交接或目标已变化。'))
     }
     await input.authority.assertCommitAuthority()
   }
@@ -480,14 +480,14 @@ export async function completeImpactManualCorrectionV1(input: {
   if (!existing) throw new SfProjectCopyError("/source_fbc16ddbb63963f71edcf54a", '人工修正尚未建立 pre-state，不能验证完成。')
   if (input.authority) {
     if (existing.snapshot.projection.lastSequence !== input.authority.expectedLastSequence) {
-      throw new ImpactManualCorrectionConflictError('人工修正运行已推进。')
+      throw new ImpactManualCorrectionConflictError(new ProjectCopyText('/source_089ab4db0d3bd43e8661e33a', '人工修正运行已推进。'))
     }
     await input.authority.assertCommitAuthority()
   }
   if (existing.snapshot.projection.state === 'completed' && existing.snapshot.projection.terminalReceiptHash) {
     const post = existing.snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]?.outputHash
     if (!post) throw new SfProjectCopyError("/source_dfe3982a4fdcf81112cb55a4", '人工修正完成 Run 缺少 post-state hash。')
-    if (input.authority && input.authority.expectedTargetHash !== post) throw new ImpactManualCorrectionConflictError('原已确认目标已变化。')
+    if (input.authority && input.authority.expectedTargetHash !== post) throw new ImpactManualCorrectionConflictError(new ProjectCopyText('/source_ec64919d068f2ee27017ae0b', '原已确认目标已变化。'))
     return {
       snapshot: existing.snapshot,
       receiptHash: existing.snapshot.projection.terminalReceiptHash,
@@ -505,7 +505,7 @@ export async function completeImpactManualCorrectionV1(input: {
     target: existing.baseline.target,
   })
   if (input.authority && input.authority.expectedTargetHash !== targetPostStateHash) {
-    throw new ImpactManualCorrectionConflictError('原已确认目标已变化。')
+    throw new ImpactManualCorrectionConflictError(new ProjectCopyText('/source_ec64919d068f2ee27017ae0b', '原已确认目标已变化。'))
   }
   if (targetPostStateHash === existing.baseline.targetPreStateHash) {
     throw new SfProjectCopyError("/source_fdbec11a39e0054581d2b77a", '目标正式状态没有变化；仅导航、打开或更新时间变化不能算修正完成。')

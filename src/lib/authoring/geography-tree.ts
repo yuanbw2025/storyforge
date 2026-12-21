@@ -36,7 +36,7 @@ export function geographySubtreeIdsV1(locations: ReadonlyArray<Location>, id: st
 
 export function updateGeographyLocationV1(locations: ReadonlyArray<Location>, id: string, changes: Partial<LocationFields & Pick<Location, 'parentId'>>): Location[] {
   if (changes.parentId != null && (!locations.some(location => location.id === changes.parentId)
-    || geographySubtreeIdsV1(locations, id).has(changes.parentId))) throw new Error('上级地点需要位于当前地点的子树之外。')
+    || geographySubtreeIdsV1(locations, id).has(changes.parentId))) throw new SfProjectCopyError('/source_f133e4833de148ec07246f0c', '上级地点需要位于当前地点的子树之外。')
   return locations.map(location => location.id === id ? { ...location, ...changes } : location)
 }
 

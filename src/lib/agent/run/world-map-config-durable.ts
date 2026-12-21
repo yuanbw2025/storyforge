@@ -459,7 +459,7 @@ export async function generateWorldMapConfigCandidateV1(input: {
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldMapConfigCandidateV1 }> {
   if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_12576bce81429a1c7a9dccde", '世界地图生成缺少 AI 配置。')
   const locale = getLang()
-  if (input.authorizeModelDispatch && input.runAI) throw new Error('授权的世界地图生成需要可核验的模型连接。')
+  if (input.authorizeModelDispatch && input.runAI) throw new SfProjectCopyError('/source_2e9ea4ac54f39ca9026a4aa3', '授权的世界地图生成需要可核验的模型连接。')
   const node = await readTargetNode(input.scope, input.worldGroupId, input.worldNodeId)
   const inputBudgetTokens = await worldMapInputBudgetV1({
     aiConfig: input.aiConfig,
@@ -696,9 +696,9 @@ export async function adoptWorldMapConfigCandidateV1(input: {
   const candidate = state.candidate
   let intent = state.intent
   assertCandidateTarget(input.scope, input.worldGroupId, snapshot, candidate)
-  if (input.authorOperationId !== undefined && !isAuthorOperationId(input.authorOperationId)) throw new Error('世界地图采纳意图的作者操作标识无效。')
+  if (input.authorOperationId !== undefined && !isAuthorOperationId(input.authorOperationId)) throw new SfProjectCopyError('/source_eca1af9c8c86ff924ea40394', '世界地图采纳意图的作者操作标识无效。')
   if (input.authorOperationId && intent?.authorOperationId && input.authorOperationId !== intent.authorOperationId) {
-    throw new Error('世界地图采纳意图与作者确认的原操作不符。')
+    throw new SfProjectCopyError('/source_6e3e80de0e255df56a7a7fc6', '世界地图采纳意图与作者确认的原操作不符。')
   }
   await input.assertCommitAuthority?.()
 
@@ -879,11 +879,11 @@ export async function rejectWorldMapConfigCandidateV1(input: {
   const { candidate } = await latestState(scope, runId)
   assertCandidateTarget(scope, input.worldGroupId, before, candidate)
   if (authority && (authority.worldNodeId !== candidate.worldNodeId || authority.candidateHash !== candidate.candidateHash)) {
-    throw new Error('世界地图候选与作者确认的目标不符。')
+    throw new SfProjectCopyError('/source_2174be4617b6d193b4dcfb9d', '世界地图候选与作者确认的目标不符。')
   }
   return withAgentRunMutationLockV1(runId, () => db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents), async transaction => {
     let current = await readVerifiedAgentRunInTransactionV1(scope, runId)
-    if (current.projection.lastSequence !== before.projection.lastSequence) throw new Error('世界地图候选的原运行已推进。')
+    if (current.projection.lastSequence !== before.projection.lastSequence) throw new SfProjectCopyError('/source_b5a5f80d4070c65087e87933', '世界地图候选的原运行已推进。')
     if (authority) await Dexie.waitFor(authority.assertMayCommit(transaction))
     const step = current.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]
     if (current.projection.state === 'awaiting_confirmation') {
@@ -930,7 +930,7 @@ function assertWorldMapRecoveryRun(snapshot: AgentRunSnapshotV1, target: WorldMa
   if (!contractTargetsWorldNode(snapshot.run.contractJson, target.worldNodeId)
     || !sameWorldGroup(snapshot.run.worldGroupId, target.worldGroupId)
     || !snapshot.contract.executionBindings?.some(binding => binding.skillId === 'world-origin.map-config')) {
-    throw new Error('世界地图运行与当前地图或世界组不一致。')
+    throw new SfProjectCopyError('/source_95943c1ddf188b50f7cdef7f', '世界地图运行与当前地图或世界组不一致。')
   }
 }
 
@@ -946,21 +946,21 @@ export async function applyWorldMapConfigRecoveryV1(input: WorldMapRecoveryTarge
     return db.transaction('rw', scopeTransactionTables(db.worldNodes, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(scope, runId)
       assertWorldMapRecoveryRun(snapshot, input)
-      if (snapshot.projection.lastSequence !== input.expectedLastSequence) throw new Error('世界地图运行已推进。')
+      if (snapshot.projection.lastSequence !== input.expectedLastSequence) throw new SfProjectCopyError('/source_1ad3035c7fb87c1defe79270', '世界地图运行已推进。')
       await Dexie.waitFor(input.assertMayCommit(transaction))
       let restored: AgentRunSnapshotV1
       if (change.action === 'restore-candidate') {
         const step = snapshot.projection.steps[WORLD_MAP_CONFIG_STEP_ID_V1]
         if (!saved || !verified || saved.intent || snapshot.projection.state !== 'running' || step?.status !== 'running'
           || step.candidateHash || saved.candidate.worldNodeId !== input.worldNodeId || saved.candidate.candidateHash !== change.candidateHash) {
-          throw new Error('世界地图候选无法从原检查点恢复。')
+          throw new SfProjectCopyError('/source_1f79fdc5becb248faeb2edb0', '世界地图候选无法从原检查点恢复。')
         }
         assertCandidateTarget(scope, input.worldGroupId, snapshot, saved.candidate)
         const latest = await db.agentRunCheckpoints.where('[runId+throughSequence]').between(
           [runId, Dexie.minKey], [runId, Dexie.maxKey], true, true,
         ).last()
         if (!latest || latest.id !== verified.checkpoint.id || canonicalStringify(latest) !== canonicalStringify(verified.checkpoint)) {
-          throw new Error('世界地图检查点已更新。')
+          throw new SfProjectCopyError('/source_197035ce098cfb679960dc5f', '世界地图检查点已更新。')
         }
         restored = await appendMapRunEventInTransaction(scope, snapshot, 'candidate.persisted', {
           stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1, candidateHash: saved.candidate.candidateHash, requiresConfirmation: true,

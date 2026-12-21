@@ -51,7 +51,7 @@ export async function consultAiTownV1(input: {
     throw new SfProjectCopyError("/source_762e1f5014831a44f5c8752a", "请填写问题");
   await prepareProjectCopyLocale(locale);
   const initial = await readAiTownDraft(input.scope);
-  if (input.authority && initial.revision !== input.authority.expectedRevision) throw Error("小镇会谈的原方案已变化");
+  if (input.authority && initial.revision !== input.authority.expectedRevision) throw new SfProjectCopyError('/source_a73b822c01ab27c275d05ea6', "小镇会谈的原方案已变化");
   const skill = getAgentSkillV1("ai-town.consult.v1");
   const assembled = await assembleContext({
     locale,

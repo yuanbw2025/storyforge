@@ -5,7 +5,7 @@
 
 The latest public stable package remains [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), published at 2026-12-02T02:38:38Z from fixed source `b1fec6612a89024f98e651168248e5e108d8607d`. v4.0.13 remains in preparation without a new official publication date. Six languages, length guidance, node recovery, database startup and model notices belong to later mainline changes. Check the [changelog](/en/updates/changelog), rather than assuming the old package contains them.
 
-At mainline `46f6f89c`, the database remains v22 and full backups v20. Save edits and retain a complete backup from the original environment before upgrading. Do not open a newer database directly in an older application. The startup fix does not downgrade databases or change work identity, import/export or author adoption.
+At mainline `f3f1bde0`, the database remains v22 and full backups v20. Save edits and retain a complete backup from the original environment before upgrading. Do not open a newer database directly in an older application. The startup fix does not downgrade databases or change work identity, import/export or author adoption.
 
 ## <span id="_2026-12-15-·-mcp-mainline-and-database-v22" class="project-doc-anchor" aria-hidden="true"></span>2026-12-15 · MCP mainline and database v22 {#_2026-12-15-·-mcp主干与数据库v22}
 

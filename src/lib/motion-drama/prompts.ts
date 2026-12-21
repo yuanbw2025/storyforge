@@ -158,7 +158,7 @@ async function editMotionDramaPromptV1(input: MotionPromptSlotV1, instruction: s
     ])
     if (instruction === null && !existing?.id) return null
     if (!production?.id || production.projectId !== scope.projectId || production.worldId !== scope.worldId) throw new MotionMessageErrorV1('msg_3f35e32d49')
-    if (input.expectedProductionRevision != null && production.revision !== input.expectedProductionRevision) throw Error('[motion-drama-prompt] 漫剧生产内容已经变化')
+    if (input.expectedProductionRevision != null && production.revision !== input.expectedProductionRevision) throw new SfProjectCopyError('/source_a1ebc7734cf98fba56f567c2', '[motion-drama-prompt] 漫剧生产内容已经变化')
     await input.assertBeforeChange?.(transaction)
     const now = Date.now()
     let saved: MotionDramaPromptOverrideV1 | null = null

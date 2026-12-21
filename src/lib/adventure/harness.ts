@@ -262,7 +262,7 @@ async function findPersistedCandidateRuntimeEventV1(
     if (!exact) return null
     if (candidate.kind !== 'adventure-intent-candidate' || exact.type !== 'adventure.action.committed' ||
       exact.baseSequence !== candidate.baseSequence || exact.baseStateHash !== candidate.stateHash ||
-      parseEventPayload(exact).actionKey !== candidate.actionKey) fail('原生行动回执与候选绑定不一致')
+      parseEventPayload(exact).actionKey !== candidate.actionKey) fail(new SfProjectCopyText('/source_110c8999a85e73151e221d15', '原生行动回执与候选绑定不一致'))
     return exact
   }
   if (exact) return eventCommitsNarrativeChoiceV1(exact, choiceKey) ? exact : null
@@ -416,7 +416,7 @@ export async function generateAdventureRuntimeCandidateV1(input: {
     scope: input.scope, productRuntimeSessionId: input.productRuntimeSessionId,
   })
   if (input.expectedSaveHead && (input.expectedSaveHead.sequence !== boundary.scope.runtime.baseSequence ||
-    input.expectedSaveHead.stateHash !== boundary.scope.runtime.stateHash)) fail('作者确认的存档头已变化')
+    input.expectedSaveHead.stateHash !== boundary.scope.runtime.stateHash)) fail(new SfProjectCopyText('/source_d5d84bf5d20916de1bc77587', '作者确认的存档头已变化'))
   if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0",'缺少 AI 配置'))
   const runtimeBindingHash = await hashCanonicalValue({
     executionBinding: createAgentSkillExecutionBindingV1(skill),
@@ -617,7 +617,7 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
   if (input.expectedProductRuntimeSessionId != null
     && candidate.productRuntimeSessionId !== input.expectedProductRuntimeSessionId) fail(new SfProjectCopyText("/source_5a8af6d44fac562977c8ddb1",'候选不属于当前存档'))
   if (input.expectedCandidate && (candidate.candidateHash !== input.expectedCandidate.hash ||
-    snapshot.projection.lastSequence !== input.expectedCandidate.lastSequence)) fail('作者确认的运行候选已变化')
+    snapshot.projection.lastSequence !== input.expectedCandidate.lastSequence)) fail(new SfProjectCopyText('/source_23c9672b1f41a36b20354c38', '作者确认的运行候选已变化'))
   if (input.authority) await input.authority.assertRunCommit()
   const intentBinding = candidate.kind === 'adventure-intent-candidate'
     ? await resolveIntentRuntimeBindingV1(candidate)
@@ -661,7 +661,7 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
   if (!adopted) {
     if (input.authority) {
       const through = event ? await readAdventureCommandThroughSequenceV1(event) : candidate.baseSequence
-      if (version.sequence !== through || (!event && version.stateHash !== candidate.stateHash)) fail('存档已超过候选采用事件的准确边界')
+      if (version.sequence !== through || (!event && version.stateHash !== candidate.stateHash)) fail(new SfProjectCopyText('/source_663bebaf0b9bdfc30e5e7785', '存档已超过候选采用事件的准确边界'))
     }
     const adoptionHash = await hashCanonicalValue({
       candidateHash: candidate.candidateHash, commandId: candidate.commandId,
@@ -724,7 +724,7 @@ export async function cancelAdventureRuntimeRunV1(input: {
   const snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
   if (input.expectedProductRuntimeSessionId != null
     && snapshot.run.productRuntimeSessionId !== input.expectedProductRuntimeSessionId) fail(new SfProjectCopyText("/source_58d4035739828e2536afc44f",'运行不属于当前存档'))
-  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) fail('作者确认的运行序号已变化')
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) fail(new SfProjectCopyText('/source_f63d53c7349cc393fc85288b', '作者确认的运行序号已变化'))
   if (['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) return snapshot
   return append(input.scope, snapshot, 'run.cancelled', {
     reason: input.reason?.trim().slice(0, 1_000) || 'runtime-generation-cancelled',

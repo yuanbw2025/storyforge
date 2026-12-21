@@ -106,7 +106,7 @@ function readSeatSetup(body: Record<string, unknown>, mode?: OnlineRoomSeatSetup
   const { requestId, setupProof } = body;
   if (typeof requestId !== 'string' || !/^(create|join|resume)\.[a-f0-9-]{36}$/.test(requestId) ||
     (mode && !requestId.startsWith(mode + '.')) || typeof setupProof !== 'string' || !/^[a-f0-9]{64}$/.test(setupProof)) {
-    throw protocolError('房间连接审核凭据不符合协议');
+    throw protocolError(new SfProjectCopyText('/source_ce424654cae12f3afe5f0720', '房间连接审核凭据不符合协议'));
   }
   return { requestId, proof: setupProof };
 }
@@ -117,7 +117,7 @@ function readManagementReview(body: Record<string, unknown>): OnlineRoomManageme
   if (!value || !exactKeys(value, ["expectedSequence", "requestId"]) ||
     typeof value.expectedSequence !== "number" || !Number.isSafeInteger(value.expectedSequence) || value.expectedSequence < 0 ||
     !isReviewedRequestId(value.requestId)) {
-    throw protocolError("房间审核凭据不符合协议");
+    throw protocolError(new SfProjectCopyText('/source_9c3d2c3673f39d022a62c04f', "房间审核凭据不符合协议"));
   }
   return { expectedSequence: value.expectedSequence, requestId: value.requestId };
 }
@@ -320,7 +320,7 @@ export function createOnlineRoomGatewayV1(input: {
           memberId = body.gmMemberId;
         } else if (request.path === '/v1/rooms/invites/receipt') {
           if (!exactKeys(body, ['protocolVersion', 'roomId', 'memberId', 'authToken', 'requestId']) ||
-            body.protocolVersion !== 1 || !isReviewedRequestId(body.requestId)) throw protocolError('邀请回执查询字段不符合协议');
+            body.protocolVersion !== 1 || !isReviewedRequestId(body.requestId)) throw protocolError(new SfProjectCopyText('/source_c30c2df867b14986bf7b3fb2', '邀请回执查询字段不符合协议'));
           memberCredentials(body);
         } else if (request.path === "/v1/rooms/join") {
           if (
@@ -385,11 +385,11 @@ export function createOnlineRoomGatewayV1(input: {
         } else if (request.path === '/v1/rooms/session/receipt') {
           seatSetup = readSeatSetup(body);
           if (!exactKeys(body, ['protocolVersion', 'roomId', 'memberId', 'authToken', 'requestId', 'setupProof']) ||
-            body.protocolVersion !== 1 || !seatSetup) throw protocolError('房间连接回执查询字段不符合协议');
+            body.protocolVersion !== 1 || !seatSetup) throw protocolError(new SfProjectCopyText('/source_b9c58a426cca817a5b090001', '房间连接回执查询字段不符合协议'));
           memberCredentials(body);
         } else if (request.path === '/v1/rooms/commands/receipt') {
           if (!exactKeys(body, ['protocolVersion', 'roomId', 'memberId', 'authToken', 'requestId']) ||
-            body.protocolVersion !== 1 || !isReviewedRequestId(body.requestId)) throw protocolError('房间命令回执查询字段不符合协议');
+            body.protocolVersion !== 1 || !isReviewedRequestId(body.requestId)) throw protocolError(new SfProjectCopyText('/source_6d1fa9024c09696cfcebe968', '房间命令回执查询字段不符合协议'));
           memberCredentials(body);
         } else if (request.path === "/v1/rooms/commands") {
           if (

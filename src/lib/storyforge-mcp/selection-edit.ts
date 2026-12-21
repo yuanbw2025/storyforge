@@ -1,4 +1,4 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useChapterStore } from '../../stores/chapter'
@@ -45,7 +45,7 @@ export type McpSelectionEditReview = {
   instruction?: string
 }
 
-const conflict = (message = 'Review the current chapter and the original selection run before continuing.') => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment = new ProjectCopyText('/source_a895e253ab45621ea6c88257', 'Review the current chapter and the original selection run before continuing.')) => new McpActionError('conflict', message)
 const operationFingerprint = (operationId: string) => hashCanonicalValue({ selectionEditOperation: operationId })
 const active = new Map<string, { runId?: number; controller: AbortController; done: Promise<void> }>()
 const lockId = (owner: Owner, chapterId: number) => `storyforge:selection-edit:${owner.scope.workId}:${chapterId}`
@@ -97,7 +97,7 @@ export async function prepareMcpSelectionStart(owner: Owner, auth: McpAuthorizat
   await assertSelectionEditable(owner, auth)
   const { chapter } = await readMcpChapter(owner, input)
   if (active.has(lockId(owner, input.chapterId)) || (await findRuns(owner, input.chapterId, true)).length) {
-    throw conflict('Decide or recover the existing selection operation for this chapter.')
+    throw conflict(new ProjectCopyText('/source_68a03d65c737052fedfe3229', 'Decide or recover the existing selection operation for this chapter.'))
   }
   if (input.target.kind === 'chapter' && input.action !== 'deai') throw new McpActionError('invalid_input', new ProjectCopyText('/source_b659671fb8c24869f2f956cf', 'Choose a saved excerpt for this action.'))
   if (input.instruction !== undefined && !['polish', 'expand'].includes(input.action)) throw new McpActionError('invalid_input', new ProjectCopyText('/source_f64074d87089c3af1c1a34a5', 'Author guidance applies to polish and expand.'))
@@ -111,16 +111,16 @@ export async function prepareMcpSelectionStart(owner: Owner, auth: McpAuthorizat
     validateSelectionEditTargetV1(selection, action)
   } catch (error) {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Choose an exact saved excerpt.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_b3c7ec0a3fdbd13b072fc335', 'Choose an exact saved excerpt.'))
   }
   const nodes = await readOwnedRows<OutlineNode>(owner.scope, 'outlineNodes', { owner: 'work' })
   const byId = new Map(nodes.flatMap(node => node.id ? [[node.id, node] as const] : []))
   const outline = byId.get(chapter.outlineNodeId)
-  if (outline?.type !== 'chapter') throw conflict('The original editor requires its saved chapter outline.')
+  if (outline?.type !== 'chapter') throw conflict(new ProjectCopyText('/source_e692aad0cd7fd7a91ce635b3', 'The original editor requires its saved chapter outline.'))
   const worldGroupId = owner.project.enableMultiWorld ? resolveCanonicalOutlineAncestry(chapter.outlineNodeId, byId).worldGroupId : null
   const category: ModelCategory = input.action === 'deai' ? 'chapter.deai' : 'chapter.toolbar'
   const config = useAIConfigStore.getState().config
-  if (!isAIConfigReady(resolveRequestConfig(config, { category, projectId: owner.scope.projectId }).config)) throw conflict('Configure a model for this selection operation in StoryForge.')
+  if (!isAIConfigReady(resolveRequestConfig(config, { category, projectId: owner.scope.projectId }).config)) throw conflict(new ProjectCopyText('/source_9c2c1f0e6993de1b575a4947', 'Configure a model for this selection operation in StoryForge.'))
   if (!usePromptStore.getState().loaded) await usePromptStore.getState().init()
   const prompt = await promptSelectionEditEvidenceV1(action, selection.text, instruction)
   const review: McpSelectionEditReview = { action, title: outline.title, chapterId: input.chapterId,
@@ -141,15 +141,15 @@ export async function startMcpSelectionEdit(owner: Owner, auth: McpAuthorization
   const key = lockId(owner, input.chapterId)
   const execute = async () => {
     const plan = await prepareMcpSelectionStart(owner, auth, input)
-    if (plan.hash !== expected) throw conflict('The saved selection or prompt changed during author review.')
+    if (plan.hash !== expected) throw conflict(new ProjectCopyText('/source_74c3bd46c7276065dfe8de39', 'The saved selection or prompt changed during author review.'))
     const config = useAIConfigStore.getState().config
     const resolution = resolveRequestConfig(config, { category: plan.category, projectId: owner.scope.projectId })
-    if (model?.category !== plan.category || await hashMcpModelConfig(resolution.config) !== model.hash) throw conflict('Confirm the current model for this selection.')
+    if (model?.category !== plan.category || await hashMcpModelConfig(resolution.config) !== model.hash) throw conflict(new ProjectCopyText('/source_1bd217a99c2f5b9956ed4f48', 'Confirm the current model for this selection.'))
     const authority = outlineMcpAuthority(auth)
     const beforeDispatch = async () => {
       await assertMcpModelUnchanged(model)
       const latest = await promptSelectionEditEvidenceV1(plan.action, plan.selection.text, plan.instruction)
-      if (latest.promptHash !== plan.prompt.promptHash || latest.promptTemplateHash !== plan.prompt.promptTemplateHash) throw conflict('The selection prompt changed during author review.')
+      if (latest.promptHash !== plan.prompt.promptHash || latest.promptTemplateHash !== plan.prompt.promptTemplateHash) throw conflict(new ProjectCopyText('/source_f51d23dc84dcaedf046fd136', 'The selection prompt changed during author review.'))
       await assertSelectionEditable(owner, auth)
     }
     let finish!: () => void
@@ -173,7 +173,7 @@ export async function startMcpSelectionEdit(owner: Owner, auth: McpAuthorization
     } finally { active.delete(key); finish() }
   }
   return typeof navigator === 'undefined' || !navigator.locks ? execute() : navigator.locks.request(key, { ifAvailable: true }, lock => {
-    if (!lock) throw conflict('Decide or recover the existing selection operation for this chapter.')
+    if (!lock) throw conflict(new ProjectCopyText('/source_68a03d65c737052fedfe3229', 'Decide or recover the existing selection operation for this chapter.'))
     return execute()
   })
 }
@@ -200,14 +200,14 @@ export async function prepareMcpSelectionChange(owner: Owner, auth: McpAuthoriza
   const current = active.get(lockId(owner, input.chapterId))
   const review: McpSelectionEditReview = { action: decision.kind, title: run.chapter.title, chapterId: input.chapterId, range: view.range ?? undefined }
   if (decision.kind === 'stop') {
-    if (current?.runId !== input.runId || current.controller.signal.aborted) throw conflict('The original request is no longer active in this window.')
+    if (current?.runId !== input.runId || current.controller.signal.aborted) throw conflict(new ProjectCopyText('/source_bd59b5fade94fd678c73fafc', 'The original request is no longer active in this window.'))
     return { run, review }
   }
-  if (current) throw conflict('Stop or wait for the active native request first.')
+  if (current) throw conflict(new ProjectCopyText('/source_164723dbfa697bc189553b98', 'Stop or wait for the active native request first.'))
   if (decision.kind === 'abandon') {
     if (!['running', 'paused', 'awaiting_confirmation'].includes(view.state) || view.decision === 'adopt') throw conflict()
   } else if (decision.kind === 'recover') {
-    if (!view.checkpointNeedsRecovery) throw conflict('The original run has no unpublished candidate checkpoint.')
+    if (!view.checkpointNeedsRecovery) throw conflict(new ProjectCopyText('/source_197c029f5e5c31dc6702fbed', 'The original run has no unpublished candidate checkpoint.'))
   } else {
     if (!('candidateHash' in decision) || candidate?.candidateHash !== decision.candidateHash) throw conflict()
     const recoveringDecision = ['adopt', 'acknowledge'].includes(decision.kind) && view.decision === 'adopt' && ['running', 'verifying'].includes(view.state)
@@ -215,7 +215,7 @@ export async function prepareMcpSelectionChange(owner: Owner, auth: McpAuthoriza
     if (candidate.mode === 'check' ? decision.kind !== 'acknowledge' : decision.kind === 'acknowledge') throw conflict()
     if (decision.kind !== 'reject') {
       const savedHash = await sha256Text(run.chapter.content)
-      if (candidate.sourceContentHash !== savedHash && !(recoveringDecision && savedHash === candidate.expectedContentHash)) throw conflict('The saved manuscript changed since this selection was frozen.')
+      if (candidate.sourceContentHash !== savedHash && !(recoveringDecision && savedHash === candidate.expectedContentHash)) throw conflict(new ProjectCopyText('/source_718d6fd4b447912a1a6fced0', 'The saved manuscript changed since this selection was frozen.'))
     }
     review.source = candidate.selectedText
     review.proposed = candidate.outputText
@@ -248,7 +248,7 @@ export async function changeMcpSelectionEdit(owner: Owner, auth: McpAuthorizatio
       await running.done
       const settled = await requireRun(owner, input.chapterId, input.runId)
       if (settled.candidate || ['completed', 'failed', 'cancelled'].includes(settled.snapshot.projection.state)) {
-        throw conflict('The original request had already settled. Review its saved result.')
+        throw conflict(new ProjectCopyText('/source_28f440b5b9bdd1521727e000', 'The original request had already settled. Review its saved result.'))
       }
       await abandonSelectionEditRunV1(original)
       break

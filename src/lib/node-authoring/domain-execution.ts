@@ -1148,12 +1148,12 @@ export async function adoptDetailAuthoringCandidateV1(input: { scope: WorkspaceS
       async record(adopted) {
         const id = adopted.written[0]?.id
         if (id == null || adopted.written.length !== 1 || adopted.skipped.length || adopted.fkErrors.length || adopted.typeErrors.length || adopted.unknown.length) {
-          throw new Error('原生细纲候选未能完整写入。')
+          throw new SfProjectCopyError('/source_fbacc0229a0ecb8c9ba03628', '原生细纲候选未能完整写入。')
         }
         const row = await transaction.table<DetailedOutline, number>(db.detailedOutlines.name).get(id)
         if (!row || row.outlineNodeId !== outlineNodeId || row.lastUsedSummary !== current.summary
           || !await assertWorkContentRevisionRowInTransactionV1(transaction, scope, db.detailedOutlines.name, row, { owner: 'work' })) {
-          throw new Error('未能回读原章纲下的细纲。')
+          throw new SfProjectCopyError('/source_40e442444e259e8dca8d4303', '未能回读原章纲下的细纲。')
         }
         await authority?.record(row, previous ? previous.id : undefined, adopted, transaction)
         adoptedResult = adopted

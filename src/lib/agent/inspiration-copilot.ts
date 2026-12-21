@@ -230,7 +230,7 @@ export async function adoptRestoredInspirationCandidateV1(input: { scope: Worksp
   mode: InspirationResultMode; selectedFragmentIds: string[]; draft: string; transaction?: Transaction }) {
   const { scope, snapshot, mode, selectedFragmentIds, transaction } = input
   const result = parseInspirationCandidateDraft(input.draft, mode)
-  if (!hasInspirationCandidateMaterialV1(result, mode)) throw new Error('候选没有可用的灵感内容。')
+  if (!hasInspirationCandidateMaterialV1(result, mode)) throw new SfProjectCopyError('/source_64eebd1158fd275c648fa8e4', '候选没有可用的灵感内容。')
   const version = { mode, parentVersionId: latestInspirationVersion(parseInspirationVersions(snapshot.versions), mode)?.id ?? null,
     fragmentIds: selectedFragmentIds, result }
   if (transaction) return saveInspirationVersionInTransactionV1(scope, version, transaction, current => {

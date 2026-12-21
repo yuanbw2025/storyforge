@@ -1,3 +1,4 @@
+import type { ProjectCopyFragment } from '../../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../../scripts/storyforge-mcp/catalog.mjs'
 import type { McpAccountReview } from '../account'
 import type { McpClientUpdateReview } from '../client-update'
@@ -162,7 +163,10 @@ type DocumentConsent = {
   characterMatches?: { id: number; name: string }[]
   cleanup?: { logCount: number; originalBytes: number | null }
 }
-type AuthorTextFieldConsent = { label: string; value?: string; proposed?: string; remove?: true; currentView?: true }
+// Only the local approval view consumes these fields. Original author strings
+// are never interpreted as translation keys or classified by their content.
+type ConsentText = string | ProjectCopyFragment
+type AuthorTextFieldConsent = { label: ConsentText; value?: ConsentText; proposed?: ConsentText; remove?: true; currentView?: true }
 type EntityRenameConsent = {
   target: McpToolArguments['storyforge_work_entity_rename_preview']['entity']
   workTitle: string

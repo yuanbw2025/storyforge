@@ -191,7 +191,7 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
   if (!input.instruction.trim()) fail(new ProjectCopyText('/source_4ca9785928b46c0d71730019', '请提供不超过 4000 字的抽取要求'))
   await prepareProjectCopyLocale(locale)
   const prepared = await prepareNarrativeCandidateV1({ ...input, locale })
-  if (input.expectedBaselineHash && input.expectedBaselineHash !== prepared.baselineHash) fail('叙事注释来源已变化，请重新确认')
+  if (input.expectedBaselineHash && input.expectedBaselineHash !== prepared.baselineHash) fail(new ProjectCopyText('/source_6dddaa0e2cf8b2be8af40f05', '叙事注释来源已变化，请重新确认'))
   const config = input.aiConfig ? resolveRequestConfig(input.aiConfig, { category: 'canon.narrative.extract' }).config : null
   if (input.aiConfig?.provider === 'codex' && config?.provider !== 'codex') fail(new ProjectCopyText('/source_17f7a900b0adfd23a448b077', '本次已选择 Codex 订阅通道，任务路由不能改用其他提供商'))
   const model = config ? { provider: config.provider, model: config.model } : input.modelIdentity ?? { provider: 'fixture', model: 'injected-test' }

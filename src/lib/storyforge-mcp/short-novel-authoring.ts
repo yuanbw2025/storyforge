@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -121,7 +122,7 @@ async function inspectAuthoring(owner: Owner, args: Read | Write) {
     try { prepared = prepareChange(owner, change, source) }
     catch (error) {
       if (error instanceof McpActionError) throw error
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid short-novel authoring form.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_150ca4d7442f69f56864e024', 'Invalid short-novel authoring form.'))
     }
   }
   const detail = { ...data, ...(Object.keys(drafts).length && { authorDrafts: drafts }), ...(prepared && { proposed: prepared.proposed }) }
@@ -144,7 +145,7 @@ export async function recoverMcpShortNovelAuthoring(owner: Owner, operationId: s
 
 export async function writeMcpShortNovelAuthoring(owner: Owner, auth: McpAuthorization, args: Write, operationId: string, approvedHash: string) {
   if ((await prepareMcpShortNovelAuthoring(owner, args)).reviewHash !== approvedHash) throw staleAuthoring()
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '短篇创作修改前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_4abe434a5e788d8bd3063198'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await db.transaction('rw', [...authoringTables(), db.snapshots], async transaction => {
     guardMcpTransaction(auth, transaction)

@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { FrozenRuntimeMediaAssetV2 } from '../types'
 import type { AvgAuthorWorkspaceV1 } from './author-workspace-contract'
 
@@ -28,7 +29,7 @@ export function addAvgAuthorWorkspaceMediaV1(workspace: AvgAuthorWorkspaceV1, as
   const { stage, reading } = workspace.presentation
   if (placement?.kind === 'replace') {
     const prior = stage.assets.find(row => row.assetKey === placement.assetKey && row.kind === asset.kind)
-    if (!prior) throw new Error('请选择用途相同的已选素材')
+    if (!prior) throw new ProjectCopyError('/source_68f4c80cae61d579b1079304', '请选择用途相同的已选素材')
     stage.assets = stage.assets.map(row => row.assetKey === prior.assetKey ? asset : row)
     discardRetainedMediaSource(workspace, prior.assetKey)
     for (const cue of stage.cues) if (cue.assetKey === prior.assetKey) cue.assetKey = asset.assetKey

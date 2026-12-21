@@ -1201,7 +1201,7 @@ async function applyCommand(input: {
     if (!prepared || production.productType !== 'ttrpg') reject('invalid-state-transition', new SfProjectCopyText("/source_3e3758e917f86538c7df5965",'缺少准确原回答的受核对记账准备'))
     const build = await currentBuild(production)
     if (input.approvedBlockerBuild && canonicalProductProductionJsonV2(build) !== canonicalProductProductionJsonV2(input.approvedBlockerBuild)) {
-      reject('production-state-conflict', '已审阅的失败任务或原请求证据已变化，请重新核对')
+      reject('production-state-conflict', new SfProjectCopyText('/source_3121b50c6e96a82176ebcdb8', '已审阅的失败任务或原请求证据已变化，请重新核对'))
     }
     try { await assertProductProductionOriginalBookingCurrentV1(prepared, production, build) }
     catch { reject('production-state-conflict', new SfProjectCopyText("/source_0e58cad817a3d05fbef2f72a",'原回答、费用或作品状态已经变化，请重新核对')) }
@@ -2307,7 +2307,7 @@ async function applyCommand(input: {
   if (command.type === 'resolve-blocker') {
     const build = await currentBuild(production)
     if (input.approvedBlockerBuild && canonicalProductProductionJsonV2(build) !== canonicalProductProductionJsonV2(input.approvedBlockerBuild)) {
-      reject('production-state-conflict', '已审阅的失败任务或原请求证据已变化，请重新核对')
+      reject('production-state-conflict', new SfProjectCopyText('/source_3121b50c6e96a82176ebcdb8', '已审阅的失败任务或原请求证据已变化，请重新核对'))
     }
     const originalAuthorSource = input.preparedOriginalAuthorSource
     if (command.resolution.originalResponseSource && !originalAuthorSource) reject('invalid-state-transition', new SfProjectCopyText("/source_b17bd4601ede24209dc6cbb1",'原回答来源缺少准确作者核对准备'))
@@ -4033,7 +4033,7 @@ export async function executeProductProductionCommand(input: {
     if (input.approvedPausedBuild
       && (canonicalProductProductionJsonV2(before) !== canonicalProductProductionJsonV2(input.approvedPausedBuild.before)
         || canonicalProductProductionJsonV2(after) !== canonicalProductProductionJsonV2(input.approvedPausedBuild.after))) {
-      reject('production-state-conflict', '暂停恢复证据已变化，请重新核对')
+      reject('production-state-conflict', new SfProjectCopyText('/source_7327eccba7fc2b6d2339d172', '暂停恢复证据已变化，请重新核对'))
     }
     preparedPausedBuild = { before, after, runs }
     if (production.productType === 'text-open-world' && after.resumeState === 'recovery-required'

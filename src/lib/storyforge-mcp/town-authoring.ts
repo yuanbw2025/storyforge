@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { readMcpAuthorWorld } from './author-worlds'
 import type { Transaction } from 'dexie'
@@ -112,7 +113,7 @@ export async function recoverMcpTownDraftChange(owner: Owner, operationId: strin
 export async function prepareMcpTownDraftCommit(owner: Owner, auth: McpAuthorization, baseline: Summary, operationId: string, changedRecords: number,
   options?: { source?: Awaited<ReturnType<typeof prepareWorldSourcePurposeCasV1>>; candidate?: SnapshotAuthorEditReceiptV1['townConsultCandidate'] }) {
   const { source, candidate } = options ?? {}
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存 AI 小镇方案前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_ff42aa178297b31aec10dde8'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: AiTownDraftCommitAuthorityV1 = {
     tables: [db.snapshots, db.worldReleases, ...(source ? worldSourcePurposeTransactionTablesV1() : [])],

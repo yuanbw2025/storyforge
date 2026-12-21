@@ -94,7 +94,7 @@ export async function applyChatMessageEditV1(input: {scope: WorkspaceScope; sess
       messageId: approval ? 'mcp:' + approval.commandId : `message:edit:${crypto.randomUUID()}`, text: input.text, audienceKeys: draft.audienceKeys}, approval?.assertMayCommit)
   }
   const fresh = approval && await readProductRuntimeStateVersion(input.sessionId)
-  if (fresh && fresh.sequence !== saved.sequence) throw new Error('改写草稿已变化，请重新确认。')
+  if (fresh && fresh.sequence !== saved.sequence) throw new SfProjectCopyError('/source_f42bd12ac03e4f84b0c7ace5', '改写草稿已变化，请重新确认。')
   const candidate = await generateInteractionRuntimeCandidateV1({instructionLocale, scope: input.scope, productRuntimeSessionId: input.sessionId, participantKey: draft.actorKey,
     narrativeEditSequence: saved.sequence,
     ...(fresh && {expectedSaveHead: {sequence: fresh.sequence, stateHash: fresh.stateHash}, assertModelDispatchAuthority: approval?.assertModelDispatchAuthority}),

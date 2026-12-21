@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { HeldItemProjection } from '../consistency/held-items'
 import { checkHeldItemAcquisition } from '../consistency/held-items'
 import { countWords, htmlToPlainText } from '../utils/html'
@@ -33,7 +34,7 @@ export async function saveComparePolishDraft(
   args: ComparePolishSaveArgs,
 ): Promise<ComparePolishSaveResult> {
   const plainText = htmlToPlainText(args.draftHtml)
-  if (!plainText.trim()) throw new Error('对照润色稿不能为空。')
+  if (!plainText.trim()) throw new ProjectCopyError('/source_8b979457e404e8efc151b260', '对照润色稿不能为空。')
   const wordCount = countWords(plainText)
   const patch = { content: args.draftHtml, wordCount }
   const label = `对照润色前 · ${args.chapterTitle}`

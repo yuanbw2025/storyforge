@@ -105,7 +105,7 @@ async function updateFolderHandles(
       tx.oncomplete = () => { signal?.removeEventListener('abort', stop); resolve() }
       tx.onabort = () => {
         signal?.removeEventListener('abort', stop)
-        reject(signal?.reason ?? failure ?? tx.error ?? new Error('Folder binding aborted.'))
+        reject(signal?.reason ?? failure ?? tx.error ?? new SfProjectCopyError('/source_3d344709d0a7030ee180f68f', 'Folder binding aborted.'))
       }
       signal?.addEventListener('abort', stop, { once: true })
       if (restoration) {

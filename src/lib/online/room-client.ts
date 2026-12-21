@@ -139,7 +139,7 @@ export class OnlineRoomClientV1 {
       input.assertMaySend?.();
       const requestId = input.requestId ?? `request.${crypto.randomUUID()}`;
       if (input.expectedSequence !== undefined && input.expectedSequence !== this.cursor) {
-        throw new OnlineRoomCommandRejectedErrorV1(requestId, "stale_cursor", "房间已推进，请复核当前游标再提交。", null);
+        throw new OnlineRoomCommandRejectedErrorV1(requestId, "stale_cursor", new SfForwardedCopy('/source_ee2129a1c15500bbd955d81a', "房间已推进，请复核当前游标再提交。"), null);
       }
       if (this.pending.some((item) => item.command.requestId === requestId)) {
         throw new SfProjectCopyError("/source_a6447148e4241ddf13d15a72", `[online-client:request_conflict] requestId 已在本地 outbox 中`);
@@ -233,7 +233,7 @@ export class OnlineRoomClientV1 {
           structuredClone(pending.command),
         );
         if (receipt.requestId !== pending.command.requestId || receipt.acceptedSequence !== receipt.event.sequence) {
-          throw new Error("[online-client:receipt_mismatch] 房间回执与原请求不匹配");
+          throw new SfProjectCopyError('/source_34ad95daf528afc9618848d0', "[online-client:receipt_mismatch] 房间回执与原请求不匹配");
         }
         accepted = true;
         this.receipts.set(receipt.requestId, structuredClone(receipt));

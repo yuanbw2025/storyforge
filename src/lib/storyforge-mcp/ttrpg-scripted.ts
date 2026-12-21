@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -67,7 +67,7 @@ export type ScriptedTableWitness = Pick<Change, 'baseSequence' | 'baseStateHash'
 }
 
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_ba8403115273da3349c30964', 'Read the current scripted tabletop revision and its permitted options again.'))
-const invalid = (message: string) => new McpActionError('invalid_input', message)
+const invalid = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const isHuman = (row: Seat) => row.controller === 'human' || row.controller === 'hybrid'
 const seatSummary = (row: Seat) => ({ seatKey: row.seatKey, viewerKey: row.viewerKey, role: row.role === 'gm' ? 'host' : row.role,
   actorKey: row.actorKey, controller: row.controller, assignmentState: row.assignmentState, activation: row.activation, revision: row.revision })
@@ -202,7 +202,7 @@ function reviewSeatSettings(table: Table, seat: Seat | undefined, change: Config
   const { settings } = change
   if (!ownSeat && (settings.assignmentState === 'claimed' || settings.substitutionPolicy && settings.substitutionPolicy !== 'never'
     || Object.keys(settings.consent ?? {}).some(key => key !== 'aiIdentityDisclosed'))) {
-    throw invalid('A human must confirm their own consent or seat claim.')
+    throw invalid(new ProjectCopyText('/source_fe369bc34df7957249d72324', 'A human must confirm their own consent or seat claim.'))
   }
   const requester = seat ?? table.rows.find(row => row.role === 'gm')
   if (!requester) throw mcpUnavailable()
@@ -286,7 +286,7 @@ function scriptedEffectCommand(table: Table, seat: Seat, change: EffectChange, c
       applyTtrpgEffectPlanToRuntimeV2({ ...nativePreview, plan })
     }
   } catch {
-    throw invalid('The selected effects do not form a legal native plan at this tabletop revision.')
+    throw invalid(new ProjectCopyText('/source_7df20b172f8de75c7c8634e2', 'The selected effects do not form a legal native plan at this tabletop revision.'))
   }
   return { detail: `#${action.eventSequence} · ${table.characterNames.get(ownerActorKey) ?? ownerActorKey} · ${action.actionKey}`,
     text: JSON.stringify({ reason: plan.reason, audience: plan.audience, effects: plan.effects }, null, 2),
@@ -494,7 +494,7 @@ function characterBuildCommand(table: Table, change: CharacterBuild, seat?: Seat
     const value = change.attributes[rule.key]
     return !Number.isInteger(value) || value < rule.minimum || value > rule.maximum
   }) || Object.values(change.attributes).reduce((sum, value) => sum + value, 0) !== current.budget) {
-    throw invalid('Use the frozen character attribute limits and exact starting budget.')
+    throw invalid(new ProjectCopyText('/source_2847f68c5805534c94ec0206', 'Use the frozen character attribute limits and exact starting budget.'))
   }
   return { detail: `${current.name} · ${current.budget} 点`, text: JSON.stringify({ name: change.name, description: change.description,
     attributes: change.attributes, identity: change.identity }, null, 2),
@@ -566,7 +566,7 @@ function playerCommand(table: Table, seat: Seat, change: PlayChange) {
       const pending = view.pendingHumanResponses.find(item => item.actorKey === seat.actorKey && item.actionReceiptKey === change.actionReceiptKey
         && item.actionSequence === change.actionSequence)
       if (seat.role !== 'player' || !pending) throw mcpUnavailable()
-      if (change.response !== 'decline' && !change.text) throw invalid('Provide the reviewed response text.')
+      if (change.response !== 'decline' && !change.text) throw invalid(new ProjectCopyText('/source_5468bfe1d810421c71926222', 'Provide the reviewed response text.'))
       return { detail: `#${change.actionSequence}`, audience: change.audience, text: change.response === 'decline' ? undefined : change.text,
         run: (envelope: FormalTtrpgCommandEnvelope) => recordTtrpgHumanResponseV2({ ...envelope, ...pending, kind: change.response,
           text: change.text, audience: change.audience, viewerKey: seat.viewerKey }) }
@@ -584,7 +584,7 @@ function playerCommand(table: Table, seat: Seat, change: PlayChange) {
     }
     case 'safety': {
       if (change.status === table.product.safety.status) throw changed()
-      if (change.status === 'paused' && !change.reason) throw invalid('Give the reason for pausing this tabletop.')
+      if (change.status === 'paused' && !change.reason) throw invalid(new ProjectCopyText('/source_f6d3b92baeaf2b40bf7588be', 'Give the reason for pausing this tabletop.'))
       return { detail: change.status, text: change.reason,
         run: (envelope: FormalTtrpgCommandEnvelope) => changeTtrpgSafetyStatus({ ...envelope, status: change.status, reason: change.reason,
           changedBy: seat.actorKey ?? seat.viewerKey, viewerKey: seat.viewerKey }) }

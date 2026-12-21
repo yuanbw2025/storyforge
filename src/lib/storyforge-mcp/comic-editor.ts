@@ -1,4 +1,5 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
 import { adaptationBriefTransactionTablesV1, inspectAdaptationFreshness } from '../adaptation/source-manifest'
@@ -29,7 +30,7 @@ type Edit = Basis & { change: ComicEditorChangeV1 }
 type Group = { page: ComicPage; panels: ComicPanel[] }
 type Root = Extract<AdaptationProject, { medium: 'comic' }> & { id: number }
 
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function editorTables() {
   return scopeTransactionTables(...adaptationBriefTransactionTablesV1(), db.comicPages, db.comicPanels, db.comicMediaAssets,
@@ -41,7 +42,7 @@ async function readRoot(owner: Owner, input: Basis, transaction: Transaction) {
   const root = await readMcpAdaptationRoot(owner, transaction)
   if (root.medium !== 'comic') throw mcpUnavailable()
   if (root.revision !== input.adaptationRevision || root.activeSourceManifestHash !== input.manifestHash) {
-    throw conflict('Read the current comic status and frozen source before editing its pages.')
+    throw conflict(new ProjectCopyText('/source_a7927959f271146d9bc150f6', 'Read the current comic status and frozen source before editing its pages.'))
   }
   return root
 }
@@ -70,7 +71,7 @@ async function listPages(owner: Owner, root: Root, transaction: Transaction, pag
 function requirePage(groups: readonly Group[], ref: ComicPageEditorReferenceV1) {
   const group = groups.find(row => row.page.id === ref.pageId)
   if (!group) throw mcpUnavailable()
-  if (group.page.revision !== ref.revision) throw conflict('The comic page changed. Read its current revision before continuing.')
+  if (group.page.revision !== ref.revision) throw conflict(new ProjectCopyText('/source_884d003cb963ebf9e00a2e7d', 'The comic page changed. Read its current revision before continuing.'))
   return group
 }
 
@@ -78,7 +79,7 @@ function requirePanel(groups: readonly Group[], ref: ComicPanelEditorReferenceV1
   for (const group of groups) {
     const panel = group.panels.find(row => row.id === ref.panelId)
     if (!panel) continue
-    if (panel.revision !== ref.revision) throw conflict('The comic panel changed. Read its current revision before continuing.')
+    if (panel.revision !== ref.revision) throw conflict(new ProjectCopyText('/source_266703f56e54316cd363f265', 'The comic panel changed. Read its current revision before continuing.'))
     return { group, panel }
   }
   throw mcpUnavailable()
@@ -128,13 +129,13 @@ export async function prepareMcpComicPageRead(owner: Owner, input: Read) {
 
 function assertOrder(current: number[], ordered: number[]) {
   if (ordered.length !== current.length || new Set(ordered).size !== current.length || ordered.some(id => !current.includes(id))
-    || ordered.every((id, index) => id === current[index])) throw conflict('Supply all of the currently ordered items exactly once in the new order.')
+    || ordered.every((id, index) => id === current[index])) throw conflict(new ProjectCopyText('/source_a4b857298b9ce0fe642e1eba', 'Supply all of the currently ordered items exactly once in the new order.'))
 }
 
 async function collectSelection(owner: Owner, root: Root, groups: Group[], change: ComicEditorChangeV1, transaction: Transaction) {
   const stage = change.kind
   if (stage === 'create-page') {
-    if (!['producing', 'review'].includes(root.status)) throw conflict('Start the current comic production before creating a page.')
+    if (!['producing', 'review'].includes(root.status)) throw conflict(new ProjectCopyText('/source_6ec0a09bc804fb7b954fc514', 'Start the current comic production before creating a page.'))
     if (change.chapterNumber > root.targetSpec.chapterCount) throw new McpActionError('invalid_input', new ProjectCopyText('/source_8ed9c04b6d9b5a200907558c', 'The chapter exceeds the comic target settings.'))
     const unit = await transaction.table<AdaptationSourceUnit, number>(db.adaptationSourceUnits.name)
       .where('[adaptationProjectId+manifestVersion]').equals([root.id, root.activeSourceManifestVersion])
@@ -144,14 +145,14 @@ async function collectSelection(owner: Owner, root: Root, groups: Group[], chang
     return { affected: [], sourceUnitId: unit.id, source: { sourceUnitId: unit.id, sourceUnitKey: unit.sourceUnitKey, label: unit.label } }
   }
   if (stage === 'create-scaffold') {
-    if (groups.length) throw conflict('The native scaffold can only be created before the first page exists.')
+    if (groups.length) throw conflict(new ProjectCopyText('/source_c9ab6f77e70a90060f2ddfaa', 'The native scaffold can only be created before the first page exists.'))
     const lineage = [root.id, root.activeSourceManifestVersion]
     const plans = await transaction.table<ComicPagePlanV1, number>(db.comicPagePlans.name)
       .where('[adaptationProjectId+manifestVersion]').equals(lineage).sortBy('order')
     const beats = await transaction.table<ComicScriptBeatV1, number>(db.comicScriptBeats.name)
       .where('[adaptationProjectId+manifestVersion]').equals(lineage).sortBy('order')
     requireOwner(owner, [...plans, ...beats])
-    if (plans.length !== root.targetSpec.chapterCount * root.targetSpec.targetPagesPerChapter) throw conflict('Confirm the complete page plan before creating the native scaffold.')
+    if (plans.length !== root.targetSpec.chapterCount * root.targetSpec.targetPagesPerChapter) throw conflict(new ProjectCopyText('/source_e3a921d67e0e4fa906aea1a8', 'Confirm the complete page plan before creating the native scaffold.'))
     return { affected: [], source: { plans, beats } }
   }
   if (stage === 'reorder-pages') {
@@ -162,7 +163,7 @@ async function collectSelection(owner: Owner, root: Root, groups: Group[], chang
   if (stage === 'delete-page' || stage === 'apply-template' || stage === 'save-page' || stage === 'reorder-panels') {
     const group = requirePage(groups, change.page)
     if (group.page.status === 'locked' && !(stage === 'save-page' && change.patch.status === 'reviewed')) {
-      throw conflict('Unlock this comic page in the native editor before making this change.')
+      throw conflict(new ProjectCopyText('/source_0ace503d648a8fc23c7b4182', 'Unlock this comic page in the native editor before making this change.'))
     }
     if (stage === 'reorder-panels') {
       const ordered = change.ordered.map(ref => requirePanel([group], ref).panel.id!)
@@ -173,14 +174,14 @@ async function collectSelection(owner: Owner, root: Root, groups: Group[], chang
   if (stage === 'merge-panels') {
     const first = requirePanel(groups, change.first)
     const second = requirePanel([first.group], change.second)
-    if (second.panel.order !== first.panel.order + 1) throw conflict('Merge a comic panel with the next panel on its page.')
+    if (second.panel.order !== first.panel.order + 1) throw conflict(new ProjectCopyText('/source_fc343aa57ac115e2174752cc', 'Merge a comic panel with the next panel on its page.'))
     return { affected: [first.group], selectedPanel: first.panel }
   }
   const selected = requirePanel(groups, change.panel)
   if (stage === 'move-panel') {
     const target = requirePage(groups, change.target)
     if (selected.group.page.id === target.page.id || selected.group.panels.length <= 1 || target.panels.length >= 9) {
-      throw conflict('Choose another page with room for the panel and leave at least one on the original page.')
+      throw conflict(new ProjectCopyText('/source_ce56d07ed9caa5d8880f214d', 'Choose another page with room for the panel and leave at least one on the original page.'))
     }
     return { affected: [selected.group, target], selectedPanel: selected.panel, target }
   }
@@ -193,7 +194,7 @@ async function verifyLocalDrafts(owner: Owner, input: Edit, affected: Group[], t
     if (['delete-page', 'reorder-pages', 'save-page'].includes(change.kind)) {
       const summary = await readComicAuthorDraft(owner.scope, comicPageSummaryDraftKeyV1(page), transaction)
       if (summary != null && summary !== page.summary && !(change.kind === 'save-page' && summary === change.patch.summary)) {
-        throw conflict('Save the local page summary in StoryForge before changing this comic page.')
+        throw conflict(new ProjectCopyText('/source_db08ac2f15ea1a585215306c', 'Save the local page summary in StoryForge before changing this comic page.'))
       }
     }
     if (change.kind === 'save-page' || change.kind === 'reorder-pages') return
@@ -202,10 +203,10 @@ async function verifyLocalDrafts(owner: Owner, input: Edit, affected: Group[], t
       const saved = await readComicAuthorDraft(owner.scope, comicPanelDraftKeyV1(panel), transaction)
       if (saved == null) return
       let draft: unknown
-      try { draft = JSON.parse(saved) } catch { throw conflict('The current local comic panel draft needs review in StoryForge.') }
+      try { draft = JSON.parse(saved) } catch { throw conflict(new ProjectCopyText('/source_0fac1b4362c7d3fef39e7869', 'The current local comic panel draft needs review in StoryForge.')) }
       const proposal = change.kind === 'save-panel' ? { ...panel, ...change.patch } : panel
       if (canonicalStringify(panel) !== canonicalStringify(draft) && canonicalStringify(proposal) !== canonicalStringify(draft)) {
-        throw conflict('Save the local panel draft in StoryForge before changing its content or layout.')
+        throw conflict(new ProjectCopyText('/source_485bc9496eddde6ee08a6252', 'Save the local panel draft in StoryForge before changing its content or layout.'))
       }
     }))
   }))
@@ -213,7 +214,7 @@ async function verifyLocalDrafts(owner: Owner, input: Edit, affected: Group[], t
 
 async function readEditorReview(owner: Owner, input: Edit, transaction: Transaction) {
   const root = await readRoot(owner, input, transaction)
-  if (root.status === 'complete') throw conflict('Reopen the comic review draft before editing its pages.')
+  if (root.status === 'complete') throw conflict(new ProjectCopyText('/source_2de9d0b2872b921686080d12', 'Reopen the comic review draft before editing its pages.'))
   const groups = await listPages(owner, root, transaction)
   const selection = await collectSelection(owner, root, groups, input.change, transaction)
   await verifyLocalDrafts(owner, input, selection.affected, transaction)
@@ -271,10 +272,10 @@ export async function recoverMcpComicEditorChange(owner: Owner, operationId: str
 }
 
 export async function applyMcpComicEditorChange(owner: Owner, auth: McpAuthorization, input: Edit, reviewHash: string, operationId: string) {
-  const stale = () => conflict('The reviewed comic pages, local drafts or media references changed during author approval.')
+  const stale = () => conflict(new ProjectCopyText('/source_44b24c487994d5618a411160', 'The reviewed comic pages, local drafts or media references changed during author approval.'))
   const before = await prepareMcpComicEditorChange(owner, input)
   if (before.reviewHash !== reviewHash) throw stale()
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '漫画页格编辑前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_fe2ff3a928ce0b32e7c48a3c'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const kind = input.change.kind
   let commitBasis: typeof before | undefined

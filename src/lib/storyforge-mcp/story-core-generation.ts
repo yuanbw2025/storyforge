@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -127,7 +128,7 @@ export async function reviseMcpStoryCoreCandidate(owner: Owner, auth: McpAuthori
     parseStoryCoreCandidateDraft(draft)
     if (current.draft.value === input.value) throw new McpActionError('invalid_input', new ProjectCopyText('/source_9b10c1c6e54438aaccf618ec', 'The proposed value matches the saved candidate.'))
     const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修订故事核心候选前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_4b144f09173f2b3acdf1aad0'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority })
     const candidateHash = await updateAgentEventCandidate(current.eventId, owner.scope.projectId, draft, owner.scope, {
       revisionProof: { assertCommitAuthority, recordRevision: candidateHash => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {

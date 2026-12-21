@@ -1,4 +1,5 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -24,7 +25,7 @@ type CategoryPatch = Partial<Pick<CodexCategory, 'name' | 'icon' | 'parentId' | 
 type ImpactItem = { id: number; name?: string; worldGroupId?: number | null }
 
 const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_b72c9b49c31120241b2dd35a', 'The native category, hierarchy or references changed. Review the current data first.'))
-const invalid = (message: string) => new McpActionError('invalid_input', message)
+const invalid = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCanonicalValue(value)) : hashCanonicalValue(value)
 
 async function readCategory(owner: Owner, id: number): Promise<SavedCategory> {
@@ -95,7 +96,7 @@ export async function prepareMcpCodexCategoryChange(owner: Owner, input: Change)
   const { change } = input
   if (change.action === 'remove') {
     const category = await readReviewedCategory(owner, change.categoryId, change.expectedRevision)
-    if (category.builtInKey) throw invalid('Native built-in categories can be hidden and restored, but cannot be deleted.')
+    if (category.builtInKey) throw invalid(new ProjectCopyText('/source_2a8dcff5f1039a7ae363798b', 'Native built-in categories can be hidden and restored, but cannot be deleted.'))
     const removal = await readCodexCategoryRemovalV1(owner.scope, category).catch(() => { throw stale() })
     const references = await previewCodexEntryReferenceRemovalsV1(owner.scope.projectId, removal.entryIds)
     const unique = new Map<string, ImpactItem & { table: string }>()
@@ -115,8 +116,8 @@ export async function prepareMcpCodexCategoryChange(owner: Owner, input: Change)
   const savedCategory = selected?.savedCategory ?? null
   const { fieldDefinitions, ...fields } = change.fields
   const patch: CategoryPatch = { ...fields, ...(fieldDefinitions === undefined ? {} : { fieldSchema: stringifyFieldSchema(fieldDefinitions) }) }
-  if (patch.fieldSchema !== undefined && codexCategoryFormatIssueV1({ fieldSchema: patch.fieldSchema })) throw invalid('The field definitions do not match the native Codex schema.')
-  if (change.action === 'edit' && Object.entries(patch).every(([key, value]) => Reflect.get(category!, key) === value)) throw invalid('The saved category already matches the proposal.')
+  if (patch.fieldSchema !== undefined && codexCategoryFormatIssueV1({ fieldSchema: patch.fieldSchema })) throw invalid(new ProjectCopyText('/source_98279fb433148f3e8ec51622', 'The field definitions do not match the native Codex schema.'))
+  if (change.action === 'edit' && Object.entries(patch).every(([key, value]) => Reflect.get(category!, key) === value)) throw invalid(new ProjectCopyText('/source_a90ed66111452f301fb0c176', 'The saved category already matches the proposal.'))
   const parent = await readCategoryParent(owner, category?.id, patch.parentId)
   const original = category && Object.fromEntries(Object.keys(patch).map(key => [key, Reflect.get(category, key)]))
   const preserved = await inspectPreservedFields(owner, savedCategory, patch)
@@ -140,7 +141,7 @@ export async function writeMcpCodexCategory(owner: Owner, auth: McpAuthorization
   const change = input.change
   if (change.action === 'remove') await readReviewedCategory(owner, change.categoryId, change.expectedRevision)
   if (change.action === 'edit') await readEditSelection(owner, change)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改词条分类前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_3fe0e5c7dc5bf44111b242ca'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: CodexCategoryWriteAuthorityV1 = {
     async assertCurrent(transaction) {

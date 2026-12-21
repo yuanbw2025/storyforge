@@ -44,7 +44,7 @@ export async function prepareMcpModelDesk(owner: Owner, args: Args) {
   if (!view.data || view.hash !== args.reviewHash) stale()
   const model = action.kind === 'request' || action.kind === 'resume'
     ? await captureMcpModel('runtime.ttrpg-open.' + categories[action.panel], owner.scope.projectId) : undefined
-  const config = model && await readMcpConfirmedModelConfig([model], 'Configure the original campaign model in StoryForge.')
+  const config = model && await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_5430f5492c56e3a6a5c3617e', 'Configure the original campaign model in StoryForge.'))
   const details = view.data as { request?: { candidate?: unknown }; candidate?: unknown; epochKey?: string }
   const candidate = details.request?.candidate ?? details.candidate
   const review: TtrpgOpenReview = {

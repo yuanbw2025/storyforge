@@ -63,7 +63,7 @@ async function write(scope: WorkspaceScope, expected: ChatAuthoringDraftV1, set:
     const saved = await readChatDraftV1(scope)
     if (authority) {
       const work = await db.works.get(scope.workId)
-      if (!work) throw new Error('人物整理所属作品已不存在')
+      if (!work) throw new SfProjectCopyError('/source_ea9c956def379dc80e11c843', '人物整理所属作品已不存在')
       await authority.record(saved, work.title, transaction)
     }
     return saved

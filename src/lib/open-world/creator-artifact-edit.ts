@@ -3802,7 +3802,7 @@ async function reviseTextOpenWorldCreatorArtifactEditCandidateLockedV1(
   }
   assertCandidateMatchesSelection(input.selection, state.candidate)
   if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== state.candidate.candidateHash) {
-    fail('revision-state', '已复核的 Creator edit 候选已变化')
+    fail('revision-state', new SfProjectCopyText('/source_111bbbd177ec907a2630ee04', '已复核的 Creator edit 候选已变化'))
   }
   state = await repairCandidateEvent(input.selection.scope, state)
   if (state.snapshot.projection.state !== 'awaiting_confirmation') {
@@ -3881,7 +3881,7 @@ export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
       }
       assertCandidateMatchesSelection(input.selection, state.candidate)
       if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== state.candidate.candidateHash) {
-        fail('reject-state', '已复核的 Creator edit 候选已变化')
+        fail('reject-state', new SfProjectCopyText('/source_111bbbd177ec907a2630ee04', '已复核的 Creator edit 候选已变化'))
       }
       if (state.snapshot.projection.state === 'cancelled') {
         await verifyRecordedMemorySettlementV1({
@@ -4334,7 +4334,7 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
   if (!restored) fail('confirmation-state', new SfProjectCopyText("/source_524f220e159206a4c5f59621",'Creator edit 缺少 durable candidate checkpoint'))
   assertCandidateMatchesSelection(input.selection, restored.candidate)
   if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== restored.candidate.candidateHash) {
-    fail('confirmation-state', '已复核的 Creator edit 候选已变化')
+    fail('confirmation-state', new SfProjectCopyText('/source_111bbbd177ec907a2630ee04', '已复核的 Creator edit 候选已变化'))
   }
   const warningAcknowledgementCodes = [...new Set(input.warningAcknowledgementCodes)]
     .sort((left, right) => left.localeCompare(right))

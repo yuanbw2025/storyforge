@@ -64,7 +64,7 @@ export function parseProductRuntimeCheckpointV1(
   let originCommandId: string | undefined;
   if (value.originCommandId !== undefined) {
     if (typeof value.originCommandId !== 'string' || normalizeCommandId(value.originCommandId) !== value.originCommandId)
-      throw new Error('检查点命令身份无效。');
+      throw new SfProjectCopyError('/source_d55e24f94a596682d6b91c97', '检查点命令身份无效。');
     originCommandId = value.originCommandId;
   }
   if (typeof value.stateJson !== "string") throw new SfProjectCopyError('/source_8ce5a6de35a33bc74dc31d66', "检查点状态正文无效。");
@@ -134,9 +134,9 @@ export async function createProductRuntimeCheckpoint(input: {
         const damaged = await db.productRuntimeCheckpoints.get(authorization.damagedSource.id!);
         if (!damaged || damaged.sessionId !== session.id || damaged.throughSequence !== throughSequence ||
           canonicalStringify(damaged) !== canonicalStringify(authorization.damagedSource)) {
-          throw new Error('原损坏检查点已变化，请重新确认恢复。');
+          throw new SfProjectCopyError('/source_990772eccc2aab117f148a08', '原损坏检查点已变化，请重新确认恢复。');
         }
-      } else if (authorization && throughSequence !== latest) throw new Error('保存检查点前会话已继续，请重新确认。');
+      } else if (authorization && throughSequence !== latest) throw new SfProjectCopyError('/source_020f4edfc36c67f2954f91d7', '保存检查点前会话已继续，请重新确认。');
       if (
         !Number.isInteger(throughSequence) ||
         throughSequence < 0 ||
@@ -162,14 +162,14 @@ export async function createProductRuntimeCheckpoint(input: {
       const stateHash = await hashStateJson(stateJson);
       const originCommandId = authorization ? normalizeCommandId(authorization.commandId) : undefined;
       if (authorization) {
-        if (stateHash !== authorization.expectedStateHash) throw new Error('原生检查点状态在确认期间发生变化。');
+        if (stateHash !== authorization.expectedStateHash) throw new SfProjectCopyError('/source_a7e21c7308e14987d4183397', '原生检查点状态在确认期间发生变化。');
         const prior = await db.productRuntimeCheckpoints.where('sessionId').equals(input.sessionId)
           .filter(row => row.originCommandId === originCommandId).toArray();
         if (prior.length) {
           const [row] = prior;
           if (prior.length !== 1 || row.stateHash !== stateHash || row.stateJson !== stateJson ||
             row.throughSequence !== throughSequence || row.name !== name || row.purpose !== purpose.purpose ||
-            row.subjectKey !== purpose.subjectKey) throw new Error('检查点命令已被不同操作使用。');
+            row.subjectKey !== purpose.subjectKey) throw new SfProjectCopyError('/source_18d174f8e720c4a06e5bf47c', '检查点命令已被不同操作使用。');
           return row;
         }
       }
@@ -236,7 +236,7 @@ export async function recoverProductRuntimeCheckpointFromEventsV1(
   const damaged = await db.productRuntimeCheckpoints.get(checkpointId);
   if (!damaged) throw new SfProjectCopyError('/source_0c158079379c26846de9dbc1', "待恢复的产品运行检查点不存在。");
   if (authorization && canonicalStringify(damaged) !== canonicalStringify(authorization.damagedSource)) {
-    throw new Error("原损坏检查点已变化，请重新确认恢复。");
+    throw new SfProjectCopyError('/source_990772eccc2aab117f148a08', "原损坏检查点已变化，请重新确认恢复。");
   }
   if (await verifyProductRuntimeCheckpoint(checkpointId)) {
     throw new SfProjectCopyError('/source_6044e8f89772dab89584a6af', "产品运行检查点完整，无需恢复。");

@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { createConsistencySystemFindingV1 } from '../consistency/finding-messages'
 import type { Chapter, KnowledgeAction, KnowledgeLedgerEntry, OutlineNode } from '../types'
@@ -188,7 +189,7 @@ async function saveKnowledgeDecision(status: 'confirmed' | 'rejected', eventId: 
     if (await db.knowledgeLedger.update(entry.id, { status, updatedAt: Date.now() }) !== 1) return false
     if (authority) {
       const saved = await db.knowledgeLedger.get(entry.id)
-      if (saved?.status !== status || !await assertRecordInScope(scope, 'knowledgeLedger', saved, { owner: 'work' })) throw Error('认知事件状态回读失败。')
+      if (saved?.status !== status || !await assertRecordInScope(scope, 'knowledgeLedger', saved, { owner: 'work' })) throw new ProjectCopyError('/source_650f00064390c1ea4b634e1b', '认知事件状态回读失败。')
       await authority.record({ ...saved, id: entry.id })
     }
     return true

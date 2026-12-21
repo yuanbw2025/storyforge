@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -142,7 +143,7 @@ export async function applyMcpHistoryChange(owner: Owner, auth: McpAuthorization
     ? nativeHistoryPatch(input.entry.fields) : 'entry' in input ? input.entry.fields : undefined
   const table = REGISTRY_BY_NAME.get(tables[kind])!.table
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修改历史条目前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_9429d4a1e008816b42855f0f'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: HistoryWriteAuthority<Row> = {
     scope,
     assertCurrent: async () => {

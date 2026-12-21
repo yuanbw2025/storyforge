@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyDiagnosticError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { screenplayContextTranslatorV1 } from '../../i18n/screenplay-generation'
 import type { LangCode } from '../../i18n/catalog'
 import { ScreenplayMessageErrorV1, screenplayDiagnosticTextV1 } from '../../i18n/screenplay-diagnostics'
@@ -101,7 +101,7 @@ export interface AdaptationSourceSelectionPreviewV1 {
   units: Array<Pick<AdaptationSourceUnit, 'sourceUnitKey' | 'sourceKind' | 'label' | 'order' | 'wordCount' | 'summary'>>
 }
 
-export class AdaptationSourceConflictError extends Error {}
+export class AdaptationSourceConflictError extends ProjectCopyDiagnosticError {}
 
 function bounded(value: string): string {
   return value.trim().slice(0, SOURCE_SUMMARY_LIMIT)
@@ -458,7 +458,7 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
 } = {}): Promise<AdaptationCreationResult> {
   input = structuredClone(input)
   const { expectedSourceHash, targetWorkCode, keepSourceActive, authority } = options
-  if (targetWorkCode !== undefined && !isWorkCode(targetWorkCode)) throw Error('[adaptation] 目标 Work 编号无效')
+  if (targetWorkCode !== undefined && !isWorkCode(targetWorkCode)) throw new SfProjectCopyError('/source_d1b43663a2c6f6dc044ce5ba', '[adaptation] 目标 Work 编号无效')
   const locale = input.locale ?? 'zh-CN'
   if (input.medium === 'screenplay') assertScreenplayTargetSpecV1(input.targetSpec)
   else if (input.medium === 'comic') assertComicTargetSpecV1(input.targetSpec)
@@ -481,7 +481,7 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
     if (effectiveWorkKind(sourceWork) !== 'novel') throw new ScreenplayMessageErrorV1('msg_684aa1e780')
     if (authority) await Dexie.waitFor(authority.assertBeforeChange(transaction))
     if (targetWorkCode !== undefined && await works.where('[projectId+code]').equals([project.id!, targetWorkCode]).count()) {
-      throw new AdaptationSourceConflictError('[adaptation] 目标 Work 编号已被使用')
+      throw new AdaptationSourceConflictError(new ProjectCopyText('/source_f680a72fedea7beaafc8287e', '[adaptation] 目标 Work 编号已被使用'))
     }
     const rows = await Dexie.Promise.resolve(readSourceRows(sourceScope, transaction))
     const targetWorkRow = buildWorkRecord({
@@ -537,7 +537,7 @@ export async function createAdaptation(input: CreateAdaptationInput, options: {
       now,
     }))
     if (expectedSourceHash !== undefined && await sourceSelectionHash(sourceWork, input.sourceSelection, manifest.units) !== expectedSourceHash) {
-      throw new AdaptationSourceConflictError('[adaptation] 已选来源发生变化，请重新预览和确认')
+      throw new AdaptationSourceConflictError(new ProjectCopyText('/source_6285f600662491e0dac6e320', '[adaptation] 已选来源发生变化，请重新预览和确认'))
     }
     const root = { ...rootSeed, id: adaptationProjectId, sourceCoverage: manifest.coverage, activeSourceManifestHash: manifest.manifestHash } as AdaptationProject
     const targetWork = { ...targetWorkRow, id: targetWorkId }
@@ -810,7 +810,7 @@ export async function resyncAdaptationSource(input: {
     }))
     if (manifest.manifestHash === root.activeSourceManifestHash) throw new ScreenplayMessageErrorV1('msg_3320e62416')
     if (input.expectedSelectionHash && await sourceSelectionHash(sourceWork, selection, manifest.units) !== input.expectedSelectionHash) {
-      throw new AdaptationSourceConflictError('[adaptation] 作者批准的原著选择已变化')
+      throw new AdaptationSourceConflictError(new ProjectCopyText('/source_aa2c54995fbe966c13da66ef', '[adaptation] 作者批准的原著选择已变化'))
     }
     await input.beforeSourceCommit?.({ root, nextManifestVersion: nextVersion }, transaction)
     const targetScope = { projectId: root.projectId, worldId: root.worldId, workId: root.workId }
@@ -880,7 +880,7 @@ export async function confirmAuthoredAdaptationBriefV1(input: { scope: Workspace
     const current = await db.adaptationProjects.get(input.adaptationProjectId)
     const { scope } = input
     if (!current || current.projectId !== scope.projectId || current.worldId !== scope.worldId || current.workId !== scope.workId
-      || current.status === 'complete' || current.revision !== input.expectedRevision) throw new Error('[adaptation] 当前改编 Brief 不可编辑')
+      || current.status === 'complete' || current.revision !== input.expectedRevision) throw new SfProjectCopyError('/source_307f72e9a26f9f2e773ebfa3', '[adaptation] 当前改编 Brief 不可编辑')
     await input.assertBeforeChange?.(transaction)
     await Dexie.waitFor(assertFreshAdaptationBrief(input.adaptationProjectId))
     const draft = await putAdaptationRootContent(current, applyAdaptationBriefDraft(current, input.brief))

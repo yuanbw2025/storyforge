@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -107,7 +108,7 @@ export async function applyMcpWorldMapManual(owner: Owner, auth: McpAuthorizatio
   const plan = await planChange(owner, input)
   if (plan.approvalHash !== approvalHash) throw stale()
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '编辑世界树或地图前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_1c1ac5220b11418000ead757'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const { action } = input.change
   await applyWorldNodeChange(scope, plan.nativeChange, {

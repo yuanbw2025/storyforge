@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -96,7 +97,7 @@ export async function runMcpOutlineReview(owner: Owner, auth: McpAuthorization, 
     await assertWorkspaceCommitAuthority(auth, transaction)
   }
   if (reviewed.kind === 'apply') {
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳章纲审校前', 'manual',
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_a51e790c160bb0074a64d52d'), 'manual',
       owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await db.transaction('rw', scopeTransactionTables(db.snapshots, db.worldGroups,
       ...contentRevisionTableSpecsV1().map(spec => spec.table), ...adoptionTransactionTablesV1('outlineNodes')), async transaction => {
@@ -114,7 +115,7 @@ export async function runMcpOutlineReview(owner: Owner, auth: McpAuthorization, 
   }
 
   const { category } = reviewed
-  const config = await readMcpConfirmedModelConfig([model], 'Select the chapter outline review model first.')
+  const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_c1821c4a8f627a1ed4f7889b', 'Select the chapter outline review model first.'))
   const resolution = resolveRequestConfig(config, { category, projectId: scope.projectId })
   const dispatch = { projectId: scope.projectId, resolution, signal: auth.signal, result: { beforeModelDispatch: async () => {
     await assertCurrent()

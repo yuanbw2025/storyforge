@@ -37,7 +37,7 @@ export async function prepareMcpNodeQualityRevisionSelection(target: Target, edi
   const config = bindQualityAuthoringRevisionV1(node.config, edit.reportHash, { selectedIssueIds, additionalParagraphs, protectedText: protectedQuotes.join('\n') })
   const plan = selectedIssueIds.length ? (await freezeQualityAuthoringRevisionV1({ scope, chapter, report, node: { ...node, config },
     authorRequest: qualityAuthoringRequestV1(node, []) }).catch(error => {
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Choose valid issues and paragraphs from the saved report.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_251502c6122e30c8d554b6fb', 'Choose valid issues and paragraphs from the saved report.'))
   })).plan : null
   return { config, before: { reportHash: node.config.reportHash, selectedIssueIds: node.config.selectedIssueIds },
     after: { chapter: chapter.title, mode, reportHash: edit.reportHash, selectedIssueIds, additionalParagraphs, protectedQuotes,

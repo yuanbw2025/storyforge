@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type { ChapterMemoryInstructionsV1 } from '../../ai/chapter-memory/instructions'
@@ -394,7 +394,7 @@ export async function createChapterPostAdoptionDurableRunV1(input: {
 }): Promise<AgentRunSnapshotV1> {
   const assertCommitAuthority = input.assertCommitAuthority
   const guarded = assertCommitAuthority && (async (transaction?: Transaction) => {
-    if (!transaction) throw new Error('章后准备缺少原生写入事务。')
+    if (!transaction) throw new SfProjectCopyError('/source_e188f8e4e7791a9d5525a74e', '章后准备缺少原生写入事务。')
     await assertCommitAuthority(transaction)
   })
   const chapter = await db.chapters.get(input.chapterId)
@@ -720,14 +720,14 @@ export async function rejectChapterPostAdoptionAuthorizationV1(input: {
     agentRunScopeTransactionTablesV1(runId, db.agentRuns, db.agentRunEvents, db.chapters), async transaction => {
       const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
       if (current.projection.lastSequence !== snapshot.projection.lastSequence || current.run.contractHash !== snapshot.run.contractHash) {
-        throw new AgentRunStoreError('sequence_conflict', '章后建议已变化，请重新读取。')
+        throw new AgentRunStoreError('sequence_conflict', new ProjectCopyText('/source_6b98bfb873b8010ae6fe8b2a', '章后建议已变化，请重新读取。'))
       }
       if (assertCommitAuthority) {
         await Dexie.Promise.resolve(assertCommitAuthority(transaction))
         try {
           await Dexie.Promise.resolve(assertChapterPostAdoptionLineageCurrentV1(scope, current, transaction))
         } catch {
-          throw new AgentRunStoreError('post_adoption_stale', '已采纳的正文或其运行回执已变化。')
+          throw new AgentRunStoreError('post_adoption_stale', new ProjectCopyText('/source_e64d01534e20afbf6590a9ea', '已采纳的正文或其运行回执已变化。'))
         }
       }
       const appendDecision = (previous: AgentRunSnapshotV1, type: 'confirmation.recorded' | 'run.cancelled', payload: object) =>

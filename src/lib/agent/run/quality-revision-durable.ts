@@ -125,7 +125,7 @@ export async function prepareQualityRevisionPlanV1(input: QualityRevisionSelecti
 async function runQualityRevisionLockedV1(input: QualityRevisionInputV1): Promise<QualityRevisionViewV1> {
   const locale = input.locale ?? getLang()
   const { chapter, review, sourceHtml, originalText, plan } = await prepareQualityRevisionPlanV1(input)
-  if (input.expectedPlanHash && input.expectedPlanHash !== plan.planHash) throw new Error('作者批准的原始修订范围已变化。')
+  if (input.expectedPlanHash && input.expectedPlanHash !== plan.planHash) throw new SfProjectCopyError('/source_800797126eca0c2060851e67', '作者批准的原始修订范围已变化。')
   const revision = await captureWorkspaceContentRevisionV1({ scope: input.scope, worldGroupId: input.worldGroupId })
   const boundary = await buildChapterInformationBoundaryV1({ scope: input.scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId, worldGroupId: input.worldGroupId, perspectiveCharacterId: chapter.perspectiveCharacterId ?? null })
   const writer = getAgentSkillV1('prose.quality-revise', 'prose')

@@ -79,18 +79,18 @@ export async function prepareProductionReview(app: McpSession, command: Requeste
       pending.avgAuthoring = (await native.reviewMcpAvgChoice(owner, command.args)).review
     } else if (command.name === 'storyforge_avg_authoring_consult_read') {
       const source = await native.readMcpAvgConsultation(owner, command.args)
-      pending.authorText = { field: { label: source.label, value: source.turnId, proposed: '仅分享这条记录的原文' } }
+      pending.authorText = { field: { label: source.label, value: source.turnId, proposed: new ProjectCopyText('/source_bf550f3064b6fdebab6b6dd7', '仅分享这条记录的原文') } }
     } else {
       const { turns, review } = await native.avgConversation(owner, command.args)
       const active = turns.filter(turn => !turn.archived)
       pending.avgAuthoring = review
       if (command.name === 'storyforge_avg_authoring_consult_generate') {
         pending.model = await captureMcpModel(native.AVG_CONSULT_CATEGORY, owner.scope.projectId)
-        pending.authorText = { field: { label: 'AVG 方案会谈', value: '发送当前方案与 ' + active.length + ' 条未归档记录',
+        pending.authorText = { field: { label: new ProjectCopyText('/source_6d1c0559f28612fec5744480', 'AVG 方案会谈'), value: ((p0) => new ProjectCopyText('/source_25e397940a0d0ca13b0aaddf', `发送当前方案与 ${p0} 条未归档记录`, { p0 }))(active.length),
           proposed: command.args.question } }
       } else {
         if (!active.length) throw new McpActionError('conflict', new ProjectCopyText('/source_4b22e2cca9567e8822a4eafc', 'There are no active AVG turns to archive.'))
-        pending.authorText = { field: { label: '归档会谈', value: active.length + ' 条未归档记录', proposed: '移入会谈历史，保留已保存的方案' } }
+        pending.authorText = { field: { label: new ProjectCopyText('/source_057f52198c87df272f821c12', '归档会谈'), value: ((p0) => new ProjectCopyText('/source_bda0bef853d1f426030758b6', `${p0} 条未归档记录`, { p0 }))(active.length), proposed: new ProjectCopyText('/source_213f52244c338abcddc8910d', '移入会谈历史，保留已保存的方案') } }
       }
     }
   }

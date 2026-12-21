@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -149,7 +150,7 @@ export async function reviseMcpStoryArcCandidate(owner: Owner, auth: McpAuthoriz
     const current = await previewMcpStoryArcCandidateChange(await readAuthorizedWorkspace(auth), input)
     assertDraftSaved(current.snapshot.run.conversationId!, current.eventId)
     const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修订故事线候选前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_b9a187d1bdc6d3aa0f0623b6'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
     const candidateHash = await updateAgentEventCandidate(current.eventId, owner.scope.projectId, input.draft, owner.scope, {
       revalidateCreativeArtifact: ({ creativeArtifact }) => revalidateStoryArcCreativeDraftV1({
         draft: input.draft, snapshot: current.candidate.payload.baseSnapshot as StoryArcCopilotSnapshot,

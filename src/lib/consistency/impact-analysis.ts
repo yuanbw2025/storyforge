@@ -65,7 +65,7 @@ export async function propagateChapterEditStaleInTransactionV1(scope: WorkspaceS
   const updatedAt = Date.now()
   const facts = transaction.table<TemporalFact, number>(db.temporalFacts.name)
   for (const id of staleIds) {
-    if (await facts.update(id, { status: 'stale', updatedAt }) !== 1) throw new Error('原事实已改变，无法保存失效标记。')
+    if (await facts.update(id, { status: 'stale', updatedAt }) !== 1) throw new SfProjectCopyError('/source_9a387647447cac0939042b75', '原事实已改变，无法保存失效标记。')
   }
   if (authority) await Dexie.Promise.resolve(authority.record(staleIds))
   return { demotedFacts: staleIds.length }

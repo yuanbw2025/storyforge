@@ -1747,11 +1747,11 @@ export interface NarrativeChoiceCommitResultV1 {
 }
 
 export async function readNarrativeChoiceThroughSequenceV1(event: ProductRuntimeEvent): Promise<number> {
-  if (event.type !== 'narrative.choice.committed') throw new Error('该事件不是原生叙事选择。');
+  if (event.type !== 'narrative.choice.committed') throw new SfProjectCopyError('/source_353007d583570eea9ac54406', '该事件不是原生叙事选择。');
   const [entered, ending] = await db.productRuntimeEvents.where('[sessionId+sequence]')
     .between([event.sessionId, event.sequence + 1], [event.sessionId, event.sequence + 2], true, true).toArray();
   if (entered?.sequence !== event.sequence + 1 || entered.type !== 'narrative.node.entered' || parseEventPayload(entered).causeSequence !== event.sequence) {
-    throw new Error('无法核实叙事选择的原生场景进入事件。');
+    throw new SfProjectCopyError('/source_730203221be5c3d2ce13728f', '无法核实叙事选择的原生场景进入事件。');
   }
   return ending?.type === 'narrative.ending.reached' && parseEventPayload(ending).enteredSequence === entered.sequence ? ending.sequence : entered.sequence;
 }
@@ -2015,8 +2015,8 @@ async function branchProductRuntimeSessionInternal(
   input = structuredClone(input);
   const parent = await db.productRuntimeSessions.get(input.parentSessionId);
   if (!parent) throw new SfProjectCopyError("/source_fa3c92ac46ed136e19004f36", "父产品运行会话不存在。");
-  if (authority?.kind === 'generic' && parent.kind === 'ttrpg') throw new Error('跑团分支须经原生存档授权入口。');
-  if (authority?.kind === 'ttrpg-open' && parent.kind !== 'ttrpg') throw new Error('当前实例不属于开放跑团。');
+  if (authority?.kind === 'generic' && parent.kind === 'ttrpg') throw new SfProjectCopyError('/source_f2975072224cb664dc0626b6', '跑团分支须经原生存档授权入口。');
+  if (authority?.kind === 'ttrpg-open' && parent.kind !== 'ttrpg') throw new SfProjectCopyError('/source_574d92cb66fd04cb2a984038', '当前实例不属于开放跑团。');
   const assertCommitAuthority = authority?.assertCurrent;
   const parentBinding = runtimeBranchParentBindingV1(parent);
   const source = await captureFormalRuntimeSourceRecordsV1(parent);
@@ -2060,7 +2060,7 @@ async function branchProductRuntimeSessionInternal(
   const ownedBranch = await createProductOwnedRuntimeBranchV1({ parent, state, childInput, events, throughSequence: input.throughSequence,
     ...(authority?.kind === 'ttrpg-open' && { assertCommitAuthority }) });
   if (ownedBranch) return ownedBranch;
-  if (authority?.kind === 'ttrpg-open') throw new Error('当前存档不具有开放跑团分支能力。');
+  if (authority?.kind === 'ttrpg-open') throw new SfProjectCopyError('/source_1de46d35d92d86618d2fb03f', '当前存档不具有开放跑团分支能力。');
   const lineage = { parentSessionId: parent.id!, parentThroughSequence: input.throughSequence };
   let prepared: ProductRuntimeSession;
   if (parent.productReleaseId != null) {
@@ -2155,7 +2155,7 @@ export async function deleteProductRuntimeSession(
         .toArray();
       if (authority) {
         const current = await sessions.get(sessionId);
-        if (!current) throw new Error('原产品存档不存在，删除已停止');
+        if (!current) throw new SfProjectCopyError('/source_defb524eb8371b1f9c745dba', '原产品存档不存在，删除已停止');
         // Author callbacks may hash outside IndexedDB. Native branch proofs
         // keep their own digest alive without nesting these waits.
         await Dexie.waitFor(authority.verify(current, children, transaction));
@@ -2198,11 +2198,11 @@ export async function deleteProductRuntimeSession(
       }
       await sessions.delete(sessionId);
       if (authority) {
-        if (await sessions.get(sessionId)) throw new Error('原产品存档删除未持久化');
+        if (await sessions.get(sessionId)) throw new SfProjectCopyError('/source_e0fbc394d483242b33b0d103', '原产品存档删除未持久化');
         const detachedSessionIds = children.flatMap(child => child.id == null ? [] : [child.id]);
         const detached = await sessions.bulkGet(detachedSessionIds);
         if (detached.some(child => !child || child.parentSessionId != null || child.parentThroughSequence != null)) {
-          throw new Error('原存档的独立分支未完整解除父级关联');
+          throw new SfProjectCopyError('/source_6c00756723d80063ee783b63', '原存档的独立分支未完整解除父级关联');
         }
         await Dexie.waitFor(authority.record(detachedSessionIds, transaction));
       }

@@ -152,7 +152,7 @@ export async function updateWorkPostAdoptionSettingsV1(input: {
     tables: authority?.tables ?? [],
     async before(work, transaction) {
       if (expected && canonicalStringify(resolveWorkPostAdoptionSettingsV1(work)) !== expected) {
-        throw new Error('章后策略已变化，请核对当前设置后再保存。')
+        throw new SfProjectCopyError('/source_6e7d5e17181204df14613450', '章后策略已变化，请核对当前设置后再保存。')
       }
       await authority?.before(work, transaction)
     },

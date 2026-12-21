@@ -13,12 +13,11 @@ type View = Omit<TtrpgOpenProductionBudgetOwnerV1, 'ledgerHash' | 'failureHash'>
 type Inspection = Awaited<ReturnType<typeof inspectTtrpgOpenProductionBudgetRevisionV1>>
 type Proposal = Awaited<ReturnType<typeof prepareTtrpgOpenProductionBudgetRevisionV1>>
 type Fields = Record<keyof TtrpgOpenProductionBudgetValuesV1, string>
-const FIELDS = [['maximumModelCalls', '文本调用次数上限'], ['maximumInputTokens', '输入用量上限（tokens）'],
-  ['maximumOutputTokens', '输出用量上限（tokens）']] as const
+const FIELDS = ['maximumModelCalls', 'maximumInputTokens', 'maximumOutputTokens'] as const
 
 const viewKey = (view: View) => JSON.stringify([view.scope.projectId, view.scope.worldId, view.scope.workId,
   view.productionId, view.buildId, view.buildNumber, view.controlEpoch, view.expectedStateRevision, view.briefRevision, view.briefHash])
-const fieldKey = (value: Fields) => JSON.stringify(FIELDS.map(([key]) => value[key]))
+const fieldKey = (value: Fields) => JSON.stringify(FIELDS.map(key => value[key]))
 
 export default function TtrpgOpenProductionBudgetRevision(props: {
   view: View; disabled: boolean; onBusy: (busy: boolean) => void
@@ -26,7 +25,7 @@ export default function TtrpgOpenProductionBudgetRevision(props: {
 }) {
  const { lang } = useTranslation()
  const sfDisplayCopy=useSfDisplayCopy()
-const sfBudgetLabels: Record<typeof FIELDS[number][0],string> = {"maximumModelCalls":sfDisplayCopy.text("/source_50a749a1232077b9a7c955eb"),"maximumInputTokens":sfDisplayCopy.text("/source_4dcef0bb6ea5f85ced157c35"),"maximumOutputTokens":sfDisplayCopy.text("/source_7af535203dd5543ba757a9f4")}
+const sfBudgetLabels: Record<typeof FIELDS[number],string> = {"maximumModelCalls":sfDisplayCopy.text("/source_50a749a1232077b9a7c955eb"),"maximumInputTokens":sfDisplayCopy.text("/source_4dcef0bb6ea5f85ced157c35"),"maximumOutputTokens":sfDisplayCopy.text("/source_7af535203dd5543ba757a9f4")}
 
 const TASKS: Record<string, string> = { 'ttrpg.open.source-facts': sfDisplayCopy.text("/source_7253a709a4204cf91b05e60e"),
   'ttrpg.open.rule-system': sfDisplayCopy.text("/source_e6e2f9c5bbd11a00005edaa3"), 'ttrpg.open.situation-layer': sfDisplayCopy.text("/source_f52c655be9dd605b037d90c2"), 'ttrpg.open.media-plan': sfDisplayCopy.text("/source_5dd41fe49a472bd2f9729a0d") }
@@ -64,8 +63,8 @@ const TASKS: Record<string, string> = { 'ttrpg.open.source-facts': sfDisplayCopy
     catch (cause) { if (valid(before, token)) setError(cause instanceof Error ? preserveSfOpenMessage(cause,cause.message) : ((sfString,sfCause)=>preserveSfOpenMessage(sfCause,sfString(sfCause),"string"))(String,cause)) }
     finally { inFlight.current = false; before.onBusy(false); if (valid(before, token)) setBusy(false) }
   }
-  const numbers = Object.fromEntries(FIELDS.map(([name]) => [name, Number(fields[name])])) as unknown as TtrpgOpenProductionBudgetValuesV1
-  const numbersValid = FIELDS.every(([name]) => fields[name].trim() !== '' && Number.isSafeInteger(numbers[name]) && numbers[name] > 0)
+  const numbers = Object.fromEntries(FIELDS.map(name => [name, Number(fields[name])])) as unknown as TtrpgOpenProductionBudgetValuesV1
+  const numbersValid = FIELDS.every(name => fields[name].trim() !== '' && Number.isSafeInteger(numbers[name]) && numbers[name] > 0)
   const preview = () => perform(async (before, token) => {
     setProposal(null); saveId.current = null
     const preparedKey = fieldKey(currentFields.current)
@@ -87,7 +86,7 @@ const TASKS: Record<string, string> = { 'ttrpg.open.source-facts': sfDisplayCopy
     <p className="my-2 leading-5 text-text-muted"><SfProjectMessage id="/source_401fc99e7b716a58ec8c2737" /></p>
     {!inspection && !error && <p role="status"><SfProjectMessage id="/source_f0ccb4f44a72f911d48a70f3" /></p>}
     {inspection && <>
-      <div className="grid gap-3 sm:grid-cols-3">{FIELDS.map(([name]) => <label key={name} className="grid gap-1">
+      <div className="grid gap-3 sm:grid-cols-3">{FIELDS.map(name => <label key={name} className="grid gap-1">
         {sfBudgetLabels[name]}<input aria-label={sfBudgetLabels[name]} type="number" min="1" step="1" disabled={props.disabled || busy} value={fields[name]}
           onChange={event => { const next = { ...currentFields.current, [name]: event.target.value }; currentFields.current = next; setFields(next); setProposal(null); saveId.current = null }}
           className="rounded border border-border bg-bg-base p-2" />

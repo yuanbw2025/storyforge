@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -277,7 +278,7 @@ export async function recoverMcpProseRevision(owner: Owner, operationId: string)
 export async function reviseMcpProse(owner: Owner, auth: McpAuthorization, args: Revise, operationId: string) {
   const { candidate } = await previewMcpProseRevision(owner, args)
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修订正文候选前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_81efdaff0c2cf191484820d8'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority })
   const revised = await reviseProseGenerationCandidateV1({ scope: owner.scope, candidate, outputText: args.draft, authority: {
     assertCommitAuthority, recordRevision: candidateHash => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
@@ -336,7 +337,7 @@ export async function decideMcpProse(owner: Owner, auth: McpAuthorization, args:
   }
   const assertCommitAuthority = afterReview ? assertMcpProsePostAdoptionAuthority(owner, auth, afterReview.plan)
     : (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '审核正文候选前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_0548b508cbaaee3fd54fde33'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const record = async (receiptHash: string | null, transaction: Transaction) => {
     const postAdoption = receiptHash && afterReview ? { plan: afterReview.plan, invalidation: await Dexie.Promise.resolve(

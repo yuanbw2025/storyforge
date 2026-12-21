@@ -819,7 +819,7 @@ export async function completeTtrpgOpenSessionZeroV1(input: FormalTtrpgCommandEn
       if (input.expectedHumanSeatRevisions) {
         const actual = participants.filter(seat => seat.controller === 'human' || seat.controller === 'hybrid')
           .map(({ seatKey, revision }) => ({ seatKey, revision })).sort((left, right) => left.seatKey.localeCompare(right.seatKey));
-        if (stableJson(actual) !== stableJson(input.expectedHumanSeatRevisions)) throw new Error('[ttrpg] 真人席位确认已变化。');
+        if (stableJson(actual) !== stableJson(input.expectedHumanSeatRevisions)) throw new SfProjectCopyError('/source_11341362a5f3ec231f4297bc', '[ttrpg] 真人席位确认已变化。');
       }
       const content = requireTtrpgOpenContent(ttrpgContent);
       const runtime = parseTtrpgRuntimeStateV2(state.ttrpg);

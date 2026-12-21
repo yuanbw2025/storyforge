@@ -1,5 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useTranslation } from '../../i18n'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { displayMarkdown, type MarkdownKey } from '../../i18n/markdown'
 import { Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Lexer, type MarkedToken, type Token } from 'marked'
@@ -103,9 +104,9 @@ export default function MarkdownReadView({ value, readOnly = false, label, sourc
     if (!scope || !root.current) return
     sourceId.current ??= crypto.randomUUID()
     return registerMountedMarkdownSource({ id: sourceId.current, scope, element: root.current, field: sourceField,
-      label: label ?? sourceField?.field ?? 'Markdown 源码', value, mode: sourceVisible ? 'source' : 'reading', setMode,
+      label: label ?? sourceField?.field ?? getProjectCopy(lang).text('/source_35ec0eabf479b149505d3dbf'), value, mode: sourceVisible ? 'source' : 'reading', setMode,
       ...(!readOnly && onRequestEdit && readEditor && { editor: { open: openEditor, read: readEditor } }) })
-  }, [label, onRequestEdit, openEditor, projectScope, readEditor, readOnly, setMode, sourceField, sourceScope, sourceVisible, value])
+  }, [lang, label, onRequestEdit, openEditor, projectScope, readEditor, readOnly, setMode, sourceField, sourceScope, sourceVisible, value])
   useEffect(() => () => cancelClick(), [value, readOnly, onRequestEdit, cancelClick])
   const request = (event: MouseEvent<HTMLDivElement>) => {
     cancelClick()

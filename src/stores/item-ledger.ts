@@ -17,11 +17,11 @@ export interface ItemLedgerWriteAuthority {
 const authorFields = new Set((FIELD_BY_TARGET.get('itemLedger') ?? []).filter(field => !field.adoptionPolicy).map(field => field.field))
 async function checkGuardedItemFields(scope: WorkspaceScope, patch: Partial<ItemLedgerEntry>) {
   if (Object.keys(patch).some(field => !authorFields.has(field) || field === 'chapterId' || field === 'chapterTitle'))
-    throw Error('物品流水不可变更其归属或原始证据章节。')
+    throw new SfProjectCopyError('/source_7c03b843b18fcbb6f6cfb926', '物品流水不可变更其归属或原始证据章节。')
   if (patch.characterId != null) {
     const character = await db.characters.get(patch.characterId)
     if (!character || !await assertRecordInScope(scope, 'characters', character, { owner: 'world' }) || patch.heldByName !== character.name)
-      throw Error('物品流水持有人已变化或不属于当前作品的 World。')
+      throw new SfProjectCopyError('/source_9e9a13d6a913d7c4fb8b61fd', '物品流水持有人已变化或不属于当前作品的 World。')
   }
 }
 
@@ -60,12 +60,12 @@ export const useItemLedgerStore = create<ItemLedgerStore>((set, get) => ({
     const stamped = stampNewRecord(scope, 'itemLedger', { ...entry, createdAt: now() } as ItemLedgerEntry, { owner: 'work' }) as ItemLedgerEntry
     const id = authority ? await db.transaction('rw', scopeTransactionTables(db.itemLedger, db.characters, db.snapshots), async () => {
       const { projectId, ...fields } = entry
-      if (projectId !== scope.projectId) throw Error('物品流水创建工作区已变化。')
+      if (projectId !== scope.projectId) throw new SfProjectCopyError('/source_dcc588753bd6bcdb7788100a', '物品流水创建工作区已变化。')
       await authority.assertCurrent()
       await checkGuardedItemFields(scope, fields)
       const id = await db.itemLedger.add(stamped)
       const saved = await db.itemLedger.get(id)
-      if (!saved) throw Error('未读到保存的物品流水。')
+      if (!saved) throw new SfProjectCopyError('/source_8e4968397d7f5dc572adac8b', '未读到保存的物品流水。')
       await authority.record({ ...saved, id })
       return id
     }) : await db.itemLedger.add(stamped)
@@ -92,13 +92,13 @@ export const useItemLedgerStore = create<ItemLedgerStore>((set, get) => ({
       await authority?.assertCurrent()
       const current = await db.itemLedger.get(id)
       if (!current || !await assertRecordInScope(scope, 'itemLedger', current, { owner: 'work' })) {
-        if (authority) throw Error('原物品流水已变化。')
+        if (authority) throw new SfProjectCopyError('/source_b6c6fc94fdda8a104796f5df', '原物品流水已变化。')
         return undefined
       }
       if (authority) await checkGuardedItemFields(scope, patch)
-      if (await db.itemLedger.update(id, patch) !== 1) throw Error('物品流水保存失败。')
+      if (await db.itemLedger.update(id, patch) !== 1) throw new SfProjectCopyError('/source_765d20d711163ddbe48aa495', '物品流水保存失败。')
       const saved = await db.itemLedger.get(id)
-      if (!saved || !await assertRecordInScope(scope, 'itemLedger', saved, { owner: 'work' })) throw Error('未读到保存的物品流水。')
+      if (!saved || !await assertRecordInScope(scope, 'itemLedger', saved, { owner: 'work' })) throw new SfProjectCopyError('/source_8e4968397d7f5dc572adac8b', '未读到保存的物品流水。')
       await authority?.record({ ...saved, id })
       return saved
     })
@@ -113,7 +113,7 @@ export const useItemLedgerStore = create<ItemLedgerStore>((set, get) => ({
       await authority?.assertCurrent()
       const current = await db.itemLedger.get(id)
       if (!current || !await assertRecordInScope(scope, 'itemLedger', current, { owner: 'work' })) {
-        if (authority) throw Error('原物品流水已变化。')
+        if (authority) throw new SfProjectCopyError('/source_b6c6fc94fdda8a104796f5df', '原物品流水已变化。')
         return false
       }
       await db.itemLedger.delete(id)

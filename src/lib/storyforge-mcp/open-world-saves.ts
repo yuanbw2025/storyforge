@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -268,7 +269,7 @@ export async function previewMcpOpenWorldSaveDeletion(owner: Owner, input: Delet
 
 async function backupBeforeSaveDeletion(owner: Owner, auth: McpAuthorization) {
   try {
-    return await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除文字开放世界存档前', 'manual', owner.project.workspaceUid,
+    return await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_465af0294cbb63794275b8ea'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   } catch {
     await readAuthorizedWorkspace(auth)

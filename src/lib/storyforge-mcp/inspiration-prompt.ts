@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -142,7 +143,7 @@ export async function recoverMcpInspirationPromptChange(owner: Owner, operationI
 export async function changeMcpInspirationPrompt(owner: Owner, auth: McpAuthorization, input: Change, operationId: string) {
   const { source, modes, choice, selectionHash } = await previewMcpInspirationPromptChange(owner, input)
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '切换作品灵感模板前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_0e26fb8acacf9560552ac0fe'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const current = source.row
   await useInspirationWorkspaceStore.getState().savePromptConfig(scope, { expected: current ? { id: current.id, promptConfig: current.promptConfig } : null, modes }, {

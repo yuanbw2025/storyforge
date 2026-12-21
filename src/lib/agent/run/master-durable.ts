@@ -2107,13 +2107,13 @@ export async function runDurableMasterAgentPlanV1(
     for (const task of plan.tasks) if (task.proseInstructionLanguage !== undefined) await assertCurrentProseInstructionLanguageV1(task.proseInstructionLanguage)
     for (const task of plan.tasks) if (task.storyArcMutationRequest?.instructionLanguage) await assertCurrentStoryArcInstructionLanguageV1(task.storyArcMutationRequest.instructionLanguage)
     if (input.storyCoreModelAuthority && (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'world-origin.story-core')) {
-      fail('受作者授权的故事核心运行必须固定为单字段任务。')
+      fail(new SfProjectCopyText('/source_b7107e40cbb3871580e7944a', '受作者授权的故事核心运行必须固定为单字段任务。'))
     }
     if (input.storyArcModelAuthority && (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'outline.story-arcs')) {
-      fail('受作者授权的故事线运行必须固定为单个故事线任务。')
+      fail(new SfProjectCopyText('/source_eca1b72c840db28defcb6df7', '受作者授权的故事线运行必须固定为单个故事线任务。'))
     }
     if (input.characterLifecycleModelAuthority && (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'character.lifecycle')) {
-      throw new Error('授权的角色状态模型只可用于此角色状态任务。')
+      throw new SfProjectCopyError('/source_af6dd4fe6ffeb43ea09a0469', '授权的角色状态模型只可用于此角色状态任务。')
     }
     if (plan.tasks.some(task => resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'story-core' && !task.promptExecution) && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
     // Freeze defaults for newly started story-core tasks before creating the run.

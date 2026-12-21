@@ -161,3 +161,29 @@ it('the native search example initializes once and preserves the original input 
   expect(host.querySelector('mark')?.textContent).toBe(authorQuery)
  }finally{await act(async()=>root.unmount());host.remove()}
 })
+
+it('uses the current language for the empty world selection and keeps the selected branch separate', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const product = products.find(item => item.pages.some(page => page.kind === 'confirm'))!
+  const page = product.pages.find(item => item.kind === 'confirm')!
+  const view = (hasWorld: boolean) => renderView({ product, page, state: '常规', hasWorld })
+  const messages = new Set<string>()
+  try {
+    await act(async () => { root.render(view(false)) })
+    for (const language of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await act(async () => { await changeLanguage(language) })
+      const prompt = projectCopyTranslator(language).text('/source_b88f9f269f48e56cbe92b5fe')
+      expect(host.textContent).toContain(prompt)
+      messages.add(prompt)
+      await act(async () => { root.render(view(true)) })
+      expect(host.textContent).not.toContain(prompt)
+      await act(async () => { root.render(view(false)) })
+    }
+    expect(messages.size).toBe(6)
+  } finally {
+    await act(async () => { root.unmount() })
+    host.remove()
+  }
+})

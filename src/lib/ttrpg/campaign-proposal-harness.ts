@@ -446,7 +446,7 @@ export async function generateTtrpgCampaignProposalCandidateV2(input: {
       const result: ChatResult = {}
       const startedAt = Date.now()
       assertCurrentProductEntryV1('upper.ttrpg')
-      if (input.assertModelAuthority) await input.assertModelAuthority(resolved?.config ?? fail('缺少真实模型连接'), snapshot.run.id)
+      if (input.assertModelAuthority) await input.assertModelAuthority(resolved?.config ?? fail(new SfProjectCopyText('/source_a44e86be681e634cb97b00c5', '缺少真实模型连接')), snapshot.run.id)
       const output = input.runAI ? await input.runAI(messages, input.signal) : await chat(
         messages, input.aiConfig!, {
           category: 'authoring.ttrpg-campaign', projectId: input.scope.projectId, contextOverflowPolicy: 'reject',

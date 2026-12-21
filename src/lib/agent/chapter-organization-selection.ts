@@ -56,7 +56,7 @@ export async function saveChapterOrganizationSelectionV1(input: { run: ChapterOr
       if (event!.payload !== frozen.run.event.payload) throw new SfProjectCopyError("/source_475bdca6b0d1734afc6b9aed", '另一页面已修改这批候选或选择；没有覆盖，请重新读取后再操作。')
       const candidate = JSON.parse(event!.payload) as ChapterOrganizationCandidate
       if (candidate.type !== 'chapter-organization' || candidate.projectId !== scope.projectId || candidate.chapterId !== chapter!.id) throw new SfProjectCopyError("/source_b496431660563939dfa3caa8", '整理候选的身份不匹配，选择没有保存。')
-      if (candidate.authorDecision) throw new Error('本次采纳已记录作者确认。请先查看原决定的处理结果。')
+      if (candidate.authorDecision) throw new SfProjectCopyError('/source_57247408a68ba9cbb712f56d', '本次采纳已记录作者确认。请先查看原决定的处理结果。')
       const updatedCandidate = { ...candidate, authorSelection: parseSelection(frozen.selection, candidate) }
       const payload = JSON.stringify(updatedCandidate), now = Date.now()
       await authority?.beforeWrite(transaction)
@@ -65,7 +65,7 @@ export async function saveChapterOrganizationSelectionV1(input: { run: ChapterOr
       const saved = { event: { ...event!, payload }, conversation: { ...conversation!, updatedAt: now }, candidate: updatedCandidate }
       if (authority) {
         const actual = await db.agentEvents.get(eventId)
-        if (actual?.payload !== payload) throw new Error('未能核实保存的候选勾选。')
+        if (actual?.payload !== payload) throw new SfProjectCopyError('/source_d4c795b90cb00ea54f489c12', '未能核实保存的候选勾选。')
         await authority.record(transaction, saved)
       }
       return saved

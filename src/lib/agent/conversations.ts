@@ -66,7 +66,7 @@ export async function updateAgentEventCandidate(
     payload = null
   }
   if (payload?.skillId === 'world-origin.worldview-field.v2') {
-    if (options?.revisionProof) throw new Error('长篇世界观候选修订使用专属确认凭据。')
+    if (options?.revisionProof) throw new SfProjectCopyError('/source_c38de4afcd2c1741b46d96ea', '长篇世界观候选修订使用专属确认凭据。')
     if (!scope || !isWorkAgentRunScopeV1(scope) || scope.projectId !== projectId) throw new SfProjectCopyError("/source_b83e275fd3447ec8d4d9d209", '新世界基座编辑需要原作品作用域。')
     const { reviseWorldviewMasterCandidateV2 } = await import('./run/worldview-field-v2-durable')
     return reviseWorldviewMasterCandidateV2({scope,eventId,draft:content})
@@ -131,7 +131,7 @@ export async function updateAgentEventCandidate(
         }
         const proof = options?.revisionProof
         if ((proof?.expectedLastSequence !== undefined && proof.expectedLastSequence !== snapshot.projection.lastSequence)
-          || (proof?.expectedCandidateHash !== undefined && proof.expectedCandidateHash !== previousCandidateHash)) throw new Error('原候选或运行序号已变化。')
+          || (proof?.expectedCandidateHash !== undefined && proof.expectedCandidateHash !== previousCandidateHash)) throw new SfProjectCopyError('/source_1429cc71b0fc1d0a13211067', '原候选或运行序号已变化。')
         if (proof) await proof.assertCommitAuthority(transaction)
         if (step.verificationReceiptHash) {
           const staleEvent = parseAgentRunEventV1({
@@ -170,7 +170,7 @@ export async function updateAgentEventCandidate(
           },
         })
         snapshot = await appendPrivilegedAgentRunEventInTransactionV1(snapshot, runEvent)
-        if (await db.agentEvents.update(eventId, { content, payload: nextPayload }) !== 1) throw new Error('待更新的 Agent 候选已经移除。')
+        if (await db.agentEvents.update(eventId, { content, payload: nextPayload }) !== 1) throw new SfProjectCopyError('/source_61eae05d4b1f1cc5bbb90558', '待更新的 Agent 候选已经移除。')
         const contextManifestHash = contextManifestHashForStepAttemptV1(snapshot, stepId, step.attempt)
         const semanticReviewRequired = snapshot.contract.candidateSemanticReviewPolicy
           ?.taskIds.includes(payload!.taskId as string) === true

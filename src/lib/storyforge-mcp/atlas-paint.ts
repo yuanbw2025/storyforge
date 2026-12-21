@@ -37,7 +37,7 @@ function getAtlasImagePreset() {
 
 async function readAtlasImageModel() {
   const { connection, config, problem } = getAtlasImagePreset()
-  if (problem || !config) throw new McpActionError('not_available', problem || 'Select the native atlas image connection.')
+  if (problem || !config) throw new McpActionError('not_available', problem || new ProjectCopyText('/source_1bb31f0ac14a8bee124924e8', 'Select the native atlas image connection.'))
   const native = atlasImageConfig(connection, config)
   let destination = native.provider as string
   try { destination = new URL(native.baseUrl).origin } catch { /* The native provider reports an invalid endpoint. */ }

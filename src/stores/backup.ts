@@ -59,7 +59,7 @@ export function retryAutoBackupV1(owner: BackupOwner, authority?: SnapshotCreati
 
 function assertExactSnapshot(actual: Snapshot | undefined, source: Snapshot): asserts actual is Snapshot {
   if (!actual || actual.id !== source.id || actual.projectId !== source.projectId || actual.createdAt !== source.createdAt ||
-    actual.label !== source.label || actual.data !== source.data) throw new Error('原快照已经变化或被删除。')
+    actual.label !== source.label || actual.data !== source.data) throw new SfProjectCopyError('/source_c8d0de7c1bcb36e4d8d22dec', '原快照已经变化或被删除。')
 }
 
 function snapshotMatchesOwner(snapshot: Snapshot, owner: BackupOwner): boolean {

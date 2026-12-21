@@ -527,7 +527,7 @@ export async function inspectProductProductionTaskEvidenceV1(input: ProductProdu
   if ((input.expectedBuildId !== undefined && (progress.buildId !== input.expectedBuildId || !task))
     || (input.expectedRunId !== undefined && task?.runId !== input.expectedRunId)
     || (input.expectedAttempt !== undefined && task?.attempt !== input.expectedAttempt)) {
-    throw new Error('任务证据不再属于已核对的 Build、Run 或尝试')
+    throw new SfProjectCopyError('/source_8d6cddc43485e68682c0517a', '任务证据不再属于已核对的 Build、Run 或尝试')
   }
   const entries: Array<{ attempt: number; kind: string; content: string }> = []
   const result = { buildId: progress.buildId, buildNumber: progress.buildNumber, runId: task?.runId ?? null, runAttempt: task?.attempt ?? 0, entries }
@@ -544,7 +544,7 @@ export async function inspectProductProductionTaskEvidenceV1(input: ProductProdu
     throw new SfProjectCopyError("/source_e43621fb409780b65db0ac08", '任务证据不属于当前 Build/task Run')
   }
   const currentStep = snapshot.projection.steps[input.taskKey]
-  if (input.expectedBuildId !== undefined && currentStep && currentStep.attempt !== task.attempt) throw new Error('任务证据尝试已变化')
+  if (input.expectedBuildId !== undefined && currentStep && currentStep.attempt !== task.attempt) throw new SfProjectCopyError('/source_788bb54ee2c2f51215e071dd', '任务证据尝试已变化')
   if (boundary.controlEpoch !== progress.controlEpoch) {
     const build = await db.productBuilds.get(progress.buildId)
     if (build?.status !== 'recovery-required') throw new SfProjectCopyError("/source_e43621fb409780b65db0ac08", '任务证据不属于当前 Build/task Run')
@@ -564,7 +564,7 @@ export async function inspectProductProductionTaskEvidenceV1(input: ProductProdu
   if (input.taskKey === 'p1.source-curation' && Object.keys(snapshot.projection.steps).some(key => key.startsWith(novelPrefix))) {
     const authority = await readTextOpenWorldCreatorDerivedBuildAuthorityV1({ scope, buildId: progress.buildId })
     if (authority.production.id !== input.productionId || authority.contracts.sourcePlan.sourceKind !== 'novel'
-      || authority.build.planHash !== progress.planHash) throw new Error('历史任务证据与冻结小说来源不一致')
+      || authority.build.planHash !== progress.planHash) throw new SfProjectCopyError('/source_6022d1f972120215b9cd0b6b', '历史任务证据与冻结小说来源不一致')
     sourceBatchPrefix = novelPrefix
   }
   const isCurrentGovernedAttempt = (stepId: string | undefined, attempt: number | undefined) => {
@@ -823,7 +823,7 @@ async function decodeUploadedImageSize(file: File): Promise<{ width: number; hei
 }
 
 export async function inspectTextAdventureMediaReplacementV1(file: File) {
-  if (!file.size || file.size > PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES) throw new Error('[product-production-service] 图片超过媒资大小限制')
+  if (!file.size || file.size > PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES) throw new SfProjectCopyError('/source_760321ffad8317ae953715e7', '[product-production-service] 图片超过媒资大小限制')
   const data = await file.arrayBuffer()
   const mimeType = detectProductMediaMimeTypeV1(data)
   if ((mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp')
@@ -831,7 +831,7 @@ export async function inspectTextAdventureMediaReplacementV1(file: File) {
     throw new SfProjectCopyError2("/source_3a7659adfe6a59a47bab35b0", '[product-production-service] 只允许 PNG、JPEG 或 WebP 图片')
   }
   const { width, height } = await decodeUploadedImageSize(file)
-  if (width < 1 || height < 1 || width > 10_000 || height > 10_000) throw new Error('[product-production-service] 图片超出尺寸范围')
+  if (width < 1 || height < 1 || width > 10_000 || height > 10_000) throw new SfProjectCopyError('/source_4a1e5820068415066c86563f', '[product-production-service] 图片超出尺寸范围')
   return { data, mimeType, width, height } as const
 }
 
@@ -904,7 +904,7 @@ export async function reviseTextAdventureMediaAssetV1(input: {
           if (current?.currentBuildNumber !== build.buildNumber || current.stateRevision !== input.details.production.stateRevision
             || currentBuild?.controlEpoch !== build.controlEpoch || currentBuild.previewHash !== build.previewHash
             || currentBuild.status !== build.status || currentBuild.releasedProductReleaseId != null) {
-            throw new Error('[product-production-service] 替换图片前现有 Build 已变化')
+            throw new SfProjectCopyError('/source_40fda4dd694143b65f311fca', '[product-production-service] 替换图片前现有 Build 已变化')
           }
         },
       } : undefined,
@@ -2067,7 +2067,7 @@ export async function runAuthorizedProductProductionV1(input: {
       } catch {
         // No executor has run. The scheduler can settle this exact attempt as zero usage.
         const { ProductProductionDraftRejectedErrorV1 } = await import('./scheduler')
-        throw new ProductProductionDraftRejectedErrorV1('制作连接的授权或模型配置已变化，未发送此任务。', {
+        throw new ProductProductionDraftRejectedErrorV1(new ProjectCopyText('/source_37ac4292b27b62cb8c760d17', '制作连接的授权或模型配置已变化，未发送此任务。'), {
           modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0, costUsd: 0, durationMs: 0, storageBytes: 0,
         })
       }

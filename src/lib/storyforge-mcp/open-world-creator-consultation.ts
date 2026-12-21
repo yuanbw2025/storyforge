@@ -168,7 +168,7 @@ export async function generateMcpCreatorConsultation(owner: Owner, auth: McpAuth
   reviewHash: string, model: McpCapturedModel | undefined, onRun: (runId: number) => Promise<void>) {
   const current = await previewMcpCreatorConsultationGeneration(owner, input)
   if (current.reviewHash !== reviewHash) throw changed()
-  const modelConfig = await readMcpConfirmedModelConfig([model], 'Configure the native Creator consultation model in StoryForge.')
+  const modelConfig = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_a5bba6bda6e17c3e7e771369', 'Configure the native Creator consultation model in StoryForge.'))
   const authority = await consultationAuthority(auth, current, operationId)
   await generateTextOpenWorldCreatorBriefCandidateV1({ session: current.session, draft: current.draft, followUp: input.followUp,
     aiConfig: modelConfig, signal: auth.signal, authority: { ...authority, expectedSequence: input.sequence, onRun,

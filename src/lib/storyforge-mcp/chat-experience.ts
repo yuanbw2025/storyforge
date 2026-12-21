@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { characterChatPath } from '../character-interaction/navigation'
@@ -78,7 +79,7 @@ export async function prepareMcpChatExperience(owner: Owner, auth: McpAuthorizat
     throw new McpActionError('conflict', new ProjectCopyText('/source_fa354d9216889bd8a61dec91', 'The selected original chat experience file has a different SHA-256.'))
   }
   const review = await previewChatExperiencePackageV1({ scope: owner.scope, bytes: await file.arrayBuffer() }).catch((error: unknown) => {
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The selected file is not a verified native chat experience package.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_89f6a1b294bb1e4140c7be4b', 'The selected file is not a verified native chat experience package.'))
   })
   const { releaseHash, releaseVersion, bundleHash, existing } = review
   const blocked = existing.some(row => row.sameContent && row.error || row.localVersion === releaseVersion && !row.sameContent)
@@ -102,7 +103,7 @@ export async function recoverMcpChatExperienceInstall(owner: Owner, operationId:
 export async function importMcpChatExperience(owner: Owner, auth: McpAuthorization, file: PreparedMcpChatExperience, operationId: string) {
   assertMcpChatExperienceOwner(owner)
   if (file.preview.blocked) throw new McpActionError('conflict', new ProjectCopyText('/source_7928cd9c39fdfd262f19586c', 'A conflicting or damaged version is already installed in this Work.'))
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '安装角色聊天体验包前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_68fa154f941e89f2184177a7'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const release = await installChatExperiencePackageV1(file.review, {
     tables: [db.snapshots], assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction),

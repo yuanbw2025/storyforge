@@ -430,7 +430,7 @@ export async function createWorldRevision(input: {
   if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw new SfProjectCopyError("/source_967a645f6a499afa1b2827f4", '[release] 未知封存格式')
   if (input.compilerVersion !== undefined && input.formatVersion !== 4) throw new SfProjectCopyError("/source_8c63e53021aae9519cb5517a", '[release] 编译器版本只能用于明确的 v4 封存')
   if (input.formatVersion === 4) {
-    if (input.expectedContentHash !== undefined || input.assertCommitAuthority) throw new Error('[release] v4 封存需要自己的编译校验与确认')
+    if (input.expectedContentHash !== undefined || input.assertCommitAuthority) throw new SfProjectCopyError('/source_21572c0145093fa32b9cb290', '[release] v4 封存需要自己的编译校验与确认')
     return createNarrativeWorldRevisionV4(input)
   }
   const scope = await resolveScope({ scope: input.scope })
@@ -446,7 +446,7 @@ export async function createWorldRevision(input: {
   const manifestJson = stableJson(manifest)
   const contentHash = await hashWorldReleaseManifestV1(manifest)
   if (input.expectedContentHash !== undefined && input.expectedContentHash !== contentHash) {
-    throw new WorldReleaseConflictError('[release] 世界内容已变化，请重新预览并确认封存')
+    throw new WorldReleaseConflictError(new SfProjectCopyText('/source_73cbaa8ae867f17da4fba179', '[release] 世界内容已变化，请重新预览并确认封存'))
   }
   return db.transaction('rw', scopeTransactionTables(
     ...PROJECT_TABLES.map(spec => spec.table),
@@ -568,7 +568,7 @@ export async function publishWorldRevision(revisionId: number, label?: string, o
   const revision = await db.worldRevisions.get(revisionId)
   if (!revision) throw new SfProjectCopyError("/source_86748034daab7d80da6dc89a", '[release] 修订不存在')
   if (expectedContentHash !== undefined && expectedContentHash !== revision.contentHash) {
-    throw new WorldReleaseConflictError('[release] 指定修订与已确认的内容校验不一致')
+    throw new WorldReleaseConflictError(new SfProjectCopyText('/source_7df4dd3e7b245d4e9d871579', '[release] 指定修订与已确认的内容校验不一致'))
   }
   const verified = await verifyWorldReleaseManifestV1({ manifest: revision.manifestJson, expectedContentHash: revision.contentHash })
   return db.transaction('rw', db.worldRevisions, db.worldReleases, db.worlds, db.projects, db.works, async () => {
@@ -656,7 +656,7 @@ export async function readWorldRevisionPublicationCandidateV1(scope: WorkspaceSc
   if (!revision || revision.projectId !== scope.projectId || revision.worldId !== scope.worldId
     || revision.publicationOrigin?.kind === 'reference-cache') return null
   const { version } = JSON.parse(revision.manifestJson) as { version?: unknown }
-  if (version !== 3 && version !== 4) throw new Error('[release] 修订使用了未知的封存格式')
+  if (version !== 3 && version !== 4) throw new SfProjectCopyError('/source_bcf1b74282c39815049fad1f', '[release] 修订使用了未知的封存格式')
   return { label: revision.label, contentHash: revision.contentHash, formatVersion: version }
 }
 

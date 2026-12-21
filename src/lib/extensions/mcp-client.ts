@@ -10,7 +10,7 @@ const clientCapabilities = { extensions: { 'io.modelcontextprotocol/tasks': {} }
 export function assertSeparateExtensionMcpEndpoint(url: string, tool?: string) {
   const path = new URL(url).pathname.replace(/\/$/, '')
   if (/\/(?:__storyforge_mcp|storyforge-mcp)\/v1(?:\/|$)/i.test(path) || /^storyforge_/i.test(tool ?? '')) {
-    throw new Error('工坊外部工具不能回调叙事熔炉对外 MCP 服务')
+    throw new SfProjectCopyError('/source_f3119665baeecb58b10c737f', '工坊外部工具不能回调叙事熔炉对外 MCP 服务')
   }
 }
 
@@ -42,7 +42,7 @@ export async function connectExtensionMcp(connector: ExtensionConnector, options
   })
   try {
     await client.connect(transport, { signal: options.signal, timeout: 10000 })
-    if (client.getServerVersion()?.name.toLowerCase() === clientInfo.name) throw new Error('工坊外部工具不能回调叙事熔炉对外 MCP 服务')
+    if (client.getServerVersion()?.name.toLowerCase() === clientInfo.name) throw new SfProjectCopyError('/source_f3119665baeecb58b10c737f', '工坊外部工具不能回调叙事熔炉对外 MCP 服务')
     const original = transport.onmessage
     const responses = new Map<string, (message: JSONRPCMessage) => void>()
     transport.onmessage = message => {

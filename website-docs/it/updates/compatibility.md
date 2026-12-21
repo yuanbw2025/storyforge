@@ -5,7 +5,7 @@
 
 L’ultimo pacchetto stabile pubblico resta [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), pubblicato il 2026-12-02T02:38:38Z dalla sorgente fissata `b1fec6612a89024f98e651168248e5e108d8607d`. v4.0.13 è ancora in preparazione, senza nuova data ufficiale. Sei lingue, indicazioni di lunghezza, recupero dei nodi, avvio del database e avvisi sui modelli appartengono a modifiche successive di main. Consulta il [registro](/it/updates/changelog) senza presumere che il vecchio pacchetto le includa.
 
-Nel main `46f6f89c`, il database resta v22 e il backup completo v20. Salva le modifiche e conserva un backup completo dell’ambiente originale prima dell’aggiornamento. Non aprire direttamente un database più recente con un programma vecchio. La correzione di avvio non retrocede il database e non cambia identità dell’opera, import/export o adozione dell’autore.
+Nel main `f3f1bde0`, il database resta v22 e il backup completo v20. Salva le modifiche e conserva un backup completo dell’ambiente originale prima dell’aggiornamento. Non aprire direttamente un database più recente con un programma vecchio. La correzione di avvio non retrocede il database e non cambia identità dell’opera, import/export o adozione dell’autore.
 
 ## <span id="_2026-12-15-·-mcp-nel-ramo-principale-e-database-v22" class="project-doc-anchor" aria-hidden="true"></span>2026-12-15 · MCP nel ramo principale e database v22 {#_2026-12-15-·-mcp主干与数据库v22}
 

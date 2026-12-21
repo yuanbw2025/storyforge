@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -72,7 +73,7 @@ export async function decideMcpFact(owner: Owner, auth: McpAuthorization, args: 
   const reviewed = await previewMcpFactDecision(owner, args)
   if (reviewed.approvalHash !== approvalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_0da7c9711577cb5fccc510df', 'The approved fact or constitution conflicts changed.'))
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '复核事实候选前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_f07e6e391d4c0a22041e6cff'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority })
   const authority: FactDecisionAuthority = { scope: owner.scope, original: reviewed.fact, expectedConflicts: reviewed.conflicts,
     assertCommitAuthority, recordDecision: async (fact, affectedFactIds) => {

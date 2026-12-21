@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Table, Transaction } from 'dexie'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { createProjectJSONBlob } from '../export/json-file'
@@ -9,12 +10,12 @@ import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
 import { switchNovelProfile } from '../workspace/works'
 import { buildShortNovelManuscriptSnapshotV1, readShortNovelProductionV1, readShortNovelSourceGuardV1 } from './service'
 
-export class ShortNovelExpansionConflict extends Error {}
+export class ShortNovelExpansionConflict extends ProjectCopyDiagnosticError {}
 
 async function readShortNovelExpansionRootsV1(scope: WorkspaceScope, transaction?: Transaction) {
   const [project, selected] = await Promise.all([db.projects.get(scope.projectId), db.works.get(scope.workId)])
   if (project?.activeWorkId !== scope.workId || project.activeWorldId !== scope.worldId || project.workspacePurpose !== 'independent-work'
-    || selected?.kind !== 'novel' || selected.novelProfile !== 'short') throw new ShortNovelExpansionConflict('当前工作区已切换或作品已不再是短篇。')
+    || selected?.kind !== 'novel' || selected.novelProfile !== 'short') throw new ShortNovelExpansionConflict(new ProjectCopyText('/source_79872c67902a892093263c0a', '当前工作区已切换或作品已不再是短篇。'))
   await resolveHistoryWorkAuthorScopeV1(scope, transaction)
   return { workspaceUid: project.workspaceUid!, selected }
 }
@@ -27,7 +28,7 @@ async function prepareShortNovelExpansionV1(scope: WorkspaceScope) {
   ])
   if (selected.code !== manuscript.work.code || selected.updatedAt !== manuscript.work.updatedAt ||
     await readShortNovelSourceGuardV1(scope) !== sourceGuard) {
-    throw new ShortNovelExpansionConflict('短篇内容正在变化，请重新载入。')
+    throw new ShortNovelExpansionConflict(new ProjectCopyText('/source_2c538e45f7f4843cd1f68aef', '短篇内容正在变化，请重新载入。'))
   }
   const { work, chapters, manuscriptHash } = manuscript
   const plan = { workId: scope.workId, workCode: work.code, workUpdatedAt: work.updatedAt, title: work.title,
@@ -51,9 +52,9 @@ export async function downloadAndExpandShortNovelV1(scope: WorkspaceScope, optio
   }>
 }) {
   const { plan, sourceGuard } = await prepareShortNovelExpansionV1(scope)
-  if (options && plan.revision !== options.expectedRevision) throw new ShortNovelExpansionConflict('作品、稿件或短篇版本已变化，请重新确认。')
+  if (options && plan.revision !== options.expectedRevision) throw new ShortNovelExpansionConflict(new ProjectCopyText('/source_cf1020864f9b1c5e192622b6', '作品、稿件或短篇版本已变化，请重新确认。'))
   const data = await exportProjectJSON(scope.projectId)
-  if (data.project.workspaceUid !== plan.workspaceUid) throw new ShortNovelExpansionConflict('导出的工作区身份已变化。')
+  if (data.project.workspaceUid !== plan.workspaceUid) throw new ShortNovelExpansionConflict(new ProjectCopyText('/source_e296deea4c2db9b11ac9d984', '导出的工作区身份已变化。'))
   const backup = createProjectJSONBlob(data)
   const evidence = await options?.prepareEvidence?.(backup, plan)
   await options?.assertCommitAuthority()
@@ -66,7 +67,7 @@ export async function downloadAndExpandShortNovelV1(scope: WorkspaceScope, optio
       if (workspaceUid !== plan.workspaceUid || (production?.id ?? null) !== plan.productionId ||
         (production?.revision ?? null) !== plan.productionRevision || (production?.currentReleaseId ?? null) !== plan.releaseId ||
         await readShortNovelSourceGuardV1(scope) !== sourceGuard) {
-        throw new ShortNovelExpansionConflict('备份期间作品、稿件或短篇版本已变化，请重新确认。')
+        throw new ShortNovelExpansionConflict(new ProjectCopyText('/source_75e64421b2c443547704f758', '备份期间作品、稿件或短篇版本已变化，请重新确认。'))
       }
       await options?.assertCommitAuthority(transaction)
     },
