@@ -25,5 +25,5 @@ export default function ShortNovelHistory({project}:{project:Project}) {
     } catch(cause){setError(cause)}
   }
   if(!state?.rows.length&&!error)return null
-  return <details className="lf-paper"><summary>{t('historyVersions')}</summary><p>{t('historyNotice')}</p>{state?.rows.map(row=><div key={row.id}><strong>{row.label}</strong>{(['md','txt','json'] as const).map(format=><button className="lf-action" key={format} onClick={()=>void download(row,format)}>{t('download')}{format.toUpperCase()}</button>)}</div>)}{errorText&&<p role="alert">{errorText}</p>}</details>
+  return <details className="lf-paper"><summary>{t('historyVersions')}</summary><p>{t('historyNotice')}</p>{state?.rows.map(row=><div key={row.id}><strong>{row.label}</strong>{(['md','txt','json'] as const).map(format=><button className="lf-action" key={format} onClick={()=>void download(row,format)}>{t('download')} {format.toUpperCase()}</button>)}</div>)}{errorText&&<p role="alert">{errorText}</p>}</details>
 }

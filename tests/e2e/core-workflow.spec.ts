@@ -592,7 +592,7 @@ test('可见资料库精确选择字段，节点冻结权重与实际召回', as
   await page.getByText('项目资料', { exact: true }).last().click()
   await page.getByRole('button', { name: '精确资料', exact: true }).click()
   await page.getByText('世界观 · 主世界观', { exact: true }).click()
-  await page.getByRole('button', { name: /^世界来源 \d+ tokens · 本地关键词$/ }).click()
+  await page.getByRole('button', { name: /^世界来源 令牌数：\d+ · 本地关键词$/ }).click()
   await expect(page.getByText(/已选 1 项/)).toBeVisible()
   await page.getByRole('button', { name: '运行全部', exact: true }).click()
   await expect(page.getByText('节点图运行完成，候选已保存。', { exact: true })).toBeVisible()
