@@ -27,7 +27,7 @@ for (const short of [false, true]) test(short ? '炉娘保留完整偏短章节�
     await route.fulfill({ json: { choices: [{ message: { content }, finish_reason: 'stop' }] } })
   })
   await createLongform(page, '停摆的港口')
-  await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: 'Agent', exact: true }).click()
+  await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: '代理', exact: true }).click()
   const composer = page.getByRole('textbox', { name: '告诉主 Agent 你的目标' })
   await composer.fill(BOOK_IDEA)
   const card = page.getByRole('region', { name: '炉娘长篇初稿' })

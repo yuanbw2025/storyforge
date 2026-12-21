@@ -314,6 +314,8 @@ describe.sequential('R-HARNESS39 · 创作规则 Agent Skill 与受治理采纳'
       candidateEventId: restored.candidates[0].event.id!,
     })
     expect(adoption.message).toBe('创作规则“写作风格”已写入项目。')
+    expect(adoption.resultText?.original).toBe(adoption.message)
+    expect(adoption.resultText?.key).toBe('/source_2bb2d5d51dfd1869441ecee9')
     expect((await db.creativeRules.get(rulesId))?.writingStyle).toBe(revised.value)
     const verified = await verifyMasterAgentRunV1({ scope, runId: run.runId })
     expect(verified.accepted).toBe(true)

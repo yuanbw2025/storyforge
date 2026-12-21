@@ -1,4 +1,4 @@
-import { beforeAll, expect, it } from 'vitest'
+import { beforeAll, expect, it, vi } from 'vitest'
 import fs from 'node:fs'
 import ts from 'typescript'
 import gold from '../fixtures/i18n/history-protocol-errors-legacy-v1.json'
@@ -35,6 +35,20 @@ it.each(gold.errors)('$id retains actual frozen-language diagnostics while every
   }
   expect(error.message).toBe(row.message)
 })
+it('can still display the failure when optional analysis resources are unavailable', async () => {
+  // Load a fresh domain without the prepared languages used by the other cases.
+  vi.resetModules()
+  const { historyAnalysisProtocolFailureTextV1 } = await import('../../src/i18n/history-analysis-errors')
+  const { prepareHistoryAnalysisLocale: prepare } = await import('../../src/i18n/history-analysis')
+  const { translate } = await import('../../src/i18n/core')
+  const error = new HistoryAnalysisProtocolErrorV1('errorHeading', 'original diagnostic', 'consultHeading1')
+  expect(historyAnalysisProtocolFailureTextV1('fr', error)).toBe(translate('fr', 'common.unavailable'))
+  await prepare('fr')
+  const fr = HISTORY_ANALYSIS_CATALOGS.fr
+  expect(historyAnalysisProtocolFailureTextV1('fr', error)).toBe(formatMessage('fr', 'errorHeading', fr.errorHeading, { heading: fr.consultHeading1 }))
+  expect(error.message).toBe('original diagnostic')
+})
+
 it('never classifies external text that happens to match a protocol diagnostic', () => {
   const cause = new Error(gold.errors[0].message)
   expect(isKnownAuthorSaveFailure(cause)).toBe(false)

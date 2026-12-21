@@ -11,6 +11,7 @@ import MasterFailure from '../../src/components/agent/MasterFailure'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import * as conversations from '../../src/lib/agent/conversations'
+import { ensureAgentWelcomeV1, WORLD_HISTORY_MASTER_PURPOSE_V1, MASTER_AUTHOR_CONVERSATION_PURPOSE } from '../../src/lib/agent/conversation-channel'
 import * as orchestrator from '../../src/lib/agent/orchestrator'
 import type { Project } from '../../src/lib/types'
 import legacy from '../fixtures/i18n/master-system-messages-legacy-v1.json'
@@ -41,6 +42,25 @@ afterEach(async () => {
   await act(async () => root.unmount()); host.remove(); expect(fetch).not.toHaveBeenCalled()
   db.close(); setLang('zh-CN'); window.history.replaceState(null, '', '/')
   vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs()
+})
+it.each(['world', 'work'] as const)('serializes concurrent %s welcomes without replacing an existing message', async owner => {
+  const f = await seedCurrentWorkspace('Concurrent panels', { purpose: owner === 'world' ? 'world-engine' : 'independent-work' })
+  const { projectId, worldId } = f.scope
+  if (owner === 'world') { await db.projects.update(projectId, { activeWorkId: null }); await db.works.delete(f.scope.workId) }
+  const scope = owner === 'world' ? { projectId, worldId } : f.scope
+  const purpose = owner === 'world' ? WORLD_HISTORY_MASTER_PURPOSE_V1 : MASTER_AUTHOR_CONVERSATION_PURPOSE
+  const conversation = await conversations.getOrCreateAgentConversation({ projectId, scope, purpose, worldGroupId: null })
+  const input = { projectId, scope, conversationId: conversation.id! }
+  await Promise.all(['first', 'second'].map(content => ensureAgentWelcomeV1({ ...input, content })))
+  const rows = await conversations.readAgentEvents(input.conversationId, scope)
+  expect(rows).toHaveLength(1)
+  expect(rows[0]).toMatchObject({ kind: 'message', role: 'assistant', sequence: 1 })
+  expect(['first', 'second']).toContain(rows[0].content)
+  await conversations.appendAgentEvent({ ...input, role: 'user', kind: 'message', content: 'original' })
+  const before = await snapshot()
+  await ensureAgentWelcomeV1({ ...input, content: 'late' })
+  expect(await snapshot()).toBe(before)
+  expect(await db.agentRuns.count()).toBe(0)
 })
 it.each(SUPPORTED_LOCALES.flatMap(locale => (['world', 'work'] as const).map(owner => ({ locale, owner }))))('$locale/$owner persists a native welcome through the real Hook and re-renders without reading or mutating saved records', async ({ locale, owner }) => {
   const f = await seedCurrentWorkspace('Original 原文', { purpose: owner === 'world' ? 'world-engine' : 'independent-work' })

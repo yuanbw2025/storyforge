@@ -581,7 +581,7 @@ async function commitMasterCandidate(
   }
 
   if (!input.external) await reportMasterCandidateImpact(input, snapshot, resolved.candidate)
-  return { message, adoptionHash, snapshot }
+  return { message, ...(resultText ? { resultText } : {}), adoptionHash, snapshot }
 }
 
 async function reportMasterCandidateImpact(input: MasterAgentCandidateAdoptionRefV1, snapshot: AgentRunSnapshotV1, candidate: MasterAgentDurableCandidateV1) {

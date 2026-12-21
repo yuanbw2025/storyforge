@@ -185,7 +185,7 @@ export default function ChapterOrganizationModal({
           <div>
             <h3 className="flex items-center gap-2 text-lg font-bold text-text-primary">
               <Sparkles className="h-5 w-5 text-accent" />
-              {editorUiTextV1(getLang(), 'ChapterOrganizationModal_a2a02a96')}{candidate.chapterTitle}
+              {editorUiTextV1(getLang(), 'ChapterOrganizationModal_a2a02a96')} {candidate.chapterTitle}
             </h3>
             <p className="mt-1 text-xs text-text-muted">
               {editorUiTextV1(getLang(), 'ChapterOrganizationModal_c8c52f20')}</p>
@@ -208,9 +208,9 @@ export default function ChapterOrganizationModal({
           )}
 
           <div className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-bg-base p-3 text-xs text-text-secondary sm:grid-cols-4">
-            <span>{editorUiTextV1(getLang(), 'ChapterOrganizationModal_5890c084')}{candidate.budget.usedTokens.toLocaleString(getLang())} / {candidate.budget.maxTokens.toLocaleString(getLang())} {editorUiTextV1(getLang(), 'editorTokenUnit')}</span>
+            <span>{editorUiTextV1(getLang(), 'ChapterOrganizationModal_5890c084')} {candidate.budget.usedTokens.toLocaleString(getLang())} / {candidate.budget.maxTokens.toLocaleString(getLang())} {editorUiTextV1(getLang(), 'editorTokenUnit')}</span>
             <span>{candidate.budget.calls} / {candidate.budget.maxCalls} {editorUiTextV1(getLang(), 'ChapterOrganizationModal_87417ab3')}</span>
-            <span>{editorUiTextV1(getLang(), 'ChapterOrganizationModal_a00b9b1a')}{candidate.sourceTextHash.slice(0, 12)}…</span>
+            <span>{editorUiTextV1(getLang(), 'ChapterOrganizationModal_a00b9b1a')} {candidate.sourceTextHash.slice(0, 12)}…</span>
             {candidate.durable && (
               <span title={candidate.durable.contextManifestHash}>
                 {editorUiTextV1(getLang(), 'editorRunPrefix')}{candidate.durable.runId} {editorUiTextV1(getLang(), 'editorDurableRecord')}</span>

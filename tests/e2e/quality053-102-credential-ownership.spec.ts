@@ -46,8 +46,8 @@ for (const scenario of ['preset', 'embedding', 'partial-storage'] as const) {
       }, { keyA: KEY_A, keyB: KEY_B })
       const embedding = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: '独立语义检索服务' }) })
       await embedding.locator('summary').click()
-      const chatKey = page.locator('label:has-text("API Key") + div input').first()
-      const embeddingKey = embedding.locator('label:has-text("API Key") + input')
+      const chatKey = page.locator('.ai-key-field').filter({ hasText: 'API 密钥' }).locator('input[type="password"]')
+      const embeddingKey = embedding.getByLabel('语义检索服务 API Key', { exact: true })
       if (scenario === 'preset') {
         const before = await readNodeSelection(page, presetId)
         expect(before.selected).toMatchObject({ baseUrl: 'https://provider-a.invalid/v1', apiKey: KEY_A })
@@ -70,7 +70,7 @@ for (const scenario of ['preset', 'embedding', 'partial-storage'] as const) {
         await page.reload()
         await embedding.locator('summary').click()
         await expect(embeddingKey).toHaveValue(KEY_B)
-        await expect(embedding.locator('label:has-text("Base URL") + input')).toHaveValue('/qwen-proxy/compatible-mode/v1')
+        await expect(embedding.getByRole('textbox', { name: '语义检索服务 Base URL', exact: true })).toHaveValue('/qwen-proxy/compatible-mode/v1')
       } else {
         const failures = await page.evaluate(async ({ keyA, keyB }) => {
           const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
@@ -98,9 +98,8 @@ for (const scenario of ['preset', 'embedding', 'partial-storage'] as const) {
         await expect(chatKey).toHaveValue('')
         await expect(embeddingKey).toHaveValue('')
         await expect(page.getByText(/临时 API Key 未能与当前配置匹配/)).toHaveCount(2)
-        const addresses = page.locator('label:has-text("Base URL") + input')
-        await expect(addresses.nth(0)).toHaveValue('https://provider-c.invalid/v1')
-        await expect(addresses.nth(1)).toHaveValue('https://provider-c.invalid/v1')
+        await expect(page.getByRole('textbox', { name: '基础 URL', exact: true })).toHaveValue('https://provider-c.invalid/v1')
+        await expect(embedding.getByRole('textbox', { name: '语义检索服务 Base URL', exact: true })).toHaveValue('https://provider-c.invalid/v1')
       }
       expect(forbidden).toEqual([])
     } finally {

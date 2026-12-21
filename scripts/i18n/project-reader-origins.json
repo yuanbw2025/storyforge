@@ -629,7 +629,7 @@
     },
     {
       "path": "src/components/agent/useMasterCopilot.ts",
-      "sha256": "17cdfd3850e9780258c9b505d841de9ad5aaef42cefc23e8a30ab3926a02689f"
+      "sha256": "924bd5f7fa6ea75eda77b144c62236375ca9557c06091f7767fa47f926e64f3f"
     },
     {
       "path": "src/components/agent/LongformDraftPanel.tsx",
@@ -657,7 +657,7 @@
     },
     {
       "path": "src/components/editor/FindReplacePanel.tsx",
-      "sha256": "f9302213b87922ece009d45adfaf384b3786adb8f13bb25f37babf056866a574"
+      "sha256": "1e0a3391a4759654ab536dd2ae4a11f36582da4238c04278c63bcd7df70da6da"
     },
     {
       "path": "src/components/home/home-labels.ts",

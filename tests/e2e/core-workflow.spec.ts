@@ -592,7 +592,7 @@ test('可见资料库精确选择字段，节点冻结权重与实际召回', as
   await page.getByText('项目资料', { exact: true }).last().click()
   await page.getByRole('button', { name: '精确资料', exact: true }).click()
   await page.getByText('世界观 · 主世界观', { exact: true }).click()
-  await page.getByRole('button', { name: /^世界来源 \d+ tokens · 本地关键词$/ }).click()
+  await page.getByRole('button', { name: /^世界来源 令牌数：\d+ · 本地关键词$/ }).click()
   await expect(page.getByText(/已选 1 项/)).toBeVisible()
   await page.getByRole('button', { name: '运行全部', exact: true }).click()
   await expect(page.getByText('节点图运行完成，候选已保存。', { exact: true })).toBeVisible()
@@ -937,7 +937,7 @@ test('智能实体改名先预览，再原子同步正文与角色主档并可�
   await page.getByRole('button', { name: '查找替换', exact: true }).click()
   await page.getByRole('button', { name: '智能实体改名', exact: true }).click()
   await page.getByRole('combobox', { name: '选择稳定实体' }).selectOption({
-    label: '角色 · 顾临川（角色 · 主世界/未分组）',
+    label: '角色 · 顾临川 (角色 · 主世界/未分组)',
   })
   await page.getByRole('textbox', { name: '新名称' }).fill('沈照野')
   await page.getByRole('button', { name: '预览影响范围', exact: true }).click()
@@ -953,7 +953,7 @@ test('智能实体改名先预览，再原子同步正文与角色主档并可�
   await expect(page.locator('.tiptap-editor')).toContainText('沈照野踏入山门。沈照野望见远处灯火。')
   await expect(page.getByRole('combobox', { name: '选择稳定实体' }).locator('option')).toContainText([
     '选择角色、地点或词条',
-    '角色 · 沈照野（角色 · 主世界/未分组）',
+    '角色 · 沈照野 (角色 · 主世界/未分组)',
   ])
 
   await page.getByRole('button', { name: '撤销上次实体改名', exact: true }).click()
@@ -962,7 +962,7 @@ test('智能实体改名先预览，再原子同步正文与角色主档并可�
   await expect(page.locator('.tiptap-editor')).toContainText('顾临川踏入山门。顾临川望见远处灯火。')
   await expect(page.getByRole('combobox', { name: '选择稳定实体' }).locator('option')).toContainText([
     '选择角色、地点或词条',
-    '角色 · 顾临川（角色 · 主世界/未分组）',
+    '角色 · 顾临川 (角色 · 主世界/未分组)',
   ])
 })
 
@@ -1072,7 +1072,7 @@ test('对照润色沉淀有界样本，并完成文风画像与互动校准闭�
     return count
   })
 
-  await page.getByPlaceholder('粘贴一段待校准短文（最多 1600 字符）')
+  await page.getByRole('textbox', { name: '粘贴待校准的文字', exact: true })
     .fill('他很快地跑过长街，身后是连绵的雨。')
   await page.getByRole('button', { name: '生成校准稿', exact: true }).click()
   const result = page.locator('#style-calibration-result')
@@ -1274,7 +1274,7 @@ test('本地 OpenAI 兼容服务可刷新并保存模型列表', async ({ page }
 
   const provider = page.locator('label:has-text("提供商") + select')
   await provider.selectOption('ollama')
-  const baseUrl = page.locator('label:has-text("Base URL") + input')
+  const baseUrl = page.getByRole('textbox', { name: '基础 URL', exact: true })
   await baseUrl.fill('http://localhost:1234/v1/models')
   await page.getByRole('button', { name: '刷新模型', exact: true }).click()
 
@@ -1352,7 +1352,7 @@ test('主 Agent 调度世界领域任务，拒绝零写入并精确采纳可见�
   await page.getByRole('button', { name: '打开 AI 对话副驾' }).click()
   const copilot = page.getByRole('complementary', { name: '主 Agent 创作副驾' })
   const request = copilot.getByRole('textbox', { name: '告诉主 Agent 你的目标' })
-  const candidate = copilot.getByRole('textbox', { name: '世界来源候选内容' })
+  const candidate = copilot.getByRole('textbox', { name: '世界设定候选内容', exact: true })
 
   await request.fill('生成一段世界来源，包含文明起点')
   await copilot.getByRole('button', { name: '讨论与规划', exact: true }).click()
@@ -1360,7 +1360,7 @@ test('主 Agent 调度世界领域任务，拒绝零写入并精确采纳可见�
   await expect(candidate).toContainText(firstCandidate.value)
   await expect(copilot.getByText(/均衡 · 资料 ≈[\d,]+ tokens/)).toBeVisible()
   await copilot.getByText('质量提示与运行详情', { exact: true }).click()
-  await expect(copilot.getByText(/查看本次实际输入证据 · \d+ 个来源/)).toBeVisible()
+  await expect(copilot.locator('summary').filter({ hasText: /^查看本次实际输入证据 · \d+ 个来源 · Harness 运行证据$/ })).toBeVisible()
   await expect(copilot.getByText(/本轮团队预算约 [\d,]+ \/ 按服务容量 tokens · 2\/无应用额度上限 次调用 · Canon 打回 1\/1/)).toBeVisible()
 
   const formalWorldOriginBeforeReject = await page.evaluate(async () => {
@@ -1469,11 +1469,11 @@ for (const decideInChat of [false, true]) test(`故事核心面板通过主 Agen
     await expect(candidatePane).toBeVisible()
   }
   await showCandidatePane()
-  const candidate = candidatePane.getByRole('textbox', { name: '一句话故事候选内容' })
+  const candidate = candidatePane.getByRole('textbox', { name: '世界设定候选内容', exact: true })
   await expectMarkdownSourceValueV1(candidatePane.locator('[data-candidate-local-save-status]').locator('..'), candidate, modelCandidate.value)
   await expect(page.getByText('点击填写一句话故事…', { exact: true })).toBeVisible()
   if (decideInChat) await candidatePane.getByText('质量提示与运行详情', { exact: true }).click()
-  await expect(candidatePane.getByText('本次实际输入证据', { exact: true })).toBeVisible()
+  await expect(candidatePane.getByText('查看本次实际输入证据', { exact: true })).toBeVisible()
 
   await page.reload()
   await openSidebarLeaf(page, '设定库', '故事设计')
@@ -1564,7 +1564,7 @@ test('创作规则建议通过固定 Skill 刷新恢复，拒绝重生后编辑�
   const candidate = page.getByRole('textbox', { name: '写作风格候选内容' })
   await expectMarkdownSourceValueV1(page.getByText('待确认 · 写作风格', { exact: true }).locator('..').locator('..'), candidate, modelCandidate.value)
   await expectRuleSourceValueV1(page, '写作风格', writingStyle, '')
-  await expect(page.getByText('本次实际输入证据', { exact: true })).toBeVisible()
+  await expect(page.getByText('查看本次实际输入证据', { exact: true })).toBeVisible()
 
   await page.reload()
   await openSidebarLeaf(page, '创作区', '创作规则')
@@ -1663,7 +1663,7 @@ test('神明与信仰面板一次生成结构化候选，刷新恢复后采纳�
   await page.getByRole('button', { name: 'AI 生成信仰体系', exact: true }).click()
   const candidate = page.getByRole('textbox', { name: '神明与信仰候选内容' })
   await expect(candidate).toContainText(modelCandidate.value.divineRules)
-  await expect(page.getByText('本次实际输入证据', { exact: true })).toBeVisible()
+  await expect(page.getByText('查看本次实际输入证据', { exact: true })).toBeVisible()
   await expect(page.getByLabel('包含神明或宗教信仰设定（神明是否存在可保留未知）', { exact: true })).toBeVisible()
 
   await page.reload()
@@ -1897,6 +1897,7 @@ test('分步骤角色面板通过 character.create Skill 生成、恢复并确�
   const request = page.getByPlaceholder('角色要求（可选）')
   const candidate = page.getByRole('textbox', { name: '姓名 · 候选 1', exact: true })
   await request.fill('设计一名守灯钟匠，克制寡言')
+  await expect(request).toHaveValue('设计一名守灯钟匠，克制寡言')
   await page.getByRole('button', { name: 'AI 设计角色', exact: true }).click()
   await expect(candidate).toHaveValue('模型守灯人')
   await page.reload()
@@ -1906,6 +1907,7 @@ test('分步骤角色面板通过 character.create Skill 生成、恢复并确�
   await expect(page.getByText('角色生成 · 0', { exact: true })).toBeVisible()
 
   await request.fill('重新设计一名守灯钟匠')
+  await expect(request).toHaveValue('重新设计一名守灯钟匠')
   await page.getByRole('button', { name: 'AI 设计角色', exact: true }).click()
   await expect(candidate).toHaveValue('模型守灯人')
   const edited = {
@@ -1914,7 +1916,7 @@ test('分步骤角色面板通过 character.create Skill 生成、恢复并确�
     shortDescription: '作者确认的旧港守灯钟匠。',
   }
   await candidate.fill(edited.name)
-  await enterMarkdownSourceEditorV1(page.getByRole('group', { name: '角色内容', exact: true }).getByText('简介', { exact: true }).locator('..'), page.getByRole('textbox', { name: '简介 · 候选 1', exact: true }))
+  await enterMarkdownSourceEditorV1(page.getByRole('group', { name: '角色', exact: true }).filter({ has: candidate }).getByText('简介', { exact: true }).locator('..'), page.getByRole('textbox', { name: '简介 · 候选 1', exact: true }))
   await page.getByRole('textbox', { name: '简介 · 候选 1', exact: true }).fill(edited.shortDescription)
   const adopt = page.getByRole('button', { name: '采纳', exact: true })
   await adopt.scrollIntoViewIfNeeded()
@@ -2058,9 +2060,16 @@ test('已有角色补全通过定向 Skill 恢复候选，确认后只写入所�
   await page.getByRole('button', { name: '生成 2 个字段候选', exact: true }).click()
   await expect(page.getByRole('button', { name: '确认写入', exact: true })).toBeEnabled()
   const editedPersonality = '作者确认：克制但并不冷漠，会在钟声失准时主动求助。'
-  await page.getByRole('textbox', { name: '补全候选-性格' }).fill('超'.repeat(20_001))
-  await expect(editAlert).toContainText('超过')
+  const personality = page.getByRole('textbox', { name: '补全候选-性格', exact: true })
+  // Blank input must still block adoption. The former 20,000-character cap was removed.
+  await personality.fill('   ')
+  await expect(editAlert).toContainText('不能为空')
   await expect(page.getByRole('button', { name: '确认写入', exact: true })).toBeDisabled()
+  const longPersonality = '超'.repeat(20_001)
+  await personality.fill(longPersonality)
+  await expect(personality).toHaveValue(longPersonality)
+  await expect(editAlert).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '确认写入', exact: true })).toBeEnabled()
   await expect(page.getByPlaceholder('性格…')).toHaveValue('')
   await page.getByRole('textbox', { name: '补全候选-性格' }).fill(editedPersonality)
   await expect(editAlert).toHaveCount(0)
@@ -2139,7 +2148,7 @@ test('主 Agent 调度大纲领域任务，确认可见整批候选后同步到�
   await page.getByRole('button', { name: '打开 AI 对话副驾' }).click()
   const copilot = page.getByRole('complementary', { name: '主 Agent 创作副驾' })
   const request = copilot.getByRole('textbox', { name: '告诉主 Agent 你的目标' })
-  const candidate = copilot.getByRole('textbox', { name: '卷级大纲候选内容' })
+  const candidate = copilot.getByRole('textbox', { name: '故事规划候选内容', exact: true })
 
   await request.fill('规划全书两卷卷纲')
   await copilot.getByRole('button', { name: '讨论与规划', exact: true }).click()
@@ -2251,7 +2260,7 @@ test('故事线面板通过主 Agent 生成 durable 候选，确认后才写入�
   const candidate = page.getByRole('textbox', { name: '主线故事线候选内容' })
   await expect(candidate).toContainText('潮汐钟主线')
   await expect(page.getByText('还没有故事线。', { exact: true })).toBeVisible()
-  await expect(page.getByText('本次实际输入证据', { exact: true })).toBeVisible()
+  await expect(page.getByText('查看本次实际输入证据', { exact: true })).toBeVisible()
 
   const edited = [{
     ...modelCandidate[0],
@@ -2338,7 +2347,7 @@ test('主 Agent 为明确章纲生成正文，拒绝零写入并把可见修订�
   await page.getByRole('button', { name: '打开 AI 对话副驾' }).click()
   const copilot = page.getByRole('complementary', { name: '主 Agent 创作副驾' })
   const request = copilot.getByRole('textbox', { name: '告诉主 Agent 你的目标' })
-  const candidate = copilot.getByRole('textbox', { name: '《第1章》正文候选内容' })
+  const candidate = copilot.getByRole('textbox', { name: '正文候选内容', exact: true })
 
   await request.fill('写第一章正文')
   await copilot.getByRole('button', { name: '讨论与规划', exact: true }).click()
@@ -2866,7 +2875,7 @@ test('角色驱动 Skill 隔离选定方案，恢复确认后持久化并导入�
   await page.getByRole('button', { name: '生成剧情大纲', exact: true }).click()
   const candidate = page.getByRole('textbox', { name: '角色驱动卷章候选内容' })
   await expect(candidate).toContainText('旧候选秘密卷')
-  await expect(page.getByText('本次实际输入证据', { exact: true })).toBeVisible()
+  await expect(page.getByText('查看本次实际输入证据', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '保存到当前方案', exact: true }).click()
   await expect(page.getByText('生成结果：1 卷，1 章', { exact: true })).toBeVisible()
   await expect(page.getByText('旧候选秘密卷', { exact: true })).toBeVisible()
@@ -4276,10 +4285,8 @@ test('Prompt 示例 AI 只进入编辑草稿，作者保存后才写全局模板
   const editor = page.locator('main')
   const nameInput = editor.locator('input[type="text"]').first()
   await nameInput.fill('E2E Prompt 示例草稿')
-  const systemPrompt = editor.getByText('System Prompt', { exact: true })
-    .locator('xpath=..').locator('textarea')
-  const userPrompt = editor.getByText('User Prompt 模板', { exact: true })
-    .locator('xpath=../..').locator('textarea')
+  const systemPrompt = editor.getByRole('textbox', { name: '系统提示词', exact: true })
+  const userPrompt = editor.getByRole('textbox', { name: 'User Prompt 模板', exact: true })
   await systemPrompt.fill(systemDraft)
   await userPrompt.fill(userDraft)
 

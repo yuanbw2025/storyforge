@@ -34,6 +34,9 @@ const snapshotEntries = [
   'scripts/ttrpg-local-tts/reading-preview.mjs',
   'scripts/distribution/proxies.mjs',
   'scripts/distribution/diagnostics.mjs',
+  // The adventure player imports the standalone host reader at Vite startup.
+  'scripts/distribution/project-copy.mjs',
+  'scripts/distribution/project-copy.json',
   // Browser sound contracts import these pinned public metadata files. Copy
   // only JSON, never local weights, runtimes, provider journals or credentials.
   'scripts/avg-local-music/model-source.json',

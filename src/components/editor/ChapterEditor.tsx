@@ -3463,7 +3463,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           <div className="flex items-start gap-3">
             <span className="mt-1 text-accent">☰</span>
             <div>
-              <p className="text-xs font-semibold text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_b69e95e9')}{outlineNode.title}</p>
+              <p className="text-xs font-semibold text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_b69e95e9')} {outlineNode.title}</p>
               <p className="mt-1 text-sm leading-7 text-text-secondary">
                 {(activeWork?.novelProfile === 'short' ? shortNovelCardForLocaleV1(getLang(), outlineNode.summary) : outlineNode.summary) || editorUiTextV1(getLang(), 'ChapterEditor_3c1d2932')}
               </p>

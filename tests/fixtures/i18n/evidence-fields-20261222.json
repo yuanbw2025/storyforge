@@ -65,7 +65,7 @@
     },
     {
       "file": "src/lib/agent/run/master-adoption.ts",
-      "sha256": "cf17704de2f792db9d0c2b3206d3ff97d07196ae1e694a3dbafe25ffc8572881",
+      "sha256": "95e8c28407cacfae208e842212e135a00d492bd5c2180d814acc109cce672701",
       "matches": [
         [
           470,
