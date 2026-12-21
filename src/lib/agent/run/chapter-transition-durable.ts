@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import {
@@ -438,7 +439,7 @@ export async function commitChapterTransitionStateAdoptionV1(input: {
       runId: input.runId,
       stepId: CHAPTER_TRANSITION_STEP_IDS_V1.state,
       candidateHash: input.candidate.durable.candidateHash,
-      reason: '正文 hash 已变化；状态候选不可写回。',
+      reason: getProjectCopy().text('/source_a06e70efb592133eee191632'),
     })
     throw new SfProjectCopyError("/source_007309f77ebc00f28b624131", '章节正文已变化，这批状态候选已过期；请重新生成。')
   }

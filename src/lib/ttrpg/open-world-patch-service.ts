@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Deterministic session-owned review/export. No model call, new table, world write, or adoption is performed. */
 import type { WorkspaceScope } from '../types'
@@ -23,7 +24,7 @@ async function loadReview(input: TtrpgWorldPatchDeskInputV1) {
   const gmReader = loaded.seat?.role === 'gm' && loaded.seat.controller !== 'ai'
   if (input.includeGmOnly && !gmReader) throw new SfProjectCopyError("/source_99733fcb00842a885a8e6aaf", '主持秘密只能由已认领的真人 GM 明确选择导出；房主或 AI 主持的确认者没有此权限。')
   if (authorization.seats.some(seat => !seat.consent.sessionLoggingAllowed)) throw new SfProjectCopyError("/source_e489b8e61b8326e78d70d5eb", '本桌尚未全部同意保存会话记录，不能整理导出。')
-  if (source.source.kind !== 'release') return { loaded, unavailable: '当前是制作预览。请先通过作者审查并发布，从该发布版本开局后再导出世界补丁。' } as const
+  if (source.source.kind !== 'release') return { loaded, unavailable: getProjectCopy().text('/source_261aca832f097e1db589a1ed') } as const
   const manifest = await verifyProductReleaseManifestV1(loaded.immutable.raw!, { ttrpgProtocol: 2 })
   if (!('confirmedBrief' in manifest.sourceContracts) || manifest.lineage.schema !== 'storyforge.product-release-lineage') throw new SfProjectCopyError("/source_6dccde27bd5c12e5949fe92d", '当前跑团发布包没有完整的世界来源合同。')
   const contracts = manifest.sourceContracts, lineage = manifest.lineage
@@ -107,5 +108,5 @@ export async function exportTtrpgWorldPatchCandidateV1(input: Parameters<typeof 
   const candidate = await buildTtrpgWorldPatchCandidateV1(input)
   const content = JSON.stringify(candidate, null, 2)
   if (new TextEncoder().encode(content).byteLength > MAX_TTRPG_WORLD_PATCH_BYTES_V1) throw new SfProjectCopyError("/source_a5b58f557302575b1f9a0831", '补丁超过 32 MB，请减少本次选择后分份导出；原事实与待审记录保持原样。')
-  return { candidate, filename: `StoryForge-跑团世界补丁-待作者审阅-${candidate.reviewHash.slice(0, 12)}.json`, content }
+  return { candidate, filename: getProjectCopy().text('/source_97e6f44fec148467abbc2d1e', { p0: `${(candidate.reviewHash.slice(0, 12))}` }), content }
 }

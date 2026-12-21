@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Durable inference barrier first, explicit stop second. No guessed closure. */
@@ -31,7 +32,7 @@ export async function stopTtrpgOpenLocalVoiceJobForKernelV1(request: Request, co
     }
     if (state === 'running' || state === 'awaiting_confirmation') {
       try { await appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: execution.runId,
-        type: 'run.paused', payload: { reason: '本人已请求停止原本机语音；是否实际关闭须按原 job 核查，原额度不返还。', recoverable: true }, expectedLastSequence: current.snapshot.projection.lastSequence }); continue }
+        type: 'run.paused', payload: { reason: getProjectCopy().text('/source_d2d56b6f616657899edb17c8'), recoverable: true }, expectedLastSequence: current.snapshot.projection.lastSequence }); continue }
       catch (error) { if (error instanceof AgentRunStoreError && error.code === 'sequence_conflict') continue; throw error }
     }
     blocked = true; break

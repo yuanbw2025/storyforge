@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
@@ -123,7 +124,7 @@ export async function withSavedMasterCopilotV1<T>(scope: WorkspaceScope, worldGr
     return await run((conversationId, eventId) => {
       const key = `${scopeKey}:conversation:${conversationId}:candidate:${eventId}`
       const visible = visibleCandidateDrafts.get(key)
-      if (visible) throw new CandidateDraftSyncErrorV1(key, visible.error ?? '可见编辑尚未确认保存。')
+      if (visible) throw new CandidateDraftSyncErrorV1(key, visible.error ?? getProjectCopy().text('/source_da431126b8fe89c63d3539eb'))
     })
   } finally {
     releaseMasterCopilotScope(scopeKey, owner)

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -88,7 +89,7 @@ export async function prepareTextOpenWorldBudgetRecoveryV1(input: {
   input = structuredClone(input)
   const scope = await resolveScope({ scope: input.scope })
   const { readTextOpenWorldCreatorBuildNewWorkAuthorityV1 } = await import('./creator-derived-authority')
-  const source = await readTextOpenWorldCreatorBuildNewWorkAuthorityV1({ scope, buildId: input.buildId, operation: '规划预算续建' })
+  const source = await readTextOpenWorldCreatorBuildNewWorkAuthorityV1({ scope, buildId: input.buildId, operation: getProjectCopy().text('/source_b816c978a9fce6e8ab82c145') })
   if (source.production.id !== input.productionId || source.production.status !== 'producing'
     || source.production.currentBuildNumber !== source.build.buildNumber
     || source.production.currentBriefRevision !== source.build.briefRevision

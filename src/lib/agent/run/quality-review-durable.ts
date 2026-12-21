@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { getLang } from '../../../i18n'
 import type { LangCode } from '../../../i18n/catalog'
@@ -101,7 +102,7 @@ export async function runWholeChapterQualityReviewV1(input: {
     failurePolicy: { onProtocolError: 'fail', onVerificationFailure: 'fail', onStaleInput: 'pause-for-author' },
   }
   const budget = new AgentTeamBudgetTracker(useAIConfigStore.getState().agentTeamBudgetProfile)
-  const reservation = budget.reserveCall({ label: '全文阅读评审', messages: request.messages, maxOutputTokens: 0 })
+  const reservation = budget.reserveCall({ label: getProjectCopy().text('/source_e96aed31e4300fc467015b3b'), messages: request.messages, maxOutputTokens: 0 })
   let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: input.worldGroupId, contract })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: QUALITY_REVIEW_STEP_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: QUALITY_REVIEW_STEP_V1, attempt: 1 })

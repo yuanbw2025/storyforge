@@ -203,44 +203,44 @@
     },
     {
       "file": "src/lib/agent/run/chapter-post-adoption-durable.ts",
-      "sha256": "d8d1939512922b1f37a7e3bc284a3527332567e6892246042705e163472f1dba",
+      "sha256": "eae1a5fe71352cb35f7197bca4a070641f606b1e33ec09cac6862e043687237a",
       "matches": [
         [
-          64,
-          2757,
-          2794,
+          65,
+          2825,
+          2862,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.authorization",
           "b2f6e14f21e26cf1bfea0af646361b36ee2f0b173bc50e38e86545c80e8f9c05"
         ],
         [
-          65,
-          2809,
-          2842,
+          66,
+          2877,
+          2910,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.retrieval",
           "0dc264e150cde5635088be10cf38c97fc7f7b5ba55e7b422a84b2fc4af27b753"
         ],
         [
-          66,
-          2860,
-          2896,
+          67,
+          2928,
+          2964,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization",
           "de8bb8e5ba43c6591a4a9ab166af1ed72681831471c96f6898da9952e17d2327"
         ],
         [
-          67,
-          2908,
-          2938,
+          68,
+          2976,
+          3006,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory",
           "3a63f0524d943829f0285ff3321850ddeeba29306e816bee40cc29bda1d16dfe"
         ],
         [
-          68,
-          2955,
-          2990,
+          69,
+          3023,
+          3058,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.consistency",
           "f13694596f7d204b7f4227cc26b7128c45075abe45271b6bdd579ccff485d35b"
@@ -249,28 +249,28 @@
     },
     {
       "file": "src/lib/agent/run/chapter-transition-durable.ts",
-      "sha256": "caa9573e88b5e38fe06cb6a3a49138eb62f47d6529e62b4d3c6eaf9571c49ab1",
+      "sha256": "fd423118621fc5cedcac9c7e779afb04c1de669df0c75f6b490e34787fdf3c0f",
       "matches": [
         [
-          31,
-          849,
-          879,
+          32,
+          917,
+          947,
           "trace-identity",
           "CHAPTER_TRANSITION_STEP_IDS_V1.retrieval",
           "678345bc39c6de2ea7e87523c6ea42fe9b0ec7b70892c162c9f90e236e31a901"
         ],
         [
-          32,
-          890,
-          927,
+          33,
+          958,
+          995,
           "trace-identity",
           "CHAPTER_TRANSITION_STEP_IDS_V1.state",
           "2fb4809f590719247e901dbb5d7202d2f2da39552aa9b07e5e9b38321e6179b4"
         ],
         [
-          33,
-          939,
-          966,
+          34,
+          1007,
+          1034,
           "trace-identity",
           "CHAPTER_TRANSITION_STEP_IDS_V1.memory",
           "42c6d8cbcb261edf02245cf0f1f0eedcea3f83e5b35aa75f65ead40a1f5fa887"
@@ -385,12 +385,12 @@
     },
     {
       "file": "src/lib/agent/run/impact-patch-durable.ts",
-      "sha256": "017aedf6b5506aab23dc15d5430cd0bcaf557560482cf27834ceb7cdfac52c49",
+      "sha256": "6f9d58f8c28a099ff581337a37a5b8f9227e645e51c5b048fdf477dcc4c69d68",
       "matches": [
         [
-          24,
-          1524,
-          1544,
+          25,
+          1592,
+          1612,
           "trace-identity",
           "IMPACT_PATCH_STEP_ID_V1",
           "b24a10ae7202c9e9a3b591343bbb19526fd73c34902ba5c7a77975c6630c55a6"
@@ -1313,12 +1313,12 @@
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
-      "sha256": "61357bbd3d6c970cd313c041a29af692ba256cab172fa250fbe61daf7f5f4d03",
+      "sha256": "322f8c90724539a7eade188e50a8a9e444b3e1837cc56959a19739075bcd48bf",
       "matches": [
         [
-          125,
-          5198,
-          5237,
+          126,
+          5263,
+          5302,
           "trace-identity",
           "TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1",
           "61d41ed168d9bee24e4dd097fe14b8089d356764187e2490a3ab87cce836ffe7"
@@ -1809,12 +1809,12 @@
     },
     {
       "file": "src/lib/retrieval/rag-library.ts",
-      "sha256": "200181bc0c6150f458e039b1f956852564e215869d5c9071073f1962f72b624f",
+      "sha256": "d5325bbc2fe7ab4d489a8006387f3c51f033b0756364c80ccb4b20a1454a60e4",
       "matches": [
         [
-          64,
-          2609,
-          2623,
+          65,
+          2674,
+          2688,
           "error-kind",
           "ContextResourceIdentityError",
           "d72aa3403ef75857e709398ea03819b34d66619113f6c21958ef7865da7dd8dd"

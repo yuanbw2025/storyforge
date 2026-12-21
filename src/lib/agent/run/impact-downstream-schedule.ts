@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import type { ImpactHandoffModuleV2 } from '../../consistency/impact-handoff'
@@ -171,7 +172,7 @@ export async function readImpactDownstreamScheduleV1(input: {
 
     if (review?.output.decision === 'needs-manual-action') {
       status = 'needs-manual-action'
-      blockers = ['该目标已由作者标记为需人工处理，必须完成可信修正与重新规划。']
+      blockers = [getProjectCopy().text('/source_56e140af9b264981f076b19a')]
       evidenceRefs = [`review:${review.runId}:${review.receiptHash}`]
     } else if (review?.output.decision === 'acknowledged') {
       status = 'completed'
@@ -197,7 +198,7 @@ export async function readImpactDownstreamScheduleV1(input: {
       const activeSibling = activeGenerative[0]
       if (activeSibling) {
         status = 'blocked'
-        blockers = [`生成式 child #${activeSibling.id ?? '?'} 正在等待处理，必须先确认、放弃或完成恢复。`]
+        blockers = [getProjectCopy().text('/source_195b3cda9da5b0e5a695ce34', { p0: `${(activeSibling.id ?? '?')}` })]
         evidenceRefs = [`active-generative:${activeSibling.id ?? 'unknown'}:${activeSibling.status}`]
       } else {
         const readiness = await resolveImpactDependencyReadinessV1({ scope: input.scope, replan, item })

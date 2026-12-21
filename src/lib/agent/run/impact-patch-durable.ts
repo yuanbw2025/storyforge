@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
@@ -246,7 +247,7 @@ export async function createImpactPatchCandidateV1(input: {
     projectId: input.scope.projectId,
     worldGroupId: input.worldGroupId,
     purpose: 'impact-patch',
-    title: '影响修订',
+    title: getProjectCopy().text('/source_339cc8e99fbc2bdd740df9eb'),
     scope: input.scope,
   })
   let snapshot = await createAgentRunV1({
@@ -323,7 +324,7 @@ export async function createImpactPatchCandidateV1(input: {
     durableRunId: snapshot.run.id,
     kind: 'candidate',
     role: 'assistant',
-    content: `影响修订候选：${input.proposal.reason}`,
+    content: getProjectCopy().text('/source_5834b0c1d47e09dc3e82a205', { p0: `${(input.proposal.reason)}` }),
     payload: candidate,
     scope: input.scope,
   })

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { productionCommandError } from '../../i18n/production-command'
 import { projectCapabilityIssueCopyV1 } from '../../i18n/capability-readiness-copy'
@@ -1574,7 +1575,7 @@ export async function setProductProductionPausedV1(input: {
         }
       : {
           type: 'pause', commandId: commandId('pause'), expectedStateRevision: input.production.stateRevision,
-          reason: '作者从制作工作台暂停',
+          reason: getProjectCopy().text('/source_d95a4d1d0859e793cb3a82c0'),
         },
   })
   if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_f587eadb4692440d593998a0', '状态切换失败'))
@@ -1605,7 +1606,7 @@ export async function archiveProductProductionV1(input: {
     command: {
       type: 'archive', commandId: commandId('archive'),
       expectedStateRevision: input.production.stateRevision,
-      reason: '作者从版本页归档 Production；保留 Build、Release、receipt 与存档引用',
+      reason: getProjectCopy().text('/source_46d09f41f6a76e9c94bb4083'),
     },
   })
   if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_793283cb8a0b06c5b5799020', '归档失败'))
@@ -1711,7 +1712,7 @@ export function prepareProductProductionBlockerResolutionV1(input: ProductProduc
     ...(authorDraftJson ? { authorDraftJson } : {}),
     ...(input.originalResponseSource ? { originalResponseSource: input.originalResponseSource } : {}),
     ...(unknownResultReservation ? { unknownResultReservation } : {}),
-    note: repairNote || (input.afterCapabilityChange ? '作者已调整全局能力配置并要求重试' : '作者从制作工作台要求重试'),
+    note: repairNote || (input.afterCapabilityChange ? getProjectCopy().text('/source_0c6154e55858c8451aefbe53') : getProjectCopy().text('/source_a4209dceb4d66b052aa361e8')),
   } }
 }
 
@@ -1773,7 +1774,7 @@ export async function confirmChatSituationDecisionV1(input: {
     assertCommitAuthority: input.authority?.assertCommitAuthority, command: {
     type: 'resolve-blocker', commandId: input.authority?.commandId ?? commandId('chat-situation-selection'),
     expectedStateRevision: input.details.production.stateRevision, blockerKey: 'content.chat-author-gate',
-    resolution: {action: 'confirm-chat-situation', note: '作者已比较并选定初始情境，后续剧情由玩家与角色共同演绎。',
+    resolution: {action: 'confirm-chat-situation', note: getProjectCopy().text('/source_0efbc41dc53842bf9e93205a'),
       chatSituation: {candidatesHash: input.candidatesHash, sourceHash: input.sourceHash, selectedOptionKey: input.selectedOptionKey}},
   }})
   if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_8f73a519e8340b61f680681c', '初始情境选择失败'))
@@ -1795,7 +1796,7 @@ export async function confirmChatMediaDecisionV1(input: {
     assertCommitAuthority: input.authority?.assertCommitAuthority, command: {
     type: 'resolve-blocker', commandId: input.authority?.commandId ?? commandId('chat-media-selection'), expectedStateRevision: input.details.production.stateRevision,
     blockerKey: 'media.chat-author-gate', resolution: {action: 'confirm-chat-media',
-      note: '作者已查看当前原图、来源与许可，确认用于对应角色和开场场景。', chatMedia: input.decision},
+      note: getProjectCopy().text('/source_9b717971d6bebaa30f08d7e5'), chatMedia: input.decision},
   }})
   if (!receipt.ok) throw productionCommandError(receipt, new ProjectCopyText('/source_8234889fb0dd34e3dd588f1a', '图片确认失败'))
   return receipt
@@ -1843,7 +1844,7 @@ export async function retryTextAdventureSourceReviewV1(input: {
       blockerKey: 'content.source-sufficiency',
       resolution: {
         action: 'retry',
-        note: '作者拒绝当前来源编辑的阻断归因；保持 WorldRelease 与 Brief 不变，要求按产品私域边界重新审查。',
+        note: getProjectCopy().text('/source_b13cf71b76acaa26517047af'),
       },
     },
   })
@@ -2169,7 +2170,7 @@ export async function startProductProductionPreviewV1(input: {
   const session = await createProductRuntimeInstanceFromSource({
     scope: input.scope,
     source: { kind: 'build', productBuildId: details.build.id!, expectedPreviewHash: previewHash },
-    title: `${details.production.title} · Build #${details.build.buildNumber} 预览`,
+    title: getProjectCopy().text('/source_0730d3b51625441043aa13e8', { p0: `${(details.production.title)}`, p1: `${(details.build.buildNumber)}` }),
     worldGroupId: input.worldGroupId ?? null,
     seed: authority?.seed,
     initializeAiTownPreview: brief.intent.productType === 'ai-town',

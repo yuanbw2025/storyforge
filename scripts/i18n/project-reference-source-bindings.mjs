@@ -48,6 +48,7 @@ const proofs=[
   ['reference-flow-localization-20261215.json','08aa3b0baa85f25e48442febcbad9c946504bef601f75c1d9873388c57a24deb'],
   ['reference-plugin-main-991-20261215.json','8fcd058083ffaf6feaee5ad11a5c975fb1f96aef197c3fb437372db693d67cbe'],
   ['reference-plugin-loading-error-20261220.json','5d2ad87ea833331cd56d25d75fa078d977e4c9ddf8ed2999e64e9350c828e415'],
+  ['reference-plugin-receipts-20261222.json','15a4967f94273c384ab7877f66390240495f4bb0edf6fcccee36aeb685f209b0'],
 ]
 
 /** @param {string} root @param {(file: string) => Buffer} read */

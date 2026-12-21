@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
@@ -171,7 +172,7 @@ export async function endLongformDraftV1(target: LongformDraftTarget, runId: num
           portable: false, authorization: saved.authorization, continuationFingerprint, decision: { kind: 'end', fingerprint },
         } })).snapshot
       }
-      await appendLongformDraftEventInTransactionV1(target, current, 'run.cancelled', { reason: '作者结束炉娘长篇初稿任务' })
+      await appendLongformDraftEventInTransactionV1(target, current, 'run.cancelled', { reason: getProjectCopy().text('/source_8fce447b8b7fa8dd5ed74486') })
       if (authority) await authority.assertCommitAuthority(transaction)
     })
   })

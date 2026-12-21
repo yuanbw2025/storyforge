@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { screenplayUiTextV1 } from '../../i18n/screenplay-ui-text'
@@ -192,7 +193,7 @@ export async function createScreenplaySceneFromNextCardV1(scope: WorkspaceScope,
     if (expectedCardKey && expectedCardKey !== card.stableKey) throw new SfProjectCopyError('/source_1d38a9e0490af9fa5aa38fd6', '下一张 Scene Card 已变化。')
     return createScreenplayScene(scope, {
       stableKey: card.stableKey, planSectionKey: beat.sectionKey, episodeNumber: card.episodeNumber,
-      sceneNumber: card.sceneNumber, order: card.order, intExt: 'INT', location: '待确认地点', timeOfDay: '日',
+      sceneNumber: card.sceneNumber, order: card.order, intExt: 'INT', location: getProjectCopy().text('/source_f59ebcf045eea6a2d59fed0e'), timeOfDay: getProjectCopy().text('/source_1662c3438af882bde60e88e8'),
       summary: card.purpose, estimatedSeconds: card.estimatedSeconds, sourceUnitIds,
       blocks: [{ id: `block_${nanoid(12)}`, type: 'action', text: card.visibleAction }],
     })

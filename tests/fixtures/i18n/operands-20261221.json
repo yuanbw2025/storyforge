@@ -2084,12 +2084,12 @@
     },
     {
       "file": "src/lib/community/room-entry.ts",
-      "sha256": "fe6291f3846b6a612dd4fb30881b51483d33ab70fa2c6619e1275dd121bff418",
+      "sha256": "b6b482ca1fe0fa3fac5235dee8bff6d4f81da0ec1442c342379e7413400c9796",
       "matches": [
         [
-          48,
-          3331,
-          3413,
+          49,
+          3458,
+          3540,
           "path",
           "path",
           "3148a9da33048bc7b75bfaf1a5f41171317f08b32c3b853f91e48fbe9c1da658"

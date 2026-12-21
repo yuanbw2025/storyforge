@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
@@ -93,7 +94,7 @@ export async function getOrCreateAgentConversation(input: {
       projectId: input.projectId,
       worldGroupId: input.worldGroupId,
       purpose,
-      title: input.title?.trim() || '创作对话',
+      title: input.title?.trim() || getProjectCopy().text('/source_b814682299f027cf4a7fab74'),
       status: 'active',
       createdAt: now,
       updatedAt: now,

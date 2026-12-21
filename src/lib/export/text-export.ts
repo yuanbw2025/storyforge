@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { saveFile } from '../platform/save-file'
 import { db } from '../db/schema'
@@ -86,7 +87,7 @@ export async function exportProjectMarkdown(scopeInput: WorkspaceScopeLike): Pro
         md += `${body.markdown}\n\n`
         containsHtml ||= body.containsHtml
       }
-      else if (node?.summary) md += `*（大纲：${node.summary}）*\n\n`
+      else if (node?.summary) md += getProjectCopy().text('/source_1075308010a5cf28e1ada5e7', { p0: `${(node.summary)}` })
     } else {
       md += `${'#'.repeat(Math.min(6, depth + 2))} ${node.title}\n\n`
       if (node.type === 'volume' && node.summary) md += `> ${node.summary}\n\n`
