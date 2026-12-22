@@ -1,6 +1,7 @@
-import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { ProjectCopyText } from '../../src/i18n/project-copy-value'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { expect, it } from 'vitest'
-import { readOnlyCandidateMessageV1, ownedMasterMessageV1, projectOwnedMasterMessageV1, masterMessageViewV1, MASTER_SYSTEM_MESSAGE_KEYS_V1 } from '../../src/i18n/master-message-presentation'
+import { masterResultPartV1, readOnlyCandidateMessageV1, ownedMasterMessageV1, projectOwnedMasterMessageV1, masterMessageViewV1, MASTER_SYSTEM_MESSAGE_KEYS_V1 } from '../../src/i18n/master-message-presentation'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { displayMasterUI } from '../../src/i18n/master-ui'
 import type { AgentEvent } from '../../src/lib/types/agent-session'
@@ -25,6 +26,22 @@ it('localizes only the temporary history notice and preserves candidate bytes an
   }
   expect(JSON.stringify(record)).toBe(before)
 }, 15_000)
+
+it('projects the saved character status receipt without changing its original or accepting extra fields', async () => {
+  await prepareProjectCopyLocale('zh-CN')
+  const key = '/source_3b1fab82f7174e1149a05705'
+  const original = projectCopyTranslator('zh-CN').text(key)
+  const part = masterResultPartV1(new ProjectCopyText(key, original))
+  const value = ownedMasterMessageV1('zh-CN', [part], { kind: 'harness-lifecycle' })
+  const stored = { kind: 'message', role: 'assistant', content: value.content, payload: JSON.stringify(value.payload) } as const
+  expect(stored.content).toBe(original)
+  for (const target of SUPPORTED_LOCALES) {
+    await prepareProjectCopyLocale(target)
+    expect(masterMessageViewV1(target, stored).body).toBe(projectCopyTranslator(target).text(key))
+  }
+  expect(stored.content).toBe(original)
+  expect(() => ownedMasterMessageV1('zh-CN', [{ ...part, params: { p0: 'untrusted' } }])).toThrow()
+})
 
 it('re-renders only verified software feedback and leaves names and receipt data exact', async () => {
   await prepareProjectCopyLocale('zh-CN')

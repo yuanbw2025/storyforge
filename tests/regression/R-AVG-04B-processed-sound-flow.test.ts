@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { useAIConfigStore } from '../../src/stores/ai-config'
@@ -102,13 +103,18 @@ async function confirm(s: SoundFixture, candidate: Parameters<typeof confirmAvgS
 const posts = (s: SoundFixture) => s.wire.fetcher.mock.calls.filter(([, init]) => init?.method === 'POST').length
 
 describe('AVG processed sound through actual governed author commands', () => {
+  // Compare every PCM byte directly. Generic deep equality enumerates millions
+  // of typed-array keys for each original, preview and restored recording.
+  const sameBytes = (left: ArrayBuffer, right: ArrayBuffer) =>
+    Buffer.from(left).equals(Buffer.from(right))
+
   it('processes BGM once, independently adopts it beside original library SFX, freezes exact consumers and restores with capabilities closed', async () => {
     const s = await startProcessedSound(), originalPayload = s.raw.payloadJson
     const payload = await parseAvgProcessedAudioPayloadV1(s.processed.payloadJson)
     const source = await readMediaBlobObjectData({ scope: s.scope, blobObjectId: s.raw.blobObjectId! })
     const output = await readMediaBlobObjectData({ scope: s.scope, blobObjectId: s.processed.blobObjectId! })
-    expect(new Uint8Array(source)).toEqual(new Uint8Array(s.wire.body))
-    expect(new Uint8Array(output)).not.toEqual(new Uint8Array(source))
+    expect(sameBytes(source, s.wire.body)).toBe(true)
+    expect(sameBytes(output, source)).toBe(false)
     await assertAvgAudioProcessingWaveBytesV1({ source, output, recipe: s.brief.avgAudioProcessing!.entries[0]!.recipe, receipt: payload.receipt })
     const sealed = await verifyAcceptedProductBuildArtifactV1({ scope: s.scope, buildId: s.buildId, ...ref(s.processed) })
     expect(sealed.producerRunId).toBeGreaterThan(0); expect(sealed.producerRunId).not.toBe(s.raw.producerRunId)
@@ -125,7 +131,7 @@ describe('AVG processed sound through actual governed author commands', () => {
     const beforeComparison = await evidence()
     const comparison = await readAvgRawSoundCandidateV1({ scope: s.scope, productionId: s.productionId, raw: ref(s.raw) })
     expect(comparison.asset.contentHash).toBe(s.raw.contentHash)
-    expect(new Uint8Array(comparison.data)).toEqual(new Uint8Array(source))
+    expect(sameBytes(comparison.data, source)).toBe(true)
     expect(comparison.sourceKey).toContain('original-comparison')
     expect(await evidence()).toBe(beforeComparison)
     await expect(readAvgRawSoundCandidateV1({ scope: s.scope, productionId: s.productionId,
@@ -139,7 +145,7 @@ describe('AVG processed sound through actual governed author commands', () => {
     expect(selected.measurement.contentHash).toBe(s.processed.contentHash)
     expect(selected.originalMeasurement.contentHash).toBe(s.raw.contentHash)
     expect(selected.payload.measurement.contentHash).toBe(s.raw.contentHash)
-    expect(new Uint8Array(selected.data)).toEqual(new Uint8Array(output))
+    expect(sameBytes(selected.data, output)).toBe(true)
     const report = avgSoundAuthorReviewFixtureV3(selected.payload)
     await expect(stageAvgSoundReviewV1({ ...s.target, report, declaration })).rejects.toThrow(/准确声音/)
     await expect(stageAvgSoundChoiceV1({ ...s.target, declaration })).rejects.toThrow()
@@ -285,7 +291,7 @@ describe('AVG processed sound through actual governed author commands', () => {
     expect(imported.payload).toEqual(choicePayload)
     expect(imported.validation).toEqual(original.soundChoices!.find(c => c.payload.requirementKey === 'desk.bgm')!.validation)
     expect(imported.blobObjectId).not.toBe(s.processed.blobObjectId)
-    expect(new Uint8Array(await readMediaBlobObjectData({ scope, blobObjectId: imported.blobObjectId }))).toEqual(new Uint8Array(output))
+    expect(sameBytes(await readMediaBlobObjectData({ scope, blobObjectId: imported.blobObjectId }), output)).toBe(true)
     const importedDraft = parseAvgAuthorWorkspaceV1((await readAvgDraftV1(scope)).editorJson)
     expect(importedDraft.presentation.inheritedSounds).toEqual(inherited.presentation.inheritedSounds)
     expect(importedDraft).not.toHaveProperty('soundProduction')
@@ -298,8 +304,8 @@ describe('AVG processed sound through actual governed author commands', () => {
     expect(restoredAdopted.blobObjectId).toBe(imported.blobObjectId)
     expect(restoredAdopted.originalBlobObjectId).not.toBe(s.raw.blobObjectId)
     expect(restoredAdopted.raw.workId).toBe(scope.workId); expect(restoredAdopted.raw.workId).not.toBe(s.scope.workId)
-    expect(new Uint8Array(restoredAdopted.originalData)).toEqual(new Uint8Array(source))
-    expect(new Uint8Array(restoredAdopted.data)).toEqual(new Uint8Array(output))
+    expect(sameBytes(restoredAdopted.originalData, source)).toBe(true)
+    expect(sameBytes(restoredAdopted.data, output)).toBe(true)
     const importedInheritedInput = { ...inheritedInput, scope, payload: importedDraft.presentation, scripts: importedDraft.scripts }
     const importedRetained = await readAvgInheritedStageSoundsV1(importedInheritedInput)
     expect(importedRetained.size).toBe(2)
@@ -316,7 +322,7 @@ describe('AVG processed sound through actual governed author commands', () => {
     expect(await db.productBuildArtifacts.where('workId').equals(scope.workId).count()).toBe(0)
     expect(await db.mediaBlobObjects.where('workId').equals(scope.workId).count()).toBe(0)
     expect(canonicalProductProductionJsonV2(await db.productBuilds.get(s.buildId))).toBe(canonicalProductProductionJsonV2(frozen))
-    expect(new Uint8Array(await readMediaBlobObjectData({ scope: s.scope, blobObjectId: s.processed.blobObjectId! }))).toEqual(new Uint8Array(output))
+    expect(sameBytes(await readMediaBlobObjectData({ scope: s.scope, blobObjectId: s.processed.blobObjectId! }), output)).toBe(true)
     expect(posts(s)).toBe(1); expect(s.calls).toHaveLength(1)
     // The full production/adoption/restore slice hit its hosted coverage deadline.
     // No per-operation, model or product performance budget changes.

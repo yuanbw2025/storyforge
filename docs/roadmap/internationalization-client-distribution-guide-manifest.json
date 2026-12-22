@@ -2,7 +2,7 @@
   "schema": "storyforge.i18n.ai-manual.v1",
   "source": {
     "path": "docs/guides/CLIENT-DISTRIBUTION.md",
-    "sha256": "8774a564bb966a5a155d1b78a966e6a1b80cc59c57322d9796398feacb5262bf"
+    "sha256": "c7dae60bebd3c8c4d6549f84585baa7e29b2c1f01ffe6251871e575dc8503bc6"
   },
   "generator": {
     "path": "scripts/i18n/project-ai-manual.mjs",
@@ -12,27 +12,27 @@
     {
       "locale": "en",
       "path": "docs/guides/CLIENT-DISTRIBUTION.en.md",
-      "sha256": "7f8a1c533c73cafe80883fc20c93653ac1df75fc638a3099fc8bde13efea005b"
+      "sha256": "436f6d5c25d59472bcc8349f3cc7a2b7ae0fd99ad8b20ff556711977ca4b3797"
     },
     {
       "locale": "fr",
       "path": "docs/guides/CLIENT-DISTRIBUTION.fr.md",
-      "sha256": "66b2c3ffaf4c98e8509bfe9e6625541ace412547918139e82642cfa9e6e45053"
+      "sha256": "7d428803884702289d52d7edb1f8298e384e565e138aef437ed6bf339cc3fc5a"
     },
     {
       "locale": "de",
       "path": "docs/guides/CLIENT-DISTRIBUTION.de.md",
-      "sha256": "94fa24e0e4ad6683cdf60ae141d76af7508462dd770e89615402798adf85fd53"
+      "sha256": "ad6ea4cf130681118b04b1579d670c0368dbeed8da586c4ab28311b302aab544"
     },
     {
       "locale": "it",
       "path": "docs/guides/CLIENT-DISTRIBUTION.it.md",
-      "sha256": "d10c03ac0afb9a701a9ab91c4f2263ef7c9691d6a9f5be8c3e62e3b7ef58e477"
+      "sha256": "5ccf9e1e9cbb9cf1687942a3a7b4ec821d1f3ade86bd1d450d428b59f041fcfc"
     },
     {
       "locale": "es",
       "path": "docs/guides/CLIENT-DISTRIBUTION.es.md",
-      "sha256": "cc38d0ab1015ad8e286705a488128c6bbb17a1c4f28d0d0f51cd27e167456a99"
+      "sha256": "c8e58d08470829b0174d793824a0e86d08ac5448ad35b11592446b4e8907c5bb"
     }
   ],
   "bindings": [
@@ -461,16 +461,16 @@
     },
     {
       "start": 8823,
-      "end": 9087,
-      "textHash": "2cabb9c2889ff4dccec11103867792ba790f9c471efe572f9989a69252a3327e",
+      "end": 9099,
+      "textHash": "f47568f912ca6aacfe6cdc13372f4580ccd9f6768723fcbcb7cf5745d5194b32",
       "reference": [
         "domain:project-source",
-        "/source_2cabb9c2889ff4dccec11103"
+        "/source_f47568f912ca6aacfe6cdc13"
       ]
     },
     {
-      "start": 9089,
-      "end": 9114,
+      "start": 9101,
+      "end": 9126,
       "textHash": "ea5688fe8f16c2a7c7260038d667fe98b862098c654535842b23b789bc124d0d",
       "reference": [
         "domain:project-source",
@@ -478,8 +478,8 @@
       ]
     },
     {
-      "start": 9116,
-      "end": 9388,
+      "start": 9128,
+      "end": 9400,
       "textHash": "a4ec42f00b31c3dcb44e0c7468e172c5d7a4818b36c7ad06b4a1987fbbe07c7d",
       "reference": [
         "domain:project-source",
@@ -487,8 +487,8 @@
       ]
     },
     {
-      "start": 9390,
-      "end": 9735,
+      "start": 9402,
+      "end": 9747,
       "textHash": "e0498f58db8e86cec182110f5b6af87a152f14dbe4d1fa21c1275b4bb608fdcd",
       "reference": [
         "domain:project-source",
@@ -496,8 +496,8 @@
       ]
     },
     {
-      "start": 9737,
-      "end": 9895,
+      "start": 9749,
+      "end": 9907,
       "textHash": "37d6e66b83c224bbaea5c670e37668e7fd9d18f452d70a0a1d8b7e1ce6329432",
       "reference": [
         "domain:project-source",
@@ -505,8 +505,8 @@
       ]
     },
     {
-      "start": 9897,
-      "end": 10158,
+      "start": 9909,
+      "end": 10170,
       "textHash": "9e0ef8643a5a2a4eebb32026f919ee1062e7a652617bf615eefcc2d9aaa6088e",
       "reference": [
         "domain:project-source",
@@ -514,8 +514,8 @@
       ]
     },
     {
-      "start": 10160,
-      "end": 10553,
+      "start": 10172,
+      "end": 10565,
       "textHash": "fb6f6d4c39b6801e880ad9bd8de71d8a8cbfd029173ea24e4de7f49db755663a",
       "reference": [
         "domain:project-source",
@@ -523,8 +523,8 @@
       ]
     },
     {
-      "start": 10555,
-      "end": 10693,
+      "start": 10567,
+      "end": 10705,
       "textHash": "d36964ea47bc36e26a42aca2e5b02442c7aafe4d41ff44d4178645832d381fc2",
       "reference": [
         "domain:project-source",
@@ -532,8 +532,8 @@
       ]
     },
     {
-      "start": 10695,
-      "end": 10854,
+      "start": 10707,
+      "end": 10866,
       "textHash": "071f0f7a77e7a2b21f0d0e533dd3b945feb8144eb3ee7d399a080d18606faa8f",
       "reference": [
         "domain:project-source",
@@ -541,8 +541,8 @@
       ]
     },
     {
-      "start": 10856,
-      "end": 11173,
+      "start": 10868,
+      "end": 11185,
       "textHash": "f46ef7867c2722e30a3f76f80b1cd60349fbdcf645488e4f8c80a8c9aa958a19",
       "reference": [
         "domain:project-source",
@@ -550,8 +550,8 @@
       ]
     },
     {
-      "start": 11175,
-      "end": 11354,
+      "start": 11187,
+      "end": 11366,
       "textHash": "72cace14facde8ec0f5e071944e8f707811d51fb1986c6f3047c88a42f4de3af",
       "reference": [
         "domain:project-source",
@@ -559,8 +559,8 @@
       ]
     },
     {
-      "start": 11356,
-      "end": 11611,
+      "start": 11368,
+      "end": 11623,
       "textHash": "045abe472a1c68a890e8a8a792eff564f313f2db552b400776e10919b56738da",
       "reference": [
         "domain:project-source",
@@ -568,8 +568,8 @@
       ]
     },
     {
-      "start": 11613,
-      "end": 11627,
+      "start": 11625,
+      "end": 11639,
       "textHash": "316d75cff74b6a1fffc2e55674b7d207d40c22d09f3e92e4ae0df5d5c9998991",
       "reference": [
         "domain:project-source",
@@ -577,8 +577,8 @@
       ]
     },
     {
-      "start": 11629,
-      "end": 11819,
+      "start": 11641,
+      "end": 11831,
       "textHash": "b9b982ee2608a68fd5b1622f25d36a4d30da07915bffc1bc6de79d5ae57bdc2e",
       "reference": [
         "domain:project-source",
@@ -586,8 +586,8 @@
       ]
     },
     {
-      "start": 11822,
-      "end": 11837,
+      "start": 11834,
+      "end": 11849,
       "textHash": "815315fc888fecb9ec19618534cbfb193d4399244390cf728e018205ce7cb045",
       "reference": [
         "domain:project-source",
@@ -595,8 +595,8 @@
       ]
     },
     {
-      "start": 11839,
-      "end": 12027,
+      "start": 11851,
+      "end": 12039,
       "textHash": "70ab1c23d81d493d83e193bb0b5e280267c0febf8cbd9d1a60ee236f4abb6676",
       "reference": [
         "domain:project-source",
@@ -604,8 +604,8 @@
       ]
     },
     {
-      "start": 12029,
-      "end": 12335,
+      "start": 12041,
+      "end": 12347,
       "textHash": "ac66542058389af357b29867e8ab30e46d58333f1822886f475598cc9fda5558",
       "reference": [
         "domain:project-source",
@@ -613,8 +613,8 @@
       ]
     },
     {
-      "start": 12337,
-      "end": 12387,
+      "start": 12349,
+      "end": 12399,
       "textHash": "081d251e1861f77f1a747c1ae45928d86d5a5dafc744f2bff9658eda93e2e8d6",
       "reference": [
         "domain:project-source",
@@ -622,8 +622,8 @@
       ]
     },
     {
-      "start": 12389,
-      "end": 12401,
+      "start": 12401,
+      "end": 12413,
       "textHash": "336628ee5b88031927b7af4481abb448eecb181b9ee4c3bcf6cf3d5bd258ac16",
       "reference": [
         "domain:project-source",
@@ -631,8 +631,8 @@
       ]
     },
     {
-      "start": 12403,
-      "end": 12632,
+      "start": 12415,
+      "end": 12644,
       "textHash": "822f24edb687ef4aea1674928f4dbbc01074a30daacb331a60927a95105889b9",
       "reference": [
         "domain:project-source",
@@ -640,8 +640,8 @@
       ]
     },
     {
-      "start": 12634,
-      "end": 12806,
+      "start": 12646,
+      "end": 12818,
       "textHash": "7a60fc6afc2e6d6d5b452fdd32a3bffe5ab3a8a042d5880c6eb932afa3d6a0f8",
       "reference": [
         "domain:project-source",
@@ -649,8 +649,8 @@
       ]
     },
     {
-      "start": 12808,
-      "end": 12986,
+      "start": 12820,
+      "end": 12998,
       "textHash": "136732a00cba70194603e30b42085c6d5fb1a7d8c45ea3daa3d8cd68d6565448",
       "reference": [
         "domain:project-source",
@@ -658,8 +658,8 @@
       ]
     },
     {
-      "start": 12989,
-      "end": 13013,
+      "start": 13001,
+      "end": 13025,
       "textHash": "53f45da08b32bcdbf6fb7feb2e03582e42cd41bedb9267679970b1b2a8f7a579",
       "reference": [
         "domain:project-source",
@@ -667,8 +667,8 @@
       ]
     },
     {
-      "start": 13015,
-      "end": 13231,
+      "start": 13027,
+      "end": 13243,
       "textHash": "96123d69ddbc6d7c6a999286c30fe73c0f26a79942011ccc84472d846f3525d8",
       "reference": [
         "domain:project-source",
@@ -676,8 +676,8 @@
       ]
     },
     {
-      "start": 13233,
-      "end": 13593,
+      "start": 13245,
+      "end": 13605,
       "textHash": "e85c3ba8dcb6e7e6de050cb7a8492bc7334882ce663afbd90aa6e7b9b3614661",
       "reference": [
         "domain:project-source",
@@ -685,8 +685,8 @@
       ]
     },
     {
-      "start": 13595,
-      "end": 13779,
+      "start": 13607,
+      "end": 13791,
       "textHash": "cd36e12283e9ef06dbe28f7defb09b2f9f39082a08cf13b417fbd083a15780c2",
       "reference": [
         "domain:project-source",
@@ -694,8 +694,8 @@
       ]
     },
     {
-      "start": 13781,
-      "end": 13892,
+      "start": 13793,
+      "end": 13904,
       "textHash": "140f428aa7e647ad268154c98c95773582b298640135329c9af0ca7e1fb5fa02",
       "reference": [
         "domain:project-source",
@@ -703,8 +703,8 @@
       ]
     },
     {
-      "start": 13894,
-      "end": 14004,
+      "start": 13906,
+      "end": 14016,
       "textHash": "7b2c139ec91dab09ea75c790a2d31cffa306c0bc651ff2c199dff0873ee41cd3",
       "reference": [
         "domain:project-source",
@@ -712,8 +712,8 @@
       ]
     },
     {
-      "start": 14007,
-      "end": 14258,
+      "start": 14019,
+      "end": 14270,
       "textHash": "534ebc80d7e788067d01386e54dbd45cd5fa79a949d6eb7ffce04f7a93e6c80f",
       "reference": [
         "domain:project-source",
@@ -721,8 +721,8 @@
       ]
     },
     {
-      "start": 14260,
-      "end": 14285,
+      "start": 14272,
+      "end": 14297,
       "textHash": "e8e5e024740159cbb6c1e0c15336a18cd13dc474991ee4a9aa02493be39f5465",
       "reference": [
         "domain:project-source",
@@ -730,8 +730,8 @@
       ]
     },
     {
-      "start": 14287,
-      "end": 14424,
+      "start": 14299,
+      "end": 14436,
       "textHash": "c64a102ac7b0ebc1883c524523757c8f9a6e48ebf303bc3e84f24590e9c3d299",
       "reference": [
         "domain:project-source",
@@ -739,8 +739,8 @@
       ]
     },
     {
-      "start": 14426,
-      "end": 14682,
+      "start": 14438,
+      "end": 14694,
       "textHash": "d9eaa3a61c24a499f9d2211adb1d0cf0f4d8caf01433dcd742b2ef943fb19f2d",
       "reference": [
         "domain:project-source",
@@ -748,8 +748,8 @@
       ]
     },
     {
-      "start": 14684,
-      "end": 14889,
+      "start": 14696,
+      "end": 14901,
       "textHash": "04e4937f1c9a1fe846ce26428e6e842ec6e4aa8dfd6d2c19def06b7d78e7a041",
       "reference": [
         "domain:project-source",
@@ -757,8 +757,8 @@
       ]
     },
     {
-      "start": 14891,
-      "end": 15004,
+      "start": 14903,
+      "end": 15016,
       "textHash": "6fc0c4723fae899be49eeaefbdefcaa010bd539d5b95d224661aa5c85d4e0e9b",
       "reference": [
         "domain:project-source",
@@ -766,8 +766,8 @@
       ]
     },
     {
-      "start": 15006,
-      "end": 15152,
+      "start": 15018,
+      "end": 15164,
       "textHash": "8d432ca5d0082fba09a67e7c536b8b11ca2e4522127d13169d654ed70ee1989c",
       "reference": [
         "domain:project-source",
@@ -775,8 +775,8 @@
       ]
     },
     {
-      "start": 15154,
-      "end": 15308,
+      "start": 15166,
+      "end": 15320,
       "textHash": "c95fb05af0797993d788d7d346b765790116f3e4fba836b52d7b171648cab087",
       "reference": [
         "domain:project-source",

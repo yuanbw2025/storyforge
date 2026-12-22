@@ -62,12 +62,18 @@ describe('HEALTH-5 · 构建产物体积预算', () => {
   it('separated codebooks cannot acquire runtime dependencies back into stores or adoption', async () => {
     const ts = await import('typescript')
     const codebooks: Record<string, string[]> = {
-      'src/lib/types/codex.ts': [],
+      'src/lib/types/codex.ts': ['../../i18n/project-copy-value'],
       'src/lib/types/world-rules.ts': [],
-      'src/lib/types/history.ts': [],
+      'src/lib/types/history.ts': ['../history/guard-errors'],
+      // Trace every localization dependency down to passive leaves. Stores, app
+      // initialization and adoption must remain outside this entire graph.
+      'src/lib/history/guard-errors.ts': ['../../i18n/domains/history-errors/zh-CN.json', '../../i18n/message-contract.mjs'],
+      'src/i18n/project-copy-value.ts': ['./message-contract.mjs', './domain-error.js'],
+      'src/i18n/domain-error.ts': [],
+      'src/i18n/message-contract.mjs': [],
       'src/lib/types/prompt.ts': [],
-      'src/lib/types/ai.ts': [],
-      'src/lib/product/world-requirement-adapters.ts': [],
+      'src/lib/types/ai.ts': ['../../i18n/project-copy-value'],
+      'src/lib/product/world-requirement-adapters.ts': ['../../i18n/project-copy-value'],
       'src/lib/types/product-runtime.ts': ['./product-identity'],
       'src/lib/types/product-identity.ts': [],
     }

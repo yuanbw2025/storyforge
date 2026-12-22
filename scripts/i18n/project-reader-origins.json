@@ -625,7 +625,7 @@
     },
     {
       "path": "src/i18n/master-message-presentation.ts",
-      "sha256": "ed5194be542815dd813dc12207fde151a99540aea42ac8460fbb723dc5c8617c"
+      "sha256": "4fae8ed8bb55f40f0fb14b62f15f77660c211f5219340812425f3836009a3847"
     },
     {
       "path": "src/components/agent/useMasterCopilot.ts",

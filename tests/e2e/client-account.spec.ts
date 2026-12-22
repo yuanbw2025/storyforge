@@ -18,7 +18,7 @@ const session={token:'a'.repeat(43),userId:'36c67826-fcbb-43c7-9ad1-3b52ab709aa3
 
 registerMcpActionEvidence()
 
-test('a native account switch revokes the project grant and isolates author receipts', async ({ page, context }) => {
+test('a native account switch revokes the project grant and isolates author receipts', { tag: '@source-account' }, async ({ page, context }) => {
   const secondAuthor = { token: 'b'.repeat(43), userId: 'd6a7d291-66b4-4b2d-9690-ecc9770bb45a', email: 'other-author@example.test' }
   const authors = new Map([session, secondAuthor].map(owner => [owner.email, owner]))
   const loginAttempts = new Map<string, string>()
@@ -135,7 +135,7 @@ test('a native account switch revokes the project grant and isolates author rece
   }
 })
 
-test('MCP account actions follow native login, switching, sign-out and local work entry', async ({ page }) => {
+test('MCP account actions follow native login, switching, sign-out and local work entry', { tag: '@source-account' }, async ({ page }) => {
   test.setTimeout(90_000)
   const second = { token: 'b'.repeat(43), userId: '2e819dfd-2314-483e-8c4f-a9d62e1867d2', email: 'second-author@example.test' }
   let selected = session, starts = 0, verifies = 0, signOutRequests = 0

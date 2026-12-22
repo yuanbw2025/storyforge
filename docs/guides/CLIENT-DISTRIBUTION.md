@@ -130,7 +130,7 @@ Windows 只保存固定枚举的进程异常摘要；主进程原生硬崩溃未
 
 软件使用与故障诊断处理只在统一协议正文说明；客户端不解释后台指标。随机标识为去标识处理，不将其冒称为完全匿名。手动问题或建议仍逐次预览、确认和获取回执。
 
-独立安装态浏览器验证：先运行 `npm run build:portable -- --outDir dist-client-verification`，再运行 `npx playwright test --config playwright.clients.config.ts`。该配置仅选择支持/协议路径，使用独立端口和浏览器资料；开发模式完整 E2E 不替代此生产模式门禁测试。Windows smoke 与 Android WebView instrumentation 同时验证单一协议入口、接受前不上传与重启持久化。
+独立安装态浏览器验证：先运行 `npm run build:portable`，再运行 `npx playwright test --config playwright.clients.config.ts`。便携包在 4182 端口验证登录、反馈与协议。另有两项账号测试依赖源码模块和本机 MCP 服务，在 4183 端口使用隔离源码快照，要求实际走登录流程。开发模式完整 E2E 不替代此生产模式门禁测试。Windows smoke 与 Android WebView instrumentation 同时验证单一协议入口、接受前不上传与重启持久化。
 
 ## macOS 与正式覆盖更新验证（4.0.2）
 

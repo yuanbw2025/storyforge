@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { COMIC_PAGES } from '../../src/components/comic/navigation'
 
 const evidence = resolve(process.env.BUG023_ARTIFACT_DIR ?? 'test-results/comic-layout-023')
 const title = '暴雨旧站与黎明前的抉择——保留作者完整长标题的漫画布局隔离验收'
@@ -37,7 +36,9 @@ for (const width of [1728, 1366, 390]) test(`023 comic routes keep usable work a
   const workId = fixture.workId
   expect(fixture.sourceIndex).toBeGreaterThanOrEqual(0)
   const geometry: unknown[] = []
-  for (const [id] of COMIC_PAGES) {
+  const pages = await page.evaluate(async path => (await import(path)).COMIC_PAGES as typeof import('../../src/components/comic/navigation').COMIC_PAGES,
+    '/storyforge/src/components/comic/navigation.ts')
+  for (const [id] of pages) {
     await page.goto(`./comic/${id}?work=${workId}`)
     await expect(page.locator('.lf-heading h2')).toBeVisible()
     if (id === 'library') {

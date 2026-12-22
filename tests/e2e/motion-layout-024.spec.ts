@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { MOTION_PAGES } from '../../src/components/motion-drama/navigation'
 
 const evidence = resolve(process.env.BUG024_ARTIFACT_DIR ?? 'test-results/motion-layout-024')
 const title = '末班车与未完成的告别——保留作者长标题及全部前期生产边界的漫剧素材'
@@ -30,7 +29,9 @@ for (const width of [1728, 1366, 390]) test(`024 all motion-material routes stay
     return f.scope.workId as number
   }, title)
   const measurements: unknown[] = []
-  for (const [id] of MOTION_PAGES) {
+  const pages = await page.evaluate(async path => (await import(path)).MOTION_PAGES as typeof import('../../src/components/motion-drama/navigation').MOTION_PAGES,
+    '/storyforge/src/components/motion-drama/navigation.ts')
+  for (const [id] of pages) {
     await page.goto(`./motion/${id}?work=${workId}`)
     await expect(page.locator('.lf-heading h2')).toBeVisible()
     if (id === 'library') {

@@ -57,7 +57,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build:portable -- --outDir dist-client-verification
+      - run: npm run build:portable
       - run: npx playwright install --with-deps chromium
       - name: Verify unified packaged startup agreement
         run: npx playwright test --config playwright.clients.config.ts
