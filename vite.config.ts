@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin, type ViteDevServer, type PreviewServer } from 'vite'
 import { readFile } from 'node:fs/promises'
+import { build as bundleScript } from 'esbuild'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { localCodexPlugin } from './scripts/local-codex/bridge.mjs'
@@ -8,6 +9,34 @@ import { localAccountPlugin } from './scripts/local-account/bridge.mjs'
 import { execSync } from 'node:child_process'
 import { providerProxies } from './scripts/distribution/proxies.mjs'
 import { promptResourceChunksPlugin, promptResourceChunkName } from './scripts/i18n/prompt-resource-chunks.mjs'
+
+/** Install before the local account wrapper transforms the app's module tag. */
+function entryFailureFallback(): Plugin {
+  let code: string | undefined
+  return {
+    name: 'storyforge-entry-fallback',
+    transformIndexHtml: {
+      order: 'post',
+      async handler(html, context) {
+        if (context.path !== '/index.html') return
+        const entry = context.chunk?.fileName ?? 'src/entry.ts'
+        if (!code) {
+          const result = await bundleScript({
+            entryPoints: ['src/entry-fallback.ts'], bundle: true, write: false, minify: true,
+            format: 'iife', target: 'es2020', define: { 'import.meta.env.DEV': String(!!context.server) },
+          })
+          code = result.outputFiles[0].text
+        }
+        const guarded = html.replace(/<script type="module"[^>]* src="([^"]+)"><\/script>/g, (tag, src: string) => {
+          if (!src.split('?')[0].endsWith('/' + entry)) return tag
+          return `<script>${code}</script>\n${tag.replace('<script ', '<script data-storyforge-entry ')}`
+        })
+        if (context.bundle && guarded === html) throw new Error('STORYFORGE_ENTRY_SCRIPT_MISSING')
+        return guarded
+      },
+    },
+  }
+}
 
 /** The install metadata shares one app identity. Only the build process reads the master table. */
 function localizedAppManifests(): Plugin {
@@ -442,7 +471,7 @@ export default defineConfig(({ mode }) => {
     promptResourceChunksPlugin(),
     ...(!showcase ? [localCodexPlugin()] : []),
     ...(!showcase ? [localTtsPlugin()] : []),
-    ...(!showcase ? [localAccountPlugin()] : []),
+    ...(!showcase ? [entryFailureFallback(), localAccountPlugin()] : []),
     ...(!showcase ? [storyForgeMcpPlugin(), adventurePlayerTemplateDevPlugin()] : []),
     ...(showcase ? [{
       name: 'storyforge-showcase-html',

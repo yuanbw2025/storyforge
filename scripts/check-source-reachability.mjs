@@ -21,6 +21,8 @@ const entrypoints = [
   'src/main.tsx',
   // Showcase HTML alone selects this entry to isolate stores before loading the app.
   'src/entry.ts',
+  // Inlined into the app HTML before the external module can fail.
+  'src/entry-fallback.ts',
   // Independent static game entry loads only its frozen package and canonical player.
   'src/adventure-web-entry.ts',
   // Product-approved i18n scaffold: retained until the English milestone is decided.

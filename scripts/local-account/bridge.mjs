@@ -59,7 +59,9 @@ export function wrapAccountEntry(html) {
     /** @param {string} tag @param {string} _before @param {string} source */
     (tag, _before, source) => {
       if (!(source.startsWith('/storyforge/assets/') || /^\/(?:storyforge\/)?src\/(entry\.ts|main\.tsx)$/.test(source))) return tag
-      return `<script type="module" data-storyforge-local-account>void (async()=>{await import('${PREFIX}/bootstrap.js').then(m=>m.initializeLocalAccount()).catch(()=>{});await import(${JSON.stringify(source).replaceAll('<', '\\u003c')});})();</script>`
+      return `<script type="module" data-storyforge-local-account>void (async()=>{await import('${PREFIX}/bootstrap.js').then(m=>m.initializeLocalAccount()).catch(()=>{});try{await import(${JSON.stringify(source).replaceAll('<', '\\u003c')})}catch(error){
+        if(window.dispatchEvent(new Event('storyforge:entry-load-failed',{cancelable:true})))throw error
+      }})();</script>`
     })
 }
 /** @param {import('./store.mjs').AccountOptions} [options] @returns {import('vite').Plugin} */
