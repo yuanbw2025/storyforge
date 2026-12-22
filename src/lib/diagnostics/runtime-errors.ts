@@ -50,7 +50,7 @@ export function recordRuntimeDiagnosticEvent(value: FailureEvent): void {
   const previous = current[current.length - 1]
   if (previous && previous.source === row.source && previous.name === row.name
     && JSON.stringify(previous.frames) === JSON.stringify(row.frames)
-    && Date.parse(row.occurredAt) - Date.parse(previous.occurredAt) < 1_000) return
+    && Math.abs(Date.parse(row.occurredAt) - Date.parse(previous.occurredAt)) < 1_000) return
   memory = [...current, row].slice(-20)
   try { localStorage.setItem(RUNTIME_DIAGNOSTICS_KEY, JSON.stringify(memory)) } catch { /* Keep the bounded in-memory copy. */ }
   for (const listener of listeners) { try { listener(row) } catch { /* Diagnostics never interrupt the author. */ } }

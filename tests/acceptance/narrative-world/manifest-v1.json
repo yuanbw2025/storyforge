@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261222-issue1196-entry-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261222-issue1198-time-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261222-issue1196-entry-v1.json",
+        "sha256": "9a446e016090168ec736784b3c32da4abf4a8534d74c7b567bf78e818e8bfa0b",
+        "note": "Preserved before verifying the unchanged rejection event identifier for issue 1198."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-guide-v1.json",
         "sha256": "530a082bb01a39eb3697fe4a91b79e567e8c2e2e2b4882c5c90d98be02ff396a",

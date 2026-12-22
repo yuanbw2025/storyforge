@@ -113479,7 +113479,7 @@
     },
     {
       "file": "src/lib/diagnostics/runtime-errors.ts",
-      "contentHash": "77e72e27f0ed91d81a2d713fd1e41ed2eed9d5137dec1018479d31c591941aa7",
+      "contentHash": "e2a1999788b8e9aab26da500814b1cee0741065c2c35756702af08b7661b09ec",
       "literalHash": "d00c62233358e8fc46a97636861c901bb589231df55e37d8b29d848230577f77",
       "count": 1,
       "category": "machine-contract",
@@ -113488,6 +113488,10 @@
         {
           "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
           "sha256": "0eb17130acde321ab3286a759c69fbc42fb7c7b8195d8588f895eccd0906fef1"
+        },
+        {
+          "path": "tests/fixtures/i18n/diagnostic-time-order-20261222.json",
+          "sha256": "a7cbdfc191be1cead17b63db34c6e2a0a4c36b28b2dbfb04282c80b557dc1eff"
         }
       ]
     },

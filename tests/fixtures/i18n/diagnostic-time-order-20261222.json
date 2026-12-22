@@ -1,0 +1,18 @@
+{
+  "file": "src/lib/diagnostics/runtime-errors.ts",
+  "previousSha256": "77e72e27f0ed91d81a2d713fd1e41ed2eed9d5137dec1018479d31c591941aa7",
+  "sha256": "e2a1999788b8e9aab26da500814b1cee0741065c2c35756702af08b7661b09ec",
+  "reason": "The rejection event name and listener remain identical after a change to the adjacent event time comparison.",
+  "before": {
+    "line": 79,
+    "start": 4424,
+    "end": 4444,
+    "literalHash": "d00c62233358e8fc46a97636861c901bb589231df55e37d8b29d848230577f77"
+  },
+  "after": {
+    "line": 79,
+    "start": 4434,
+    "end": 4454,
+    "literalHash": "d00c62233358e8fc46a97636861c901bb589231df55e37d8b29d848230577f77"
+  }
+}
