@@ -29,6 +29,7 @@ export interface MasterSystemMessagePartV1 { key: MasterSystemMessageKeyV1; para
 // Only software-owned result templates can be projected. The original receipt,
 // author values and unsourced messages are never searched for matching words.
 const RESULT_SCHEMAS = {
+  '/source_3b1fab82f7174e1149a05705': {},
   '/source_ecf9dd5dd3c49f81898a3f75': {},
   '/source_b5faa4096752d13d86f31e08': {},
   '/source_3f70c48b92af379492bb9a30': {},
@@ -104,6 +105,7 @@ function parts(value: unknown): OwnedPart[] | undefined {
 function renderResult(locale: LangCode, key: ResultKey, values: MessageParams): string {
   const copy = readPreparedProjectCopy(locale)
   switch (key) {
+    case '/source_3b1fab82f7174e1149a05705': return copy.text('/source_3b1fab82f7174e1149a05705')
     case '/source_ecf9dd5dd3c49f81898a3f75': return copy.text('/source_ecf9dd5dd3c49f81898a3f75')
     case '/source_b5faa4096752d13d86f31e08': return copy.text('/source_b5faa4096752d13d86f31e08')
     case '/source_3f70c48b92af379492bb9a30': return copy.text('/source_3f70c48b92af379492bb9a30')

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { THEME_OPTIONS } from '../../src/lib/theme'
+import { readThemeOptions } from './helpers/theme-options'
 import { createLongform } from './helpers/product-entry'
 
 test('正文提示与原自定义指令共用，切章和刷新不携带上一章临时要求', async ({ page }) => {
@@ -44,7 +44,8 @@ test('未来演化的小字在所有主题有清晰对比，主题切换不改�
   const panel = page.getByLabel('FUTURE-1 未来演化边界', { exact: true })
   await expect(panel).toBeVisible()
   const original = await editor.innerHTML()
-  for (const theme of THEME_OPTIONS) {
+  const themes = await readThemeOptions(page)
+  for (const theme of themes) {
     await page.evaluate(id => { document.documentElement.dataset.theme = id }, theme.id)
     const samples = await panel.evaluate(el => {
       const rgb = (s: string) => s.match(/[\d.]+/g)!.map(Number)

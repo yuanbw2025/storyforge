@@ -2,7 +2,6 @@ import { registerBrowserFixtureAIConfigV1, gotoWithBrowserFixtureAIConfigV1, rel
 import {chatActionResponseFixture, fulfillChatActionChoiceFixture} from './helpers/character-chat-choice'
 import {openChatNarrativeTools} from './helpers/character-chat-ui'
 import { test, expect } from '@playwright/test';
-import { CHAT_PAGES } from '../../src/components/character-interaction/navigation';
 for (const rejectClosure of [false, true]) test(`related goal closure is atomic and a finished role does not keep generating (reject=${rejectClosure})`, async ({page}) => {
     test.setTimeout(120000);
     const reply = '铜印已经找到。寻找就此结束。我也已澄清此前只是猜测，现在撤回。';
@@ -626,7 +625,10 @@ test('character chat pages stay open; draft and confirmed main Agent candidate s
     await page.addInitScript(() => { localStorage.setItem('storyforge_guide_completed', 'e2e');   });
     registerBrowserFixtureAIConfigV1(page, { provider: 'custom', baseUrl: 'https://chat-test.invalid/v1', model: 'test', temperature: .2, maxTokens: 8000, apiKey: 'isolated-test-key' }, { serviceContextWindow: 64000 })
     await page.route('https://chat-test.invalid/v1/chat/completions', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ choices: [{ message: { role: 'assistant', content: chatActionResponseFixture(route, { answer: '建议让玩家成为档案员，请确认。', changes: [{field: 'playerRole', value: '档案员', reason: '按作者本次要求起草身份提议，不改动其他设置。', basis: 'proposal', evidence: []}] }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 100, completion_tokens: 100, total_tokens: 200 } }) }));
-    for (const [id] of CHAT_PAGES) {
+    await gotoWithBrowserFixtureAIConfigV1(page, './chat/library');
+    const pages = await page.evaluate(async path => (await import(path)).CHAT_PAGES as typeof import('../../src/components/character-interaction/navigation').CHAT_PAGES,
+      '/storyforge/src/components/character-interaction/navigation.ts');
+    for (const [id] of pages) {
         await gotoWithBrowserFixtureAIConfigV1(page, `./chat/${id}`);
         await expect(page.getByTestId('character-chat-page')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

@@ -1,3 +1,5 @@
+import { getLang } from '../../src/i18n'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 import { exportProjectJSON, importProjectJSON, type ProjectExportData } from '../../src/lib/export/json-export'
 import { db } from '../../src/lib/db/schema'
@@ -19,6 +21,7 @@ function differences(before: unknown, after: unknown, path = '$'): string[] {
   return [`${path}: ${JSON.stringify(before)} -> ${JSON.stringify(after)}`]
 }
 async function seed() {
+  await prepareProjectCopyLocale(getLang())
   requireValue(!localStorage.getItem(key), 'Test profile must be fresh')
   const created = await createWorkspace({ name: title, genres: ['other'], description: '', status: 'drafting', targetWordCount: 100000, coverImage: image }, { kind: 'novel', novelProfile: 'long', importedNovelText: text })
   // WorkspacePage initializes this empty profile on first entry. Include it in
@@ -35,6 +38,7 @@ async function seed() {
   return { projectId: created.scope.projectId, title, text, backup }
 }
 async function verify(restore = false, externalBackup?: ProjectExportData, requireRestored = false) {
+  await prepareProjectCopyLocale(getLang())
   const stored = JSON.parse(localStorage.getItem(key) ?? 'null')
   if (!stored) {
     let databasePresent: boolean | 'unavailable' = 'unavailable'

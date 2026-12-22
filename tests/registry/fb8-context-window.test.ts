@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { calculateBudget, trimMessagesToFit, type ContextSegment } from '../../src/lib/ai/context-budget'
 import { getModelCapacityV1 } from '../../src/lib/ai/model-capacity'
 import type { AIConfig } from '../../src/lib/types'
@@ -19,11 +19,23 @@ describe('010 retires manual capacity overrides',()=>{
   })
   it('previews a verified endpoint using the same capability decision as transmission',()=>{
     const cfg:AIConfig={provider:'openai',baseUrl:'https://api.openai.com/v1',model:'gpt-4o',apiKey:'SYNTHETIC_ONLY',temperature:.5,maxTokens:1024}
-    const budget=calculateBudget(cfg.provider,cfg.model,[seg(100)],cfg)
-    const dispatch=trimMessagesToFit([{role:'user',content:'text'}],cfg.provider,cfg.model,cfg.maxTokens,undefined,0,getModelCapacityV1(cfg))
-    expect(budget.maxContext).toBe(128000)
-    expect(budget.inputBudget).toBeGreaterThan(0)
-    expect(dispatch.trimmed).toBe(false)
-    expect(dispatch.messages).toEqual([{role: 'user', content: 'text'}])
+    // Exercise the exact validity boundary of the bundled evidence independent of the CI wall clock.
+    const evidence=getModelCapacityV1(cfg, Date.parse('2026-11-19T00:00:00Z'))
+    expect(evidence.confidence).toBe('official')
+    vi.useFakeTimers({toFake:['Date']})
+    try {
+      vi.setSystemTime(evidence.expiresAt-1)
+      const budget=calculateBudget(cfg.provider,cfg.model,[seg(100)],cfg)
+      const dispatch=trimMessagesToFit([{role:'user',content:'text'}],cfg.provider,cfg.model,cfg.maxTokens,undefined,0,getModelCapacityV1(cfg))
+      expect(budget.maxContext).toBe(128000)
+      expect(budget.inputBudget).toBeGreaterThan(0)
+      expect(dispatch.trimmed).toBe(false)
+      expect(dispatch.messages).toEqual([{role: 'user', content: 'text'}])
+      vi.setSystemTime(evidence.expiresAt)
+      const expired=getModelCapacityV1(cfg)
+      expect(expired.confidence).toBe('fallback')
+      expect(calculateBudget(cfg.provider,cfg.model,[seg(100)],cfg).maxContext).toBe(expired.totalWindow)
+      expect(expired.totalWindow).toBe(8000)
+    } finally { vi.useRealTimers() }
   })
 })

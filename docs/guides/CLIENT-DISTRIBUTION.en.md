@@ -130,7 +130,7 @@ Starting 2026-11-17, the client opens directly into the app without showing a us
 
 Processing related to software usage and troubleshooting is described only in the main text of the unified agreement; the client does not explain backend metrics. Random identifiers are a de-identification measure, not a guarantee of complete anonymity. For each issue or suggestion you submit manually, you still preview it, confirm it, and receive a receipt.
 
-Browser verification with a standalone installation: first run `npm run build:portable -- --outDir dist-client-verification`, then run `npx playwright test --config playwright.clients.config.ts`. This configuration selects only the support and protocol paths and uses separate ports and browser profiles. The full development-mode E2E suite does not replace this required production-mode test. Windows smoke tests and Android WebView instrumentation tests both verify a single protocol entry point, no uploads before acceptance, and persistence across restarts.
+Browser verification with a standalone installation: first run `npm run build:portable`, then run `npx playwright test --config playwright.clients.config.ts`. The portable build on port 4182 checks sign-in, feedback and the agreement. Two account tests require source modules and the local MCP service. They run on a separate source snapshot on port 4183 with sign-in required. The full development-mode E2E suite does not replace this required production-mode test. Windows smoke tests and Android WebView instrumentation tests both verify a single protocol entry point, no uploads before acceptance, and persistence across restarts.
 
 ## macOS and in-place update verification for the production release (4.0.2)
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { THEME_OPTIONS } from '../../src/lib/theme'
+import { readThemeOptions } from './helpers/theme-options'
 import { createLongform } from './helpers/product-entry'
 
 function contrast(foreground: string, background: string, backdrop?: string) {
@@ -21,8 +21,9 @@ test('all registered themes persist, preserve prose and keep editor and dialog a
   // the shared manuscript and every assertion, with a bounded cycle budget
   // instead of letting the 25th theme exhaust one fixed five-minute timeout.
   const themeTimeout = 20_000
-  test.setTimeout(60_000 + THEME_OPTIONS.length * themeTimeout)
   await createLongform(page, '全部主题验收')
+  const themes = await readThemeOptions(page)
+  test.setTimeout(60_000 + themes.length * themeTimeout)
   await page.getByRole('navigation', { name: '长篇工作台二级导航' }).getByRole('button', { name: '大纲与章纲', exact: true }).click()
   await page.getByRole('button', { name: '添加卷', exact: true }).click()
   await page.getByRole('button', { name: '添加章节', exact: true }).click()
@@ -35,7 +36,7 @@ test('all registered themes persist, preserve prose and keep editor and dialog a
   await page.getByRole('button', { name: '保存', exact: true }).click()
   await expect(page.getByRole('button', { name: '已保存', exact: true })).toBeVisible()
   const chapterUrl = page.url(), original = await editor.innerHTML()
-  for (const theme of THEME_OPTIONS) {
+  for (const theme of themes) {
     await test.step(theme.name, async () => {
       await page.goto('./home/settings')
       await page.getByRole('button', { name: theme.name, exact: true }).click()
@@ -75,9 +76,10 @@ test('all registered themes persist, preserve prose and keep editor and dialog a
 test('theme categories and dark mobile navigation stay usable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./home/settings')
+  const themes = await readThemeOptions(page)
   for (const group of ['浅色', '深色', '混合'] as const) {
     await page.getByLabel('主题分类', { exact: true }).selectOption(group)
-    await expect(page.locator('.theme-option')).toHaveCount(THEME_OPTIONS.filter(theme => theme.group === group).length)
+    await expect(page.locator('.theme-option')).toHaveCount(themes.filter(theme => theme.group === group).length)
   }
   await page.getByLabel('主题分类', { exact: true }).selectOption('深色')
   await page.getByRole('button', { name: '星穹 · 透光版', exact: true }).click()
