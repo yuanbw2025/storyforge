@@ -36851,7 +36851,7 @@
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
+      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
       "literalHash": "00aff44e73a3e03dd772f7bf5546d7e075a39f78cc2916f13f3fe090503f2986",
       "count": 1,
       "category": "locale-rule",
@@ -36860,6 +36860,10 @@
         {
           "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
           "sha256": "50fa461c966fa6bfa50d0cff27fe34bc510d2d4810d7bb12f567af6ab9e0e907"
+        },
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
     },
@@ -99675,7 +99679,7 @@
     },
     {
       "file": "scripts/local-account/bridge.mjs",
-      "contentHash": "37eaca99c710ed43c7858c0d11f5858888383f986c894af4e3fd2513b1f144ff",
+      "contentHash": "545d9b21735fc4e4f180dfd5e40d392cbb7ff83bd601601853f16db02c6cf08c",
       "literalHash": "6090e7218930587205046eb3ec4d62d0c5d068406fb372fbff6c5fec42ccc7ab",
       "count": 1,
       "category": "machine-contract",
@@ -99684,12 +99688,16 @@
         {
           "path": "tests/fixtures/i18n/build-provenance-20261221.json",
           "sha256": "32aaec65a91e4ca1b3d5d358eb5e6da0dfab6845e77245fc6729f12b9e44348d"
+        },
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
     },
     {
       "file": "scripts/local-account/bridge.mjs",
-      "contentHash": "37eaca99c710ed43c7858c0d11f5858888383f986c894af4e3fd2513b1f144ff",
+      "contentHash": "545d9b21735fc4e4f180dfd5e40d392cbb7ff83bd601601853f16db02c6cf08c",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -99698,12 +99706,16 @@
         {
           "path": "tests/fixtures/i18n/build-provenance-20261221.json",
           "sha256": "32aaec65a91e4ca1b3d5d358eb5e6da0dfab6845e77245fc6729f12b9e44348d"
+        },
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
     },
     {
       "file": "scripts/local-account/bridge.mjs",
-      "contentHash": "37eaca99c710ed43c7858c0d11f5858888383f986c894af4e3fd2513b1f144ff",
+      "contentHash": "545d9b21735fc4e4f180dfd5e40d392cbb7ff83bd601601853f16db02c6cf08c",
       "literalHash": "a7cce5e08dbba56b725caec434e9ec5804b8b82a9537dd5db1af18850426c79d",
       "count": 1,
       "category": "machine-contract",
@@ -99712,20 +99724,24 @@
         {
           "path": "tests/fixtures/i18n/build-provenance-20261221.json",
           "sha256": "32aaec65a91e4ca1b3d5d358eb5e6da0dfab6845e77245fc6729f12b9e44348d"
+        },
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
     },
     {
       "file": "scripts/local-account/bridge.mjs",
-      "contentHash": "37eaca99c710ed43c7858c0d11f5858888383f986c894af4e3fd2513b1f144ff",
-      "literalHash": "e515dbae0a590fa9a838770b567944693b0bd73e3009e88b01014e325059cd3e",
+      "contentHash": "545d9b21735fc4e4f180dfd5e40d392cbb7ff83bd601601853f16db02c6cf08c",
+      "literalHash": "ca9cff1e27377945816eab2e962ca374c2d56ef2112b24a1c30ce2c2792732ef",
       "count": 1,
       "category": "machine-contract",
-      "reason": "Content types, cache directives and bootstrap module markup. These transport bytes are not login messages.",
+      "reason": "Executable account initialization and dynamic module import. The event name is a machine contract.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
-          "sha256": "32aaec65a91e4ca1b3d5d358eb5e6da0dfab6845e77245fc6729f12b9e44348d"
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
     },
@@ -100193,7 +100209,7 @@
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
+      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
       "literalHash": "2b65f799de13103cb06724af6ef52eb0b1f000a89f74595d8dbf1976380e23b7",
       "count": 1,
       "category": "machine-contract",
@@ -100202,12 +100218,16 @@
         {
           "path": "tests/fixtures/i18n/build-provenance-20261221.json",
           "sha256": "32aaec65a91e4ca1b3d5d358eb5e6da0dfab6845e77245fc6729f12b9e44348d"
+        },
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
+      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
       "literalHash": "c1072ec26b75a0b505b6bd0ae7d1403776dabc5696e9dedff749c0dcc1e51974",
       "count": 1,
       "category": "machine-contract",
@@ -100216,12 +100236,16 @@
         {
           "path": "tests/fixtures/i18n/build-provenance-20261221.json",
           "sha256": "32aaec65a91e4ca1b3d5d358eb5e6da0dfab6845e77245fc6729f12b9e44348d"
+        },
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
+      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
       "literalHash": "d292ab1978e5139903377e469f9f5fbbc873424c2ec728c0f8dc3bebfde158a3",
       "count": 1,
       "category": "machine-contract",
@@ -100230,6 +100254,10 @@
         {
           "path": "tests/fixtures/i18n/build-provenance-20261221.json",
           "sha256": "32aaec65a91e4ca1b3d5d358eb5e6da0dfab6845e77245fc6729f12b9e44348d"
+        },
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
     },
@@ -122989,7 +123017,7 @@
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
+      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
       "literalHash": "cb9c6cb1596e7ee4bdee486ef8c2c00138b2bf1449b516e47a5334d21adeced4",
       "count": 1,
       "category": "machine-contract",
@@ -122998,12 +123026,16 @@
         {
           "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
           "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        },
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "cc41d2cd36537084dd76aee6f0bb7a17968d59b6ae81b8f3ca2d7cb0feb3a0bb",
+      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
       "literalHash": "836e2b9b7400447d72093a799003e5306c44d7ca19cd59497bc8584b89424ea3",
       "count": 1,
       "category": "machine-contract",
@@ -123012,8 +123044,26 @@
         {
           "path": "tests/fixtures/i18n/frozen-assets-20261222.json",
           "sha256": "fc218ed8347e6a5b0cd1a3151963c417a8c04f973de9bd63f9fb7f231ab856e8"
+        },
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
         }
       ]
+    },
+    {
+      "file": "vite.config.ts",
+      "count": 1,
+      "category": "machine-contract",
+      "literalHash": "6da97bb652a2d4205b6c8f7e9a7025edc1eb70c153c7265454c3efefa63e6e62",
+      "reason": "HTML attribute for identifying the entry element when a resource fails to load.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
+          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+        }
+      ],
+      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb"
     },
     {
       "file": "website-docs/public/brand/storyforge-mark.svg",

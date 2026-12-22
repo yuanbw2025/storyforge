@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-guide-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261222-issue1196-entry-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-guide-v1.json",
+        "sha256": "530a082bb01a39eb3697fe4a91b79e567e8c2e2e2b4882c5c90d98be02ff396a",
+        "note": "Preserved before verifying the entry script fallback and its source review for issue 1196."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-package-v1.json",
         "sha256": "73766e619701a26c424aa3217e1c09e3d4947ae66c6f093a43a39706b71085e6",
