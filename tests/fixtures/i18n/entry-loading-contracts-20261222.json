@@ -1,0 +1,74 @@
+{
+  "scope": "The entry marker selects a script element. The module wrapper initializes the account and dispatches an entry failure event. Neither carries user-facing copy. The browser renders the emergency resource for the selected language.",
+  "test": "tests/e2e/entry-load-failure.spec.ts",
+  "testHash": "3fa2a069103260e4e93ea47bbc294bb923200092d189ec8fda02518a6f6604c6",
+  "files": [
+    {
+      "file": "scripts/local-account/bridge.mjs",
+      "contentHash": "545d9b21735fc4e4f180dfd5e40d392cbb7ff83bd601601853f16db02c6cf08c",
+      "matches": [
+        {
+          "line": 17,
+          "category": "machine-contract",
+          "literalHash": "6090e7218930587205046eb3ec4d62d0c5d068406fb372fbff6c5fec42ccc7ab"
+        },
+        {
+          "line": 17,
+          "category": "machine-contract",
+          "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07"
+        },
+        {
+          "line": 18,
+          "category": "machine-contract",
+          "literalHash": "a7cce5e08dbba56b725caec434e9ec5804b8b82a9537dd5db1af18850426c79d"
+        },
+        {
+          "line": 62,
+          "category": "machine-contract",
+          "literalHash": "ca9cff1e27377945816eab2e962ca374c2d56ef2112b24a1c30ce2c2792732ef"
+        }
+      ]
+    },
+    {
+      "file": "vite.config.ts",
+      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
+      "matches": [
+        {
+          "line": 32,
+          "category": "machine-contract",
+          "literalHash": "6da97bb652a2d4205b6c8f7e9a7025edc1eb70c153c7265454c3efefa63e6e62"
+        },
+        {
+          "line": 89,
+          "category": "machine-contract",
+          "literalHash": "2b65f799de13103cb06724af6ef52eb0b1f000a89f74595d8dbf1976380e23b7"
+        },
+        {
+          "line": 482,
+          "category": "machine-contract",
+          "literalHash": "c1072ec26b75a0b505b6bd0ae7d1403776dabc5696e9dedff749c0dcc1e51974"
+        },
+        {
+          "line": 483,
+          "category": "machine-contract",
+          "literalHash": "cb9c6cb1596e7ee4bdee486ef8c2c00138b2bf1449b516e47a5334d21adeced4"
+        },
+        {
+          "line": 484,
+          "category": "machine-contract",
+          "literalHash": "836e2b9b7400447d72093a799003e5306c44d7ca19cd59497bc8584b89424ea3"
+        },
+        {
+          "line": 530,
+          "category": "machine-contract",
+          "literalHash": "d292ab1978e5139903377e469f9f5fbbc873424c2ec728c0f8dc3bebfde158a3"
+        },
+        {
+          "line": 483,
+          "category": "locale-rule",
+          "literalHash": "00aff44e73a3e03dd772f7bf5546d7e075a39f78cc2916f13f3fe090503f2986"
+        }
+      ]
+    }
+  ]
+}
