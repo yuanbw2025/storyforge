@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-package-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-guide-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-package-v1.json",
+        "sha256": "73766e619701a26c424aa3217e1c09e3d4947ae66c6f093a43a39706b71085e6",
+        "note": "Preserved before verifying the three unchanged command examples in all six editions of the client distribution guide."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-build-v1.json",
         "sha256": "bc734ca0e3bf2cee62f08d42a95fefc74fb016eb873d187974019bf4c7bdde46",
