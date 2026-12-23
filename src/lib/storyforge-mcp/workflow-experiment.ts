@@ -73,6 +73,12 @@ export async function runMcpExperiment(auth: McpAuthorization, input: Input, fil
   const { workflowId, workflowRevision, change } = input
   const status: StreamResult = {}
   const stop = () => stream.stop?.()
+  const truncated = () => ['length', 'max_tokens'].includes(status.finishReason?.toLowerCase() ?? '')
+  const needsVerification = (attachment?: Awaited<ReturnType<McpAttachments['add']>>): McpResult => ({
+    state: 'needs_verification', message: 'Check native model activity before requesting another experiment.',
+    ...(truncated() && { result: { workflowId, workflowRevision, stepId: step.stepId, action: change.kind,
+      draftOnly: true, truncated: true, finishReason: status.finishReason, ...(attachment && { attachment }) } }),
+  })
   let sent = false
   try {
     // Reserve an attachment slot before spending a model call.
@@ -103,10 +109,13 @@ export async function runMcpExperiment(auth: McpAuthorization, input: Input, fil
           signal.removeEventListener('abort', stop)
           auth.signal.removeEventListener('abort', stop)
         }
-        if (!output.trim() || status.completion !== 'complete') throw conflict()
+        // [DONE] closes the transport even when the provider stopped mid-answer.
+        if (!output.trim() || status.completion !== 'complete'
+          || (status.finishReason && status.finishReason !== 'stop' && !truncated())) throw conflict()
       }
       const blob = new Blob([output ?? ''], { type: 'text/plain;charset=utf-8' })
-      drafts.set(blob, { graph, steps: [...prefix, { stepId: step.stepId, output }] })
+      // Keep partial text available for inspection without making it a valid input to the next step.
+      if (!truncated()) drafts.set(blob, { graph, steps: [...prefix, { stepId: step.stepId, output }] })
       return blob
     }, 'storyforge-experiment-' + workflowId + '-' + (prefix.length + 1) + '.txt', signal, undefined, async () => {
       await readAuthorizedWorkspace(auth)
@@ -114,12 +123,13 @@ export async function runMcpExperiment(auth: McpAuthorization, input: Input, fil
       if (input.previousAttachmentId) files.source(input.previousAttachmentId)
       assertMcpAuthorization(auth)
     })
+    if (truncated()) return needsVerification(attachment)
     return { state: 'completed', result: { workflowId, workflowRevision, stepId: step.stepId, action: change.kind,
       draftOnly: true, nextStepId: next ?? null, attachment, finishReason: status.finishReason } }
   } catch (error) {
     if (signal.aborted || status.completion === 'cancelled') return { state: 'cancelled' }
     if (status.modelDispatchGuardCancelled) throw conflict()
-    if (sent) return { state: 'needs_verification', message: 'Check native model activity before requesting another experiment.' }
+    if (sent) return needsVerification()
     throw error
   }
 }
