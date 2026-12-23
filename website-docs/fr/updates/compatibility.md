@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versions-mises-a-niveau-et-compatibilite-des-donnees" class="project-doc-anchor" aria-hidden="true"></span>Versions, mises à niveau et compatibilité des données {#版本、升级与数据兼容}
 
+## <span id="_2026-12-23-·-versions-du-code-et-des-telechargements" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Versions du code et des téléchargements {#_2026-12-23-·-源码与下载包的版本号}
+
+Sur main à `5c5ca759`, la version du paquet est `4.0.13`, encore en préparation. La dernière version stable publique est [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Indiquez la version installée ou le commit source pour tout problème de proxy ou de démarrage. Main conserve la base v22 et la sauvegarde complète v20. Avant la mise à niveau, enregistrez votre œuvre et [exportez une sauvegarde complète](/fr/guides/backup-restore) dans l’environnement initial.
+
 ## <span id="_2026-12-21-·-main-en-six-langues-et-preparation-de-version" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Main en six langues et préparation de version {#_2026-12-21-·-六语言主干与发行准备}
 
 Le dernier paquet stable public reste [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), publié le 2026-12-02T02:38:38Z depuis la source figée `b1fec6612a89024f98e651168248e5e108d8607d`. v4.0.13 reste en préparation sans nouvelle date officielle. Six langues, indications de longueur, reprise des nœuds, démarrage de base et avis de modèles sont des changements ultérieurs de main. Consultez le [journal](/fr/updates/changelog) sans supposer leur présence dans l’ancien paquet.

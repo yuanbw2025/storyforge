@@ -12,6 +12,12 @@
 Per creare una versione condivisibile del mondo, prosegui con «Deriva il mondo → Verifica con il motore del mondo → Sigilla». Le immagini delle mappe non sostituiscono una versione del mondo, e condividere un mondo non significa includere tutte le immagini del prodotto.
 
 
+## <span id="ampliare-un-solo-campo-del-mondo-dopo-l-importazione" class="project-doc-anchor" aria-hidden="true"></span>Ampliare un solo campo del mondo dopo l’importazione {#导入后只扩写一项世界观设定}
+
+1. Apri il romanzo importato, scegli il gruppo di mondi corretto in Ambientazione e apri Ambiente naturale. Verifica il testo originale. Il testo non vuoto come `[]`, `{}` o `null` viene letto alla lettera. Puoi conservare questi simboli.
+2. Salva, richiedi l’espansione del solo campo interessato e confronta la proposta con l’originale prima di adottarla. Riapri il campo per verificare.
+3. Se una fonte obbligatoria è disattivata, controllane le impostazioni di lettura. Se il contenuto è cambiato durante l’attesa, conserva l’ultima bozza e confronta di nuovo le fonti senza sovrascriverla.
+
 ## <span id="when-multiple-worlds-help" class="project-doc-anchor" aria-hidden="true"></span><span id="quando-e-utile-avere-piu-mondi" class="project-doc-anchor" aria-hidden="true"></span>Quando è utile avere più mondi? {#多世界什么时候有用}
 
 Quando mondi, piani o epoche hanno regole, luoghi e assegnazioni dei personaggi differenti, puoi gestire gli ambiti dei mondi e i passaggi in «Panoramica dell’opera → Impostazioni multimondo».

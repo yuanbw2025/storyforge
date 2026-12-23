@@ -99,6 +99,8 @@ Nel banco di revisione degli artefatti di «Produzione automatica», apri uno al
 4. **Mantieni coerente il sistema dei personaggi.** Gli attributi, le abilità, le risorse, gli slot dell’equipaggiamento e gli oggetti richiesti dalle regole hanno dati corrispondenti. Dire nel testo che c’è un oggetto non significa che sia già nell’inventario.
 5. **Fai in modo che i percorsi possano arrivare a una conclusione.** Verifica come si passa dall’apertura ai finali, come si procede dopo un fallimento e se è lo stato effettivo a determinare quali finali sono accessibili.
 
+**Se il controllo segnala un luogo mancante**, apri la scena indicata e verifica il nome esatto nel titolo, nella sintesi o nei passaggi narrativi. Se il luogo si chiama “Porto Vecchio” e compare solo “il molo”, prova “il molo di Porto Vecchio” e ripeti il controllo. Usa il nome originale per ogni avviso anche dopo aver cambiato lingua.
+
 Se occorre apportare modifiche, inviale dal punto di accesso alla revisione dell’artefatto corrente, poi ricontrolla le attività e i risultati dell’assemblaggio che ne dipendono. Non modificare direttamente i pacchetti di pubblicazione congelati o gli archivi precedenti.
 
 ## <span id="_5-review-images-under-quality-and-assets" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-vai-a-«qualita-e-risorse»-e-rivedi-le-immagini-una-per-una" class="project-doc-anchor" aria-hidden="true"></span>5. Vai a «Qualità e risorse» e rivedi le immagini una per una {#_5-到-质量与素材-逐张审图}

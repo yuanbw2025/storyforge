@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="entwicklungsprotokoll-zur-ausstehenden-zusammenfuhrung-und-branch-abgleich" class="project-doc-anchor" aria-hidden="true"></span>Entwicklungsprotokoll zur ausstehenden Zusammenführung und Branch-Abgleich {#待合并开发记录与分支核对}
 
+## <span id="_23-dezember-·-integrierte-korrekturen-und-lokale-arbeiten" class="project-doc-anchor" aria-hidden="true"></span>23. Dezember · Integrierte Korrekturen und lokale Arbeiten {#_12月23日-·-已合并的修复与本地开发}
+
+Zwischen `8dbb7394` und `5c5ca759` wurden [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) und weitere Sprach-, Wiederherstellungs- und Paketprüfungen integriert. Gemeinsame Historie, gleichwertige Patches und reine Zusammenführungen zählen nicht als neue Funktionen. Folgende Arbeiten wurden beobachtet.
+
+- **Lokale Prüfung**. Nach dem Abgleich mit main teilt `codex/text-parsing-longform-import` drei Entwicklungscommits mit dem alten Importzweig. Kapitelvorschläge, Figurenverlauf und Importbericht enthalten nicht eingecheckte Änderungen. Dasselbe gilt für Einzug, Grundriss und Bewegung unter `feat/ai-town-development-20261204` sowie mehrsprachige Anleitungen und Indizes unter `fix/readme-free-options-20261222`.
+- **Ausstehend**. Die E-Mail-Hinweise [#1132](https://github.com/yuanbw2025/storyforge/pull/1132) warten auf Integration. Zwei lokale Commits ändern nur Übersetzungsverweise und Prüfnachweise. Rollenspielbilder #1113, Kartenbilder #1115 und Karte #915 bleiben Entwürfe. Die 17 lokalen Commits der sitzenden Assistentin `86d758fd` wurden noch nicht hochgeladen.
+
 ## <span id="_21-dezember-internationalisierung-integriert-release-und-lokale-folgeschritte-getrennt" class="project-doc-anchor" aria-hidden="true"></span>21. Dezember: Internationalisierung integriert, Release und lokale Folgeschritte getrennt {#_12月21日-国际化已合入-发行与本地后续分开核对}
 
 Geprüft wurde von der letzten erfolgreich ausgelieferten Basis `bae7c450` bis `f3f1bde0`. Die erste Bestandsaufnahme erfasst 577 lokale Branches und 45 Worktrees, darunter 2 detached; 16 enthalten nicht eingecheckte Änderungen. Die 147 main-Merges umfassen viele Quellenregistrierungen, Übersetzungen, Typkorrekturen und Releasenachweise, keine 147 neuen Funktionen. Dedupliziert wurde anhand von Abstammung, stabilen Patches, Nettodifferenz und Implementierung. Vollständige Pfade und Belege bleiben in den Wartungsunterlagen; andere Worktrees wurden nicht verändert.

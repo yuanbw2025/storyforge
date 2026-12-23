@@ -127,6 +127,8 @@ Esta frase especifica **el objetivo, el método, el objeto y las restricciones**
 
 Espera a que termine la intervención actual del director de juego o usa el control de detención de la página. Después, busca la partida original en «Partidas y continuaciones» y usa la opción de guardado para conservar el progreso. Tras salir, vuelve a abrir el mismo registro y comprueba la escena actual, los personajes, los objetos y las pistas conocidas.
 
+**Retomar la sesión en otro idioma.** En el resumen comprueba la sesión, los personajes, las decisiones y los recursos del último turno. Los avisos del sistema pueden cambiar de idioma. La narración y las intervenciones de los jugadores conservan su texto original. Si el turno anterior requiere atención, revisa el resultado antes de continuar. Evita repetir la misma acción.
+
 Si al cargar una partida guardada la página te pide que esperes a que termine el director de juego, atiende primero el turno en curso. No inicies una acción nueva a la vez que cargas una partida guardada. Si se agota el tiempo de espera, comprueba primero si el turno original ya se ha resuelto. No vuelvas a enviar una acción ya resuelta. Si no se conoce el resultado de una llamada, usa primero el punto de acceso original para la recuperación. Conserva la campaña original al cambiar de versión publicada. Una versión nueva no garantiza que puedas continuar sin restricciones desde una partida guardada anterior.
 
 ## <span id="try-open-ttrpg-through-its-own-route" class="project-doc-anchor" aria-hidden="true"></span><span id="¿quiere-probar-una-campana-abierta-siga-esta-ruta-en-su-lugar" class="project-doc-anchor" aria-hidden="true"></span>¿Quiere probar una campaña abierta? Siga esta ruta en su lugar. {#想试开放跑团-再走这条路线}

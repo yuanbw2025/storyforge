@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2026-12-23-·-modellverbindungen-starthilfe-und-mehrsprachige-belege" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Modellverbindungen, Starthilfe und mehrsprachige Belege {#_2026-12-23-·-模型连接、启动恢复与多语言回执}
+
+- Die [Modelleinstellungen](/de/getting-started/model-config) aktualisieren Vorlagen und Tests für Denkmodelle. Im GLM-Chat können Sie lokal zwischen Proxy und Direktverbindung wechseln, sofern unterstützt. Siehe Bildschirmfoto (#1201, #1203).
+- [Start und Diagnose](/de/guides/troubleshooting) bieten bei fehlender Einstiegsdatei manuelles Neuladen und behalten verspätete Fehler ab einer Sekunde Abstand (#1197, #1199). [Portable Pakete](/de/getting-started/install) enthalten Startanleitungen in sechs Sprachen (#1178).
+- Der [Weltaufbau](/de/features/longform/worlds-maps) bewahrt importierte nicht leere Symbolfolgen (#1174). [Übernahme und Wiederherstellung](/de/guides/ai-workflow) verbessern Kapitel- und Figurenbelege sowie Originaldiagnosen (#1191, #1194).
+- Prüfen Sie Namen und Fortschritt mit übersetzten Hinweisen beim [Fortsetzen einer Runde](/de/guides/ttrpg-first-campaign), [Prüfen von Abenteuerorten](/de/guides/text-adventure-first-game) und [Laden eines Spielstands in der offenen Welt](/de/guides/open-world-first-game) (#1182, #1187–#1189).
+
 ## <span id="_2026-12-21-·-sechs-sprachen-textlange-und-wiederaufnahme" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Sechs Sprachen, Textlänge und Wiederaufnahme {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
 
 - **Sprachen**: main enthält Oberflächen und Wissensdatenbank auf vereinfachtem Chinesisch, Englisch, Französisch, Deutsch, Italienisch und Spanisch. Ergänzt wurden [Schritte und ein echter Screenshot](/de/getting-started/install), einschließlich Grenzen für Autorentexte und laufende Aufgaben (#993 und Folgekorrekturen).

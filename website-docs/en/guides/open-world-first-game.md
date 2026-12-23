@@ -127,6 +127,8 @@ Regular draft edits do not change published content, and existing saves are not 
 5. **World records:** Check what actually happened in this timeline. Don’t mix in other saves or truths known to the author.
 6. **Save settings:** Keep your current progress, then select the same save to resume after leaving. Check your location, quests, and items. Make sure you have the right save before deleting it or creating a branch. Download a full backup separately.
 
+**Find a save after changing languages.** Under More → Saves, branches and settings, find the release and the name you chose. Check the parent save, quest progress and availability. Status and branch relationship labels can change language. If two names match, compare locations and completed events before resuming. Keep the original save.
+
 If the model service fails, keep the current turn and task and first check whether the result has already been submitted. A response that arrives after you switch saves should not be treated as a result for the new save. Return to the original save and use its original recovery option.
 
 [![Select “Try Salt Ridge: The Night the Flow Stopped First” to open the built-in work’s overview, then click “Install and Start.” All player-view images below are from this ready-made showcase.](/images/tutorials/en/interactive/openworld-showcase-start.png)](/images/tutorials/en/interactive/openworld-showcase-start.png)

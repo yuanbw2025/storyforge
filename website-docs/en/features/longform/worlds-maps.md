@@ -12,6 +12,12 @@
 To create a shareable version of the world, continue with “Derive world → Check with the world engine → Seal”. Map images do not replace a world version, and sharing a world does not imply that all images in the product are included.
 
 
+## <span id="expand-one-worldbuilding-field-after-import" class="project-doc-anchor" aria-hidden="true"></span>Expand one worldbuilding field after import {#导入后只扩写一项世界观设定}
+
+1. Open the imported novel, select the correct world group under Worldbuilding and open Natural environment. Check the original field. Nonblank text such as literal `[]`, `{}` or `null` is read as written. You need not edit those symbols to pass the check.
+2. Save, request expansion for this field alone and compare the candidate with the original before adopting. Reopen that field to verify the result.
+3. If a required source is disabled, check its read settings. If the setting changed while waiting, keep the latest draft and compare sources again before using any older candidate.
+
 ## <span id="when-multiple-worlds-help" class="project-doc-anchor" aria-hidden="true"></span><span id="when-are-multiple-worlds-useful" class="project-doc-anchor" aria-hidden="true"></span>When are multiple worlds useful? {#多世界什么时候有用}
 
 When worlds, planes, or eras have different rules, locations, and character affiliations, you can manage world scopes and passages under “Work overview → Multi-world settings.”

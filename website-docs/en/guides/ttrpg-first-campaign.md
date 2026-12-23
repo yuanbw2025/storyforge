@@ -127,6 +127,8 @@ This sentence specifies the **goal, method, target, and constraints**. Then proc
 
 Wait for the current game-master turn to end, or use the stop control on the page. Then find the original game under “Games and Continuations” and use the save option to keep your progress. After leaving, reopen the same record and check the current scene, characters, items, and known clues.
 
+**Resume in another language.** In the session recap, verify the session, characters, rulings and resources from the last round. System prompts can change language while previous narration and player messages keep their original wording. If the previous round needs attention, check its outcome before continuing. Avoid sending the same action twice.
+
 If the page asks you to wait for the game master to finish before loading a save, deal with the current turn first. Don’t start a new action and load a save at the same time. After a timeout, first check whether the original turn has already been resolved. Don’t resubmit a resolved action. If the outcome of a call is unknown, use the original recovery entry point first. Keep the original campaign when switching releases. A new release does not guarantee that you can resume from an old save without restrictions.
 
 ## <span id="try-open-ttrpg-through-its-own-route" class="project-doc-anchor" aria-hidden="true"></span><span id="want-to-try-an-open-campaign-follow-this-path-instead" class="project-doc-anchor" aria-hidden="true"></span>Want to try an open campaign? Follow this path instead. {#想试开放跑团-再走这条路线}

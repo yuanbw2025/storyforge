@@ -127,6 +127,8 @@ Le normali modifiche alla bozza non cambiano i contenuti pubblicati e i vecchi s
 5. **Registro del mondo:** Verifica quali eventi sono realmente accaduti in questa linea temporale. Non mescolarli con quelli di altri salvataggi o con fatti noti all’autore.
 6. **Impostazioni di salvataggio:** Conserva i progressi attuali e, dopo essere uscito, seleziona lo stesso salvataggio per continuare. Controlla posizione, missioni e oggetti. Verifica di aver scelto il salvataggio giusto prima di eliminarlo o creare una diramazione. Scarica a parte un backup completo.
 
+**Ritrovare un salvataggio dopo il cambio di lingua.** In Altro → Salvataggi, rami e impostazioni cerca la versione pubblicata e il nome scelto. Verifica salvataggio di origine, avanzamento delle missioni e disponibilità. Le etichette di stato e parentela possono cambiare lingua. In caso di nomi uguali confronta luogo ed eventi completati prima di riprendere. Conserva l’originale.
+
 Se il servizio del modello non funziona, mantieni il turno e l’attività correnti e verifica prima se il risultato è già stato inviato. Una risposta che arriva dopo il passaggio a un altro salvataggio non va considerata un risultato del nuovo salvataggio. Torna al salvataggio originale e usa la sua opzione di ripristino originaria.
 
 [![Seleziona «Prova prima Cresta di sale: la notte in cui il flusso si fermò» per aprire la presentazione dell’opera integrata, poi fai clic su «Installa e inizia». Tutte le immagini della vista giocatore qui sotto provengono da quest’opera dimostrativa pronta da giocare.](/images/tutorials/it/interactive/openworld-showcase-start.png)](/images/tutorials/it/interactive/openworld-showcase-start.png)

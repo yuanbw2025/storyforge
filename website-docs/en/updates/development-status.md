@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="development-log-pending-merge-and-branch-verification" class="project-doc-anchor" aria-hidden="true"></span>Development log pending merge and branch verification {#待合并开发记录与分支核对}
 
+## <span id="_23-december-·-merged-fixes-and-local-work" class="project-doc-anchor" aria-hidden="true"></span>23 December · Merged fixes and local work {#_12月23日-·-已合并的修复与本地开发}
+
+Between `8dbb7394` and `5c5ca759`, [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) and follow-up language, recovery and release checks merged. Shared history, equivalent patches and merge-only commits do not add new features. The following describes observed work.
+
+- **Local review**. After syncing main, `codex/text-parsing-longform-import` still shares three development commits with the previous import branch. Chapter candidates, character history and the import report have uncommitted edits. `feat/ai-town-development-20261204` has uncommitted move-in, layout and walking files. Multilingual instructions and indexes on `fix/readme-free-options-20261222` are also uncommitted.
+- **Pending or unpushed**. Email hints [#1132](https://github.com/yuanbw2025/storyforge/pull/1132) await merge. Two unpushed commits only update translation references and check evidence. Tabletop images #1113, map images #1115 and map #915 remain drafts. The seated assistant at `86d758fd` has 17 unpushed local commits.
+
 ## <span id="december-21-internationalization-merged-release-and-local-follow-ups-tracked-separately" class="project-doc-anchor" aria-hidden="true"></span>December 21: internationalization merged; release and local follow-ups tracked separately {#_12月21日-国际化已合入-发行与本地后续分开核对}
 
 Reviewed from the last successful baseline `bae7c450` through `f3f1bde0`. The initial snapshot enumerated 577 local branches and 45 worktrees, including 2 detached worktrees; 16 had uncommitted changes. The 147 mainline merges include many source registrations, translations, type corrections and release evidence updates, not 147 new features. Ancestry, stable patches, net differences and implementation were used for deduplication. Full paths and evidence remain in maintenance records; other worktrees were not modified.

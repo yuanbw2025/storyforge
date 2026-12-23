@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="journal-des-modifications" class="project-doc-anchor" aria-hidden="true"></span>Journal des modifications {#更新日志}
 
+## <span id="_2026-12-23-·-connexions-aux-modeles-demarrage-et-recus-multilingues" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Connexions aux modèles, démarrage et reçus multilingues {#_2026-12-23-·-模型连接、启动恢复与多语言回执}
+
+- [Configuration des modèles](/fr/getting-started/model-config) met à jour les préréglages et tests de raisonnement. Le chat GLM permet de passer au proxy local et de revenir en connexion directe dans les environnements compatibles. Voir la capture (#1201, #1203).
+- [Démarrage et diagnostic](/fr/guides/troubleshooting) permettent de recharger manuellement si le fichier initial échoue et conservent les erreurs reçues dans le désordre à au moins une seconde d’écart (#1197, #1199). Les [versions portables](/fr/getting-started/install) ajoutent six guides de démarrage (#1178).
+- Le [développement d’univers](/fr/features/longform/worlds-maps) préserve les symboles non vides importés (#1174). [Adoption et reprise](/fr/guides/ai-workflow) améliorent les reçus des chapitres et personnages et les diagnostics d’origine (#1191, #1194).
+- Vérifiez noms et progression avec les indications localisées pour [reprendre une partie](/fr/guides/ttrpg-first-campaign), [vérifier les lieux d’aventure](/fr/guides/text-adventure-first-game) et [charger une sauvegarde en monde ouvert](/fr/guides/open-world-first-game) (#1182, #1187–#1189).
+
 ## <span id="_2026-12-21-·-six-langues-longueur-et-reprise-des-taches" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Six langues, longueur et reprise des tâches {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
 
 - **Langues** : main inclut désormais les interfaces et la documentation en chinois simplifié, anglais, français, allemand, italien et espagnol. Ajout des [étapes et d’une capture réelle](/fr/getting-started/install), avec les limites concernant les textes d’auteur et les tâches en cours (#993 et suites).

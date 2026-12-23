@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="modell-und-api-konfiguration" class="project-doc-anchor" aria-hidden="true"></span>Modell- und API-Konfiguration {#模型与-api-配置}
 
+## <span id="herkunftsubergreifende-anfragen-im-glm-chat" class="project-doc-anchor" aria-hidden="true"></span>Herkunftsübergreifende Anfragen im GLM-Chat {#智谱聊天遇到跨域错误怎么办}
+
+1. Behalten Sie Ihre bisherige Vorlage. Wählen Sie unter Allgemeine Einstellungen → Konfiguration der KI-Modelle den Textanbieter GLM und prüfen Sie Modell und Basis-URL. Dies betrifft den Chat. Die semantische Suche hat eine eigene Verbindung für Einbettungen.
+2. Beim Entwicklungsserver oder einer unter `localhost` oder `127.0.0.1` geöffneten portablen Version klicken Sie unter der Basis-URL auf „Zum lokalen Proxy wechseln“. Als Adresse sollte `/glm-proxy/api/paas/v4` erscheinen. Auf gewöhnlichen gehosteten Seiten fehlt die Schaltfläche. Tragen Sie dort diesen relativen Pfad nicht ein.
+3. Testen Sie die Verbindung einmal. Dies kann Kontingent verbrauchen. Prüfen Sie danach die Vorlage der Aufgabe. Mit „Direktverbindung wiederherstellen“ kehren Sie zu `https://open.bigmodel.cn/api/paas/v4` zurück. Für eine eigene Adresse wählen Sie wieder Ihre ursprüngliche Vorlage.
+
+![Zum lokalen Proxy wechseln unter der direkten GLM-Adresse](/images/tutorials/de/settings/glm-proxy.png)
+
+## <span id="eine-andere-vorlage-prufen" class="project-doc-anchor" aria-hidden="true"></span>Eine andere Vorlage prüfen {#更换预设后怎样验证}
+
+Prüfen Sie bei der Anbieterwahl, ob Ihr Konto das vorgeschlagene Modell nutzen kann, etwa `glm-4.7-flash` bei GLM. Gespeicherte Vorlagen bleiben erhalten. Beim Wechsel zu `https://api.minimax.cn/v1` für MiniMax wird kein Schlüssel zwischen Websites kopiert. Prüfen Sie die Adresse vor der Eingabe. Der Verbindungstest passt Denkparameter an Dienst und Modell an. Prüfen Sie bei 401 oder 403 zuerst Schlüssel und Berechtigungen. Probieren Sie nach erfolgreichem Test einen unverfänglichen Satz in der Zielaufgabe aus und prüfen Sie die Textausgabe vor der Arbeit am langen Manuskript.
+
 ## <span id="offizielle-hinweise-zu-modellen-und-embedding-schlusseln-beachten" class="project-doc-anchor" aria-hidden="true"></span>Offizielle Hinweise zu Modellen und Embedding-Schlüsseln beachten {#按官方提醒更换模型或向量密钥}
 
 Prüfen Sie bei einer offiziellen OpenAI-Verbindung die genaue Modell-ID und den Abschalthinweis in den Einstellungen. OpenAI plant die Abschaltung von `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` und den aufgeführten Snapshots zum 2027-01-14; prüfen Sie jede ID in der [offiziellen Tabelle](https://developers.openai.com/api/docs/deprecations). Hinweise in Einstellungen und MCP ändern weder Standardmodell noch Schlüssel oder gespeicherte Vorgaben. Gleichnamige eigene Dienste gelten dadurch nicht als betroffen.

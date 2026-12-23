@@ -99,6 +99,8 @@ In the artifact review workbench under “Automated Production,” open each ite
 4. **Keep the character system consistent.** The attributes, skills, resources, equipment slots, and items required by the rules have corresponding data. Saying an item is present in the narrative doesn't mean it's already in the inventory.
 5. **Make sure paths can reach a conclusion.** Check how the opening leads to the endings, how play progresses after failure, and whether the actual state determines which endings are available.
 
+**If review flags a missing location**, open the scene identified in the message and check the exact place name in its title, summary or beats. If it is “Old Port” and the text only says “the pier”, try “the pier at Old Port” and review again. Use the original name for each message even after switching interface languages.
+
 If revisions are needed, submit them through the current artifact’s revision entry point, then recheck the tasks and assembly results that depend on it. Do not directly modify frozen release packages or older archives.
 
 ## <span id="_5-review-images-under-quality-and-assets" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-go-to-quality-and-assets-and-review-each-image" class="project-doc-anchor" aria-hidden="true"></span>5. Go to “Quality and Assets” and review each image {#_5-到-质量与素材-逐张审图}

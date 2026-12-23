@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span>Versions, upgrades, and data compatibility {#版本、升级与数据兼容}
 
+## <span id="_2026-12-23-·-source-and-download-versions" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Source and download versions {#_2026-12-23-·-源码与下载包的版本号}
+
+The package version on main at `5c5ca759` is `4.0.13`, still in preparation. The latest public stable release is [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Include your package version or source commit when reporting proxy button or startup issues. Main still uses database v22 and full backup v20. Save your work and [export a full backup](/en/guides/backup-restore) in the original environment before upgrading.
+
 ## <span id="_2026-12-21-·-six-language-mainline-and-release-preparation" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Six-language mainline and release preparation {#_2026-12-21-·-六语言主干与发行准备}
 
 The latest public stable package remains [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), published at 2026-12-02T02:38:38Z from fixed source `b1fec6612a89024f98e651168248e5e108d8607d`. v4.0.13 remains in preparation without a new official publication date. Six languages, length guidance, node recovery, database startup and model notices belong to later mainline changes. Check the [changelog](/en/updates/changelog), rather than assuming the old package contains them.

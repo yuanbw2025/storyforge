@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="model-and-api-configuration" class="project-doc-anchor" aria-hidden="true"></span>Model and API configuration {#模型与-api-配置}
 
+## <span id="fix-a-cross-origin-error-in-glm-chat" class="project-doc-anchor" aria-hidden="true"></span>Fix a cross-origin error in GLM chat {#智谱聊天遇到跨域错误怎么办}
+
+1. Keep your current preset. In General settings → AI model configuration, choose GLM as the text provider and check the model and Base URL. This changes chat only. Embeddings for semantic search have a separate connection.
+2. When using the source development server or a portable build opened on `localhost` or `127.0.0.1`, click “Switch to the local proxy” below Base URL. Check that the address becomes `/glm-proxy/api/paas/v4`. Regular hosted sites lack this button. Do not paste that relative path into a hosted configuration.
+3. Run one connection test. It may consume quota. After success, check the preset assigned to the task. To undo the change, click “Restore direct connection” and check for `https://open.bigmodel.cn/api/paas/v4`. For a previous custom address, select the original preset again.
+
+![Switch to the local proxy below the direct GLM address](/images/tutorials/en/settings/glm-proxy.png)
+
+## <span id="verify-a-different-preset" class="project-doc-anchor" aria-hidden="true"></span>Verify a different preset {#更换预设后怎样验证}
+
+When choosing a provider, check that your account can use the suggested model. GLM suggests `glm-4.7-flash`, for example. Saved presets keep their values. Moving MiniMax to `https://api.minimax.cn/v1` does not copy keys across sites. Verify the address before entering a key. The connection test adapts reasoning parameters to the service and model. For 401 or 403, check credentials and access first. After a successful test, try one nonprivate sentence in the target task and check for actual output before sending a long draft.
+
 ## <span id="follow-official-model-and-embedding-key-notices" class="project-doc-anchor" aria-hidden="true"></span>Follow official model and embedding-key notices {#按官方提醒更换模型或向量密钥}
 
 For an official OpenAI connection, check the exact model ID and retirement notice in settings. OpenAI plans to shut down `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` and their listed snapshots on 2027-01-14; verify each ID in the [official deprecation table](https://developers.openai.com/api/docs/deprecations). Mainline settings and MCP notices do not change defaults, keys or saved presets. A similarly named custom service is not presumed to share that retirement.

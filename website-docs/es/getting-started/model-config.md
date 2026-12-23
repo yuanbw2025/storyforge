@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="configuracion-del-modelo-y-de-la-api" class="project-doc-anchor" aria-hidden="true"></span>Configuración del modelo y de la API {#模型与-api-配置}
 
+## <span id="resolver-un-error-de-origen-cruzado-en-el-chat-de-glm" class="project-doc-anchor" aria-hidden="true"></span>Resolver un error de origen cruzado en el chat de GLM {#智谱聊天遇到跨域错误怎么办}
+
+1. Conserva tu preajuste. En Ajustes generales → Configuración de modelos de IA, selecciona GLM como proveedor de texto y comprueba el modelo y la URL base. Esto afecta al chat. Los vectores de la búsqueda semántica tienen su propia conexión.
+2. Con el servidor de desarrollo o la versión portátil abierta en `localhost` o `127.0.0.1`, pulsa «Cambiar al proxy local» bajo la URL base. La dirección debería pasar a `/glm-proxy/api/paas/v4`. Los sitios alojados normales no tienen este botón. No pegues allí esa ruta relativa.
+3. Prueba la conexión una vez. La prueba puede consumir cuota. Si funciona, revisa el preajuste de la tarea. Para volver, pulsa «Restablecer la conexión directa» y comprueba que figure `https://open.bigmodel.cn/api/paas/v4`. Para recuperar una dirección personalizada, vuelve al preajuste original.
+
+![Cambiar al proxy local bajo la dirección directa de GLM](/images/tutorials/es/settings/glm-proxy.png)
+
+## <span id="verificar-otro-preajuste" class="project-doc-anchor" aria-hidden="true"></span>Verificar otro preajuste {#更换预设后怎样验证}
+
+Al elegir un proveedor, comprueba que tu cuenta admita el modelo sugerido, por ejemplo `glm-4.7-flash` para GLM. Los preajustes guardados conservan sus valores. Al cambiar MiniMax a `https://api.minimax.cn/v1` no se copia la clave entre sitios. Comprueba la dirección antes de introducirla. La prueba ajusta los parámetros de razonamiento al servicio y al modelo. Si aparece un error 401 o 403, revisa la clave y los permisos. Tras la prueba, usa una frase sin datos privados en la tarea prevista y comprueba que devuelve texto antes de procesar un borrador largo.
+
 ## <span id="seguir-los-avisos-oficiales-de-modelos-y-claves-de-embeddings" class="project-doc-anchor" aria-hidden="true"></span>Seguir los avisos oficiales de modelos y claves de embeddings {#按官方提醒更换模型或向量密钥}
 
 En una conexión oficial de OpenAI, revisa el ID exacto y el aviso en la configuración. OpenAI prevé retirar `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` y los snapshots indicados el 2027-01-14; comprueba cada ID en la [tabla oficial](https://developers.openai.com/api/docs/deprecations). Los avisos de configuración y MCP no cambian modelo por defecto, claves ni ajustes guardados. Un servicio propio con nombre similar no se considera afectado automáticamente.

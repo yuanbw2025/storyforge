@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="configurazione-del-modello-e-dell-api" class="project-doc-anchor" aria-hidden="true"></span>Configurazione del modello e dell’API {#模型与-api-配置}
 
+## <span id="risolvere-un-errore-di-origine-incrociata-nella-chat-glm" class="project-doc-anchor" aria-hidden="true"></span>Risolvere un errore di origine incrociata nella chat GLM {#智谱聊天遇到跨域错误怎么办}
+
+1. Conserva la configurazione attuale. In Impostazioni generali → Configurazione dei modelli IA scegli GLM come fornitore di testo e verifica modello e URL di base. La modifica riguarda la chat. Gli embedding per la ricerca semantica hanno una connessione separata.
+2. Con il server di sviluppo o la versione portatile aperta su `localhost` o `127.0.0.1`, fai clic su “Passa al proxy locale” sotto l’URL di base. Controlla che l’indirizzo diventi `/glm-proxy/api/paas/v4`. I normali siti ospitati non hanno questo pulsante. Non incollare lì il percorso relativo.
+3. Prova la connessione una volta. La prova può consumare quota. Se riesce, verifica la configurazione assegnata all’attività. Per tornare indietro, premi “Ripristina la connessione diretta” e verifica `https://open.bigmodel.cn/api/paas/v4`. Per un indirizzo personalizzato riseleziona la configurazione iniziale.
+
+![Passa al proxy locale sotto l’indirizzo diretto di GLM](/images/tutorials/it/settings/glm-proxy.png)
+
+## <span id="verificare-una-nuova-configurazione" class="project-doc-anchor" aria-hidden="true"></span>Verificare una nuova configurazione {#更换预设后怎样验证}
+
+Quando scegli un fornitore, verifica che il tuo account possa usare il modello suggerito, ad esempio `glm-4.7-flash` per GLM. Le configurazioni salvate restano invariate. Il passaggio di MiniMax a `https://api.minimax.cn/v1` non copia la chiave tra siti. Controlla l’indirizzo prima di inserirla. La prova adatta i parametri di ragionamento al servizio e al modello. Per gli errori 401 o 403 verifica prima chiave e permessi. Dopo la prova usa una frase non privata nell’attività prevista e verifica il testo ricevuto prima di lavorare su una bozza lunga.
+
 ## <span id="seguire-gli-avvisi-ufficiali-su-modelli-e-chiavi-embedding" class="project-doc-anchor" aria-hidden="true"></span>Seguire gli avvisi ufficiali su modelli e chiavi embedding {#按官方提醒更换模型或向量密钥}
 
 Per una connessione OpenAI ufficiale, verifica l’ID esatto e l’avviso nelle impostazioni. OpenAI prevede di disattivare `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` e gli snapshot elencati il 2027-01-14; controlla ogni ID nella [tabella ufficiale](https://developers.openai.com/api/docs/deprecations). Gli avvisi in impostazioni e MCP non cambiano modello predefinito, chiavi o preset. Un servizio personalizzato dal nome simile non viene considerato automaticamente coinvolto.

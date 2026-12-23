@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versionen-upgrades-und-datenkompatibilitat" class="project-doc-anchor" aria-hidden="true"></span>Versionen, Upgrades und Datenkompatibilität {#版本、升级与数据兼容}
 
+## <span id="_2026-12-23-·-quellcode-und-downloadversionen" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Quellcode und Downloadversionen {#_2026-12-23-·-源码与下载包的版本号}
+
+Auf main steht bei `5c5ca759` die Paketversion `4.0.13` in Vorbereitung. Die aktuelle öffentliche stabile Version ist [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Geben Sie bei Proxy- oder Startproblemen Paketversion oder Quellcommit an. Main verwendet weiterhin Datenbank v22 und Vollsicherung v20. Speichern Sie vor dem Upgrade Ihr Werk in der ursprünglichen Umgebung und [exportieren Sie eine Vollsicherung](/de/guides/backup-restore).
+
 ## <span id="_2026-12-21-·-sechssprachiger-hauptzweig-und-releasevorbereitung" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Sechssprachiger Hauptzweig und Releasevorbereitung {#_2026-12-21-·-六语言主干与发行准备}
 
 Das neueste öffentliche stabile Paket bleibt [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12), veröffentlicht am 2026-12-02T02:38:38Z aus der festen Quelle `b1fec6612a89024f98e651168248e5e108d8607d`. v4.0.13 ist weiterhin in Vorbereitung und hat kein neues offizielles Veröffentlichungsdatum. Sechs Sprachen, Längenhinweise, Knotenwiederaufnahme, Datenbankstart und Modellhinweise gehören zu späteren main-Änderungen. Prüfen Sie das [Änderungsprotokoll](/de/updates/changelog), statt diese Inhalte im alten Paket vorauszusetzen.
