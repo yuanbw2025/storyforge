@@ -8,6 +8,7 @@ export interface AIProxyEndpoint {
 export const AI_PROXY_ENDPOINTS: Partial<Record<AIProvider, AIProxyEndpoint>> = {
   deepseek: { proxy: '/deepseek-proxy/v1', direct: 'https://api.deepseek.com/v1' },
   openai: { proxy: '/openai-proxy/v1', direct: 'https://api.openai.com/v1' },
+  glm: { proxy: '/glm-proxy/api/paas/v4', direct: 'https://open.bigmodel.cn/api/paas/v4' },
   kimi: { proxy: '/kimi-proxy/v1', direct: 'https://api.moonshot.cn/v1' },
   claude: { proxy: '/claude-proxy/v1', direct: 'https://api.anthropic.com/v1' },
   nvidia: { proxy: '/nvidia-proxy/v1', direct: 'https://integrate.api.nvidia.com/v1' },
@@ -22,7 +23,7 @@ export const AI_PROXY_ENDPOINTS: Partial<Record<AIProvider, AIProxyEndpoint>> = 
 export const EMBEDDING_PROXY_ENDPOINTS: readonly AIProxyEndpoint[] = [
   { proxy: '/siliconflow-proxy/v1', direct: 'https://api.siliconflow.cn/v1' },
   { proxy: '/qwen-proxy/compatible-mode/v1', direct: 'https://dashscope.aliyuncs.com/compatible-mode/v1' },
-  { proxy: '/glm-proxy/api/paas/v4', direct: 'https://open.bigmodel.cn/api/paas/v4' },
+  AI_PROXY_ENDPOINTS.glm!,
   AI_PROXY_ENDPOINTS.openai!,
 ]
 

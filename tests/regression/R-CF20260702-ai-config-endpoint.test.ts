@@ -3,7 +3,9 @@ import {
   buildOpenAIEndpoint,
   normalizeOpenAIBaseUrl,
 } from '../../src/lib/ai/openai-endpoint'
-import { AI_PROXY_ENDPOINTS } from '../../src/lib/ai/proxy-endpoints'
+import { connectionProbeParameters } from '../../src/lib/ai/provider-model-lifecycle'
+import { PROVIDER_PRESETS } from '../../src/lib/types/ai'
+import { AI_PROXY_ENDPOINTS, EMBEDDING_PROXY_ENDPOINTS } from '../../src/lib/ai/proxy-endpoints'
 
 describe('R-CF20260702-ai-config-endpoint', () => {
   it('把常见误填端点修正为 OpenAI 兼容根路径', () => {
@@ -37,4 +39,15 @@ describe('R-CF20260702-ai-config-endpoint', () => {
     })
     expect(AI_PROXY_ENDPOINTS.opencode?.direct).toBe('https://opencode.ai/zen/go/v1')
   })
+})
+
+it('shares the fixed GLM service across chat and embeddings while keeping separate paths', () => {
+  const pair = AI_PROXY_ENDPOINTS.glm
+  expect(pair).toEqual({ proxy: '/glm-proxy/api/paas/v4', direct: PROVIDER_PRESETS.glm.baseUrl })
+  expect(EMBEDDING_PROXY_ENDPOINTS).toContain(pair)
+  expect(buildOpenAIEndpoint(pair!.proxy, 'chat/completions')).toBe('/glm-proxy/api/paas/v4/chat/completions')
+  const probe = (baseUrl: string) => connectionProbeParameters({ provider: 'glm', model: 'glm-4.7-flash', baseUrl })
+  expect(probe(pair!.proxy)).toEqual({ max_tokens: 32, thinking: { type: 'disabled' } })
+  expect(probe(pair!.proxy)).toEqual(probe(pair!.direct))
+  expect(probe(pair!.proxy + '/private')).toEqual({ max_tokens: 32 })
 })

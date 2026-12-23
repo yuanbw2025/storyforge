@@ -77,3 +77,34 @@ test('SiliconFlow embedding rotation notice follows the actual endpoint across r
   await expect(note).toHaveCount(0)
   expect(requests).toEqual([])
 })
+
+test('GLM chat proxy remains explicit across reloads without sending a model request', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('sf_lang', 'zh-CN')
+    localStorage.setItem('storyforge_guide_completed', 'e2e')
+  })
+  const calls: string[] = []
+  await page.route('**/chat/completions*', route => {
+    calls.push(route.request().method())
+    return route.abort()
+  })
+  await page.goto('./home/settings')
+  await page.getByRole('combobox', { name: '提供商', exact: true }).selectOption('glm')
+  const base = page.getByRole('textbox', { name: '基础 URL', exact: true })
+  const direct = 'https://open.bigmodel.cn/api/paas/v4'
+  await expect(base).toHaveValue(direct)
+  const toggle = page.getByRole('button', { name: '🔄 切换到本地代理', exact: true })
+  if (production) {
+    await expect(toggle).toHaveCount(0)
+    await expect(page.getByText('线上部署不自带本地代理。', { exact: false })).toBeVisible()
+  } else {
+    await toggle.click()
+    await expect(base).toHaveValue('/glm-proxy/api/paas/v4')
+    await page.reload()
+    await base.waitFor()
+    await expect(base).toHaveValue('/glm-proxy/api/paas/v4')
+    await page.getByRole('button', { name: '🔗 恢复直连', exact: true }).click()
+    await expect(base).toHaveValue(direct)
+  }
+  expect(calls).toEqual([])
+})

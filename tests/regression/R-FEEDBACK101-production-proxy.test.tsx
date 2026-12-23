@@ -6,7 +6,7 @@ import EmbeddingConfigCard from '../../src/components/settings/EmbeddingConfigCa
 import { DialogProvider } from '../../src/components/shared/Dialog'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let host: HTMLDivElement
 let root: ReturnType<typeof createRoot>
 const initial = useAIConfigStore.getState()
@@ -88,4 +88,35 @@ describe('Feedback #101: development proxy controls in production', () => {
     await click('切换到直连')
     expect(useAIConfigStore.getState().embedding.baseUrl).toBe('https://open.bigmodel.cn/api/paas/v4')
   })
+})
+
+it.each([false, true])('shows the GLM chat proxy only with a local server, DEV=%s', async dev => {
+  vi.stubEnv('DEV', dev)
+  const direct = 'https://open.bigmodel.cn/api/paas/v4'
+  const config = { ...initial.config, provider: 'glm' as const, baseUrl: direct, apiKey: 'synthetic-only' }
+  useAIConfigStore.setState({ config })
+  const before = useAIConfigStore.getState().embedding
+  const transport = vi.fn()
+  vi.stubGlobal('fetch', transport)
+  await mount(AIConfigPanel)
+  expect(host.querySelector('option[value="glm"]')?.textContent).toContain('⚠')
+  expect(useAIConfigStore.getState().config.baseUrl).toBe(direct)
+  const chatButtons = () => Array.from(host.querySelectorAll<HTMLButtonElement>('.ai-connection-grid button'))
+  const switchChat = async (label: string) => {
+    const items = chatButtons().filter(button => button.textContent?.includes(label))
+    expect(items).toHaveLength(1)
+    await act(async () => items[0].click())
+  }
+  expect(chatButtons().filter(button => button.textContent?.includes('切换到本地代理'))).toHaveLength(dev ? 1 : 0)
+  if (dev) {
+    await switchChat('切换到本地代理')
+    expect(useAIConfigStore.getState().config).toMatchObject({ baseUrl: '/glm-proxy/api/paas/v4', apiKey: config.apiKey })
+    await switchChat('恢复直连')
+    expect(useAIConfigStore.getState().config).toMatchObject({ baseUrl: direct, apiKey: config.apiKey })
+    await act(async () => useAIConfigStore.getState().setConfig({ baseUrl: 'https://private.invalid/v4', apiKey: 'local-test' }))
+    await switchChat('切换到本地代理')
+    expect(useAIConfigStore.getState().config.apiKey).toBe('')
+  }
+  expect(useAIConfigStore.getState().embedding).toEqual(before)
+  expect(transport).not.toHaveBeenCalled()
 })
