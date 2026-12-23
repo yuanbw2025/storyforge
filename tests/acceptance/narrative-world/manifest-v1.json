@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261223-issue1200-provider-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261223-issue1202-glm-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261223-issue1200-provider-v1.json",
+        "sha256": "cf0a857d618f4f5e637b6659c2e60d8a94154407583e34ed585150815ba3d7ee",
+        "note": "Preserved before registering the existing local GLM route for chat in issue 1202."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261222-issue1198-time-v1.json",
         "sha256": "f3be2771b834ff7c808ae1755096913f71c63d8562b7e7e5f404c088bff7fe11",

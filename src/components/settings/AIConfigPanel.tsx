@@ -37,7 +37,7 @@ export const PROVIDER_OPTIONS: { value: AIProvider; label: string; cors: boolean
   { value: 'qwen', get label() { return getSfSettingsCopy().text("/source_800ee6802e567789a2491f8c") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_e461d703b66f57e044af9669") } },
   { value: 'doubao', get label() { return getSfSettingsCopy().text("/source_2ded373c7a8ffdfb3e3f35c8") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_d9d819cee1d5c572209b85c0") } },
   { value: 'minimax', get label() { return getSfSettingsCopy().text("/source_b248f2e01881f536176ab4f5") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_130651de6e743c85b1bc9161") } },
-  { value: 'glm', get label() { return getSfSettingsCopy().text("/source_3777d3667de2368a491184dc") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_a3c92703aa49ffafd652d450") } },
+  { value: 'glm', get label() { return getSfSettingsCopy().text("/source_3777d3667de2368a491184dc") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_a3c92703aa49ffafd652d450") } },
   { value: 'wenxin', get label() { return getSfSettingsCopy().text("/source_88f70e4ac297bbd7c0dc7c4d") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_f97c0dcb2729b06e4568b2d1") } },
   { value: 'gemini', get label() { return getSfSettingsCopy().text("/source_f6ece80b88d6dfbd2f65dad5") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_d7186280be9553d4883be7c1") } },
   { value: 'poe', get label() { return getSfSettingsCopy().text("/source_6d29958b70b05d738bba4872") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_91ebff43086356e587c5c1f8") } },
