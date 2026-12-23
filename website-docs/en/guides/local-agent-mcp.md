@@ -101,6 +101,12 @@ Save work and required operation IDs before revoking. After reopening, authorize
 
 Local stdio configuration is for the same computer. A pairing form needs an already configured relay and pairing details; a loopback address is not a public service. Another device requires the original data window’s authorization, an HTTPS MCP service and matching OAuth identity. Maintainers configure this through the [repository’s remote-connection instructions](https://github.com/yuanbw2025/storyforge#从另一台设备连接). Closing or revoking the original window still stops forwarding. Complete the local read-only path before extending to remote access.
 
+## <span id="a-workflow-experiment-returned-only-part-of-the-text" class="project-doc-anchor" aria-hidden="true"></span>A workflow experiment returned only part of the text {#工作流实验只返回了半段文字}
+
+1. Ask the agent for the original `storyforge_node_workflow_experiment` receipt. If the state is `needs_verification` and `truncated` is `true`, check `finishReason`. For example, `length` or `MAX_TOKENS` indicates that the model reached its output limit.
+2. If there is an attachment, ask the agent to read the ending with `storyforge_attachment_read`. An empty response may have no attachment. A truncated attachment cannot serve as the next step’s `previousAttachmentId`.
+3. Check the model activity and usage for this request in StoryForge. If a retry is needed, narrow the scope of the step and confirm the new run. After receiving a `completed` receipt, continue only if it includes a `nextStepId` value.
+
 ## <span id="recover-the-original-operation" class="project-doc-anchor" aria-hidden="true"></span>Recover the original operation {#失败时按原操作恢复}
 
 | Symptom | Next step |

@@ -12,6 +12,12 @@
 Para crear una versión del mundo que se pueda compartir, sigue el flujo «Derivar el mundo → Comprobar con el motor del mundo → Sellar». Las imágenes de los mapas no sustituyen a una versión del mundo, y compartir un mundo no implica incluir todas las imágenes del producto.
 
 
+## <span id="ampliar-un-solo-campo-del-mundo-tras-importar" class="project-doc-anchor" aria-hidden="true"></span>Ampliar un solo campo del mundo tras importar {#导入后只扩写一项世界观设定}
+
+1. Abre la novela importada, elige el grupo de mundos correcto en Construcción del mundo y abre Entorno natural. Comprueba el texto original. El texto no vacío como `[]`, `{}` o `null` se lee literalmente. Puedes conservar esos símbolos.
+2. Guarda, solicita la ampliación solo de ese campo y compara la propuesta con el original antes de aceptarla. Vuelve a abrir el campo para comprobarlo.
+3. Si una fuente obligatoria está desactivada, revisa sus ajustes de lectura. Si el contenido ha cambiado durante la espera, conserva el último borrador y vuelve a comparar las fuentes sin sobrescribirlo.
+
 ## <span id="when-multiple-worlds-help" class="project-doc-anchor" aria-hidden="true"></span><span id="¿cuando-resulta-util-tener-varios-mundos" class="project-doc-anchor" aria-hidden="true"></span>¿Cuándo resulta útil tener varios mundos? {#多世界什么时候有用}
 
 Cuando varios mundos, planos o épocas tienen reglas, lugares y adscripciones de personajes diferentes, puedes gestionar los ámbitos de los mundos y los pasos entre ellos en «Resumen de la obra → Ajustes multimundo».

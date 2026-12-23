@@ -51,6 +51,12 @@ test('settings tutorials route the selector to the active language without chang
     assert.equal(localizePublicDocumentMedia(href,locale),expected)
     assert.ok(fs.existsSync('website-docs/public'+expected.split('?')[0]))
   }
+  for (const locale of PUBLIC_MEDIA_LOCALES) {
+    const glm = '/images/tutorials/settings/glm-proxy.png#endpoint'
+    const localized = '/images/tutorials/' + locale + '/settings/glm-proxy.png#endpoint'
+    assert.equal(localizePublicDocumentMedia(glm, locale), localized)
+    assert.ok(fs.existsSync('website-docs/public' + localized.split('#')[0]))
+  }
   const wrong=href.replace('/settings/','/interactive/')
   assert.equal(localizePublicDocumentMedia(wrong,'it'),wrong)
   assert.throws(()=>localizePublicDocumentMedia(href,'unknown'),/LOCALE_INVALID/)
@@ -58,7 +64,7 @@ test('settings tutorials route the selector to the active language without chang
 
 test('all reviewed original assets and native screenshots have exact witnessed bytes and dimensions',()=>{
   const result=checkPublicDocumentMedia(process.cwd())
-  assert.equal(result.sources,39);assert.equal(result.editions,170);assert.equal(result.locales,5)
+  assert.equal(result.sources,40);assert.equal(result.editions,175);assert.equal(result.locales,5)
 })
 
 test('live collection uses the checked original and localized editions, leaving unrelated media pending',()=>{

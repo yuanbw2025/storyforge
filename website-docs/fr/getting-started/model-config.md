@@ -1,6 +1,18 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="models-and-apis" class="project-doc-anchor" aria-hidden="true"></span><span id="configuration-du-modele-et-de-l-api" class="project-doc-anchor" aria-hidden="true"></span>Configuration du modèle et de l’API {#模型与-api-配置}
 
+## <span id="resoudre-une-erreur-d-origine-croisee-dans-le-chat-glm" class="project-doc-anchor" aria-hidden="true"></span>Résoudre une erreur d’origine croisée dans le chat GLM {#智谱聊天遇到跨域错误怎么办}
+
+1. Conservez votre préréglage. Dans Paramètres généraux → Configuration des modèles d’IA, choisissez GLM comme fournisseur de texte et vérifiez le modèle et l’URL de base. Cela concerne le chat. Les vecteurs de recherche sémantique ont leur propre connexion.
+2. Avec le serveur de développement ou la version portable ouverte sur `localhost` ou `127.0.0.1`, cliquez sur « Passer au proxy local » sous l’URL de base. Vérifiez que l’adresse devient `/glm-proxy/api/paas/v4`. Les sites hébergés ordinaires n’ont pas ce bouton. N’y recopiez pas ce chemin relatif.
+3. Testez la connexion une fois. Ce test peut consommer du quota. Après réussite, vérifiez le préréglage de la tâche. Pour revenir en arrière, cliquez sur « Rétablir la connexion directe » et vérifiez `https://open.bigmodel.cn/api/paas/v4`. Pour retrouver une adresse personnalisée, reprenez votre préréglage initial.
+
+![Passer au proxy local sous l’adresse directe de GLM](/images/tutorials/fr/settings/glm-proxy.png)
+
+## <span id="verifier-un-nouveau-prereglage" class="project-doc-anchor" aria-hidden="true"></span>Vérifier un nouveau préréglage {#更换预设后怎样验证}
+
+En choisissant un fournisseur, vérifiez que votre compte autorise le modèle proposé, par exemple `glm-4.7-flash` pour GLM. Les préréglages enregistrés restent inchangés. Le passage à `https://api.minimax.cn/v1` pour MiniMax ne copie pas la clé entre sites. Vérifiez l’adresse avant de saisir la clé. Le test adapte les paramètres de raisonnement au service et au modèle. En cas de code 401 ou 403, vérifiez la clé et les droits. Après un test réussi, essayez une phrase non confidentielle dans la tâche prévue et vérifiez le texte obtenu avant de traiter un long manuscrit.
+
 ## <span id="suivre-les-avis-officiels-sur-modeles-et-cles-vectorielles" class="project-doc-anchor" aria-hidden="true"></span>Suivre les avis officiels sur modèles et clés vectorielles {#按官方提醒更换模型或向量密钥}
 
 Pour une connexion OpenAI officielle, vérifiez l’ID exact et l’avis de retrait dans les paramètres. OpenAI prévoit l’arrêt de `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` et des versions datées indiquées le 2027-01-14 ; vérifiez chaque ID dans le [tableau officiel](https://developers.openai.com/api/docs/deprecations). Les avis des paramètres et du MCP ne changent ni modèle par défaut, ni clé, ni préréglage. Un service personnalisé de nom similaire n’est pas présumé concerné.

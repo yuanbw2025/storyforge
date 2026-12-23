@@ -12,6 +12,12 @@
 Pour créer une version partageable du monde, poursuivez avec « Dériver le monde → Vérifier avec le moteur de monde → Sceller ». Les images de cartes ne remplacent pas une version du monde, et partager un monde ne signifie pas que toutes les images du produit sont incluses.
 
 
+## <span id="developper-un-seul-champ-d-univers-apres-importation" class="project-doc-anchor" aria-hidden="true"></span>Développer un seul champ d’univers après importation {#导入后只扩写一项世界观设定}
+
+1. Ouvrez le roman importé, choisissez le bon groupe de mondes dans Univers puis ouvrez Environnement naturel. Vérifiez le texte initial. Les chaînes non vides comme `[]`, `{}` ou `null` sont lues telles quelles. Vous pouvez conserver ces symboles.
+2. Enregistrez, demandez le développement de ce seul champ, puis comparez la proposition à l’original avant de l’adopter. Rouvrez le champ pour vérifier.
+3. Si une source obligatoire est désactivée, vérifiez ses paramètres de lecture. Si le contenu a changé pendant l’attente, conservez la dernière version et comparez à nouveau les sources sans l’écraser.
+
 ## <span id="when-multiple-worlds-help" class="project-doc-anchor" aria-hidden="true"></span><span id="quand-est-il-utile-d-avoir-plusieurs-mondes" class="project-doc-anchor" aria-hidden="true"></span>Quand est-il utile d’avoir plusieurs mondes ? {#多世界什么时候有用}
 
 Lorsque plusieurs mondes, plans ou époques ont des règles, des lieux et des rattachements de personnages différents, vous pouvez gérer le périmètre des mondes et les passages dans « Vue d’ensemble de l’œuvre → Paramètres multimonde ».

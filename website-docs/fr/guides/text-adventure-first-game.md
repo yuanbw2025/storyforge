@@ -99,6 +99,8 @@ Dans l’atelier de révision des artefacts de « Production automatisée », ou
 4. **Assurer la cohérence du système de personnages.** Les attributs, compétences, ressources, emplacements d’équipement et objets requis par les règles ont des données correspondantes. La mention d’un objet dans le récit ne signifie pas qu’il est déjà dans l’inventaire.
 5. **Faire en sorte que les parcours puissent aboutir.** Vérifier l’enchaînement entre l’ouverture et les fins, la progression après un échec et le fait que l’accès aux fins soit déterminé par l’état réel.
 
+**Si la vérification signale un lieu manquant**, ouvrez la scène indiquée et vérifiez le nom exact dans le titre, le résumé ou les temps narratifs. Pour « Vieux-Port », remplacez par exemple « le quai » par « le quai du Vieux-Port », puis relancez la vérification. Utilisez le nom d’origine pour chaque message même après un changement de langue.
+
 Si des révisions sont nécessaires, soumettez-les depuis le point d’accès à la révision de l’artefact actuel, puis vérifiez de nouveau les tâches et les résultats d’assemblage qui en dépendent. Ne modifiez pas directement les paquets de publication figés ni les anciennes archives.
 
 ## <span id="_5-review-images-under-quality-and-assets" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-dans-«-qualite-et-ressources-»-examinez-les-images-une-par-une" class="project-doc-anchor" aria-hidden="true"></span>5. Dans « Qualité et ressources », examinez les images une par une {#_5-到-质量与素材-逐张审图}

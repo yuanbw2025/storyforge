@@ -101,6 +101,12 @@ Dans les versions qui incluent #994, la connexion n’est plus limitée à une h
 
 La configuration stdio locale sert aux connexions sur le même ordinateur. Si la page demande des informations d’appairage, assurez-vous de disposer d’un service relais configuré et des informations d’appairage nécessaires. N’utilisez pas l’adresse locale comme adresse d’un service public sur Internet. Pour connecter un autre appareil, il faut une autorisation de la fenêtre d’origine sur l’appareil qui détient les données, un service MCP accessible en HTTPS et une identité OAuth correspondante. La personne chargée de la maintenance configure le déploiement selon les [instructions de connexion à distance du dépôt](https://github.com/yuanbw2025/storyforge#从另一台设备连接). La fermeture de la fenêtre d’origine ou la révocation de l’accès interrompt le relais. Effectuez d’abord la requête locale en lecture seule avant de passer à la connexion à distance.
 
+## <span id="le-texte-d-une-experience-de-workflow-est-incomplet" class="project-doc-anchor" aria-hidden="true"></span>Le texte d’une expérience de workflow est incomplet {#工作流实验只返回了半段文字}
+
+1. Demandez à l’agent le reçu original de `storyforge_node_workflow_experiment`. Si l’état est `needs_verification` et que `truncated` vaut `true`, vérifiez `finishReason`. Les valeurs `length` ou `MAX_TOKENS`, par exemple, signalent que le modèle a atteint sa limite de sortie.
+2. S’il y a une pièce jointe, demandez à l’agent d’en lire la fin avec `storyforge_attachment_read`. Une réponse vide peut ne pas avoir de pièce jointe. Une pièce tronquée ne peut pas servir de `previousAttachmentId` à l’étape suivante.
+3. Dans StoryForge, vérifiez l’activité du modèle et la consommation de cette requête. Si un nouvel essai est nécessaire, réduisez la portée de l’étape et confirmez la relance. Après réception du reçu `completed`, ne poursuivez que si `nextStepId` contient une valeur.
+
 ## <span id="en-cas-d-echec-reprendre-l-operation-d-origine" class="project-doc-anchor" aria-hidden="true"></span>En cas d’échec, reprendre l’opération d’origine {#失败时按原操作恢复}
 
 | Problème | Étape suivante |

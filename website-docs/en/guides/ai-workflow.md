@@ -5,6 +5,10 @@
 
 The client asks for an operation; StoryForge checks work identity, source/revision and authorization. Generation, sharing a raw response, revision, adoption and publication retain native review. Inspect and approve in the window, then query the same operation and reopen saved content. After an unknown outcome, preserve the ID and check the original receipt instead of automatically generating again. See [the walkthrough](/en/guides/local-agent-mcp).
 
+## <span id="check-a-previous-task-after-changing-language" class="project-doc-anchor" aria-hidden="true"></span>Check a previous task after changing language {#切换语言后确认旧任务是否已保存}
+
+Open the original work and task, check the chapter or character name, then read the adoption receipt. Standard messages can follow the interface language. Author text, original replies and historical diagnostics may remain in their original language. After applying a character status change, reopen the character and check the fields. If you see only a candidate, check its save status. If the receipt disagrees with the saved content, keep both and report the discrepancy before applying again.
+
 ## <span id="track-one-concrete-operation-through-its-states" class="project-doc-anchor" aria-hidden="true"></span><span id="walk-through-a-real-operation-to-see-which-step-you-ve-reached" class="project-doc-anchor" aria-hidden="true"></span>Walk through a real operation to see which step you’ve reached {#对照一次真实操作检查自己走到了哪一步}
 
 For example, to “revise only the dialogue in chapter 1 without changing the events,” first save the original draft and select the correct chapter. Specify the characters, the dialogue in scope, and the facts that must not change, then start generation. The output is initially a candidate. In the candidate panel, check the scope, revise any problematic sentences, and wait for “Candidate saved locally · Not yet accepted.” Then explicitly accept the candidate. Finally, return to the manuscript to confirm that chapter 1 is indeed the chapter that changed, and keep any backups you need.

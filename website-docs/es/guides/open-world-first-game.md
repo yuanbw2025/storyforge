@@ -127,6 +127,8 @@ Los cambios normales en el borrador no modifican el contenido publicado, y las p
 5. **Registro del mundo:** Comprueba los acontecimientos que realmente ocurrieron en esta línea temporal. No los mezcles con otras partidas guardadas ni con verdades que conoce el autor.
 6. **Ajustes de guardado:** Conserva tu progreso actual y, tras salir, elige la misma partida guardada para continuar. Comprueba la ubicación, las misiones y los objetos. Asegúrate de que has seleccionado la partida correcta antes de eliminarla o crear una rama. Descarga por separado una copia de seguridad completa.
 
+**Encontrar una partida tras cambiar de idioma.** En Más → Partidas guardadas, ramas y ajustes, busca la versión publicada y el nombre elegido. Comprueba la partida de origen, las misiones y la disponibilidad. Los textos de estado y parentesco pueden cambiar de idioma. Si dos nombres coinciden, compara la ubicación y los eventos completados antes de continuar. Conserva el original.
+
 Si falla el servicio del modelo, conserva el turno y la tarea actuales y comprueba primero si el resultado ya se ha enviado. Una respuesta que llegue después de cambiar de partida guardada no debe tratarse como un resultado de la nueva partida. Vuelve a la partida guardada original y utiliza su opción de recuperación original.
 
 [![Selecciona «Probar primero Cresta de Sal: la noche en que cesó el caudal» para abrir la presentación de la obra integrada y pulsa «Instalar y empezar». Todas las imágenes de la vista del jugador que aparecen a continuación proceden de esta obra de muestra lista para jugar.](/images/tutorials/es/interactive/openworld-showcase-start.png)](/images/tutorials/es/interactive/openworld-showcase-start.png)

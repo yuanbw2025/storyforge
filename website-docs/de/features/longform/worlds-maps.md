@@ -12,6 +12,12 @@
 Um eine teilbare Version der Welt zu erstellen, folgen Sie weiter dem Ablauf „Welt ableiten → Mit der Welt-Engine prüfen → Versiegeln“. Kartenbilder ersetzen keine Weltversion, und das Teilen einer Welt bedeutet nicht, dass alle Bilder im Produkt enthalten sind.
 
 
+## <span id="nach-dem-import-ein-einzelnes-weltdetail-ausbauen" class="project-doc-anchor" aria-hidden="true"></span>Nach dem Import ein einzelnes Weltdetail ausbauen {#导入后只扩写一项世界观设定}
+
+1. Öffnen Sie den importierten Roman, wählen Sie unter Weltaufbau die richtige Weltengruppe und öffnen Sie Natürliche Umgebung. Prüfen Sie den Ausgangstext. Nicht leerer Text wie `[]`, `{}` oder `null` wird wörtlich gelesen. Sie können diese Zeichen unverändert lassen.
+2. Speichern Sie, lassen Sie nur dieses Feld erweitern und vergleichen Sie den Vorschlag vor der Übernahme mit dem Original. Öffnen Sie das Feld zur Kontrolle erneut.
+3. Ist eine Pflichtquelle deaktiviert, prüfen Sie ihre Leseeinstellungen. Bei Änderungen während der Wartezeit behalten Sie den neuesten Entwurf und vergleichen die Quellen erneut, ohne ihn zu überschreiben.
+
 ## <span id="when-multiple-worlds-help" class="project-doc-anchor" aria-hidden="true"></span><span id="wann-sind-mehrere-welten-sinnvoll" class="project-doc-anchor" aria-hidden="true"></span>Wann sind mehrere Welten sinnvoll? {#多世界什么时候有用}
 
 Wenn sich Welten, Ebenen oder Zeitalter in ihren Regeln, Schauplätzen und Figurenzuordnungen unterscheiden, kannst du unter „Werkübersicht → Mehrwelten-Einstellungen“ die Geltungsbereiche und Übergänge der Welten verwalten.

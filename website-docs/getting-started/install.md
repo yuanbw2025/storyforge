@@ -24,6 +24,8 @@
 
 从正式发行页下载后，用 `SHA256SUMS.txt` 核对文件名和摘要。Windows 可用 `Get-FileHash "下载文件" -Algorithm SHA256`；macOS 用 `shasum -a 256 "下载文件"`；Linux 用 `sha256sum "下载文件"`。只比较同名文件，摘要不符先保留下载记录并重新核对来源，不继续安装。
 
+**便携包里的启动说明**。完整解压后先看顶层的 `README.txt`（中文）。带六语说明的包还提供 `README.en.txt`、`README.fr.txt`、`README.de.txt`、`README.it.txt`、`README.es.txt`。选择自己的语言，按包内说明启动并保留服务窗口。若浏览器只显示加载失败，先看[启动排查](/guides/troubleshooting)。
+
 ## 已有 Git 源码怎样更新
 
 先保存作品并导出完整备份，再在源码目录运行 `git status --short --branch`。有本地修改或自建分支时，先保留它们并让本地 Agent 核对差异，不直接覆盖。干净且跟踪正确远程分支时，先 `git fetch --all --prune`，再用 `git pull --ff-only` 更新；拒绝快进时停下看分支差异，不用 reset 或强推消除提示。依赖变化后执行 `npm ci`，再按原地址启动。

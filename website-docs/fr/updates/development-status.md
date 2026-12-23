@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="notes-de-developpement-en-attente-de-fusion-et-verification-des-branches" class="project-doc-anchor" aria-hidden="true"></span>Notes de développement en attente de fusion et vérification des branches {#待合并开发记录与分支核对}
 
+## <span id="_23-decembre-·-correctifs-integres-et-travaux-locaux" class="project-doc-anchor" aria-hidden="true"></span>23 décembre · Correctifs intégrés et travaux locaux {#_12月23日-·-已合并的修复与本地开发}
+
+Entre `8dbb7394` et `9d273db2`, [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) et les corrections de langue, reprise et vérification de version ont été intégrées. Les historiques communs, correctifs équivalents et fusions seules ne sont pas comptés comme des nouveautés. Travaux observés ci-dessous.
+
+- **Examen local**. Après synchronisation avec main, `codex/text-parsing-longform-import` partage toujours trois commits avec l’ancienne branche d’importation. Propositions de chapitres, historique des personnages et rapport d’importation ont des modifications non commitées. Même état pour l’installation, le plan et les déplacements dans `feat/ai-town-development-20261204` et les instructions multilingues et index dans `fix/readme-free-options-20261222`.
+- **En attente**. Les indications de courriel [#1132](https://github.com/yuanbw2025/storyforge/pull/1132) attendent la fusion. Deux commits locaux mettent seulement à jour les références de traduction et les preuves de vérification. Images de jeu de rôle #1113, illustrations de carte #1115 et carte #915 restent en brouillon. Les 17 commits locaux de l’assistante assise `86d758fd` restent non poussés.
+
 ## <span id="_21-decembre-internationalisation-fusionnee-publication-et-suites-locales-separees" class="project-doc-anchor" aria-hidden="true"></span>21 décembre : internationalisation fusionnée, publication et suites locales séparées {#_12月21日-国际化已合入-发行与本地后续分开核对}
 
 Revue depuis la dernière base livrée `bae7c450` jusqu’à `f3f1bde0`. Le premier relevé compte 577 branches locales et 45 arbres de travail, dont 2 détachés ; 16 comportent des modifications non enregistrées. Les 147 fusions incluent de nombreux enregistrements de sources, traductions, corrections de types et preuves de publication, pas 147 nouvelles fonctions. Déduplication par ascendance, correctifs stables, différences nettes et implémentation. Chemins et preuves restent dans les relevés ; les autres espaces n’ont pas été modifiés.

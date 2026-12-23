@@ -1,0 +1,57 @@
+{
+  "schema": "storyforge.docs.glm-proxy-capture.v1",
+  "sourceHead": "5c5ca7598da4db2f6e3d791c8e84f932bf974852",
+  "nativeComponent": "src/components/settings/AIConfigPanel.tsx",
+  "route": "/storyforge/home/settings",
+  "componentPreview": true,
+  "emptyIsolatedBrowser": true,
+  "provider": "glm",
+  "viteMode": "test",
+  "headless": true,
+  "modelRequests": 0,
+  "authorDataAccessed": false,
+  "localeReadback": [
+    {
+      "locale": "zh-CN",
+      "path": "images/tutorials/settings/glm-proxy.png",
+      "sha256": "e6a929a770c25b39f1981b72f90fe9fad9cb7bf88ebf6f01fbdd5b7d9b33f6d4",
+      "width": 689,
+      "height": 102
+    },
+    {
+      "locale": "en",
+      "path": "images/tutorials/en/settings/glm-proxy.png",
+      "sha256": "a05939a17c24abc52fafe258074d903dfb7c46c652a6026296d3141533329af2",
+      "width": 689,
+      "height": 102
+    },
+    {
+      "locale": "fr",
+      "path": "images/tutorials/fr/settings/glm-proxy.png",
+      "sha256": "97b54d24ed648226e8265643a5d043260f7532d38d74bfb1bf84323306024e78",
+      "width": 689,
+      "height": 102
+    },
+    {
+      "locale": "de",
+      "path": "images/tutorials/de/settings/glm-proxy.png",
+      "sha256": "cdc3bbdf30fc5ae884322780e1e5af79e8e5ea027862aa03786a358e70a07cc4",
+      "width": 689,
+      "height": 102
+    },
+    {
+      "locale": "it",
+      "path": "images/tutorials/it/settings/glm-proxy.png",
+      "sha256": "74a5286856f7942807cff4d40f2ad397986da46c4fb858a2445ad9fc83378cbd",
+      "width": 689,
+      "height": 102
+    },
+    {
+      "locale": "es",
+      "path": "images/tutorials/es/settings/glm-proxy.png",
+      "sha256": "690ed842a5d4ac3538524248f1b5db5ff4e862e81997bf4e6cba61a3ac662978",
+      "width": 689,
+      "height": 102
+    }
+  ]
+}

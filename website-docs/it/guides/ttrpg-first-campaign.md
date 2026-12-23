@@ -127,6 +127,8 @@ Questa frase specifica **l’obiettivo, il metodo, l’oggetto e i vincoli**. Pr
 
 Attendi che termini l’intervento in corso del game master oppure usa il comando di arresto nella pagina. Poi ritrova la partita originale in «Partite e riprese» e usa l’opzione di salvataggio per conservare i progressi. Dopo essere uscito, riapri la stessa scheda e verifica la scena corrente, i personaggi, gli oggetti e gli indizi noti.
 
+**Riprendere in un’altra lingua.** Nel riepilogo verifica la sessione, i personaggi, le decisioni e le risorse dell’ultimo turno. Gli avvisi di sistema possono cambiare lingua. Narrazione e interventi dei giocatori mantengono il testo originale. Se il turno precedente richiede attenzione, controllane l’esito prima di proseguire senza ripetere l’azione.
+
 Se durante il caricamento di un salvataggio la pagina ti chiede di aspettare che il master abbia finito, occupati prima del turno in corso. Non avviare una nuova azione mentre carichi un salvataggio. Dopo la scadenza del tempo di attesa, verifica innanzitutto se il turno originale è già stato risolto. Non inviare di nuovo un’azione già risolta. Se l’esito di una chiamata è sconosciuto, usa prima il punto di accesso originale al ripristino. Conserva la campagna originale quando passi a un’altra versione pubblicata. Una nuova versione non garantisce che si possa riprendere da un vecchio salvataggio senza limitazioni.
 
 ## <span id="try-open-ttrpg-through-its-own-route" class="project-doc-anchor" aria-hidden="true"></span><span id="vuoi-provare-una-campagna-aperta-segui-invece-questo-percorso" class="project-doc-anchor" aria-hidden="true"></span>Vuoi provare una campagna aperta? Segui invece questo percorso. {#想试开放跑团-再走这条路线}

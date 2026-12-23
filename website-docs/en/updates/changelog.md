@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2026-12-23-·-model-connections-startup-recovery-and-multilingual-receipts" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Model connections, startup recovery and multilingual receipts {#_2026-12-23-·-模型连接、启动恢复与多语言回执}
+
+- [Model settings](/en/getting-started/model-config) update presets and reasoning model tests. GLM chat can switch to the local proxy and back on supported setups. See the screenshot (#1201, #1203).
+- [Startup and diagnostics](/en/guides/troubleshooting) add manual reload when the entry file fails and retain out-of-order errors at least a second apart (#1197, #1199). [Portable builds](/en/getting-started/install) add startup guides in six languages (#1178).
+- [Worldbuilding expansion](/en/features/longform/worlds-maps) preserves imported nonblank symbol strings (#1174). [Adoption and recovery](/en/guides/ai-workflow) improve chapter and character receipts and original diagnostics (#1191, #1194).
+- Check original names and progress with localized prompts when [resuming a tabletop session](/en/guides/ttrpg-first-campaign), [reviewing adventure locations](/en/guides/text-adventure-first-game) or [loading an open-world save](/en/guides/open-world-first-game) (#1182, #1187–#1189).
+- [MCP workflow experiments](/en/guides/local-agent-mcp) flag responses cut short by the model’s output limit. You can inspect any partial text, but it cannot feed the next step (#1205).
+
 ## <span id="_2026-12-21-·-six-languages-length-choices-and-task-recovery" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Six languages, length choices and task recovery {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
 
 - **Languages**: main now includes Simplified Chinese, English, French, German, Italian and Spanish interfaces and knowledge-base editions. Added [switching steps and an actual screenshot](/en/getting-started/install), including author-content and running-task boundaries (#993 and follow-ups).

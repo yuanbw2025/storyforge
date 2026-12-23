@@ -99,6 +99,8 @@ Wähle bei deiner Rückkehr den ursprünglichen Produktionseintrag aus, um weite
 4. **Das Figurensystem muss stimmig sein.** Für die von den Regeln verlangten Attribute, Fertigkeiten, Ressourcen, Ausrüstungsplätze und Gegenstände gibt es entsprechende Daten. Nur weil ein Gegenstand im Erzähltext vorkommt, befindet er sich noch nicht im Inventar.
 5. **Handlungswege müssen zu einem Abschluss führen können.** Prüfen, wie der Einstieg zu den Enden führt, wie es nach einem Fehlschlag weitergeht und ob der tatsächliche Zustand darüber entscheidet, welche Enden erreichbar sind.
 
+**Fehlt laut Prüfung ein Ort**, öffnen Sie die angegebene Szene und prüfen Sie den genauen Ortsnamen in Titel, Zusammenfassung oder Handlungsschritten. Heißt der Ort „Alter Hafen“, ergänzen Sie etwa „der Steg“ zu „der Steg am Ort Alter Hafen“ und prüfen Sie erneut. Verwenden Sie auch nach einem Sprachwechsel bei jedem Hinweis den Originalnamen.
+
 Falls Änderungen nötig sind, reiche sie über den Überarbeitungszugang des aktuellen Artefakts ein. Prüfe anschließend erneut die davon abhängigen Aufgaben und Zusammenstellungsergebnisse. Bearbeite eingefrorene Veröffentlichungspakete oder ältere Archive nicht direkt.
 
 ## <span id="_5-review-images-under-quality-and-assets" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-offne-„qualitat-und-materialien-und-prufe-die-bilder-einzeln" class="project-doc-anchor" aria-hidden="true"></span>5. Öffne „Qualität und Materialien“ und prüfe die Bilder einzeln {#_5-到-质量与素材-逐张审图}

@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-di-sviluppo-in-attesa-di-merge-e-verifica-dei-branch" class="project-doc-anchor" aria-hidden="true"></span>Registro di sviluppo in attesa di merge e verifica dei branch {#待合并开发记录与分支核对}
 
+## <span id="_23-dicembre-·-correzioni-integrate-e-lavoro-locale" class="project-doc-anchor" aria-hidden="true"></span>23 dicembre · Correzioni integrate e lavoro locale {#_12月23日-·-已合并的修复与本地开发}
+
+Tra `8dbb7394` e `9d273db2` sono state integrate [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) e le successive correzioni di lingua, ripresa e verifiche di rilascio. Cronologia condivisa, patch equivalenti e semplici fusioni non si contano come novità. Seguono le modifiche osservate.
+
+- **Verifica locale**. Dopo la sincronizzazione con main, `codex/text-parsing-longform-import` condivide ancora tre commit con il vecchio ramo di importazione. Proposte di capitoli, cronologia dei personaggi e rapporto di importazione hanno modifiche senza commit. Lo stesso vale per insediamento, disposizione e movimento in `feat/ai-town-development-20261204` e per istruzioni multilingue e indici in `fix/readme-free-options-20261222`.
+- **In attesa**. Gli avvisi email [#1132](https://github.com/yuanbw2025/storyforge/pull/1132) attendono l’integrazione. Due commit locali aggiornano solo riferimenti delle traduzioni e prove di verifica. Immagini del gioco di ruolo #1113, immagini della mappa #1115 e mappa #915 restano bozze. I 17 commit locali dell’assistente seduta `86d758fd` non sono stati inviati.
+
 ## <span id="_21-dicembre-internazionalizzazione-integrata-rilascio-e-lavoro-locale-distinti" class="project-doc-anchor" aria-hidden="true"></span>21 dicembre: internazionalizzazione integrata, rilascio e lavoro locale distinti {#_12月21日-国际化已合入-发行与本地后续分开核对}
 
 Verifica dall’ultima base consegnata `bae7c450` a `f3f1bde0`. La prima fotografia elenca 577 rami locali e 45 worktree, di cui 2 detached; 16 hanno modifiche senza commit. Le 147 integrazioni includono molte registrazioni di fonti, traduzioni, correzioni di tipi e prove di rilascio, non 147 nuove funzioni. Deduplicazione tramite ascendenza, patch stabili, differenze nette e implementazione. Percorsi completi e prove restano nei registri di manutenzione; gli altri worktree non sono stati modificati.

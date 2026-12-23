@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-desarrollo-pendiente-de-fusion-y-verificacion-de-ramas" class="project-doc-anchor" aria-hidden="true"></span>Registro de desarrollo pendiente de fusión y verificación de ramas {#待合并开发记录与分支核对}
 
+## <span id="_23-de-diciembre-·-correcciones-integradas-y-trabajo-local" class="project-doc-anchor" aria-hidden="true"></span>23 de diciembre · Correcciones integradas y trabajo local {#_12月23日-·-已合并的修复与本地开发}
+
+Entre `8dbb7394` y `9d273db2` se integraron [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) y las correcciones posteriores de idioma, recuperación y comprobación de versiones. El historial compartido, los parches equivalentes y las fusiones sin cambios propios no cuentan como nuevas funciones. Estos son los cambios observados.
+
+- **Revisión local**. Tras sincronizar main, `codex/text-parsing-longform-import` comparte tres commits con la rama de importación anterior. Las propuestas de capítulos, el historial de personajes y el informe de importación tienen cambios sin confirmar. También hay cambios sin confirmar de mudanza, distribución y movimiento en `feat/ai-town-development-20261204` y de instrucciones multilingües e índices en `fix/readme-free-options-20261222`.
+- **Pendientes**. Los avisos de correo [#1132](https://github.com/yuanbw2025/storyforge/pull/1132) esperan integración. Dos commits locales solo actualizan referencias de traducción y pruebas de verificación. Las imágenes de rol #1113, imágenes de mapas #1115 y mapa #915 siguen en borrador. Los 17 commits locales de la asistente sentada `86d758fd` siguen sin enviar.
+
 ## <span id="_21-de-diciembre-internacionalizacion-integrada-version-y-trabajo-local-separados" class="project-doc-anchor" aria-hidden="true"></span>21 de diciembre: internacionalización integrada; versión y trabajo local separados {#_12月21日-国际化已合入-发行与本地后续分开核对}
 
 Revisado desde la última base entregada `bae7c450` hasta `f3f1bde0`. La instantánea inicial enumera 577 ramas locales y 45 worktrees, incluidos 2 detached; 16 tienen cambios sin commit. Las 147 integraciones incluyen numerosos registros de fuentes, traducciones, correcciones de tipos y pruebas de versión, no 147 funciones nuevas. Se deduplica por ascendencia, parches estables, diferencia neta e implementación. Las rutas completas y pruebas quedan en los registros de mantenimiento; no se modificaron otros worktrees.

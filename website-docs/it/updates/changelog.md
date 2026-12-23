@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-delle-modifiche" class="project-doc-anchor" aria-hidden="true"></span>Registro delle modifiche {#更新日志}
 
+## <span id="_2026-12-23-·-connessioni-ai-modelli-avvio-e-ricevute-multilingue" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Connessioni ai modelli, avvio e ricevute multilingue {#_2026-12-23-·-模型连接、启动恢复与多语言回执}
+
+- Le [impostazioni dei modelli](/it/getting-started/model-config) aggiornano configurazioni e prove di ragionamento. La chat GLM consente di passare dal proxy locale alla connessione diretta e viceversa dove disponibile. Vedi la schermata (#1201, #1203).
+- [Avvio e diagnostica](/it/guides/troubleshooting) offrono il ricaricamento manuale se il file iniziale non si carica e conservano gli errori fuori ordine distanti almeno un secondo (#1197, #1199). I [pacchetti portatili](/it/getting-started/install) aggiungono istruzioni in sei lingue (#1178).
+- L’[espansione del mondo](/it/features/longform/worlds-maps) mantiene le stringhe di simboli non vuote importate (#1174). [Adozione e ripresa](/it/guides/ai-workflow) migliorano ricevute di capitoli e personaggi e diagnosi originali (#1191, #1194).
+- Verifica nomi e progressi con gli avvisi localizzati quando [riprendi una sessione](/it/guides/ttrpg-first-campaign), [controlli i luoghi di un’avventura](/it/guides/text-adventure-first-game) o [carichi una partita a mondo aperto](/it/guides/open-world-first-game) (#1182, #1187–#1189).
+- Gli [esperimenti dei flussi di lavoro MCP](/it/guides/local-agent-mcp) segnalano le risposte troncate al limite di output del modello. Puoi esaminare il testo parziale disponibile, che non viene accettato nel passaggio successivo (#1205).
+
 ## <span id="_2026-12-21-·-sei-lingue-lunghezza-e-recupero-delle-attivita" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Sei lingue, lunghezza e recupero delle attività {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
 
 - **Lingue**: main include interfacce e guida in cinese semplificato, inglese, francese, tedesco, italiano e spagnolo. Aggiunti [passaggi e schermata reale](/it/getting-started/install), con i limiti per testi dell’autore e attività in corso (#993 e successive correzioni).

@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-cambios" class="project-doc-anchor" aria-hidden="true"></span>Registro de cambios {#更新日志}
 
+## <span id="_2026-12-23-·-conexiones-a-modelos-inicio-y-comprobantes-multilingues" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Conexiones a modelos, inicio y comprobantes multilingües {#_2026-12-23-·-模型连接、启动恢复与多语言回执}
+
+- La [configuración de modelos](/es/getting-started/model-config) actualiza preajustes y pruebas de razonamiento. El chat GLM permite alternar entre proxy local y conexión directa donde esté disponible. Consulta la captura (#1201, #1203).
+- [Inicio y diagnóstico](/es/guides/troubleshooting) permiten recargar manualmente si falla el archivo inicial y conservan errores fuera de orden separados por al menos un segundo (#1197, #1199). Los [paquetes portátiles](/es/getting-started/install) añaden instrucciones en seis idiomas (#1178).
+- La [ampliación del mundo](/es/features/longform/worlds-maps) conserva las cadenas no vacías de símbolos importados (#1174). [Aceptación y recuperación](/es/guides/ai-workflow) mejoran los comprobantes de capítulos y personajes y los diagnósticos originales (#1191, #1194).
+- Comprueba nombres y progreso con los avisos traducidos al [retomar una sesión](/es/guides/ttrpg-first-campaign), [revisar lugares de la aventura](/es/guides/text-adventure-first-game) y [cargar una partida de mundo abierto](/es/guides/open-world-first-game) (#1182, #1187–#1189).
+- Los [experimentos de flujo de trabajo MCP](/es/guides/local-agent-mcp) señalan las respuestas truncadas al alcanzar el límite de salida del modelo. Puedes revisar el texto parcial disponible, pero no usarlo en el paso siguiente (#1205).
+
 ## <span id="_2026-12-21-·-seis-idiomas-extension-y-recuperacion-de-tareas" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Seis idiomas, extensión y recuperación de tareas {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
 
 - **Idiomas**: main incluye interfaces y documentación en chino simplificado, inglés, francés, alemán, italiano y español. Se añaden [pasos y captura real](/es/getting-started/install), con los límites para textos del autor y tareas en curso (#993 y correcciones posteriores).

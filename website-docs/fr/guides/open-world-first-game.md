@@ -127,6 +127,8 @@ Les modifications ordinaires du brouillon ne changent pas le contenu publié, et
 5. **Historique du monde :** Vérifiez les événements qui ont réellement eu lieu dans cette chronologie. N’y mêlez pas d’autres sauvegardes ni des vérités connues de l’auteur.
 6. **Paramètres de sauvegarde :** Conservez votre progression actuelle, puis sélectionnez la même sauvegarde pour reprendre après avoir quitté. Vérifiez votre position, vos quêtes et vos objets. Vérifiez la sauvegarde ciblée avant de la supprimer ou de créer une branche. Téléchargez séparément une sauvegarde complète.
 
+**Retrouver une sauvegarde après un changement de langue.** Dans Plus → Sauvegardes, branches et paramètres, repérez la version publiée et le nom choisi. Vérifiez la sauvegarde parente, les quêtes et la disponibilité. Les libellés d’état et de filiation peuvent changer de langue. En cas de noms identiques, comparez les lieux et les événements terminés avant de reprendre. Gardez l’original.
+
 En cas de défaillance du service de modèle, conservez le tour et la tâche en cours et vérifiez d’abord si le résultat a déjà été soumis. Une réponse reçue après un changement de sauvegarde ne doit pas être attribuée à la nouvelle sauvegarde. Revenez à la sauvegarde initiale et utilisez son option de reprise d’origine.
 
 [![Choisissez « Essayer d’abord Crête de sel : la nuit où le courant s’est arrêté » pour ouvrir la présentation de l’œuvre intégrée, puis cliquez sur « Installer et commencer ». Toutes les captures de la vue joueur ci-dessous proviennent de cette démo prête à jouer.](/images/tutorials/fr/interactive/openworld-showcase-start.png)](/images/tutorials/fr/interactive/openworld-showcase-start.png)

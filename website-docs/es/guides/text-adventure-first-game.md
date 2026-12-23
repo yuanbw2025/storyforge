@@ -99,6 +99,8 @@ En el taller de revisión de artefactos de «Producción automática», abre uno
 4. **Mantén la coherencia del sistema de personajes.** Los atributos, habilidades, recursos, ranuras de equipo y objetos que exigen las reglas tienen datos correspondientes. Que se mencione un objeto en el texto no significa que ya esté en el inventario.
 5. **Asegúrate de que las rutas puedan llegar a un desenlace.** Comprueba cómo se pasa del inicio a los finales, cómo se avanza tras un fallo y si el estado real determina a qué finales se puede acceder.
 
+**Si la revisión indica que falta un lugar**, abre la escena indicada y comprueba el nombre exacto en el título, el resumen o los momentos narrativos. Si se llama «Puerto Viejo» y solo figura «el muelle», prueba con «el muelle de Puerto Viejo» y repite la revisión. Usa el nombre original para cada aviso incluso al cambiar el idioma de la interfaz.
+
 Si hacen falta cambios, envíalos desde el punto de acceso a la revisión del artefacto actual y vuelve a comprobar las tareas y los resultados de ensamblaje que dependen de él. No modifiques directamente los paquetes de publicación congelados ni los archivos antiguos.
 
 ## <span id="_5-review-images-under-quality-and-assets" class="project-doc-anchor" aria-hidden="true"></span><span id="_5-ve-a-«calidad-y-recursos»-y-revisa-las-imagenes-una-por-una" class="project-doc-anchor" aria-hidden="true"></span>5. Ve a «Calidad y recursos» y revisa las imágenes una por una {#_5-到-质量与素材-逐张审图}

@@ -1134,6 +1134,46 @@
       }
     },
     {
+      "id": "glm-proxy",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/settings/glm-proxy.png",
+          "sha256": "e6a929a770c25b39f1981b72f90fe9fad9cb7bf88ebf6f01fbdd5b7d9b33f6d4"
+        }
+      ],
+      "captureProof": {
+        "path": "website-docs/.vitepress/glm-proxy-capture.json",
+        "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/settings/glm-proxy.png",
+          "sha256": "a05939a17c24abc52fafe258074d903dfb7c46c652a6026296d3141533329af2",
+          "height": 102
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/settings/glm-proxy.png",
+          "sha256": "97b54d24ed648226e8265643a5d043260f7532d38d74bfb1bf84323306024e78",
+          "height": 102
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/settings/glm-proxy.png",
+          "sha256": "cdc3bbdf30fc5ae884322780e1e5af79e8e5ea027862aa03786a358e70a07cc4",
+          "height": 102
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/settings/glm-proxy.png",
+          "sha256": "74a5286856f7942807cff4d40f2ad397986da46c4fb858a2445ad9fc83378cbd",
+          "height": 102
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/settings/glm-proxy.png",
+          "sha256": "690ed842a5d4ac3538524248f1b5db5ff4e862e81997bf4e6cba61a3ac662978",
+          "height": 102
+        }
+      }
+    },
+    {
       "id": "mcp-authorization",
       "sources": [
         {
