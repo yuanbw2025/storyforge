@@ -30,7 +30,11 @@ const RETIRED_MODELS: ReadonlyArray<{ provider: AIProvider; model: string; retir
   ...['gpt-4o-2024-05-13', 'gpt-4.1-nano', 'gpt-4.1-nano-2025-04-14'].map(model => ({
     provider: 'openai' as const, model, retiredOn: '2026-10-23', sourceUrl: OPENAI_DEPRECATIONS,
   })),
-  // The official notice specifies August 2026, without an exact shutdown day.
+  // Kimi's changelog gives the month only. Similar IDs on other hosts are independent.
+  ...['kimi-k2-0905-preview', 'kimi-k2-0711-preview', 'kimi-k2-turbo-preview', 'kimi-k2-thinking', 'kimi-k2-thinking-turbo'].map(model => ({
+    provider: 'kimi' as const, model, retiredOn: '2026-05', sourceUrl: 'https://platform.kimi.com/docs/changelog',
+  })),
+  { provider: 'kimi', model: 'kimi-k2.5', retiredOn: '2026-08', sourceUrl: 'https://platform.kimi.com/docs/changelog' },
   { provider: 'kimi', model: 'moonshot-v1-8k', retiredOn: '2026-08', sourceUrl: 'https://platform.kimi.com/docs/changelog' },
   { provider: 'kimi', model: 'moonshot-v1-32k', retiredOn: '2026-08', sourceUrl: 'https://platform.kimi.com/docs/changelog' },
   { provider: 'kimi', model: 'moonshot-v1-128k', retiredOn: '2026-08', sourceUrl: 'https://platform.kimi.com/docs/changelog' },
@@ -84,12 +88,41 @@ const CLAUDE_FIXED_SAMPLING_MODELS = new Set([
   'claude-fable-5', 'claude-fable-5-1', 'claude-mythos-preview', 'claude-mythos-5', 'claude-mythos-5-1',
 ])
 
-/** Exact official K3 request contract; private gateways retain their own protocol. */
-export function usesKimiK3RequestParametersV1(config: ModelTarget): boolean {
-  return config.provider === 'kimi' && config.model === 'kimi-k3' && targetsOfficialProvider(config)
+// A deployment name alone cannot establish the wire contract. Both the
+// connection probe and prepared requests must agree on the output field.
+export function completionTokenContract(config: ModelTarget) {
+  if (!targetsOfficialProvider(config)) return undefined
+  if (config.provider === 'kimi' && ['kimi-k3', 'kimi-k3.1-pro', 'kimi-k3.1-pro-highspeed'].includes(config.model)) return 'kimi'
+  if (config.provider === 'minimax' && ['MiniMax-M3.1-Flash', 'MiniMax-M3', 'MiniMax-M4', 'MiniMax-M4-Highspeed'].includes(config.model)) return 'minimax'
+  if (config.provider === 'openai' && config.model === 'gpt-6-luna') return 'luna'
+  return undefined
+}
+
+export function connectionProbeParameters(config: ModelTarget): Record<string, unknown> {
+  const contract = completionTokenContract(config)
+  if (contract === 'luna') return { max_completion_tokens: 32, reasoning_effort: 'none' }
+  if (contract) {
+    // K3 and M3.1 Flash count mandatory reasoning against this ceiling. M3
+    // does not accept an effort; only the short probe disables its thinking.
+    return config.provider === 'minimax' && config.model === 'MiniMax-M3'
+      ? { max_completion_tokens: 32, thinking: { type: 'disabled' } }
+      : { max_completion_tokens: 1024, reasoning_effort: 'low' }
+  }
+  if (targetsOfficialProvider(config)) {
+    if (config.provider === 'qwen' && config.model === 'qwen4-max') return { max_tokens: 32, enable_thinking: false }
+    if (config.provider === 'glm' && config.model === 'glm-4.7-flash') return { max_tokens: 32, thinking: { type: 'disabled' } }
+    if (config.provider === 'deepseek' && ['deepseek-flash', 'deepseek-v4-flash', 'deepseek-v4-pro'].includes(config.model)) {
+      return { max_tokens: 32, thinking: { type: 'disabled' } }
+    }
+    if (['nvidia', 'modelscope', 'opencode'].includes(config.provider) && config.model === PROVIDER_PRESETS[config.provider].model) {
+      return { max_tokens: 1024 }
+    }
+  }
+  return { max_tokens: config.provider === 'agnes' ? 1024 : 32 }
 }
 
 export function allowsSamplingTemperature(config: ModelTarget): boolean {
-  if (usesKimiK3RequestParametersV1(config)) return false
+  const contract = completionTokenContract(config)
+  if (contract) return contract === 'luna'
   return !(config.provider === 'claude' && targetsOfficialProvider(config) && CLAUDE_FIXED_SAMPLING_MODELS.has(config.model))
 }

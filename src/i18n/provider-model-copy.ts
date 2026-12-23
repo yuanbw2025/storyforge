@@ -9,11 +9,15 @@ const modelCopy: Record<string, readonly ModelCopyReader[]> = {
   "deepseek": [
     () => {
       const copy = getProjectCopy()
+      return { label: copy.text("/source_4c0c9e7d1dbda7e7fbaedf84") }
+    },
+    () => {
+      const copy = getProjectCopy()
       return { label: copy.text("/source_b07a5863ac5cc9fa87dea358"), desc: copy.text("/source_40b8c892e3dc1eca9a1fe16a") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_feeb112480fc78962862fecd"), desc: copy.text("/source_503384f91431a22e7264734f") }
+      return { label: copy.text("/source_feeb112480fc78962862fecd") }
     },
   ],
   "doubao": [
@@ -53,11 +57,11 @@ const modelCopy: Record<string, readonly ModelCopyReader[]> = {
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_947c93ec19c0e4020c283043"), desc: copy.text("/source_8642dbfd54b92ba212a82aec") }
+      return { label: copy.text("/source_947c93ec19c0e4020c283043") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_4b8754e073f0d9dcdc1ec978"), desc: copy.text("/source_5bac7a71194fe3ab131bd57c") }
+      return { label: copy.text("/source_4b8754e073f0d9dcdc1ec978"), desc: copy.text("/source_041c202adb88bd903831b041") }
     },
     () => {
       const copy = getProjectCopy()
@@ -65,7 +69,7 @@ const modelCopy: Record<string, readonly ModelCopyReader[]> = {
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_9ab28ff1fbf72ff85050aaea"), desc: copy.text("/source_b585af43be0c81323a61796e") }
+      return { label: copy.text("/source_9ab28ff1fbf72ff85050aaea"), desc: copy.text("/source_98f8c7acd06fe3abf9e4c706") }
     },
     () => {
       const copy = getProjectCopy()
@@ -103,63 +107,59 @@ const modelCopy: Record<string, readonly ModelCopyReader[]> = {
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_35aa7bf59cdcee431bac15e0") }
+      return { label: copy.text("/source_e17a35949d39f60176f8638c") }
     },
   ],
   "nvidia": [
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_b8798327cdd9170a5392a534"), desc: copy.text("/source_3ec746dbb86ea68c4b6ac8d0") }
+      return { label: copy.text("/source_2248f2c5f67b8f706bc82339") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_b4455040c95ff13b286e14cb"), desc: copy.text("/source_cda4193af09a2336854e7738") }
+      return { label: copy.text("/source_959f1e70b3e6758817a355fd") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_b615c1e4921f7fead843a7a4"), desc: copy.text("/source_70fb3983c17ceb388e435d1c") }
+      return { label: copy.text("/source_18497a0597f64215937333ac") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_ae09fbf0fd131567d537a89c"), desc: copy.text("/source_851567780d37b85f37634011") }
+      return { label: copy.text("/source_6284f1a92c1b33901d0433ed") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_baf2fc4d8a416cb5b6e10a55"), desc: copy.text("/source_20146d6152a1d6c7fd67487a") }
+      return { label: copy.text("/source_97362e7471de3be424fbcadc") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_0b329c244b451dc8c43c3022"), desc: copy.text("/source_4fbe6bf6f691659fbd79ec4e") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_b456fccadbea7cd86904aaee"), desc: copy.text("/source_818cb39cb83201733baeca79") }
+      return { label: copy.text("/source_0d8724178b098d01df9c71a1") }
     },
   ],
   "modelscope": [
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_d8e91506f9942fd84f1f77d9"), desc: copy.text("/source_4827cb692acd91eda5000b3f") }
+      return { label: copy.text("/source_9a321acccb2fa47514a4eed8") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_8dc73efe5e31710baf48f0a9"), desc: copy.text("/source_40b4cdd98a50500eeb49513f") }
+      return { label: copy.text("/source_41f6b6f71902948ebc819fd6") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_04ad07b8937832de59a374ac"), desc: copy.text("/source_ab5bf57a8ab3d8b599d88a0f") }
+      return { label: copy.text("/source_7e9fc44e70f0afe4b1e4f6d6") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_4b70e8ae8ae11a2230576194"), desc: copy.text("/source_e3aad731b7999aed810ce11a") }
+      return { label: copy.text("/source_5ebe788a44d4938a17963ead") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_a39cb19609aba42143b80375"), desc: copy.text("/source_fc56afc8d1e0be3325bc0cb7") }
+      return { label: copy.text("/source_f7cfe2ddaebb7e40694c3b2f") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_983c43fa3ed6f9cdaefc9dbd"), desc: copy.text("/source_b5576a07f44cf8d7afa5ddf2") }
+      return { label: copy.text("/source_d9be016a0671b4df8089bbc8") }
     },
   ],
   "agnes": [
@@ -169,35 +169,7 @@ const modelCopy: Record<string, readonly ModelCopyReader[]> = {
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_09a7beeb49bcfbb620e4c376"), desc: copy.text("/source_e56ec82367a167127b13c24e") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_8c085ac66135fce0467454f8"), desc: copy.text("/source_2f31efb720affad85e6b72e7") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_e503c5019b664531a0a2f488"), desc: copy.text("/source_c4bf6893b7e848195b61b617") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_32ead59caaf32a1608542ec2"), desc: copy.text("/source_8083d9343a4f514fb2e92236") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_4616b3127ddef583fed70efe"), desc: copy.text("/source_8083d9343a4f514fb2e92236") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_18ef20f7610999f8a46872fe"), desc: copy.text("/source_8083d9343a4f514fb2e92236") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_09a7beeb49bcfbb620e4c376"), desc: copy.text("/source_ac6c98ce21215131de05ff10") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_11707c4cbcf717db91950f8c"), desc: copy.text("/source_79813c6f7e3a91c66569474c") }
+      return { label: copy.text("/source_8c085ac66135fce0467454f8") }
     },
   ],
   "longcat": [
@@ -209,35 +181,15 @@ const modelCopy: Record<string, readonly ModelCopyReader[]> = {
   "opencode": [
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_ea53fba6906cd294da111dd1"), desc: copy.text("/source_df921fa82049e45e655f79a4") }
+      return { label: copy.text("/source_9691a990ed008a6a0ce0bc6f") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_2a36290594fff2daa3364c36"), desc: copy.text("/source_df921fa82049e45e655f79a4") }
+      return { label: copy.text("/source_80a8bf700c991501c5d0115a") }
     },
     () => {
       const copy = getProjectCopy()
-      return { label: copy.text("/source_8efd4aa5f78ad9b51f7f26da"), desc: copy.text("/source_df921fa82049e45e655f79a4") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_539e801876c705582368be27"), desc: copy.text("/source_df921fa82049e45e655f79a4") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_feeb112480fc78962862fecd"), desc: copy.text("/source_df921fa82049e45e655f79a4") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_b07a5863ac5cc9fa87dea358"), desc: copy.text("/source_df921fa82049e45e655f79a4") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_7ab59d1c8f6045d7abd80ceb"), desc: copy.text("/source_df921fa82049e45e655f79a4") }
-    },
-    () => {
-      const copy = getProjectCopy()
-      return { label: copy.text("/source_9b3ca6679013b938f65e09ff"), desc: copy.text("/source_df921fa82049e45e655f79a4") }
+      return { label: copy.text("/source_052e4fc0bc88e2a5376eb746") }
     },
   ],
 }

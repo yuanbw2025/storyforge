@@ -28,7 +28,7 @@ const identityLabels = new Map([
   ['gemini\0gemini-3.1-pro-preview', 'Gemini 3.1 Pro (Preview)'],
 ])
 export const PROVIDER_MODEL_COPY_CONSUMERS = Object.freeze([
-  { path: 'src/components/settings/AIConfigPanel.tsx', sha256: 'eb4b58ad6366db946adba724dcee7aa9288b5e581e83e190c98a8d7ef0b9c9a0' },
+  { path: 'src/components/settings/AIConfigPanel.tsx', sha256: '95978da8b8ed719d91fa765f258c3a83ef8e465a84b3cd6cea30875b7e9aba9a' },
   { path: 'src/components/settings/RacesGatewayEvalPanel.tsx', sha256: '78bcb671a8347b19f31e1514b8a233851926708e0627fc93c2c6b0748c49483a' },
 ])
 

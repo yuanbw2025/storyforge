@@ -1,0 +1,196 @@
+{
+  "scope": "Existing private wire literals, error classifiers, retirement sources and two branded model IDs only. New picker labels and hints are projected from the six-language master table.",
+  "files": [
+    {
+      "file": "src/lib/ai/client.ts",
+      "previousSha256": "0d0b5c21707b463eeab3ab5aa8ab8487e8bca1761c97d7fef5f32d61a50f3fd4",
+      "sha256": "23aeecfc621cd3e3d30c4e8cebcaa21b45e2a3da5be4b1c4f8e3d2db0192ff33",
+      "matches": [
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 323,
+              "start": 14679,
+              "end": 14704
+            }
+          ],
+          "after": [
+            {
+              "line": 328,
+              "start": 14848,
+              "end": 14873
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/model-capacity.ts",
+      "previousSha256": "6d154feba40fcc724c401a6cb1657abe49376b844fd3c8867b3360d016ccd493",
+      "sha256": "ac3547d29f2826ede6089d713e6e549e07e16a54f5da841682fcfbfa01bfc2ad",
+      "matches": [
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 118,
+              "start": 8361,
+              "end": 8386
+            }
+          ],
+          "after": [
+            {
+              "line": 147,
+              "start": 10214,
+              "end": 10239
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/provider-model-lifecycle.ts",
+      "previousSha256": "c19a3103a887e6822fa15666bd6ed8391ac9bdf77ddd74e7f823e3806cc3aab8",
+      "sha256": "36ff07410a845ad4339842ad642c5f0d2913cedab209c96536d64f5278563123",
+      "matches": [
+        {
+          "literalHash": "e4014369c9aca452b87ccd68f21d0b076c45ab0ea4de4c69fa0859c41e1a380b",
+          "before": [
+            {
+              "line": 46,
+              "start": 3397,
+              "end": 3468
+            },
+            {
+              "line": 47,
+              "start": 3567,
+              "end": 3638
+            },
+            {
+              "line": 48,
+              "start": 3735,
+              "end": 3806
+            }
+          ],
+          "after": [
+            {
+              "line": 50,
+              "start": 3790,
+              "end": 3861
+            },
+            {
+              "line": 51,
+              "start": 3960,
+              "end": 4031
+            },
+            {
+              "line": 52,
+              "start": 4128,
+              "end": 4199
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/ai.ts",
+      "previousSha256": "7135672ce5a2c785aee02c9945e3b1844c1e8882b7ad995de1e601a22171eaa1",
+      "sha256": "f915d2fb35c48459fb89ffaa1aedc7f13a03f1ff8521b7e2024b3eb5f538e068",
+      "matches": [
+        {
+          "literalHash": "16d4f6d7e762cd37cf0792b76a6872fe1ad4fbf5040b171da0f018d602f8db35",
+          "before": [
+            {
+              "line": 92,
+              "start": 2549,
+              "end": 2569
+            }
+          ],
+          "after": [
+            {
+              "line": 93,
+              "start": 2588,
+              "end": 2608
+            }
+          ]
+        },
+        {
+          "literalHash": "5eb1ef8277b29846c34adc1f55f92723012ce76fdceebdec5ad8e16b2000f708",
+          "before": [
+            {
+              "line": 107,
+              "start": 3937,
+              "end": 3963
+            }
+          ],
+          "after": [
+            {
+              "line": 108,
+              "start": 3909,
+              "end": 3935
+            }
+          ]
+        },
+        {
+          "literalHash": "d9b47b8b51664904fbeb72de34e36a1a419461f36854e0bdd71ae8cf3d2a50b3",
+          "before": [
+            {
+              "line": 77,
+              "start": 1929,
+              "end": 1964
+            }
+          ],
+          "after": [
+            {
+              "line": 77,
+              "start": 1929,
+              "end": 1964
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/stores/ai-config.ts",
+      "previousSha256": "570d78462eb70b5c650883ce320699a760b479d9d5960ceefbfed4e8a6aab08a",
+      "sha256": "a9a620c958a7d3786ae401b2811daee7faf549172d1856abb7a1dbdeb73269b4",
+      "matches": [
+        {
+          "literalHash": "4aaeccf4f0807c7609fb3f644fe73e8134b521cf7b643158ae8e2f73acaec86d",
+          "before": [
+            {
+              "line": 231,
+              "start": 10564,
+              "end": 10571
+            }
+          ],
+          "after": [
+            {
+              "line": 232,
+              "start": 10661,
+              "end": 10668
+            }
+          ]
+        },
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 636,
+              "start": 29211,
+              "end": 29236
+            }
+          ],
+          "after": [
+            {
+              "line": 637,
+              "start": 29308,
+              "end": 29333
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

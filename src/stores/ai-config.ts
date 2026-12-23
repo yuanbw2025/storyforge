@@ -12,6 +12,7 @@ import { nanoid } from '../lib/utils/id'
 import { buildOpenAIEndpoint, normalizeOpenAIBaseUrl } from '../lib/ai/openai-endpoint'
 import { sameAICredentialAuthorityV1 } from '../lib/ai/credential-identity'
 import { createSessionCredentialV1, readSessionCredentialV1, type SessionCredentialV1 } from '../lib/ai/session-credential'
+import { connectionProbeParameters } from '../lib/ai/provider-model-lifecycle'
 import { isProviderQuotaRejectionV1 } from '../lib/ai/provider-rejection'
 import { AICompletionResponseErrorV1, inspectCompletionResponseV1, requireCompletionTextV1 } from '../lib/ai/completion-response'
 import {
@@ -54,8 +55,8 @@ export const MODEL_CONNECTION_PROBE_PROMPTS = {
 const DEFAULT_CONFIG: AIConfig = {
   provider: 'deepseek',
   apiKey: '',
-  model: 'deepseek-v4-flash',
-  baseUrl: 'https://api.deepseek.com/v1',
+  model: PROVIDER_PRESETS.deepseek.model!,
+  baseUrl: PROVIDER_PRESETS.deepseek.baseUrl!,
   temperature: 0.7,
   maxTokens: 0,
 }
@@ -638,9 +639,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
         body: JSON.stringify({
           model: config.model,
           messages: [{ role: 'user', content: MODEL_CONNECTION_PROBE_PROMPTS.compatible }],
-          // Agnes may emit reasoning before its answer. A 32-token cap can
-          // produce HTTP 200 + empty content + finish_reason=length.
-          max_tokens: config.provider === 'agnes' ? 1024 : 32,
+          ...connectionProbeParameters(config),
         }),
       })
 

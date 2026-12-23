@@ -26,7 +26,7 @@ describe('OpenAI text model retirement notices', () => {
   })
 
   it('does not infer the model from a prefix or an official target from a label', () => {
-    expect(PROVIDER_PRESETS.openai).toMatchObject({ baseUrl, model: 'gpt-4o' })
+    expect(PROVIDER_PRESETS.openai).toMatchObject({ baseUrl, model: 'gpt-6-luna' })
     for (const model of ['gpt-4o-audio', 'gpt-4o-private', 'gpt-4.1-2026-10-14', 'gpt-6-luna', '']) {
       expect(getModelRetirementPlan({ provider, model, baseUrl })).toBeUndefined()
     }

@@ -12,6 +12,14 @@ async function seedConfig(page: Page, model: string, baseUrl = officialGemini) {
   })
 }
 
+// The navigation response can precede completion of a cold settings import.
+// Wait for the actual panel before checking model identity and notifications.
+async function openSettings(page: Page, reload = false) {
+  if (reload) await reloadWithBrowserFixtureAIConfigV1(page)
+  else await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+  await page.getByRole('combobox', { name: '提供商', exact: true }).waitFor()
+}
+
 async function mockTransport(page: Page) {
   const calls = { models: 0, generation: 0 }
   await page.route(/\/models(?:\?.*)?$/, async route => {
@@ -35,7 +43,7 @@ for (const [baseUrl, official] of [
       apiKey: 'synthetic-session-only', temperature: .3, maxTokens: 1024 }, { once: true })
     await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'issue977'))
     const calls = await mockTransport(page)
-    await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+    await openSettings(page)
     const manual = page.getByRole('textbox', { name: '手动输入模型名', exact: true })
     const notice = page.getByRole('alert').filter({ hasText: '2027-03-01' })
     const verify = async () => {
@@ -50,7 +58,7 @@ for (const [baseUrl, official] of [
       } else await expect(notice).toHaveCount(0)
     }
     await verify()
-    await reloadWithBrowserFixtureAIConfigV1(page)
+    await openSettings(page, true)
     await verify()
     expect(calls).toEqual({ models: 0, generation: 0 })
   })
@@ -59,17 +67,17 @@ for (const [baseUrl, official] of [
 test('手动型号在模型列表刷新和页面刷新后保留，只有显式选择才切换', async ({ page }) => {
   await seedConfig(page, 'gemini-3.5-flash')
   const calls = await mockTransport(page)
-  await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+  await openSettings(page)
   const manual = page.getByPlaceholder('或手动输入模型名（列表中没有的型号）')
   await manual.fill('gemini-author-fixture-next')
   await page.locator('button[title="从当前服务刷新模型列表"]').click()
   const models = page.getByRole('combobox', { name: '服务返回的模型列表' })
   await expect(models).toBeVisible()
   await expect(manual).toHaveValue('gemini-author-fixture-next')
-  await reloadWithBrowserFixtureAIConfigV1(page)
+  await openSettings(page, true)
   await expect(manual).toHaveValue('gemini-author-fixture-next')
   await page.getByRole('combobox', { name: '模型', exact: true }).selectOption('gemini-3.6-flash')
-  await reloadWithBrowserFixtureAIConfigV1(page)
+  await openSettings(page, true)
   await expect(manual).toHaveValue('gemini-3.6-flash')
   expect(calls.models).toBe(1)
   expect(calls.generation).toBe(0)
@@ -79,7 +87,7 @@ for (const [baseUrl, retired] of [[officialGemini, true], ['https://example.inva
   test(`历史型号保持原值，官方退役提示按实际目标显示：${retired ? '官方' : '私有'}`, async ({ page }) => {
     await seedConfig(page, 'gemini-2.0-flash', baseUrl)
     const calls = await mockTransport(page)
-    await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+    await openSettings(page)
     await expect(page.getByRole('combobox', { name: '模型', exact: true })).toHaveValue('gemini-2.0-flash')
     const notice = page.getByRole('alert').filter({ hasText: '2026-06-01' })
     if (retired) await expect(notice).toBeVisible()
@@ -87,7 +95,7 @@ for (const [baseUrl, retired] of [[officialGemini, true], ['https://example.inva
     const option = page.getByRole('option', { name: /gemini-2\.0-flash/ })
     if (retired) await expect(option).toBeDisabled()
     else await expect(option).toBeEnabled()
-    await reloadWithBrowserFixtureAIConfigV1(page)
+    await openSettings(page, true)
     await expect(page.getByPlaceholder('或手动输入模型名（列表中没有的型号）')).toHaveValue('gemini-2.0-flash')
     expect(calls.generation).toBe(0)
     expect(calls.models).toBe(0)
@@ -97,7 +105,7 @@ for (const [baseUrl, retired] of [[officialGemini, true], ['https://example.inva
 test('新建 Claude 使用可用预设，新采样限制保留作者参数值', async ({ page }) => {
   await seedConfig(page, 'gemini-3.5-flash')
   const calls = await mockTransport(page)
-  await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+  await openSettings(page)
   await page.locator('label:has-text("提供商") + select').selectOption('claude')
   const manual = page.getByPlaceholder('手动输入模型名', { exact: true })
   await expect(manual).toHaveValue('claude-sonnet-4-6')
@@ -106,7 +114,7 @@ test('新建 Claude 使用可用预设，新采样限制保留作者参数值', 
   await manual.fill('claude-sonnet-5-5')
   await expect(temperature).toBeDisabled()
   await expect(temperature).toHaveValue(before)
-  await reloadWithBrowserFixtureAIConfigV1(page)
+  await openSettings(page, true)
   await expect(manual).toHaveValue('claude-sonnet-5-5')
   await expect(temperature).toHaveValue(before)
   expect(calls.generation).toBe(0)
@@ -116,12 +124,12 @@ test('新建 Claude 使用可用预设，新采样限制保留作者参数值', 
 test('新建Kimi使用当前同源默认，官方K3仅按固定采样请求', async ({ page }) => {
   await seedConfig(page, 'gemini-3.5-flash')
   const calls = await mockTransport(page)
-  await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+  await openSettings(page)
   await page.locator('label:has-text("提供商") + select').selectOption('kimi')
   const manual = page.getByPlaceholder('手动输入模型名', { exact: true })
   await expect(manual).toHaveValue('kimi-k3')
   await expect(page.getByRole('slider', { name: '温度', exact: true })).toBeDisabled()
-  await reloadWithBrowserFixtureAIConfigV1(page)
+  await openSettings(page, true)
   await expect(manual).toHaveValue('kimi-k3')
   expect(calls.generation).toBe(0)
 })
@@ -132,13 +140,13 @@ for (const [baseUrl, official] of [['https://api.moonshot.cn/v1', true], ['https
       apiKey: 'synthetic-session-only', temperature: .3, maxTokens: 0 }, { once: true })
     await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'isolated-issue880'))
     const calls = await mockTransport(page)
-    await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+    await openSettings(page)
     const manual = page.getByPlaceholder('手动输入模型名', { exact: true })
     await expect(manual).toHaveValue('moonshot-v1-8k')
     const notice = page.getByRole('alert').filter({ hasText: '2026-08' })
     if (official) await expect(notice).toBeVisible()
     else await expect(notice).toHaveCount(0)
-    await reloadWithBrowserFixtureAIConfigV1(page)
+    await openSettings(page, true)
     await expect(manual).toHaveValue('moonshot-v1-8k')
     expect(calls.models).toBe(0)
     expect(calls.generation).toBe(0)
@@ -151,13 +159,13 @@ for (const [baseUrl, official] of [['https://api.anthropic.com/v1', true], ['htt
       apiKey: 'synthetic-session-only', temperature: .3, maxTokens: 0 }, { once: true })
     await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'isolated-issue886'))
     const calls = await mockTransport(page)
-    await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+    await openSettings(page)
     const manual = page.getByPlaceholder('手动输入模型名', { exact: true })
     await expect(manual).toHaveValue('claude-sonnet-4-5')
     const notice = page.getByRole('alert').filter({ hasText: '2026-11-30' })
     if (official) await expect(notice).toBeVisible()
     else await expect(notice).toHaveCount(0)
-    await reloadWithBrowserFixtureAIConfigV1(page)
+    await openSettings(page, true)
     await expect(manual).toHaveValue('claude-sonnet-4-5')
     expect(calls.models).toBe(0)
     expect(calls.generation).toBe(0)
@@ -169,12 +177,12 @@ test('OpenAI model notice follows the language and saved target without network 
     apiKey: 'synthetic-session-only', temperature: .3, maxTokens: 1024 }, { once: true })
   await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'issue216'))
   const calls = await mockTransport(page)
-  await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+  await openSettings(page)
   const notice = page.getByRole('alert').filter({ hasText: '2027-01-14' })
   const input = page.locator('input[title="gpt-4o"]')
   await expect(input).toHaveValue('gpt-4o')
   await expect(notice).toBeVisible()
-  await reloadWithBrowserFixtureAIConfigV1(page)
+  await openSettings(page, true)
   const languages = [
     ['en', 'scheduled'], ['fr', 'prévoit'], ['de', 'plant'], ['it', 'prevede'], ['es', 'prevé'], ['zh-CN', '计划'],
   ] as const
@@ -188,8 +196,33 @@ test('OpenAI model notice follows the language and saved target without network 
   }
   await input.fill('gpt-4o-author')
   await expect(notice).toHaveCount(0)
-  await reloadWithBrowserFixtureAIConfigV1(page)
+  await openSettings(page, true)
   await expect(page.locator('input[title="gpt-4o-author"]')).toHaveValue('gpt-4o-author')
   await expect(notice).toHaveCount(0)
+  expect(calls).toEqual({ models: 0, generation: 0 })
+})
+
+test('新建连接使用当前文本目录，旧目录外型号可编辑且刷新不覆盖', async ({ page }) => {
+  await seedConfig(page, 'gemini-3.5-flash')
+  const calls = await mockTransport(page)
+  await openSettings(page)
+  const provider = page.locator('label:has-text("提供商") + select')
+  const manual = page.getByRole('textbox', { name: '手动输入模型名', exact: true })
+  const picker = page.getByRole('combobox', { name: '模型', exact: true })
+  for (const [id, model] of [
+    ['openai', 'gpt-6-luna'], ['qwen', 'qwen4-max'], ['minimax', 'MiniMax-M3.1-Flash'],
+    ['nvidia', 'nvidia/nemotron-3.5-lightning-30b-a3b'], ['modelscope', 'Qwen/Qwen3.5-35B-A3B'],
+    ['agnes', 'agnes-3.0-flash'],
+  ]) {
+    await provider.selectOption(id)
+    await expect(manual).toHaveValue(model)
+  }
+  await expect(picker.locator('option[value="agnes-3.0-flash"]')).toHaveCount(1)
+  await expect(picker.locator('option[value="agnes-2.5-flash"]')).toHaveCount(1)
+  await manual.fill('agnes-3.0-pro')
+  await expect(picker).toHaveValue('agnes-3.0-pro')
+  await openSettings(page, true)
+  await expect(manual).toHaveValue('agnes-3.0-pro')
+  await expect(picker).toHaveValue('agnes-3.0-pro')
   expect(calls).toEqual({ models: 0, generation: 0 })
 })

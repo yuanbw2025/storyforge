@@ -22,7 +22,7 @@ import { buildOpenAIEndpoint } from './openai-endpoint'
 import { getAIConfigPresetApiKeyV1, useAIConfigStore } from '../../stores/ai-config'
 import { resolveAIConfigForTask, type AITaskKind } from './task-routing'
 import { AICompletionResponseErrorV1, inspectCompletionResponseV1, requireCompletionTextV1 } from './completion-response'
-import { allowsSamplingTemperature, targetsOfficialProvider, usesKimiK3RequestParametersV1 } from './provider-model-lifecycle'
+import { allowsSamplingTemperature, completionTokenContract, targetsOfficialProvider } from './provider-model-lifecycle'
 import { supportsAgnesThinkingModeV1 } from './agnes-parameters'
 
 /** 调用元信息（用于消耗统计分类） */
@@ -275,6 +275,7 @@ function buildRequest(
 
   // Preserve Poe sampling/default behavior and private gateway contracts.
   // The official API supports an explicitly configured positive output limit.
+  const contract = completionTokenContract(config)
   if (config.provider === 'poe') {
     if (officialUsageTarget && config.maxTokens && config.maxTokens > 0) body.max_tokens = config.maxTokens
   } else if (config.provider === 'deepseek') {
@@ -289,9 +290,13 @@ function buildRequest(
     }
     // maxTokens > 0 才传，0 = 不限制（由模型自身决定）
     if (config.maxTokens && config.maxTokens > 0) body.max_tokens = config.maxTokens
-  } else if (usesKimiK3RequestParametersV1(config)) {
-    // K3 has fixed sampling and names the explicit output ceiling separately.
-    // Zero/unknown remains provider-managed; no author configuration is rewritten.
+  } else if (contract) {
+    // Luna supports function calls on Chat Completions only without reasoning.
+    // Do not copy probe budgets or effort into actual thinking-model requests.
+    if (contract === 'luna') {
+      body.reasoning_effort = 'none'
+      if (config.temperature !== undefined) body.temperature = config.temperature
+    }
     if (config.maxTokens && config.maxTokens > 0) body.max_completion_tokens = config.maxTokens
   } else if (config.provider === 'glm') {
     // 智谱 GLM：temperature 范围 (0, 1]，超出会报 1210
