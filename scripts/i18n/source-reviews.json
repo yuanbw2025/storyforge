@@ -9925,7 +9925,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "7bf1f47e20f2e0d1ec3cf0ef1746f941ef42e6ac483528d0290cc2bc77515256"
+          "sha256": "b783c18f8d4efaf185f8b22840f1e6fa75c6be7cabd5a4ffbe263fdacf0e629f"
         }
       ]
     },
@@ -9939,7 +9939,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "7bf1f47e20f2e0d1ec3cf0ef1746f941ef42e6ac483528d0290cc2bc77515256"
+          "sha256": "b783c18f8d4efaf185f8b22840f1e6fa75c6be7cabd5a4ffbe263fdacf0e629f"
         }
       ]
     },
@@ -17827,7 +17827,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -17845,7 +17845,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -17863,7 +17863,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -17881,7 +17881,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -17899,7 +17899,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -17917,7 +17917,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -17935,7 +17935,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -17953,7 +17953,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -17971,7 +17971,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -17989,7 +17989,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18007,7 +18007,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18025,7 +18025,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18043,7 +18043,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18061,7 +18061,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18079,7 +18079,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18097,7 +18097,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18115,7 +18115,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18133,7 +18133,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18151,7 +18151,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18169,7 +18169,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18187,7 +18187,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18205,7 +18205,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18223,7 +18223,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18241,7 +18241,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18259,7 +18259,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18277,7 +18277,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18295,7 +18295,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18313,7 +18313,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18331,7 +18331,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18349,7 +18349,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18367,7 +18367,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18385,7 +18385,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18403,7 +18403,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18421,7 +18421,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18439,7 +18439,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18457,7 +18457,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18475,7 +18475,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18493,7 +18493,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18511,7 +18511,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18529,7 +18529,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18547,7 +18547,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18565,7 +18565,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18583,7 +18583,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18601,7 +18601,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18619,7 +18619,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18637,7 +18637,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18655,7 +18655,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18673,7 +18673,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18691,7 +18691,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18709,7 +18709,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18727,7 +18727,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18745,7 +18745,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18763,7 +18763,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18781,7 +18781,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18799,7 +18799,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18993,7 +18993,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19011,7 +19011,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19029,7 +19029,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19047,7 +19047,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19065,7 +19065,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19083,7 +19083,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19101,7 +19101,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19119,7 +19119,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19137,7 +19137,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19155,7 +19155,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19173,7 +19173,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19191,7 +19191,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19209,7 +19209,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19227,7 +19227,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19245,7 +19245,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19263,7 +19263,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19281,7 +19281,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19299,7 +19299,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19317,7 +19317,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19335,7 +19335,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19353,7 +19353,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19371,7 +19371,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19389,7 +19389,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19407,7 +19407,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19425,7 +19425,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19443,7 +19443,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19461,7 +19461,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19479,7 +19479,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19497,7 +19497,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19515,7 +19515,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19533,7 +19533,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19551,7 +19551,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19569,7 +19569,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19587,7 +19587,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19605,7 +19605,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19623,7 +19623,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19641,7 +19641,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19659,7 +19659,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19677,7 +19677,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19695,7 +19695,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19713,7 +19713,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19731,7 +19731,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -23189,7 +23189,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23207,7 +23207,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23225,7 +23225,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23243,7 +23243,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23261,7 +23261,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23279,7 +23279,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23633,7 +23633,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23651,7 +23651,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23669,7 +23669,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23687,7 +23687,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23705,7 +23705,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23723,7 +23723,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23741,7 +23741,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23759,7 +23759,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "19f4574291184edb66fd7fd53be713db105094acdd5ac36331c130b47ed0f79e"
+          "sha256": "3fd86c89131664e1f4509b3a47b1ec317c7c212c52198b3739c95430fed44b28"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -25545,7 +25545,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
@@ -25563,7 +25563,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
@@ -25581,7 +25581,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
@@ -25599,7 +25599,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
@@ -25617,7 +25617,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
@@ -25635,7 +25635,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
@@ -25653,7 +25653,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25671,7 +25671,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25689,7 +25689,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25707,7 +25707,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25725,7 +25725,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25743,7 +25743,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25761,7 +25761,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25779,7 +25779,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25797,7 +25797,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25815,7 +25815,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25833,7 +25833,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25851,7 +25851,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25869,7 +25869,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25887,7 +25887,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25905,7 +25905,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25923,7 +25923,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25941,7 +25941,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25959,7 +25959,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25977,7 +25977,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -25995,7 +25995,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26013,7 +26013,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26031,7 +26031,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26049,7 +26049,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26067,7 +26067,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26085,7 +26085,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26103,7 +26103,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26121,7 +26121,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26139,7 +26139,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26157,7 +26157,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26175,7 +26175,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26193,7 +26193,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26211,7 +26211,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26229,7 +26229,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26247,7 +26247,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26265,7 +26265,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26283,7 +26283,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
@@ -26493,7 +26493,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
@@ -26511,7 +26511,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
@@ -26529,7 +26529,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
@@ -26547,7 +26547,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
@@ -26565,7 +26565,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
@@ -26583,7 +26583,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26601,7 +26601,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26619,7 +26619,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26637,7 +26637,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26655,7 +26655,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26673,7 +26673,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26691,7 +26691,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26709,7 +26709,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26727,7 +26727,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26745,7 +26745,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26763,7 +26763,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26781,7 +26781,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26799,7 +26799,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26817,7 +26817,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26835,7 +26835,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26853,7 +26853,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26871,7 +26871,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26889,7 +26889,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26907,7 +26907,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26925,7 +26925,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26943,7 +26943,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26961,7 +26961,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26979,7 +26979,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -26997,7 +26997,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
@@ -27015,7 +27015,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27033,7 +27033,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27051,7 +27051,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27069,7 +27069,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27087,7 +27087,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27105,7 +27105,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27123,7 +27123,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27141,7 +27141,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27159,7 +27159,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27177,7 +27177,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27195,7 +27195,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -27213,7 +27213,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
@@ -100303,7 +100303,7 @@
         },
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/native-language-settings-20261221.json",
@@ -106577,7 +106577,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/native-language-settings-20261221.json",
@@ -106599,7 +106599,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/native-language-settings-20261221.json",
@@ -106621,7 +106621,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/native-language-settings-20261221.json",
@@ -106643,7 +106643,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/native-language-settings-20261221.json",
@@ -106665,7 +106665,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "a21b392d7fe07ad7cdde5196530a3f16edfc913b4026f84114058ab1f6da99c5"
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         },
         {
           "path": "tests/fixtures/i18n/native-language-settings-20261221.json",
@@ -129273,7 +129273,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/glm-proxy-capture.json",
-          "sha256": "a9064769bc9968e9a18817442a73ac2e92d454e77d264a532f4c7aabfc340720"
+          "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
           "path": "website-docs/getting-started/model-config.md",
@@ -129298,6 +129298,10 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
+        },
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129311,7 +129315,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/glm-proxy-capture.json",
-          "sha256": "a9064769bc9968e9a18817442a73ac2e92d454e77d264a532f4c7aabfc340720"
+          "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
           "path": "website-docs/getting-started/model-config.md",
@@ -129336,6 +129340,10 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
+        },
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129349,7 +129357,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/glm-proxy-capture.json",
-          "sha256": "a9064769bc9968e9a18817442a73ac2e92d454e77d264a532f4c7aabfc340720"
+          "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
           "path": "website-docs/getting-started/model-config.md",
@@ -129374,6 +129382,10 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
+        },
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129387,7 +129399,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/glm-proxy-capture.json",
-          "sha256": "a9064769bc9968e9a18817442a73ac2e92d454e77d264a532f4c7aabfc340720"
+          "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
           "path": "website-docs/getting-started/model-config.md",
@@ -129412,6 +129424,10 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
+        },
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129425,7 +129441,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/glm-proxy-capture.json",
-          "sha256": "a9064769bc9968e9a18817442a73ac2e92d454e77d264a532f4c7aabfc340720"
+          "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
           "path": "website-docs/getting-started/model-config.md",
@@ -129450,6 +129466,10 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
+        },
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129463,7 +129483,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/glm-proxy-capture.json",
-          "sha256": "a9064769bc9968e9a18817442a73ac2e92d454e77d264a532f4c7aabfc340720"
+          "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
           "path": "website-docs/getting-started/model-config.md",
@@ -129488,6 +129508,10 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
+        },
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },

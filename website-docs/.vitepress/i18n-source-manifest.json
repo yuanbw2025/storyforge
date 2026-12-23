@@ -1,7 +1,7 @@
 {
   "schema": "storyforge.i18n.documents.v1",
   "generatorHash": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b",
-  "resourceHash": "07b616d35272bbbadd59d680858f062f3c08aaa07291fc8e19aa945bfdd06a32",
+  "resourceHash": "d5fd2dfb2d61970c5a6f224285abbe86f6635a251438d5495ce51b78ac3a8d8f",
   "locales": [
     "zh-CN",
     "en",
