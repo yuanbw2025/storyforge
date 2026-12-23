@@ -226,3 +226,30 @@ test('新建连接使用当前文本目录，旧目录外型号可编辑且刷�
   await expect(picker).toHaveValue('agnes-3.0-pro')
   expect(calls).toEqual({ models: 0, generation: 0 })
 })
+
+test('切换型号后不沿用上个型号的连接测试结果，也不自动重发', async ({ page }) => {
+  await seedConfig(page, 'gemini-3.6-flash', 'https://probe.invalid/v1')
+  const probes: string[] = []
+  await page.route('https://probe.invalid/v1/chat/completions', async route => {
+    probes.push(route.request().postDataJSON().model)
+    if (probes.length === 1) {
+      await route.fulfill({ json: { choices: [{ message: { content: 'ok' } }] } })
+    } else {
+      await route.fulfill({ status: 403, json: { error: { message: 'probe-denied' } } })
+    }
+  })
+  await openSettings(page)
+  const probe = page.getByRole('button', { name: '测试最小连接', exact: true })
+  const model = page.getByRole('textbox', { name: '手动输入模型名', exact: true })
+  const success = page.getByText('最小连接成功', { exact: false })
+  await probe.click()
+  await expect(success).toBeVisible()
+  await model.fill('other-model')
+  await expect(success).toHaveCount(0)
+  await probe.click()
+  await expect(page.getByText('probe-denied', { exact: false })).toBeVisible()
+  await model.fill('gemini-3.6-flash')
+  await expect(page.getByText('probe-denied', { exact: false })).toHaveCount(0)
+  await expect(success).toHaveCount(0)
+  expect(probes).toEqual(['gemini-3.6-flash', 'other-model'])
+})

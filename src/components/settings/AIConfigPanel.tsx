@@ -94,6 +94,7 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
     renamePreset, deletePreset } = useAIConfigStore()
   const dialog = useDialog()
   const [showKey, setShowKey] = useState(false)
+  const probeGeneration = useRef(0)
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<TestResult | null>(null)
   const [savingPreset, setSavingPreset] = useState(false)
@@ -157,13 +158,14 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
   }
 
   const handleTest = async () => {
+    const generation = ++probeGeneration.current
     setTesting(true)
     setTestResult(null)
     try {
       const result = await testConnection()
-      setTestResult(result)
+      if (probeGeneration.current === generation) setTestResult(result)
     } finally {
-      setTesting(false)
+      if (probeGeneration.current === generation) setTesting(false)
     }
   }
 
@@ -187,19 +189,19 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
     if (ok) deletePreset(id)
   }
 
-  // 切换 provider 时清空测试结果
-  useEffect(() => {
-    setTestResult(null)
-  }, [config.provider])
-
   useEffect(() => {
     modelListSession.active = true
-    let owner = modelListOwner(useAIConfigStore.getState().config)
-    // Observe every owner change, including A -> B -> A in one React batch.
-    const unsubscribe = useAIConfigStore.subscribe(state => {
-      const next = modelListOwner(state.config)
-      if (sameModelListOwner(owner, next)) return
-      owner = next
+    // Observe even A → B → A in one render. A probe also tests a specific
+    // model, while the list remains valid when only the selection changes.
+    const unsubscribe = useAIConfigStore.subscribe(({ config: next }, { config: previous }) => {
+      if (next === previous) return
+      const sameService = sameModelListOwner(modelListOwner(previous), modelListOwner(next))
+      if (!sameService || next.model !== previous.model) {
+        probeGeneration.current += 1
+        setTesting(false)
+        setTestResult(null)
+      }
+      if (sameService) return
       modelListSession.generation += 1
       modelListSession.resultOwner = null
       setFetchedModels([])
@@ -207,6 +209,7 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
       setRefreshingModels(false)
     })
     return () => {
+      probeGeneration.current += 1
       modelListSession.active = false
       modelListSession.generation += 1
       modelListSession.resultOwner = null
