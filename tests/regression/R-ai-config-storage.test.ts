@@ -399,18 +399,8 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
 
   it('Agnes provider 使用当前官方模型 ID 和上下文预设', async () => {
     expect(PROVIDER_PRESETS.agnes?.baseUrl).toBe('https://apihub.agnes-ai.com/v1')
-    expect(PROVIDER_PRESETS.agnes?.model).toBe('agnes-2.5-flash')
-    expect(PROVIDER_MODELS.agnes?.map(model => model.value)).toEqual([
-      'agnes-3.0-flash',
-      'agnes-3.0-pro',
-      'agnes-2.5-flash',
-      'agnes-2.5-pro',
-      'agnes-2.5-pro-alpha',
-      'agnes-2.5-pro-beta',
-      'agnes-3.0-flash',
-      'agnes-3.0-pro',
-      'agnes-2.0-flash',
-    ])
+    expect(PROVIDER_PRESETS.agnes?.model).toBe('agnes-3.0-flash')
+    expect(PROVIDER_MODELS.agnes?.map(model => model.value)).toEqual(['agnes-3.0-flash', 'agnes-2.5-flash'])
 
     expect(getModelPreset('agnes', 'agnes-2.5-flash')).toMatchObject({
       maxContext: 524_288,
@@ -428,7 +418,7 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     const useAIConfigStore = await freshStore()
     useAIConfigStore.getState().switchProvider('agnes')
     expect(useAIConfigStore.getState().config.baseUrl).toBe('https://apihub.agnes-ai.com/v1')
-    expect(useAIConfigStore.getState().config.model).toBe('agnes-2.5-flash')
+    expect(useAIConfigStore.getState().config.model).toBe('agnes-3.0-flash')
   })
 
   it.each(['agnes-3.0-flash', 'agnes-3.0-pro'])('加载、应用预设及刷新保留已选 %s，不静默降回 2.5', async model => {
@@ -490,12 +480,13 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     })
   })
 
-  it('DeepSeek、Gemini 与 NVIDIA 使用 2026-08 官方端点、模型 ID 和窗口', async () => {
+  it('DeepSeek、Gemini 与 NVIDIA 使用 2026-12 官方端点、模型 ID 和窗口', async () => {
     expect(PROVIDER_PRESETS.deepseek).toMatchObject({
       baseUrl: 'https://api.deepseek.com/v1',
-      model: 'deepseek-v4-flash',
+      model: 'deepseek-flash',
     })
     expect(PROVIDER_MODELS.deepseek?.map(model => model.value)).toEqual([
+      'deepseek-flash',
       'deepseek-v4-flash',
       'deepseek-v4-pro',
     ])
@@ -506,7 +497,7 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
 
     expect(PROVIDER_PRESETS.gemini).toMatchObject({
       baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-      model: 'gemini-3.5-flash',
+      model: 'gemini-3.6-flash',
     })
     expect(PROVIDER_MODELS.gemini?.map(model => model.value)).toContain('gemini-3.5-flash')
     expect(getModelPreset('gemini', 'gemini-3.5-flash')).toMatchObject({
@@ -516,11 +507,11 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
 
     expect(PROVIDER_PRESETS.nvidia).toMatchObject({
       baseUrl: 'https://integrate.api.nvidia.com/v1',
-      model: 'mistralai/mistral-nemotron',
+      model: 'nvidia/nemotron-3.5-lightning-30b-a3b',
     })
     expect(PROVIDER_MODELS.nvidia?.map(model => model.value)).toEqual(expect.arrayContaining([
-      'deepseek-ai/deepseek-v4-flash-0731',
-      'minimaxai/minimax-m3',
+      'nvidia/nemotron-3.5-lightning-30b-a3b',
+      'nvidia/nemotron-3.5-bolt-e4b',
     ]))
     expect(getModelPreset('nvidia', 'deepseek-ai/deepseek-v4-flash-0731')).toMatchObject({
       maxContext: 1_000_000,

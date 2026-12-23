@@ -6,12 +6,13 @@ describe('R-OPENCODE · OpenCode Go provider', () => {
   it('provider preset points to the OpenCode Go OpenAI-compatible base URL', () => {
     const preset = PROVIDER_PRESETS.opencode
     expect(preset.baseUrl).toBe('https://opencode.ai/zen/go/v1')
-    expect(preset.model).toBe('kimi-k2.7-code')
+    expect(preset.model).toBe('glm-5.3')
   })
 
   it('model list only exposes chat/completions-compatible models for the current client', () => {
     const models = PROVIDER_MODELS.opencode?.map(item => item.value)
-    expect(models).toContain('kimi-k2.7-code')
+    expect(models).toContain('kimi-k3')
+    expect(models).not.toContain('kimi-k2.7-code')
     expect(models).toContain('deepseek-v4-pro')
     expect(models).not.toContain('qwen3.7-max')
     expect(models).not.toContain('minimax-m3')

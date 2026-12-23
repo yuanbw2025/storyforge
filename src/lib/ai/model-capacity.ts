@@ -22,10 +22,11 @@ export interface ModelCapacityV1 {
   expiresAt: number
 }
 type Limits = Pick<ModelCapacityV1, 'totalWindow' | 'inputLimit' | 'outputLimit'>
-const VERIFIED = Date.parse('2026-11-18T00:00:00Z')
-const EXPIRES = Date.parse('2026-12-18T00:00:00Z')
+const NOV_VERIFIED = Date.parse('2026-11-18T00:00:00Z')
+const NOV_EXPIRES = Date.parse('2026-12-18T00:00:00Z')
 /** Exact models only. Provider defaults and third-party aliases are not capacity evidence. */
-const OFFICIAL: Record<string, Limits & { source: string; expiresAt?: number }> = {
+type CapacityEvidence = Limits & { source: string; expiresAt?: number }
+const NOVEMBER: Record<string, CapacityEvidence> = {
   'agnes:agnes-2.5-flash': { totalWindow: 512000, inputLimit: null, outputLimit: 65500, source: 'https://agnes-ai.com/en/docs/agnes-25-flash' },
   'openai:gpt-4o': { totalWindow: 128000, inputLimit: null, outputLimit: 16384, source: 'https://developers.openai.com/api/docs/models/gpt-4o' },
   'openai:gpt-4o-mini': { totalWindow: 128000, inputLimit: null, outputLimit: 16384, source: 'https://developers.openai.com/api/docs/models/gpt-4o-mini' },
@@ -35,6 +36,35 @@ const OFFICIAL: Record<string, Limits & { source: string; expiresAt?: number }> 
   'deepseek:deepseek-v4-flash': { totalWindow: 1000000, inputLimit: null, outputLimit: 393216, source: 'https://api-docs.deepseek.com/quick_start/pricing/' },
   'deepseek:deepseek-v4-pro': { totalWindow: 1000000, inputLimit: null, outputLimit: 393216, source: 'https://api-docs.deepseek.com/quick_start/pricing/' },
 }
+// Separate validity intervals preserve the gap, previous expiry checks and
+// immutable receipts. Only exact IDs rechecked against their source are renewed.
+const DEC_VERIFIED = Date.parse('2026-12-23T00:00:00Z')
+const DEC_EXPIRES = Date.parse('2027-01-22T00:00:00Z')
+const OPENAI_SUNSET = Date.parse('2027-01-14T00:00:00Z')
+const DECEMBER: Record<string, CapacityEvidence> = {
+  'agnes:agnes-3.0-flash': { totalWindow: 512000, inputLimit: null, outputLimit: 65536, source: 'https://agnes-ai.com/en/docs/agnes-30-flash' },
+  'openai:gpt-6-luna': { totalWindow: 1050000, inputLimit: 922000, outputLimit: 128000, source: 'https://developers.openai.com/api/docs/models/gpt-6-luna' },
+  'openai:gpt-4o': { ...NOVEMBER['openai:gpt-4o'], expiresAt: OPENAI_SUNSET },
+  'openai:gpt-4o-mini': { ...NOVEMBER['openai:gpt-4o-mini'], expiresAt: OPENAI_SUNSET },
+  'gemini:gemini-3.5-flash': NOVEMBER['gemini:gemini-3.5-flash'],
+  'gemini:gemini-3.6-flash': { totalWindow: null, inputLimit: 1048576, outputLimit: 65536, source: 'https://aistudio.google.com/docs/models/gemini-3.6-flash' },
+  'deepseek:deepseek-flash': NOVEMBER['deepseek:deepseek-flash'],
+  'deepseek:deepseek-v4-flash': NOVEMBER['deepseek:deepseek-v4-flash'],
+  'deepseek:deepseek-v4-pro': NOVEMBER['deepseek:deepseek-v4-pro'],
+}
+const catalogues = [
+  { verifiedAt: DEC_VERIFIED, expiresAt: DEC_EXPIRES, models: DECEMBER },
+  { verifiedAt: NOV_VERIFIED, expiresAt: NOV_EXPIRES, models: NOVEMBER },
+]
+const archivedSources = new Set(catalogues.flatMap(({ models }) => Object.values(models).map(row => row.source)))
+function activeEvidence(config: AIConfig, now: number) {
+  const edition = catalogues.find(item => item.verifiedAt <= now && now < item.expiresAt)
+  const row = edition?.models[`${config.provider}:${config.model}`]
+  if (!edition || !row) return undefined
+  const expiresAt = Math.min(edition.expiresAt, row.expiresAt ?? edition.expiresAt)
+  return now < expiresAt ? { ...row, verifiedAt: edition.verifiedAt, expiresAt } : undefined
+}
+
 const cache = new Map<string, ModelCapacityV1>()
 const pending = new Map<string, Promise<ModelCapacityV1>>()
 const revisions = new Map<string, number>()
@@ -61,7 +91,7 @@ export function parseModelCapacityV1(value: unknown): ModelCapacityV1 {
     || (!positive(row.totalWindow) && !positive(row.inputLimit)) || !positive(row.outputLimit)
     || typeof row.verifiedAt !== 'number' || !Number.isSafeInteger(row.verifiedAt)
     || typeof row.expiresAt !== 'number' || !Number.isSafeInteger(row.expiresAt) || row.expiresAt <= row.verifiedAt
-    || typeof row.source !== 'string' || !(['internal-conservative-policy-v1', 'https://ai.google.dev/api/models', 'https://docs.ollama.com/api/ps', 'https://lmstudio.ai/docs/developer/rest/list', ...Object.values(OFFICIAL).map(item => item.source)]).includes(row.source)) {
+    || typeof row.source !== 'string' || !(['internal-conservative-policy-v1', 'https://ai.google.dev/api/models', 'https://docs.ollama.com/api/ps', 'https://lmstudio.ai/docs/developer/rest/list', ...archivedSources]).includes(row.source)) {
     throw new SfProjectCopyError("/source_5c96786878200aaffbd4fff1", '模型能力快照无效。')
   }
   return structuredClone(value) as ModelCapacityV1
@@ -77,12 +107,11 @@ export function getModelCapacityV1(config: AIConfig, now = Date.now()): ModelCap
   if (bound(config, frozen)) return frozen
   const key = identity(config), cached = cache.get(key)
   if (cached && cached.expiresAt > now) return cached
-  const candidate = targetsOfficialProvider(config) ? OFFICIAL[`${config.provider}:${config.model}`] : undefined
-  const official = candidate && now < Math.min(EXPIRES, candidate.expiresAt ?? EXPIRES) ? candidate : undefined
+  const official = targetsOfficialProvider(config) ? activeEvidence(config, now) : undefined
   return Object.freeze({ version: 1, bindingHash: key, provider: config.provider, model: config.model,
     ...(official ?? { totalWindow: config.provider === 'codex' ? 32768 : config.provider === 'ollama' || config.provider === 'custom' ? 4096 : 8000, inputLimit: null, outputLimit: config.provider === 'codex' ? 8192 : config.provider === 'ollama' || config.provider === 'custom' ? 2048 : 4000 }),
     confidence: official ? 'official' : 'fallback', outputLimitSource: official ? 'official' : 'policy', source: official?.source ?? 'internal-conservative-policy-v1',
-    verifiedAt: official ? VERIFIED : now, expiresAt: official ? Math.min(EXPIRES, official.expiresAt ?? EXPIRES) : now + 60_000,
+    verifiedAt: official?.verifiedAt ?? now, expiresAt: official?.expiresAt ?? now + 60_000,
   })
 }
 export function getModelCapacityLimitsV1(config: AIConfig) {
@@ -218,10 +247,9 @@ export function projectModelCapacityFactsV2(
       sourceId: snapshot.source, verifiedAt: snapshot.verifiedAt, expiresAt: snapshot.expiresAt }) : null
   // A matching catalog name on a proxy is a declaration only. It cannot prove
   // that proxy's configured window, and never inherits policy output values.
-  const declared = !basis && !targetsOfficialProvider(config) ? OFFICIAL[`${config.provider}:${config.model}`] : undefined
-  const declarationExpiry = declared ? Math.min(EXPIRES, declared.expiresAt ?? EXPIRES) : 0
-  const declaredFact = (tokens: number | null): CapacityFactV2 => declared && declarationExpiry > now && positive(tokens)
-    ? Object.freeze({ tokens, basis: 'declared-model', sourceId: declared.source, verifiedAt: VERIFIED, expiresAt: declarationExpiry }) : null
+  const declared = !basis && !targetsOfficialProvider(config) ? activeEvidence(config, now) : undefined
+  const declaredFact = (tokens: number | null): CapacityFactV2 => declared && positive(tokens)
+    ? Object.freeze({ tokens, basis: 'declared-model', sourceId: declared.source, verifiedAt: declared.verifiedAt, expiresAt: declared.expiresAt }) : null
   return Object.freeze({ version: 2, routeHash,
     contextTokens: fact(snapshot.totalWindow) ?? declaredFact(declared?.totalWindow ?? null),
     inputTokens: fact(snapshot.inputLimit) ?? declaredFact(declared?.inputLimit ?? null),

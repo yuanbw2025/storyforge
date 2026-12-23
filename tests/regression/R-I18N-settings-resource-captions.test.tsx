@@ -145,10 +145,10 @@ it('loads every canonical model label and description from all six columns witho
     }
   }
   expect(JSON.stringify(PROVIDER_MODELS)).toBe(original)
-  const duplicateIndices = PROVIDER_MODELS.agnes.flatMap((option, index) => option.value === 'agnes-3.0-flash' ? [index] : [])
-  expect(duplicateIndices).toHaveLength(2)
-  expect(getProviderModelCopy('agnes', 'agnes-3.0-flash')).toEqual(getProviderModelCopy('agnes', 'agnes-3.0-flash', duplicateIndices[0]))
-  expect(getProviderModelCopy('agnes', 'agnes-3.0-flash', duplicateIndices[0])!.desc).not.toBe(getProviderModelCopy('agnes', 'agnes-3.0-flash', duplicateIndices[1])!.desc)
+  const flash = PROVIDER_MODELS.agnes.filter(option => option.value === 'agnes-3.0-flash')
+  expect(flash).toHaveLength(1)
+  expect(getProviderModelCopy('agnes', 'agnes-3.0-flash')).toEqual(getProviderModelCopy('agnes', 'agnes-3.0-flash', 0))
+  expect(getProviderModelCopy('agnes', 'agnes-3.0-flash', 1)).toBeUndefined()
   expect(getProviderModelCopy('custom', author)).toBeUndefined()
   expect(getProviderModelCopy('deepseek', author)).toBeUndefined()
   expect(getProviderModelCopy('__proto__', author)).toBeUndefined()

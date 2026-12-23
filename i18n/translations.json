@@ -901241,6 +901241,216 @@
       "Exportiere vor dem Update von v4.0.12 eine vollständige Sicherung. Installiere das Update über die vorhandene Version, ohne sie zu deinstallieren oder Daten zu löschen. Die Prüfsummen stehen in `SHA256SUMS.txt`.\n",
       "Esporta un backup completo prima di aggiornare dalla versione v4.0.12. Installa sopra la versione esistente senza disinstallarla né cancellare i dati. Le somme di controllo sono in `SHA256SUMS.txt`.\n",
       "Exporta una copia completa antes de actualizar desde v4.0.12. Instala sobre la versión actual sin desinstalar ni borrar datos. Consulta las sumas de verificación en `SHA256SUMS.txt`.\n"
+    ],
+    [
+      "domain:project-source",
+      "/source_2248f2c5f67b8f706bc82339",
+      "nemotron-3.5-lightning-30b-a3b",
+      "nemotron-3.5-lightning-30b-a3b",
+      "nemotron-3.5-lightning-30b-a3b",
+      "nemotron-3.5-lightning-30b-a3b",
+      "nemotron-3.5-lightning-30b-a3b",
+      "nemotron-3.5-lightning-30b-a3b"
+    ],
+    [
+      "domain:project-source",
+      "/source_959f1e70b3e6758817a355fd",
+      "nemotron-3.5-bolt-e4b",
+      "nemotron-3.5-bolt-e4b",
+      "nemotron-3.5-bolt-e4b",
+      "nemotron-3.5-bolt-e4b",
+      "nemotron-3.5-bolt-e4b",
+      "nemotron-3.5-bolt-e4b"
+    ],
+    [
+      "domain:project-source",
+      "/source_18497a0597f64215937333ac",
+      "gemma-3-12b-it",
+      "gemma-3-12b-it",
+      "gemma-3-12b-it",
+      "gemma-3-12b-it",
+      "gemma-3-12b-it",
+      "gemma-3-12b-it"
+    ],
+    [
+      "domain:project-source",
+      "/source_6284f1a92c1b33901d0433ed",
+      "gemma-3-4b-it",
+      "gemma-3-4b-it",
+      "gemma-3-4b-it",
+      "gemma-3-4b-it",
+      "gemma-3-4b-it",
+      "gemma-3-4b-it"
+    ],
+    [
+      "domain:project-source",
+      "/source_97362e7471de3be424fbcadc",
+      "qwen4-35b-a3b",
+      "qwen4-35b-a3b",
+      "qwen4-35b-a3b",
+      "qwen4-35b-a3b",
+      "qwen4-35b-a3b",
+      "qwen4-35b-a3b"
+    ],
+    [
+      "domain:project-source",
+      "/source_0d8724178b098d01df9c71a1",
+      "glm-5.3-flash",
+      "glm-5.3-flash",
+      "glm-5.3-flash",
+      "glm-5.3-flash",
+      "glm-5.3-flash",
+      "glm-5.3-flash"
+    ],
+    [
+      "domain:project-source",
+      "/source_9a321acccb2fa47514a4eed8",
+      "Qwen3.5-35B-A3B",
+      "Qwen3.5-35B-A3B",
+      "Qwen3.5-35B-A3B",
+      "Qwen3.5-35B-A3B",
+      "Qwen3.5-35B-A3B",
+      "Qwen3.5-35B-A3B"
+    ],
+    [
+      "domain:project-source",
+      "/source_41f6b6f71902948ebc819fd6",
+      "Qwen3.5-27B",
+      "Qwen3.5-27B",
+      "Qwen3.5-27B",
+      "Qwen3.5-27B",
+      "Qwen3.5-27B",
+      "Qwen3.5-27B"
+    ],
+    [
+      "domain:project-source",
+      "/source_7e9fc44e70f0afe4b1e4f6d6",
+      "Qwen4-35B-A3B",
+      "Qwen4-35B-A3B",
+      "Qwen4-35B-A3B",
+      "Qwen4-35B-A3B",
+      "Qwen4-35B-A3B",
+      "Qwen4-35B-A3B"
+    ],
+    [
+      "domain:project-source",
+      "/source_5ebe788a44d4938a17963ead",
+      "DeepSeek-V4.1-Flash",
+      "DeepSeek-V4.1-Flash",
+      "DeepSeek-V4.1-Flash",
+      "DeepSeek-V4.1-Flash",
+      "DeepSeek-V4.1-Flash",
+      "DeepSeek-V4.1-Flash"
+    ],
+    [
+      "domain:project-source",
+      "/source_f7cfe2ddaebb7e40694c3b2f",
+      "GLM-4.7-Flash",
+      "GLM-4.7-Flash",
+      "GLM-4.7-Flash",
+      "GLM-4.7-Flash",
+      "GLM-4.7-Flash",
+      "GLM-4.7-Flash"
+    ],
+    [
+      "domain:project-source",
+      "/source_d9be016a0671b4df8089bbc8",
+      "Mistral-Large-Instruct-2407",
+      "Mistral-Large-Instruct-2407",
+      "Mistral-Large-Instruct-2407",
+      "Mistral-Large-Instruct-2407",
+      "Mistral-Large-Instruct-2407",
+      "Mistral-Large-Instruct-2407"
+    ],
+    [
+      "domain:project-source",
+      "/source_9691a990ed008a6a0ce0bc6f",
+      "glm-5.3",
+      "glm-5.3",
+      "glm-5.3",
+      "glm-5.3",
+      "glm-5.3",
+      "glm-5.3"
+    ],
+    [
+      "domain:project-source",
+      "/source_80a8bf700c991501c5d0115a",
+      "kimi-k3",
+      "kimi-k3",
+      "kimi-k3",
+      "kimi-k3",
+      "kimi-k3",
+      "kimi-k3"
+    ],
+    [
+      "domain:project-source",
+      "/source_052e4fc0bc88e2a5376eb746",
+      "deepseek-v4-pro",
+      "deepseek-v4-pro",
+      "deepseek-v4-pro",
+      "deepseek-v4-pro",
+      "deepseek-v4-pro",
+      "deepseek-v4-pro"
+    ],
+    [
+      "domain:project-source",
+      "/source_e17a35949d39f60176f8638c",
+      "GLM 5.3 Flash",
+      "GLM 5.3 Flash",
+      "GLM 5.3 Flash",
+      "GLM 5.3 Flash",
+      "GLM 5.3 Flash",
+      "GLM 5.3 Flash"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c0c9e7d1dbda7e7fbaedf84",
+      "DeepSeek Flash",
+      "DeepSeek Flash",
+      "DeepSeek Flash",
+      "DeepSeek Flash",
+      "DeepSeek Flash",
+      "DeepSeek Flash"
+    ],
+    [
+      "domain:project-source",
+      "/source_041c202adb88bd903831b041",
+      "Google API → gemini-3.5-flash-lite (2026-12-01)",
+      "Google API → gemini-3.5-flash-lite (2026-12-01)",
+      "Google API → gemini-3.5-flash-lite (2026-12-01)",
+      "Google API → gemini-3.5-flash-lite (2026-12-01)",
+      "Google API → gemini-3.5-flash-lite (2026-12-01)",
+      "Google API → gemini-3.5-flash-lite (2026-12-01)"
+    ],
+    [
+      "domain:project-source",
+      "/source_98f8c7acd06fe3abf9e4c706",
+      "Google API → gemini-3.8-flash (2026-12-01)",
+      "Google API → gemini-3.8-flash (2026-12-01)",
+      "Google API → gemini-3.8-flash (2026-12-01)",
+      "Google API → gemini-3.8-flash (2026-12-01)",
+      "Google API → gemini-3.8-flash (2026-12-01)",
+      "Google API → gemini-3.8-flash (2026-12-01)"
+    ],
+    [
+      "domain:project-source",
+      "/source_d7186280be9553d4883be7c1",
+      "官方 OpenAI 兼容接口 · 直连受限时请查看下方代理说明",
+      "Official OpenAI-compatible API. If direct access is restricted, see the proxy instructions below.",
+      "API officielle compatible avec OpenAI. Si l’accès direct est restreint, consultez les instructions sur le proxy ci-dessous.",
+      "Offizielle OpenAI-kompatible API. Bei eingeschränktem Direktzugriff siehe die Proxy-Hinweise unten.",
+      "API ufficiale compatibile con OpenAI. Se l’accesso diretto è limitato, consulta le istruzioni sul proxy qui sotto.",
+      "API oficial compatible con OpenAI. Si el acceso directo está restringido, consulta las instrucciones del proxy a continuación."
+    ],
+    [
+      "domain:project-source",
+      "/source_0f3287ff8cebc5dc5f639386",
+      "OpenCode Go 面向编程代理。请先核实用途、地区和账号权限，目录中的模型可能无法使用。",
+      "OpenCode Go is designed for coding agents. Check permitted use, region and account access. Listed models may be unavailable.",
+      "OpenCode Go est conçu pour les agents de programmation. Vérifiez les usages autorisés, la région et les droits du compte. Les modèles affichés peuvent être indisponibles.",
+      "OpenCode Go ist für Programmieragenten vorgesehen. Prüfe zulässige Nutzung, Region und Kontorechte. Aufgeführte Modelle sind möglicherweise nicht verfügbar.",
+      "OpenCode Go è pensato per agenti di programmazione. Verifica l’uso consentito, la regione e i permessi del tuo account. I modelli elencati potrebbero non essere disponibili.",
+      "OpenCode Go está diseñado para agentes de programación. Comprueba el uso permitido, la región y los permisos de la cuenta. Puede que los modelos indicados no estén disponibles."
     ]
   ]
 }
