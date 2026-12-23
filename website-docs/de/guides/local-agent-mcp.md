@@ -101,6 +101,12 @@ Speichere am Ende der Zusammenarbeit zuerst dein Werk, notiere die benötigten V
 
 Die lokale stdio-Konfiguration ist für Verbindungen auf demselben Computer vorgesehen. Wenn die Seite Kopplungsdaten anfordert, halte einen eingerichteten Vermittlungsdienst und die passenden Kopplungsdaten bereit. Verwende die lokale Adresse nicht als öffentlich erreichbaren Dienst. Für die Verbindung von einem anderen Gerät brauchst du die Freigabe im ursprünglichen Fenster auf dem Gerät mit den Daten, einen MCP-Dienst über HTTPS und die passende OAuth-Identität. Die für die Wartung zuständige Person konfiguriert die Bereitstellung nach der [Anleitung zur Remoteverbindung im Repository](https://github.com/yuanbw2025/storyforge#从另一台设备连接). Wenn du das ursprüngliche Fenster schließt oder den Zugriff widerrufst, endet die Weiterleitung. Schließe zuerst die lokale Leseabfrage ab, bevor du diese Verbindung einrichtest.
 
+## <span id="ein-workflow-experiment-liefert-nur-einen-teil-des-textes" class="project-doc-anchor" aria-hidden="true"></span>Ein Workflow-Experiment liefert nur einen Teil des Textes {#工作流实验只返回了半段文字}
+
+1. Bitten Sie den Agenten um den ursprünglichen Beleg von `storyforge_node_workflow_experiment`. Lautet der Status `needs_verification` und ist `truncated` auf `true` gesetzt, prüfen Sie `finishReason`. Werte wie `length` oder `MAX_TOKENS` zeigen an, dass das Modell die Ausgabegrenze erreicht hat.
+2. Falls es einen Anhang gibt, lassen Sie den Agenten das Ende mit `storyforge_attachment_read` lesen. Bei leerer Antwort kann der Anhang fehlen. Ein abgeschnittener Anhang ist als `previousAttachmentId` für den nächsten Schritt ungültig.
+3. Prüfen Sie in StoryForge die Modellaktivität und den Verbrauch dieser Anfrage. Grenzen Sie bei Bedarf die Aufgabe für diesen Schritt ein und bestätigen Sie den erneuten Start. Fahren Sie nach einem Beleg mit `completed` nur fort, wenn `nextStepId` einen Wert enthält.
+
 ## <span id="nach-einem-fehler-den-ursprunglichen-vorgang-fortsetzen" class="project-doc-anchor" aria-hidden="true"></span>Nach einem Fehler den ursprünglichen Vorgang fortsetzen {#失败时按原操作恢复}
 
 | Problem | Nächster Schritt |

@@ -7,6 +7,7 @@
 - [Démarrage et diagnostic](/fr/guides/troubleshooting) permettent de recharger manuellement si le fichier initial échoue et conservent les erreurs reçues dans le désordre à au moins une seconde d’écart (#1197, #1199). Les [versions portables](/fr/getting-started/install) ajoutent six guides de démarrage (#1178).
 - Le [développement d’univers](/fr/features/longform/worlds-maps) préserve les symboles non vides importés (#1174). [Adoption et reprise](/fr/guides/ai-workflow) améliorent les reçus des chapitres et personnages et les diagnostics d’origine (#1191, #1194).
 - Vérifiez noms et progression avec les indications localisées pour [reprendre une partie](/fr/guides/ttrpg-first-campaign), [vérifier les lieux d’aventure](/fr/guides/text-adventure-first-game) et [charger une sauvegarde en monde ouvert](/fr/guides/open-world-first-game) (#1182, #1187–#1189).
+- Les [expériences de workflow MCP](/fr/guides/local-agent-mcp) signalent les réponses tronquées à la limite de sortie du modèle. Vous pouvez consulter le texte partiel disponible sans le transmettre à l’étape suivante (#1205).
 
 ## <span id="_2026-12-21-·-six-langues-longueur-et-reprise-des-taches" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Six langues, longueur et reprise des tâches {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
 

@@ -3,7 +3,7 @@
 
 ## <span id="_2026-12-23-·-source-and-download-versions" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Source and download versions {#_2026-12-23-·-源码与下载包的版本号}
 
-The package version on main at `5c5ca759` is `4.0.13`, still in preparation. The latest public stable release is [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Include your package version or source commit when reporting proxy button or startup issues. Main still uses database v22 and full backup v20. Save your work and [export a full backup](/en/guides/backup-restore) in the original environment before upgrading.
+The package version on main at `9d273db2` is `4.0.13`, still in preparation. The latest public stable release is [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Include your package version or source commit when reporting proxy button or startup issues. Main still uses database v22 and full backup v20. Save your work and [export a full backup](/en/guides/backup-restore) in the original environment before upgrading.
 
 ## <span id="_2026-12-21-·-six-language-mainline-and-release-preparation" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Six-language mainline and release preparation {#_2026-12-21-·-六语言主干与发行准备}
 

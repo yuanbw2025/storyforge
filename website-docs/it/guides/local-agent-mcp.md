@@ -101,6 +101,12 @@ Al termine della collaborazione salva l’opera, conserva gli ID delle operazion
 
 La configurazione stdio locale serve per le connessioni sullo stesso computer. Se la pagina richiede dati di abbinamento, predisponi un servizio di inoltro già configurato e i relativi dati. Non usare l’indirizzo locale come se fosse un servizio pubblico su Internet. Per collegare un altro dispositivo occorrono l’autorizzazione della finestra originale sul dispositivo che contiene i dati, un servizio MCP su HTTPS e un’identità OAuth corrispondente. Chi gestisce il servizio imposta i parametri di distribuzione seguendo le [istruzioni del repository per la connessione remota](https://github.com/yuanbw2025/storyforge#从另一台设备连接). Se chiudi la finestra originale o revochi l’accesso, l’inoltro si interrompe. Completa prima la richiesta locale di sola lettura, poi passa alla connessione remota.
 
+## <span id="un-esperimento-del-flusso-di-lavoro-restituisce-solo-parte-del-testo" class="project-doc-anchor" aria-hidden="true"></span>Un esperimento del flusso di lavoro restituisce solo parte del testo {#工作流实验只返回了半段文字}
+
+1. Chiedi all’agente la ricevuta originale di `storyforge_node_workflow_experiment`. Se lo stato è `needs_verification` e `truncated` vale `true`, controlla `finishReason`. Valori come `length` o `MAX_TOKENS` indicano che il modello ha raggiunto il limite di output.
+2. Se c’è un allegato, chiedi all’agente di leggerne la parte finale con `storyforge_attachment_read`. Una risposta vuota può essere priva di allegato. Un allegato troncato non può essere usato come `previousAttachmentId` del passaggio successivo.
+3. In StoryForge controlla l’attività del modello e il consumo della richiesta. Per riprovare, riduci la portata del passaggio e conferma la nuova esecuzione. Dopo aver ricevuto la ricevuta `completed`, prosegui solo se `nextStepId` ha un valore.
+
 ## <span id="riprendere-l-operazione-originale-dopo-un-errore" class="project-doc-anchor" aria-hidden="true"></span>Riprendere l’operazione originale dopo un errore {#失败时按原操作恢复}
 
 | Problema | Passo successivo |

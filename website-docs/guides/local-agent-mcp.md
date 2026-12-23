@@ -100,6 +100,12 @@
 
 本机stdio配置用于同一台电脑。若页面要求配对信息，先准备已配置的中继服务及配对信息；不要把本机地址直接当成公网服务。另一台设备的连接需数据设备原窗口授权、HTTPS MCP服务和匹配的OAuth身份；部署参数由维护者按[仓库远程连接说明](https://github.com/yuanbw2025/storyforge#从另一台设备连接)配置。关闭原窗口或撤销仍会停止转发。先完成本机只读查询，再扩展到这条路径。
 
+## 工作流实验只返回了半段文字
+
+1. 请 Agent 出示 `storyforge_node_workflow_experiment` 的原回执。若状态为 `needs_verification` 且 `truncated` 为 `true`，检查 `finishReason`。例如 `length` 或 `MAX_TOKENS` 表示模型达到了输出上限。
+2. 有附件时，可请 Agent 用 `storyforge_attachment_read` 读出末段供核对。没有输出文字时可能没有附件。截断的附件不能用作下一步的 `previousAttachmentId`。
+3. 回到 StoryForge 核对该次模型活动和用量。需要重试时，先缩小这一步的任务范围，再由你确认重新运行。拿到 `completed` 回执后，有 `nextStepId` 才继续下一步。
+
 ## 失败时按原操作恢复
 
 | 现象 | 下一步 |

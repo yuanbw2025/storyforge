@@ -3,7 +3,7 @@
 
 ## <span id="_2026-12-23-·-versions-du-code-et-des-telechargements" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Versions du code et des téléchargements {#_2026-12-23-·-源码与下载包的版本号}
 
-Sur main à `5c5ca759`, la version du paquet est `4.0.13`, encore en préparation. La dernière version stable publique est [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Indiquez la version installée ou le commit source pour tout problème de proxy ou de démarrage. Main conserve la base v22 et la sauvegarde complète v20. Avant la mise à niveau, enregistrez votre œuvre et [exportez une sauvegarde complète](/fr/guides/backup-restore) dans l’environnement initial.
+Sur main à `9d273db2`, la version du paquet est `4.0.13`, encore en préparation. La dernière version stable publique est [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Indiquez la version installée ou le commit source pour tout problème de proxy ou de démarrage. Main conserve la base v22 et la sauvegarde complète v20. Avant la mise à niveau, enregistrez votre œuvre et [exportez une sauvegarde complète](/fr/guides/backup-restore) dans l’environnement initial.
 
 ## <span id="_2026-12-21-·-main-en-six-langues-et-preparation-de-version" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Main en six langues et préparation de version {#_2026-12-21-·-六语言主干与发行准备}
 

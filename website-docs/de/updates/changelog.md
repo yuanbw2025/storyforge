@@ -7,6 +7,7 @@
 - [Start und Diagnose](/de/guides/troubleshooting) bieten bei fehlender Einstiegsdatei manuelles Neuladen und behalten verspätete Fehler ab einer Sekunde Abstand (#1197, #1199). [Portable Pakete](/de/getting-started/install) enthalten Startanleitungen in sechs Sprachen (#1178).
 - Der [Weltaufbau](/de/features/longform/worlds-maps) bewahrt importierte nicht leere Symbolfolgen (#1174). [Übernahme und Wiederherstellung](/de/guides/ai-workflow) verbessern Kapitel- und Figurenbelege sowie Originaldiagnosen (#1191, #1194).
 - Prüfen Sie Namen und Fortschritt mit übersetzten Hinweisen beim [Fortsetzen einer Runde](/de/guides/ttrpg-first-campaign), [Prüfen von Abenteuerorten](/de/guides/text-adventure-first-game) und [Laden eines Spielstands in der offenen Welt](/de/guides/open-world-first-game) (#1182, #1187–#1189).
+- [MCP-Workflow-Experimente](/de/guides/local-agent-mcp) markieren Antworten, die an der Ausgabegrenze abgeschnitten wurden. Sie können vorhandene Textfragmente prüfen. Die Weitergabe an den nächsten Schritt ist gesperrt (#1205).
 
 ## <span id="_2026-12-21-·-sechs-sprachen-textlange-und-wiederaufnahme" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Sechs Sprachen, Textlänge und Wiederaufnahme {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
 

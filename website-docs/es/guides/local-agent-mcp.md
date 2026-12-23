@@ -101,6 +101,12 @@ Al terminar la colaboración, guarda la obra, conserva los ID de operación que 
 
 La configuración stdio local sirve para conexiones en el mismo equipo. Si la página solicita datos de emparejamiento, ten preparados un servicio de retransmisión configurado y los datos de emparejamiento correspondientes. No uses la dirección local como si fuera un servicio público de Internet. Para conectarte desde otro dispositivo necesitas la autorización de la ventana original en el equipo que almacena los datos, un servicio MCP por HTTPS y una identidad OAuth que coincida. El responsable del mantenimiento configura los parámetros de despliegue según las [instrucciones de conexión remota del repositorio](https://github.com/yuanbw2025/storyforge#从另一台设备连接). Cerrar la ventana original o revocar el acceso detiene la retransmisión. Completa primero la consulta local de solo lectura y después configura esta conexión.
 
+## <span id="un-experimento-de-flujo-de-trabajo-devuelve-solo-parte-del-texto" class="project-doc-anchor" aria-hidden="true"></span>Un experimento de flujo de trabajo devuelve solo parte del texto {#工作流实验只返回了半段文字}
+
+1. Pide al agente el comprobante original de `storyforge_node_workflow_experiment`. Si el estado es `needs_verification` y `truncated` vale `true`, revisa `finishReason`. Valores como `length` o `MAX_TOKENS` indican que el modelo alcanzó su límite de salida.
+2. Si hay un archivo adjunto, pide al agente que lea el final con `storyforge_attachment_read`. Una respuesta vacía puede no tener adjunto. Un adjunto truncado no sirve como `previousAttachmentId` del paso siguiente.
+3. Comprueba en StoryForge la actividad del modelo y el consumo de esta solicitud. Si necesitas repetir el paso, reduce su alcance y confirma la nueva ejecución. Cuando recibas el comprobante `completed`, continúa solo si `nextStepId` tiene un valor.
+
 ## <span id="reanudar-la-operacion-original-tras-un-error" class="project-doc-anchor" aria-hidden="true"></span>Reanudar la operación original tras un error {#失败时按原操作恢复}
 
 | Problema | Paso siguiente |

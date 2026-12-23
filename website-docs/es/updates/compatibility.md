@@ -3,7 +3,7 @@
 
 ## <span id="_2026-12-23-·-versiones-del-codigo-y-las-descargas" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Versiones del código y las descargas {#_2026-12-23-·-源码与下载包的版本号}
 
-En main, en `5c5ca759`, el paquete `4.0.13` sigue en preparación. La última versión estable pública es [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Si informas de un problema de proxy o inicio, indica la versión instalada o el commit del código. Main mantiene la base de datos v22 y la copia completa v20. Antes de actualizar, guarda la obra y [exporta una copia completa](/es/guides/backup-restore) en el entorno original.
+En main, en `9d273db2`, el paquete `4.0.13` sigue en preparación. La última versión estable pública es [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Si informas de un problema de proxy o inicio, indica la versión instalada o el commit del código. Main mantiene la base de datos v22 y la copia completa v20. Antes de actualizar, guarda la obra y [exporta una copia completa](/es/guides/backup-restore) en el entorno original.
 
 ## <span id="_2026-12-21-·-main-en-seis-idiomas-y-preparacion-de-la-version" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Main en seis idiomas y preparación de la versión {#_2026-12-21-·-六语言主干与发行准备}
 

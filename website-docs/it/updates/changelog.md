@@ -7,6 +7,7 @@
 - [Avvio e diagnostica](/it/guides/troubleshooting) offrono il ricaricamento manuale se il file iniziale non si carica e conservano gli errori fuori ordine distanti almeno un secondo (#1197, #1199). I [pacchetti portatili](/it/getting-started/install) aggiungono istruzioni in sei lingue (#1178).
 - L’[espansione del mondo](/it/features/longform/worlds-maps) mantiene le stringhe di simboli non vuote importate (#1174). [Adozione e ripresa](/it/guides/ai-workflow) migliorano ricevute di capitoli e personaggi e diagnosi originali (#1191, #1194).
 - Verifica nomi e progressi con gli avvisi localizzati quando [riprendi una sessione](/it/guides/ttrpg-first-campaign), [controlli i luoghi di un’avventura](/it/guides/text-adventure-first-game) o [carichi una partita a mondo aperto](/it/guides/open-world-first-game) (#1182, #1187–#1189).
+- Gli [esperimenti dei flussi di lavoro MCP](/it/guides/local-agent-mcp) segnalano le risposte troncate al limite di output del modello. Puoi esaminare il testo parziale disponibile, che non viene accettato nel passaggio successivo (#1205).
 
 ## <span id="_2026-12-21-·-sei-lingue-lunghezza-e-recupero-delle-attivita" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Sei lingue, lunghezza e recupero delle attività {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
 

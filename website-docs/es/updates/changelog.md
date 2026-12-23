@@ -7,6 +7,7 @@
 - [Inicio y diagnóstico](/es/guides/troubleshooting) permiten recargar manualmente si falla el archivo inicial y conservan errores fuera de orden separados por al menos un segundo (#1197, #1199). Los [paquetes portátiles](/es/getting-started/install) añaden instrucciones en seis idiomas (#1178).
 - La [ampliación del mundo](/es/features/longform/worlds-maps) conserva las cadenas no vacías de símbolos importados (#1174). [Aceptación y recuperación](/es/guides/ai-workflow) mejoran los comprobantes de capítulos y personajes y los diagnósticos originales (#1191, #1194).
 - Comprueba nombres y progreso con los avisos traducidos al [retomar una sesión](/es/guides/ttrpg-first-campaign), [revisar lugares de la aventura](/es/guides/text-adventure-first-game) y [cargar una partida de mundo abierto](/es/guides/open-world-first-game) (#1182, #1187–#1189).
+- Los [experimentos de flujo de trabajo MCP](/es/guides/local-agent-mcp) señalan las respuestas truncadas al alcanzar el límite de salida del modelo. Puedes revisar el texto parcial disponible, pero no usarlo en el paso siguiente (#1205).
 
 ## <span id="_2026-12-21-·-seis-idiomas-extension-y-recuperacion-de-tareas" class="project-doc-anchor" aria-hidden="true"></span>2026-12-21 · Seis idiomas, extensión y recuperación de tareas {#_2026-12-21-·-六语言、篇幅选择与任务恢复}
 

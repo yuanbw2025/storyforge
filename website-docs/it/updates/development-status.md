@@ -3,7 +3,7 @@
 
 ## <span id="_23-dicembre-·-correzioni-integrate-e-lavoro-locale" class="project-doc-anchor" aria-hidden="true"></span>23 dicembre · Correzioni integrate e lavoro locale {#_12月23日-·-已合并的修复与本地开发}
 
-Tra `8dbb7394` e `5c5ca759` sono state integrate [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) e le successive correzioni di lingua, ripresa e verifiche di rilascio. Cronologia condivisa, patch equivalenti e semplici fusioni non si contano come novità. Seguono le modifiche osservate.
+Tra `8dbb7394` e `9d273db2` sono state integrate [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) e le successive correzioni di lingua, ripresa e verifiche di rilascio. Cronologia condivisa, patch equivalenti e semplici fusioni non si contano come novità. Seguono le modifiche osservate.
 
 - **Verifica locale**. Dopo la sincronizzazione con main, `codex/text-parsing-longform-import` condivide ancora tre commit con il vecchio ramo di importazione. Proposte di capitoli, cronologia dei personaggi e rapporto di importazione hanno modifiche senza commit. Lo stesso vale per insediamento, disposizione e movimento in `feat/ai-town-development-20261204` e per istruzioni multilingue e indici in `fix/readme-free-options-20261222`.
 - **In attesa**. Gli avvisi email [#1132](https://github.com/yuanbw2025/storyforge/pull/1132) attendono l’integrazione. Due commit locali aggiornano solo riferimenti delle traduzioni e prove di verifica. Immagini del gioco di ruolo #1113, immagini della mappa #1115 e mappa #915 restano bozze. I 17 commit locali dell’assistente seduta `86d758fd` non sono stati inviati.

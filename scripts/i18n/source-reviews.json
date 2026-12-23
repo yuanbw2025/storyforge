@@ -10715,7 +10715,7 @@
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "0df9e0d031398725c1811de3ee032603cb6687d6b206c51f0dd1828aa4240713",
       "count": 1,
       "category": "machine-contract",
@@ -22589,23 +22589,23 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
@@ -22623,23 +22623,23 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
@@ -22657,23 +22657,23 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
@@ -22691,23 +22691,23 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
@@ -22725,23 +22725,23 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
@@ -22759,23 +22759,23 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
@@ -23751,7 +23751,7 @@
     },
     {
       "file": "website-docs/guides/local-agent-mcp.md",
-      "contentHash": "0bcbf7df5da9e08635a5cad33b59a9c62072f41bbcff02058939a6e4c9c1750a",
+      "contentHash": "c076bfbe0304e84d0c3c19b61f0475ccfb96049d43d5c58037cbe3ca5cf1c91b",
       "literalHash": "37b2707f5192e1eb22c29d3a2923e2034968c5e8a9291c6287f60721d3a9cbeb",
       "count": 1,
       "category": "canonical-source",
@@ -23759,7 +23759,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "3fd86c89131664e1f4509b3a47b1ec317c7c212c52198b3739c95430fed44b28"
+          "sha256": "5accc704affb2f6114e4a5afb0b944f8e45e751e40d0733ebce1dfe1f927616a"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -101027,7 +101027,7 @@
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "5648faa003dfaf94b072d2ce6f5f37ef1f694e0d41273fb07e619e0666beaee8",
       "count": 1,
       "category": "canonical-source",
@@ -101039,29 +101039,29 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "8bb3a70c0bc94e993d87e0d22e04444527e46370438def34bae46ae282a04a2a",
       "count": 1,
       "category": "canonical-source",
@@ -101073,29 +101073,29 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "0c624b2a80725a8d5d27ee5eb450a9cc8f1319bf61909b9856e6f323bb41e0bd",
       "count": 1,
       "category": "canonical-source",
@@ -101107,29 +101107,29 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "9ba699d2d522bfc357b99a5ca85240da67d2ea3fe65ad94ac1d28b7f02e38f8b",
       "count": 1,
       "category": "canonical-source",
@@ -101141,29 +101141,29 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "35ccab2e0ea47720d8e78f255922178afa1add67367d05024af68b2dadf9517d",
       "count": 1,
       "category": "canonical-source",
@@ -101175,29 +101175,29 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "b131e173c427c424300dc5b52cb15b18b7165dd6699107bda537a9f9ea699fed",
       "count": 1,
       "category": "canonical-source",
@@ -101209,29 +101209,29 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/compatibility.md",
-      "contentHash": "ffa07863c13045a837773c80a785e95c7456b77612194e63594b42f0eba86c4c",
+      "contentHash": "74feae013090fb4bfd0a9789825166202a52699cf16f05fa273bd570ae35b41c",
       "literalHash": "6ec870055379bc50f66a261e2bd237861923f3841073707df1a8a8423fe84215",
       "count": 1,
       "category": "canonical-source",
@@ -101243,29 +101243,29 @@
         },
         {
           "path": "website-docs/en/updates/compatibility.md",
-          "sha256": "a56f065d82b8f811c3608ddf070279b888f4619fe4390c6b2524627883004af2"
+          "sha256": "cdb69319fd1a679f2d8d3730913e1afdf2442cbc2c4649b5e8f164596c432d09"
         },
         {
           "path": "website-docs/fr/updates/compatibility.md",
-          "sha256": "b24154ae07a538e087c5994c2d2212b7a130cbfd22e006af4a9cf5623cca7cb9"
+          "sha256": "1b2b734086e61b5066c66ef92a01bb16632b7650260802e47c1ab8b66caeb725"
         },
         {
           "path": "website-docs/de/updates/compatibility.md",
-          "sha256": "ad5310c8ad3d6cc2f5e620ddc2d3530e46cb2ec2b39fe4f5ec34dd421c5ffa3f"
+          "sha256": "f2993517f9fee8c33534f1eb8c8f5a0244b330761584f807c03b4bb859337793"
         },
         {
           "path": "website-docs/it/updates/compatibility.md",
-          "sha256": "32ba04f9fcd48f975f1bbd2d6f84e6df0e5ee2c9f74b97b2c477c1d61682e113"
+          "sha256": "73ad65d19331c95b964a9a84bc3acf2525be5be50960855c2ee0e38797477471"
         },
         {
           "path": "website-docs/es/updates/compatibility.md",
-          "sha256": "1504996c38a30b786b2416d17bd231de92234a1937ebb5c5aed3fe365d3bc61e"
+          "sha256": "ecb7d14f88c71c98476dcaf92a13c7274bfc0247a009170aab91f98fd4cbfc8f"
         }
       ]
     },
     {
       "file": "website-docs/updates/compatibility.md",
-      "contentHash": "ffa07863c13045a837773c80a785e95c7456b77612194e63594b42f0eba86c4c",
+      "contentHash": "74feae013090fb4bfd0a9789825166202a52699cf16f05fa273bd570ae35b41c",
       "literalHash": "8f13041c7b1e7cd0d4265a485a13bf3ffd411152040882531a02ccf645231b3c",
       "count": 1,
       "category": "canonical-source",
@@ -101277,29 +101277,29 @@
         },
         {
           "path": "website-docs/en/updates/compatibility.md",
-          "sha256": "a56f065d82b8f811c3608ddf070279b888f4619fe4390c6b2524627883004af2"
+          "sha256": "cdb69319fd1a679f2d8d3730913e1afdf2442cbc2c4649b5e8f164596c432d09"
         },
         {
           "path": "website-docs/fr/updates/compatibility.md",
-          "sha256": "b24154ae07a538e087c5994c2d2212b7a130cbfd22e006af4a9cf5623cca7cb9"
+          "sha256": "1b2b734086e61b5066c66ef92a01bb16632b7650260802e47c1ab8b66caeb725"
         },
         {
           "path": "website-docs/de/updates/compatibility.md",
-          "sha256": "ad5310c8ad3d6cc2f5e620ddc2d3530e46cb2ec2b39fe4f5ec34dd421c5ffa3f"
+          "sha256": "f2993517f9fee8c33534f1eb8c8f5a0244b330761584f807c03b4bb859337793"
         },
         {
           "path": "website-docs/it/updates/compatibility.md",
-          "sha256": "32ba04f9fcd48f975f1bbd2d6f84e6df0e5ee2c9f74b97b2c477c1d61682e113"
+          "sha256": "73ad65d19331c95b964a9a84bc3acf2525be5be50960855c2ee0e38797477471"
         },
         {
           "path": "website-docs/es/updates/compatibility.md",
-          "sha256": "1504996c38a30b786b2416d17bd231de92234a1937ebb5c5aed3fe365d3bc61e"
+          "sha256": "ecb7d14f88c71c98476dcaf92a13c7274bfc0247a009170aab91f98fd4cbfc8f"
         }
       ]
     },
     {
       "file": "website-docs/updates/compatibility.md",
-      "contentHash": "ffa07863c13045a837773c80a785e95c7456b77612194e63594b42f0eba86c4c",
+      "contentHash": "74feae013090fb4bfd0a9789825166202a52699cf16f05fa273bd570ae35b41c",
       "literalHash": "35e96ca5815a0a575a90769671edbc1034f1ce1dd929515136469eaa25837a02",
       "count": 1,
       "category": "canonical-source",
@@ -101311,29 +101311,29 @@
         },
         {
           "path": "website-docs/en/updates/compatibility.md",
-          "sha256": "a56f065d82b8f811c3608ddf070279b888f4619fe4390c6b2524627883004af2"
+          "sha256": "cdb69319fd1a679f2d8d3730913e1afdf2442cbc2c4649b5e8f164596c432d09"
         },
         {
           "path": "website-docs/fr/updates/compatibility.md",
-          "sha256": "b24154ae07a538e087c5994c2d2212b7a130cbfd22e006af4a9cf5623cca7cb9"
+          "sha256": "1b2b734086e61b5066c66ef92a01bb16632b7650260802e47c1ab8b66caeb725"
         },
         {
           "path": "website-docs/de/updates/compatibility.md",
-          "sha256": "ad5310c8ad3d6cc2f5e620ddc2d3530e46cb2ec2b39fe4f5ec34dd421c5ffa3f"
+          "sha256": "f2993517f9fee8c33534f1eb8c8f5a0244b330761584f807c03b4bb859337793"
         },
         {
           "path": "website-docs/it/updates/compatibility.md",
-          "sha256": "32ba04f9fcd48f975f1bbd2d6f84e6df0e5ee2c9f74b97b2c477c1d61682e113"
+          "sha256": "73ad65d19331c95b964a9a84bc3acf2525be5be50960855c2ee0e38797477471"
         },
         {
           "path": "website-docs/es/updates/compatibility.md",
-          "sha256": "1504996c38a30b786b2416d17bd231de92234a1937ebb5c5aed3fe365d3bc61e"
+          "sha256": "ecb7d14f88c71c98476dcaf92a13c7274bfc0247a009170aab91f98fd4cbfc8f"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "e66b6c5676697e5509405980f0c4a3b1b6879f26868794429c3b0536710234c8",
       "count": 1,
       "category": "canonical-source",
@@ -101345,29 +101345,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "a6cca1e4609bd2cb88f1cef606364bff75427713a476e05b8f222272254e96b3",
       "count": 1,
       "category": "canonical-source",
@@ -101379,29 +101379,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "148c2a885ed7bf14882f55243a45f5eee4623b206eecbaa8ee89b42c4b73b99b",
       "count": 1,
       "category": "canonical-source",
@@ -101413,29 +101413,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "c6a26004131aeae29b923889613032e051fdcdaaf00b4404845dfc998f6bc481",
       "count": 1,
       "category": "canonical-source",
@@ -101447,29 +101447,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "632ff4252819c5ce469db22a12eb9d28eb0b45dc45a5283e4eeb0a3229d88047",
       "count": 1,
       "category": "canonical-source",
@@ -101481,29 +101481,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "6931ab353c4f3eac5d588f31459ad97eb0cc80f61bec78e171952fca3e2513c3",
       "count": 1,
       "category": "canonical-source",
@@ -101515,29 +101515,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "ea7360a8cfa88a28b07cf498237351737eb96cf54fa5540a79f34be7e4cd18bd",
       "count": 1,
       "category": "canonical-source",
@@ -101549,29 +101549,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "05e2c879b5ff8d28cb370e9f1e81d4faea4e23dc27aec814cdbf39f17a8ff4ff",
       "count": 1,
       "category": "canonical-source",
@@ -101583,23 +101583,23 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
@@ -129094,6 +129094,142 @@
       ]
     },
     {
+      "file": "website-docs/guides/local-agent-mcp.md",
+      "contentHash": "c076bfbe0304e84d0c3c19b61f0475ccfb96049d43d5c58037cbe3ca5cf1c91b",
+      "literalHash": "3e6243010ead69620edb90730dd72e6aaa3f77e94941a2ca233f350b938aa7dd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_3e6243010ead69620edb9073 in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/guides/local-agent-mcp.md",
+          "sha256": "27ea7f8c2772e44aa10d6ae56bb26508dadf212b9153e43f39a1030ec5f69055"
+        },
+        {
+          "path": "website-docs/fr/guides/local-agent-mcp.md",
+          "sha256": "42c8c7fa7ce5265487ae11f4bad166afea5eabe3af29dde812c107d95eac1c5f"
+        },
+        {
+          "path": "website-docs/de/guides/local-agent-mcp.md",
+          "sha256": "2964221f66ca1908ffcc7319ed407a71804d48e0fc6877f618483401882da51c"
+        },
+        {
+          "path": "website-docs/it/guides/local-agent-mcp.md",
+          "sha256": "71717bcc843e9d54a0c066a3d13f8360b433a04cc38a605a09425bf3b5f97d10"
+        },
+        {
+          "path": "website-docs/es/guides/local-agent-mcp.md",
+          "sha256": "7d2e15acb6098a5c4919aa462c627e442545e9cb5e78de8b49e971c9a8af3c58"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/guides/local-agent-mcp.md",
+      "contentHash": "c076bfbe0304e84d0c3c19b61f0475ccfb96049d43d5c58037cbe3ca5cf1c91b",
+      "literalHash": "276f28e585f393b3ae92f4fd427fabc1c67f09c5b4842ce3256ff1ccb7420f62",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_aa4b1af22a2da3db069a71f6 in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/guides/local-agent-mcp.md",
+          "sha256": "27ea7f8c2772e44aa10d6ae56bb26508dadf212b9153e43f39a1030ec5f69055"
+        },
+        {
+          "path": "website-docs/fr/guides/local-agent-mcp.md",
+          "sha256": "42c8c7fa7ce5265487ae11f4bad166afea5eabe3af29dde812c107d95eac1c5f"
+        },
+        {
+          "path": "website-docs/de/guides/local-agent-mcp.md",
+          "sha256": "2964221f66ca1908ffcc7319ed407a71804d48e0fc6877f618483401882da51c"
+        },
+        {
+          "path": "website-docs/it/guides/local-agent-mcp.md",
+          "sha256": "71717bcc843e9d54a0c066a3d13f8360b433a04cc38a605a09425bf3b5f97d10"
+        },
+        {
+          "path": "website-docs/es/guides/local-agent-mcp.md",
+          "sha256": "7d2e15acb6098a5c4919aa462c627e442545e9cb5e78de8b49e971c9a8af3c58"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/guides/local-agent-mcp.md",
+      "contentHash": "c076bfbe0304e84d0c3c19b61f0475ccfb96049d43d5c58037cbe3ca5cf1c91b",
+      "literalHash": "e4d85f75e1df621c5ac43ba7327cc4fe61342dedc00f7bc8a78cf82f6595818f",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_aa4b1af22a2da3db069a71f6 in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/guides/local-agent-mcp.md",
+          "sha256": "27ea7f8c2772e44aa10d6ae56bb26508dadf212b9153e43f39a1030ec5f69055"
+        },
+        {
+          "path": "website-docs/fr/guides/local-agent-mcp.md",
+          "sha256": "42c8c7fa7ce5265487ae11f4bad166afea5eabe3af29dde812c107d95eac1c5f"
+        },
+        {
+          "path": "website-docs/de/guides/local-agent-mcp.md",
+          "sha256": "2964221f66ca1908ffcc7319ed407a71804d48e0fc6877f618483401882da51c"
+        },
+        {
+          "path": "website-docs/it/guides/local-agent-mcp.md",
+          "sha256": "71717bcc843e9d54a0c066a3d13f8360b433a04cc38a605a09425bf3b5f97d10"
+        },
+        {
+          "path": "website-docs/es/guides/local-agent-mcp.md",
+          "sha256": "7d2e15acb6098a5c4919aa462c627e442545e9cb5e78de8b49e971c9a8af3c58"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/guides/local-agent-mcp.md",
+      "contentHash": "c076bfbe0304e84d0c3c19b61f0475ccfb96049d43d5c58037cbe3ca5cf1c91b",
+      "literalHash": "abfb9c715ea180b76e8b489d9a859c0fc1e1cda297449e02bde7579f0b4657d9",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_aa4b1af22a2da3db069a71f6 in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/guides/local-agent-mcp.md",
+          "sha256": "27ea7f8c2772e44aa10d6ae56bb26508dadf212b9153e43f39a1030ec5f69055"
+        },
+        {
+          "path": "website-docs/fr/guides/local-agent-mcp.md",
+          "sha256": "42c8c7fa7ce5265487ae11f4bad166afea5eabe3af29dde812c107d95eac1c5f"
+        },
+        {
+          "path": "website-docs/de/guides/local-agent-mcp.md",
+          "sha256": "2964221f66ca1908ffcc7319ed407a71804d48e0fc6877f618483401882da51c"
+        },
+        {
+          "path": "website-docs/it/guides/local-agent-mcp.md",
+          "sha256": "71717bcc843e9d54a0c066a3d13f8360b433a04cc38a605a09425bf3b5f97d10"
+        },
+        {
+          "path": "website-docs/es/guides/local-agent-mcp.md",
+          "sha256": "7d2e15acb6098a5c4919aa462c627e442545e9cb5e78de8b49e971c9a8af3c58"
+        }
+      ]
+    },
+    {
       "file": "website-docs/guides/open-world-first-game.md",
       "contentHash": "1d7d569a7dbe4c3513ec4b63b63be6771f2cec1e0116e7ec8cd5a05739ed6377",
       "literalHash": "b46796b1c51418ff68150b0bc047d85a1bb2a65d9c8dfbb2517164404c9ddbc9",
@@ -129276,6 +129412,10 @@
           "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
+        },
+        {
           "path": "website-docs/getting-started/model-config.md",
           "sha256": "1c6d76f9697b9339fb399f11514f5cc2747f304afa15dbe1b4db61adda2efe59"
         },
@@ -129298,10 +129438,6 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
-        },
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129318,6 +129454,10 @@
           "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
+        },
+        {
           "path": "website-docs/getting-started/model-config.md",
           "sha256": "1c6d76f9697b9339fb399f11514f5cc2747f304afa15dbe1b4db61adda2efe59"
         },
@@ -129340,10 +129480,6 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
-        },
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129360,6 +129496,10 @@
           "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
+        },
+        {
           "path": "website-docs/getting-started/model-config.md",
           "sha256": "1c6d76f9697b9339fb399f11514f5cc2747f304afa15dbe1b4db61adda2efe59"
         },
@@ -129382,10 +129522,6 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
-        },
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129402,6 +129538,10 @@
           "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
+        },
+        {
           "path": "website-docs/getting-started/model-config.md",
           "sha256": "1c6d76f9697b9339fb399f11514f5cc2747f304afa15dbe1b4db61adda2efe59"
         },
@@ -129424,10 +129564,6 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
-        },
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129444,6 +129580,10 @@
           "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
+        },
+        {
           "path": "website-docs/getting-started/model-config.md",
           "sha256": "1c6d76f9697b9339fb399f11514f5cc2747f304afa15dbe1b4db61adda2efe59"
         },
@@ -129466,10 +129606,6 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
-        },
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
@@ -129486,6 +129622,10 @@
           "sha256": "a27e41f5281caf48061a06a5c160e4c5130657c4cac6259caf4897f2394e6cd9"
         },
         {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
+        },
+        {
           "path": "website-docs/getting-started/model-config.md",
           "sha256": "1c6d76f9697b9339fb399f11514f5cc2747f304afa15dbe1b4db61adda2efe59"
         },
@@ -129508,16 +129648,12 @@
         {
           "path": "website-docs/es/getting-started/model-config.md",
           "sha256": "ed24852775f4f61a4d6fa2c35be547f44a7b08cff31bd51ac1db849a178abf93"
-        },
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "d5398ac21ab21d08aef704223536feec9ee945eba5576024f101b8e7a08f08fc"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "0fd96c2fbbc9fdfce5e6c077a0c360c2e9462164a990e7a61796c4d7e8e8be87",
       "count": 1,
       "category": "canonical-source",
@@ -129529,33 +129665,33 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "a4fe9e5e994e2dda9a4c64a2adb002b35125238a4600a5c6b6e9f5ea9987056e",
       "count": 1,
       "category": "canonical-source",
-      "reason": "This exact Chinese knowledge-base line belongs to /source_a926dec6f2ab2a3506e9587e in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_183ed5acaf8b54a4d1825911 in the master table. Its full paragraph and five generated translations were reviewed together.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -129563,33 +129699,33 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "f3dd5c98d60f2e8fe93e39c09f149a8c1be0b48d9bdbac16344675229d5e8a1f",
       "count": 1,
       "category": "canonical-source",
-      "reason": "This exact Chinese knowledge-base line belongs to /source_a926dec6f2ab2a3506e9587e in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_183ed5acaf8b54a4d1825911 in the master table. Its full paragraph and five generated translations were reviewed together.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -129597,33 +129733,33 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "367785e1a5af494eda6e0c320421809e2ec97715a38fed493de604d8ade6d33b",
       "count": 1,
       "category": "canonical-source",
-      "reason": "This exact Chinese knowledge-base line belongs to /source_a926dec6f2ab2a3506e9587e in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_183ed5acaf8b54a4d1825911 in the master table. Its full paragraph and five generated translations were reviewed together.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -129631,33 +129767,33 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/changelog.md",
-      "contentHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "literalHash": "249f57c4efa90f9d44e1ee2f00d17b501860ab92da73a88ba570cb7ce57105dd",
       "count": 1,
       "category": "canonical-source",
-      "reason": "This exact Chinese knowledge-base line belongs to /source_a926dec6f2ab2a3506e9587e in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_183ed5acaf8b54a4d1825911 in the master table. Its full paragraph and five generated translations were reviewed together.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -129665,29 +129801,63 @@
         },
         {
           "path": "website-docs/en/updates/changelog.md",
-          "sha256": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
         },
         {
           "path": "website-docs/fr/updates/changelog.md",
-          "sha256": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
         },
         {
           "path": "website-docs/de/updates/changelog.md",
-          "sha256": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
         },
         {
           "path": "website-docs/it/updates/changelog.md",
-          "sha256": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
         },
         {
           "path": "website-docs/es/updates/changelog.md",
-          "sha256": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/changelog.md",
+      "contentHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
+      "literalHash": "f6e289f666c89ccf8e3f2c75c89d9916c4ac15af824799cf0cac80e69e04cf8e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_183ed5acaf8b54a4d1825911 in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/changelog.md",
+          "sha256": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
+        },
+        {
+          "path": "website-docs/fr/updates/changelog.md",
+          "sha256": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
+        },
+        {
+          "path": "website-docs/de/updates/changelog.md",
+          "sha256": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
+        },
+        {
+          "path": "website-docs/it/updates/changelog.md",
+          "sha256": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
+        },
+        {
+          "path": "website-docs/es/updates/changelog.md",
+          "sha256": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
         }
       ]
     },
     {
       "file": "website-docs/updates/compatibility.md",
-      "contentHash": "ffa07863c13045a837773c80a785e95c7456b77612194e63594b42f0eba86c4c",
+      "contentHash": "74feae013090fb4bfd0a9789825166202a52699cf16f05fa273bd570ae35b41c",
       "literalHash": "a96927f007571e95a9d2ca4b50cd8c6ed00ce0606c70800c8b4df36efa4fbeae",
       "count": 1,
       "category": "canonical-source",
@@ -129699,33 +129869,33 @@
         },
         {
           "path": "website-docs/en/updates/compatibility.md",
-          "sha256": "a56f065d82b8f811c3608ddf070279b888f4619fe4390c6b2524627883004af2"
+          "sha256": "cdb69319fd1a679f2d8d3730913e1afdf2442cbc2c4649b5e8f164596c432d09"
         },
         {
           "path": "website-docs/fr/updates/compatibility.md",
-          "sha256": "b24154ae07a538e087c5994c2d2212b7a130cbfd22e006af4a9cf5623cca7cb9"
+          "sha256": "1b2b734086e61b5066c66ef92a01bb16632b7650260802e47c1ab8b66caeb725"
         },
         {
           "path": "website-docs/de/updates/compatibility.md",
-          "sha256": "ad5310c8ad3d6cc2f5e620ddc2d3530e46cb2ec2b39fe4f5ec34dd421c5ffa3f"
+          "sha256": "f2993517f9fee8c33534f1eb8c8f5a0244b330761584f807c03b4bb859337793"
         },
         {
           "path": "website-docs/it/updates/compatibility.md",
-          "sha256": "32ba04f9fcd48f975f1bbd2d6f84e6df0e5ee2c9f74b97b2c477c1d61682e113"
+          "sha256": "73ad65d19331c95b964a9a84bc3acf2525be5be50960855c2ee0e38797477471"
         },
         {
           "path": "website-docs/es/updates/compatibility.md",
-          "sha256": "1504996c38a30b786b2416d17bd231de92234a1937ebb5c5aed3fe365d3bc61e"
+          "sha256": "ecb7d14f88c71c98476dcaf92a13c7274bfc0247a009170aab91f98fd4cbfc8f"
         }
       ]
     },
     {
       "file": "website-docs/updates/compatibility.md",
-      "contentHash": "ffa07863c13045a837773c80a785e95c7456b77612194e63594b42f0eba86c4c",
-      "literalHash": "bf502a32ccf5aff128e8915fa32620164a0283cdae7f8d6308c6bb39186faa27",
+      "contentHash": "74feae013090fb4bfd0a9789825166202a52699cf16f05fa273bd570ae35b41c",
+      "literalHash": "bceb6441de7ccbc67e23d5e7ba75fa1c23e5013d40cb80ba67f02144ca893458",
       "count": 1,
       "category": "canonical-source",
-      "reason": "This exact Chinese knowledge-base line belongs to /source_bf502a32ccf5aff128e8915f in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_bceb6441de7ccbc67e23d5e7 in the master table. Its full paragraph and five generated translations were reviewed together.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -129733,29 +129903,29 @@
         },
         {
           "path": "website-docs/en/updates/compatibility.md",
-          "sha256": "a56f065d82b8f811c3608ddf070279b888f4619fe4390c6b2524627883004af2"
+          "sha256": "cdb69319fd1a679f2d8d3730913e1afdf2442cbc2c4649b5e8f164596c432d09"
         },
         {
           "path": "website-docs/fr/updates/compatibility.md",
-          "sha256": "b24154ae07a538e087c5994c2d2212b7a130cbfd22e006af4a9cf5623cca7cb9"
+          "sha256": "1b2b734086e61b5066c66ef92a01bb16632b7650260802e47c1ab8b66caeb725"
         },
         {
           "path": "website-docs/de/updates/compatibility.md",
-          "sha256": "ad5310c8ad3d6cc2f5e620ddc2d3530e46cb2ec2b39fe4f5ec34dd421c5ffa3f"
+          "sha256": "f2993517f9fee8c33534f1eb8c8f5a0244b330761584f807c03b4bb859337793"
         },
         {
           "path": "website-docs/it/updates/compatibility.md",
-          "sha256": "32ba04f9fcd48f975f1bbd2d6f84e6df0e5ee2c9f74b97b2c477c1d61682e113"
+          "sha256": "73ad65d19331c95b964a9a84bc3acf2525be5be50960855c2ee0e38797477471"
         },
         {
           "path": "website-docs/es/updates/compatibility.md",
-          "sha256": "1504996c38a30b786b2416d17bd231de92234a1937ebb5c5aed3fe365d3bc61e"
+          "sha256": "ecb7d14f88c71c98476dcaf92a13c7274bfc0247a009170aab91f98fd4cbfc8f"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "82a1654f37fc3701f375f09da0c44cc1699692d151a678b6eb1b6992f9a2a56f",
       "count": 1,
       "category": "canonical-source",
@@ -129767,33 +129937,33 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
-      "literalHash": "a4dcb19a26fba390629ff650ae60d00b35c694338e2f366d42795b55ae2cd87a",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
+      "literalHash": "24d6611aec4505ebc3789c97b1c7704e06973bdb0d2f45860df4d4c90c0b303b",
       "count": 1,
       "category": "canonical-source",
-      "reason": "This exact Chinese knowledge-base line belongs to /source_a4dcb19a26fba390629ff650 in the master table. Its full paragraph and five generated translations were reviewed together.",
+      "reason": "This exact Chinese knowledge-base line belongs to /source_24d6611aec4505ebc3789c97 in the master table. Its full paragraph and five generated translations were reviewed together.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -129801,29 +129971,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "b6db55389163e8480527ed0732ef9950e402a74e504ec1294384e494111ed095",
       "count": 1,
       "category": "canonical-source",
@@ -129835,29 +130005,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "contentHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "literalHash": "d4117b760d592afe88189f732977196b577034e6cd223a0ceff12afab9811277",
       "count": 1,
       "category": "canonical-source",
@@ -129869,23 +130039,23 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+          "sha256": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+          "sha256": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+          "sha256": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+          "sha256": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+          "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
         }
       ]
     }

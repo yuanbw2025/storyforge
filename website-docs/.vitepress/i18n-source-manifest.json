@@ -1,7 +1,7 @@
 {
   "schema": "storyforge.i18n.documents.v1",
   "generatorHash": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b",
-  "resourceHash": "d5fd2dfb2d61970c5a6f224285abbe86f6635a251438d5495ce51b78ac3a8d8f",
+  "resourceHash": "fc9cb5fa90cbd2d24a4d580344f2680e861c548c0c845e77fb71e78959ece406",
   "locales": [
     "zh-CN",
     "en",
@@ -15317,7 +15317,7 @@
     },
     {
       "source": "website-docs/guides/local-agent-mcp.md",
-      "sourceHash": "0bcbf7df5da9e08635a5cad33b59a9c62072f41bbcff02058939a6e4c9c1750a",
+      "sourceHash": "c076bfbe0304e84d0c3c19b61f0475ccfb96049d43d5c58037cbe3ca5cf1c91b",
       "historicalOriginal": false,
       "bindings": [
         {
@@ -15652,7 +15652,27 @@
         },
         {
           "start": 4593,
-          "end": 4605,
+          "end": 4609,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_3e6243010ead69620edb9073"
+            ]
+          ]
+        },
+        {
+          "start": 4611,
+          "end": 4981,
+          "references": [
+            [
+              "domain:project-source",
+              "/source_aa4b1af22a2da3db069a71f6"
+            ]
+          ]
+        },
+        {
+          "start": 4983,
+          "end": 4995,
           "references": [
             [
               "domain:project-source",
@@ -15661,8 +15681,8 @@
           ]
         },
         {
-          "start": 4607,
-          "end": 5103,
+          "start": 4997,
+          "end": 5493,
           "references": [
             [
               "domain:project-source",
@@ -15671,8 +15691,8 @@
           ]
         },
         {
-          "start": 5105,
-          "end": 5170,
+          "start": 5495,
+          "end": 5560,
           "references": [
             [
               "domain:project-source",
@@ -48349,7 +48369,7 @@
     },
     {
       "source": "website-docs/updates/changelog.md",
-      "sourceHash": "c638ac3bfafa10ad26873e1ea2ee6582eb456bc4cb9c5c6dd201bbab3f5ff3fe",
+      "sourceHash": "82d1a04610cb2023ea4af3cd2a2e8eecabd81dc71d38fc34e1e4d51c88452719",
       "historicalOriginal": false,
       "bindings": [
         {
@@ -48374,17 +48394,17 @@
         },
         {
           "start": 41,
-          "end": 557,
+          "end": 641,
           "references": [
             [
               "domain:project-source",
-              "/source_a926dec6f2ab2a3506e9587e"
+              "/source_183ed5acaf8b54a4d1825911"
             ]
           ]
         },
         {
-          "start": 559,
-          "end": 588,
+          "start": 643,
+          "end": 672,
           "references": [
             [
               "domain:project-source",
@@ -48393,8 +48413,8 @@
           ]
         },
         {
-          "start": 590,
-          "end": 1271,
+          "start": 674,
+          "end": 1355,
           "references": [
             [
               "domain:project-source",
@@ -48403,8 +48423,8 @@
           ]
         },
         {
-          "start": 1273,
-          "end": 1305,
+          "start": 1357,
+          "end": 1389,
           "references": [
             [
               "domain:project-source",
@@ -48413,8 +48433,8 @@
           ]
         },
         {
-          "start": 1307,
-          "end": 1848,
+          "start": 1391,
+          "end": 1932,
           "references": [
             [
               "domain:project-source",
@@ -48423,8 +48443,8 @@
           ]
         },
         {
-          "start": 1850,
-          "end": 1881,
+          "start": 1934,
+          "end": 1965,
           "references": [
             [
               "domain:project-source",
@@ -48433,8 +48453,8 @@
           ]
         },
         {
-          "start": 1883,
-          "end": 2057,
+          "start": 1967,
+          "end": 2141,
           "references": [
             [
               "domain:project-source",
@@ -48443,8 +48463,8 @@
           ]
         },
         {
-          "start": 2059,
-          "end": 2088,
+          "start": 2143,
+          "end": 2172,
           "references": [
             [
               "domain:project-source",
@@ -48453,8 +48473,8 @@
           ]
         },
         {
-          "start": 2090,
-          "end": 2582,
+          "start": 2174,
+          "end": 2666,
           "references": [
             [
               "domain:project-source",
@@ -48463,8 +48483,8 @@
           ]
         },
         {
-          "start": 2584,
-          "end": 2621,
+          "start": 2668,
+          "end": 2705,
           "references": [
             [
               "domain:project-source",
@@ -48473,8 +48493,8 @@
           ]
         },
         {
-          "start": 2623,
-          "end": 2647,
+          "start": 2707,
+          "end": 2731,
           "references": [
             [
               "domain:project-source",
@@ -48483,8 +48503,8 @@
           ]
         },
         {
-          "start": 2649,
-          "end": 2823,
+          "start": 2733,
+          "end": 2907,
           "references": [
             [
               "domain:project-source",
@@ -48493,8 +48513,8 @@
           ]
         },
         {
-          "start": 2825,
-          "end": 2857,
+          "start": 2909,
+          "end": 2941,
           "references": [
             [
               "domain:project-source",
@@ -48503,8 +48523,8 @@
           ]
         },
         {
-          "start": 2859,
-          "end": 3546,
+          "start": 2943,
+          "end": 3630,
           "references": [
             [
               "domain:project-source",
@@ -48513,8 +48533,8 @@
           ]
         },
         {
-          "start": 3548,
-          "end": 3632,
+          "start": 3632,
+          "end": 3716,
           "references": [
             [
               "domain:project-source",
@@ -48523,8 +48543,8 @@
           ]
         },
         {
-          "start": 3634,
-          "end": 3661,
+          "start": 3718,
+          "end": 3745,
           "references": [
             [
               "domain:project-source",
@@ -48533,8 +48553,8 @@
           ]
         },
         {
-          "start": 3663,
-          "end": 3839,
+          "start": 3747,
+          "end": 3923,
           "references": [
             [
               "domain:project-source",
@@ -48543,8 +48563,8 @@
           ]
         },
         {
-          "start": 3841,
-          "end": 3963,
+          "start": 3925,
+          "end": 4047,
           "references": [
             [
               "domain:project-source",
@@ -48553,8 +48573,8 @@
           ]
         },
         {
-          "start": 3966,
-          "end": 3994,
+          "start": 4050,
+          "end": 4078,
           "references": [
             [
               "domain:project-source",
@@ -48563,8 +48583,8 @@
           ]
         },
         {
-          "start": 3996,
-          "end": 4165,
+          "start": 4080,
+          "end": 4249,
           "references": [
             [
               "domain:project-source",
@@ -48573,8 +48593,8 @@
           ]
         },
         {
-          "start": 4167,
-          "end": 4323,
+          "start": 4251,
+          "end": 4407,
           "references": [
             [
               "domain:project-source",
@@ -48583,8 +48603,8 @@
           ]
         },
         {
-          "start": 4326,
-          "end": 4356,
+          "start": 4410,
+          "end": 4440,
           "references": [
             [
               "domain:project-source",
@@ -48593,8 +48613,8 @@
           ]
         },
         {
-          "start": 4358,
-          "end": 4507,
+          "start": 4442,
+          "end": 4591,
           "references": [
             [
               "domain:project-source",
@@ -48603,8 +48623,8 @@
           ]
         },
         {
-          "start": 4509,
-          "end": 4684,
+          "start": 4593,
+          "end": 4768,
           "references": [
             [
               "domain:project-source",
@@ -48613,8 +48633,8 @@
           ]
         },
         {
-          "start": 4687,
-          "end": 4716,
+          "start": 4771,
+          "end": 4800,
           "references": [
             [
               "domain:project-source",
@@ -48623,8 +48643,8 @@
           ]
         },
         {
-          "start": 4718,
-          "end": 4854,
+          "start": 4802,
+          "end": 4938,
           "references": [
             [
               "domain:project-source",
@@ -48633,8 +48653,8 @@
           ]
         },
         {
-          "start": 4856,
-          "end": 5002,
+          "start": 4940,
+          "end": 5086,
           "references": [
             [
               "domain:project-source",
@@ -48643,8 +48663,8 @@
           ]
         },
         {
-          "start": 5004,
-          "end": 5068,
+          "start": 5088,
+          "end": 5152,
           "references": [
             [
               "domain:project-source",
@@ -48653,8 +48673,8 @@
           ]
         },
         {
-          "start": 5071,
-          "end": 5094,
+          "start": 5155,
+          "end": 5178,
           "references": [
             [
               "domain:project-source",
@@ -48663,8 +48683,8 @@
           ]
         },
         {
-          "start": 5096,
-          "end": 5242,
+          "start": 5180,
+          "end": 5326,
           "references": [
             [
               "domain:project-source",
@@ -48673,8 +48693,8 @@
           ]
         },
         {
-          "start": 5244,
-          "end": 5395,
+          "start": 5328,
+          "end": 5479,
           "references": [
             [
               "domain:project-source",
@@ -48683,8 +48703,8 @@
           ]
         },
         {
-          "start": 5398,
-          "end": 5426,
+          "start": 5482,
+          "end": 5510,
           "references": [
             [
               "domain:project-source",
@@ -48693,8 +48713,8 @@
           ]
         },
         {
-          "start": 5428,
-          "end": 5748,
+          "start": 5512,
+          "end": 5832,
           "references": [
             [
               "domain:project-source",
@@ -48703,8 +48723,8 @@
           ]
         },
         {
-          "start": 5750,
-          "end": 5878,
+          "start": 5834,
+          "end": 5962,
           "references": [
             [
               "domain:project-source",
@@ -48713,8 +48733,8 @@
           ]
         },
         {
-          "start": 5880,
-          "end": 5895,
+          "start": 5964,
+          "end": 5979,
           "references": [
             [
               "domain:project-source",
@@ -48723,8 +48743,8 @@
           ]
         },
         {
-          "start": 5897,
-          "end": 6122,
+          "start": 5981,
+          "end": 6206,
           "references": [
             [
               "domain:project-source",
@@ -48733,8 +48753,8 @@
           ]
         },
         {
-          "start": 6125,
-          "end": 6147,
+          "start": 6209,
+          "end": 6231,
           "references": [
             [
               "domain:project-source",
@@ -48743,8 +48763,8 @@
           ]
         },
         {
-          "start": 6149,
-          "end": 6785,
+          "start": 6233,
+          "end": 6869,
           "references": [
             [
               "domain:project-source",
@@ -48753,8 +48773,8 @@
           ]
         },
         {
-          "start": 6787,
-          "end": 6960,
+          "start": 6871,
+          "end": 7044,
           "references": [
             [
               "domain:project-source",
@@ -48763,8 +48783,8 @@
           ]
         },
         {
-          "start": 6963,
-          "end": 6990,
+          "start": 7047,
+          "end": 7074,
           "references": [
             [
               "domain:project-source",
@@ -48773,8 +48793,8 @@
           ]
         },
         {
-          "start": 6992,
-          "end": 8499,
+          "start": 7076,
+          "end": 8583,
           "references": [
             [
               "domain:project-source",
@@ -48783,8 +48803,8 @@
           ]
         },
         {
-          "start": 8501,
-          "end": 8679,
+          "start": 8585,
+          "end": 8763,
           "references": [
             [
               "domain:project-source",
@@ -48793,8 +48813,8 @@
           ]
         },
         {
-          "start": 8682,
-          "end": 8709,
+          "start": 8766,
+          "end": 8793,
           "references": [
             [
               "domain:project-source",
@@ -48803,8 +48823,8 @@
           ]
         },
         {
-          "start": 8711,
-          "end": 9117,
+          "start": 8795,
+          "end": 9201,
           "references": [
             [
               "domain:project-source",
@@ -48813,8 +48833,8 @@
           ]
         },
         {
-          "start": 9119,
-          "end": 9161,
+          "start": 9203,
+          "end": 9245,
           "references": [
             [
               "domain:project-source",
@@ -48823,8 +48843,8 @@
           ]
         },
         {
-          "start": 9163,
-          "end": 9973,
+          "start": 9247,
+          "end": 10057,
           "references": [
             [
               "domain:project-source",
@@ -48833,8 +48853,8 @@
           ]
         },
         {
-          "start": 9975,
-          "end": 10151,
+          "start": 10059,
+          "end": 10235,
           "references": [
             [
               "domain:project-source",
@@ -48843,8 +48863,8 @@
           ]
         },
         {
-          "start": 10154,
-          "end": 10182,
+          "start": 10238,
+          "end": 10266,
           "references": [
             [
               "domain:project-source",
@@ -48853,8 +48873,8 @@
           ]
         },
         {
-          "start": 10184,
-          "end": 10595,
+          "start": 10268,
+          "end": 10679,
           "references": [
             [
               "domain:project-source",
@@ -48863,8 +48883,8 @@
           ]
         },
         {
-          "start": 10597,
-          "end": 10790,
+          "start": 10681,
+          "end": 10874,
           "references": [
             [
               "domain:project-source",
@@ -48873,8 +48893,8 @@
           ]
         },
         {
-          "start": 10792,
-          "end": 10822,
+          "start": 10876,
+          "end": 10906,
           "references": [
             [
               "domain:project-source",
@@ -48883,8 +48903,8 @@
           ]
         },
         {
-          "start": 10824,
-          "end": 12715,
+          "start": 10908,
+          "end": 12799,
           "references": [
             [
               "domain:project-source",
@@ -48893,8 +48913,8 @@
           ]
         },
         {
-          "start": 12717,
-          "end": 12930,
+          "start": 12801,
+          "end": 13014,
           "references": [
             [
               "domain:project-source",
@@ -48903,8 +48923,8 @@
           ]
         },
         {
-          "start": 12932,
-          "end": 12962,
+          "start": 13016,
+          "end": 13046,
           "references": [
             [
               "domain:project-source",
@@ -48913,8 +48933,8 @@
           ]
         },
         {
-          "start": 12964,
-          "end": 13816,
+          "start": 13048,
+          "end": 13900,
           "references": [
             [
               "domain:project-source",
@@ -48923,8 +48943,8 @@
           ]
         },
         {
-          "start": 13818,
-          "end": 13932,
+          "start": 13902,
+          "end": 14016,
           "references": [
             [
               "domain:project-source",
@@ -48933,8 +48953,8 @@
           ]
         },
         {
-          "start": 13934,
-          "end": 13962,
+          "start": 14018,
+          "end": 14046,
           "references": [
             [
               "domain:project-source",
@@ -48943,8 +48963,8 @@
           ]
         },
         {
-          "start": 13964,
-          "end": 15005,
+          "start": 14048,
+          "end": 15089,
           "references": [
             [
               "domain:project-source",
@@ -48953,8 +48973,8 @@
           ]
         },
         {
-          "start": 15007,
-          "end": 15152,
+          "start": 15091,
+          "end": 15236,
           "references": [
             [
               "domain:project-source",
@@ -48963,8 +48983,8 @@
           ]
         },
         {
-          "start": 15154,
-          "end": 15176,
+          "start": 15238,
+          "end": 15260,
           "references": [
             [
               "domain:project-source",
@@ -48973,8 +48993,8 @@
           ]
         },
         {
-          "start": 15178,
-          "end": 15341,
+          "start": 15262,
+          "end": 15425,
           "references": [
             [
               "domain:project-source",
@@ -48983,8 +49003,8 @@
           ]
         },
         {
-          "start": 15343,
-          "end": 15369,
+          "start": 15427,
+          "end": 15453,
           "references": [
             [
               "domain:project-source",
@@ -48993,8 +49013,8 @@
           ]
         },
         {
-          "start": 15371,
-          "end": 15703,
+          "start": 15455,
+          "end": 15787,
           "references": [
             [
               "domain:project-source",
@@ -49003,8 +49023,8 @@
           ]
         },
         {
-          "start": 15705,
-          "end": 15735,
+          "start": 15789,
+          "end": 15819,
           "references": [
             [
               "domain:project-source",
@@ -49013,8 +49033,8 @@
           ]
         },
         {
-          "start": 15737,
-          "end": 16945,
+          "start": 15821,
+          "end": 17029,
           "references": [
             [
               "domain:project-source",
@@ -49023,8 +49043,8 @@
           ]
         },
         {
-          "start": 16947,
-          "end": 17029,
+          "start": 17031,
+          "end": 17113,
           "references": [
             [
               "domain:project-source",
@@ -49033,8 +49053,8 @@
           ]
         },
         {
-          "start": 17031,
-          "end": 17060,
+          "start": 17115,
+          "end": 17144,
           "references": [
             [
               "domain:project-source",
@@ -49043,8 +49063,8 @@
           ]
         },
         {
-          "start": 17062,
-          "end": 17545,
+          "start": 17146,
+          "end": 17629,
           "references": [
             [
               "domain:project-source",
@@ -49053,8 +49073,8 @@
           ]
         },
         {
-          "start": 17547,
-          "end": 17569,
+          "start": 17631,
+          "end": 17653,
           "references": [
             [
               "domain:project-source",
@@ -49063,8 +49083,8 @@
           ]
         },
         {
-          "start": 17571,
-          "end": 17704,
+          "start": 17655,
+          "end": 17788,
           "references": [
             [
               "domain:project-source",
@@ -49073,8 +49093,8 @@
           ]
         },
         {
-          "start": 17706,
-          "end": 17738,
+          "start": 17790,
+          "end": 17822,
           "references": [
             [
               "domain:project-source",
@@ -49083,8 +49103,8 @@
           ]
         },
         {
-          "start": 17740,
-          "end": 18222,
+          "start": 17824,
+          "end": 18306,
           "references": [
             [
               "domain:project-source",
@@ -49093,8 +49113,8 @@
           ]
         },
         {
-          "start": 18224,
-          "end": 18256,
+          "start": 18308,
+          "end": 18340,
           "references": [
             [
               "domain:project-source",
@@ -49103,8 +49123,8 @@
           ]
         },
         {
-          "start": 18258,
-          "end": 19209,
+          "start": 18342,
+          "end": 19293,
           "references": [
             [
               "domain:project-source",
@@ -49113,8 +49133,8 @@
           ]
         },
         {
-          "start": 19211,
-          "end": 19267,
+          "start": 19295,
+          "end": 19351,
           "references": [
             [
               "domain:project-source",
@@ -49123,8 +49143,8 @@
           ]
         },
         {
-          "start": 19273,
-          "end": 19303,
+          "start": 19357,
+          "end": 19387,
           "references": [
             [
               "domain:project-source",
@@ -49133,8 +49153,8 @@
           ]
         },
         {
-          "start": 19305,
-          "end": 19476,
+          "start": 19389,
+          "end": 19560,
           "references": [
             [
               "domain:project-source",
@@ -49143,8 +49163,8 @@
           ]
         },
         {
-          "start": 19478,
-          "end": 19750,
+          "start": 19562,
+          "end": 19834,
           "references": [
             [
               "domain:project-source",
@@ -49153,8 +49173,8 @@
           ]
         },
         {
-          "start": 19752,
-          "end": 19781,
+          "start": 19836,
+          "end": 19865,
           "references": [
             [
               "domain:project-source",
@@ -49163,8 +49183,8 @@
           ]
         },
         {
-          "start": 19783,
-          "end": 19953,
+          "start": 19867,
+          "end": 20037,
           "references": [
             [
               "domain:project-source",
@@ -49173,8 +49193,8 @@
           ]
         },
         {
-          "start": 19955,
-          "end": 20271,
+          "start": 20039,
+          "end": 20355,
           "references": [
             [
               "domain:project-source",
@@ -49183,8 +49203,8 @@
           ]
         },
         {
-          "start": 20273,
-          "end": 20301,
+          "start": 20357,
+          "end": 20385,
           "references": [
             [
               "domain:project-source",
@@ -49193,8 +49213,8 @@
           ]
         },
         {
-          "start": 20303,
-          "end": 20692,
+          "start": 20387,
+          "end": 20776,
           "references": [
             [
               "domain:project-source",
@@ -49203,8 +49223,8 @@
           ]
         },
         {
-          "start": 20694,
-          "end": 20721,
+          "start": 20778,
+          "end": 20805,
           "references": [
             [
               "domain:project-source",
@@ -49213,8 +49233,8 @@
           ]
         },
         {
-          "start": 20723,
-          "end": 21308,
+          "start": 20807,
+          "end": 21392,
           "references": [
             [
               "domain:project-source",
@@ -49223,8 +49243,8 @@
           ]
         },
         {
-          "start": 21311,
-          "end": 21376,
+          "start": 21395,
+          "end": 21460,
           "references": [
             [
               "domain:project-source",
@@ -49233,8 +49253,8 @@
           ]
         },
         {
-          "start": 21380,
-          "end": 21409,
+          "start": 21464,
+          "end": 21493,
           "references": [
             [
               "domain:project-source",
@@ -49243,8 +49263,8 @@
           ]
         },
         {
-          "start": 21411,
-          "end": 22444,
+          "start": 21495,
+          "end": 22528,
           "references": [
             [
               "domain:project-source",
@@ -49253,8 +49273,8 @@
           ]
         },
         {
-          "start": 22446,
-          "end": 22473,
+          "start": 22530,
+          "end": 22557,
           "references": [
             [
               "domain:project-source",
@@ -49263,8 +49283,8 @@
           ]
         },
         {
-          "start": 22475,
-          "end": 22692,
+          "start": 22559,
+          "end": 22776,
           "references": [
             [
               "domain:project-source",
@@ -49273,8 +49293,8 @@
           ]
         },
         {
-          "start": 22694,
-          "end": 22727,
+          "start": 22778,
+          "end": 22811,
           "references": [
             [
               "domain:project-source",
@@ -49283,8 +49303,8 @@
           ]
         },
         {
-          "start": 22729,
-          "end": 22756,
+          "start": 22813,
+          "end": 22840,
           "references": [
             [
               "domain:project-source",
@@ -49293,8 +49313,8 @@
           ]
         },
         {
-          "start": 22758,
-          "end": 23010,
+          "start": 22842,
+          "end": 23094,
           "references": [
             [
               "domain:project-source",
@@ -49303,8 +49323,8 @@
           ]
         },
         {
-          "start": 23012,
-          "end": 23040,
+          "start": 23096,
+          "end": 23124,
           "references": [
             [
               "domain:project-source",
@@ -49313,8 +49333,8 @@
           ]
         },
         {
-          "start": 23042,
-          "end": 23325,
+          "start": 23126,
+          "end": 23409,
           "references": [
             [
               "domain:project-source",
@@ -49323,8 +49343,8 @@
           ]
         },
         {
-          "start": 23327,
-          "end": 23351,
+          "start": 23411,
+          "end": 23435,
           "references": [
             [
               "domain:project-source",
@@ -49333,8 +49353,8 @@
           ]
         },
         {
-          "start": 23353,
-          "end": 23560,
+          "start": 23437,
+          "end": 23644,
           "references": [
             [
               "domain:project-source",
@@ -49343,8 +49363,8 @@
           ]
         },
         {
-          "start": 23562,
-          "end": 23588,
+          "start": 23646,
+          "end": 23672,
           "references": [
             [
               "domain:project-source",
@@ -49353,8 +49373,8 @@
           ]
         },
         {
-          "start": 23590,
-          "end": 23756,
+          "start": 23674,
+          "end": 23840,
           "references": [
             [
               "domain:project-source",
@@ -49363,8 +49383,8 @@
           ]
         },
         {
-          "start": 23758,
-          "end": 23786,
+          "start": 23842,
+          "end": 23870,
           "references": [
             [
               "domain:project-source",
@@ -49373,8 +49393,8 @@
           ]
         },
         {
-          "start": 23788,
-          "end": 24017,
+          "start": 23872,
+          "end": 24101,
           "references": [
             [
               "domain:project-source",
@@ -49383,8 +49403,8 @@
           ]
         },
         {
-          "start": 24019,
-          "end": 24048,
+          "start": 24103,
+          "end": 24132,
           "references": [
             [
               "domain:project-source",
@@ -49393,8 +49413,8 @@
           ]
         },
         {
-          "start": 24050,
-          "end": 24279,
+          "start": 24134,
+          "end": 24363,
           "references": [
             [
               "domain:project-source",
@@ -49403,8 +49423,8 @@
           ]
         },
         {
-          "start": 24281,
-          "end": 24311,
+          "start": 24365,
+          "end": 24395,
           "references": [
             [
               "domain:project-source",
@@ -49413,8 +49433,8 @@
           ]
         },
         {
-          "start": 24313,
-          "end": 24538,
+          "start": 24397,
+          "end": 24622,
           "references": [
             [
               "domain:project-source",
@@ -49423,8 +49443,8 @@
           ]
         },
         {
-          "start": 24540,
-          "end": 24779,
+          "start": 24624,
+          "end": 24863,
           "references": [
             [
               "domain:project-source",
@@ -49433,8 +49453,8 @@
           ]
         },
         {
-          "start": 24781,
-          "end": 24801,
+          "start": 24865,
+          "end": 24885,
           "references": [
             [
               "domain:project-source",
@@ -49443,8 +49463,8 @@
           ]
         },
         {
-          "start": 24803,
-          "end": 25024,
+          "start": 24887,
+          "end": 25108,
           "references": [
             [
               "domain:project-source",
@@ -49453,8 +49473,8 @@
           ]
         },
         {
-          "start": 25026,
-          "end": 25083,
+          "start": 25110,
+          "end": 25167,
           "references": [
             [
               "domain:project-source",
@@ -49463,8 +49483,8 @@
           ]
         },
         {
-          "start": 25085,
-          "end": 25116,
+          "start": 25169,
+          "end": 25200,
           "references": [
             [
               "domain:project-source",
@@ -49473,8 +49493,8 @@
           ]
         },
         {
-          "start": 25118,
-          "end": 25196,
+          "start": 25202,
+          "end": 25280,
           "references": [
             [
               "domain:project-source",
@@ -49483,8 +49503,8 @@
           ]
         },
         {
-          "start": 25198,
-          "end": 25599,
+          "start": 25282,
+          "end": 25683,
           "references": [
             [
               "domain:project-source",
@@ -49493,8 +49513,8 @@
           ]
         },
         {
-          "start": 25601,
-          "end": 25675,
+          "start": 25685,
+          "end": 25759,
           "references": [
             [
               "domain:project-source",
@@ -49503,8 +49523,8 @@
           ]
         },
         {
-          "start": 25677,
-          "end": 25706,
+          "start": 25761,
+          "end": 25790,
           "references": [
             [
               "domain:project-source",
@@ -49513,8 +49533,8 @@
           ]
         },
         {
-          "start": 25708,
-          "end": 25800,
+          "start": 25792,
+          "end": 25884,
           "references": [
             [
               "domain:project-source",
@@ -49523,8 +49543,8 @@
           ]
         },
         {
-          "start": 25802,
-          "end": 25981,
+          "start": 25886,
+          "end": 26065,
           "references": [
             [
               "domain:project-source",
@@ -49533,8 +49553,8 @@
           ]
         },
         {
-          "start": 25983,
-          "end": 26010,
+          "start": 26067,
+          "end": 26094,
           "references": [
             [
               "domain:project-source",
@@ -49543,8 +49563,8 @@
           ]
         },
         {
-          "start": 26012,
-          "end": 26181,
+          "start": 26096,
+          "end": 26265,
           "references": [
             [
               "domain:project-source",
@@ -49553,8 +49573,8 @@
           ]
         },
         {
-          "start": 26183,
-          "end": 26514,
+          "start": 26267,
+          "end": 26598,
           "references": [
             [
               "domain:project-source",
@@ -49563,8 +49583,8 @@
           ]
         },
         {
-          "start": 26516,
-          "end": 26692,
+          "start": 26600,
+          "end": 26776,
           "references": [
             [
               "domain:project-source",
@@ -49573,8 +49593,8 @@
           ]
         },
         {
-          "start": 26694,
-          "end": 26732,
+          "start": 26778,
+          "end": 26816,
           "references": [
             [
               "domain:project-source",
@@ -49583,8 +49603,8 @@
           ]
         },
         {
-          "start": 26734,
-          "end": 27099,
+          "start": 26818,
+          "end": 27183,
           "references": [
             [
               "domain:project-source",
@@ -49593,8 +49613,8 @@
           ]
         },
         {
-          "start": 27101,
-          "end": 27132,
+          "start": 27185,
+          "end": 27216,
           "references": [
             [
               "domain:project-source",
@@ -49603,8 +49623,8 @@
           ]
         },
         {
-          "start": 27134,
-          "end": 27248,
+          "start": 27218,
+          "end": 27332,
           "references": [
             [
               "domain:project-source",
@@ -49613,8 +49633,8 @@
           ]
         },
         {
-          "start": 27250,
-          "end": 27424,
+          "start": 27334,
+          "end": 27508,
           "references": [
             [
               "domain:project-source",
@@ -49623,8 +49643,8 @@
           ]
         },
         {
-          "start": 27426,
-          "end": 27455,
+          "start": 27510,
+          "end": 27539,
           "references": [
             [
               "domain:project-source",
@@ -49633,8 +49653,8 @@
           ]
         },
         {
-          "start": 27457,
-          "end": 27714,
+          "start": 27541,
+          "end": 27798,
           "references": [
             [
               "domain:project-source",
@@ -49643,8 +49663,8 @@
           ]
         },
         {
-          "start": 27716,
-          "end": 27858,
+          "start": 27800,
+          "end": 27942,
           "references": [
             [
               "domain:project-source",
@@ -49653,8 +49673,8 @@
           ]
         },
         {
-          "start": 27860,
-          "end": 27888,
+          "start": 27944,
+          "end": 27972,
           "references": [
             [
               "domain:project-source",
@@ -49663,8 +49683,8 @@
           ]
         },
         {
-          "start": 27890,
-          "end": 28103,
+          "start": 27974,
+          "end": 28187,
           "references": [
             [
               "domain:project-source",
@@ -49673,8 +49693,8 @@
           ]
         },
         {
-          "start": 28105,
-          "end": 28138,
+          "start": 28189,
+          "end": 28222,
           "references": [
             [
               "domain:project-source",
@@ -49683,8 +49703,8 @@
           ]
         },
         {
-          "start": 28140,
-          "end": 28355,
+          "start": 28224,
+          "end": 28439,
           "references": [
             [
               "domain:project-source",
@@ -49693,8 +49713,8 @@
           ]
         },
         {
-          "start": 28357,
-          "end": 28380,
+          "start": 28441,
+          "end": 28464,
           "references": [
             [
               "domain:project-source",
@@ -49703,8 +49723,8 @@
           ]
         },
         {
-          "start": 28382,
-          "end": 28442,
+          "start": 28466,
+          "end": 28526,
           "references": [
             [
               "domain:project-source",
@@ -49713,8 +49733,8 @@
           ]
         },
         {
-          "start": 28444,
-          "end": 28476,
+          "start": 28528,
+          "end": 28560,
           "references": [
             [
               "domain:project-source",
@@ -49723,8 +49743,8 @@
           ]
         },
         {
-          "start": 28478,
-          "end": 28622,
+          "start": 28562,
+          "end": 28706,
           "references": [
             [
               "domain:project-source",
@@ -49733,8 +49753,8 @@
           ]
         },
         {
-          "start": 28624,
-          "end": 28962,
+          "start": 28708,
+          "end": 29046,
           "references": [
             [
               "domain:project-source",
@@ -49743,8 +49763,8 @@
           ]
         },
         {
-          "start": 28964,
-          "end": 29112,
+          "start": 29048,
+          "end": 29196,
           "references": [
             [
               "domain:project-source",
@@ -49753,8 +49773,8 @@
           ]
         },
         {
-          "start": 29114,
-          "end": 29143,
+          "start": 29198,
+          "end": 29227,
           "references": [
             [
               "domain:project-source",
@@ -49763,8 +49783,8 @@
           ]
         },
         {
-          "start": 29145,
-          "end": 29281,
+          "start": 29229,
+          "end": 29365,
           "references": [
             [
               "domain:project-source",
@@ -49773,8 +49793,8 @@
           ]
         },
         {
-          "start": 29283,
-          "end": 29700,
+          "start": 29367,
+          "end": 29784,
           "references": [
             [
               "domain:project-source",
@@ -49783,8 +49803,8 @@
           ]
         },
         {
-          "start": 29702,
-          "end": 29730,
+          "start": 29786,
+          "end": 29814,
           "references": [
             [
               "domain:project-source",
@@ -49793,8 +49813,8 @@
           ]
         },
         {
-          "start": 29732,
-          "end": 29973,
+          "start": 29816,
+          "end": 30057,
           "references": [
             [
               "domain:project-source",
@@ -49803,8 +49823,8 @@
           ]
         },
         {
-          "start": 29975,
-          "end": 30080,
+          "start": 30059,
+          "end": 30164,
           "references": [
             [
               "domain:project-source",
@@ -49813,8 +49833,8 @@
           ]
         },
         {
-          "start": 30082,
-          "end": 30108,
+          "start": 30166,
+          "end": 30192,
           "references": [
             [
               "domain:project-source",
@@ -49823,8 +49843,8 @@
           ]
         },
         {
-          "start": 30110,
-          "end": 30245,
+          "start": 30194,
+          "end": 30329,
           "references": [
             [
               "domain:project-source",
@@ -49833,8 +49853,8 @@
           ]
         },
         {
-          "start": 30247,
-          "end": 30326,
+          "start": 30331,
+          "end": 30410,
           "references": [
             [
               "domain:project-source",
@@ -49843,8 +49863,8 @@
           ]
         },
         {
-          "start": 30328,
-          "end": 30513,
+          "start": 30412,
+          "end": 30597,
           "references": [
             [
               "domain:project-source",
@@ -49853,8 +49873,8 @@
           ]
         },
         {
-          "start": 30515,
-          "end": 30546,
+          "start": 30599,
+          "end": 30630,
           "references": [
             [
               "domain:project-source",
@@ -49863,8 +49883,8 @@
           ]
         },
         {
-          "start": 30548,
-          "end": 30575,
+          "start": 30632,
+          "end": 30659,
           "references": [
             [
               "domain:project-source",
@@ -49873,8 +49893,8 @@
           ]
         },
         {
-          "start": 30577,
-          "end": 30698,
+          "start": 30661,
+          "end": 30782,
           "references": [
             [
               "domain:project-source",
@@ -49883,8 +49903,8 @@
           ]
         },
         {
-          "start": 30700,
-          "end": 30870,
+          "start": 30784,
+          "end": 30954,
           "references": [
             [
               "domain:project-source",
@@ -49893,8 +49913,8 @@
           ]
         },
         {
-          "start": 30872,
-          "end": 30899,
+          "start": 30956,
+          "end": 30983,
           "references": [
             [
               "domain:project-source",
@@ -49903,8 +49923,8 @@
           ]
         },
         {
-          "start": 30901,
-          "end": 31019,
+          "start": 30985,
+          "end": 31103,
           "references": [
             [
               "domain:project-source",
@@ -49913,8 +49933,8 @@
           ]
         },
         {
-          "start": 31021,
-          "end": 31178,
+          "start": 31105,
+          "end": 31262,
           "references": [
             [
               "domain:project-source",
@@ -49923,8 +49943,8 @@
           ]
         },
         {
-          "start": 31180,
-          "end": 31209,
+          "start": 31264,
+          "end": 31293,
           "references": [
             [
               "domain:project-source",
@@ -49933,8 +49953,8 @@
           ]
         },
         {
-          "start": 31211,
-          "end": 31349,
+          "start": 31295,
+          "end": 31433,
           "references": [
             [
               "domain:project-source",
@@ -49943,8 +49963,8 @@
           ]
         },
         {
-          "start": 31351,
-          "end": 31502,
+          "start": 31435,
+          "end": 31586,
           "references": [
             [
               "domain:project-source",
@@ -49953,8 +49973,8 @@
           ]
         },
         {
-          "start": 31504,
-          "end": 31528,
+          "start": 31588,
+          "end": 31612,
           "references": [
             [
               "domain:project-source",
@@ -49963,8 +49983,8 @@
           ]
         },
         {
-          "start": 31530,
-          "end": 31711,
+          "start": 31614,
+          "end": 31795,
           "references": [
             [
               "domain:project-source",
@@ -49973,8 +49993,8 @@
           ]
         },
         {
-          "start": 31713,
-          "end": 31728,
+          "start": 31797,
+          "end": 31812,
           "references": [
             [
               "domain:project-source",
@@ -49983,8 +50003,8 @@
           ]
         },
         {
-          "start": 31730,
-          "end": 31976,
+          "start": 31814,
+          "end": 32060,
           "references": [
             [
               "domain:project-source",
@@ -49993,8 +50013,8 @@
           ]
         },
         {
-          "start": 31978,
-          "end": 32003,
+          "start": 32062,
+          "end": 32087,
           "references": [
             [
               "domain:project-source",
@@ -50003,8 +50023,8 @@
           ]
         },
         {
-          "start": 32005,
-          "end": 32142,
+          "start": 32089,
+          "end": 32226,
           "references": [
             [
               "domain:project-source",
@@ -50013,8 +50033,8 @@
           ]
         },
         {
-          "start": 32144,
-          "end": 32164,
+          "start": 32228,
+          "end": 32248,
           "references": [
             [
               "domain:project-source",
@@ -50023,8 +50043,8 @@
           ]
         },
         {
-          "start": 32166,
-          "end": 32196,
+          "start": 32250,
+          "end": 32280,
           "references": [
             [
               "domain:project-source",
@@ -50033,8 +50053,8 @@
           ]
         },
         {
-          "start": 32198,
-          "end": 32278,
+          "start": 32282,
+          "end": 32362,
           "references": [
             [
               "domain:project-source",
@@ -50043,8 +50063,8 @@
           ]
         },
         {
-          "start": 32280,
-          "end": 32447,
+          "start": 32364,
+          "end": 32531,
           "references": [
             [
               "domain:project-source",
@@ -50053,8 +50073,8 @@
           ]
         },
         {
-          "start": 32449,
-          "end": 32482,
+          "start": 32533,
+          "end": 32566,
           "references": [
             [
               "domain:project-source",
@@ -50063,8 +50083,8 @@
           ]
         },
         {
-          "start": 32484,
-          "end": 32791,
+          "start": 32568,
+          "end": 32875,
           "references": [
             [
               "domain:project-source",
@@ -50073,8 +50093,8 @@
           ]
         },
         {
-          "start": 32793,
-          "end": 32940,
+          "start": 32877,
+          "end": 33024,
           "references": [
             [
               "domain:project-source",
@@ -50083,8 +50103,8 @@
           ]
         },
         {
-          "start": 32942,
-          "end": 32972,
+          "start": 33026,
+          "end": 33056,
           "references": [
             [
               "domain:project-source",
@@ -50093,8 +50113,8 @@
           ]
         },
         {
-          "start": 32974,
-          "end": 33097,
+          "start": 33058,
+          "end": 33181,
           "references": [
             [
               "domain:project-source",
@@ -50103,8 +50123,8 @@
           ]
         },
         {
-          "start": 33099,
-          "end": 33274,
+          "start": 33183,
+          "end": 33358,
           "references": [
             [
               "domain:project-source",
@@ -50113,8 +50133,8 @@
           ]
         },
         {
-          "start": 33276,
-          "end": 33305,
+          "start": 33360,
+          "end": 33389,
           "references": [
             [
               "domain:project-source",
@@ -50123,8 +50143,8 @@
           ]
         },
         {
-          "start": 33307,
-          "end": 33492,
+          "start": 33391,
+          "end": 33576,
           "references": [
             [
               "domain:project-source",
@@ -50133,8 +50153,8 @@
           ]
         },
         {
-          "start": 33494,
-          "end": 33637,
+          "start": 33578,
+          "end": 33721,
           "references": [
             [
               "domain:project-source",
@@ -50143,8 +50163,8 @@
           ]
         },
         {
-          "start": 33639,
-          "end": 33669,
+          "start": 33723,
+          "end": 33753,
           "references": [
             [
               "domain:project-source",
@@ -50153,8 +50173,8 @@
           ]
         },
         {
-          "start": 33671,
-          "end": 33847,
+          "start": 33755,
+          "end": 33931,
           "references": [
             [
               "domain:project-source",
@@ -50163,8 +50183,8 @@
           ]
         },
         {
-          "start": 33849,
-          "end": 34198,
+          "start": 33933,
+          "end": 34282,
           "references": [
             [
               "domain:project-source",
@@ -50173,8 +50193,8 @@
           ]
         },
         {
-          "start": 34200,
-          "end": 34234,
+          "start": 34284,
+          "end": 34318,
           "references": [
             [
               "domain:project-source",
@@ -50183,8 +50203,8 @@
           ]
         },
         {
-          "start": 34236,
-          "end": 34499,
+          "start": 34320,
+          "end": 34583,
           "references": [
             [
               "domain:project-source",
@@ -50193,8 +50213,8 @@
           ]
         },
         {
-          "start": 34501,
-          "end": 34659,
+          "start": 34585,
+          "end": 34743,
           "references": [
             [
               "domain:project-source",
@@ -50203,8 +50223,8 @@
           ]
         },
         {
-          "start": 34661,
-          "end": 34690,
+          "start": 34745,
+          "end": 34774,
           "references": [
             [
               "domain:project-source",
@@ -50213,8 +50233,8 @@
           ]
         },
         {
-          "start": 34692,
-          "end": 34804,
+          "start": 34776,
+          "end": 34888,
           "references": [
             [
               "domain:project-source",
@@ -50223,8 +50243,8 @@
           ]
         },
         {
-          "start": 34806,
-          "end": 35012,
+          "start": 34890,
+          "end": 35096,
           "references": [
             [
               "domain:project-source",
@@ -50233,8 +50253,8 @@
           ]
         },
         {
-          "start": 35014,
-          "end": 35039,
+          "start": 35098,
+          "end": 35123,
           "references": [
             [
               "domain:project-source",
@@ -50243,8 +50263,8 @@
           ]
         },
         {
-          "start": 35041,
-          "end": 35171,
+          "start": 35125,
+          "end": 35255,
           "references": [
             [
               "domain:project-source",
@@ -50253,8 +50273,8 @@
           ]
         },
         {
-          "start": 35173,
-          "end": 35291,
+          "start": 35257,
+          "end": 35375,
           "references": [
             [
               "domain:project-source",
@@ -50263,8 +50283,8 @@
           ]
         },
         {
-          "start": 35293,
-          "end": 35321,
+          "start": 35377,
+          "end": 35405,
           "references": [
             [
               "domain:project-source",
@@ -50273,8 +50293,8 @@
           ]
         },
         {
-          "start": 35323,
-          "end": 35455,
+          "start": 35407,
+          "end": 35539,
           "references": [
             [
               "domain:project-source",
@@ -50283,8 +50303,8 @@
           ]
         },
         {
-          "start": 35457,
-          "end": 35696,
+          "start": 35541,
+          "end": 35780,
           "references": [
             [
               "domain:project-source",
@@ -50293,8 +50313,8 @@
           ]
         },
         {
-          "start": 35698,
-          "end": 35730,
+          "start": 35782,
+          "end": 35814,
           "references": [
             [
               "domain:project-source",
@@ -50303,8 +50323,8 @@
           ]
         },
         {
-          "start": 35732,
-          "end": 36004,
+          "start": 35816,
+          "end": 36088,
           "references": [
             [
               "domain:project-source",
@@ -50313,8 +50333,8 @@
           ]
         },
         {
-          "start": 36006,
-          "end": 36567,
+          "start": 36090,
+          "end": 36651,
           "references": [
             [
               "domain:project-source",
@@ -50323,8 +50343,8 @@
           ]
         },
         {
-          "start": 36569,
-          "end": 36604,
+          "start": 36653,
+          "end": 36688,
           "references": [
             [
               "domain:project-source",
@@ -50333,8 +50353,8 @@
           ]
         },
         {
-          "start": 36606,
-          "end": 36828,
+          "start": 36690,
+          "end": 36912,
           "references": [
             [
               "domain:project-source",
@@ -50343,8 +50363,8 @@
           ]
         },
         {
-          "start": 36830,
-          "end": 37108,
+          "start": 36914,
+          "end": 37192,
           "references": [
             [
               "domain:project-source",
@@ -50353,8 +50373,8 @@
           ]
         },
         {
-          "start": 37110,
-          "end": 37142,
+          "start": 37194,
+          "end": 37226,
           "references": [
             [
               "domain:project-source",
@@ -50363,8 +50383,8 @@
           ]
         },
         {
-          "start": 37144,
-          "end": 37337,
+          "start": 37228,
+          "end": 37421,
           "references": [
             [
               "domain:project-source",
@@ -50373,8 +50393,8 @@
           ]
         },
         {
-          "start": 37339,
-          "end": 37656,
+          "start": 37423,
+          "end": 37740,
           "references": [
             [
               "domain:project-source",
@@ -50383,8 +50403,8 @@
           ]
         },
         {
-          "start": 37658,
-          "end": 37687,
+          "start": 37742,
+          "end": 37771,
           "references": [
             [
               "domain:project-source",
@@ -50393,8 +50413,8 @@
           ]
         },
         {
-          "start": 37689,
-          "end": 37751,
+          "start": 37773,
+          "end": 37835,
           "references": [
             [
               "domain:project-source",
@@ -50403,8 +50423,8 @@
           ]
         },
         {
-          "start": 37753,
-          "end": 37889,
+          "start": 37837,
+          "end": 37973,
           "references": [
             [
               "domain:project-source",
@@ -50413,8 +50433,8 @@
           ]
         },
         {
-          "start": 37891,
-          "end": 37921,
+          "start": 37975,
+          "end": 38005,
           "references": [
             [
               "domain:project-source",
@@ -50423,8 +50443,8 @@
           ]
         },
         {
-          "start": 37923,
-          "end": 38061,
+          "start": 38007,
+          "end": 38145,
           "references": [
             [
               "domain:project-source",
@@ -50433,8 +50453,8 @@
           ]
         },
         {
-          "start": 38063,
-          "end": 38239,
+          "start": 38147,
+          "end": 38323,
           "references": [
             [
               "domain:project-source",
@@ -50443,8 +50463,8 @@
           ]
         },
         {
-          "start": 38241,
-          "end": 38272,
+          "start": 38325,
+          "end": 38356,
           "references": [
             [
               "domain:project-source",
@@ -50453,8 +50473,8 @@
           ]
         },
         {
-          "start": 38274,
-          "end": 38493,
+          "start": 38358,
+          "end": 38577,
           "references": [
             [
               "domain:project-source",
@@ -50463,8 +50483,8 @@
           ]
         },
         {
-          "start": 38495,
-          "end": 38842,
+          "start": 38579,
+          "end": 38926,
           "references": [
             [
               "domain:project-source",
@@ -50473,8 +50493,8 @@
           ]
         },
         {
-          "start": 38844,
-          "end": 38875,
+          "start": 38928,
+          "end": 38959,
           "references": [
             [
               "domain:project-source",
@@ -50483,8 +50503,8 @@
           ]
         },
         {
-          "start": 38877,
-          "end": 39031,
+          "start": 38961,
+          "end": 39115,
           "references": [
             [
               "domain:project-source",
@@ -50493,8 +50513,8 @@
           ]
         },
         {
-          "start": 39033,
-          "end": 39296,
+          "start": 39117,
+          "end": 39380,
           "references": [
             [
               "domain:project-source",
@@ -50503,8 +50523,8 @@
           ]
         },
         {
-          "start": 39298,
-          "end": 39327,
+          "start": 39382,
+          "end": 39411,
           "references": [
             [
               "domain:project-source",
@@ -50513,8 +50533,8 @@
           ]
         },
         {
-          "start": 39329,
-          "end": 39559,
+          "start": 39413,
+          "end": 39643,
           "references": [
             [
               "domain:project-source",
@@ -50523,8 +50543,8 @@
           ]
         },
         {
-          "start": 39561,
-          "end": 40011,
+          "start": 39645,
+          "end": 40095,
           "references": [
             [
               "domain:project-source",
@@ -50533,8 +50553,8 @@
           ]
         },
         {
-          "start": 40013,
-          "end": 40048,
+          "start": 40097,
+          "end": 40132,
           "references": [
             [
               "domain:project-source",
@@ -50543,8 +50563,8 @@
           ]
         },
         {
-          "start": 40050,
-          "end": 40209,
+          "start": 40134,
+          "end": 40293,
           "references": [
             [
               "domain:project-source",
@@ -50553,8 +50573,8 @@
           ]
         },
         {
-          "start": 40211,
-          "end": 40475,
+          "start": 40295,
+          "end": 40559,
           "references": [
             [
               "domain:project-source",
@@ -50563,8 +50583,8 @@
           ]
         },
         {
-          "start": 40477,
-          "end": 40505,
+          "start": 40561,
+          "end": 40589,
           "references": [
             [
               "domain:project-source",
@@ -50573,8 +50593,8 @@
           ]
         },
         {
-          "start": 40507,
-          "end": 40561,
+          "start": 40591,
+          "end": 40645,
           "references": [
             [
               "domain:project-source",
@@ -50583,8 +50603,8 @@
           ]
         },
         {
-          "start": 40563,
-          "end": 40596,
+          "start": 40647,
+          "end": 40680,
           "references": [
             [
               "domain:project-source",
@@ -50593,8 +50613,8 @@
           ]
         },
         {
-          "start": 40598,
-          "end": 40719,
+          "start": 40682,
+          "end": 40803,
           "references": [
             [
               "domain:project-source",
@@ -50603,8 +50623,8 @@
           ]
         },
         {
-          "start": 40721,
-          "end": 40793,
+          "start": 40805,
+          "end": 40877,
           "references": [
             [
               "domain:project-source",
@@ -50613,8 +50633,8 @@
           ]
         },
         {
-          "start": 40795,
-          "end": 40804,
+          "start": 40879,
+          "end": 40888,
           "references": [
             [
               "domain:project-source",
@@ -50623,8 +50643,8 @@
           ]
         },
         {
-          "start": 40831,
-          "end": 40900,
+          "start": 40915,
+          "end": 40984,
           "references": [
             [
               "domain:project-source",
@@ -50633,8 +50653,8 @@
           ]
         },
         {
-          "start": 40902,
-          "end": 40910,
+          "start": 40986,
+          "end": 40994,
           "references": [
             [
               "domain:project-source",
@@ -50643,8 +50663,8 @@
           ]
         },
         {
-          "start": 40912,
-          "end": 41142,
+          "start": 40996,
+          "end": 41226,
           "references": [
             [
               "domain:project-source",
@@ -50653,8 +50673,8 @@
           ]
         },
         {
-          "start": 41144,
-          "end": 41153,
+          "start": 41228,
+          "end": 41237,
           "references": [
             [
               "domain:project-source",
@@ -50663,8 +50683,8 @@
           ]
         },
         {
-          "start": 41155,
-          "end": 41240,
+          "start": 41239,
+          "end": 41324,
           "references": [
             [
               "domain:project-source",
@@ -50673,8 +50693,8 @@
           ]
         },
         {
-          "start": 41242,
-          "end": 41396,
+          "start": 41326,
+          "end": 41480,
           "references": [
             [
               "domain:project-source",
@@ -50686,7 +50706,7 @@
     },
     {
       "source": "website-docs/updates/compatibility.md",
-      "sourceHash": "ffa07863c13045a837773c80a785e95c7456b77612194e63594b42f0eba86c4c",
+      "sourceHash": "74feae013090fb4bfd0a9789825166202a52699cf16f05fa273bd570ae35b41c",
       "historicalOriginal": false,
       "bindings": [
         {
@@ -50715,7 +50735,7 @@
           "references": [
             [
               "domain:project-source",
-              "/source_bf502a32ccf5aff128e8915f"
+              "/source_bceb6441de7ccbc67e23d5e7"
             ]
           ]
         },
@@ -51840,7 +51860,7 @@
     },
     {
       "source": "website-docs/updates/development-status.md",
-      "sourceHash": "ac52a7b896c9baf41f9347eea588b10600b50e5ad6e481526e4e0ab4d984b7ea",
+      "sourceHash": "8d7ccf7bbd0542ad1af0ad911a59231280127a64bf249bc707ea9effe3f4bf29",
       "historicalOriginal": false,
       "bindings": [
         {
@@ -51869,7 +51889,7 @@
           "references": [
             [
               "domain:project-source",
-              "/source_a4dcb19a26fba390629ff650"
+              "/source_24d6611aec4505ebc3789c97"
             ]
           ]
         },
@@ -58163,31 +58183,31 @@
       "source": "website-docs/guides/local-agent-mcp.md",
       "locale": "en",
       "target": "website-docs/en/guides/local-agent-mcp.md",
-      "targetHash": "50da581b0218dc3f393e2cf33334f19149a0c5e0683582dbdd5f56f04e1c6ee2"
+      "targetHash": "27ea7f8c2772e44aa10d6ae56bb26508dadf212b9153e43f39a1030ec5f69055"
     },
     {
       "source": "website-docs/guides/local-agent-mcp.md",
       "locale": "fr",
       "target": "website-docs/fr/guides/local-agent-mcp.md",
-      "targetHash": "33d634a34876c9c66a61172137dc07d083f8943ca127303fe8321241e600d1eb"
+      "targetHash": "42c8c7fa7ce5265487ae11f4bad166afea5eabe3af29dde812c107d95eac1c5f"
     },
     {
       "source": "website-docs/guides/local-agent-mcp.md",
       "locale": "de",
       "target": "website-docs/de/guides/local-agent-mcp.md",
-      "targetHash": "18d2bde1620a2ccc131deb7f3df8fe3e2ac2bf7cfc7a7792451b22030138a1af"
+      "targetHash": "2964221f66ca1908ffcc7319ed407a71804d48e0fc6877f618483401882da51c"
     },
     {
       "source": "website-docs/guides/local-agent-mcp.md",
       "locale": "it",
       "target": "website-docs/it/guides/local-agent-mcp.md",
-      "targetHash": "6a1651e24a231a8227fea36abcfb47e728928f19a26fc3fc4ce8e55a75cb8381"
+      "targetHash": "71717bcc843e9d54a0c066a3d13f8360b433a04cc38a605a09425bf3b5f97d10"
     },
     {
       "source": "website-docs/guides/local-agent-mcp.md",
       "locale": "es",
       "target": "website-docs/es/guides/local-agent-mcp.md",
-      "targetHash": "d5937feeef408a42c067b84697d143e78c36eeaca371c4833e933061dcd215df"
+      "targetHash": "7d2e15acb6098a5c4919aa462c627e442545e9cb5e78de8b49e971c9a8af3c58"
     },
     {
       "source": "website-docs/guides/longform-tools.md",
@@ -60263,61 +60283,61 @@
       "source": "website-docs/updates/changelog.md",
       "locale": "en",
       "target": "website-docs/en/updates/changelog.md",
-      "targetHash": "cb238ca86ad1d2d0701f31cba72f1898e991a1f5feb9cfc9eb4cbf376c340852"
+      "targetHash": "c8df6f8a2e1fdd0a55a2da1fd9559b3ac8639e94e2be52bec59cd7581e7830e4"
     },
     {
       "source": "website-docs/updates/changelog.md",
       "locale": "fr",
       "target": "website-docs/fr/updates/changelog.md",
-      "targetHash": "f9e454c0d8d110b002b47f4721abd69a594415b8e65311e545f05d6c96648f56"
+      "targetHash": "8d693ae0fce24024c8b156afd1f8abb987ddbbd14dd04d13a33323ca66e386c9"
     },
     {
       "source": "website-docs/updates/changelog.md",
       "locale": "de",
       "target": "website-docs/de/updates/changelog.md",
-      "targetHash": "0e026731c6950c499be5019d913e3cd3468ae7a0ec5d924c7ff08996b05bf710"
+      "targetHash": "cc07c203b41c62f825ec8b65eb2c3c445ba76e934547ea3f646e318dd5a22b5d"
     },
     {
       "source": "website-docs/updates/changelog.md",
       "locale": "it",
       "target": "website-docs/it/updates/changelog.md",
-      "targetHash": "fe9f60f945bf27de7feb43a21a5117dc6a42ef4e22cd11d3b2a3a60985b855ee"
+      "targetHash": "5bff78b8d1482841ce4c2a1623537b58a43d448704a964e2464672f6cc6f1a9f"
     },
     {
       "source": "website-docs/updates/changelog.md",
       "locale": "es",
       "target": "website-docs/es/updates/changelog.md",
-      "targetHash": "e6298de1a4df7a0a8d63d9cf9dd4847cf3ee671b2e239ef6aa074aa967b8c69e"
+      "targetHash": "b073253007c30dcee1d076b8330925abdd2f8da2c8fa5e19ded9934200858689"
     },
     {
       "source": "website-docs/updates/compatibility.md",
       "locale": "en",
       "target": "website-docs/en/updates/compatibility.md",
-      "targetHash": "a56f065d82b8f811c3608ddf070279b888f4619fe4390c6b2524627883004af2"
+      "targetHash": "cdb69319fd1a679f2d8d3730913e1afdf2442cbc2c4649b5e8f164596c432d09"
     },
     {
       "source": "website-docs/updates/compatibility.md",
       "locale": "fr",
       "target": "website-docs/fr/updates/compatibility.md",
-      "targetHash": "b24154ae07a538e087c5994c2d2212b7a130cbfd22e006af4a9cf5623cca7cb9"
+      "targetHash": "1b2b734086e61b5066c66ef92a01bb16632b7650260802e47c1ab8b66caeb725"
     },
     {
       "source": "website-docs/updates/compatibility.md",
       "locale": "de",
       "target": "website-docs/de/updates/compatibility.md",
-      "targetHash": "ad5310c8ad3d6cc2f5e620ddc2d3530e46cb2ec2b39fe4f5ec34dd421c5ffa3f"
+      "targetHash": "f2993517f9fee8c33534f1eb8c8f5a0244b330761584f807c03b4bb859337793"
     },
     {
       "source": "website-docs/updates/compatibility.md",
       "locale": "it",
       "target": "website-docs/it/updates/compatibility.md",
-      "targetHash": "32ba04f9fcd48f975f1bbd2d6f84e6df0e5ee2c9f74b97b2c477c1d61682e113"
+      "targetHash": "73ad65d19331c95b964a9a84bc3acf2525be5be50960855c2ee0e38797477471"
     },
     {
       "source": "website-docs/updates/compatibility.md",
       "locale": "es",
       "target": "website-docs/es/updates/compatibility.md",
-      "targetHash": "1504996c38a30b786b2416d17bd231de92234a1937ebb5c5aed3fe365d3bc61e"
+      "targetHash": "ecb7d14f88c71c98476dcaf92a13c7274bfc0247a009170aab91f98fd4cbfc8f"
     },
     {
       "source": "website-docs/updates/development-status-20261004.md",
@@ -60353,31 +60373,31 @@
       "source": "website-docs/updates/development-status.md",
       "locale": "en",
       "target": "website-docs/en/updates/development-status.md",
-      "targetHash": "b9f2015d825ac9bcc449055d65d720d7dfa7f9cec047d70d365debccd8356abb"
+      "targetHash": "63fa5e2cc150326d4c764bef33526a94584fc68643b9c02e51dbfd975f021711"
     },
     {
       "source": "website-docs/updates/development-status.md",
       "locale": "fr",
       "target": "website-docs/fr/updates/development-status.md",
-      "targetHash": "f463a4f3894f23a80e00b553006ee5a4cb4f4ca28c5b1dcc3fe74cdd71e665be"
+      "targetHash": "bed5adda6cda3fbb72e77b8dde72d2fe2b870caecfe5f433deebc1e08e7c5894"
     },
     {
       "source": "website-docs/updates/development-status.md",
       "locale": "de",
       "target": "website-docs/de/updates/development-status.md",
-      "targetHash": "f1b833bf517736d896c48bacfb154d9dbce9ba7e64391d4574779e6a4c6aed19"
+      "targetHash": "2ea808b990025095c1f7f7bba1fc0815237b7ee5396d2dfc4291bb3cdb76f463"
     },
     {
       "source": "website-docs/updates/development-status.md",
       "locale": "it",
       "target": "website-docs/it/updates/development-status.md",
-      "targetHash": "a44ed732fbb895308cea585ff46a83386336ebb3a2da11d04135a6b61ff7b2e5"
+      "targetHash": "29f4d4c3b8fc1fbe374781ee12dfbb6df6d109b054caa1db40661be8fe058a63"
     },
     {
       "source": "website-docs/updates/development-status.md",
       "locale": "es",
       "target": "website-docs/es/updates/development-status.md",
-      "targetHash": "f26d47165354b647969be4e9c488387e8d03506bf3bd6c7fc3d386b399021bc7"
+      "targetHash": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
     },
     {
       "source": "website-docs/updates/historical-feature-updates.md",

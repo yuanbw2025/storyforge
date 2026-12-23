@@ -3,7 +3,7 @@
 
 ## <span id="_23-december-·-merged-fixes-and-local-work" class="project-doc-anchor" aria-hidden="true"></span>23 December · Merged fixes and local work {#_12月23日-·-已合并的修复与本地开发}
 
-Between `8dbb7394` and `5c5ca759`, [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) and follow-up language, recovery and release checks merged. Shared history, equivalent patches and merge-only commits do not add new features. The following describes observed work.
+Between `8dbb7394` and `9d273db2`, [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) and follow-up language, recovery and release checks merged. Shared history, equivalent patches and merge-only commits do not add new features. The following describes observed work.
 
 - **Local review**. After syncing main, `codex/text-parsing-longform-import` still shares three development commits with the previous import branch. Chapter candidates, character history and the import report have uncommitted edits. `feat/ai-town-development-20261204` has uncommitted move-in, layout and walking files. Multilingual instructions and indexes on `fix/readme-free-options-20261222` are also uncommitted.
 - **Pending or unpushed**. Email hints [#1132](https://github.com/yuanbw2025/storyforge/pull/1132) await merge. Two unpushed commits only update translation references and check evidence. Tabletop images #1113, map images #1115 and map #915 remain drafts. The seated assistant at `86d758fd` has 17 unpushed local commits.

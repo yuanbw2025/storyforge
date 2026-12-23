@@ -6,6 +6,7 @@
 - [启动与诊断](/guides/troubleshooting)在入口文件加载失败时提供手动重载，保留倒序到达且相隔至少一秒的错误摘要（#1197、#1199）。[便携包](/getting-started/install)增加六语启动说明（#1178）。
 - [世界观单项扩写](/features/longform/worlds-maps)保留导入的非空符号文本（#1174）。[采纳与恢复](/guides/ai-workflow)改进章节、角色回执和原始诊断的显示（#1191、#1194）。
 - [跑团续团](/guides/ttrpg-first-campaign)、[文字冒险地点审查](/guides/text-adventure-first-game)和[开放世界读档](/guides/open-world-first-game)可按当前语言查看提示，核对原名和旧进度（#1182、#1187–#1189）。
+- [MCP 工作流实验](/guides/local-agent-mcp)在模型达到输出上限时会标记截断，保留可用的片段供核对，并阻止把它传给下一步（#1205）。
 
 ## 2026-12-21 · 六语言、篇幅选择与任务恢复
 
