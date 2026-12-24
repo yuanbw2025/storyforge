@@ -36823,7 +36823,7 @@
     },
     {
       "file": "src/stores/ai-config.ts",
-      "contentHash": "a9a620c958a7d3786ae401b2811daee7faf549172d1856abb7a1dbdeb73269b4",
+      "contentHash": "3b31ce52c130f2c09a0a676da092b4942b29d6078b82f0f52602bed49711196d",
       "literalHash": "4aaeccf4f0807c7609fb3f644fe73e8134b521cf7b643158ae8e2f73acaec86d",
       "count": 1,
       "category": "locale-rule",
@@ -36836,6 +36836,10 @@
         {
           "path": "tests/fixtures/i18n/provider-contracts-20261223.json",
           "sha256": "e67a8957130709cd1ab5677b8119e0f3cf99eea627268dae759e9d77ba0f69ca"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-session-review-20261224.json",
+          "sha256": "8439722e0720ee425ad9680f46dcfb230b0d2d1f847e460c415c3ec927b533d1"
         }
       ]
     },
@@ -115025,7 +115029,7 @@
     },
     {
       "file": "src/stores/ai-config.ts",
-      "contentHash": "a9a620c958a7d3786ae401b2811daee7faf549172d1856abb7a1dbdeb73269b4",
+      "contentHash": "3b31ce52c130f2c09a0a676da092b4942b29d6078b82f0f52602bed49711196d",
       "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
       "count": 1,
       "category": "machine-contract",
@@ -115038,6 +115042,10 @@
         {
           "path": "tests/fixtures/i18n/provider-contracts-20261223.json",
           "sha256": "e67a8957130709cd1ab5677b8119e0f3cf99eea627268dae759e9d77ba0f69ca"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-session-review-20261224.json",
+          "sha256": "8439722e0720ee425ad9680f46dcfb230b0d2d1f847e460c415c3ec927b533d1"
         }
       ]
     },
@@ -130056,6 +130064,20 @@
         {
           "path": "website-docs/es/updates/development-status.md",
           "sha256": "66c4a9f721c30da9c536d6e47db678decc37c3dd3fda83121b31363a63841c5e"
+        }
+      ]
+    },
+    {
+      "file": "src/stores/ai-config.ts",
+      "contentHash": "3b31ce52c130f2c09a0a676da092b4942b29d6078b82f0f52602bed49711196d",
+      "literalHash": "cd9f141acc1176b2d49d0530e24490fa1ca4d2ddd55881f4a9064f3726fde52d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "ProjectCopyText binds the Chinese source to the six-language connection diagnostic. The settings test verifies all locales after one request.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/opencode-session-review-20261224.json",
+          "sha256": "8439722e0720ee425ad9680f46dcfb230b0d2d1f847e460c415c3ec927b533d1"
         }
       ]
     }

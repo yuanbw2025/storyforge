@@ -253,3 +253,30 @@ test('切换型号后不沿用上个型号的连接测试结果，也不自动�
   await expect(success).toHaveCount(0)
   expect(probes).toEqual(['gemini-3.6-flash', 'other-model'])
 })
+
+test('OpenCode Go session rejection keeps the server detail across language changes without resending', async ({ page }) => {
+  const baseUrl = 'https://opencode.ai/zen/go/v1'
+  registerBrowserFixtureAIConfigV1(page, { provider: 'opencode', model: 'glm-5.3', baseUrl,
+    apiKey: 'synthetic-session-only', temperature: .3, maxTokens: 1024 }, { once: true })
+  await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'issue1209'))
+  const error = 'Request is missing x-opencode-session and cannot be routed efficiently.'
+  const posts: string[] = []
+  await page.route('**/chat/completions', async route => {
+    posts.push(route.request().url())
+    await route.fulfill({ status: 403, json: { error: { message: error } } })
+  })
+  await openSettings(page)
+  const language = page.locator('select:visible').filter({ has: page.locator('option[data-i18n-locale-name="en"]') }).first()
+  await language.selectOption('en')
+  await page.getByRole('button', { name: 'Run a minimal connection test', exact: true }).click()
+  const feedback = page.locator('p').filter({ hasText: error })
+  for (const [locale, phrase] of [
+    ['en', 'session ID'], ['fr', 'identifiant de session'], ['de', 'Sitzungs-ID'],
+    ['it', 'ID di sessione'], ['es', 'ID de sesión'], ['zh-CN', '会话标识'],
+  ] as const) {
+    await language.selectOption(locale)
+    await expect(feedback).toContainText(phrase)
+    await expect(feedback).not.toContainText('API Key 权限不足')
+  }
+  expect(posts).toEqual([baseUrl + '/chat/completions'])
+})
