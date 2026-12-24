@@ -112,6 +112,7 @@ function clientModel(input: {
   allowedToolNames: readonly string[]
   locale: LangCode
 }): AgentModelAdapter {
+  const owner = {}
   const options = input.transport === 'native-tools-v1' ? nativeToolOptions(input.allowedToolNames, input.locale) : undefined
   return {
     transport: input.transport,
@@ -126,6 +127,7 @@ function clientModel(input: {
         input.resolution.config,
         {
           ...input.meta,
+          transportConversation: { kind: 'tools', owner },
           category: 'agent.readonly',
           projectId: input.context.projectId,
           contextOverflowPolicy: 'reject',

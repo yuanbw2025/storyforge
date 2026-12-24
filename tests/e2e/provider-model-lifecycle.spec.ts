@@ -264,6 +264,7 @@ test('OpenCode Go session rejection keeps the server detail across language chan
   const error = 'Request is missing x-opencode-session and cannot be routed efficiently.'
   const posts: string[] = []
   await page.route('**/chat/completions', async route => {
+    expect(await route.request().headerValue('x-opencode-session')).toMatch(/^ses_[0-9a-f]{32}$/)
     posts.push(route.request().url())
     await route.fulfill({ status: 403, json: { error: { message: error } } })
   })

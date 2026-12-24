@@ -382,4 +382,30 @@ describe('R-AGENT1 · 严格只读 AgentRunner', () => {
       event => event.type === 'tool' && event.name === 'read_world_groups',
     )).toBe(false)
   })
+
+  it('keeps one OpenCode Go session for tool rounds and isolates parallel agents', async () => {
+    const projectId = await addProject()
+    const seen: string[] = []
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      const messages = JSON.parse(String(init.body)).messages as { role: string }[]
+      seen.push(new Headers(init.headers).get('x-opencode-session') ?? '')
+      const content = messages.some(message => message.role === 'assistant')
+        ? '{"type":"final","answer":"ok"}'
+        : '{"type":"tool","calls":[{"name":"read_work_status","arguments":{}}]}'
+      return Response.json({ choices: [{ message: { content } }] })
+    })
+    const run = () => runReadOnlyAgentWithClient({
+      goal: 'check', context: { projectId }, allowedToolNames: ALL_READ_TOOL_NAMES,
+      config: { provider: 'opencode', apiKey: 'fixture', model: 'glm-5.3',
+        baseUrl: 'https://opencode.ai/zen/go/v1', temperature: 0, maxTokens: 0 },
+    })
+    const results = await Promise.all([run(), run()])
+    for (const result of results) expect(result.status).toBe('completed')
+    expect(seen).toHaveLength(4)
+    expect(new Set(seen).size).toBe(2)
+    for (const id of seen) {
+      expect(id).toMatch(/^ses_[0-9a-f]{32}$/)
+      expect(seen.filter(value => value === id)).toHaveLength(2)
+    }
+  })
 })

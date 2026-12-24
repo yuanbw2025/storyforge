@@ -901694,13 +901694,13 @@
     ],
     [
       "domain:project-source",
-      "/source_cd9f141acc1176b2d49d0530",
-      "OpenCode Go 需要编程代理提供会话标识。StoryForge 目前不发送这个标识，换密钥或重试也无法补齐。请选择支持写作的 API。",
-      "OpenCode Go needs a session ID from a coding agent. StoryForge does not currently send one. Changing your key or retrying will not add it. Choose an API that supports writing.",
-      "OpenCode Go exige un identifiant de session fourni par un agent de programmation. StoryForge ne l’envoie pas actuellement. Changer de clé ou réessayer ne l’ajoutera pas. Choisissez une API qui prend en charge la rédaction.",
-      "OpenCode Go benötigt eine Sitzungs-ID von einem Programmieragenten. StoryForge sendet derzeit keine. Ein anderer Schlüssel oder ein neuer Versuch hilft hier nicht. Wählen Sie eine API, die das Schreiben von Texten unterstützt.",
-      "OpenCode Go richiede un ID di sessione fornito da un agente di programmazione. Al momento StoryForge non lo invia. Cambiare chiave o riprovare non lo aggiungerà. Scegli un’API che supporti la scrittura.",
-      "OpenCode Go requiere un ID de sesión de un agente de programación. StoryForge no lo envía actualmente. Cambiar la clave o volver a intentarlo no lo añadirá. Elige una API que permita la redacción de textos."
+      "/source_72eed338a32fb4e0ced9cf27",
+      "OpenCode Go 未收到会话标识。请确认使用的是最新版 StoryForge。如果使用代理，请检查代理是否转发了 x-opencode-session 请求头。",
+      "OpenCode Go did not receive the session ID. Make sure StoryForge is up to date. If you use a proxy, check that it forwards the x-opencode-session header.",
+      "OpenCode Go n’a pas reçu l’identifiant de session. Vérifiez que StoryForge est à jour. Si vous utilisez un proxy, vérifiez qu’il transmet l’en-tête x-opencode-session.",
+      "OpenCode Go hat keine Sitzungs-ID erhalten. Prüfen Sie, ob StoryForge auf dem neuesten Stand ist. Falls Sie einen Proxy verwenden, prüfen Sie, ob er den Header x-opencode-session weiterleitet.",
+      "OpenCode Go non ha ricevuto l’ID di sessione. Verifica che StoryForge sia aggiornato. Se usi un proxy, verifica che inoltri l’intestazione x-opencode-session.",
+      "OpenCode Go no recibió el ID de sesión. Comprueba que StoryForge esté actualizado. Si usas un proxy, comprueba que reenvíe la cabecera x-opencode-session."
     ]
   ]
 }

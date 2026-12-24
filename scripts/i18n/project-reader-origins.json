@@ -183,7 +183,7 @@
     },
     {
       "path": "src/lib/character-interaction/harness.ts",
-      "sha256": "71714ab04e53af3aaff3cae2eb98d49f01a47c7b22aab1932207b873a3f25e03"
+      "sha256": "d9f5a10eb5c5c71a0b8d7d954bc4ea95df8be6e7017229f1bbf1f3e545ae82e8"
     },
     {
       "path": "src/lib/character-interaction/runtime-commands.ts",
@@ -347,7 +347,7 @@
     },
     {
       "path": "src/lib/agent/orchestrator.ts",
-      "sha256": "ad2ec5f407cc3cf90ece4f72b93ef904a0a68f0bad11c213bffc7edb3e51317c"
+      "sha256": "e4fa289f533380c2068055b2a6f028aa993bf8b5d8390ad7394ced7dae970705"
     },
     {
       "path": "src/lib/agent/run/harness-failure.ts",
@@ -573,7 +573,7 @@
     },
     {
       "path": "src/lib/character-interaction/harness.ts",
-      "sha256": "71714ab04e53af3aaff3cae2eb98d49f01a47c7b22aab1932207b873a3f25e03"
+      "sha256": "d9f5a10eb5c5c71a0b8d7d954bc4ea95df8be6e7017229f1bbf1f3e545ae82e8"
     },
     {
       "path": "src/lib/ttrpg/open-context-caption.ts",
@@ -3728,8 +3728,8 @@
       "file": "src/lib/character-interaction/harness.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_4133453a9467ab8e409564ef",
-      "start": 87206,
-      "end": 87218
+      "start": 87298,
+      "end": 87310
     },
     {
       "file": "src/lib/character-interaction/runtime-commands.ts",
@@ -4330,15 +4330,15 @@
       "file": "src/lib/agent/orchestrator.ts",
       "reader": "src/i18n/master-message-presentation.ts",
       "key": "/source_314f3cb1618743f70ee69baf",
-      "start": 161580,
-      "end": 161587
+      "start": 161703,
+      "end": 161710
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
       "reader": "src/i18n/master-message-presentation.ts",
       "key": "/source_594b66ce55e4c99bba30563b",
-      "start": 161590,
-      "end": 161597
+      "start": 161713,
+      "end": 161720
     },
     {
       "file": "src/lib/agent/run/harness-failure.ts",

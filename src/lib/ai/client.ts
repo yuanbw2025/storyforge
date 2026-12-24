@@ -18,6 +18,7 @@ import { AIError, CodexRequestError } from '../types'
 import { createLog, updateLog, type TokenUsage } from './logger'
 import { recordUsage } from './usage-log'
 import { estimateTokens } from './context-budget'
+import { completionTransport, type TransportConversation } from './completion-transport'
 import { buildOpenAIEndpoint } from './openai-endpoint'
 import { getAIConfigPresetApiKeyV1, useAIConfigStore } from '../../stores/ai-config'
 import { resolveAIConfigForTask, type AITaskKind } from './task-routing'
@@ -29,6 +30,7 @@ import { supportsAgnesThinkingModeV1 } from './agnes-parameters'
 
 /** 调用元信息（用于消耗统计分类） */
 export interface AICallMeta {
+  transportConversation?: TransportConversation
   /** 消耗类型标识（moduleKey 或显式 category，如 'chapter.content'） */
   category?: string
   projectId?: number | null
@@ -222,7 +224,7 @@ export function estimateChatRequestOptionsTokens(options?: ChatRequestOptions): 
 }
 
 /**
- * 根据 provider 构造请求 URL 和 headers
+ * 仅准备请求内容，派发时再创建传输头。
  */
 function completeRequestContext(messages: ChatMessage[], config: AIConfig, reservedInputTokens = 0) {
   void config
@@ -325,10 +327,6 @@ function buildRequest(
 
   return {
     url: buildOpenAIEndpoint(config.baseUrl, 'chat/completions'),
-    headers: {
-      'Content-Type': 'application/json',
-      ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
-    },
     body: JSON.stringify(body),
   }
 }
@@ -398,7 +396,7 @@ export async function chatWithImagesV1(
   }
   const req = buildRequest(config, requestMessages, false, options)
   const response = await fetch(req.url, {
-    method: 'POST', headers: req.headers, body: req.body, signal,
+    method: 'POST', ...completionTransport(config, req.url, meta).init, body: req.body, signal,
   })
   if (!response.ok) throw new AIError(response.status, await response.text())
   const json = await response.json()
@@ -478,6 +476,7 @@ export async function* streamChat(
     delete result.completion
   }
   const req = buildRequest(config, trimmed.messages, true)
+  const transport = completionTransport(config, req.url, meta)
 
   const log = createLog({
     type: 'stream',
@@ -486,7 +485,7 @@ export async function* streamChat(
     model: config.model,
     status: 'pending',
   }, {
-    sensitiveValues: [config.apiKey],
+    sensitiveValues: transport.sensitiveValues,
     baseUrl: config.baseUrl,
   })
 
@@ -510,7 +509,7 @@ export async function* streamChat(
       }
       response = await fetch(req.url, {
         method: 'POST',
-        headers: req.headers,
+        ...transport.init,
         body: req.body,
         signal,
       })
@@ -647,10 +646,11 @@ export async function chat(
     return text
   }
   const req = buildRequest(config, trimmed.messages, false, options)
+  const transport = completionTransport(config, req.url, meta)
   const startedAt = Date.now()
   const log = createLog(
     { type: 'chat', provider: config.provider, model: config.model, url: req.url, status: 'pending' },
-    { sensitiveValues: [config.apiKey], baseUrl: config.baseUrl },
+    { sensitiveValues: transport.sensitiveValues, baseUrl: config.baseUrl },
   )
   try {
     if (result?.beforeModelDispatch) await assertModelDispatchGuardV1(result, signal)
@@ -659,7 +659,7 @@ export async function chat(
     }
     const response = await fetch(req.url, {
       method: 'POST',
-      headers: req.headers,
+      ...transport.init,
       body: req.body,
       signal,
     })
@@ -1039,9 +1039,11 @@ async function dispatchPreparedRequestV2(
   const startedAt = Date.now()
   const routedConfig = state.assessment.resolution.config
   const accountingMeta = { projectId: meta?.projectId ?? null, category: meta?.category ?? '' }
-  const log = state.native ? null : createLog({ type: streaming ? 'stream' : 'chat', provider: routedConfig.provider, model: routedConfig.model,
-    url: buildOpenAIEndpoint(routedConfig.baseUrl, 'chat/completions'), status: 'pending' },
-    { sensitiveValues: [routedConfig.apiKey], baseUrl: routedConfig.baseUrl })
+  const url = buildOpenAIEndpoint(routedConfig.baseUrl, 'chat/completions')
+  const transport = state.native ? null : completionTransport(routedConfig, url, meta)
+  const log = !transport ? null : createLog({ type: streaming ? 'stream' : 'chat', provider: routedConfig.provider, model: routedConfig.model,
+    url, status: 'pending' },
+    { sensitiveValues: transport.sensitiveValues, baseUrl: routedConfig.baseUrl })
   try {
     if (state.native) {
       for await (const delta of loggedCodex(state.messages, state.assessment.resolution.config, resolved.taskKind, meta, signal, receipt,
@@ -1063,7 +1065,7 @@ async function dispatchPreparedRequestV2(
       await assertModelDispatchGuardV1(receipt, signal)
       signal?.throwIfAborted()
       receipt.requestLifecycle = { phase: 'request-dispatched', responseStatus: null }
-      const http = await fetch(req.url, { method: 'POST', headers: req.headers, body: state.wire, signal })
+      const http = await fetch(req.url, { method: 'POST', ...transport!.init, body: state.wire, signal })
       receipt.requestLifecycle = { phase: 'response-observed', responseStatus: http.status }
       response.responseStatus = http.status
       let sawPublicText = false, protocolInvalid = false

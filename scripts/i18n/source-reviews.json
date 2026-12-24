@@ -10873,7 +10873,7 @@
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
+      "contentHash": "bb0cbc14a5662e791b766a37473e90f10b98a199ba3f73c6dabac12176e3aa13",
       "literalHash": "5e30ae15588f8f014141a57300f8f4b77a0491527336d05b413fc899e803db1a",
       "count": 1,
       "category": "machine-contract",
@@ -10886,12 +10886,16 @@
         {
           "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
           "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
+      "contentHash": "bb0cbc14a5662e791b766a37473e90f10b98a199ba3f73c6dabac12176e3aa13",
       "literalHash": "6090e7218930587205046eb3ec4d62d0c5d068406fb372fbff6c5fec42ccc7ab",
       "count": 2,
       "category": "machine-contract",
@@ -10904,12 +10908,16 @@
         {
           "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
           "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
+      "contentHash": "bb0cbc14a5662e791b766a37473e90f10b98a199ba3f73c6dabac12176e3aa13",
       "literalHash": "c7512bd67c216b070c2a801281a225632d719ec5ddd0718a70f6aa33c3ad4378",
       "count": 1,
       "category": "machine-contract",
@@ -10922,12 +10930,16 @@
         {
           "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
           "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
+      "contentHash": "bb0cbc14a5662e791b766a37473e90f10b98a199ba3f73c6dabac12176e3aa13",
       "literalHash": "74df46b3ffd21949405c0d4180eac46a8f47973d07ecf48d0c9da21efa04d824",
       "count": 1,
       "category": "machine-contract",
@@ -10940,12 +10952,16 @@
         {
           "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
           "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
+      "contentHash": "bb0cbc14a5662e791b766a37473e90f10b98a199ba3f73c6dabac12176e3aa13",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -10958,6 +10974,10 @@
         {
           "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
           "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
@@ -30001,7 +30021,7 @@
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
-      "contentHash": "ad2ec5f407cc3cf90ece4f72b93ef904a0a68f0bad11c213bffc7edb3e51317c",
+      "contentHash": "e4fa289f533380c2068055b2a6f028aa993bf8b5d8390ad7394ced7dae970705",
       "literalHash": "b552ade42ac7e1357635f7663935a77441a6e069f4e2c76c8a399f8129ce1700",
       "count": 1,
       "category": "locale-rule",
@@ -30010,12 +30030,16 @@
         {
           "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
           "sha256": "cffb9dac6db22edfce7bbe1cb861c3c98cc9a596b8f6682886b29360c8816ee1"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
-      "contentHash": "ad2ec5f407cc3cf90ece4f72b93ef904a0a68f0bad11c213bffc7edb3e51317c",
+      "contentHash": "e4fa289f533380c2068055b2a6f028aa993bf8b5d8390ad7394ced7dae970705",
       "literalHash": "2ecfabd673a31d88a2c294cb2636580566c56dd819fb8023e8930313bf439731",
       "count": 1,
       "category": "locale-rule",
@@ -30024,12 +30048,16 @@
         {
           "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
           "sha256": "cffb9dac6db22edfce7bbe1cb861c3c98cc9a596b8f6682886b29360c8816ee1"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
-      "contentHash": "ad2ec5f407cc3cf90ece4f72b93ef904a0a68f0bad11c213bffc7edb3e51317c",
+      "contentHash": "e4fa289f533380c2068055b2a6f028aa993bf8b5d8390ad7394ced7dae970705",
       "literalHash": "b4e989b7c93f3938b2713e5d2f376836dec947dd64455449d379ef8a075a4e3b",
       "count": 1,
       "category": "locale-rule",
@@ -30038,6 +30066,10 @@
         {
           "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
           "sha256": "cffb9dac6db22edfce7bbe1cb861c3c98cc9a596b8f6682886b29360c8816ee1"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
@@ -36847,7 +36879,7 @@
     },
     {
       "file": "src/stores/ai-config.ts",
-      "contentHash": "3b31ce52c130f2c09a0a676da092b4942b29d6078b82f0f52602bed49711196d",
+      "contentHash": "853525bdde09a968c775bd32ee7021c0ee52a8af3e8b7a2a6422ad74f19d899f",
       "literalHash": "4aaeccf4f0807c7609fb3f644fe73e8134b521cf7b643158ae8e2f73acaec86d",
       "count": 1,
       "category": "locale-rule",
@@ -36864,6 +36896,10 @@
         {
           "path": "tests/fixtures/i18n/opencode-session-review-20261224.json",
           "sha256": "8439722e0720ee425ad9680f46dcfb230b0d2d1f847e460c415c3ec927b533d1"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
@@ -74189,7 +74225,7 @@
     },
     {
       "file": "scripts/desktop/http-transport.mjs",
-      "contentHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "contentHash": "10ca1d6311c095174e0ddbed348941916f0d3329d35884fe3a63fdda9de61163",
       "literalHash": "f4dba1415d3453d81828d5f280fcc5d2079bffa597e43da0b37561f442bb9dd3",
       "count": 1,
       "category": "machine-contract",
@@ -74198,12 +74234,16 @@
         {
           "path": "tests/fixtures/i18n/operands-20261221.json",
           "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "scripts/desktop/http-transport.mjs",
-      "contentHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "contentHash": "10ca1d6311c095174e0ddbed348941916f0d3329d35884fe3a63fdda9de61163",
       "literalHash": "298de3a6091699343cbc4adf8195345d6b0aeabdfac12eb19660e1b043bbe0a5",
       "count": 1,
       "category": "machine-contract",
@@ -74212,12 +74252,16 @@
         {
           "path": "tests/fixtures/i18n/operands-20261221.json",
           "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "scripts/desktop/http-transport.mjs",
-      "contentHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "contentHash": "10ca1d6311c095174e0ddbed348941916f0d3329d35884fe3a63fdda9de61163",
       "literalHash": "2d01639003378961251973eb1e320ef435e00c518c1063573d55fd60f24bd62e",
       "count": 1,
       "category": "machine-contract",
@@ -74226,12 +74270,16 @@
         {
           "path": "tests/fixtures/i18n/operands-20261221.json",
           "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "scripts/desktop/http-transport.mjs",
-      "contentHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "contentHash": "10ca1d6311c095174e0ddbed348941916f0d3329d35884fe3a63fdda9de61163",
       "literalHash": "161f32abaeecd140eb373cac69bc6c1ba879ce3d59932565518d1e511fecbd3a",
       "count": 1,
       "category": "machine-contract",
@@ -74240,12 +74288,16 @@
         {
           "path": "tests/fixtures/i18n/operands-20261221.json",
           "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
     {
       "file": "scripts/desktop/http-transport.mjs",
-      "contentHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "contentHash": "10ca1d6311c095174e0ddbed348941916f0d3329d35884fe3a63fdda9de61163",
       "literalHash": "46814600b9424dad6bfa496aa2d19a7b3c4a507d3653d2df825c2fe31ae4f371",
       "count": 1,
       "category": "machine-contract",
@@ -74254,6 +74306,10 @@
         {
           "path": "tests/fixtures/i18n/operands-20261221.json",
           "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
@@ -81411,7 +81467,7 @@
     },
     {
       "file": "scripts/desktop/http-transport.mjs",
-      "contentHash": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "contentHash": "10ca1d6311c095174e0ddbed348941916f0d3329d35884fe3a63fdda9de61163",
       "literalHash": "d353a99eb4556847ceeb3c306ac886cf6b4fa13043eb1864b9aeb0607fd5f2cc",
       "count": 3,
       "category": "machine-contract",
@@ -81420,6 +81476,10 @@
         {
           "path": "tests/fixtures/i18n/bridges-20261221.json",
           "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
@@ -106764,28 +106824,6 @@
       ]
     },
     {
-      "file": "src/lib/ai/client.ts",
-      "contentHash": "55c623fc9dd78b3e7df58aaf1ec2fea4d97bc9d0a0658e1e259241520286f80e",
-      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
-      "count": 1,
-      "category": "machine-contract",
-      "reason": "Authorization scheme and exact separator for HTTP requests. No token values are part of this evidence.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/wire-formats-20261221.json",
-          "sha256": "49e66b647155052d7564e0c8bade368a534873abb724ec2c439494f87053bc10"
-        },
-        {
-          "path": "tests/fixtures/i18n/provider-contracts-20261223.json",
-          "sha256": "e67a8957130709cd1ab5677b8119e0f3cf99eea627268dae759e9d77ba0f69ca"
-        },
-        {
-          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
-          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
-        }
-      ]
-    },
-    {
       "file": "src/lib/ai/credential-fingerprint.ts",
       "contentHash": "758524801c413b16c01bd79cb2bb21a1e0a0bb805419affb91efb989d3bb61c8",
       "literalHash": "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12",
@@ -115108,28 +115146,6 @@
       ]
     },
     {
-      "file": "src/stores/ai-config.ts",
-      "contentHash": "3b31ce52c130f2c09a0a676da092b4942b29d6078b82f0f52602bed49711196d",
-      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
-      "count": 1,
-      "category": "machine-contract",
-      "reason": "Literal link relations, media query, CORS allow list, ECMAScript property, canvas font syntax or authorization header. These bytes are parsed by the host.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/runtime-identifiers-20261221.json",
-          "sha256": "0eb17130acde321ab3286a759c69fbc42fb7c7b8195d8588f895eccd0906fef1"
-        },
-        {
-          "path": "tests/fixtures/i18n/provider-contracts-20261223.json",
-          "sha256": "e67a8957130709cd1ab5677b8119e0f3cf99eea627268dae759e9d77ba0f69ca"
-        },
-        {
-          "path": "tests/fixtures/i18n/opencode-session-review-20261224.json",
-          "sha256": "8439722e0720ee425ad9680f46dcfb230b0d2d1f847e460c415c3ec927b533d1"
-        }
-      ]
-    },
-    {
       "file": "src/stores/character-driven-plan.ts",
       "contentHash": "00d9a9b56e50f4958a2b2ec22a412bf974e76af1bc4beba61ce09fba87c7234a",
       "literalHash": "ba691ba042bcedd9a61a36f5969026bc95859dccdc7e47f24e6bce35673baf2f",
@@ -116447,7 +116463,7 @@
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
+      "contentHash": "bb0cbc14a5662e791b766a37473e90f10b98a199ba3f73c6dabac12176e3aa13",
       "literalHash": "92f5b5223573128b78599800d2fac2652cb47deb3ee95eea37b0475a02a6204c",
       "count": 1,
       "category": "machine-contract",
@@ -116460,6 +116476,10 @@
         {
           "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
           "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
@@ -117039,7 +117059,7 @@
     },
     {
       "file": "src/lib/platform/android-fetch.ts",
-      "contentHash": "4a279542d7d8cdc0f7c10b726097726beb5c501d3a470074ec6e50e4ae6e5d1a",
+      "contentHash": "119f5d275c92c7e4a9dee1dbae5d8d904ba6eab86117ed674788e094719608f1",
       "literalHash": "6d612a86bee4b0a659b8b3affd6f1fbcad15c4cbbbbdc4996c6c01c786711a21",
       "count": 1,
       "category": "machine-contract",
@@ -117048,6 +117068,10 @@
         {
           "path": "tests/fixtures/i18n/parser-operands-20261222.json",
           "sha256": "dde7a6be62a02417eb7588dd353f9c2ad82ca6f716bac128df968f327d0a1447"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
@@ -126401,7 +126425,7 @@
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
-      "contentHash": "ad2ec5f407cc3cf90ece4f72b93ef904a0a68f0bad11c213bffc7edb3e51317c",
+      "contentHash": "e4fa289f533380c2068055b2a6f028aa993bf8b5d8390ad7394ced7dae970705",
       "literalHash": "1c846e3f3b49efc8e2e10ad0e6a478f482df05ba1e8c79908cedb60adc79bed6",
       "count": 1,
       "category": "machine-contract",
@@ -126410,6 +126434,10 @@
         {
           "path": "tests/fixtures/i18n/workflow-provenance-20261222.json",
           "sha256": "ccc4b87eb7bd7c4307d04fdbaf8eae1fd7ee09df64c7f472909be3855f8cf9fa"
+        },
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
         }
       ]
     },
@@ -130153,15 +130181,43 @@
     },
     {
       "file": "src/stores/ai-config.ts",
-      "contentHash": "3b31ce52c130f2c09a0a676da092b4942b29d6078b82f0f52602bed49711196d",
-      "literalHash": "cd9f141acc1176b2d49d0530e24490fa1ca4d2ddd55881f4a9064f3726fde52d",
+      "contentHash": "853525bdde09a968c775bd32ee7021c0ee52a8af3e8b7a2a6422ad74f19d899f",
+      "literalHash": "72eed338a32fb4e0ced9cf2704c29e9283b4ace8cb5ccde8fbe80ddfbf49271e",
       "count": 1,
       "category": "canonical-source",
       "reason": "ProjectCopyText binds the Chinese source to the six-language connection diagnostic. The settings test verifies all locales after one request.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/opencode-session-review-20261224.json",
-          "sha256": "8439722e0720ee425ad9680f46dcfb230b0d2d1f847e460c415c3ec927b533d1"
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/completion-transport.ts",
+      "contentHash": "f9794136dd1622355253eed538baacd37165d257b9b16c4aeb40b1fa2b608840",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP Authorization scheme with the exact required space. Shared by connection probes and completions. Not displayed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
+          "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/proxies.mjs",
+      "contentHash": "a0006ad62b222ee30220f40d95e11c33b7fd83d5460f77875335088c7e8c973e",
+      "literalHash": "968c8170a5c9808c2271cce8ad313d17844b07bcd38cf2c71aba9df8c1849169",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Matches only the fixed Go upstream origin and rewritten request path to forward a session. HTTP routing cannot depend on display locale.",
+      "evidence": [
+        {
+          "path": "scripts/distribution/server.test.mjs",
+          "sha256": "4c6f1587b8df1a3fad6128cb16154285925f8363fc91751f01c552d0f7abcc65"
         }
       ]
     }

@@ -1,3 +1,17 @@
+/** Only the two registered Go routes may receive a StoryForge session.
+ * Never trust an arbitrary client-supplied user agent or forward a cookie.
+ * @param {string | undefined} method
+ * @param {string} url
+ * @param {unknown} value
+ * @returns {Record<string, string>}
+ */
+export function goSessionHeaders(method, url, value) {
+  if (method !== 'POST' || typeof value !== 'string' || !/^ses_[a-f0-9]{32}$/.test(value)
+    || !['https://opencode.ai/zen/go/v1/chat/completions',
+      'https://opencode.ai/inference/go/openai/v1/chat/completions'].includes(url)) return {}
+  return { 'x-opencode-session': value, 'user-agent': 'StoryForge' }
+}
+
 // Fixed provider routes shared by development and the local portable server.
 export const providerProxies = {
       '/deepseek-proxy': {
@@ -56,6 +70,16 @@ export const providerProxies = {
       },
       '/opencode-proxy': {
         target: 'https://opencode.ai',
+        /** @param {import('vite').HttpProxy.Server} proxy */
+        configure(proxy) {
+          proxy.on('proxyReq', (outgoing, request) => {
+            const headers = goSessionHeaders(request.method, 'https://opencode.ai' + outgoing.path,
+              request.headers['x-opencode-session'])
+            outgoing.removeHeader('cookie')
+            outgoing.removeHeader('x-opencode-session')
+            for (const [key, value] of Object.entries(headers)) outgoing.setHeader(key, value)
+          })
+        },
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/opencode-proxy/, '/zen/go'),
         secure: true,

@@ -440,8 +440,8 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 | categoria | File di attivazione |
 |---|---|
 | `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1076` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1195` |
-| `agent.readonly` | `src/lib/agent/client-adapter.ts:124` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1196` |
+| `agent.readonly` | `src/lib/agent/client-adapter.ts:125` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
 | `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:558` |
@@ -497,7 +497,7 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 - `src/lib/agent/story-core-copilot.ts:630 · chat`
 - `src/lib/agent/worldview-field-copilot.ts:1032 · chat`
 - `src/lib/ai-town/director-harness.ts:327 · chat`
-- `src/lib/character-interaction/harness.ts:921 · chat`
+- `src/lib/character-interaction/harness.ts:922 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:89 · chat`
 - `src/lib/character-interaction/situation-harness.ts:178 · chat`
 - `src/lib/comic/durable-production.ts:580 · chat`
@@ -637,4 +637,4 @@ Lo stato dei tre filoni legge soltanto le evidenze formali dello scheduler e deg
 
 ---
 
-Generato dal commit `cfe971afc`
+Generato dal commit `bcef41f5f`

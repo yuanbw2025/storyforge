@@ -1,0 +1,453 @@
+{
+  "scope": "Check the exact session diagnostic and protocol-only strings moved to the Go completion transport.",
+  "files": [
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "previousSha256": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "sha256": "10ca1d6311c095174e0ddbed348941916f0d3329d35884fe3a63fdda9de61163",
+      "matches": [
+        {
+          "literalHash": "f4dba1415d3453d81828d5f280fcc5d2079bffa597e43da0b37561f442bb9dd3",
+          "before": [
+            {
+              "line": 54,
+              "start": 3317,
+              "end": 3343
+            }
+          ],
+          "after": [
+            {
+              "line": 65,
+              "start": 3832,
+              "end": 3858
+            }
+          ]
+        },
+        {
+          "literalHash": "298de3a6091699343cbc4adf8195345d6b0aeabdfac12eb19660e1b043bbe0a5",
+          "before": [
+            {
+              "line": 58,
+              "start": 3434,
+              "end": 3452
+            }
+          ],
+          "after": [
+            {
+              "line": 69,
+              "start": 3949,
+              "end": 3967
+            }
+          ]
+        },
+        {
+          "literalHash": "2d01639003378961251973eb1e320ef435e00c518c1063573d55fd60f24bd62e",
+          "before": [
+            {
+              "line": 108,
+              "start": 6906,
+              "end": 6931
+            }
+          ],
+          "after": [
+            {
+              "line": 115,
+              "start": 7192,
+              "end": 7217
+            }
+          ]
+        },
+        {
+          "literalHash": "161f32abaeecd140eb373cac69bc6c1ba879ce3d59932565518d1e511fecbd3a",
+          "before": [
+            {
+              "line": 181,
+              "start": 11650,
+              "end": 11668
+            }
+          ],
+          "after": [
+            {
+              "line": 176,
+              "start": 11370,
+              "end": 11388
+            }
+          ]
+        },
+        {
+          "literalHash": "46814600b9424dad6bfa496aa2d19a7b3c4a507d3653d2df825c2fe31ae4f371",
+          "before": [
+            {
+              "line": 196,
+              "start": 12457,
+              "end": 12477
+            }
+          ],
+          "after": [
+            {
+              "line": 191,
+              "start": 12177,
+              "end": 12197
+            }
+          ]
+        },
+        {
+          "literalHash": "d353a99eb4556847ceeb3c306ac886cf6b4fa13043eb1864b9aeb0607fd5f2cc",
+          "before": [
+            {
+              "line": 97,
+              "start": 6436,
+              "end": 6447
+            },
+            {
+              "line": 170,
+              "start": 11180,
+              "end": 11191
+            },
+            {
+              "line": 188,
+              "start": 12078,
+              "end": 12089
+            }
+          ],
+          "after": [
+            {
+              "line": 104,
+              "start": 6722,
+              "end": 6733
+            },
+            {
+              "line": 165,
+              "start": 10900,
+              "end": 10911
+            },
+            {
+              "line": 183,
+              "start": 11798,
+              "end": 11809
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/server.mjs",
+      "previousSha256": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
+      "sha256": "bb0cbc14a5662e791b766a37473e90f10b98a199ba3f73c6dabac12176e3aa13",
+      "matches": [
+        {
+          "literalHash": "5e30ae15588f8f014141a57300f8f4b77a0491527336d05b413fc899e803db1a",
+          "before": [
+            {
+              "line": 14,
+              "start": 806,
+              "end": 832
+            }
+          ],
+          "after": [
+            {
+              "line": 14,
+              "start": 824,
+              "end": 850
+            }
+          ]
+        },
+        {
+          "literalHash": "6090e7218930587205046eb3ec4d62d0c5d068406fb372fbff6c5fec42ccc7ab",
+          "before": [
+            {
+              "line": 14,
+              "start": 841,
+              "end": 873
+            },
+            {
+              "line": 14,
+              "start": 883,
+              "end": 915
+            }
+          ],
+          "after": [
+            {
+              "line": 14,
+              "start": 859,
+              "end": 891
+            },
+            {
+              "line": 14,
+              "start": 901,
+              "end": 933
+            }
+          ]
+        },
+        {
+          "literalHash": "c7512bd67c216b070c2a801281a225632d719ec5ddd0718a70f6aa33c3ad4378",
+          "before": [
+            {
+              "line": 14,
+              "start": 925,
+              "end": 950
+            }
+          ],
+          "after": [
+            {
+              "line": 14,
+              "start": 943,
+              "end": 968
+            }
+          ]
+        },
+        {
+          "literalHash": "74df46b3ffd21949405c0d4180eac46a8f47973d07ecf48d0c9da21efa04d824",
+          "before": [
+            {
+              "line": 17,
+              "start": 1430,
+              "end": 1457
+            }
+          ],
+          "after": [
+            {
+              "line": 17,
+              "start": 1448,
+              "end": 1475
+            }
+          ]
+        },
+        {
+          "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+          "before": [
+            {
+              "line": 44,
+              "start": 3474,
+              "end": 3507
+            }
+          ],
+          "after": [
+            {
+              "line": 44,
+              "start": 3492,
+              "end": 3525
+            }
+          ]
+        },
+        {
+          "literalHash": "92f5b5223573128b78599800d2fac2652cb47deb3ee95eea37b0475a02a6204c",
+          "before": [
+            {
+              "line": 153,
+              "start": 12780,
+              "end": 12809
+            }
+          ],
+          "after": [
+            {
+              "line": 156,
+              "start": 12970,
+              "end": 12999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/orchestrator.ts",
+      "previousSha256": "ad2ec5f407cc3cf90ece4f72b93ef904a0a68f0bad11c213bffc7edb3e51317c",
+      "sha256": "e4fa289f533380c2068055b2a6f028aa993bf8b5d8390ad7394ced7dae970705",
+      "matches": [
+        {
+          "literalHash": "b552ade42ac7e1357635f7663935a77441a6e069f4e2c76c8a399f8129ce1700",
+          "before": [
+            {
+              "line": 1016,
+              "start": 57182,
+              "end": 57240
+            }
+          ],
+          "after": [
+            {
+              "line": 1016,
+              "start": 57182,
+              "end": 57240
+            }
+          ]
+        },
+        {
+          "literalHash": "2ecfabd673a31d88a2c294cb2636580566c56dd819fb8023e8930313bf439731",
+          "before": [
+            {
+              "line": 1035,
+              "start": 58286,
+              "end": 58302
+            }
+          ],
+          "after": [
+            {
+              "line": 1035,
+              "start": 58286,
+              "end": 58302
+            }
+          ]
+        },
+        {
+          "literalHash": "b4e989b7c93f3938b2713e5d2f376836dec947dd64455449d379ef8a075a4e3b",
+          "before": [
+            {
+              "line": 1046,
+              "start": 58965,
+              "end": 58977
+            }
+          ],
+          "after": [
+            {
+              "line": 1046,
+              "start": 58965,
+              "end": 58977
+            }
+          ]
+        },
+        {
+          "literalHash": "1c846e3f3b49efc8e2e10ad0e6a478f482df05ba1e8c79908cedb60adc79bed6",
+          "before": [
+            {
+              "line": 1233,
+              "start": 68702,
+              "end": 68739
+            }
+          ],
+          "after": [
+            {
+              "line": 1234,
+              "start": 68825,
+              "end": 68862
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/client.ts",
+      "previousSha256": "55c623fc9dd78b3e7df58aaf1ec2fea4d97bc9d0a0658e1e259241520286f80e",
+      "sha256": "b08e9432ab0486400fe6d2c2bf1e700e192a0dac963a17c8319ae5023ea069bd",
+      "matches": [
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 330,
+              "start": 15000,
+              "end": 15025
+            }
+          ],
+          "after": []
+        }
+      ]
+    },
+    {
+      "file": "src/lib/platform/android-fetch.ts",
+      "previousSha256": "4a279542d7d8cdc0f7c10b726097726beb5c501d3a470074ec6e50e4ae6e5d1a",
+      "sha256": "119f5d275c92c7e4a9dee1dbae5d8d904ba6eab86117ed674788e094719608f1",
+      "matches": [
+        {
+          "literalHash": "6d612a86bee4b0a659b8b3affd6f1fbcad15c4cbbbbdc4996c6c01c786711a21",
+          "before": [
+            {
+              "line": 96,
+              "start": 4836,
+              "end": 4845
+            }
+          ],
+          "after": [
+            {
+              "line": 97,
+              "start": 4913,
+              "end": 4922
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/stores/ai-config.ts",
+      "previousSha256": "3b31ce52c130f2c09a0a676da092b4942b29d6078b82f0f52602bed49711196d",
+      "sha256": "853525bdde09a968c775bd32ee7021c0ee52a8af3e8b7a2a6422ad74f19d899f",
+      "matches": [
+        {
+          "literalHash": "4aaeccf4f0807c7609fb3f644fe73e8134b521cf7b643158ae8e2f73acaec86d",
+          "before": [
+            {
+              "line": 239,
+              "start": 11223,
+              "end": 11230
+            }
+          ],
+          "after": [
+            {
+              "line": 241,
+              "start": 11333,
+              "end": 11340
+            }
+          ]
+        },
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 644,
+              "start": 29870,
+              "end": 29895
+            }
+          ],
+          "after": []
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/completion-transport.ts",
+      "sha256": "f9794136dd1622355253eed538baacd37165d257b9b16c4aeb40b1fa2b608840",
+      "matches": [
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [],
+          "after": [
+            {
+              "line": 37,
+              "start": 1890,
+              "end": 1915
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagnostic": {
+    "key": "/source_72eed338a32fb4e0ced9cf27",
+    "sourceHash": "72eed338a32fb4e0ced9cf2704c29e9283b4ace8cb5ccde8fbe80ddfbf49271e",
+    "hosts": [
+      "project-copy",
+      "project-copy-player"
+    ],
+    "localeSha256": {
+      "zh-CN": "72eed338a32fb4e0ced9cf2704c29e9283b4ace8cb5ccde8fbe80ddfbf49271e",
+      "en": "c073bc57aed966fcfe370dca05bd622cba47942dc7f3ccd35aa61c6a77445288",
+      "fr": "7991e1126241c507726395f801a27f7d00420349307df4b9ba0f9a1c33f5af69",
+      "de": "650d52c366239f379e757ba8dada330a9c3ad9e0364984dbb773e9577ebbf81c",
+      "it": "98360708efe983e8e751f52a616257a9aa7e80446b4a51aaa5cd2f2fcbbd7519",
+      "es": "ee633594be250cb6ac53cd24b3e0cf36560b907593dd47d28b4e2759844b3c6b"
+    },
+    "binding": "ProjectCopyText source and zh-CN row match. The settings test switches all six locales after one simulated session rejection.",
+    "tests": [
+      {
+        "path": "tests/regression/R-opencode-session-diagnostic.test.ts",
+        "sha256": "a2e9a34eb27f1771cbe6a3cf0a8723985018de6debdabf300291b46734827ecd"
+      },
+      {
+        "path": "tests/e2e/provider-model-lifecycle.spec.ts",
+        "sha256": "55044e355c37c07ff5e92bdd5e791c3d44c726a7ffa5a47ea372be0e1f1f61a5"
+      },
+      {
+        "path": "tests/regression/R-opencode-go-transport.test.ts",
+        "sha256": "c763d5c9fae12708975ebcc0d3ec5b7f5688b5ba590cdd8ee6dc83022a6db7c1"
+      }
+    ]
+  }
+}

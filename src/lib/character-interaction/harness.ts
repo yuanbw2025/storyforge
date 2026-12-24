@@ -911,7 +911,8 @@ async function executeRuntimeExpressionV1(args: {
   if (input.signal?.aborted) fail(new SfProjectCopyText("/source_76978e903fb2720fc9ba41f7",'运行已取消'))
   const result: ChatResult = {}
   const callConfig = input.aiConfig ? {...input.aiConfig, maxTokens: boundedChatOutputTokensV1(input.aiConfig.maxTokens, maxOutputTokens)} : undefined
-  const meta = { category: `runtime.${input.skillId}`, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const }
+  const meta = { category: `runtime.${input.skillId}`, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const,
+    transportConversation: { kind: 'runtime' as const, id: input.productRuntimeSessionId } }
   const frozen = callConfig && input.assertModelDispatchAuthority ? resolveRequestConfig(callConfig, meta) : undefined
   if (frozen && input.assertModelDispatchAuthority) {
     const assertAuthority = input.assertModelDispatchAuthority

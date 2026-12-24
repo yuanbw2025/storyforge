@@ -108,3 +108,18 @@ test('GLM chat proxy remains explicit across reloads without sending a model req
   }
   expect(calls).toEqual([])
 })
+
+test('selecting Go uses the available loopback proxy and preserves a later direct selection', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('sf_lang', 'zh-CN')
+    localStorage.setItem('storyforge_guide_completed', 'e2e')
+  })
+  await page.goto('./home/settings')
+  await page.getByRole('combobox', { name: '提供商', exact: true }).selectOption('opencode')
+  const base = page.getByRole('textbox', { name: '基础 URL', exact: true })
+  const direct = 'https://opencode.ai/zen/go/v1'
+  await expect(base).toHaveValue(production ? direct : '/opencode-proxy/v1')
+  if (!production) await page.getByRole('button', { name: '🔗 恢复直连', exact: true }).click()
+  await page.reload()
+  await expect(base).toHaveValue(direct)
+})

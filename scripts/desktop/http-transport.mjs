@@ -1,3 +1,4 @@
+import { goSessionHeaders } from '../distribution/proxies.mjs'
 import { createHash } from 'node:crypto'
 import { nativeClientText } from './language.mjs'
 /** @typedef {{sender: unknown, senderFrame: {url: string} | null}} Caller */
@@ -6,6 +7,16 @@ import { nativeClientText } from './language.mjs'
 /** @typedef {(url:string,init:Omit<RequestInit,'body'> & {body?:Buffer<ArrayBuffer>})=>Promise<Response>} RelayFetch */
 /** @typedef {{chunks:(Buffer|null)[],total:number,hash:string,url:string,method:string,headers:Record<string,string>,received:number}} PendingBody */
 const NATIVE_BODY_CHUNK_BYTES = 4 * 1024 * 1024
+/** @param {string} method @param {string} url @param {Headers} supplied */
+function providerHeaders(method, url, supplied) {
+  const headers = goSessionHeaders(method, url, supplied.get('x-opencode-session'))
+  for (const key of ['authorization', 'content-type', 'accept', 'anthropic-version', 'anthropic-beta', 'x-api-key', 'x-goog-api-key']) {
+    const value = supplied.get(key)
+    if (value !== null) headers[key] = value
+  }
+  return headers
+}
+
 // Only the trusted desktop main frame can use this pull-based transport.
 // It is not an HTTP listener or a renderer-accessible Node/Electron API.
 /** @param {{window:{webContents:{mainFrame:{url:string},on:import("node:events").EventEmitter["on"]}},ipcMain:{handle:(channel:string,handler:(event:Caller,options:OpenOptions)=>unknown)=>unknown},origin:string,fetch:RelayFetch,text?:(key:string)=>string}} dependencies */
@@ -82,11 +93,7 @@ export function installHttpTransport({ window, ipcMain, origin, fetch: nativeFet
         || image.model !== 'agnes-image-2.1-flash' || image.size !== '1K' || image.ratio !== '2:3' || image.return_base64 !== true
         || typeof image.prompt !== 'string' || !image.prompt.trim() || image.prompt.length > 16_000) throw new Error(text("/source_91b3fc73f715398c6ac2bf5e"))
     }
-    /** @type {Record<string,string>} */
-    const headers = {}
-    for (const key of ['authorization', 'content-type', 'accept', 'anthropic-version', 'anthropic-beta', 'x-api-key', 'x-goog-api-key']) {
-      { const value = supplied.get(key); if (value !== null) headers[key] = value }
-    }
+    const headers = providerHeaders(method, url.href, supplied)
     /** @type {ActiveRequest} */
     const item = { abort: new AbortController() }
     active.set(id, item); touch(id, item)
@@ -125,11 +132,7 @@ export function installHttpTransport({ window, ipcMain, origin, fetch: nativeFet
           || !['GET', 'POST'].includes(options.method)) throw new Error(text("/source_3a33ad034a3209ba7d15456f"))
       if (active.has(id) || active.size >= 32) throw new Error(text("/source_b05678f5d64a4c74d004d92b"))
       const supplied = new Headers(options.headers)
-      /** @type {Record<string,string>} */
-      const headers = {}
-      for (const key of ['authorization', 'content-type', 'accept', 'anthropic-version', 'anthropic-beta', 'x-api-key', 'x-goog-api-key']) {
-        { const value = supplied.get(key); if (value !== null) headers[key] = value }
-      }
+      const headers = providerHeaders(options.method, url.href, supplied)
       if (pendingBodies.size >= 32) throw new Error(text("/source_ebe1f0398ff91700285c4281"))
       pending = { chunks: [], total: totalChunks, hash: bodySha256,
         url: options.url, method: options.method, headers, received: 0 }
@@ -138,15 +141,7 @@ export function installHttpTransport({ window, ipcMain, origin, fetch: nativeFet
       timer.unref?.(); pendingBodyTimers.set(id, timer)
     } else if (pending.chunks[chunkIndex] !== undefined || pending.total !== totalChunks || pending.hash !== bodySha256
         || pending.url !== options.url || pending.method !== options.method
-        || JSON.stringify(pending.headers) !== JSON.stringify((() => {
-          const supplied = new Headers(options.headers)
-          /** @type {Record<string,string>} */
-          const headers = {}
-          for (const key of ['authorization', 'content-type', 'accept', 'anthropic-version', 'anthropic-beta', 'x-api-key', 'x-goog-api-key']) {
-            { const value = supplied.get(key); if (value !== null) headers[key] = value }
-          }
-          return headers
-        })())) throw new Error(text("/source_533d840e4f882fbbf700b770"))
+        || JSON.stringify(pending.headers) !== JSON.stringify(providerHeaders(options.method, new URL(options.url).href, new Headers(options.headers)))) throw new Error(text("/source_533d840e4f882fbbf700b770"))
     pending.chunks[chunkIndex] = chunk
     pending.received += 1
     if (pending.received !== pending.total) return { status: 0, headers: {} }

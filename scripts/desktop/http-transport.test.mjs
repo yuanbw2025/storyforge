@@ -173,3 +173,33 @@ test('cover image transport accepts only the registered synchronous Agnes recipe
     assert.equal(f.calls.length, 1)
   } finally { f.clear() }
 })
+
+test('OpenCode Go sessions only reach official inference POSTs, including large uploads', async () => {
+  const session = 'ses_' + 'a'.repeat(32)
+  const go = 'https://opencode.ai/zen/go/v1/chat/completions'
+  for (const chunked of [false, true]) {
+    for (const [url, token, allowed] of /** @type {[string,string,boolean][]} */ ([
+      [go, session, true], ['https://opencode.ai/inference/go/openai/v1/chat/completions', session, true],
+      [go + '?relay=1', session, false], [go.replace('ai/', 'ai.example/'), session, false],
+      [go.replace('/chat/completions', '/models'), session, false], [go, 'invalid', false],
+    ])) {
+      const f = fixture()
+      try {
+        const headers = { ...f.options.headers, 'X-OpenCode-Session': token, 'user-agent': 'untrusted' }
+        const options = { ...f.options, url, headers }
+        if (chunked) {
+          const parts = { ...options, totalChunks: 2, bodySha256: createHash('sha256').update('{}').digest('hex') }
+          await f.call('openChunked', { ...parts, chunkIndex: 0, body: Buffer.from('{').toString('base64') })
+          if (allowed) await assert.rejects(f.call('openChunked', { ...parts, chunkIndex: 1,
+            headers: { ...headers, 'X-OpenCode-Session': 'ses_' + 'b'.repeat(32) }, body: Buffer.from('}').toString('base64') }))
+          await f.call('openChunked', { ...parts, chunkIndex: 1, body: Buffer.from('}').toString('base64') })
+        } else await f.call('open', options)
+        assert.equal(f.calls.length, 1)
+        const sent = new Headers(f.calls[0][1].headers)
+        assert.equal(sent.get('x-opencode-session'), allowed ? token : null)
+        assert.equal(sent.get('user-agent'), allowed ? 'StoryForge' : null)
+        assert.equal(sent.has('cookie'), false)
+      } finally { f.clear() }
+    }
+  }
+})

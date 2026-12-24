@@ -1,3 +1,4 @@
+import { isOpenCodeGoChatUrl, storyForgeAgent } from '../ai/proxy-endpoints'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { getLang } from '../../i18n'
@@ -127,6 +128,11 @@ export function createNativeFetch(native: NativeHttp, browserFetch: typeof fetch
     signal.addEventListener('abort', abort, { once: true })
     try {
       const headers = Object.fromEntries(effective.headers.entries())
+      // Request construction can discard the user agent. Set our identity
+      // after conversion, only on Go chat requests carrying a session.
+      if (effective.method === 'POST' && headers['x-opencode-session'] && isOpenCodeGoChatUrl(url.href)) {
+        headers['user-agent'] = storyForgeAgent
+      }
       // An explicit CORS request relies on the data window's Origin. The WebView
       // cannot add it once the request leaves through the native HTTP bridge.
       if (init?.mode === 'cors') headers.origin = origin
