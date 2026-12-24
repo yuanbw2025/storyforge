@@ -1,7 +1,10 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { buildOpenAIEndpoint } from './openai-endpoint'
+import type { AIProvider } from '../types/ai'
+import { providerCatalogId } from './provider-model-lifecycle'
 
 interface FetchOpenAIModelsOptions {
+  provider?: AIProvider
   baseUrl: string
   apiKey?: string
   timeoutMs?: number
@@ -9,6 +12,7 @@ interface FetchOpenAIModelsOptions {
 }
 
 export async function fetchOpenAIModels({
+  provider = 'custom',
   baseUrl,
   apiKey = '',
   timeoutMs = 10_000,
@@ -37,7 +41,7 @@ export async function fetchOpenAIModels({
     const models = (body as { data: unknown[] }).data
       .map(item => item && typeof item === 'object' ? (item as { id?: unknown }).id : undefined)
       .filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
-      .map(id => id.trim())
+      .map(id => providerCatalogId({ provider, baseUrl, model: id.trim() }))
 
     return [...new Set(models)].sort((left, right) => left.localeCompare(right))
   } catch (error) {

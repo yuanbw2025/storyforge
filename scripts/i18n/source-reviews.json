@@ -78953,7 +78953,7 @@
     },
     {
       "file": "src/lib/storyforge-mcp/model-settings.ts",
-      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "contentHash": "fb0294dd19a75241e0a80aa73a909a24ecbc57b1703de2d20d7a3b13ee5f8e27",
       "literalHash": "1b7f0a5590f05d710235e6f7d37e6867305ee088071ad429a52507e4404ceaac",
       "count": 1,
       "category": "machine-contract",
@@ -78962,12 +78962,16 @@
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
           "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/model-settings.ts",
-      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "contentHash": "fb0294dd19a75241e0a80aa73a909a24ecbc57b1703de2d20d7a3b13ee5f8e27",
       "literalHash": "dfed56d7353fea07f1c0c45422f05b661afdf6ad784716a6e6dbbdc651d2d3b6",
       "count": 1,
       "category": "machine-contract",
@@ -78976,12 +78980,16 @@
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
           "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/model-settings.ts",
-      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "contentHash": "fb0294dd19a75241e0a80aa73a909a24ecbc57b1703de2d20d7a3b13ee5f8e27",
       "literalHash": "a2faa929d100f0dcec5aa65e6dba404f6558f172dba75494bd1a392d5662941b",
       "count": 1,
       "category": "machine-contract",
@@ -78990,6 +78998,10 @@
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
           "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
@@ -106711,7 +106723,7 @@
     },
     {
       "file": "src/lib/ai/adapters/embedding-adapter.ts",
-      "contentHash": "4f04f4631058b5344eae9e1eb09e054d97b1f728c45ac0839ec174cd1ab02d69",
+      "contentHash": "c02470c96666a71cc17d2806dc10f5b9dff213c88143d7fbb500024f28cf1849",
       "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
       "count": 1,
       "category": "machine-contract",
@@ -106720,12 +106732,16 @@
         {
           "path": "tests/fixtures/i18n/wire-formats-20261221.json",
           "sha256": "49e66b647155052d7564e0c8bade368a534873abb724ec2c439494f87053bc10"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
     {
       "file": "src/lib/ai/client.ts",
-      "contentHash": "23aeecfc621cd3e3d30c4e8cebcaa21b45e2a3da5be4b1c4f8e3d2db0192ff33",
+      "contentHash": "55c623fc9dd78b3e7df58aaf1ec2fea4d97bc9d0a0658e1e259241520286f80e",
       "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
       "count": 1,
       "category": "machine-contract",
@@ -106738,6 +106754,10 @@
         {
           "path": "tests/fixtures/i18n/provider-contracts-20261223.json",
           "sha256": "e67a8957130709cd1ab5677b8119e0f3cf99eea627268dae759e9d77ba0f69ca"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
@@ -106757,7 +106777,7 @@
     },
     {
       "file": "src/lib/ai/model-capacity.ts",
-      "contentHash": "ac3547d29f2826ede6089d713e6e549e07e16a54f5da841682fcfbfa01bfc2ad",
+      "contentHash": "f58618d5df58b59bb2ca3af206a79eed222e67347e2c7924fb59fc36d309fa36",
       "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
       "count": 1,
       "category": "machine-contract",
@@ -106770,12 +106790,16 @@
         {
           "path": "tests/fixtures/i18n/provider-contracts-20261223.json",
           "sha256": "e67a8957130709cd1ab5677b8119e0f3cf99eea627268dae759e9d77ba0f69ca"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
     {
       "file": "src/lib/ai/model-list.ts",
-      "contentHash": "ed366aaff2b23ced9e62c40495ebee664794f1c81086dc6d58f29edc85b0cd1a",
+      "contentHash": "ee6aa1a826879a2391a0bd263680e41cc4a28743818fce285aefced42f5e0488",
       "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
       "count": 1,
       "category": "machine-contract",
@@ -106784,12 +106808,16 @@
         {
           "path": "tests/fixtures/i18n/wire-formats-20261221.json",
           "sha256": "49e66b647155052d7564e0c8bade368a534873abb724ec2c439494f87053bc10"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
     {
       "file": "src/lib/ai/provider-model-lifecycle.ts",
-      "contentHash": "36ff07410a845ad4339842ad642c5f0d2913cedab209c96536d64f5278563123",
+      "contentHash": "eab3de783752cbd5b4b06d617d1af16d479718fac14553200ecfaa013693ff98",
       "literalHash": "e4014369c9aca452b87ccd68f21d0b076c45ab0ea4de4c69fa0859c41e1a380b",
       "count": 3,
       "category": "machine-contract",
@@ -106802,6 +106830,10 @@
         {
           "path": "tests/fixtures/i18n/provider-contracts-20261223.json",
           "sha256": "e67a8957130709cd1ab5677b8119e0f3cf99eea627268dae759e9d77ba0f69ca"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
@@ -107689,7 +107721,7 @@
     },
     {
       "file": "src/lib/storyforge-mcp/model-settings.ts",
-      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "contentHash": "fb0294dd19a75241e0a80aa73a909a24ecbc57b1703de2d20d7a3b13ee5f8e27",
       "literalHash": "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12",
       "count": 1,
       "category": "machine-contract",
@@ -107698,12 +107730,16 @@
         {
           "path": "tests/fixtures/i18n/wire-formats-20261221.json",
           "sha256": "49e66b647155052d7564e0c8bade368a534873abb724ec2c439494f87053bc10"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/model-settings.ts",
-      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "contentHash": "fb0294dd19a75241e0a80aa73a909a24ecbc57b1703de2d20d7a3b13ee5f8e27",
       "literalHash": "a108204cd430e4c00063ee7d60e1f01cf92900bd6c1a5fa7417f325b621242e6",
       "count": 3,
       "category": "machine-contract",
@@ -107712,12 +107748,16 @@
         {
           "path": "tests/fixtures/i18n/wire-formats-20261221.json",
           "sha256": "49e66b647155052d7564e0c8bade368a534873abb724ec2c439494f87053bc10"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/model-settings.ts",
-      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "contentHash": "fb0294dd19a75241e0a80aa73a909a24ecbc57b1703de2d20d7a3b13ee5f8e27",
       "literalHash": "747d066fa640f4ffd8d97a1181d328fa2bfab64d4e4e93ccec92ade4822c6146",
       "count": 1,
       "category": "machine-contract",
@@ -107726,12 +107766,16 @@
         {
           "path": "tests/fixtures/i18n/wire-formats-20261221.json",
           "sha256": "49e66b647155052d7564e0c8bade368a534873abb724ec2c439494f87053bc10"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/model-settings.ts",
-      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "contentHash": "fb0294dd19a75241e0a80aa73a909a24ecbc57b1703de2d20d7a3b13ee5f8e27",
       "literalHash": "9dee1c0ed39ef4e2686f974b5d574531fa5091be91e7ea72875e763278293ad4",
       "count": 1,
       "category": "machine-contract",
@@ -107740,12 +107784,16 @@
         {
           "path": "tests/fixtures/i18n/wire-formats-20261221.json",
           "sha256": "49e66b647155052d7564e0c8bade368a534873abb724ec2c439494f87053bc10"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/model-settings.ts",
-      "contentHash": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "contentHash": "fb0294dd19a75241e0a80aa73a909a24ecbc57b1703de2d20d7a3b13ee5f8e27",
       "literalHash": "c8cab87064cce00ec444e47a3741cbcb4ed6ec7373bda0bee50fdba5aea3823f",
       "count": 1,
       "category": "machine-contract",
@@ -107754,6 +107802,10 @@
         {
           "path": "tests/fixtures/i18n/wire-formats-20261221.json",
           "sha256": "49e66b647155052d7564e0c8bade368a534873abb724ec2c439494f87053bc10"
+        },
+        {
+          "path": "tests/fixtures/i18n/protocol-audit-review-20261224.json",
+          "sha256": "0f6b6ca5bfabb6a406b8081fdde0787ec76f8670d33fe250c510e4e4b641336d"
         }
       ]
     },

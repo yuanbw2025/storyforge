@@ -2,7 +2,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 import type { AIConfig } from '../types'
-import { targetsOfficialProvider } from './provider-model-lifecycle'
+import { providerCatalogId, targetsOfficialProvider } from './provider-model-lifecycle'
 import { normalizeOpenAIBaseUrl } from './openai-endpoint'
 import type { CapacityFactV2, ModelCapacityFactsV2 } from '../types/agent-run'
 
@@ -151,8 +151,9 @@ async function discover(config: AIConfig, fetchImpl: typeof fetch, now: number):
   try {
     let limits: Limits | undefined, source = ''
     if (config.provider === 'gemini' && targetsOfficialProvider(config)) {
-      const data = await read(`${base.replace(/\/openai$/, '')}/models/${encodeURIComponent(config.model)}`, true)
-      if (data.name === `models/${config.model}` && positive(data.inputTokenLimit) && positive(data.outputTokenLimit)) {
+      const id = providerCatalogId(config)
+      const data = await read(`${base.replace(/\/openai$/, '')}/models/${encodeURIComponent(id)}`, true)
+      if (data.name === `models/${id}` && positive(data.inputTokenLimit) && positive(data.outputTokenLimit)) {
         limits = { totalWindow: null, inputLimit: data.inputTokenLimit, outputLimit: data.outputTokenLimit }
         source = 'https://ai.google.dev/api/models'
       }

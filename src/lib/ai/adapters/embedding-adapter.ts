@@ -39,6 +39,7 @@ export async function embedTexts(
   assertGenerationAvailable()
   if (cfg.provider === 'codex') throw new SfProjectCopyError("/source_5a9aaad5d3053cbf1e5290bd", 'Codex 本机订阅连接不提供向量嵌入；请配置独立的 Embedding API。')
   if (!texts.length) return []
+  signal?.throwIfAborted()
   const baseUrl = cfg.baseUrl.replace(/\/+$/, '')
   const controller = new AbortController()
   const onAbort = () => controller.abort()

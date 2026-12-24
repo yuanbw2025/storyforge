@@ -24,7 +24,7 @@ async function mockTransport(page: Page) {
   const calls = { models: 0, generation: 0 }
   await page.route(/\/models(?:\?.*)?$/, async route => {
     calls.models += 1
-    await route.fulfill({ json: { data: [{ id: 'gemini-3.6-flash' }, { id: 'gemini-2.0-flash' }] } })
+    await route.fulfill({ json: { data: [{ id: 'models/gemini-3.6-flash' }, { id: 'models/gemini-2.0-flash' }] } })
   })
   await page.route(/\/(?:chat\/completions|responses|messages|embeddings)(?:\?.*)?$/, async route => {
     calls.generation += 1
@@ -73,6 +73,8 @@ test('手动型号在模型列表刷新和页面刷新后保留，只有显式�
   await page.locator('button[title="从当前服务刷新模型列表"]').click()
   const models = page.getByRole('combobox', { name: '服务返回的模型列表' })
   await expect(models).toBeVisible()
+  await expect(models.locator('option[value="gemini-3.6-flash"]')).toBeEnabled()
+  await expect(models.locator('option[value="gemini-2.0-flash"]')).toBeDisabled()
   await expect(manual).toHaveValue('gemini-author-fixture-next')
   await openSettings(page, true)
   await expect(manual).toHaveValue('gemini-author-fixture-next')

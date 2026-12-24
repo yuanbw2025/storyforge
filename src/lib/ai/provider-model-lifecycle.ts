@@ -23,6 +23,13 @@ export function targetsOfficialProvider(config: ModelTarget): boolean {
   }
 }
 
+// Google's compatible catalog can supply a resource name, while the chat
+// catalog and the Models.get path use just its ID. Never rewrite a saved ID.
+export function providerCatalogId(config: ModelTarget): string {
+  const id = /^models\/(gemini-[A-Za-z0-9._-]+)$/.exec(config.model)?.[1]
+  return id && config.provider === 'gemini' && targetsOfficialProvider(config) ? id : config.model
+}
+
 const OPENAI_DEPRECATIONS = 'https://developers.openai.com/api/docs/deprecations'
 
 const RETIRED_MODELS: ReadonlyArray<{ provider: AIProvider; model: string; retiredOn: string; sourceUrl: string }> = [
@@ -54,7 +61,8 @@ const RETIRED_MODELS: ReadonlyArray<{ provider: AIProvider; model: string; retir
 
 export function getModelRetirement(config: ModelTarget) {
   if (!targetsOfficialProvider(config)) return undefined
-  return RETIRED_MODELS.find(item => item.provider === config.provider && item.model === config.model)
+  const id = providerCatalogId(config)
+  return RETIRED_MODELS.find(item => item.provider === config.provider && item.model === id)
 }
 
 // Plans are advisory: they never disable a model or migrate author-owned settings.
@@ -77,7 +85,8 @@ const MODEL_RETIREMENT_PLANS = [
 
 export function getModelRetirementPlan(config: ModelTarget) {
   if (!targetsOfficialProvider(config)) return undefined
-  return MODEL_RETIREMENT_PLANS.find(item => item.provider === config.provider && item.model === config.model)
+  const id = providerCatalogId(config)
+  return MODEL_RETIREMENT_PLANS.find(item => item.provider === config.provider && item.model === id)
 }
 
 // Official OpenAI compatibility docs reject custom sampling on these model families.
