@@ -10,6 +10,7 @@ import { useTranslation, changeLanguage, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { displayMasterUI } from '../../src/i18n/master-ui'
 import { db } from '../../src/lib/db/schema'
+import * as recovery from '../../src/lib/agent/run/master-worldview-v2'
 import * as conversations from '../../src/lib/agent/conversations'
 import type { AgentAuthorChannelScopeV1 } from '../../src/lib/agent/conversation-channel'
 import type { MasterCandidatePayload } from '../../src/lib/agent/orchestrator'
@@ -89,4 +90,90 @@ it.each(SUPPORTED_LOCALES.flatMap(locale => (['world', 'work'] as const).map(own
   }
   expect(await db.agentRuns.count()).toBe(0)
   if (owner === 'world') expect(await db.works.count()).toBe(0)
+})
+
+async function openWorkspace(label: string) {
+  const f = await seedCurrentWorkspace(label)
+  const project = (await db.projects.get(f.scope.projectId))!
+  await act(async () => root.render(<Harness project={project} />))
+  await settled(() => expect(current?.loading).toBe(false))
+  return project
+}
+
+it('reports a rejected recovery lookup without dispatching or writing to the conversation', async () => {
+  const lookup = vi.spyOn(recovery, 'findResumableMasterAgentRunV1').mockResolvedValue(42)
+  const run = vi.spyOn(recovery, 'runMasterWithWorldviewV2')
+  await openWorkspace('Lookup')
+  expect(current?.recoveryAvailable).toBe(true)
+  const before = await snapshot()
+  const cause = new DOMException('Read transaction failed', 'AbortError')
+  lookup.mockRejectedValueOnce(cause)
+  await act(async () => { await current!.resume() })
+  expect(current?.errorCause).toBe(cause)
+  expect(current?.busy).toBe(false)
+  expect(current?.recoveryAvailable).toBe(true)
+  expect(run).not.toHaveBeenCalled()
+  expect(await snapshot()).toBe(before)
+})
+
+it.each(['switch', 'leave', 'stop'])('drops late recovery lookup after %s before dispatch', async action => {
+  const lookup = vi.spyOn(recovery, 'findResumableMasterAgentRunV1').mockResolvedValueOnce(42)
+  const run = vi.spyOn(recovery, 'runMasterWithWorldviewV2').mockRejectedValue(new Error('Unexpected dispatch'))
+  await openWorkspace('Original')
+  expect(current?.recoveryAvailable).toBe(true)
+  let finish!: (id: number) => void
+  const pending = new Promise<number>(resolve => { finish = resolve })
+  lookup.mockReturnValueOnce(pending)
+  let resuming!: Promise<void>
+  await act(async () => { resuming = current!.resume() })
+  if (action === 'switch') await openWorkspace('Other')
+  if (action === 'leave') await act(async () => root.render(null))
+  if (action === 'stop') await act(async () => current!.stop())
+  const before = await snapshot()
+  await act(async () => { finish(42); await resuming })
+  expect(run).not.toHaveBeenCalled()
+  expect(await snapshot()).toBe(before)
+  if (action !== 'leave') {
+    expect(current?.busy).toBe(false)
+    expect(current?.error).toBeNull()
+    expect(current?.recoveryAvailable).toBe(action === 'stop')
+  }
+})
+
+it('serializes repeated clicks and dispatches one verified run for the original owner', async () => {
+  const lookup = vi.spyOn(recovery, 'findResumableMasterAgentRunV1').mockResolvedValueOnce(42)
+  const run = vi.spyOn(recovery, 'runMasterWithWorldviewV2')
+  vi.mocked(recovery.runMasterWithWorldviewV2, { partial: true }).mockResolvedValue({ candidates: [] })
+  const project = await openWorkspace('Resume')
+  const before = await snapshot(false)
+  const resume = current!.resume
+  lookup.mockResolvedValueOnce(42)
+  await act(async () => { await Promise.all([resume(), resume()]) })
+  await settled(() => expect(current?.events).toHaveLength(2))
+  expect(lookup).toHaveBeenCalledTimes(3) // initial, one author action, final readback
+  expect(run).toHaveBeenCalledTimes(1)
+  expect(run.mock.calls[0][0]).toMatchObject({ runId: 42, scope: { projectId: project.id, workId: project.activeWorkId } })
+  expect(current?.busy).toBe(false)
+  expect(current?.error).toBeNull()
+  expect(current?.recoveryAvailable).toBe(false)
+  expect(await snapshot(false)).toBe(before)
+})
+
+it.each(['message', 'readback'])('handles a failed %s after completion without dispatching again or recording a false run failure', async failure => {
+  const lookup = vi.spyOn(recovery, 'findResumableMasterAgentRunV1').mockResolvedValueOnce(42).mockResolvedValueOnce(42)
+  const run = vi.spyOn(recovery, 'runMasterWithWorldviewV2')
+  vi.mocked(recovery.runMasterWithWorldviewV2, { partial: true }).mockResolvedValue({ candidates: [] })
+  await openWorkspace('Readback')
+  const before = await snapshot(false)
+  const cause = new Error('Local readback unavailable')
+  const append = vi.spyOn(conversations, 'appendAgentEvent')
+  if (failure === 'message') append.mockRejectedValueOnce(cause)
+  else lookup.mockRejectedValueOnce(cause)
+  await act(async () => { await current!.resume() })
+  expect(run).toHaveBeenCalledTimes(1)
+  expect(append).toHaveBeenCalledTimes(1)
+  expect(current?.busy).toBe(false)
+  expect(current?.errorCause).toBe(cause)
+  expect(current?.recoveryAvailable).toBe(false)
+  expect(await snapshot(false)).toBe(before)
 })
