@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261224-issue394-go-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261224-issue1220-resume-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261224-issue394-go-v1.json",
+        "sha256": "0aabb8a5cc6db173ebde7dc1ec790ab90ffc8c13fbbc016721c4cb3829d1280b",
+        "note": "Preserved before guarding the master task recovery lookup in issue 1220."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261224-issue1215-image-v1.json",
         "sha256": "4ed78a5b1b891f6f8b363c92f0cfd0984ebb0da64aaf3e985950877f09203ccd",

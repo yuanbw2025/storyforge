@@ -317,12 +317,11 @@ export function useMasterCopilot(input: {
       }
       if (active) {
         setEvents(overlayLocalCandidateDrafts(rows))
-        setRecoveryAvailable(workspaceScope
-          ? await findResumableMasterAgentRunV1({
-              scope: workspaceScope,
-              conversationId: conversation.id!,
-            }) != null
-          : false)
+        const resumable = workspaceScope
+          ? await findResumableMasterAgentRunV1({ scope: workspaceScope, conversationId: conversation.id! })
+          : null
+        if (!active) return
+        setRecoveryAvailable(resumable != null)
         setLoading(false)
       }
     })().catch(error => {
@@ -335,6 +334,7 @@ export function useMasterCopilot(input: {
     return () => {
       active = false
       abortRef.current?.abort()
+      abortRef.current = null
     }
   }, [overlayLocalCandidateDrafts, project.id, scopeKey, workspaceScope, worldGroupId])
 
@@ -591,37 +591,44 @@ export function useMasterCopilot(input: {
   ) => prepareTargetedRequest(request, pinnedTask, instructionLocale)(), [prepareTargetedRequest])
 
   const resume = useCallback(async () => {
-    if (busy || conversationId == null || !workspaceScope) return
+    if (busy || conversationId == null || !workspaceScope || activeCandidateScope.current !== scopeKey) return
     const messageLocale = getLang()
-    const runId = await findResumableMasterAgentRunV1({
-      scope: workspaceScope,
-      conversationId,
-    })
-    if (runId == null) {
-      setRecoveryAvailable(false)
-      return
-    }
+    // The lookup is part of the author's action. A late result must not start a
+    // run after stop, unmount or a switch to another conversation.
     const scopeOwner = claimMasterCopilotScope(scopeKey)
     if (!scopeOwner) return
     const controller = new AbortController()
-    bindMasterCopilotStopV1(scopeKey, scopeOwner, controller, runId)
-    abortRef.current?.abort()
     abortRef.current = controller
+    const ownsView = () => activeCandidateScope.current === scopeKey && abortRef.current === controller
     setBusy(true)
     setError(null)
+    let phase: 'lookup' | 'running' | 'completed' = 'lookup'
     try {
+      bindMasterCopilotStopV1(scopeKey, scopeOwner, controller)
+      const runId = await findResumableMasterAgentRunV1({ scope: workspaceScope, conversationId })
+      if (controller.signal.aborted || !ownsView()) return
+      if (runId == null) {
+        setRecoveryAvailable(false)
+        return
+      }
+      bindMasterCopilotStopV1(scopeKey, scopeOwner, controller, runId)
+      phase = 'running'
       const result = await runDurableMasterAgentPlanV1({
         scope: workspaceScope,
         worldGroupId,
         runId,
         signal: controller.signal,
         onTask: recordTask,
-        onLengthPlan: plan => { if (activeCandidateScope.current === scopeKey) setActiveTaskLengthPlan(plan) },
-        onLengthProgress: progress => { if (activeCandidateScope.current === scopeKey) setActiveLengthProgress(progress) },
+        onLengthPlan: plan => { if (ownsView()) setActiveTaskLengthPlan(plan) },
+        onLengthProgress: progress => { if (ownsView()) setActiveLengthProgress(progress) },
       })
-      for (const candidate of result.candidates) {
-        if (candidate.event.id != null && candidate.runtime) {
-          runtimeCandidates.current.set(candidate.event.id, candidate.runtime)
+      phase = 'completed'
+      if (ownsView()) {
+        setRecoveryAvailable(false)
+        for (const candidate of result.candidates) {
+          if (candidate.event.id != null && candidate.runtime) {
+            runtimeCandidates.current.set(candidate.event.id, candidate.runtime)
+          }
         }
       }
       await appendAgentEvent({
@@ -632,10 +639,15 @@ export function useMasterCopilot(input: {
         ...ownedMasterMessageV1(messageLocale, [{ key: 'systemResumed', params: { count: result.candidates.length } }]),
         scope: workspaceScope,
       })
-      setRecoveryAvailable(false)
     } catch (error) {
-      if (!controller.signal.aborted) {
+      if (!ownsView() || controller.signal.aborted) return
+      if (phase !== 'running') {
+        setError({ message: errorMessage(error), cause: error })
+        return
+      }
+      try {
         const failure = await classifiedFailurePayload(error)
+        if (!ownsView() || controller.signal.aborted) return
         setError({ message: failure.message, cause: error })
         await appendAgentEvent({
           projectId: project.id!,
@@ -645,18 +657,24 @@ export function useMasterCopilot(input: {
           ...ownedMasterMessageV1(messageLocale, [{ key: 'systemResumeFailed', params: { diagnostic: failure.message } }], failure.payload),
           scope: workspaceScope,
         })
+      } catch (cause) {
+        if (ownsView()) setError({ message: errorMessage(cause), cause })
       }
     } finally {
-      if (abortRef.current === controller) abortRef.current = null
-      releaseMasterCopilotScope(scopeKey, scopeOwner)
-      await reload(conversationId)
-      setRecoveryAvailable(await findResumableMasterAgentRunV1({
-        scope: workspaceScope,
-        conversationId,
-      }) != null)
-      notifyMasterCopilotSync(scopeKey)
+      try {
+        if (phase !== 'lookup' && ownsView()) {
+          const resumable = await findResumableMasterAgentRunV1({ scope: workspaceScope, conversationId })
+          if (ownsView()) setRecoveryAvailable(resumable != null)
+        }
+      } catch (cause) {
+        if (ownsView()) setError({ message: errorMessage(cause), cause })
+      } finally {
+        if (abortRef.current === controller) abortRef.current = null
+        // Releasing broadcasts the busy state and refreshes events for all mounted panels.
+        releaseMasterCopilotScope(scopeKey, scopeOwner)
+      }
     }
-  }, [busy, conversationId, project.id, recordTask, reload, scopeKey, worldGroupId, workspaceScope])
+  }, [busy, conversationId, project.id, recordTask, scopeKey, worldGroupId, workspaceScope])
 
   const updateCandidate = useCallback((eventId: number, draft: string, visible?: { rawValue: string; error?: string }): Promise<void> => {
     const key = candidateDraftKey(eventId)

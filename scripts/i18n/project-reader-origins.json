@@ -629,7 +629,7 @@
     },
     {
       "path": "src/components/agent/useMasterCopilot.ts",
-      "sha256": "924bd5f7fa6ea75eda77b144c62236375ca9557c06091f7767fa47f926e64f3f"
+      "sha256": "8b5a2a43c5821ca2505fba33096f870ada0f64312045824ea0f2c9f7f57bf3e9"
     },
     {
       "path": "src/components/agent/LongformDraftPanel.tsx",
