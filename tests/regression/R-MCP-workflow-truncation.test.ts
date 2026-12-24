@@ -1,4 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
+import { changeLanguage, getLang, setLang } from '../../src/i18n'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { mcpReceiptResult } from '../../src/lib/storyforge-mcp/receipts'
 import { streamRegisteredAIEntryV1 } from '../../src/lib/agent/formal-ai-entry'
 import { McpAttachments } from '../../src/lib/storyforge-mcp/attachments'
 import type { McpAuthorization } from '../../src/lib/storyforge-mcp/authorization'
@@ -24,14 +27,26 @@ vi.mock('../../src/lib/workflow/step-messages', () => ({
 }))
 
 const original = useAIConfigStore.getState()
-afterEach(() => { vi.unstubAllGlobals(); useAIConfigStore.setState(original) })
+afterEach(() => {
+  vi.unstubAllGlobals()
+  useAIConfigStore.setState(original)
+  setLang('zh-CN')
+  window.history.replaceState(null, '', '/')
+  vi.unstubAllEnvs()
+})
 
-it.each([
+const cases = [
   ['length', 'partial text', 4096],
   ['length', '', 0],
   ['MAX_TOKENS', 'partial text', 0],
   ['stop', 'complete text', 4096],
-] as const)('handles %s with "%s" and legacy maxTokens=%i', async (reason, content, maxTokens) => {
+] as const
+it.each(SUPPORTED_LOCALES.flatMap(locale => cases.map(([reason, content, maxTokens]) =>
+  ({ locale, reason, content, maxTokens }))))('$locale handles $reason with "$content" and legacy maxTokens=$maxTokens', async ({ locale, reason, content, maxTokens }) => {
+  vi.stubEnv('DEV', true)
+  window.history.replaceState(null, '', '/?i18nPreview=1')
+  await changeLanguage(locale)
+  expect(getLang()).toBe(locale)
   const signal = new AbortController().signal
   const auth: McpAuthorization = { capability: 'workspace-author', signal, scopeKey: 'test', accountSession: 'local-author', expiresAt: null }
   const files = new McpAttachments()
@@ -59,6 +74,13 @@ it.each([
     expect(reply).toMatchObject({ state: 'completed', result: { nextStepId: 'second', finishReason: reason } })
   } else {
     expect(reply).toMatchObject({ state: 'needs_verification', result: { truncated: true, finishReason: reason } })
+    // This is the external tool response, including on replay, in every app language.
+    const message = 'Check native model activity before requesting another experiment.'
+    expect(reply.message).toBe(message)
+    const replay = mcpReceiptResult({ ...reply, id: 'experiment-receipt', name: 'storyforge_node_workflow_experiment',
+      scopeKey: auth.scopeKey, requestKey: input.requestKey, inputHash: 'b'.repeat(64), createdAt: 1, updatedAt: 2,
+      expiresAt: 3, schemaVersion: 1, actionSchemaHash: 'c'.repeat(64), build: 'fixture' })
+    expect(replay).toEqual({ ...reply, operationId: 'experiment-receipt' })
     expect(reply.result).not.toHaveProperty('nextStepId')
   }
   if (!content) return expect(reply.result).not.toHaveProperty('attachment')
