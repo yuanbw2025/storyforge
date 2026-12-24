@@ -10873,7 +10873,7 @@
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "ee44ec7b58de6480a9fb2efb2cad93971065af92c4a60c0bc6d430d4cc132c6c",
+      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
       "literalHash": "5e30ae15588f8f014141a57300f8f4b77a0491527336d05b413fc899e803db1a",
       "count": 1,
       "category": "machine-contract",
@@ -10882,12 +10882,16 @@
         {
           "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        },
+        {
+          "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
+          "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
         }
       ]
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "ee44ec7b58de6480a9fb2efb2cad93971065af92c4a60c0bc6d430d4cc132c6c",
+      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
       "literalHash": "6090e7218930587205046eb3ec4d62d0c5d068406fb372fbff6c5fec42ccc7ab",
       "count": 2,
       "category": "machine-contract",
@@ -10896,12 +10900,16 @@
         {
           "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        },
+        {
+          "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
+          "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
         }
       ]
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "ee44ec7b58de6480a9fb2efb2cad93971065af92c4a60c0bc6d430d4cc132c6c",
+      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
       "literalHash": "c7512bd67c216b070c2a801281a225632d719ec5ddd0718a70f6aa33c3ad4378",
       "count": 1,
       "category": "machine-contract",
@@ -10910,12 +10918,16 @@
         {
           "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        },
+        {
+          "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
+          "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
         }
       ]
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "ee44ec7b58de6480a9fb2efb2cad93971065af92c4a60c0bc6d430d4cc132c6c",
+      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
       "literalHash": "74df46b3ffd21949405c0d4180eac46a8f47973d07ecf48d0c9da21efa04d824",
       "count": 1,
       "category": "machine-contract",
@@ -10924,12 +10936,16 @@
         {
           "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        },
+        {
+          "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
+          "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
         }
       ]
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "ee44ec7b58de6480a9fb2efb2cad93971065af92c4a60c0bc6d430d4cc132c6c",
+      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
       "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
       "count": 1,
       "category": "machine-contract",
@@ -10938,6 +10954,10 @@
         {
           "path": "tests/fixtures/i18n/mime-data-uri-source-review-v1.json",
           "sha256": "0bf19cf61c7bbb38a29be2790fe412341060e1da845cab6e77720ee8c8158281"
+        },
+        {
+          "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
+          "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
         }
       ]
     },
@@ -11269,7 +11289,7 @@
     },
     {
       "file": "src/lib/media/transport.ts",
-      "contentHash": "4c0b5fb187cc4e128a23ed4ac4b621efab1c6ac4df246d4d61ff882cc3179ee2",
+      "contentHash": "5dee0d95447a2c79bcbfdffa0fae8fbcef4ddce76cf3821f80f96321868964fb",
       "literalHash": "2f021bf6f477c344b26effd176f51e61f729fa87d9ed6cb797c99e2c8acebdd1",
       "count": 1,
       "category": "machine-contract",
@@ -11282,6 +11302,10 @@
         {
           "path": "tests/fixtures/i18n/project-error-bulk-retained-review-v1.json",
           "sha256": "5601b4c1e76e048e7c3b376e1e63e3e76ffac3818309201b8059a5b16fd8fc7b"
+        },
+        {
+          "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
+          "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
         }
       ]
     },
@@ -107637,7 +107661,7 @@
     },
     {
       "file": "src/lib/media/transport.ts",
-      "contentHash": "4c0b5fb187cc4e128a23ed4ac4b621efab1c6ac4df246d4d61ff882cc3179ee2",
+      "contentHash": "5dee0d95447a2c79bcbfdffa0fae8fbcef4ddce76cf3821f80f96321868964fb",
       "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
       "count": 3,
       "category": "machine-contract",
@@ -107646,6 +107670,10 @@
         {
           "path": "tests/fixtures/i18n/wire-formats-20261221.json",
           "sha256": "49e66b647155052d7564e0c8bade368a534873abb724ec2c439494f87053bc10"
+        },
+        {
+          "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
+          "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
         }
       ]
     },
@@ -116419,7 +116447,7 @@
     },
     {
       "file": "scripts/distribution/server.mjs",
-      "contentHash": "ee44ec7b58de6480a9fb2efb2cad93971065af92c4a60c0bc6d430d4cc132c6c",
+      "contentHash": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
       "literalHash": "92f5b5223573128b78599800d2fac2652cb47deb3ee95eea37b0475a02a6204c",
       "count": 1,
       "category": "machine-contract",
@@ -116428,6 +116456,10 @@
         {
           "path": "tests/fixtures/i18n/standalone-protocol-20261221.json",
           "sha256": "58e0ca0d8f5a7ce61e5d0124db475a3b8cc7c57dfc0c633fc96108d1b36df93e"
+        },
+        {
+          "path": "tests/fixtures/i18n/gemini-image-transport-review-20261224.json",
+          "sha256": "84e62314e7b57d6a47108fa39b3b5ec67e1223893bef5671fc310b44f764a9f3"
         }
       ]
     },

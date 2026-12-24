@@ -160,3 +160,35 @@ test('provider proxy streams to a fixed upstream without leaking browser cookies
     assert.equal(received.length, 1)
   } finally { await new Promise(resolve => server.close(resolve)); await new Promise(resolve => fixture.close(resolve)) }
 })
+
+test('only the registered Gemini Interactions POST forwards the registered API revision', async () => {
+  const received = []
+  const fixture = createServer((req, res) => {
+    received.push({ path: req.url, headers: req.headers })
+    req.resume()
+    res.end('ok')
+  })
+  await new Promise(resolve => fixture.listen(0, '127.0.0.1', resolve))
+  const server = createPortableServer({ requestProvider: (options, callback) => {
+    assert.equal(options.hostname, 'generativelanguage.googleapis.com')
+    return request({ ...options, hostname: '127.0.0.1', port: fixture.address().port }, callback)
+  } })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const port = server.address().port
+  const headers = { 'x-goog-api-key': 'fixture-only', 'api-revision': '2026-05-20', cookie: 'private' }
+  try {
+    for (const [path, method, revision] of [
+      ['/v1beta/interactions', 'POST', '2026-05-20'],
+      ['/v1beta/openai/chat/completions', 'POST', '2026-05-20'],
+      ['/v1beta/interactions', 'GET', '2026-05-20'],
+      ['/v1beta/interactions', 'POST', 'unapproved'],
+    ]) {
+      const result = await get(port, '/gemini-proxy' + path, { ...headers, 'api-revision': revision }, method)
+      assert.equal(result.status, 200)
+    }
+    assert.equal(received[0].path, '/v1beta/interactions')
+    assert.equal(received[0].headers['x-goog-api-key'], 'fixture-only')
+    assert.deepEqual(received.map(row => row.headers['api-revision']), ['2026-05-20', undefined, undefined, undefined])
+    assert.ok(received.every(row => !row.headers.cookie))
+  } finally { await new Promise(resolve => server.close(resolve)); await new Promise(resolve => fixture.close(resolve)) }
+})

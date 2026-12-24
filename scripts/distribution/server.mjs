@@ -87,6 +87,8 @@ export function createPortableServer({ webRoot = resolve(dirname(fileURLToPath(i
       /** @type {import('node:http').OutgoingHttpHeaders} */
       const headers = {}
       for (const key of ['authorization', 'content-type', 'accept', 'anthropic-version', 'anthropic-beta', 'x-api-key', 'x-goog-api-key']) if (req.headers[key]) headers[key] = req.headers[key]
+      if (route === '/gemini-proxy' && req.method === 'POST' && rewritten === '/v1beta/interactions'
+        && req.headers['api-revision'] === '2026-05-20') headers['api-revision'] = req.headers['api-revision']
       // Fixed upstream, verified TLS, streaming bodies; no arbitrary URL proxy or credential logging.
       const upstream = requestProvider({ hostname: target.hostname, port: 443, path: rewritten, method: req.method, headers }, response => {
         res.writeHead(response.statusCode || 502, { 'Content-Type': response.headers['content-type'] || 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })

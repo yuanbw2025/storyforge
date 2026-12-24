@@ -135,7 +135,7 @@ export async function requestGeminiReferenceImageV1(input: {
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
   input.signal?.throwIfAborted()
   input.onRequestStart?.()
-  const response = await fetch(url, { method: 'POST', credentials: 'omit', signal: input.signal,
+  const response = await fetch(url, { method: 'POST', credentials: 'omit', signal: input.signal, redirect: 'error',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': input.binding.apiKey, 'Api-Revision': '2026-05-20' },
     body: JSON.stringify({ model: input.binding.model, input: [{ type: 'text', text: input.prompt },
       { type: 'image', mime_type: 'image/png', data: btoa(binary) }],

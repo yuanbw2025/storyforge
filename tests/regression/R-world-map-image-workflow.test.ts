@@ -52,6 +52,29 @@ describe('图片连接与地理身份', () => {
 describe('Gemini 原生参考图边界', () => {
   const input = { binding:{baseUrl:'https://fixture.invalid/v1beta',apiKey:'synthetic-secret',model:'image-model'},
     reference:new Blob(['reference'],{type:'image/png'}),prompt:'map',ratio:'16:9' }
+  it.each([
+    ['https://generativelanguage.googleapis.com/v1beta/openai/', 'https://generativelanguage.googleapis.com/v1beta/interactions'],
+    ['/gemini-proxy/v1beta/openai', location.origin + '/gemini-proxy/v1beta/interactions'],
+    ['https://fixture.invalid/v1beta/openai', 'https://fixture.invalid/v1beta/openai/interactions'],
+  ])('retains the selected Gemini authority and uses the native image path at %s', async (baseUrl, target) => {
+    const saved = { ...config, provider: 'gemini' as const, baseUrl }
+    const connection = defaultAtlasImageConnection(saved, '$current')
+    const resolved = atlasImageConfig(connection, saved)
+    const fetcher = vi.fn(async (_url: URL, _init: RequestInit) =>
+      Response.json({ output_image: { data: btoa('image') } }))
+    vi.stubGlobal('fetch', fetcher)
+    await requestGeminiReferenceImageV1({ ...input, binding: { ...resolved, model: connection.model } })
+    expect(saved.baseUrl).toBe(baseUrl)
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    const [url, init] = fetcher.mock.calls[0]
+    expect(String(url)).toBe(target)
+    expect(init.credentials).toBe('omit')
+    expect(init.redirect).toBe('error')
+    const headers = new Headers(init.headers)
+    expect(headers.get('x-goog-api-key')).toBe(saved.apiKey)
+    expect(headers.get('Api-Revision')).toBe('2026-05-20')
+    expect(headers.has('authorization')).toBe(false)
+  })
   it('参考图进入原生 Interactions，忽略思考图片，只接收唯一正式图片', async () => {
     const fetcher=vi.fn(async()=>new Response(JSON.stringify({steps:[{type:'thought',content:[{type:'image',data:btoa('thought')}]},
       {type:'model_output',content:[{type:'image',data:btoa('result')}]}]})))
