@@ -12,7 +12,7 @@ import { nanoid } from '../lib/utils/id'
 import { buildOpenAIEndpoint, normalizeOpenAIBaseUrl } from '../lib/ai/openai-endpoint'
 import { sameAICredentialAuthorityV1 } from '../lib/ai/credential-identity'
 import { createSessionCredentialV1, readSessionCredentialV1, type SessionCredentialV1 } from '../lib/ai/session-credential'
-import { connectionProbeParameters } from '../lib/ai/provider-model-lifecycle'
+import { connectionProbeParameters, targetsOfficialProvider } from '../lib/ai/provider-model-lifecycle'
 import { isProviderQuotaRejectionV1 } from '../lib/ai/provider-rejection'
 import { AICompletionResponseErrorV1, inspectCompletionResponseV1, requireCompletionTextV1 } from '../lib/ai/completion-response'
 import {
@@ -224,8 +224,15 @@ function saveCreativeQualityMode(mode: CreativeQualityModeV1): void {
 }
 
 /** Keep the provider's original message separate from StoryForge's explanation. */
-function connectionExplanation(status: number, msg: string): ProjectCopyText | '' {
+function connectionExplanation(status: number, msg: string, config: AIConfig): ProjectCopyText | '' {
   const lower = msg.toLowerCase()
+
+  // Go accepts both the legacy preset and the Console Go endpoint. A
+  // session rejection is more specific than a generic HTTP status hint.
+  if (config.provider === 'opencode' && /\bmissing\s+x-opencode-session\b/i.test(msg)
+    && (targetsOfficialProvider(config) || normalizeOpenAIBaseUrl(config.baseUrl).baseUrl === 'https://opencode.ai/inference/go/openai/v1')) {
+    return new ProjectCopyText('/source_cd9f141acc1176b2d49d0530', 'OpenCode Go 需要编程代理提供会话标识。StoryForge 目前不发送这个标识，换密钥或重试也无法补齐。请选择支持写作的 API。')
+  }
 
   if (lower.includes('user location is not supported'))
     return new ProjectCopyText('/source_85227ec264603668ecbdb036', '当前请求所在地不在该平台 API 支持范围内；更换模型或 Key 不会解决，需要从受支持地区访问')
@@ -681,7 +688,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
         if (bodyText.trim()) rawErrorMsg += ': ' + bodyText.slice(0, 500)
       }
 
-      const explanation = connectionExplanation(response.status, rawErrorMsg)
+      const explanation = connectionExplanation(response.status, rawErrorMsg, config)
       const urlHint = warnings.length ? projectCopyParts([' ', joinProjectCopyMessages(warnings, ' ')]) : ''
       const includeLocalHint = ['custom', 'ollama'].includes(config.provider)
       const detail = projectCopyParts([rawErrorMsg, ...(explanation ? [' (', explanation, ')'] : []), urlHint])

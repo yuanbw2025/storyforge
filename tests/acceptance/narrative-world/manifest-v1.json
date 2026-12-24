@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261223-issue1207-probe-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261224-issue1209-opencode-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261223-issue1207-probe-v1.json",
+        "sha256": "3a46c112271f23ce69f4bfb94282147016fbcb17c50076077e45e0cd3f5732bd",
+        "note": "Preserved before updating OpenCode Go session diagnostics in issue 1209."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261223-issue1202-glm-v1.json",
         "sha256": "29304965f69be55f852b678cd76078240571890b1ace7920ab222caddaa3cc48",

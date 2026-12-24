@@ -1,0 +1,73 @@
+{
+  "scope": "Preserve only the existing authorization wire and failure matcher in the connection store. The new session guidance uses the six-language catalog.",
+  "files": [
+    {
+      "file": "src/stores/ai-config.ts",
+      "previousSha256": "a9a620c958a7d3786ae401b2811daee7faf549172d1856abb7a1dbdeb73269b4",
+      "sha256": "3b31ce52c130f2c09a0a676da092b4942b29d6078b82f0f52602bed49711196d",
+      "matches": [
+        {
+          "literalHash": "4aaeccf4f0807c7609fb3f644fe73e8134b521cf7b643158ae8e2f73acaec86d",
+          "before": [
+            {
+              "line": 232,
+              "start": 10661,
+              "end": 10668
+            }
+          ],
+          "after": [
+            {
+              "line": 239,
+              "start": 11223,
+              "end": 11230
+            }
+          ]
+        },
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 637,
+              "start": 29308,
+              "end": 29333
+            }
+          ],
+          "after": [
+            {
+              "line": 644,
+              "start": 29870,
+              "end": 29895
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagnostic": {
+    "key": "/source_cd9f141acc1176b2d49d0530",
+    "sourceHash": "cd9f141acc1176b2d49d0530e24490fa1ca4d2ddd55881f4a9064f3726fde52d",
+    "hosts": [
+      "project-copy",
+      "project-copy-player"
+    ],
+    "localeSha256": {
+      "zh-CN": "cd9f141acc1176b2d49d0530e24490fa1ca4d2ddd55881f4a9064f3726fde52d",
+      "en": "e3a770da6ac11a76d780c3b859216bab2627164240e921bc4330afb4110a38ca",
+      "fr": "5350ca1371fed7d44eafd586118ceb0e537c4e668a6412068a93c9810b5759ad",
+      "de": "b724be9fa40a9102d498bd4ebb90d1bae68686502f7727c706170187b19aa133",
+      "it": "c686ca0ab41a9de29394cd1d948d85e09d764611c002726d2c3a5fb178525d1e",
+      "es": "94cec541f3bf5c1600e4973dc52bb2e4d764e86a4a98ac782a403696dab276ea"
+    },
+    "binding": "ProjectCopyText canonical Chinese source equals the zh-CN row. Other locales render through the same key. The settings test switches all six locales after one simulated rejection.",
+    "tests": [
+      {
+        "path": "tests/regression/R-opencode-session-diagnostic.test.ts",
+        "sha256": "a2e9a34eb27f1771cbe6a3cf0a8723985018de6debdabf300291b46734827ecd"
+      },
+      {
+        "path": "tests/e2e/provider-model-lifecycle.spec.ts",
+        "sha256": "694ddc58a4a767afce1384343aed10df82eb4dabb14a0b22d74bbd246ac3e58f"
+      }
+    ]
+  }
+}
