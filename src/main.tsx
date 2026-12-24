@@ -71,6 +71,7 @@ async function bootstrap() {
   if (import.meta.env.MODE === 'android') {
     const { installAndroidFetch } = await import('./lib/platform/android-fetch')
     await installAndroidFetch()
+    await import('./styles/android-novel.css')
   }
   if (!IS_SHOWCASE) await syncClientLanguage(getLang())
   if (!IS_SHOWCASE) {

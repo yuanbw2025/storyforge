@@ -1,3 +1,4 @@
+import { androidBuild, useNovelBack } from '../components/editor/AndroidManuscript'
 import { useProjectMessageState as useRemainingMessageState } from "../i18n/project-message-state"
 import { getLang } from '../i18n'
 import { ProjectCopyText } from '../i18n/project-copy-value'
@@ -194,6 +195,9 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   }, [projects, currentProjectId])
   const activeWork = useActiveWork(project)
   const isLongform = !embeddedProjectId && project?.workspacePurpose === 'independent-work' && activeWork != null && effectiveWorkKind(activeWork) === 'novel' && effectiveNovelProfile(activeWork) === 'long'
+  const unsentRequest = useRef<{ scope: string; text: string } | null>(null)
+  const androidNovel = androidBuild && isLongform
+  useNovelBack(androidNovel && showCopilot, () => setShowCopilot(false))
   const viewedSection = longSection === 'derive' || longSection === 'community' ? longSection
     : longMode === 'agent' ? 'agent' : activeModule
   useMountedProjectSection(!loading && isLongform && project.id === Number(projectId) && activeWork.id != null
@@ -570,8 +574,10 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             : editorNodeId}
         />
       case 'chapters-list':
-        return <ChaptersListPanel key={`${project.id}:${project.activeWorkId}`} project={project} initialNodeId={handoffChapterNodeId ?? editorNodeId} onOpenDetailedOutline={handleOpenDetailedOutline} />
+        return <ChaptersListPanel key={`${project.id}:${project.activeWorkId}`} project={project} androidAssist={androidNovel ? copilotButton : undefined} initialNodeId={handoffChapterNodeId ?? editorNodeId} onOpenDetailedOutline={handleOpenDetailedOutline} />
       case 'editor':
+        if (androidNovel) return <ChaptersListPanel key={`${project.id}:${project.activeWorkId}`} project={project}
+          androidAssist={copilotButton} initialNodeId={handoffChapterNodeId ?? editorNodeId} onOpenDetailedOutline={handleOpenDetailedOutline} />
         return <div className="h-full flex flex-col"><section className="p-4 border-b border-border"><h3 className="text-xl"><SfProjectMessage id="/source_7440f72812a56473ee9640c9" /></h3><p className="mt-2 text-sm text-text-secondary"><SfProjectMessage id="/source_2bccdf813e17cff1fcb71bf0" /></p></section><div className="min-h-0 flex-1"><ChaptersListPanel project={project} initialNodeId={handoffChapterNodeId ?? editorNodeId} /></div></div>
       case 'foreshadow':
         return <ForeshadowPanel project={project} />
@@ -669,7 +675,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
   const copilotButton = (
     <button
       onClick={() => {
-        if (isLongform && window.matchMedia('(max-width: 1050px)').matches) { changeLongMode('agent'); return }
+        if (!androidNovel && isLongform && window.matchMedia('(max-width: 1050px)').matches) { changeLongMode('agent'); return }
         setShowCopilot(value => {
           if (!value) setShowProperties(false)
           return !value
@@ -706,7 +712,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         }`}
       >
         {embeddedProjectId ? (embeddedToolsTarget ? createPortal(copilotButton, embeddedToolsTarget) : null) : !compactWorldSettings && (
-        <div className={`${isLongform && longMode === 'agent' ? 'hidden' : 'flex'} h-11 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-bg-surface/70 px-4`}>
+        <div data-novel-work-header="" className={`${isLongform && longMode === 'agent' ? 'hidden' : 'flex'} h-11 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-bg-surface/70 px-4`}>
           <div className="flex min-w-0 items-center gap-2">
             <ContentTypeBadge contentType={getModuleContentType(activeModule)} showDescription />
             {activeWork && !embeddedProjectId && <WorkKindBadge work={activeWork} />}
@@ -781,7 +787,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             <AuthorRecordSaveScopeV1.Provider value={isLongform && project.activeWorldId != null && project.activeWorkId != null ? { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } : null}>
             <WorldSettingsLayoutProvider value={compactWorldSettings ? { tools: copilotButton } : null}>
             <ExtensionSurface projectId={project.id!} owner={activeModule === 'history' || project.workspacePurpose === 'world-engine' && activeModule !== 'story-timeline' ? 'world' : 'work'} workId={activeWork?.id} target={activeModule}>
-            {isLongform && ['derive', 'community'].includes(longSection) ? <LongformWorlds project={project} community={longSection === 'community'} onOpen={id => navigate(`/workspace/${id}`)} /> : isLongform && longMode === 'agent' ? <ChatCopilotPanel initialDiscussionMode={query.get('discussion') === 'free' ? 'free' : 'plan'} embedded project={project} worldGroupId={copilotWorldGroupId} worldName={copilotWorldName} onClose={() => changeLongMode('steps')} onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败'))} /> : renderMainPanel()}
+            {isLongform && ['derive', 'community'].includes(longSection) ? <LongformWorlds project={project} community={longSection === 'community'} onOpen={id => navigate(`/workspace/${id}`)} /> : isLongform && longMode === 'agent' ? <ChatCopilotPanel unsent={androidNovel ? unsentRequest : undefined} initialDiscussionMode={query.get('discussion') === 'free' ? 'free' : 'plan'} embedded project={project} worldGroupId={copilotWorldGroupId} worldName={copilotWorldName} onClose={() => changeLongMode('steps')} onOpenModule={(module, chapter) => afterPendingEdits(() => navigate(`/workspace/${project.id}?module=${module}${chapter ? `&chapter=${chapter}` : ''}`), new ProjectCopyText("/source_9553cb3d7d3f9debc672944a", '编辑保存失败'))} /> : renderMainPanel()}
             </ExtensionSurface>
             </WorldSettingsLayoutProvider>
             </AuthorRecordSaveScopeV1.Provider>
@@ -802,6 +808,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             <SfProjectMessage id="/source_72346f887fd73a15173bb9c6" /></aside>
         )}>
           <ChatCopilotPanel
+            unsent={androidNovel ? unsentRequest : undefined}
             project={project}
             worldGroupId={copilotWorldGroupId}
             worldName={copilotWorldName}

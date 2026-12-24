@@ -1,3 +1,4 @@
+import { androidBuild, useNovelViewport, useNovelBack } from '../components/editor/AndroidManuscript'
 import { getProjectCopy as getSfPanelCopy } from "../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage } from "../i18n/project-copy-react"
 import { useTranslation } from '../i18n'
@@ -71,6 +72,8 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
   const [metadataRevision,setMetadataRevision] = useState(0)
   const [choosing,setChoosing] = useState(false)
   const [menu,setMenu] = useState(false)
+  useNovelViewport()
+  useNovelBack(menu, () => setMenu(false))
   const [title,setTitle] = useState('')
   const [target,setTarget] = useState(8000)
   const [count,setCount] = useState(4)
@@ -152,7 +155,7 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
       navigate(`/workspace/${row.project.id}?module=info`)
     }catch(cause){setError(cause)}finally{setBusy(false)}
   }
-  return <div className={`longform-app shortform-app ${menu?'lf-navigation-open':''}`}>
+  return <div data-android-novel={androidBuild ? 'short' : undefined} className={`longform-app shortform-app ${menu?'lf-navigation-open':''}`}>
     <header className="lf-top"><button className="lf-brand" aria-label={navigationText('nav.returnHome')} onClick={()=>void go('/')}><BrandIcon/><span><strong>StoryForge</strong><small>{navigationText('nav.brandTagline')}</small></span></button><nav aria-label={navigationText('nav.productNavigation')}>{productNavigation.map(item=><Link key={item.id} to={item.path} aria-current={item.id==='short'?'page':undefined} onClick={event=>{event.preventDefault();void go(item.path)}}>{item.label}</Link>)}</nav></header>
     <aside className="lf-sidebar"><small><SfProjectMessage id="/source_22e61a19a38e103ce4dc9b8b" /></small><h1>{t("shortWriting")}</h1><p>{t("shortTagline")}</p>{row&&<button className="lf-current" onClick={()=>setChoosing(true)}><BookOpen/><span>{row.work.title}</span></button>}<nav aria-label={t("pageNavigation")}>{pages.map(([id,label])=><button key={id} aria-current={id===current?'page':undefined} onClick={()=>void go(pagePath(id))}>{label}</button>)}</nav></aside>
     <section className="lf-main"><header className="lf-heading"><h2>{pages.find(([id])=>id===current)?.[1]}</h2>{row&&<div className="short-work-tools" aria-label={t("currentWork")}><span title={row.work.description||row.work.title}>{row.work.title}</span><button className="lf-action" onClick={()=>void rename(row.project,row.work)}>{t("changeWorkName")}</button><button className="lf-action" onClick={()=>void describe(row.project,row.work)}>{t("editWorkDescription")}</button></div>}<div className="lf-mobile-controls"><button onClick={()=>setMenu(!menu)}>{t("shortNavigation")}</button></div></header><div className="lf-body"><div className="lf-content">

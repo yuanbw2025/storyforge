@@ -1,3 +1,4 @@
+import { androidBuild, useNovelViewport, useNovelBack } from '../editor/AndroidManuscript'
 import { getLongformNavigation } from '../../i18n/longform-navigation'
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -25,11 +26,13 @@ export default function LongformLayout({ children, title, section, mode = 'steps
   const [navigationOpen, setNavigationOpen] = useState(false)
   const [stepsOpen, setStepsOpen] = useState(false)
   const nodeEntry = evaluateCurrentProductEntryV1('authoring.nodes')
+  useNovelViewport()
+  useNovelBack(navigationOpen || stepsOpen, () => { setNavigationOpen(false); setStepsOpen(false) })
   const selectSection = (next: LongformSection) => { setNavigationOpen(false); setStepsOpen(false); onSection(next) }
   const selectModule = (next: SidebarModule) => { setStepsOpen(false); onModule?.(next) }
   const { sections, steps } = getLongformNavigation()
   const current = steps.find(step => step.modules.some(([id]) => id === canonicalAuthoringFeatureModule(module)))
-  return <div data-longform-layout="true" className={`longform-app ${navigationOpen ? 'lf-navigation-open' : ''} ${stepsOpen ? 'lf-step-menu-open' : ''}`}>
+  return <div data-longform-layout="true" data-android-novel={androidBuild ? 'long' : undefined} className={`longform-app ${navigationOpen ? 'lf-navigation-open' : ''} ${stepsOpen ? 'lf-step-menu-open' : ''}`}>
     <header className="lf-top"><button className="lf-brand" aria-label={navigationText('nav.returnHome')} onClick={onHome}><BrandIcon/><span><strong>StoryForge</strong><small>{navigationText('nav.brandTagline')}</small></span></button><nav aria-label={navigationText('nav.productNavigation')}>{productNavigation.map(item => <Link key={item.id} to={item.path} aria-current={item.id === 'long' ? 'page' : undefined} onClick={event => {
       if (item.id === 'home') { event.preventDefault(); onHome() }
       else if (item.id === 'long') { event.preventDefault(); selectSection('library') }

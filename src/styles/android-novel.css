@@ -1,0 +1,255 @@
+/* Only loaded by the Android client. Use the visible WebView, including split screen. */
+:root .longform-app[data-android-novel] {
+  height: calc(var(--an-height, 100dvh) - var(--an-notice, 0px));
+  min-height: 0;
+}
+body:has([data-android-novel]) [data-client-notice] {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  max-width: none;
+  height: 40px;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 11px;
+}
+body:has([data-android-novel]) [data-client-notice] button { flex: none; min-height: 38px; }
+body:has([data-client-notice]) [data-android-novel] { --an-notice: 40px; }
+body:has([data-android-novel] :is(input, textarea, [contenteditable]):focus) [data-client-notice],
+body:has(.an-manuscript:not([data-panel="navigation"])) [data-client-notice] { display: none; }
+:root .longform-app[data-android-novel]:has(:is(input, textarea, [contenteditable]):focus) { --an-notice: 0px; }
+:root .longform-app[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) {
+  --an-notice: 0px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) > :is(.lf-top, .lf-sidebar),
+[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) > .lf-main > .lf-heading,
+[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) .lf-body > .lf-steps,
+[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) :is([data-novel-work-header], .short-studio-top),
+[data-android-novel] .short-embedded:has(.an-manuscript) > header { display: none; }
+:root [data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) > .lf-main { border-radius: 0; }
+:root [data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) > .lf-main > .lf-body {
+  padding: 0;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+:root [data-android-novel] [data-workspace-ready] { position: relative; min-height: 0; }
+:root [data-android-novel] [data-workspace-ready] > main:has(.an-manuscript),
+:root [data-android-novel] .workspace-module-body:has(.an-manuscript),
+:root [data-android-novel] :is(.short-embedded, .short-stage-main, .short-studio-layout, .short-studio):has(.an-manuscript) {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  gap: 0;
+  overflow: hidden;
+}
+:root [data-android-novel] :is(.short-studio, .short-stage-main):has(.an-manuscript) {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+:root [data-android-novel] :is(.short-stage-main, .short-studio):has(.an-manuscript) > * { flex-shrink: 0; }
+:root [data-android-novel] .short-stage-main:has(.an-manuscript) > .short-embedded,
+:root [data-android-novel] .short-studio:has(.an-manuscript) > .short-studio-layout {
+  flex: 1 0 160px;
+  height: auto;
+}
+:root [data-android-novel] .short-stage-main:has(.an-manuscript) > .short-candidate { max-height: 65%; overflow: auto; }
+:root [data-android-novel] .short-stage-main > .short-stage-tools:empty { display: none; }
+
+/* The manuscript owns the one scrolling reading surface. */
+.an-manuscript {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  background: var(--bg-base);
+}
+.an-bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+:root [data-android-novel] .an-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  font: 500 14px/1.35 var(--font-sans);
+  border: 0;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  background: transparent;
+  box-shadow: none;
+  white-space: nowrap;
+}
+:root [data-android-novel] .an-bar button > svg { flex: none; width: 20px; height: 20px; }
+:root [data-android-novel] .an-bar .an-title {
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-start;
+  font-size: 17px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.an-status { display: flex; align-items: center; gap: 8px; }
+.an-words { font-size: 13px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.an-title span { text-overflow: ellipsis; overflow: hidden; }
+:root [data-android-novel] .an-bar .an-save[data-state="saved"] { color: var(--success); }
+:root [data-android-novel] .an-bar .an-save[data-state="error"] { color: var(--error); }
+:root [data-android-novel] .an-bar .an-ai,
+:root [data-android-novel] .an-bar .an-save[data-state="dirty"] { color: var(--accent); }
+:root [data-android-novel] .an-bar button:is(:active, [aria-expanded="true"]) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.an-manuscript > section[hidden] { display: none; }
+.an-drawer, .an-directory {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: none;
+  max-height: 58%;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.an-drawer { padding: 12px clamp(10px, 3vw, 42px); }
+.an-drawer > div { max-width: 1024px; margin: 0 auto; }
+.an-drawer > div > * + * { margin-top: 10px; }
+.an-drawer :is(button, select, summary) { min-height: 40px; }
+.an-directory { height: 52%; }
+:root [data-android-novel] .an-directory button { min-height: 48px; padding: 6px 16px; font-size: 14px; border-radius: 0; }
+:root [data-android-novel] .an-directory button p { font-size: 15px; }
+:root [data-android-novel] .an-directory button span { font-size: 12px; }
+.an-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scroll-padding-block: 12px;
+  background: var(--editor-page-bg);
+}
+.an-scroll .an-document > div > div:first-child:empty { display: none; }
+.an-scroll .an-document > div > div:first-child { position: static; }
+.an-scroll .an-document > div > .max-w-6xl { padding: 0; }
+.an-scroll .max-w-3xl:has(> .sf-manuscript-editor) {
+  max-width: 840px;
+  padding: 0 clamp(12px, 3vw, 34px);
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  margin: 0 auto;
+  background: var(--editor-page-bg);
+}
+.an-scroll .sf-manuscript-editor:not(.sf-md-session) > div:first-child {
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  background: transparent;
+  padding: 18px 0 12px;
+}
+.an-scroll .sf-manuscript-editor > div:first-child h1 { margin: 4px 0; font-size: 1.45rem; line-height: 1.5; }
+.an-scroll .sf-manuscript-editor > div:first-child .h-px { margin-top: 10px; }
+.an-scroll .sf-manuscript-editor .resize-y { overflow: visible; resize: none; }
+.an-scroll .sf-manuscript-editor .tiptap-editor {
+  font-size: var(--editor-user-font-size, 18px);
+  line-height: var(--editor-user-line-height, 1.94);
+  padding-inline: 3px;
+  overflow-wrap: anywhere;
+  padding-bottom: 24vh;
+}
+.an-scroll .sf-manuscript-editor .tiptap-editor p { margin-bottom: var(--editor-user-paragraph-spacing, 0.85em); }
+.an-scroll .sf-manuscript-editor:not(.sf-md-session) > div:last-child { background-image: none; }
+.an-scroll .sf-manuscript-editor:not(.sf-md-session) { overflow: visible; }
+
+/* A wide window can keep the text alongside the assistant. */
+[data-android-novel] .agent-workspace-side { width: clamp(340px, 36vw, 490px); }
+[data-android-novel] .agent-workspace-side .agent-mobile-tabs { display: flex; }
+[data-android-novel] .agent-workspace-side .agent-panes { overflow: hidden; }
+[data-android-novel] .agent-workspace-side .agent-panes > section { flex: 1; min-height: 0; }
+[data-android-novel] .agent-workspace-side .agent-panes > .agent-drafts { overflow: auto; display: block; }
+[data-android-novel] .agent-workspace-side .agent-panes[data-pane="dialogue"] > .agent-drafts,
+[data-android-novel] .agent-workspace-side .agent-panes[data-pane="draft"] > .agent-dialogue { display: none; }
+[data-android-novel] .agent-workspace .agent-composer { max-height: 66%; overflow: auto; }
+[data-android-novel] .agent-workspace .agent-mobile-tabs button { min-height: 44px; }
+[data-android-novel] .lf-mobile-controls button,
+[data-android-novel] .lf-steps button, [data-android-novel] .lf-sidebar nav button { min-height: 44px; }
+@media (max-width: 860px) {
+  [data-android-novel] .agent-workspace-side { position: absolute; inset: 0; z-index: 32; width: 100%; }
+}
+@media (max-width: 540px) {
+  .an-words { display: none; }
+  .an-bar { padding: 1px 2px; gap: 0; }
+  :root [data-android-novel] .an-bar button { padding: 0 5px; gap: 3px; }
+  :root [data-android-novel] .an-bar .an-title { font-size: 15px; }
+  :root [data-android-novel] .an-bar .an-save span { font-size: 12px; }
+  :root [data-android-novel] .an-bar .an-ai svg { display: none; }
+  .an-scroll .sf-manuscript-editor .tiptap-editor { font-size: var(--editor-user-font-size, 17px); }
+  .an-drawer { max-height: 65%; }
+}
+@media (max-width: 369px) {
+  :root [data-android-novel] .an-bar .an-save span { display: none; }
+}
+@media (max-height: 435px) {
+  .an-bar { padding-block: 0; }
+  .an-scroll .sf-manuscript-editor:not(.sf-md-session) > div:first-child { padding: 6px 0; }
+  .an-scroll .sf-manuscript-editor > div:first-child :is(p, .h-px) { display: none; }
+  .an-scroll .sf-manuscript-editor > div:first-child h1 { font-size: 18px; margin: 0; }
+  [data-android-novel] .agent-workspace .agent-composer { max-height: 75%; padding: 4px 8px; }
+  [data-android-novel] .agent-header { padding: 4px 8px; }
+}
+
+[data-android-novel="short"] .an-scroll .sf-manuscript-editor > div:first-child > p { display: none; }
+[data-android-novel="short"] .an-drawer > .short-chapter-run { max-width: 1024px; margin: 0 auto 12px; }
+[data-android-novel] .an-directory > div > div:first-child { padding: 10px 16px; font-size: 13px; }
+[data-android-novel] .an-scroll .sf-manuscript-editor .resize-y {
+  min-height: max(340px, calc(var(--an-height, 100dvh) - 160px)) !important;
+}
+[data-android-novel] .an-scroll .sf-manuscript-editor .tiptap-editor { min-height: calc(var(--an-height, 100dvh) - 165px); }
+:root [data-android-novel] .an-drawer :is(button, summary, select) { min-height: 42px; }
+:root [data-android-novel] .an-drawer button:has(> svg:only-child) { min-width: 42px; }
+:root [data-android-novel] .an-drawer .flex.flex-wrap:has(> select) { row-gap: 8px; }
+:root [data-android-novel] .lf-content > div > main:has(.an-manuscript) { backdrop-filter: none; }
+:root [data-android-novel] .agent-header button { min-width: 42px; min-height: 42px; }
+@media (max-height: 435px) {
+  [data-android-novel] .agent-workspace .agent-composer textarea { max-height: 54px; }
+  [data-android-novel] .agent-workspace .agent-composer select { padding-block: 3px; }
+  [data-android-novel] .agent-workspace .agent-composer > div { margin-block: 3px; }
+}
+
+.an-save-error {
+  position: absolute;
+  top: 54px;
+  right: 8px;
+  z-index: 3;
+  max-width: min(92%, 440px);
+  border: 1px solid var(--error);
+  color: var(--error);
+  background: var(--bg-surface);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.an-manuscript { position: relative; }
+.an-manuscript:not([data-panel="write"]) .an-save-error { display: none; }

@@ -1,3 +1,6 @@
+import { androidBuild, lastChapter } from '../editor/AndroidManuscript'
+import { useChapterStore } from '../../stores/chapter'
+import { buildBestChapterByOutlineMap } from '../../lib/chapters/selectors'
 import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useTranslation, getLang } from '../../i18n'
@@ -112,7 +115,9 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const [instruction, setInstruction] = useState('')
   const [chosenChapterKey, setSelectedChapterKey] = useState<string | null>(null)
   const outlineChapters = useMemo(() => snapshot ? walkOutlineChaptersInCanonicalOrder(snapshot.outlineNodes).chapters : [], [snapshot])
-  const initialChapter = outlineChapters.find(chapter => chapter.outlineNode.id === initialOutlineNodeId)
+  const androidDraft = androidBuild && structured && stage === 'draft' && production?.phase !== 'complete'
+  const initialId = initialOutlineNodeId ?? (androidDraft ? lastChapter(`${project.id}:${project.activeWorkId}`) : null)
+  const initialChapter = outlineChapters.find(chapter => chapter.outlineNode.id === initialId)
   const selectedChapterKey = chosenChapterKey ?? (initialChapter ? `chapter-${initialChapter.ordinal}` : 'chapter-1')
   const [selectedIssueKey, setSelectedIssueKey] = useState<string | null>(null)
   const [candidate, setCandidate] = useState<{ runId: number; kind: ShortNovelArtifactKindV1; draftKey: string; text: string } | null>(null)
@@ -270,7 +275,17 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const reviewStale = !!production?.latestReview && production.reviewedManuscriptHash !== snapshot?.manuscriptHash
   const currentIndex = stages.findIndex(item => item.id === stage)
   const availableStageIndex = production ? stages.findIndex(item => item.id === PHASE_STAGE[production.phase]) : 0
-  const wordCount = snapshot?.chapters.reduce((sum, chapter) => sum + chapter.wordCount, 0) ?? 0
+  const liveChapters = useChapterStore(state => androidDraft && state.loadedScope?.projectId === scope.projectId
+    && state.loadedScope.workId === scope.workId && state.loadedScope.worldId === scope.worldId ? state.chapters : null)
+  const wordCount = useMemo(() => {
+    if (!snapshot) return 0
+    const records = liveChapters && buildBestChapterByOutlineMap(liveChapters)
+    return snapshot.chapters.reduce((sum, chapter, index) => {
+      const nodeId = outlineChapters[index]?.outlineNode.id
+      const current = nodeId == null ? undefined : records?.get(nodeId)
+      return sum + (current?.wordCount ?? chapter.wordCount)
+    }, 0)
+  }, [liveChapters, snapshot, outlineChapters])
   const percentage = snapshot ? Math.min(100, Math.round(wordCount / snapshot.work.targetWordCount * 100)) : 0
   // A different plan's successful write would stale the blocked legacy intent.
   const blockedPlan = structured && candidate?.kind === 'scene-plan' && tasks.find(task => task.invalidPlanBudget)
@@ -309,6 +324,17 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
 
   if (!production || !snapshot || !completion || !loadedOwner) return <div className="short-studio-loading">{errorText || t('openingStudio')}</div>
 
+  const androidTask = androidDraft && <section className="short-chapter-run">
+    <header><strong>{snapshot.chapters.find(chapter => chapter.stableKey === selectedChapterKey)?.title}</strong>
+      <span>{t('individualChapterConfirmation')}</span></header>
+    <details className="short-instruction"><summary>{t('additionalRequirements')}{instruction ? t('requirementsFilled') : t('optional')}</summary><label>{t('additionalRequirements')}<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder={t('requirementsPlaceholder')} /></label></details>
+    <footer><button type="button" className="primary"
+      disabled={busy || !!candidate || selectedOutlineNodeId == null}
+      onClick={() => void generate('chapter-draft', { chapterKey: selectedChapterKey })}>
+      <Sparkles />{t('generateSelectedChapter')}
+    </button></footer>
+  </section>
+
   return <div className="short-studio" data-testid="short-novel-studio">
     <header className="short-studio-top">
       <div>{!structured&&<><span>{t('studioEyebrow')}</span><h2>{snapshot.work.title}</h2></>}<p>{structured ? t('chapterCountText', { p0: snapshot.chapters.length }) : t('studioScopeText', { p0: snapshot.chapters.length })}</p></div>
@@ -318,7 +344,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
       <aside className="short-stage-nav">{stages.map((item, index) => <button key={item.id} className={stage === item.id ? 'active' : ''} onClick={() => selectStage(item.id)}><span>{index < availableStageIndex || production.phase === 'complete' ? <Check /> : index === currentIndex ? <ChevronRight /> : index + 1}</span><div><strong>{item.label}</strong><small>{item.note}</small></div></button>)}</aside>
       <main className="short-stage-main">
         {production.phase==='complete' && stage!=='release' && <section className="short-stage-heading"><p>{t('completedDraftNotice')}</p><button onClick={()=>void act(()=>reopenShortNovelProductionV1({scope,expectedRevision:production.revision}),false)}>{t('continueEditingDraft')}</button></section>}
-        <section className={`short-stage-heading ${structured ? 'short-stage-tools' : ''}`}>{!structured&&<div><span>{t('stepNumber', { p0: currentIndex + 1 })}</span><h3>{stages[currentIndex].label}</h3><p>{stages[currentIndex].note}</p></div>}{stage !== 'release' && (structured ? <details className="short-instruction"><summary>{t('additionalRequirements')}{instruction ? t('requirementsFilled') : t('optional')}</summary><label>{t('additionalRequirements')}<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder={t('requirementsPlaceholder')} /></label></details> : <label>{t('additionalRequirements')}<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder={t('requirementsPlaceholder')} /></label>)}{generating && <button className="short-cancel-generation" onClick={() => activeGeneration.current?.abort()}><X />{t('cancelGeneration')}</button>}</section>
+        <section className={`short-stage-heading ${structured ? 'short-stage-tools' : ''}`}>{!structured&&<div><span>{t('stepNumber', { p0: currentIndex + 1 })}</span><h3>{stages[currentIndex].label}</h3><p>{stages[currentIndex].note}</p></div>}{stage !== 'release' && !androidDraft && (structured ? <details className="short-instruction"><summary>{t('additionalRequirements')}{instruction ? t('requirementsFilled') : t('optional')}</summary><label>{t('additionalRequirements')}<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder={t('requirementsPlaceholder')} /></label></details> : <label>{t('additionalRequirements')}<textarea value={instruction} onChange={event => editInstruction(event.target.value)} placeholder={t('requirementsPlaceholder')} /></label>)}{generating && <button className="short-cancel-generation" onClick={() => activeGeneration.current?.abort()}><X />{t('cancelGeneration')}</button>}</section>
 
         {candidate && <section className="short-candidate"><header><div><Sparkles /><strong>{t('creativeCandidate')}</strong></div><span>{t('notYetAdopted')}</span></header>{structured ? <ShortNovelFields kind={candidate.kind} text={candidate.text} onChange={editCandidate}/> : <textarea value={candidate.text} onChange={event => editCandidate(event.target.value)} spellCheck={false} />}
           {candidateInspection?.planBudget
@@ -347,7 +373,12 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
 
         {!structured && stage === 'plan' && <section className="short-embedded"><header><BookOpenText /><div><strong>{t('visualOutline')}</strong><small>{t('outlineChangeNotice')}</small></div></header><Suspense fallback={<div>{t('loadingOutline')}</div>}><OutlinePanel project={project} /></Suspense></section>}
 
-        {stage === 'draft' && <><section className="short-chapter-run"><header><div><Sparkles /><strong>{t('chapterGeneration')}</strong></div><span>{t('individualChapterConfirmation')}</span></header><div className={structured ? "short-chapter-picker" : undefined}>{structured ? <label>{t('chapter')}<select aria-label={t('chapterSelectionAria')} value={selectedChapterKey} onChange={event=>setSelectedChapterKey(event.target.value)}>{snapshot.chapters.map((chapter)=><option key={chapter.stableKey} value={chapter.stableKey}>{chapter.title} · {chapter.wordCount.toLocaleString(lang)} {t('unitCharacters')}</option>)}</select></label> : snapshot.chapters.map((chapter) => <button key={chapter.stableKey} className={selectedChapterKey === chapter.stableKey ? 'active' : ''} onClick={() => setSelectedChapterKey(chapter.stableKey)}><strong>{chapter.title}</strong><small>{chapter.wordCount.toLocaleString(lang)} {t('unitCharacters')}</small></button>)}</div><footer><button className="primary" onClick={() => void generate('chapter-draft', { chapterKey: selectedChapterKey })} disabled={busy || !!candidate || production.phase==='complete'}><Sparkles />{t('generateSelectedChapter')}</button></footer></section><section className="short-embedded"><header><BookOpenText /><div><strong>{t('proseEditor')}</strong><small>{t('manualEditorHelp')}</small></div></header><Suspense fallback={<div>{t('loadingProse')}</div>}>{production.phase==='complete'?<article className="short-frozen-prose">{snapshot.chapters.filter(chapter=>chapter.stableKey===selectedChapterKey).map(chapter=><div key={chapter.stableKey}><h4>{chapter.title}</h4><p style={{whiteSpace:'pre-wrap'}}>{htmlToPlainText(chapter.contentHtml)}</p></div>)}</article>:<ChaptersListPanel project={project} initialNodeId={selectedOutlineNodeId} />}</Suspense></section></>}
+        {stage === 'draft' && <>{!androidDraft && <section className="short-chapter-run"><header><div><Sparkles /><strong>{t('chapterGeneration')}</strong></div><span>{t('individualChapterConfirmation')}</span></header><div className={structured ? "short-chapter-picker" : undefined}>{structured ? <label>{t('chapter')}<select aria-label={t('chapterSelectionAria')} value={selectedChapterKey} onChange={event=>setSelectedChapterKey(event.target.value)}>{snapshot.chapters.map((chapter)=><option key={chapter.stableKey} value={chapter.stableKey}>{chapter.title} · {chapter.wordCount.toLocaleString(lang)} {t('unitCharacters')}</option>)}</select></label> : snapshot.chapters.map((chapter) => <button key={chapter.stableKey} className={selectedChapterKey === chapter.stableKey ? 'active' : ''} onClick={() => setSelectedChapterKey(chapter.stableKey)}><strong>{chapter.title}</strong><small>{chapter.wordCount.toLocaleString(lang)} {t('unitCharacters')}</small></button>)}</div><footer><button className="primary" onClick={() => void generate('chapter-draft', { chapterKey: selectedChapterKey })} disabled={busy || !!candidate || production.phase==='complete'}><Sparkles />{t('generateSelectedChapter')}</button></footer></section>}<section className="short-embedded"><header><BookOpenText /><div><strong>{t('proseEditor')}</strong><small>{t('manualEditorHelp')}</small></div></header><Suspense fallback={<div>{t('loadingProse')}</div>}>{production.phase==='complete'?<article className="short-frozen-prose">{snapshot.chapters.filter(chapter=>chapter.stableKey===selectedChapterKey).map(chapter=><div key={chapter.stableKey}><h4>{chapter.title}</h4><p style={{whiteSpace:'pre-wrap'}}>{htmlToPlainText(chapter.contentHtml)}</p></div>)}</article>:<ChaptersListPanel project={project} initialNodeId={selectedOutlineNodeId}
+          androidShortTask={androidTask}
+          onAndroidSelect={androidDraft ? id => {
+            const next = outlineChapters.find(chapter => chapter.outlineNode.id === id)
+            if (next) setSelectedChapterKey(`chapter-${next.ordinal}`)
+          } : undefined} />}</Suspense></section></>}
 
         {stage === 'review' && <section className="short-review"><header><div><AlertTriangle /><strong>{t('continuityReview')}</strong></div><button onClick={() => void generate('continuity-review')} disabled={busy || !!candidate || production.phase==='complete'}><Sparkles />{t('generateWholeReview')}</button></header>{reviewStale && <p className="short-warning"><RefreshCw />{t('reviewStale')}</p>}{!production.latestReview ? <div className="short-empty">{t('noConfirmedReview')}</div> : <><p>{production.latestReview.summary}</p><div className="short-issues">{production.latestReview.issues.map(issue => <article key={issue.stableKey} className={issue.severity}><header><span>{shortNovelEnumLabelV1(lang, issue.severity)}</span><strong>{shortNovelEnumLabelV1(lang, issue.category)}</strong><small>{shortNovelEnumLabelV1(lang, issue.status)}</small></header><blockquote>{issue.evidence}</blockquote><p>{issue.problem}</p><small>{issue.suggestion}</small>{issue.status === 'open' && <footer><button onClick={() => void act(() => resolveShortNovelReviewIssueV1({ scope, expectedRevision: production.revision, issueKey: issue.stableKey, decision: 'dismissed' }))}>{t('dismissIssue')}</button><button onClick={() => void act(() => resolveShortNovelReviewIssueV1({ scope, expectedRevision: production.revision, issueKey: issue.stableKey, decision: 'resolved' }))}>{t('markResolved')}</button>{issue.chapterKeys[0] && <button className="primary" onClick={() => { setSelectedIssueKey(issue.stableKey); setSelectedChapterKey(issue.chapterKeys[0]); void generate('targeted-rewrite', { issueKey: issue.stableKey, chapterKey: issue.chapterKeys[0] }) }}><Sparkles />{t('targetedRewrite')}</button>}</footer>}</article>)}</div></>}<div className="short-json-editor compact"><header><div><FileJson /><strong>{t('manualReviewRecord')}</strong></div></header>{structured ? <ShortNovelFields kind="continuity-review" text={editorText} onChange={editText}/> : <textarea value={editorText} onChange={event => editText(event.target.value)} spellCheck={false} />}<footer><button onClick={saveManual} disabled={busy || editingCompleted}><Check />{t('confirmManualReview')}</button></footer></div></section>}
 

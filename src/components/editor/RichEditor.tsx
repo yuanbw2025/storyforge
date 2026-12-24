@@ -1,3 +1,4 @@
+import { ChapterSlot } from './AndroidManuscript'
 
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 
@@ -553,40 +554,42 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
     >
       {/* 工具栏 */}
       {showToolbar && (
-        <RichEditorToolbar
-          typography={typography}
-          colorInputValue={colorInputValue}
-          backgroundColorInputValue={backgroundColorInputValue}
-          wordCount={countWords(editor.getText())}
-          active={{
-            bold: editor.isActive('bold'),
-            italic: editor.isActive('italic'),
-            strike: editor.isActive('strike'),
-            heading2: editor.isActive('heading', { level: 2 }),
-            heading3: editor.isActive('heading', { level: 3 }),
-            bulletList: editor.isActive('bulletList'),
-            orderedList: editor.isActive('orderedList'),
-            blockquote: editor.isActive('blockquote'),
-          }}
-          canUndo={editor.can().undo()}
-          canRedo={editor.can().redo()}
-          onMouseDownCapture={rememberSelection}
-          onTypographyChange={setTypo}
-          onTextColorChange={applyTextColor}
-          onClearTextColor={clearTextColor}
-          onBackgroundColorChange={setTextBackgroundColor}
-          onBold={() => addRichEditorFormat(startInlineCommand(), { kind: 'bold' }).run()}
-          onItalic={() => addRichEditorFormat(startInlineCommand(), { kind: 'italic' }).run()}
-          onStrike={() => addRichEditorFormat(startInlineCommand(), { kind: 'strike' }).run()}
-          onHeading2={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 2 }).run()}
-          onHeading3={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 3 }).run()}
-          onBulletList={() => addRichEditorFormat(startInlineCommand(), { kind: 'bullet-list' }).run()}
-          onOrderedList={() => addRichEditorFormat(startInlineCommand(), { kind: 'ordered-list' }).run()}
-          onBlockquote={() => addRichEditorFormat(startInlineCommand(), { kind: 'blockquote' }).run()}
-          onHorizontalRule={() => addRichEditorFormat(startInlineCommand(), { kind: 'horizontal-rule' }).run()}
-          onUndo={() => editor.chain().focus().undo().run()}
-          onRedo={() => editor.chain().focus().redo().run()}
-        />
+        <ChapterSlot place="tools" inline={!className.includes('sf-manuscript-editor')}>
+          <RichEditorToolbar
+            typography={typography}
+            colorInputValue={colorInputValue}
+            backgroundColorInputValue={backgroundColorInputValue}
+            wordCount={countWords(editor.getText())}
+            active={{
+              bold: editor.isActive('bold'),
+              italic: editor.isActive('italic'),
+              strike: editor.isActive('strike'),
+              heading2: editor.isActive('heading', { level: 2 }),
+              heading3: editor.isActive('heading', { level: 3 }),
+              bulletList: editor.isActive('bulletList'),
+              orderedList: editor.isActive('orderedList'),
+              blockquote: editor.isActive('blockquote'),
+            }}
+            canUndo={editor.can().undo()}
+            canRedo={editor.can().redo()}
+            onMouseDownCapture={rememberSelection}
+            onTypographyChange={setTypo}
+            onTextColorChange={applyTextColor}
+            onClearTextColor={clearTextColor}
+            onBackgroundColorChange={setTextBackgroundColor}
+            onBold={() => addRichEditorFormat(startInlineCommand(), { kind: 'bold' }).run()}
+            onItalic={() => addRichEditorFormat(startInlineCommand(), { kind: 'italic' }).run()}
+            onStrike={() => addRichEditorFormat(startInlineCommand(), { kind: 'strike' }).run()}
+            onHeading2={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 2 }).run()}
+            onHeading3={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 3 }).run()}
+            onBulletList={() => addRichEditorFormat(startInlineCommand(), { kind: 'bullet-list' }).run()}
+            onOrderedList={() => addRichEditorFormat(startInlineCommand(), { kind: 'ordered-list' }).run()}
+            onBlockquote={() => addRichEditorFormat(startInlineCommand(), { kind: 'blockquote' }).run()}
+            onHorizontalRule={() => addRichEditorFormat(startInlineCommand(), { kind: 'horizontal-rule' }).run()}
+            onUndo={() => editor.chain().focus().undo().run()}
+            onRedo={() => editor.chain().focus().redo().run()}
+          />
+        </ChapterSlot>
       )}
 
       {contentHeader}
