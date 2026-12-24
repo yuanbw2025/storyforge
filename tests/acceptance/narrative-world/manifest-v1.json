@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261224-issue1211-protocol-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261224-issue1215-image-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261224-issue1211-protocol-v1.json",
+        "sha256": "4b645aa95ecc2a9fd28dfcffc49fffe4202cc37422924ec78108de59ca12f2e0",
+        "note": "Preserved before updating the Gemini image transport in issue 1215."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261224-issue1209-opencode-v1.json",
         "sha256": "e3a3696a0a37ec81933aca6db61833fd18813c55ccdc3dec1bb267e5f9c2c5d2",

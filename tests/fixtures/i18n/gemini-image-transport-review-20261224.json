@@ -1,0 +1,185 @@
+{
+  "scope": "Check unchanged MIME, local launcher and provider protocol literals against the original hashes and counts.",
+  "files": [
+    {
+      "file": "scripts/distribution/server.mjs",
+      "previousSha256": "ee44ec7b58de6480a9fb2efb2cad93971065af92c4a60c0bc6d430d4cc132c6c",
+      "sha256": "c72fc96ecb23157a3fc6c5a7008721b1142025c274d3b2033dd48ad57a1c89f0",
+      "matches": [
+        {
+          "literalHash": "5e30ae15588f8f014141a57300f8f4b77a0491527336d05b413fc899e803db1a",
+          "before": [
+            {
+              "line": 14,
+              "start": 806,
+              "end": 832
+            }
+          ],
+          "after": [
+            {
+              "line": 14,
+              "start": 806,
+              "end": 832
+            }
+          ]
+        },
+        {
+          "literalHash": "6090e7218930587205046eb3ec4d62d0c5d068406fb372fbff6c5fec42ccc7ab",
+          "before": [
+            {
+              "line": 14,
+              "start": 841,
+              "end": 873
+            },
+            {
+              "line": 14,
+              "start": 883,
+              "end": 915
+            }
+          ],
+          "after": [
+            {
+              "line": 14,
+              "start": 841,
+              "end": 873
+            },
+            {
+              "line": 14,
+              "start": 883,
+              "end": 915
+            }
+          ]
+        },
+        {
+          "literalHash": "c7512bd67c216b070c2a801281a225632d719ec5ddd0718a70f6aa33c3ad4378",
+          "before": [
+            {
+              "line": 14,
+              "start": 925,
+              "end": 950
+            }
+          ],
+          "after": [
+            {
+              "line": 14,
+              "start": 925,
+              "end": 950
+            }
+          ]
+        },
+        {
+          "literalHash": "74df46b3ffd21949405c0d4180eac46a8f47973d07ecf48d0c9da21efa04d824",
+          "before": [
+            {
+              "line": 17,
+              "start": 1430,
+              "end": 1457
+            }
+          ],
+          "after": [
+            {
+              "line": 17,
+              "start": 1430,
+              "end": 1457
+            }
+          ]
+        },
+        {
+          "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+          "before": [
+            {
+              "line": 44,
+              "start": 3474,
+              "end": 3507
+            }
+          ],
+          "after": [
+            {
+              "line": 44,
+              "start": 3474,
+              "end": 3507
+            }
+          ]
+        },
+        {
+          "literalHash": "92f5b5223573128b78599800d2fac2652cb47deb3ee95eea37b0475a02a6204c",
+          "before": [
+            {
+              "line": 151,
+              "start": 12568,
+              "end": 12597
+            }
+          ],
+          "after": [
+            {
+              "line": 153,
+              "start": 12780,
+              "end": 12809
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/media/transport.ts",
+      "previousSha256": "4c0b5fb187cc4e128a23ed4ac4b621efab1c6ac4df246d4d61ff882cc3179ee2",
+      "sha256": "5dee0d95447a2c79bcbfdffa0fae8fbcef4ddce76cf3821f80f96321868964fb",
+      "matches": [
+        {
+          "literalHash": "2f021bf6f477c344b26effd176f51e61f729fa87d9ed6cb797c99e2c8acebdd1",
+          "before": [
+            {
+              "line": 112,
+              "start": 6648,
+              "end": 6687
+            }
+          ],
+          "after": [
+            {
+              "line": 112,
+              "start": 6648,
+              "end": 6687
+            }
+          ]
+        },
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 42,
+              "start": 2744,
+              "end": 2776
+            },
+            {
+              "line": 83,
+              "start": 5197,
+              "end": 5229
+            },
+            {
+              "line": 110,
+              "start": 6475,
+              "end": 6507
+            }
+          ],
+          "after": [
+            {
+              "line": 42,
+              "start": 2744,
+              "end": 2776
+            },
+            {
+              "line": 83,
+              "start": 5197,
+              "end": 5229
+            },
+            {
+              "line": 110,
+              "start": 6475,
+              "end": 6507
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

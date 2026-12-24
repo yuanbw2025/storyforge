@@ -2,6 +2,7 @@ import type { LangCode } from '../../../i18n/catalog'
 import { formatProjectCopyText } from '../../../i18n/project-copy-value'
 import { resolveAIConfigPresetV1 } from '../../../stores/ai-config'
 import type { AIConfig, AIConfigPreset } from '../../types'
+import { AI_PROXY_ENDPOINTS, hasLocalProviderProxy } from '../../ai/proxy-endpoints'
 import { normalizeOpenAIBaseUrl } from '../../ai/openai-endpoint'
 
 export type AtlasImageProtocol = 'agnes' | 'openai-edit' | 'gemini-interactions'
@@ -52,10 +53,23 @@ export function atlasImageConnectionProblem(connection: AtlasImageConnection, co
   if (connection.protocol === 'agnes' && !['agnes-image-2.1-flash', 'agnes-image-2.5-flash'].includes(connection.model)) return formatProjectCopyText(locale, "/source_936b3f8491e5305b6db9e826", "Agnes 请使用已适配的 Image 2.1 或 2.5 Flash。")
   return ''
 }
+// The registered chat paths end in /openai. Interactions is a sibling,
+// not a child. Keep the selected origin and the explicit proxy choice.
+function geminiImageBase(config: AIConfig): string {
+  const base = config.baseUrl.replace(/\/+$/, '')
+  const endpoint = AI_PROXY_ENDPOINTS.gemini!
+  if (config.provider !== 'gemini') return base
+  if (base === endpoint.direct) return base.replace(/\/openai$/, '')
+  if (base === endpoint.proxy && hasLocalProviderProxy() && typeof location !== 'undefined') {
+    return new URL(base.replace(/\/openai$/, ''), location.origin).href
+  }
+  return base
+}
+
 export function atlasImageConfig(connection: AtlasImageConnection, config: AIConfig, locale?: LangCode): AIConfig {
   const problem = atlasImageConnectionProblem(connection, config, locale)
   if (problem) throw Error(problem)
   // A protocol selection is explicit. Never infer another provider or send to another connection.
   return { ...config, provider: connection.protocol === 'agnes' ? 'agnes' : connection.protocol === 'gemini-interactions' ? 'gemini' : 'custom',
-    baseUrl: connection.protocol === 'gemini-interactions' ? config.baseUrl.replace(/\/+$/, '') : normalizeOpenAIBaseUrl(config.baseUrl).baseUrl }
+    baseUrl: connection.protocol === 'gemini-interactions' ? geminiImageBase(config) : normalizeOpenAIBaseUrl(config.baseUrl).baseUrl }
 }
