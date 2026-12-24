@@ -79395,15 +79395,15 @@
     },
     {
       "file": "src/lib/storyforge-mcp/workflow-experiment.ts",
-      "contentHash": "22bf2e06451d561096a11a1abb68f36613526a3fd196a656fa1c06f09ff33ae4",
+      "contentHash": "ec816eabf400d94668ccde65da1ce78980ec52ba4f6187c1f7c3ad0b1acca9f3",
       "literalHash": "919105fa4cb9b2d25fe78a5c611a8ac779edfeed83150109a9d0aecec5929d0c",
       "count": 1,
       "category": "machine-contract",
       "reason": "McpResult.message is returned to the calling tool or persisted for replay by mcpReceiptResult. The connection passes the result to replyToMcpDelivery. The approval UI handles failure separately. This exact external diagnostic must survive a change of application locale.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+          "path": "tests/fixtures/i18n/wire-workflow-experiment-20261224.json",
+          "sha256": "e9d6d018b819a756c860fc76a9ff618cb8811e3a43ef3e33bbb9ed24afe4748f"
         }
       ]
     },
