@@ -23,6 +23,8 @@ import { getAIConfigPresetApiKeyV1, useAIConfigStore } from '../../stores/ai-con
 import { resolveAIConfigForTask, type AITaskKind } from './task-routing'
 import { AICompletionResponseErrorV1, inspectCompletionResponseV1, requireCompletionTextV1 } from './completion-response'
 import { allowsSamplingTemperature, completionTokenContract, targetsOfficialProvider } from './provider-model-lifecycle'
+import { completionEvents } from './completion-events'
+import { isConfirmedProviderThrottleV1, isProviderQuotaRejectionV1 } from './provider-rejection'
 import { supportsAgnesThinkingModeV1 } from './agnes-parameters'
 
 /** 调用元信息（用于消耗统计分类） */
@@ -414,6 +416,27 @@ export async function chatWithImagesV1(
   return typeof choice?.message?.content === 'string' ? choice.message.content : ''
 }
 
+function httpFailure(status: number) {
+  return new FailureMessage('/source_c28532581ee04526162ebef0', `模型服务返回 HTTP ${status}`, { p0: status })
+}
+
+function transportFailure() {
+  return new FailureMessage('/source_2cac82728c07cb275794eae1', '模型请求失败或连接中断')
+}
+
+/** Never turn a billing rejection or an ambiguous 429 into a paid replay.
+ * If a server requests a longer pause than this attempt permits, surface it. */
+function mayRetryStream(response: Response, message: string, wait: number) {
+  const status = response.status
+  if (!isConfirmedProviderThrottleV1({ status, message })
+    && !(status === 503 && !isProviderQuotaRejectionV1({ status, message })
+      && /overload|service[_ -]unavailable|temporar(?:y|ily)[_ -]unavailable/i.test(message))) return false
+  const after = response.headers.get('Retry-After')
+  if (after === null) return true
+  const delay = /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now()
+  return Number.isFinite(delay) && delay <= wait
+}
+
 /**
  * 统一的流式聊天接口
  * 使用 AsyncGenerator 逐块 yield 文本内容
@@ -472,12 +495,15 @@ export async function* streamChat(
   let finishReason: string | undefined
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
   let terminalObserved = false
+  let protocolInvalid = false
 
   try {
     // 自动重试：遇到 429（频率限制）或 503（服务不可用）时，最多重试 2 次
-    let response: Response | null = null
+    let response: Response
+    let errorText = ''
     const MAX_RETRIES = meta?.transportRetryPolicy === 'none' ? 0 : 2
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    for (let attempt = 0; ; attempt++) {
+      signal?.throwIfAborted()
       if (result?.beforeModelDispatch) {
         await assertModelDispatchGuardV1(result, signal)
         result.requestLifecycle = { phase: 'request-dispatched', responseStatus: null }
@@ -492,80 +518,71 @@ export async function* streamChat(
 
       if (response.ok) break
 
-      // 429/503 可重试
-      if ((response!.status === 429 || response!.status === 503) && attempt < MAX_RETRIES) {
-        const wait = (attempt + 1) * 2000 // 2s, 4s
-        console.warn(`[AI] HTTP ${response!.status}，${wait / 1000}s 后重试（${attempt + 1}/${MAX_RETRIES}）`)
-        await new Promise(r => setTimeout(r, wait))
-        continue
-      }
-
-      break
+      errorText = await response.text()
+      const wait = (attempt + 1) * 2000
+      if (attempt >= MAX_RETRIES || !mayRetryStream(response, errorText, wait)) break
+      console.warn(`[AI] HTTP ${response.status}，${wait / 1000}s 后重试（${attempt + 1}/${MAX_RETRIES}）`)
+      await new Promise(r => setTimeout(r, wait))
     }
 
-    if (!response!.ok) {
-      const errorText = await response!.text()
+    if (!response.ok) {
       const duration = Date.now() - startTime
-      updateLog(log.id, { status: 'error', statusCode: response!.status, duration, errorMessage: errorText.slice(0, 200) })
-      throw new AIError(response!.status, errorText)
+      updateLog(log.id, { status: 'error', statusCode: response.status, duration, errorMessage: httpFailure(response.status) })
+      throw new AIError(response.status, errorText)
     }
 
-    reader = response!.body!.getReader()
+    reader = response.body!.getReader()
     const decoder = new TextDecoder()
-    let buffer = ''
-
-    while (true) {
+    const events = completionEvents()
+    let ended = false
+    while (!ended) {
       const { done, value } = await reader.read()
-      if (done) break
-
-      buffer += decoder.decode(value, { stream: true })
-      const lines = buffer.split('\n')
-      buffer = lines.pop() || ''
-
-      for (const line of lines) {
-        if (line.startsWith('data: ')) {
-          const data = line.slice(6).trim()
-          if (data === '[DONE]') {
-            terminalObserved = true
-            if (result) result.completion = 'complete'
-            updateLog(log.id, { status: 'success', statusCode: response!.status, duration: Date.now() - startTime })
-            return
-          }
-          let json: unknown
-          try { json = JSON.parse(data) } catch { continue }
-          if (!json || typeof json !== 'object' || Array.isArray(json)) continue
-          const chunk = json as {
-            choices?: Array<{ finish_reason?: unknown; delta?: { content?: unknown } }>
-            usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; total_tokens?: unknown }
-          }
-          const inputTokens = chunk.usage?.prompt_tokens
-          const outputTokens = chunk.usage?.completion_tokens
-          const totalTokens = chunk.usage?.total_tokens
-          // Capture the provider snapshot before yielding: a consumer may return
-          // immediately after this delta. Missing/malformed fields stay unknown.
-          if (typeof inputTokens === 'number' && Number.isSafeInteger(inputTokens) && inputTokens >= 0
-            && typeof outputTokens === 'number' && Number.isSafeInteger(outputTokens) && outputTokens >= 0
-            && typeof totalTokens === 'number' && Number.isSafeInteger(totalTokens) && totalTokens >= 0) {
-            usage = { inputTokens, outputTokens, totalTokens }
-            if (result) result.usage = { ...usage }
-          }
-          if (typeof chunk.choices?.[0]?.finish_reason === 'string') {
-            finishReason = chunk.choices[0].finish_reason
-            if (result) result.finishReason = finishReason
-          }
-          const content = chunk.choices?.[0]?.delta?.content
-          if (typeof content === 'string' && content) yield content
+      for (const raw of events(decoder.decode(value, { stream: !done }), done)) {
+        const data = raw.trim()
+        if (!data) continue
+        if (data === '[DONE]') { ended = true; break }
+        let json: unknown
+        try { json = JSON.parse(data) } catch { protocolInvalid = true; continue }
+        if (!json || typeof json !== 'object' || Array.isArray(json) || ('error' in json && json.error != null)) {
+          protocolInvalid = true
+          continue
         }
+        const chunk = json as {
+          choices?: Array<{ finish_reason?: unknown; delta?: { content?: unknown } }>
+          usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; total_tokens?: unknown }
+        }
+        const inputTokens = chunk.usage?.prompt_tokens
+        const outputTokens = chunk.usage?.completion_tokens
+        const totalTokens = chunk.usage?.total_tokens
+        // Capture the provider snapshot before yielding: a consumer may return
+        // immediately after this delta. Missing/malformed fields stay unknown.
+        if (typeof inputTokens === 'number' && Number.isSafeInteger(inputTokens) && inputTokens >= 0
+          && typeof outputTokens === 'number' && Number.isSafeInteger(outputTokens) && outputTokens >= 0
+          && typeof totalTokens === 'number' && Number.isSafeInteger(totalTokens) && totalTokens >= 0) {
+          usage = { inputTokens, outputTokens, totalTokens }
+          if (result) result.usage = { ...usage }
+        }
+        if (typeof chunk.choices?.[0]?.finish_reason === 'string') {
+          finishReason = chunk.choices[0].finish_reason
+          if (result) result.finishReason = finishReason
+        }
+        const content = chunk.choices?.[0]?.delta?.content
+        if (typeof content === 'string' && content) yield content
       }
+      if (done) break
     }
-
+    if (protocolInvalid) {
+      const detail = transportFailure()
+      updateLog(log.id, { status: 'error', statusCode: response.status, duration: Date.now() - startTime, errorMessage: detail })
+      throw Object.assign(new AIError(response.status, detail.original), { retryable: false })
+    }
     terminalObserved = true
-    const completion = signal?.aborted ? 'cancelled' : finishReason ? 'complete' : 'unknown'
+    const completion = signal?.aborted ? 'cancelled' : ended || finishReason ? 'complete' : 'unknown'
     if (result) result.completion = completion
-    updateLog(log.id, { status: completion === 'complete' ? 'success' : 'error', statusCode: response!.status, duration: Date.now() - startTime })
+    updateLog(log.id, { status: completion === 'complete' ? 'success' : 'error', statusCode: response.status, duration: Date.now() - startTime })
   } catch (err) {
     terminalObserved = true
-    if (result) result.completion = signal?.aborted || (err instanceof Error && err.name === 'AbortError') ? 'cancelled' : 'failed'
+    if (result) result.completion = signal?.aborted || (err instanceof Error && err.name === 'AbortError') ? 'cancelled' : protocolInvalid ? 'unknown' : 'failed'
     if (err instanceof AIError) throw err
     const duration = Date.now() - startTime
     updateLog(log.id, { status: 'error', duration, errorMessage: projectCopyErrorMessage(err) ?? (err as Error).message })
@@ -699,8 +716,8 @@ export async function chat(
       ...(error instanceof AIError ? { statusCode: error.status } : {}),
       errorMessage: error instanceof AICompletionResponseErrorV1 ? error.detail
         : error instanceof ModelDispatchGuardRejectedV1 ? projectCopyErrorMessage(error) ?? error.message
-        : error instanceof AIError ? new FailureMessage('/source_c28532581ee04526162ebef0', `模型服务返回 HTTP ${error.status}`, { p0: error.status })
-        : new FailureMessage('/source_2cac82728c07cb275794eae1', '模型请求失败或连接中断'),
+        : error instanceof AIError ? httpFailure(error.status)
+        : transportFailure(),
     })
     throw error
   }
@@ -1083,31 +1100,27 @@ async function dispatchPreparedRequestV2(
           publishDelta(message.content)
         }
       }
-      if (http.headers.get('content-type')?.includes('text/event-stream') && http.body) {
+      if (http.headers.get('content-type')?.toLowerCase().includes('text/event-stream') && http.body) {
         // SSE can arrive from a compatible endpoint even for a non-streaming
         // request. Decode only public deltas, flush decoder and final event at
         // EOF, and never store the raw protocol body or cumulative snapshots.
         const reader = http.body.getReader(), decoder = new TextDecoder(), wirePieces: string[] = []
-        let pending = '', data: string[] = []
-        const event = async () => {
-          const value = data.join('\n'); data = []
-          if (!value || value === '[DONE]') return
-          let decoded: unknown
-          try { decoded = JSON.parse(value) } catch { protocolInvalid = true; return }
-          await project(decoded, true)
-        }
-        const line = async (value: string) => {
-          if (!value) { await event(); return }
-          if (value.startsWith('data:')) data.push(value.slice(5).replace(/^ /, ''))
-        }
+        const events = completionEvents()
+        let ended = false
         const consume = async (text: string, eof: boolean) => {
-          wirePieces.push(text); pending += text
-          let end: number
-          while ((end = pending.indexOf('\n')) >= 0) {
-            const value = pending.slice(0, end).replace(/\r$/, ''); pending = pending.slice(end + 1)
-            await line(value)
+          wirePieces.push(text)
+          for (const raw of events(text, eof)) {
+            const value = raw.trim()
+            if (!value || ended) continue
+            if (value === '[DONE]') { ended = true; continue }
+            let decoded: unknown
+            try { decoded = JSON.parse(value) } catch { protocolInvalid = true; continue }
+            if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded) || ('error' in decoded && decoded.error != null)) {
+              protocolInvalid = true
+              continue
+            }
+            await project(decoded, true)
           }
-          if (eof) { if (pending) await line(pending.replace(/\r$/, '')); pending = ''; await event() }
           if (streamBatch.length) {
             // One physical read may contain many token events. Persist/display
             // their exact public concatenation once, not one ledger replay per

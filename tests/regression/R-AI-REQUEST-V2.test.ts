@@ -276,6 +276,18 @@ describe('B01 C01/C02/C03/C10/C15/C20/C25/C27 · prepared request identity', () 
     expect(JSON.stringify(observed)).not.toContain('HIDDEN')
   })
 
+  it('keeps exact wire evidence for compact CR events and treats a provider error as unknown despite DONE', async () => {
+    const wire = 'data:{"choices":[{"delta":{"content":"OK🙂"},"finish_reason":"stop"}]}\r\r'
+      + 'data:{"error":{"message":"HIDDEN"}}\r\rdata:[DONE]\r\rdata:{"choices":[{"delta":{"content":"LATE"}}]}\r\r'
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(wire, { headers: { 'Content-Type': 'text/event-stream' } })))
+    const row = await prepared(), observed: PublicAIResponseV2[] = []
+    const bound = bindPreparedRequestObserversV2(row.handle, { beforeDispatch: async () => undefined,
+      onPublicDelta: async () => undefined, onPublicResponse: async value => { observed.push(value) } })
+    await expect(chat(messages, config, meta, undefined, {}, { preparedRequestV2: bound })).rejects.toThrow()
+    expect(observed).toEqual([expect.objectContaining({ text: 'OK🙂', completion: 'unknown', wireDigest: await sha256Text(wire) })])
+    expect(JSON.stringify(observed)).not.toMatch(/HIDDEN|LATE/)
+  })
+
   it('preserves safe SSE pieces but does not claim complete decoding after a malformed event', async () => {
     const wire = 'data: {"choices":[{"delta":{"content":"可见"}}]}\n\n'
       + 'data: INVALID-HIDDEN\n\n' + 'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n'

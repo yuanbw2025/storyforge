@@ -78,6 +78,31 @@ describe('SFQA078: embedding responses are complete, valid and ordered before ca
     await expect(embedTexts(['first', 'second'], cfg)).rejects.toThrow()
   })
 
+  it.each([
+    ['https://dashscope.aliyuncs.com/compatible-mode/v1', [10, 8]],
+    ['/qwen-proxy/compatible-mode/v1', [10, 8]],
+    ['https://private.invalid/compatible-mode/v1', [16, 2]],
+  ] as const)('uses the declared embedding batch at %s, checking permission before each dispatch', async (baseUrl, sizes) => {
+    const { projectId } = await seed(Array.from({ length: 18 }, (_, i) => 'item-' + i))
+    const canonical = await db.chapters.where('projectId').equals(projectId).toArray()
+    const target: EmbeddingConfig = { enabled: true, provider: 'qwen', apiKey: 'synthetic', baseUrl, model: 'text-embedding-v3' }
+    const batches: number[] = []
+    const guard = vi.fn(async () => undefined)
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      expect(url).toBe(baseUrl + '/embeddings')
+      const { input } = JSON.parse(String(init.body)) as { input: string[] }
+      batches.push(input.length)
+      expect(guard).toHaveBeenCalledTimes(batches.length)
+      if (input.length > sizes[0]) return new Response('', { status: 400 })
+      return response(input.map((_, index) => ({ index, embedding: [index, 1] })).reverse())
+    })
+    const args = { projectId, cfg: target, assertMayDispatch: guard }
+    expect((await ensureChunkEmbeddings(args)).embedded).toBe(18)
+    expect((await ensureChunkEmbeddings(args)).embedded).toBe(0)
+    expect(batches).toEqual(sizes)
+    expect(await db.chapters.where('projectId').equals(projectId).toArray()).toEqual(canonical)
+  })
+
   it('does not write or count a failed batch, resumes only missing vectors, and preserves keyword fallback', async () => {
     const { projectId, chapters } = await seed([...Array.from({ length: 18 }, (_, i) => `青灯记录${i}。`), ''])
     const canonicalBefore = await db.chapters.where('projectId').equals(projectId).toArray()

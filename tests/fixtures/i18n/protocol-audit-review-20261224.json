@@ -1,0 +1,308 @@
+{
+  "scope": "Compare unchanged transport header literals, saved-provider matches and MCP protocol labels for the model-list and streaming changes. Existing localized strings are reused.",
+  "files": [
+    {
+      "file": "src/lib/ai/adapters/embedding-adapter.ts",
+      "previousSha256": "4f04f4631058b5344eae9e1eb09e054d97b1f728c45ac0839ec174cd1ab02d69",
+      "sha256": "c02470c96666a71cc17d2806dc10f5b9dff213c88143d7fbb500024f28cf1849",
+      "matches": [
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 52,
+              "start": 2196,
+              "end": 2218
+            }
+          ],
+          "after": [
+            {
+              "line": 53,
+              "start": 2223,
+              "end": 2245
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/client.ts",
+      "previousSha256": "23aeecfc621cd3e3d30c4e8cebcaa21b45e2a3da5be4b1c4f8e3d2db0192ff33",
+      "sha256": "55c623fc9dd78b3e7df58aaf1ec2fea4d97bc9d0a0658e1e259241520286f80e",
+      "matches": [
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 328,
+              "start": 14848,
+              "end": 14873
+            }
+          ],
+          "after": [
+            {
+              "line": 330,
+              "start": 15000,
+              "end": 15025
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/model-capacity.ts",
+      "previousSha256": "ac3547d29f2826ede6089d713e6e549e07e16a54f5da841682fcfbfa01bfc2ad",
+      "sha256": "f58618d5df58b59bb2ca3af206a79eed222e67347e2c7924fb59fc36d309fa36",
+      "matches": [
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 147,
+              "start": 10214,
+              "end": 10239
+            }
+          ],
+          "after": [
+            {
+              "line": 147,
+              "start": 10233,
+              "end": 10258
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/model-list.ts",
+      "previousSha256": "ed366aaff2b23ced9e62c40495ebee664794f1c81086dc6d58f29edc85b0cd1a",
+      "sha256": "ee6aa1a826879a2391a0bd263680e41cc4a28743818fce285aefced42f5e0488",
+      "matches": [
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 25,
+              "start": 759,
+              "end": 777
+            }
+          ],
+          "after": [
+            {
+              "line": 29,
+              "start": 915,
+              "end": 933
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/provider-model-lifecycle.ts",
+      "previousSha256": "36ff07410a845ad4339842ad642c5f0d2913cedab209c96536d64f5278563123",
+      "sha256": "eab3de783752cbd5b4b06d617d1af16d479718fac14553200ecfaa013693ff98",
+      "matches": [
+        {
+          "literalHash": "e4014369c9aca452b87ccd68f21d0b076c45ab0ea4de4c69fa0859c41e1a380b",
+          "before": [
+            {
+              "line": 50,
+              "start": 3790,
+              "end": 3861
+            },
+            {
+              "line": 51,
+              "start": 3960,
+              "end": 4031
+            },
+            {
+              "line": 52,
+              "start": 4128,
+              "end": 4199
+            }
+          ],
+          "after": [
+            {
+              "line": 57,
+              "start": 4183,
+              "end": 4254
+            },
+            {
+              "line": 58,
+              "start": 4353,
+              "end": 4424
+            },
+            {
+              "line": 59,
+              "start": 4521,
+              "end": 4592
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/model-settings.ts",
+      "previousSha256": "3f16e021167e8fcac73afdd3401bb2a4e41e019b9477cd4de2ea02fad4590b77",
+      "sha256": "fb0294dd19a75241e0a80aa73a909a24ecbc57b1703de2d20d7a3b13ee5f8e27",
+      "matches": [
+        {
+          "literalHash": "1b7f0a5590f05d710235e6f7d37e6867305ee088071ad429a52507e4404ceaac",
+          "before": [
+            {
+              "line": 370,
+              "start": 21423,
+              "end": 21493
+            }
+          ],
+          "after": [
+            {
+              "line": 370,
+              "start": 21450,
+              "end": 21520
+            }
+          ]
+        },
+        {
+          "literalHash": "dfed56d7353fea07f1c0c45422f05b661afdf6ad784716a6e6dbbdc651d2d3b6",
+          "before": [
+            {
+              "line": 486,
+              "start": 28186,
+              "end": 28236
+            }
+          ],
+          "after": [
+            {
+              "line": 486,
+              "start": 28213,
+              "end": 28263
+            }
+          ]
+        },
+        {
+          "literalHash": "a2faa929d100f0dcec5aa65e6dba404f6558f172dba75494bd1a392d5662941b",
+          "before": [
+            {
+              "line": 488,
+              "start": 28305,
+              "end": 28378
+            }
+          ],
+          "after": [
+            {
+              "line": 488,
+              "start": 28332,
+              "end": 28405
+            }
+          ]
+        },
+        {
+          "literalHash": "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12",
+          "before": [
+            {
+              "line": 45,
+              "start": 3037,
+              "end": 3043
+            }
+          ],
+          "after": [
+            {
+              "line": 45,
+              "start": 3037,
+              "end": 3043
+            }
+          ]
+        },
+        {
+          "literalHash": "a108204cd430e4c00063ee7d60e1f01cf92900bd6c1a5fa7417f325b621242e6",
+          "before": [
+            {
+              "line": 51,
+              "start": 3382,
+              "end": 3399
+            },
+            {
+              "line": 133,
+              "start": 8417,
+              "end": 8434
+            },
+            {
+              "line": 134,
+              "start": 8525,
+              "end": 8542
+            }
+          ],
+          "after": [
+            {
+              "line": 51,
+              "start": 3382,
+              "end": 3399
+            },
+            {
+              "line": 133,
+              "start": 8417,
+              "end": 8434
+            },
+            {
+              "line": 134,
+              "start": 8525,
+              "end": 8542
+            }
+          ]
+        },
+        {
+          "literalHash": "747d066fa640f4ffd8d97a1181d328fa2bfab64d4e4e93ccec92ade4822c6146",
+          "before": [
+            {
+              "line": 51,
+              "start": 3438,
+              "end": 3456
+            }
+          ],
+          "after": [
+            {
+              "line": 51,
+              "start": 3438,
+              "end": 3456
+            }
+          ]
+        },
+        {
+          "literalHash": "9dee1c0ed39ef4e2686f974b5d574531fa5091be91e7ea72875e763278293ad4",
+          "before": [
+            {
+              "line": 212,
+              "start": 12691,
+              "end": 12698
+            }
+          ],
+          "after": [
+            {
+              "line": 212,
+              "start": 12691,
+              "end": 12698
+            }
+          ]
+        },
+        {
+          "literalHash": "c8cab87064cce00ec444e47a3741cbcb4ed6ec7373bda0bee50fdba5aea3823f",
+          "before": [
+            {
+              "line": 301,
+              "start": 17258,
+              "end": 17271
+            }
+          ],
+          "after": [
+            {
+              "line": 301,
+              "start": 17258,
+              "end": 17271
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

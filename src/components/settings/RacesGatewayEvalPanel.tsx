@@ -153,6 +153,7 @@ export default function RacesGatewayEvalPanel() {
     try {
       if (!graderConfig || !isAIConfigReady(graderConfig)) throw new SfProjectCopyError("/source_8b89c1144f448b53dd733a7d", '请先选择包含可用 API Key 的 grader 预设')
       const models = await fetchOpenAIModels({
+        provider: graderConfig.provider,
         baseUrl: graderConfig.baseUrl,
         apiKey: graderConfig.apiKey,
         timeoutMs: 30_000,

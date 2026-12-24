@@ -140,6 +140,7 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
       if (normalized.changed) setConfig({ baseUrl: normalized.baseUrl })
       invalidateModelCapacityV1(current)
       const models = await fetchOpenAIModels({
+        provider: request.provider,
         baseUrl: request.baseUrl,
         apiKey: request.apiKey,
       })

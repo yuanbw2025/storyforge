@@ -19,6 +19,8 @@ import { cosineSimilarity } from '../types/retrieval-chunk'
 import type { Chapter, EmbeddingConfig, OutlineNode } from '../types'
 import { normalizeChapterText, hashChapterText, getChapterDerivedMemoryStatus, sha256Text } from '../ai/chapter-memory/text-normalization'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
+import { sameAICredentialAuthorityV1 } from '../ai/credential-identity'
+import { PROVIDER_PRESETS } from '../types/ai'
 import { embedTexts, embeddingModelTag, isEmbeddingReady } from '../ai/adapters/embedding-adapter'
 import type { WorkspaceScope } from '../types/world-ownership'
 import {
@@ -584,7 +586,12 @@ export async function retrieveChunks(args: {
 
 // ── Embedding 通道（NS-5 语义检索，可选；不可用时上面纯关键词照常工作） ──
 
-const EMBED_BATCH = 16
+// DashScope text-embedding-v3/v4 accept at most ten inputs. Partition here
+// so each physical request still passes the owner guard and commits separately.
+function embeddingBatchSize(cfg: EmbeddingConfig): number {
+  return (cfg.model === 'text-embedding-v3' || cfg.model === 'text-embedding-v4')
+    && sameAICredentialAuthorityV1(cfg, { provider: 'qwen', baseUrl: PROVIDER_PRESETS.qwen.baseUrl! }) ? 10 : 16
+}
 
 /**
  * 把查询文本嵌成向量供 retrieveChunks 混合打分用；不可用/失败返回 null（调用方退回纯关键词）。
@@ -623,10 +630,11 @@ export async function ensureChunkEmbeddings(args: {
   const all = (await readOwnedRows<RetrievalChunk>(scope, 'retrievalChunks', { owner: 'work' })).filter(row => (args.chunkIds === undefined || row.id != null && args.chunkIds.includes(row.id)) && (args.chapterIds === undefined || args.chapterIds.includes(row.sourceChapterId)))
   const pending = all.filter(c => c.id != null && (!c.embedding || !c.embedding.length || c.embeddingModel !== tag))
   const total = pending.length
+  const batchSize = embeddingBatchSize(cfg)
   let embedded = 0
-  for (let i = 0; i < pending.length; i += EMBED_BATCH) {
+  for (let i = 0; i < pending.length; i += batchSize) {
     if (signal?.aborted) break
-    const batch = pending.slice(i, i + EMBED_BATCH)
+    const batch = pending.slice(i, i + batchSize)
     await args.assertMayDispatch?.()
     if (signal?.aborted) break
     const vectors = await embedTexts(batch.map(c => c.text), cfg, projectId, signal)

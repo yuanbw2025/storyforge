@@ -362,7 +362,7 @@ export async function refreshMcpModelMetadata(auth: McpAuthorization, input: Met
   }
   let names: string[]
   try {
-    names = baseUrl ? await fetchOpenAIModels({ baseUrl, apiKey: config.apiKey, fetchImpl: nativeFetch })
+    names = baseUrl ? await fetchOpenAIModels({ provider: config.provider, baseUrl, apiKey: config.apiKey, fetchImpl: nativeFetch })
       : (await codexRequest<{ models: CodexModel[] }>('/models', undefined, auth.signal)).models.map(item => item.id)
   } catch (error) {
     assertModelSettingsAuthority(auth)
