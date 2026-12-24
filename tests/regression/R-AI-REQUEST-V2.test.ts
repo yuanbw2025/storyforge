@@ -129,6 +129,23 @@ describe('B01 C01/C02/C03/C10/C15/C20/C25/C27 · prepared request identity', () 
     expect(() => JSON.stringify(row.handle)).toThrow()
   })
 
+  it('adds Go headers only at dispatch and leaves frozen bytes and receipts independent of the session', async () => {
+    const go = { ...config, provider: 'opencode' as const, baseUrl: 'https://opencode.ai/zen/go/v1', model: 'glm-5.3' }
+    useAIConfigStore.setState({ config: go })
+    const send = vi.fn<typeof fetch>(async () => json({ choices: [{ message: { content: '[]' }, finish_reason: 'stop' }] }))
+    vi.stubGlobal('fetch', send)
+    const row = await prepared(go), frame = readPreparedRequestFrameV2(row.handle)
+    expect(send).not.toHaveBeenCalled()
+    const bound = bindPreparedRequestObserversV2(row.handle, { beforeDispatch: async () => {}, onPublicResponse: async () => {} })
+    const result = { beforeModelDispatch: preparedRequestDispatchGuardV2(bound) }
+    expect(await chat(messages, go, meta, undefined, result, { preparedRequestV2: bound }, row.resolution)).toBe('[]')
+    expect(send).toHaveBeenCalledOnce()
+    const init = send.mock.calls[0][1]!
+    expect(new Headers(init.headers).get('x-opencode-session')).toMatch(/^ses_[0-9a-f]{32}$/)
+    expect(init.body).toBe(frame.wireBody)
+    expect(JSON.stringify([frame, row.evidence, result])).not.toMatch(/ses_|x-opencode-session/)
+  })
+
   it('sends exactly the stored body once, then projects only visible text, finish and present usage', async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => json({ choices: [{ message: { content: '[invalid domain JSON', reasoning_content: 'HIDDEN' }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 0, completion_tokens: 9, private_cost: 'HIDDEN' }, hidden: 'HIDDEN' }))

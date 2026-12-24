@@ -1076,6 +1076,7 @@ export async function createMasterAgentPlan(input: {
       : await chat(messages, config, {
           category: 'agent.orchestrator',
           projectId: input.projectId,
+          transportConversation: input.conversationId == null ? undefined : { kind: 'planner', id: input.conversationId },
           // B10d：整卷/全书计划可能要枚举大量逐章任务，任务规划调用的 wire 输出
           // 不再注入固定 1,800 配额（旧配额会在长计划上截断并退回确定性小计划，
           // 形成事实上的章数上限）；由已核实的模型服务容量安排输出，

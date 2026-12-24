@@ -12,7 +12,9 @@ import { nanoid } from '../lib/utils/id'
 import { buildOpenAIEndpoint, normalizeOpenAIBaseUrl } from '../lib/ai/openai-endpoint'
 import { sameAICredentialAuthorityV1 } from '../lib/ai/credential-identity'
 import { createSessionCredentialV1, readSessionCredentialV1, type SessionCredentialV1 } from '../lib/ai/session-credential'
-import { connectionProbeParameters, targetsOfficialProvider } from '../lib/ai/provider-model-lifecycle'
+import { AI_PROXY_ENDPOINTS, hasLoopbackProviderProxy, isOpenCodeGoChatUrl } from '../lib/ai/proxy-endpoints'
+import { completionTransport } from '../lib/ai/completion-transport'
+import { connectionProbeParameters } from '../lib/ai/provider-model-lifecycle'
 import { isProviderQuotaRejectionV1 } from '../lib/ai/provider-rejection'
 import { AICompletionResponseErrorV1, inspectCompletionResponseV1, requireCompletionTextV1 } from '../lib/ai/completion-response'
 import {
@@ -230,8 +232,8 @@ function connectionExplanation(status: number, msg: string, config: AIConfig): P
   // Go accepts both the legacy preset and the Console Go endpoint. A
   // session rejection is more specific than a generic HTTP status hint.
   if (config.provider === 'opencode' && /\bmissing\s+x-opencode-session\b/i.test(msg)
-    && (targetsOfficialProvider(config) || normalizeOpenAIBaseUrl(config.baseUrl).baseUrl === 'https://opencode.ai/inference/go/openai/v1')) {
-    return new ProjectCopyText('/source_cd9f141acc1176b2d49d0530', 'OpenCode Go 需要编程代理提供会话标识。StoryForge 目前不发送这个标识，换密钥或重试也无法补齐。请选择支持写作的 API。')
+    && isOpenCodeGoChatUrl(buildOpenAIEndpoint(config.baseUrl, 'chat/completions'))) {
+    return new ProjectCopyText('/source_72eed338a32fb4e0ced9cf27', 'OpenCode Go 未收到会话标识。请确认使用的是最新版 StoryForge。如果使用代理，请检查代理是否转发了 x-opencode-session 请求头。')
   }
 
   if (lower.includes('user location is not supported'))
@@ -569,6 +571,11 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
     const state = get(), previous = { ...state.config }
     const preset = PROVIDER_PRESETS[provider] || {}
     const owner = { ...previous, provider, ...preset }
+    // Go has no browser preflight on the direct completion endpoint. Only
+    // choose our bundled proxy when the author explicitly selects Go.
+    if (provider === 'opencode' && hasLoopbackProviderProxy()) {
+      owner.baseUrl = AI_PROXY_ENDPOINTS.opencode!.proxy
+    }
     const newConfig = normalizeConfigModel({
       ...owner,
       apiKey: sameChatCredentialAuthority(previous, owner) ? previous.apiKey : (preset.apiKey || ''),
@@ -613,6 +620,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
       set({ config: newConfig, activePresetId: null })
     }
     const url = buildOpenAIEndpoint(normalized.baseUrl, 'chat/completions')
+    const transport = completionTransport(config, url)
     const startTime = Date.now()
     const controller = new AbortController()
     // NVIDIA 的托管开发端点常有冷启动；连接探活只限制输出，不把首 token
@@ -629,7 +637,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
       model: config.model,
       status: 'pending',
     }, {
-      sensitiveValues: [config.apiKey],
+      sensitiveValues: transport.sensitiveValues,
       baseUrl: config.baseUrl,
     })
 
@@ -639,10 +647,7 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
         method: 'POST',
         signal,
         ...(authorSignal && { redirect: 'error' as const }),
-        headers: {
-          'Content-Type': 'application/json',
-          ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
-        },
+        ...transport.init,
         body: JSON.stringify({
           model: config.model,
           messages: [{ role: 'user', content: MODEL_CONNECTION_PROBE_PROMPTS.compatible }],

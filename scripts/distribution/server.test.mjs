@@ -192,3 +192,60 @@ test('only the registered Gemini Interactions POST forwards the registered API r
     assert.ok(received.every(row => !row.headers.cookie))
   } finally { await new Promise(resolve => server.close(resolve)); await new Promise(resolve => fixture.close(resolve)) }
 })
+
+/** @param {import('node:net').Server | null} server */
+function listeningPort(server) {
+  const address = server?.address()
+  assert.ok(address && typeof address !== 'string')
+  return address.port
+}
+
+test('Go proxy forwards the session to the fixed chat route only and sets its own identity', async () => {
+  /** @type {import('node:http').IncomingHttpHeaders[]} */
+  const received = []
+  const fixture = createServer((req, res) => { received.push(req.headers); req.resume(); res.end('ok') })
+  fixture.listen(0, '127.0.0.1')
+  await once(fixture, 'listening')
+  const server = createPortableServer({ requestProvider: (options, callback) => {
+    assert.ok(typeof options === 'object' && !(options instanceof URL))
+    assert.ok(typeof callback === 'function')
+    return request({ ...options, hostname: '127.0.0.1', port: listeningPort(fixture) }, callback)
+  } })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  try {
+    const session = 'ses_' + 'a'.repeat(32)
+    const path = '/opencode-proxy/v1/chat/completions'
+    for (const [target, method, token] of [[path, 'POST', session], [path, 'GET', session],
+      [path, 'POST', 'bad'], ['/opencode-proxy/v1/models', 'GET', session], ['/deepseek-proxy/v1/chat/completions', 'POST', session]]) {
+      await get(listeningPort(server), target, { 'x-opencode-session': token, 'user-agent': 'untrusted', cookie: 'fixture' }, method)
+    }
+    assert.deepEqual(received.map(h => h['x-opencode-session']), [session, undefined, undefined, undefined, undefined])
+    assert.deepEqual(received.map(h => h['user-agent']), ['StoryForge', undefined, undefined, undefined, undefined])
+    assert.ok(received.every(h => !h.cookie))
+  } finally { server.close(); fixture.close() }
+})
+
+test('Vite development proxy sends the same Go session upstream without browser cookies', async () => {
+  const { createServer: viteServer } = await import('vite')
+  /** @type {{ path: string | undefined, headers: import('node:http').IncomingHttpHeaders }[]} */
+  const received = []
+  const fixture = createServer((req, res) => { received.push({ path: req.url, headers: req.headers }); req.resume(); res.end('ok') })
+  fixture.listen(0, '127.0.0.1')
+  await once(fixture, 'listening')
+  const proxy = { ...providerProxies['/opencode-proxy'], target: 'http://127.0.0.1:' + listeningPort(fixture) }
+  const vite = await viteServer({ configFile: false, appType: 'custom', optimizeDeps: { noDiscovery: true },
+    server: { host: '127.0.0.1', port: 0, watch: null, hmr: false, proxy: { '/opencode-proxy': proxy } } })
+  try {
+    await vite.listen()
+    const session = 'ses_' + 'b'.repeat(32)
+    for (const path of ['chat/completions', 'models']) {
+      await get(listeningPort(vite.httpServer), '/opencode-proxy/v1/' + path,
+        { 'x-opencode-session': session, cookie: 'never', 'user-agent': 'browser' }, 'POST')
+    }
+    assert.equal(received[0].path, '/zen/go/v1/chat/completions')
+    assert.equal(received[0].headers['user-agent'], 'StoryForge')
+    assert.deepEqual(received.map(r => r.headers['x-opencode-session']), [session, undefined])
+    assert.ok(received.every(r => !r.headers.cookie))
+  } finally { await vite.close(); fixture.close() }
+})

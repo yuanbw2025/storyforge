@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../version'
 import type { AIProvider } from '../types'
 
 export interface AIProxyEndpoint {
@@ -27,8 +28,29 @@ export const EMBEDDING_PROXY_ENDPOINTS: readonly AIProxyEndpoint[] = [
   AI_PROXY_ENDPOINTS.openai!,
 ]
 
+export function hasLoopbackProviderProxy(): boolean {
+  return (import.meta.env.DEV || import.meta.env.MODE === 'portable')
+    && typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+}
+
 /** Portable builds expose the existing proxy only on a loopback origin. */
 export function hasLocalProviderProxy(): boolean {
-  return import.meta.env.DEV || (import.meta.env.MODE === 'portable'
-    && typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname))
+  return import.meta.env.DEV || hasLoopbackProviderProxy()
+}
+
+export const storyForgeAgent = 'StoryForge/' + APP_VERSION.slice(1)
+
+export function isOpenCodeGoChatUrl(url: string): boolean {
+  if (/[?#\\\s]/.test(url)) return false
+  const endpoint = AI_PROXY_ENDPOINTS.opencode!
+  const suffix = '/chat/completions'
+  const paths = [endpoint.proxy + suffix, '/storyforge' + endpoint.proxy + suffix]
+  if (paths.includes(url)) return true
+  try {
+    const target = new URL(url)
+    if (target.username || target.password) return false
+    return target.href === endpoint.direct + suffix
+      || target.href === 'https://opencode.ai/inference/go/openai/v1/chat/completions'
+      || (typeof location !== 'undefined' && target.origin === location.origin && paths.includes(target.pathname))
+  } catch { return false }
 }

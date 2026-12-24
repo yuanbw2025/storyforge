@@ -71,6 +71,11 @@ describe('OpenAI-compatible provider contracts', () => {
     expect(calls.map(x => x.url)).toEqual([cfg.baseUrl + '/models', ...Array(3).fill(cfg.baseUrl + '/chat/completions')])
     for (const { headers, data } of calls) {
       expect(headers.get('authorization')).toBe(cfg.apiKey ? 'Bearer ' + token : null)
+      if (provider === 'opencode' && data) {
+        expect(headers.get('x-opencode-session')).toMatch(/^ses_[0-9a-f]{32}$/)
+      } else {
+        expect(headers.has('x-opencode-session')).toBe(false)
+      }
       if (!data) continue
       expect(headers.get('content-type')).toBe('application/json')
       expect(data.model).toBe(cfg.model)
