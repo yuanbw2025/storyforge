@@ -46,7 +46,15 @@ for (const field of ['worldOrigin', 'divineDesign'] as const) {
       await editor.fill(broken)
       await expect(editor).toHaveValue(broken)
       await expect(adopt).toBeDisabled()
-      await expect(review.getByRole('alert')).toContainText(field === 'worldOrigin' ? '至少需要 2 个字符' : '对象 JSON 无效')
+      if (field === 'worldOrigin') {
+        const editFailure = review.getByRole('alert').filter({ hasText: '当前候选编辑尚未保存或通过校验' })
+        await expect(editFailure).toBeVisible()
+        await editFailure.locator('summary').click()
+        await expect(editFailure.locator('pre')).toBeVisible()
+        await expect(editFailure.locator('pre')).toContainText('至少需要 2 个字符')
+      } else {
+        await expect(review.getByRole('alert').getByText(/^对象 JSON 无效：/).first()).toBeVisible()
+      }
       const blocked = await page.evaluate(async current => {
         const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
         const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')

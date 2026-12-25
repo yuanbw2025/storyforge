@@ -57,6 +57,7 @@ test('the real online room panel keeps a rejected draft and accepts its revision
   }, modules)
   const room = page.getByTestId('sfqa115-room')
   try {
+    await room.getByLabel('在线房间 ID', { exact: true }).fill('sfqa115.native')
     await room.getByLabel('托管服务访问凭据').fill('isolated-fixture-access')
     await room.getByRole('button', { name: '创建并连接', exact: true }).click()
     await expect(room).toContainText('online · #0')

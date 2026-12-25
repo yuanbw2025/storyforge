@@ -92,7 +92,7 @@ test('search cannot replace a legacy editor while its author draft failed to sav
   await expect(page.getByRole('alert').filter({ hasText: '旧词条写入故障' }).first()).toBeVisible()
   await page.getByPlaceholder('搜索词条', { exact: true }).fill(politics.name)
   await page.getByRole('button', { name: new RegExp(politics.name) }).click()
-  await expect(page.getByRole('alert').filter({ hasText: '作者编辑保存失败' }).first()).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: '当前词条尚未保存，请重试后再切换。' })).toBeVisible()
   await expect(page.getByRole('region', { name: '旧版政经文化词条' }).getByPlaceholder('名称', { exact: true })).toHaveValue(society.name)
   await expect(page.locator('input[placeholder="一句话简介"]:visible')).toHaveValue('仍须保留的旧社会修改')
   await page.evaluate(() => (window as unknown as { restoreLegacyWrite: () => void }).restoreLegacyWrite())

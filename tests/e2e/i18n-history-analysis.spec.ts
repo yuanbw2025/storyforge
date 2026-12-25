@@ -25,7 +25,16 @@ for (const locale of locales) for (const owner of ['world', 'work'] as const) te
     }
     await route.continue()
   })
-  await page.goto('i18n-history-check.html?i18nPreview=1')
+  await page.goto('tests/helpers/i18n-history-check.html?i18nPreview=1')
+  if (process.env.PLAYWRIGHT_FROZEN_WORKSPACE === '1') {
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register('./history-fixture-modules.js')
+      await navigator.serviceWorker.ready
+      if (!navigator.serviceWorker.controller) {
+        await new Promise<void>(resolve => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }))
+      }
+    })
+  }
   await page.evaluate(async ({ locale, owner }) => {
     const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
     const [react, panel, dialogs, toasts, language, ui, markdown, schema, workspace, history, historical, groups, prompts, seeds, draftModule, theme] = await Promise.all([

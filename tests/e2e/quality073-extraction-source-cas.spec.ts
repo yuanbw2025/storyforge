@@ -96,6 +96,8 @@ for (const kind of ['inventory', 'timeline'] as const) {
     const resumed = await page.evaluate(async ({ product, data }) => {
       const importer = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
       const helper = await importer<typeof import('../helpers/prose-extraction-source-cas')>('/storyforge/tests/helpers/prose-extraction-source-cas.ts')
+      const { usePromptStore } = await importer<typeof import('../../src/stores/prompt')>('/storyforge/src/stores/prompt.ts')
+      await usePromptStore.getState().init()
       const accepted = await helper.adoptProseExtractionFixtureV1(product, data)
       const replay = await helper.adoptProseExtractionFixtureV1(product, data)
       return { state: accepted.snapshot.projection.state, sameReceipt: replay.receiptHash === accepted.receiptHash,

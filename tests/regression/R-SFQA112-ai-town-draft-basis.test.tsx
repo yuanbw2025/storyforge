@@ -469,6 +469,37 @@ function sourceCheckbox() {
   return input
 }
 
+it('restores source choices when the live query loads the new world before select returns', async () => {
+  const { seedCurrentProductWorld } = await import('../helpers/current-product-world')
+  const world = await seedCurrentProductWorld('112 delayed selection', { minimumCharacters: 4 })
+  const owner = await createAiTownDraft('112 delayed receipt')
+  const router = await mountTown(owner.scope, '112 delayed receipt')
+  const select = townService.selectAiTownWorld
+  let release!: () => void
+  const receipt = new Promise<void>(resolve => { release = resolve })
+  const observer = vi.spyOn(townService, 'selectAiTownWorld').mockImplementation(async (...args) => {
+    const saved = await select(...args)
+    await receipt
+    return saved
+  })
+  try {
+    await click('世界引擎')
+    await waitForUi(() => { expect(buttonByText('选择此版本')?.disabled).toBe(false) })
+    await click('选择此版本')
+    await waitForUi(() => { expect(host!.querySelector('fieldset input[type="checkbox"]')).not.toBeNull() })
+    await act(async () => { release() })
+    await waitForUi(() => {
+      expect(host!.textContent).toContain('世界版本已选择')
+      expect(sourceCheckbox()).not.toBeNull()
+    })
+    await act(async () => { sourceCheckbox().click() })
+    await click('保存出口范围')
+    await waitForUi(async () => { expect((await readAiTownDraft(owner.scope)).selectionJson).not.toBeNull() })
+    expect(await db.worldReleases.get(world.release.id!)).toEqual(world.release)
+    expect(observer).toHaveBeenCalledTimes(1)
+  } finally { release(); observer.mockRestore(); router.dispose() }
+})
+
 it('keeps loaded source choices when native draft hydration finishes in the same React batch', async () => {
   const { default: Dexie } = await import('dexie')
   const { seedCurrentProductWorld } = await import('../helpers/current-product-world')

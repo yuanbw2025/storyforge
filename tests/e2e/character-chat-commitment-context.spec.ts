@@ -33,7 +33,7 @@ test('explains 18 retained promises beyond the former storage limit, retains exa
   const inspector = page.getByTestId('chat-context-inspector'), selection = page.getByTestId('chat-context-selection')
   const summary = selection.locator('summary').filter({hasText: '约定历史的选入与省略'})
   const commitments = summary.locator('..'), more = commitments.getByRole('button', {name: '再显示 12 条资料', exact: true})
-  await expect(summary).toContainText(/本轮省略 [1-9]\d* 条/)
+  await expect(summary).toContainText('已选入 18 条，本轮省略 0 条')
   await summary.click()
   // The fixed 18-entry fixture needs one page beyond the initial 12. Wait for
   // the toggle render and its button instead of observing an immediate count.
