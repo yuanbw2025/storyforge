@@ -2,6 +2,8 @@
 
 ## 12月25日 · 本地改动和待合并的地图草稿
 
+[AI 小镇 #1232](https://github.com/yuanbw2025/storyforge/pull/1232) 已合入 `4cbe4080`。`feat/text-parsing-whole-book-v11` 的整书导入和 MCP 授权、`fix/i18n-mcp-source-review-20261225` 的授权界面另有未提交修改，仅登记观察范围。
+
 从 `39e17ee5` 到 `a88c1336` 的主干变化见[更新日志](/updates/changelog)。以下内容尚未合入，未提交文件只记录核对时看到的范围。
 
 - **未推送**。`fix/android-novels-r1-20261224` 的 `fc881c9d` 调整小说正文空间和章节选择。`feat/luniang-3d-20261118` 的 `59ea9f23` 涉及书斋陪写、长短篇会谈及初稿审阅。

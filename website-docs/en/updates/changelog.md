@@ -3,6 +3,8 @@
 
 ## <span id="_2026-12-25-·-connection-tests-map-redrawing-and-task-recovery" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Connection tests, map redrawing and task recovery {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
 
+[AI Town](/en/features/interactive/ai-town) now keeps source checkboxes available when confirmation of the selected world version arrives late (#1232). Choose the starting point, select characters and locations, then save and reopen the draft to check. Note the original scope before selecting a world version again.
+
 - [Model settings](/en/getting-started/model-config) clear previous test results when you switch services or models. OpenCode Go sends a session ID per conversation and suggests checking proxy forwarding if it is missing (#1208, #1210, #1218).
 - **Responses and retrieval.** Fixed Gemini model prefixes, stream framing and error detection. Streaming retries are limited to explicit throttling or qualifying temporary outages. DashScope v3 and v4 embedding requests index up to 10 items per batch (#1216).
 - [Map reference images](/en/features/longform/worlds-maps) use the selected direct or proxy connection for native Gemini redrawing. Compare the result with the original before applying the base map (#1217).

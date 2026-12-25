@@ -3,6 +3,8 @@
 
 ## <span id="_2026-12-25-·-pruebas-de-conexion-mapas-y-reanudacion-de-tareas" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Pruebas de conexión, mapas y reanudación de tareas {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
 
+[La ciudad IA](/es/features/interactive/ai-town) mantiene las casillas de las fuentes aunque la confirmación de la versión del mundo llegue tarde (#1232). Elige el punto de partida, marca personajes y lugares, guarda y vuelve a abrir el borrador para comprobarlo. Anota el alcance original antes de volver a elegir una versión del mundo.
+
 - La [configuración de modelos](/es/getting-started/model-config) borra el resultado anterior al cambiar de servicio o modelo. OpenCode Go envía un ID de sesión por conversación y sugiere revisar el reenvío del proxy si falta (#1208, #1210, #1218).
 - **Respuestas y búsqueda.** Se han corregido los prefijos de Gemini, la lectura del flujo por segmentos y la detección de errores. Los reintentos del flujo se limitan a restricciones explícitas de frecuencia o a ciertos fallos temporales del servicio. Los modelos vectoriales v3 y v4 de DashScope indexan hasta 10 elementos por lote (#1216).
 - Las [imágenes de referencia de mapas](/es/features/longform/worlds-maps) se redibujan con la interfaz nativa de Gemini mediante la conexión directa o el proxy elegido. Compara el resultado con el original antes de aplicar el mapa base (#1217).
