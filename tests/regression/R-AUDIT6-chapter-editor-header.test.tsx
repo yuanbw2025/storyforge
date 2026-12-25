@@ -51,12 +51,20 @@ describe('AUDIT-6 · 正文编辑器标题栏', () => {
     const { host, props } = await mount()
     expect(host.textContent).toContain('雨夜入城')
     expect(host.textContent).toContain('1,234 字')
-    const status = host.querySelector('select')!
-    await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!
-      setter.call(status, 'final')
-      status.dispatchEvent(new Event('change', { bubbles: true }))
-    })
+    const status = host.querySelector('select[aria-label="章节状态"]') as HTMLSelectElement
+    expect(status.value).toBe('draft')
+    expect(Array.from(status.options, option => [option.value, option.text])).toEqual([
+      ['outline', '仅大纲'], ['draft', '初稿'], ['revised', '已修改'], ['polished', '已润色'], ['final', '定稿'],
+    ])
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!
+    for (const value of ['outline', 'draft', 'revised', 'polished', 'final']) {
+      await act(async () => {
+        setter.call(status, value)
+        status.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+      expect(props.onStatusChange).toHaveBeenLastCalledWith(value)
+    }
+    expect(props.onStatusChange).toHaveBeenCalledTimes(5)
     expect(props.onStatusChange).toHaveBeenCalledWith('final')
   })
 

@@ -7,6 +7,8 @@
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
+import { CHAPTER_STATUS_VALUES } from '../../src/lib/types/outline'
+import { editorUiTextV1 } from '../../src/i18n/editor-ui'
 
 const root = process.cwd()
 const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8')
@@ -32,10 +34,10 @@ describe('R-E-group-ui-and-divine · E 组收尾', () => {
     expect(editorSource).toContain('onStatusChange={status =>')
     expect(editorSource).toContain('void handleStatusChange(status)')
     expect(editorSource).toContain('buildChapterStatusPatchV1(html, wc, status)')
-    expect(headerSource).toContain('aria-label="章节状态"')
-    for (const status of ['outline', 'draft', 'revised', 'polished', 'final']) {
-      expect(headerSource).toContain(`value: '${status}'`)
-    }
+    expect(headerSource).toContain("aria-label={editorUiTextV1(getLang(), 'ChapterEditorHeader_471fa5e0')}")
+    expect(editorUiTextV1('zh-CN', 'ChapterEditorHeader_471fa5e0')).toBe('章节状态')
+    expect(CHAPTER_STATUS_VALUES).toEqual(['outline', 'draft', 'revised', 'polished', 'final'])
+    expect(headerSource).toContain('CHAPTER_STATUS_VALUES.map(')
     expect(headerSource).toContain('onStatusChange(event.target.value as ChapterStatus)')
   })
 })
