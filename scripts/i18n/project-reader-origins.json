@@ -461,7 +461,7 @@
     },
     {
       "path": "scripts/local-codex/runtime.test.mjs",
-      "sha256": "77c9406766726ae9f618e3d8daa33b2f26f28f43650d3fd82450ad435292b0ad"
+      "sha256": "e7ced9ebb0b7ad8c1862103e434d313a6b61e933cfb1f509df6c1b01b295f1dc"
     },
     {
       "path": "src/components/settings/CodexConnectionCard.tsx",
