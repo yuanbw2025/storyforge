@@ -208,7 +208,7 @@ test('054 actual candidate review: exact middle insertions, native editor, 14 th
     await expect.poll(async()=>JSON.parse((await reviewBody.getAttribute('data-review-session'))??'null')).toEqual(ids.viewIdentity)
     const review=reviewBody.locator('xpath=ancestor::section[1]')
     await expect(review).toHaveCount(1);expect(await review.evaluate(element=>element.tagName)).toBe('SECTION')
-    await expect(review.getByRole('heading',{name:'待确认 · 世界来源候选',exact:true})).toHaveCount(1)
+    await expect(review.getByRole('heading',{name:'待确认 · 世界来源',exact:true})).toHaveCount(1)
     const diff=review.getByRole('region',{name:'原文与候选精确对照'})
     await expect(diff).toBeVisible();await expect(diff.locator('.wv-diff-row-added')).toHaveCount(3)
     await expect(diff.locator('.wv-diff-row-added .wv-diff-left .wv-diff-padding')).toHaveCount(3)
