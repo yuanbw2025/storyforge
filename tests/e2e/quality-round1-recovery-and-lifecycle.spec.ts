@@ -212,7 +212,7 @@ test('round1 UI: frozen screenplay edits, excluded fact and replacement authoriz
   transport.mode = 'beats'
   await page.getByRole('navigation', { name: '剧本页面导航', exact: true }).getByRole('button', { name: '结构与节拍', exact: true }).click()
   await page.reload() // Actual mounted panel must read the newly prepared public-domain state.
-  await page.getByRole('button', { name: /5 Beat Sheet/ }).click()
+  await page.getByRole('button', { name: /5 节拍表/ }).click()
   await expect(candidate).toBeVisible()
   await candidate.getByLabel('第1项 叙事目标', { exact: true }).fill(AUTHOR_BEAT)
   const beatRunId = await interruptNextConfirmation(page, workId, 'beat-sheet')

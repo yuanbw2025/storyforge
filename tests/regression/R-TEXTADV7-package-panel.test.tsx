@@ -112,7 +112,8 @@ describe('TEXTADV-7 · product package UI', () => {
     expect(await downloaded!.text()).toContain('storyforge.text-adventure-community-package')
     expect(host.textContent).toContain('61.2 分钟')
     expect(host.textContent).toContain('32 / 6')
-    expect(host.textContent).toContain('不会自动公开作品')
+    expect(host.querySelectorAll('[role="status"]')).toHaveLength(1)
+    expect(host.querySelector('[role="status"]')?.textContent).toContain('不会自动公开作品')
   })
 
   it('上传本地产品包后调用原子导入并明确标记为本地副本', async () => {

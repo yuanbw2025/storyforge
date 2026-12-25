@@ -150,7 +150,9 @@ for (const family of ['world', 'story'] as const) test(`${family} actual author 
   })
   await page.getByRole('button', { name: '本地校验并采纳', exact: true }).click()
   if (family === 'world') {
-    await expect(page.getByText(/E2E_NODE_PROJECTION_INTERRUPTED/)).toBeVisible()
+    const interruptedNotice = page.locator('details').filter({ hasText: 'E2E_NODE_PROJECTION_INTERRUPTED' })
+    await interruptedNotice.locator('summary').click()
+    await expect(interruptedNotice.locator('[data-i18n-original-diagnostic="toast"]')).toHaveText('E2E_NODE_PROJECTION_INTERRUPTED')
     const interrupted = await readState(page, f.flowId)
     await info.attach('002-native-interrupted-after-business', { contentType: 'application/octet-stream', body: serialize(interrupted) })
     expect(interrupted.views[1].projection.state).toBe('running')

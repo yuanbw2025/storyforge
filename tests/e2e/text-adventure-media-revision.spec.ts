@@ -192,7 +192,7 @@ test('作者退回单图后从真实文件输入派生新 Build，并只在新 h
   await expect(firstContract).toContainText('替代文本：')
   await expect(firstContract).toContainText('角色锚点：')
   await expect(firstContract).toContainText('硬约束：')
-  await expect(firstContract).toContainText('Visual QA：accept')
+  await expect(firstContract).toContainText('视觉质检：接受')
   await first.getByRole('button', { name: '放大查看 media.visual.001' }).click()
   const lightbox = page.getByTestId('text-adventure-media-lightbox-media.visual.001')
   await expect(lightbox).toBeVisible()

@@ -901184,6 +901184,26 @@
     ],
     [
       "domain:project-source",
+      "/source_fb68a35aa255f5f9bcc84b28",
+      "- 长篇大纲生成前，应用不再因为本地估算的输入额度而拦截必需资料。模型服务本身仍有上下文和用量限制。",
+      "- When generating a novel outline, the app no longer blocks required material based on a local estimate of the input size. The model provider’s context and usage limits still apply.",
+      "- Lors de la création du plan d’un roman, l’application ne bloque plus les éléments requis sur la base d’une estimation locale de la taille de l’entrée. Les limites de contexte et d’utilisation du fournisseur du modèle restent en vigueur.",
+      "- Beim Erstellen einer Romangliederung blockiert die App benötigtes Material nicht mehr aufgrund einer lokalen Schätzung der Eingabelänge. Die Kontext- und Nutzungslimits des Modellanbieters gelten weiterhin.",
+      "- Quando si genera la scaletta di un romanzo, l’app non blocca più i materiali necessari in base a una stima locale della lunghezza dei dati in ingresso. Restano validi i limiti di contesto e di utilizzo del fornitore del modello.",
+      "- Al generar el esquema de una novela, la aplicación ya no bloquea el material necesario por una estimación local del tamaño de la entrada. Se siguen aplicando los límites de contexto y de uso del proveedor del modelo."
+    ],
+    [
+      "domain:project-source",
+      "/source_3937a91de03c567bd31826de",
+      "- OpenCode Go 官方接入会自动携带会话请求头，无需手动填写。原有模型和连接地址保持不变。",
+      "- The official OpenCode Go integration now adds the session header automatically. No manual entry is needed. Your model and endpoint stay the same.",
+      "- L’intégration officielle d’OpenCode Go ajoute automatiquement l’en-tête de session. Aucune saisie manuelle n’est nécessaire. Le modèle et l’adresse de connexion restent inchangés.",
+      "- Die offizielle OpenCode Go-Anbindung fügt den Sitzungsheader automatisch hinzu. Eine manuelle Eingabe entfällt. Modell und Verbindungsadresse bleiben unverändert.",
+      "- L’integrazione ufficiale di OpenCode Go aggiunge automaticamente l’intestazione di sessione. Non occorre inserirla manualmente. Il modello e l’indirizzo di connessione restano invariati.",
+      "- La integración oficial de OpenCode Go añade automáticamente la cabecera de sesión. No hace falta introducirla a mano. Se conservan el modelo y la dirección de conexión."
+    ],
+    [
+      "domain:project-source",
       "/source_5b5ce830dd8e542ef61a4eb2",
       "- 篇幅偏差改为提示。写完但偏短的稿件可以保留审阅。修复部分短篇章卡卡在采纳步骤的问题。",
       "- Length differences now trigger a notice. Keep complete shorter drafts for review. Fixed cases where accepting a short story’s chapter cards stalled.",

@@ -11,6 +11,7 @@ import type { richEditorExtensionsV1 } from '../../src/lib/editor/rich-editor-sc
 
 declare global {
   interface Window {
+    __sfAuthoringReady: Promise<void>
     __sfAuthoringPrototype: { Adapter: typeof AuthoringDocumentAdapterV1; View: typeof AuthoringMarkdownViewV1; RichSession: typeof AuthoringRichTextSessionV1; Editor: typeof Editor; extensions: typeof richEditorExtensionsV1 }
     __sfView: AuthoringMarkdownViewV1
     __sfChanges: string[]
@@ -23,22 +24,27 @@ test.use({ trace: 'off' })
 let sourceBundle = ''
 test.beforeAll(async () => {
   const entry = 'virtual:authoring-view-probe'
+  const copy = fileURLToPath(new URL('../../src/i18n/project-copy.ts', import.meta.url))
   const adapter = fileURLToPath(new URL('../../src/lib/editor/authoring-document-adapter.ts', import.meta.url))
   const view = fileURLToPath(new URL('../../src/lib/editor/authoring-markdown-view.ts', import.meta.url))
   const rich = fileURLToPath(new URL('../../src/lib/editor/authoring-rich-text-session.ts', import.meta.url))
   const schema = fileURLToPath(new URL('../../src/lib/editor/rich-editor-schema.ts', import.meta.url))
   const built = await build({ configFile: false, publicDir: false, logLevel: 'silent', plugins: [{
     name: 'actual-authoring-view-probe', resolveId(id) { if (id === entry) return '\0' + entry },
-    load(id) { if (id === '\0' + entry) return `import {AuthoringDocumentAdapterV1 as Adapter} from ${JSON.stringify(adapter)}; import {AuthoringMarkdownViewV1 as View} from ${JSON.stringify(view)}; import {AuthoringRichTextSessionV1 as RichSession} from ${JSON.stringify(rich)}; import {Editor} from '@tiptap/core'; import {richEditorExtensionsV1 as extensions} from ${JSON.stringify(schema)}; globalThis.__sfAuthoringPrototype={Adapter,View,RichSession,Editor,extensions};` },
-  }], build: { write: false, minify: false, rollupOptions: { input: entry, output: { format: 'iife' } } } })
+    load(id) { if (id === '\0' + entry) return `import {AuthoringDocumentAdapterV1 as Adapter} from ${JSON.stringify(adapter)}; import {AuthoringMarkdownViewV1 as View} from ${JSON.stringify(view)}; import {AuthoringRichTextSessionV1 as RichSession} from ${JSON.stringify(rich)}; import {Editor} from '@tiptap/core'; import {richEditorExtensionsV1 as extensions} from ${JSON.stringify(schema)}; import {prepareProjectCopyLocale} from ${JSON.stringify(copy)}; globalThis.__sfAuthoringReady=prepareProjectCopyLocale('zh-CN'); globalThis.__sfAuthoringPrototype={Adapter,View,RichSession,Editor,extensions};` },
+  }], build: { write: false, minify: false, rollupOptions: { input: entry, output: { format: 'iife', inlineDynamicImports: true } } } })
   sourceBundle = (Array.isArray(built) ? built : [built]).flatMap(output => 'output' in output ? output.output : []).filter(output => output.type === 'chunk').map(output => output.code).join('\n')
   expect(sourceBundle).not.toBe('')
 })
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/*', route => route.abort('blockedbyclient'))
-  await page.goto('about:blank')
+  // Give the real editor preferences a storage origin without allowing network I/O.
+  const shell = 'https://authoring.invalid/'
+  await page.route(shell, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }), { times: 1 })
+  await page.goto(shell)
   await page.addScriptTag({ content: sourceBundle })
+  await page.evaluate(() => window.__sfAuthoringReady)
 })
 
 for (const width of [1728, 1366, 390]) test(`real CM view preserves raw blocks, selection geometry and one source history at width ${width}`, async ({ page }) => {

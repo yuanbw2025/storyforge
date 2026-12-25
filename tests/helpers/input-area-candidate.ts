@@ -3,6 +3,7 @@ import type { ExecutedMasterCandidate } from '../../src/lib/agent/orchestrator'
 import { runDurableMasterAgentPlanV1 } from '../../src/lib/agent/run/master-durable'
 import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { formatWorldviewFieldGenerationRequestV1, prepareWorldviewFieldCopilot, type WorldviewFieldOperationV1 } from '../../src/lib/agent/worldview-field-copilot'
+import { usePromptStore } from '../../src/stores/prompt'
 import { useWorldviewStore } from '../../src/stores/worldview'
 import { seedCurrentWorkspace } from './current-workspace'
 import { prepareRequiredMasterGatewayFixtureV1 } from './master-agent-gateway'
@@ -13,6 +14,7 @@ import { formatStoryCoreGenerationRequestV1, prepareStoryCoreCopilot } from '../
  * a previously frozen run just to select a review branch. */
 export async function seedInputAreaCandidate(operation: Exclude<WorldviewFieldOperationV1, 'create'>) {
   const workspace = await seedCurrentWorkspace(`047 ${operation} 候选测试`)
+  await usePromptStore.getState().init()
   await useWorldviewStore.getState().loadAll(workspace.scope)
   await useWorldviewStore.getState().saveWorldview({ projectId: workspace.scope.projectId, worldOrigin: '## 原文\n盐约生效后才开放城门。\n\n## 旧俗\n守潮人敲钟。\n\n## 潮期\n每月退潮时封存航路。' }, workspace.scope)
   const conversation = await getOrCreateAgentConversation({ purpose: 'master-authoring', projectId: workspace.scope.projectId, worldGroupId: null, scope: workspace.scope })

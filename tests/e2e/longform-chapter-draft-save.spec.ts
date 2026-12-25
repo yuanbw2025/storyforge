@@ -47,12 +47,13 @@ test('050 manual readback rejects a missing chapter and an old status receipt ca
   await expect(page.getByRole('button', { name: '已保存', exact: true })).toBeVisible()
   await page.evaluate(async () => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
-    const original = db.chapters.update.bind(db.chapters)
+    // The status patch is transaction-bound. Keep its IDB transaction and receiver alive while the author edits.
+    const original = db.chapters.update
     const state = window as unknown as { statusWrite050?: boolean; releaseStatus050?: () => void }
     const gate = new Promise<void>(resolve => { state.releaseStatus050 = resolve })
-    db.chapters.update = async (key: number, patch: Record<string, unknown>) => {
-      if (patch.status === 'final') { db.chapters.update = original; state.statusWrite050 = true; await gate }
-      return original(key, patch)
+    db.chapters.update = async function (key: number, patch: Record<string, unknown>) {
+      if (patch.status === 'final') { db.chapters.update = original; state.statusWrite050 = true; await db.constructor.waitFor(gate) }
+      return original.call(this, key, patch)
     }
   })
   await page.getByRole('combobox', { name: '章节状态', exact: true }).selectOption('final')

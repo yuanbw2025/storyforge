@@ -2,6 +2,13 @@ import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-con
 import { expect, test, type Page } from '@playwright/test'
 import { createLongform } from './helpers/product-entry'
 import { openLongformLeaf } from './helpers/longform-navigation'
+
+async function expectQuotaFailure(page: Page) {
+  await expect(page.getByRole('alert').filter({ hasText: '未保存' })).toBeVisible()
+  const details = page.locator('details').filter({ hasText: '角色配额测试' })
+  await details.locator('summary').click()
+  await expect(details.locator('pre')).toContainText('角色配额测试')
+}
 import { CHARACTER_DIMENSIONS } from '../../src/lib/character/character-dimensions'
 import { enterMarkdownSourceEditorV1, expectMarkdownSourceValueV1 } from './helpers/markdown-source'
 
@@ -44,7 +51,7 @@ test('a failed character dimension keeps the draft visible and can retry the sam
   await refuse(page)
   await page.getByPlaceholder('背景故事…', { exact: true }).fill('断桥塌陷前曾独自探路，右手受伤后学会先测绳结。')
   await page.getByPlaceholder('背景故事…', { exact: true }).blur()
-  await expect(page.getByRole('alert').filter({ hasText: '角色配额测试' })).toBeVisible()
+  await expectQuotaFailure(page)
   await expect(page.getByPlaceholder('背景故事…', { exact: true })).toHaveValue('断桥塌陷前曾独自探路，右手受伤后学会先测绳结。')
   expect((await row(page, id)).background).toBe(before.background); expect(errors).toEqual([])
   await page.evaluate(() => (window as unknown as { restoreCharacterWrite: () => void }).restoreCharacterWrite())
@@ -58,7 +65,7 @@ test('a failed character name stays open and never reports a save before acknowl
   await page.getByText('新角色', { exact: true }).last().click()
   const input = page.locator('input.text-2xl')
   await input.fill('林照'); await input.press('Enter')
-  await expect(page.getByRole('alert').filter({ hasText: '角色配额测试' })).toBeVisible()
+  await expectQuotaFailure(page)
   await expect(input).toHaveValue('林照'); expect((await row(page, id)).name).toBe('新角色')
 })
 
@@ -78,7 +85,7 @@ test('switching character cannot discard a failed dimension draft', async ({ pag
   await refuse(page)
   const draft = page.getByPlaceholder('背景故事…', { exact: true })
   await draft.fill('这份失败的草稿不能被切换角色丢弃。'); await draft.blur()
-  await expect(page.getByRole('alert').filter({ hasText: '角色配额测试' })).toBeVisible()
+  await expectQuotaFailure(page)
   await page.getByText('新角色', { exact: true }).first().click()
   await expect(draft).toHaveValue('这份失败的草稿不能被切换角色丢弃。')
   expect((await row(page, id)).background).toBe('')
@@ -138,7 +145,7 @@ for (const role of [
     await expect.poll(async () => (await row(page, projectId)).background).toBe('')
     await refuse(page)
     await background.fill('同一角色的失败稿在原位恢复。'); await background.blur()
-    await expect(page.getByRole('alert').filter({ hasText: '角色配额测试' })).toBeVisible()
+    await expectQuotaFailure(page)
     await expect(background).toHaveValue('同一角色的失败稿在原位恢复。')
     expect((await row(page, projectId)).background).toBe('')
     await page.evaluate(() => (window as unknown as { restoreCharacterWrite: () => void }).restoreCharacterWrite())

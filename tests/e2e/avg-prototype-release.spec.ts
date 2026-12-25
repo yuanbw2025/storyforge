@@ -99,11 +99,11 @@ test('cancelling after one real decoder batch never writes a partial full-catalo
   const result=await page.evaluate(async s=>{
     const load=new Function('p','return import(p)') as(p:string)=>Promise<any>,{db}=await load('/storyforge/src/lib/db/schema.ts'),scan=await load('/storyforge/src/lib/avg/prototype-media-scan.ts')
     const build=await db.productBuilds.get(s.buildId),abort=new AbortController(),progress:number[]=[];let error=''
-    try{await scan.scanAvgPrototypeMediaV1({scope:s.scope,buildId:s.buildId,expectedPreviewHash:build.previewHash,signal:abort.signal,environment:{browserName:'chromium',browserVersion:navigator.userAgent,platform:navigator.platform,viewport:{width:innerWidth,height:innerHeight}},onProgress:(done:number)=>{progress.push(done);abort.abort()}})}catch(cause){error=(cause as Error).name}
+    try{await scan.scanAvgPrototypeMediaV1({scope:s.scope,buildId:s.buildId,expectedPreviewHash:build.previewHash,signal:abort.signal,environment:{browserName:'chromium',browserVersion:navigator.userAgent,platform:navigator.platform,viewport:{width:innerWidth,height:innerHeight}},onProgress:(done:number)=>{progress.push(done);if(done>0)abort.abort()}})}catch(cause){error=(cause as Error).name}
     const receipts=await db.productQualityGateReceipts.where('buildId').equals(s.buildId).toArray()
     return {error,progress,count:receipts.length}
   },s)
-  expect(result).toEqual({error:'AbortError',progress:[2],count:0})
+  expect(result).toEqual({error:'AbortError',progress:[0,2],count:0})
 })
 test('a partial scene window cannot pass full-catalog validation; corrupted future image remains blocked until real storage recovery', async ({ page }) => {
     test.setTimeout(150000);

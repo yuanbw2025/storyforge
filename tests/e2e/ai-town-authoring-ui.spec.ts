@@ -31,7 +31,7 @@ test('AI 小镇新游玩页面：对话、分区导航、存档与刷新',async(
  await page.goto(`./town/play?project=${seeded.projectId}&session=${seeded.sessionId}`);
  await expect(page.getByTestId('ai-town-map')).toBeVisible();
  const player=page.getByTestId('ai-town-player');
- await player.getByRole('button',{name:/林舟.*calm/}).click();
+ await player.getByRole('button',{name:/林舟.*平静/}).click();
  await player.getByPlaceholder('对林舟说……').fill('一起修茶屋吧');
  await player.getByRole('button',{name:'仅保存',exact:true}).click();
  await expect(player).toContainText('一起修茶屋吧');

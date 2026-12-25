@@ -18,7 +18,7 @@ test('后日谈小镇完成交谈、行动、离线演化、分支与刷新恢�
   await expect(player).toContainText('第 1 日 · 早上')
   await expect(player.getByRole('button', { name: '让小镇自行发展', exact: true })).toBeDisabled()
 
-  await player.getByRole('button', { name: /林舟.*calm/ }).click()
+  await player.getByRole('button', { name: /林舟.*平静/ }).click()
   await expect(player.getByRole('heading', { name: '和 林舟 说话', exact: true })).toBeVisible()
   await player.getByPlaceholder('对林舟说……').fill('今天一起把旧茶屋的窗框修好吧。')
   await player.getByRole('button', { name: '仅保存', exact: true }).click()
@@ -48,7 +48,7 @@ test('后日谈小镇完成交谈、行动、离线演化、分支与刷新恢�
   player = page.getByTestId('ai-town-player')
   await expect(player).toContainText('茶屋修缮支线')
   await expect(player).toContainText('第 2 日')
-  await player.getByRole('button', { name: /林舟.*calm/ }).click()
+  await player.getByRole('button', { name: /林舟.*平静/ }).click()
   await expect(player).toContainText('今天一起把旧茶屋的窗框修好吧。')
 
   const integrity = await page.evaluate(async input => {

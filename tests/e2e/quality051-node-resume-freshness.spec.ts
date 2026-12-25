@@ -92,10 +92,10 @@ for (const lane of ['formal', 'experimental'] as const) {
         })
       }, fixture)
       await resume.click()
-      await expect(page.getByText(/节点图正在其他页面运行或恢复/)).toBeVisible()
+      await expect(page.locator('span').filter({ hasText: /节点图正在其他页面运行或恢复/ })).toBeVisible()
       await other.close()
       await resume.click()
-      await expect(page.getByText(/旧断点已保留/)).toBeVisible()
+      await expect(page.locator('span').filter({ hasText: /旧断点已保留/ })).toBeVisible()
       const proof = await page.evaluate(async seed => {
         const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
         const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')

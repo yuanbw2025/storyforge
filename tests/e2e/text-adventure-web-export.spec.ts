@@ -47,6 +47,12 @@ test('独立网页 ZIP 在全新浏览器和子目录启动，刷新续玩、存
   await openTextAdventurePage(page, source.scope, 'production')
   const panel = page.getByTestId('text-adventure-package-panel')
   await expect(panel).toBeVisible()
+  // The development server builds the independent player on first request.
+  // Verify its template separately before timing the real author export.
+  const template = await page.request.head('./player/adventure-player-template.zip')
+  expect(template.status()).toBe(200)
+  expect(template.headers()['content-type']).toContain('application/zip')
+  expect(Number(template.headers()['content-length'])).toBeGreaterThan(0)
   const downloadPromise = page.waitForEvent('download')
   await panel.getByRole('button', { name: '导出独立网页游戏', exact: true }).click()
   await expect(panel.getByRole('status')).toContainText('独立网页游戏已下载', { timeout: 30_000 })

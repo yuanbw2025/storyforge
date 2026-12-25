@@ -212,7 +212,7 @@ test('059 real two-tab stale caches retain both UI additions and reload native c
   await second.close()
 })
 
-test('060 actual capacity rejection and native failure preserve input, confirmed source and all native data', async ({ page }, info) => {
+test('060 adding beyond the old limit preserves confirmed sources and a native failure preserves input and data', async ({ page }, info) => {
   const f = await prepare(page, true)
   if (!f.first || !f.version) throw new Error('capacity fixture did not create its real source and version')
   const first = f.first, version = f.version
@@ -220,23 +220,27 @@ test('060 actual capacity rejection and native failure preserve input, confirmed
   await expect(fragmentRow(page, first.text).getByRole('button', { name: '移除灵感碎片', exact: true })).toBeDisabled()
   await input(page).fill('UNSAVED_TWENTY_FIFTH_COMPLETE_TEXT')
   await ready(page)
+  const oldSources = (await read(page, f.scope)).fragments
   const full = await tables(page)
   expect(full.agentRuns).toHaveLength(0)
   expect(full.aiUsageLog).toHaveLength(0)
   await add(page).click()
-  await expect(panel(page).getByRole('alert')).toContainText('24 条上限')
-  await expect(input(page)).toHaveValue('UNSAVED_TWENTY_FIFTH_COMPLETE_TEXT')
+  await expect.poll(async () => (await read(page, f.scope)).fragments.length).toBe(25)
+  await expect(panel(page).getByRole('alert')).toHaveCount(0)
   const afterCapacity = await tables(page)
-  expect(afterCapacity).toEqual(full)
+  onlyCurrentWorkspaceMayChange(full, afterCapacity, f.scope)
   await attachTables(info, '060-capacity-before-native', full)
   await attachTables(info, '060-capacity-after-native', afterCapacity)
   let current = await read(page, f.scope)
-  expect(current.fragments[0]).toEqual(first)
+  expect(current.fragments.slice(0, 24)).toEqual(oldSources)
+  expect(current.fragments[24].text).toBe('UNSAVED_TWENTY_FIFTH_COMPLETE_TEXT')
   expect(current.versions).toContainEqual(version)
   await input(page).fill(first.text)
   await add(page).click()
   await expect(panel(page).getByRole('alert')).toHaveCount(0)
-  expect(await tables(page)).toEqual(full)
+  expect(await tables(page)).toEqual(afterCapacity)
+  await fragmentRow(page, 'UNSAVED_TWENTY_FIFTH_COMPLETE_TEXT').getByRole('button', { name: '移除灵感碎片', exact: true }).click()
+  await expect.poll(async () => (await read(page, f.scope)).fragments).toEqual(oldSources)
   await fragmentRow(page, 'UNREFERENCED_SOURCE_23').getByRole('button', { name: '移除灵感碎片', exact: true }).click()
   await expect.poll(async () => (await read(page, f.scope)).fragments.length).toBe(23)
   await input(page).fill('AUTHOR_EXPLICITLY_MADE_ROOM')
@@ -248,8 +252,7 @@ test('060 actual capacity rejection and native failure preserve input, confirmed
   expect(current.versions).toContainEqual(version)
   onlyCurrentWorkspaceMayChange(full, await tables(page), f.scope)
 
-  // Make legitimate room before injecting a real native updating-hook error;
-  // otherwise the capacity guard would prevent reaching this write boundary.
+  // Exercise another explicit deletion before injecting a real native updating-hook error.
   await fragmentRow(page, 'UNREFERENCED_SOURCE_22').getByRole('button', { name: '移除灵感碎片', exact: true }).click()
   await expect.poll(async () => (await read(page, f.scope)).fragments.length).toBe(23)
   await input(page).fill('INPUT_SURVIVES_REAL_NATIVE_FAILURE e\u0301🌙')
