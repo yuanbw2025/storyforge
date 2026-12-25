@@ -1615,7 +1615,18 @@ test('MCP discovers and opens native project sections for all six creation works
       await expect(dialog).toHaveCount(0)
       const section = sections.find(entry => entry.id === sectionId)!
       expect(section, fixture.kind + ' must list ' + sectionId).toBeDefined()
-      expect(sections.every(entry => !/\/(?:ttrpg|chat|town|adventure|avg|openworld)\//.test(entry.path))).toBe(true)
+      // Only authoring routes explicitly registered for this product may cross workbench paths.
+      for (const entry of sections.filter(item => /\/(?:ttrpg|chat|town|adventure|avg|openworld)\//.test(item.path))) {
+        const query = `project=${projectId}&work=${workId}`
+        if (entry.id === 'openworld-creator') {
+          expect(['world', 'longform', 'short-novel']).toContain(fixture.kind)
+          expect(entry.path).toBe(`/openworld/runtime?${query}&mode=production`)
+        } else {
+          expect(fixture.kind).toBe('world')
+          expect(entry.id).toMatch(/^adventure-(vision|systems|production|map|actions|quests|review|media-all|release)$/)
+          expect(entry.path).toBe(`/adventure/${entry.id.slice('adventure-'.length)}?${query}`)
+        }
+      }
       if (fixture.kind === 'longform') {
         expect(sections.some(entry => entry.id === 'world-overview')).toBe(false)
         expect((await open('reject-another-product-section', 'shots')).state).toBe('not_available')

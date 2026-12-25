@@ -227,6 +227,7 @@ test('047 native natural, humanity, power and cultivation editors receive only U
     const { useCultivationStore } = await load<typeof import('../../src/stores/cultivation')>('/storyforge/src/stores/cultivation.ts')
     await useCultivationStore.getState().addSystem({ projectId: ids.projectId, name: '测试修炼', description: '原生修炼描述', stages: JSON.stringify([{ id: 'fixed-stage', name: '测试起境', features: '原生境界特征', breakthrough: '原生突破条件', parentStageIds: [] }]) })
   }, ids)
+  let activeModule = ''
   for (const [module, text, key] of [
     ['worldview-natural', '原生自然正文', 'world.structure/current'],
     ['worldview-humanity', '原生人文正文', 'world.races/current'],
@@ -236,7 +237,12 @@ test('047 native natural, humanity, power and cultivation editors receive only U
     ['worldview-origin&originField=power', '原生规则约束', 'power.rules/current'],
     ['worldview-origin&originField=power', '原生修炼描述', 'cultivation.description/current'],
   ]) {
-    await page.goto(`./workspace/${ids.projectId}?module=${module}`)
+    if (activeModule !== module) {
+      await page.goto(`./workspace/${ids.projectId}?module=${module}`)
+      activeModule = module
+    } else {
+      await page.locator('h2:visible').first().click()
+    }
     if (module === 'worldview-humanity') await page.getByRole('button', { name: /种族与民族/ }).click()
     if (key === 'power.levels/current') {
       const legacyLevels = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: '已有层级说明（独立保留）' }) })

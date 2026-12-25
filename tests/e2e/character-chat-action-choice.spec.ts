@@ -30,10 +30,11 @@ async function provider(page: Page, malformedReview = false, strictChoice = fals
       expect(validate(JSON.parse(chatActionResponseFixture(route, choice)))).toBe(true)
       expect(validate(JSON.parse(chatActionResponseFixture(route, {...choice, directions: [{...choice.directions[0], kind: 'own-action'}]})))).toBe(false)
     }
-    // The official Agnes model publishes a finite service output capacity;
-    // the unknown custom fixture has no verified wire output limit.
-    if (new URL(route.request().url()).hostname === 'apihub.agnes-ai.com') expect(request.max_tokens).toBe(65_500)
-    else expect(request.max_tokens).toBeUndefined()
+    // Neither the model's published ceiling nor a stored legacy value is
+    // an explicit per-request output limit.
+    if (strictChoice) expect(new URL(route.request().url()).hostname).toBe('apihub.agnes-ai.com')
+    expect(request).not.toHaveProperty('max_tokens')
+    expect(request).not.toHaveProperty('max_completion_tokens')
     if (step !== 'review') expect(prompt).not.toContain('掌柜把铜印留在柜台下')
     if (step === 'expression') expect(prompt).toContain(privateDraft)
     const output = step === 'choice' ? choice : step === 'expression' ? action
