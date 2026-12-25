@@ -11,8 +11,7 @@ export function HeaderSection({
 }: ApprovalView['header']) {
   const { lang } = useTranslation()
   const copy = useProjectCopy()
-  const showFolderError = (reason: unknown) => setError(reason instanceof ProjectCopyError
-    ? reason : reason instanceof Error ? reason.message : String(reason))
+  const showFolderError = (reason: unknown) => setError({ cause: reason })
   return <>
     <h2 className="text-lg font-semibold">{title}</h2>
     {approval.target && <p className="mt-2 break-words text-sm text-text-secondary">{approval.target}</p>}
@@ -47,7 +46,7 @@ export function HeaderSection({
       {choosingFolder && (isFSASupported()
         ? <button type="button" className="lf-action" disabled={reading} onClick={() => {
           setReading(true)
-          setError('')
+          setError(null)
           void pickFolder({ id: restoringFolder ? 'storyforge-workspace-recovery' : 'storyforge-project-location' }).then(async selected => {
             if (!selected) return
             if (!await ensureFolderPermission(selected, !restoringFolder)) throw new ProjectCopyError('/source_fbb6f11f33ddea2bafbd64c0', "未获得此文件夹的访问权限。")
@@ -67,7 +66,7 @@ export function HeaderSection({
     {importingBackupFolder && <div className="mt-2 space-y-2 break-words text-sm">
       {isFSASupported() && <button type="button" className="lf-action" disabled={reading} onClick={() => {
         setReading(true)
-        setError('')
+        setError(null)
         void pickFolder({ id: 'storyforge-json-backup-import', mode: 'read' }).then(async selected => {
           if (!selected) return
           if (!await ensureFolderPermission(selected, false)) {

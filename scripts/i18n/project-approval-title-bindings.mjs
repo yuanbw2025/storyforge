@@ -9,7 +9,7 @@ const reader = 'src/components/settings/mcp-approval/titles.ts'
 const view = 'src/components/settings/mcp-approval/use-approval.ts'
 const reviewedConsumers = [
   { path: reader, sha256: 'c0a4f4fea555185e0087689b1ef2e0769b9dc441ddf8305912d8a599cdffdd01' },
-  { path: view, sha256: 'dbd64c8930b387db72dd5f4b075e1338ff283f758fe2a7e611ed9db46f1580b7' },
+  { path: view, sha256: 'b9b021e0ae0d78a88fbfd2d82a46df8dae7208eaa6612146049d08ffdfefdd73' },
 ]
 /** @param {string} value */
 const hash = value => createHash('sha256').update(value).digest('hex')

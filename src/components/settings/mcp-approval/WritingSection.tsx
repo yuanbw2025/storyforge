@@ -23,7 +23,7 @@ export function WritingSection({
         : (consentCopy.text('/source_a9209a79076efb5080b64577'))}</p>}
       {approval.creation.chatMode && <p>{approval.creation.chatMode === 'story-preview'
         ? (consentCopy.text('/source_d5d03843ffe8c23546cc5c98')) : (consentCopy.text('/source_b4a06ebb20e7cceb111f4d79'))}</p>}
-      {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString()} {consentCopy.text('/source_f9f6d2c4a2a692f108cc1c9c')}</p>}
+      {approval.creation.targetWordCount != null && <p>{approval.creation.targetWordCount.toLocaleString(lang)} {consentCopy.text('/source_f9f6d2c4a2a692f108cc1c9c')}</p>}
       {approval.creation.description && <p>{approval.creation.description}</p>}
     </div>}
     {approval.name === 'storyforge_world_map_generate' && <p className="mt-2 text-sm text-text-secondary">

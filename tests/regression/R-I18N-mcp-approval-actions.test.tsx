@@ -6,7 +6,7 @@ import AuthorApproval from '../../src/components/settings/mcp-approval/AuthorApp
 import { changeLanguage } from '../../src/i18n'
 import { McpApplication, type McpApproval } from '../../src/lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
-import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { mcpUnavailable, prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
 
 vi.mock('pdfjs-dist/build/pdf.worker.mjs?url', () => ({ default: 'data:application/javascript,' }))
 
@@ -216,6 +216,28 @@ it('changes the live source-evidence labels without losing pasted author input o
     }
     expect(previewInput).not.toHaveBeenCalled()
     expect(onReview).not.toHaveBeenCalled()
+    const failure = mcpUnavailable()
+    previewInput.mockRejectedValueOnce(failure)
+    await act(async () => { preview.click() })
+    for (const [locale, message] of [
+      ['es', 'La conexión actual a StoryForge no permite acceder al recurso solicitado.'],
+      ['fr', 'Cette connexion à StoryForge ne permet pas d’accéder à la ressource demandée.'],
+      ['de', 'Die angeforderte Ressource ist über diese StoryForge-Verbindung nicht verfügbar.'],
+      ['it', 'La risorsa richiesta non è disponibile per questa connessione a StoryForge.'],
+      ['zh-CN', '当前 StoryForge 连接无法访问请求的资源。'],
+      ['en', failure.message],
+    ] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(host.querySelector('[role="alert"]')?.textContent).toBe(message)
+      expect(field.value).toBe(raw)
+      expect(approvals).toEqual([approval])
+      expect(previewInput).toHaveBeenCalledExactlyOnceWith(approval.operationId, raw)
+    }
+    previewInput.mockRejectedValueOnce(new Error(failure.message))
+    await act(async () => { preview.click() })
+    await act(async () => { await changeLanguage('fr') })
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(failure.message)
+    expect(previewInput).toHaveBeenCalledTimes(2)
   } finally {
     await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
     controller.abort()

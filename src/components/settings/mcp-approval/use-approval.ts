@@ -1,5 +1,5 @@
 import { useProjectCopy } from '../../../i18n/project-copy-react'
-import { ProjectCopyError } from '../../../i18n/project-copy-value'
+import { projectUiFailure, projectUiMessageText } from '../../../i18n/project-message-state'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from '../../../i18n'
@@ -21,7 +21,7 @@ export type ApprovalProps = { approval: McpApproval; app: McpApplication; onRevi
 // Consent and transient inputs stay local to this operation. Only pass each section its own fields.
 export function useApproval({ approval, app, onReview }: ApprovalProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [error, setError] = useState<string | ProjectCopyError>('')
+  const [failure, setError] = useState<null | { kind: 'unavailable' | 'screenshots' } | { cause: unknown }>(null)
   const [reading, setReading] = useState(false)
   const [pastedSource, setPastedSource] = useState('')
   const [tableAudio, setTableAudio] = useState<import('../../../lib/storyforge-mcp/ttrpg-audio').AudioConsent>({})
@@ -193,7 +193,11 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
   const title = approvalTitle(approval, lang)
   const productionReview = approval.screenplay ?? approval.comic ?? approval.motion
   const adventureRevision = approval.adventureContentRevision ?? (approval.file?.kind === 'adventure-content-revision' ? approval.file.preview : undefined)
-  const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(copy.text('/source_2409268e624f6a57bf779542'))) }
+  const error = !failure ? '' : 'cause' in failure ? projectUiMessageText(projectUiFailure(failure.cause), lang)
+    : failure.kind === 'unavailable' ? copy.text('/source_2409268e624f6a57bf779542')
+    : copy.text('/source_592aca633eb2bb17ff991ad2')
+  const showUnavailable = () => setError({ kind: 'unavailable' })
+  const withdraw = () => { void app.cancel(approval.operationId).catch(showUnavailable) }
   return {
     dialog, withdraw, zh,
     header: {
@@ -236,7 +240,7 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
     },
     community: {
       approval, zh, connectingGitHub, githubConnectionDraft, setGitHubConnectionDraft, cloudBackupChange,
-      communityRightsConfirmed, setCommunityRightsConfirmed, feedbackImages, reading, setError, setReading, app,
+      communityRightsConfirmed, setCommunityRightsConfirmed, feedbackImages, reading, setError, showUnavailable, setReading, app,
       feedbackFollowupConfirmed, setFeedbackFollowupConfirmed,
     },
     evidence: {
@@ -248,7 +252,7 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
     actions: {
       productionReview, visualInspectionConfirmed, setVisualInspectionConfirmed, zh, otherCharacterWorkReferences,
       characterReferencesConfirmed, setCharacterReferencesConfirmed, reading, approval,
-      error: typeof error === 'string' ? error : error.formatNative(lang), withdraw, dialog,
+      error, withdraw, dialog,
       onReview, navigate, filePicker, tableAudio, importingBackupFolder, backupFolder, selectedBackups,
       choosingReferenceSource, referenceRightsConfirmed, communityRightsConfirmed, feedbackImages,
       feedbackFollowupConfirmed, choosingFolder, restoringFolder, experimentEnabled, chatPictures,
@@ -257,7 +261,7 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
       productPlaytest, playtestAttestation, openWorldFeedbackDraft, avgFamily, avgRights, avgReference,
       avgReferenceHash, avgAuditionReady, avgRecoveryPending, creatorMedia, creatorMediaReview, creatorRebuild,
       creatorRepairAcknowledged, creatorEditComplete, modelConnectionDraft, connectingGitHub,
-      githubConnectionDraft, app, creatorWarnings, creatorPossibleCharge, extensionToolToken, setError,
+      githubConnectionDraft, app, creatorWarnings, creatorPossibleCharge, extensionToolToken, showUnavailable,
       setExtensionToolToken, setGitHubConnectionDraft, appending, attachingSource, restoringDocumentOriginal,
       archivingDocument, choosingCover, choosingWorkshopPackage, adventureReplacement,
     },

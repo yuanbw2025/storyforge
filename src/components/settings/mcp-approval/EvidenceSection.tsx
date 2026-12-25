@@ -84,15 +84,15 @@ export function EvidenceSection({
         <textarea className="mt-2 block w-full rounded border border-border bg-bg-base p-2" rows={6}
           value={pastedSource} disabled={reading} onChange={event => {
             app.clearPastedImport(approval.operationId)
-            setError('')
+            setError(null)
             setPastedSource(event.currentTarget.value)
           }} />
       </label>
       <button type="button" className="lf-action" disabled={reading || !pastedSource.trim()} onClick={() => {
-        setError('')
+        setError(null)
         setReading(true)
         void app.selectPastedImport(approval.operationId, pastedSource)
-          .catch(reason => setError(reason instanceof Error ? reason.message : String(reason)))
+          .catch(reason => setError({ cause: reason }))
           .finally(() => setReading(false))
       }}>{t.text("/source_1a886fa72d44397cb1b82398")}</button>
     </div>}
@@ -107,9 +107,9 @@ export function EvidenceSection({
           if (!file) return
           if (choosingReferenceSource) setReferenceRightsConfirmed(false)
           setReading(true)
-          setError('')
+          setError(null)
           void app.selectImportFile(approval.operationId, file)
-            .catch(reason => setError(reason instanceof Error ? reason.message : String(reason)))
+            .catch(reason => setError({ cause: reason }))
             .finally(() => setReading(false))
         }}
       />
@@ -118,11 +118,11 @@ export function EvidenceSection({
       <p><strong>{approval.file.fileName}</strong></p>
       {'projectName' in approval.file.preview && approval.file.preview.projectName && <p>{approval.file.preview.projectName}</p>}
       {approval.file.kind === 'backup' ? <>
-        <p>{approval.file.preview.recordCount.toLocaleString()} {t.text("/source_86eb3e0ec9f3456e9572dda3")}</p>
+        <p>{approval.file.preview.recordCount.toLocaleString(lang)} {t.text("/source_86eb3e0ec9f3456e9572dda3")}</p>
         <p>{t.text("/source_b4be79b4757a64968851ef91")}</p>
         {approval.file.preview.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
       </> : approval.file.kind === 'workspace-package' ? <>
-        <p>{approval.file.preview.fileCount.toLocaleString()} {t.text("/source_b1efdcbcf497edb4cd06823c")} · {approval.file.preview.recordCount.toLocaleString()} {t.text("/source_fc3a93535516a97196eab64d")}</p>
+        <p>{approval.file.preview.fileCount.toLocaleString(lang)} {t.text("/source_b1efdcbcf497edb4cd06823c")} · {approval.file.preview.recordCount.toLocaleString(lang)} {t.text("/source_fc3a93535516a97196eab64d")}</p>
         <p className="break-all">{t.text("/source_123b32602aae713ef0de3432")} · <code>{approval.file.preview.workspaceUid}</code></p>
         {approval.file.preview.resuming
           ? <p>{t.text("/source_8038df8da50523542eccf72c")}</p>
@@ -147,13 +147,13 @@ export function EvidenceSection({
         <ApprovalMediaPreview media={approval.file.media} label={t.text("/source_842b2c8ed63043707ab80e44")} />
         <p>{approval.file.preview.width != null && `${approval.file.preview.width} × ${approval.file.preview.height} · `}{approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'adaptation-original' ? <>
-        <p>{approval.file.preview.characters.toLocaleString()} {t.text("/source_111c49fb013fcff6e5d07109")}</p>
+        <p>{approval.file.preview.characters.toLocaleString(lang)} {t.text("/source_111c49fb013fcff6e5d07109")}</p>
         <details>
           <summary>{t.text("/source_49af219ec626618b29ce949f")}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.preview.extractedText}</pre>
         </details>
       </> : approval.file.kind === 'motion-novel' ? <>
-        <p>{approval.file.preview.words.toLocaleString()} {t.text("/source_a94b0a7aac4419b05d1ac42f")}</p>
+        <p>{approval.file.preview.words.toLocaleString(lang)} {t.text("/source_a94b0a7aac4419b05d1ac42f")}</p>
         <details>
           <summary>{t.text("/source_11669a0b8032f2662e82f1f0")}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.preview.extractedText}</pre>
@@ -193,7 +193,7 @@ export function EvidenceSection({
         <p>{t.text("/source_99d1d43b58600e8da5bfe689")} · {approval.file.preview.permissions.join('、') || (t.text("/source_a854d44f5c7510b24a06471a"))}</p>
         <p>{t.text("/source_c85fb15db8548c5d7a05b989")}</p>
       </> : approval.file.kind === 'reference-source' ? <>
-        <p>{approval.file.preview.characters.toLocaleString()} {t.text("/source_19165ca63ad32429f91303a3")} · {approval.file.preview.chunks} {t.text("/source_6e436861f8ebc92a9e69f8e0")}</p>
+        <p>{approval.file.preview.characters.toLocaleString(lang)} {t.text("/source_19165ca63ad32429f91303a3")} · {approval.file.preview.chunks} {t.text("/source_6e436861f8ebc92a9e69f8e0")}</p>
         <p>{t.text("/source_86495f820fa5da5ece4dcf5e")}</p>
       </> : approval.file.kind === 'document-original-restore' ? <>
         <p>{approval.file.preview.chunks > 0
@@ -210,7 +210,7 @@ export function EvidenceSection({
         <ApprovalMediaPreview media={approval.file.image} label={t.text("/source_9fbce7c7138ca73dfdcaf3b6")} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'adventure-content-revision' ? null : approval.file.kind === 'document' ? <>
-        <p>{approval.file.preview.characters.toLocaleString()} {t.text("/source_19165ca63ad32429f91303a3")}
+        <p>{approval.file.preview.characters.toLocaleString(lang)} {t.text("/source_19165ca63ad32429f91303a3")}
           {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {t.text("/source_2620191c9f95246f8c71ade4")}</>}
           {approval.file.preview.sheetCount !== undefined && <> · {approval.file.preview.sheetCount} {t.text("/source_d54c67ebfbbaeef5dea73991")}</>}</p>
         {approval.file.preview.notices?.map(notice => <p key={notice}>{notice}</p>)}

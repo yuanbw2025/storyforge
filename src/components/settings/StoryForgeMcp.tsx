@@ -1,6 +1,6 @@
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
-import { useProjectMessageState } from '../../i18n/project-message-state'
-import { ProjectCopyError, readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { projectUiMessageText, type ProjectUiMessage } from '../../i18n/project-message-state'
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import {
   lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState,
   type ReactNode,
@@ -54,7 +54,16 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
   const [performanceActivity, setPerformanceActivity] = useState<McpPerformanceLabActivity | null>(null)
   const performanceHost = useRef<HTMLDivElement>(null)
   const [approvals, setApprovals] = useState<McpApproval[]>([])
-  const [notice, setNotice] = useProjectMessageState('')
+  const { lang } = useTranslation()
+  const notices = {
+    disconnected: consentCopy.text('/source_04fc260fe3d302e89455f157'),
+    pairing: consentCopy.text('/source_b0b5dfbb789bf38c6cc7408e'),
+    signIn: consentCopy.text('/source_8325cf7c8246200ed8d7321f'),
+    connection: consentCopy.text('/source_fb79a37df1685d0d2e09c7a9'),
+    stop: consentCopy.text('/source_0ea80464dff8efa669f47517'),
+  }
+  const [feedback, setNotice] = useState<{ kind: keyof typeof notices } | { message: ProjectUiMessage } | null>(null)
+  const notice = feedback === null ? '' : 'kind' in feedback ? notices[feedback.kind] : projectUiMessageText(feedback.message, lang)
   const [busy, setBusy] = useState(false)
   const [ready, setReady] = useState(false)
   const current = useRef<McpConnection>(null)
@@ -63,7 +72,6 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
   const opening = useRef(false)
   const [reviewing, setReviewing] = useState<string | null>(null)
   const proseStream = useAIStream()
-  const { lang } = useTranslation()
 
   const close = useCallback(() => {
     const connection = current.current
@@ -83,8 +91,8 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
   const connectionLost = useCallback((connection: McpConnection) => {
     if (current.current !== connection) return
     close()
-    setNotice(readPreparedProjectCopy(lang).text('/source_04fc260fe3d302e89455f157'))
-  }, [close, lang, setNotice])
+    setNotice({ kind: 'disconnected' })
+  }, [close, setNotice])
 
   useEffect(() => {
     const lifetime = new AbortController()
@@ -167,7 +175,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
     if ((accountOnly && capability !== 'device-account') || (capability === 'device-account' && !accountWindow?.read().required)) return
     opening.current = true
     setBusy(true)
-    setNotice('')
+    setNotice(null)
     let authorized: McpConnection | undefined
     try {
       if (capability === 'device-client-update') {
@@ -211,7 +219,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       const controller = new AbortController()
       const app: McpApplication = new McpApplication({
         ...scope, expiresAt: connection.expiresAt, signal: controller.signal,
-      }, actor, setApprovals, (message, localized) => setNotice(localized ?? message), navigate, { start: proseStream.start, stop: proseStream.stop },
+      }, actor, setApprovals, (message, localized) => setNotice({ message: localized ?? message }), navigate, { start: proseStream.start, stop: proseStream.stop },
       capability === 'community-works-discovery' ? (query, signal) => readMcpPublicCommunity(connection, query, signal) : undefined,
       capability === 'device-account' ? accountWindow : undefined,
       capability === 'device-client-update' ? connection.browserToken : undefined, {
@@ -234,10 +242,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       void receive(authorized)
     } catch {
       if (authorized && current.current === authorized) close()
-      setNotice(pairing ? (readPreparedProjectCopy(lang).text('/source_b0b5dfbb789bf38c6cc7408e'))
-        : capability === 'device-community-works' && !authorized
-          ? (readPreparedProjectCopy(lang).text('/source_8325cf7c8246200ed8d7321f'))
-          : (readPreparedProjectCopy(lang).text('/source_fb79a37df1685d0d2e09c7a9')))
+      setNotice({ kind: pairing ? 'pairing' : capability === 'device-community-works' && !authorized ? 'signIn' : 'connection' })
     } finally {
       if (accountOnly && !current.current && actor && authorWindow.current === actor) {
         actor.close()
@@ -246,7 +251,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
       opening.current = false
       setBusy(false)
     }
-  }, [accountOnly, accountWindow, close, navigate, proseStream.start, proseStream.stop, receive, lang, setNotice])
+  }, [accountOnly, accountWindow, close, navigate, proseStream.start, proseStream.stop, receive, setNotice])
 
   const context = useMemo<McpSettingsContext>(() => ({ connection: active, notice,
     busy: busy || Boolean(publishRemoteContext && !ready && !accountOnly), remote: Boolean(publishRemoteContext), open, disconnect: close,
@@ -271,8 +276,7 @@ export default function StoryForgeMcpProvider({ children, accountOnly = false, m
             max={performanceActivity.durationMs} value={performanceActivity.progress?.elapsedMs ?? 0} />
           <span>{performanceActivity.progress?.sceneSamples ?? 0} {consentCopy.text('/source_def607cea50f5ca9d576f5f1')}</span>
           <button type="button" className="lf-action" disabled={performanceActivity.stopping}
-            onClick={() => { void active?.app.cancel(performanceActivity.operationId).catch(() =>
-              setNotice(consentCopy.text('/source_0ea80464dff8efa669f47517'))) }}>
+            onClick={() => { void active?.app.cancel(performanceActivity.operationId).catch(() => setNotice({ kind: 'stop' })) }}>
             {consentCopy.text('/source_b8ed4728f98b3c794c94360e')}
           </button>
         </div>

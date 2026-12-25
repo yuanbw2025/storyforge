@@ -21,7 +21,7 @@ export function EditorSection({
       <p>{approval.comparisonClipboard.label}</p>
       <p>{approval.comparisonClipboard.side === 'original'
         ? (sfProjectCopy.text('/source_503e8e3407c37af37d2ec9db'))
-        : (sfProjectCopy.text('/source_09e75d89b1376c376c6ba3e5'))} · {approval.comparisonClipboard.bytes.toLocaleString()} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
+        : (sfProjectCopy.text('/source_09e75d89b1376c376c6ba3e5'))} · {approval.comparisonClipboard.bytes.toLocaleString(lang)} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
     </div>}
     {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.liveEditor.title} · {EDITOR_MODE_LABELS[approval.liveEditor.mode](lang)}</p>
@@ -81,7 +81,7 @@ export function EditorSection({
     {approval.usageClear && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.usageClear.target.kind === 'device' ? (sfProjectCopy.text('/source_6a035c1943d35505e828011a'))
         : `${approval.usageClear.title ?? (sfProjectCopy.text('/source_b7b0a17bf387a0a5daa84834'))} · ${approval.usageClear.target.workspaceUid}`}</p>
-      <p>{sfProjectCopy.text('/source_da42cd68938bc63b7afacff5', { p0: String(approval.usageClear.recordCount.toLocaleString()) })}</p>
+      <p>{sfProjectCopy.text('/source_da42cd68938bc63b7afacff5', { p0: String(approval.usageClear.recordCount.toLocaleString(lang)) })}</p>
     </div>}
     {connectionEdit && modelConnectionDraft && <div className="mt-3 grid gap-2 text-sm">
       <label className="grid gap-1">
@@ -160,7 +160,7 @@ export function EditorSection({
       {approval.document.worldGroupName && <> · {approval.document.worldGroupName}</>}
       {approval.document.depth && <> · {approval.document.depth === 'deep' ? sfProjectCopy.text('/source_d193408d95aab8c7111ddbd1') : sfProjectCopy.text('/source_f6a1335af298cb51c61716db')}</>}</p>}
       {approval.document.chunkIndex !== undefined && <p>{sfProjectCopy.text('/source_a3354eb1c36846d14c41080c')} {approval.document.chunkIndex + 1}
-        {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString()} {sfProjectCopy.text('/source_19165ca63ad32429f91303a3')}</>}</p>}
+        {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString(lang)} {sfProjectCopy.text('/source_19165ca63ad32429f91303a3')}</>}</p>}
       {choosingDocument && !archivingDocument && <p>{approval.document.manualChunkChars === undefined
         ? (sfProjectCopy.text('/source_862c53e4aa7d0063b95ba57a'))
         : (sfProjectCopy.text('/source_e21749ea83128cdba547e608', { p0: String(approval.document.manualChunkChars.toLocaleString(lang)) }))}</p>}
@@ -248,7 +248,7 @@ export function EditorSection({
     {approval.cloudBackupRestore && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{sfProjectCopy.text('/source_f8d633a95eb5ce6df33b1bff')}</p>
       <p>{approval.cloudBackupRestore.projectName ?? approval.cloudBackupRestore.filename} · GitHub @{approval.cloudBackupRestore.account}</p>
-      <p>{approval.cloudBackupRestore.filename} · {approval.cloudBackupRestore.size.toLocaleString()} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
+      <p>{approval.cloudBackupRestore.filename} · {approval.cloudBackupRestore.size.toLocaleString(lang)} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
       <p className="break-all">{sfProjectCopy.text('/source_30a531f5b8a637a4ea738294')} <code>{approval.cloudBackupRestore.revision}</code></p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupRestore.sourceSha256}</code></p>
       {approval.cloudBackupRestore.warnings.map(warning => <p key={warning} className="text-warning">{warning}</p>)}

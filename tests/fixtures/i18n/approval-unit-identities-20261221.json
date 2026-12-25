@@ -4,19 +4,19 @@
   "matches": [
     {
       "file": "src/components/settings/StoryForgeMcp.tsx",
-      "contentHash": "9c319ceeb37c84120720da913788b643371f20ad00dc9f8e61e016e0ee424ac0",
+      "contentHash": "e243dcfe12c6e0876d4087343d50a11900f70c1fc5f7d3c8d91214d2df6933d2",
       "literalHash": "2e44a428d9a5e43e9ddad90a33902472397b22fac7f18accb4babf1ba7976bf9",
       "text": "StoryForge MCP",
       "identity": "StoryForgeMCP",
-      "line": 477
+      "line": 481
     },
     {
       "file": "src/components/settings/StoryForgeMcp.tsx",
-      "contentHash": "9c319ceeb37c84120720da913788b643371f20ad00dc9f8e61e016e0ee424ac0",
+      "contentHash": "e243dcfe12c6e0876d4087343d50a11900f70c1fc5f7d3c8d91214d2df6933d2",
       "literalHash": "2e44a428d9a5e43e9ddad90a33902472397b22fac7f18accb4babf1ba7976bf9",
       "text": "StoryForge MCP",
       "identity": "StoryForgeMCP",
-      "line": 478
+      "line": 482
     },
     {
       "file": "src/components/settings/mcp-approval/AdventureSection.tsx",
@@ -44,7 +44,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "89ec849884d6d4fac3c6d0f0aa42c741e1149eb3af9d03cbc7ab8bfd77cda4b7",
       "text": "{p0} · GitHub @{p1}",
       "identity": "GitHub",
@@ -52,7 +52,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
       "text": "SHA-256 {p0}",
       "identity": "SHA-256",
@@ -60,7 +60,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "82b62e2a3dbb7be18276cc021fb9be6dba8cd0fc91c94828df928c0b57f1c01e",
       "text": "GitHub @{p0} · {p1}",
       "identity": "GitHub",
@@ -68,7 +68,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
       "text": "SHA-256 {p0}",
       "identity": "SHA-256",
@@ -76,7 +76,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "4d9fccbf3cc45c359b23d8ae7d1b9f439666f4a0db38471fa19baa3b3a88350f",
       "text": "GitHub @{p0}",
       "identity": "GitHub",
@@ -84,7 +84,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "c46701fbec1318d7fce249ac24b8cbf1fb6a1b17225e75bd9e71020fcad2e0bd",
       "text": "CC BY 4.0",
       "identity": "CCBY4.0",
@@ -92,7 +92,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "6484387c84157b835541fb3bacbfa10e94af80454179857a6f102878aa38a6f9",
       "text": "SHA-256 {p0} · {p1} {p2}",
       "identity": "SHA-256",
@@ -100,7 +100,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
       "text": "SHA-256 {p0}",
       "identity": "SHA-256",
@@ -108,7 +108,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "54076fb63ebd91c292dcc8c6c82fd8ce8ff488f8a3b280a62800e0fc2caaa52f",
       "text": "{p0} · {p1} · v{p2}",
       "identity": "v",
@@ -116,7 +116,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "77f7a5b166e648ff3331afd5c8ece0b5c5b0c9746ffdeafc43b73da15cc16acc",
       "text": "CNY {p0} · {p1} {p2}%",
       "identity": "CNY",
@@ -124,7 +124,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "939b1883c2d839a9ac2b24d66278a1f7c3afec2bd8325ba45ee7383fc40857b9",
       "text": "{p0} · {p1}{p2}{p3} {p4} · {p5} B",
       "identity": "B",
@@ -132,7 +132,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/CommunitySection.tsx",
-      "contentHash": "424fc7fd1340284c301f8a2ef5d23e0a32fa9ab0bf4f9909156bf51ca939c491",
+      "contentHash": "4e86adcd8dab49ee45a4b98790549467c5db3256a96e456d8435ba56ddbf3f70",
       "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
       "text": "SHA-256 {p0}",
       "identity": "SHA-256",
@@ -156,7 +156,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/EditorSection.tsx",
-      "contentHash": "7a90c0ed92bc537dd4a6ebb38597b0ab41a92eaed7b5f1a2a8f85b9e2e044894",
+      "contentHash": "500959128bf9a432ef88c0dc7be59f169db9d76b6600a2024e2f4004addc286b",
       "literalHash": "be382b9358cbf2716e0fd71cc2a9e4fcdccbb6476be34186679c3e2f400fbc06",
       "text": " · H{p0}",
       "identity": "H",
@@ -164,7 +164,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/EditorSection.tsx",
-      "contentHash": "7a90c0ed92bc537dd4a6ebb38597b0ab41a92eaed7b5f1a2a8f85b9e2e044894",
+      "contentHash": "500959128bf9a432ef88c0dc7be59f169db9d76b6600a2024e2f4004addc286b",
       "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
       "text": "SHA-256 {p0}",
       "identity": "SHA-256",
@@ -172,7 +172,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/EditorSection.tsx",
-      "contentHash": "7a90c0ed92bc537dd4a6ebb38597b0ab41a92eaed7b5f1a2a8f85b9e2e044894",
+      "contentHash": "500959128bf9a432ef88c0dc7be59f169db9d76b6600a2024e2f4004addc286b",
       "literalHash": "89ec849884d6d4fac3c6d0f0aa42c741e1149eb3af9d03cbc7ab8bfd77cda4b7",
       "text": "{p0} · GitHub @{p1}",
       "identity": "GitHub",
@@ -180,7 +180,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/EditorSection.tsx",
-      "contentHash": "7a90c0ed92bc537dd4a6ebb38597b0ab41a92eaed7b5f1a2a8f85b9e2e044894",
+      "contentHash": "500959128bf9a432ef88c0dc7be59f169db9d76b6600a2024e2f4004addc286b",
       "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
       "text": "SHA-256 {p0}",
       "identity": "SHA-256",
@@ -188,7 +188,7 @@
     },
     {
       "file": "src/components/settings/mcp-approval/EvidenceSection.tsx",
-      "contentHash": "2756c7ad6e567f7dcd6b4e85dae9ceb64956685d5297994909c53b6673d12734",
+      "contentHash": "37a2629d3e20f31d9077ead140b0e98a031fce11938b53c6ac620d9c27e9b9e4",
       "literalHash": "bbd07c4fc02c99b97124febf42c7b63b5011c0df28d409fbb486b5a9d2e615ea",
       "text": "SHA-256",
       "identity": "SHA-256",
@@ -340,23 +340,23 @@
     },
     {
       "file": "src/components/settings/mcp-approval/Manuscript.tsx",
-      "contentHash": "babc5bff896de87c1bb8b247423f64c0f367d80279dcf36a53c08ca5da029a0d",
+      "contentHash": "33f43761dd6f4db481bd35e7fe20b0bb1a76c83845f010ff5bed2a69dc41786b",
       "literalHash": "bae2f7be6944a82dbb0251b18deabd4bd5c3f6b0f4c2a7b1b3e33bc6e474e67b",
       "text": "{p0} · {p1} B",
       "identity": "B",
-      "line": 194
+      "line": 196
     },
     {
       "file": "src/components/settings/mcp-approval/Manuscript.tsx",
-      "contentHash": "babc5bff896de87c1bb8b247423f64c0f367d80279dcf36a53c08ca5da029a0d",
+      "contentHash": "33f43761dd6f4db481bd35e7fe20b0bb1a76c83845f010ff5bed2a69dc41786b",
       "literalHash": "bae2f7be6944a82dbb0251b18deabd4bd5c3f6b0f4c2a7b1b3e33bc6e474e67b",
       "text": "{p0} · {p1} B",
       "identity": "B",
-      "line": 217
+      "line": 219
     },
     {
       "file": "src/components/settings/mcp-approval/Narrative.tsx",
-      "contentHash": "ba4c3eb2a4a91e0c08bac83c16b9e09e02dbfa72900b441c28b4e6461d4ad3d1",
+      "contentHash": "3faf320d7de0dbe058fbb93f3404d90a29e3bdbeb289e6c69582efe4e80a2c1b",
       "literalHash": "014750515dcafb445b98f4a813c18817ae1b55dd4eca03f3fea80581fbbb39d9",
       "text": "SHA-256 {p0}",
       "identity": "SHA-256",

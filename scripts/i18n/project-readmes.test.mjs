@@ -78,6 +78,22 @@ test('projects all connection instructions into the five generated READMEs from 
   for (const origin of chapter) assert.deepEqual(Object.keys(origin.translations), ['zh-CN', 'en', 'fr', 'de', 'it', 'es'])
   assert.equal(outputs.length, 5)
   const tokens = documentControls(md, source).code
+  /** @type {import('./translation-table.mjs').TranslationTable} */
+  const { rows } = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8'))
+  const buttons = [
+    '/source_8ae60b86979890e205d8a681', '/source_ad2a978460ec8dac901f7624',
+    '/source_2a7b7a35c04a09a428cec6d6', '/source_4741b7b83ec2f52307760dd1',
+    '/source_bbb52312e51a37d0f8ef4dfd',
+  ].map(key => {
+    const row = rows.find(item => item[0] === 'domain:project-source' && item[1] === key)
+    assert.ok(row, key)
+    return row
+  })
+  for (const [i, locale] of manifest.locales.entries()) {
+    const text = i === 0 ? source : outputs.find(output => output.path === 'README.' + locale + '.md')?.text
+    assert.ok(text, locale)
+    for (const button of buttons) assert.ok(text.includes('**' + button[i + 2] + '**'), locale + ' ' + button[1])
+  }
   for (const output of outputs) {
     assert.equal(output.text, readFileSync(new URL('../../' + output.path, import.meta.url), 'utf8'))
     assert.deepEqual(documentControls(md, output.text).code, tokens)
