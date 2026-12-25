@@ -1,5 +1,14 @@
 # 待合并开发记录与分支核对
 
+## 12月25日 · 本地改动和待合并的地图草稿
+
+从 `39e17ee5` 到 `a88c1336` 的主干变化见[更新日志](/updates/changelog)。以下内容尚未合入，未提交文件只记录核对时看到的范围。
+
+- **未推送**。`fix/android-novels-r1-20261224` 的 `fc881c9d` 调整小说正文空间和章节选择。`feat/luniang-3d-20261118` 的 `59ea9f23` 涉及书斋陪写、长短篇会谈及初稿审阅。
+- **草稿与本地后续**。[地图 #915](https://github.com/yuanbw2025/storyforge/pull/915) 仍为草稿。`feat/world-atlas-skill` 的山脊、聚落标记和河道布局另有本地提交，不能从这次 Gemini 连接修复推断这些改动已合入。
+- **整书解析**。`feat/text-parsing-whole-book-v11` 和 `codex/text-parsing-longform-import` 同在 `481db358`。章节候选、人物历史、物品与状态核对另有未提交改动。旧快照中的 Agnes 参数处理与导入分支重叠，只记一次。
+- **角色聊天**。`refactor/chat-content-development-plan-20261030` 的未推送提交更新了设计方案，角色聊天页与世界资源浏览还存在未提交改动。
+
 ## 12月23日 · 已合并的修复与本地开发
 
 从 `8dbb7394` 到 `9d273db2`，[#1169](https://github.com/yuanbw2025/storyforge/pull/1169)及后续语言、恢复与发行检查修正已合入。共享历史、等价补丁和仅合并提交不重复计为新功能。下列是本轮观察到的范围。

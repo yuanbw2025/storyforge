@@ -12,6 +12,12 @@ Open the writing assistant in the Long fiction workspace and first confirm the c
 
 The creative assistant is different from the [character chat product](/en/features/interactive/character-chat): the former helps authors with their current work, while the latter is for creating playable character-interaction works with separate saved games.
 
+## <span id="resume-a-task-in-its-original-conversation" class="project-doc-anchor" aria-hidden="true"></span>Resume a task in its original conversation {#在原会谈恢复中断的任务}
+
+1. Open the writing assistant in the original work and return to the interrupted conversation. Review pending candidates first. When you see the unfinished task notice, click “Resume from interruption” once and wait for the saved results to be checked.
+2. If you chose the wrong task, click “Stop” or switch conversations during the check. A late lookup will not start the old task. If the request has already gone out, check model activity and usage first.
+3. If the check fails, keep the error message and see whether the task is still resumable in the original conversation. Review existing candidates before sending the same instruction again.
+
 ## Generate a full book first draft from a single idea {#one-click-book}
 
 This entry point is located in **Standalone Long fiction Workbench → Agent → Forge Maiden Dialogue**. It sequentially prepares settings, characters, main and sub plots, volume outlines, chapter outlines, scene detailed outlines, main text, and inter-chapter handover memory; the generated content remains in the draft initially, and you decide whether to adopt it at the end. If you only want to review and proceed chapter by chapter, continue using the [Step-by-step Long fiction](/en/features/longform/) process.

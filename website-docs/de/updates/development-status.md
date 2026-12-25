@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="entwicklungsprotokoll-zur-ausstehenden-zusammenfuhrung-und-branch-abgleich" class="project-doc-anchor" aria-hidden="true"></span>Entwicklungsprotokoll zur ausstehenden Zusammenführung und Branch-Abgleich {#待合并开发记录与分支核对}
 
+## <span id="_25-dezember-·-lokale-anderungen-und-kartenentwurf" class="project-doc-anchor" aria-hidden="true"></span>25. Dezember · Lokale Änderungen und Kartenentwurf {#_12月25日-·-本地改动和待合并的地图草稿}
+
+Das [Änderungsprotokoll](/de/updates/changelog) beschreibt den Hauptzweig von `39e17ee5` bis `a88c1336`. Die folgenden Arbeiten sind noch nicht integriert. Bei nicht eingecheckten Dateien ist nur der beobachtete Umfang angegeben.
+
+- **Noch nicht gepusht.** `fc881c9d` auf `fix/android-novels-r1-20261224` passt den Platz für das Manuskript und die Kapitelauswahl an. `59ea9f23` auf `feat/luniang-3d-20261118` betrifft die Schreibbegleitung im Arbeitszimmer, Gespräche für Romane und Kurzgeschichten sowie die Entwurfsprüfung.
+- **Entwurf und lokale Folgearbeiten.** Der [Karten-PR #915](https://github.com/yuanbw2025/storyforge/pull/915) bleibt ein Entwurf. Gebirgskämme, Siedlungssymbole und Flussverläufe liegen als separate lokale Commits auf `feat/world-atlas-skill` vor. Die Gemini-Verbindungskorrektur enthält sie nicht.
+- **Buchanalyse.** `feat/text-parsing-whole-book-v11` und `codex/text-parsing-longform-import` stehen beide auf `481db358`. Kapitelvorschläge, Figurenhistorie, Inventar und Zustandsprüfungen enthalten weitere nicht eingecheckte Änderungen. Die Agnes-Parameter im alten Schnappschuss überschneiden sich mit dem Importzweig und zählen nur einmal.
+- **Figurenchat.** Noch nicht gepushte Commits auf `refactor/chat-content-development-plan-20261030` ändern das Konzept. Die Chatseite und der Browser für Weltressourcen enthalten nicht eingecheckte Änderungen.
+
 ## <span id="_23-dezember-·-integrierte-korrekturen-und-lokale-arbeiten" class="project-doc-anchor" aria-hidden="true"></span>23. Dezember · Integrierte Korrekturen und lokale Arbeiten {#_12月23日-·-已合并的修复与本地开发}
 
 Zwischen `8dbb7394` und `9d273db2` wurden [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) und weitere Sprach-, Wiederherstellungs- und Paketprüfungen integriert. Gemeinsame Historie, gleichwertige Patches und reine Zusammenführungen zählen nicht als neue Funktionen. Folgende Arbeiten wurden beobachtet.

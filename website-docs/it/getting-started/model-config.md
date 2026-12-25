@@ -13,6 +13,21 @@
 
 Quando scegli un fornitore, verifica che il tuo account possa usare il modello suggerito, ad esempio `glm-4.7-flash` per GLM. Le configurazioni salvate restano invariate. Il passaggio di MiniMax a `https://api.minimax.cn/v1` non copia la chiave tra siti. Controlla l’indirizzo prima di inserirla. La prova adatta i parametri di ragionamento al servizio e al modello. Per gli errori 401 o 403 verifica prima chiave e permessi. Dopo la prova usa una frase non privata nell’attività prevista e verifica il testo ricevuto prima di lavorare su una bozza lunga.
 
+## <span id="quale-modello-ha-verificato-il-test-di-connessione" class="project-doc-anchor" aria-hidden="true"></span>Quale modello ha verificato il test di connessione? {#切换模型后-怎样确认测的是哪一个}
+
+1. Nelle impostazioni generali apri «Configurazione dei modelli IA». Controlla fornitore, URL di base e modello, quindi verifica la connessione. Se passi da A a B durante il test, una risposta tardiva di A non compare sotto B. Ripeti il test anche se torni ad A.
+2. Se cambi solo modello puoi riutilizzare l’elenco del servizio. L’elenco ufficiale di Gemini mostra `models/gemini-…` come `gemini-…`. Seleziona il modello desiderato. I profili esistenti e i servizi personalizzati conservano gli ID salvati.
+
+## <span id="opencode-go-segnala-un-id-di-sessione-mancante" class="project-doc-anchor" aria-hidden="true"></span>OpenCode Go segnala un ID di sessione mancante {#opencode-go-提示缺少会话标识}
+
+1. Scegli **OpenCode Go** come fornitore di testo e verifica l’indirizzo del servizio Go e il modello. StoryForge aggiunge automaticamente alle richieste di chat Go supportate un ID di sessione distinto per ogni conversazione. Non inserirlo nella chiave API o nel prompt.
+2. Se il test restituisce `missing x-opencode-session`, controlla la versione di StoryForge. Se usi un proxy, verifica che inoltri l’intestazione `x-opencode-session` e ripeti il test. Questo messaggio da solo non indica che la chiave sia scaduta.
+
+## <span id="risposte-interrotte-e-indicizzazione-in-gruppi" class="project-doc-anchor" aria-hidden="true"></span>Risposte interrotte e indicizzazione in gruppi {#流式输出中断或索引分批处理}
+
+- **Compare solo parte del testo.** Conserva il frammento e controlla errore, motivo di fine e consumo della richiesta nell’attività del modello. Un successivo `[DONE]` non annulla un errore nel flusso. Se l’esito è sconosciuto o la quota è esaurita, consulta i dati del fornitore per evitare un doppio addebito.
+- **L’indicizzazione mostra più richieste.** Con la connessione ufficiale DashScope, `text-embedding-v3` e `text-embedding-v4` elaborano al massimo 10 segmenti in attesa per gruppo. Per esempio, 23 segmenti si dividono in 10, 10 e 3. Controlla i gruppi completati e gli errori prima di proseguire.
+
 ## <span id="seguire-gli-avvisi-ufficiali-su-modelli-e-chiavi-embedding" class="project-doc-anchor" aria-hidden="true"></span>Seguire gli avvisi ufficiali su modelli e chiavi embedding {#按官方提醒更换模型或向量密钥}
 
 Per una connessione OpenAI ufficiale, verifica l’ID esatto e l’avviso nelle impostazioni. OpenAI prevede di disattivare `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` e gli snapshot elencati il 2027-01-14; controlla ogni ID nella [tabella ufficiale](https://developers.openai.com/api/docs/deprecations). Gli avvisi in impostazioni e MCP non cambiano modello predefinito, chiavi o preset. Un servizio personalizzato dal nome simile non viene considerato automaticamente coinvolto.

@@ -12,6 +12,12 @@
 
 Der Kreativassistent unterscheidet sich vom [Figurenchat-Produkt](/de/features/interactive/character-chat): Er unterstützt Autoren bei ihrem aktuellen Werk, während sich mit dem Figurenchat-Produkt spielbare Werke mit Figureninteraktionen und separaten Spielständen erstellen lassen.
 
+## <span id="eine-aufgabe-im-ursprunglichen-gesprach-fortsetzen" class="project-doc-anchor" aria-hidden="true"></span>Eine Aufgabe im ursprünglichen Gespräch fortsetzen {#在原会谈恢复中断的任务}
+
+1. Öffne den Schreibassistenten im ursprünglichen Werk und kehre zum unterbrochenen Gespräch zurück. Prüfe zuerst offene Vorschläge. Klicke beim Hinweis auf eine unfertige Aufgabe einmal auf „An der Unterbrechung fortsetzen“ und warte, bis die gespeicherten Ergebnisse geprüft sind.
+2. Bei einer falschen Auswahl klicke während der Prüfung auf „Stoppen“ oder wechsle das Gespräch. Eine verspätete Antwort startet die alte Aufgabe dann nicht mehr. Wurde die Anfrage schon gesendet, prüfe zuerst Modellaktivität und Verbrauch.
+3. Schlägt die Prüfung fehl, bewahre die Fehlermeldung auf und sieh im ursprünglichen Gespräch nach, ob die Aufgabe noch fortgesetzt werden kann. Prüfe vorhandene Vorschläge, bevor du dieselbe Anweisung erneut sendest.
+
 ## Erstelle einen vollständigen Rohentwurf eines Buches aus einer einzigen Idee {#one-click-book}
 
 Dieser Einstiegspunkt befindet sich in **Standalone Lange-Erzählungs-Arbeitsplatz → Agent → Forge Maiden Dialog**. Er bereitet sequenziell Einstellungen, Charaktere, Haupt- und Nebenplots, Bandpläne, Kapitelpläne, detaillierte Szenenpläne, Haupttext und Gedächtnis des Kapitelübergangs vor; der generierte Inhalt bleibt zunächst im Entwurf, und Sie entscheiden am Ende, ob er übernommen wird. Wenn Sie nur Kapitel für Kapitel überprüfen und fortfahren möchten, verwenden Sie weiterhin den Prozess [Schritt-für-Schritt Lange Erzählung](/de/features/longform/).

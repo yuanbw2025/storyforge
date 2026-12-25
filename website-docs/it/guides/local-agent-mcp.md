@@ -107,6 +107,8 @@ La configurazione stdio locale serve per le connessioni sullo stesso computer. S
 2. Se c’è un allegato, chiedi all’agente di leggerne la parte finale con `storyforge_attachment_read`. Una risposta vuota può essere priva di allegato. Un allegato troncato non può essere usato come `previousAttachmentId` del passaggio successivo.
 3. In StoryForge controlla l’attività del modello e il consumo della richiesta. Per riprovare, riduci la portata del passaggio e conferma la nuova esecuzione. Dopo aver ricevuto la ricevuta `completed`, prosegui solo se `nextStepId` ha un valore.
 
+Anche dopo un cambio di lingua, il messaggio `Check native model activity before requesting another experiment.` resta in inglese nella ricevuta iniziale e alla rilettura. Controlla prima l’attività del modello. Confronta il valore `operationId` nelle due ricevute per verificare che si tratti della stessa operazione. Non ripeterla solo per la lingua del messaggio.
+
 ## <span id="riprendere-l-operazione-originale-dopo-un-errore" class="project-doc-anchor" aria-hidden="true"></span>Riprendere l’operazione originale dopo un errore {#失败时按原操作恢复}
 
 | Problema | Passo successivo |

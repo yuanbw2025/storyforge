@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="notes-de-developpement-en-attente-de-fusion-et-verification-des-branches" class="project-doc-anchor" aria-hidden="true"></span>Notes de développement en attente de fusion et vérification des branches {#待合并开发记录与分支核对}
 
+## <span id="_25-decembre-·-travaux-locaux-et-proposition-de-carte-en-attente" class="project-doc-anchor" aria-hidden="true"></span>25 décembre · Travaux locaux et proposition de carte en attente {#_12月25日-·-本地改动和待合并的地图草稿}
+
+Le [journal des modifications](/fr/updates/changelog) couvre la branche principale de `39e17ee5` à `a88c1336`. Les travaux suivants ne sont pas fusionnés. Pour les fichiers non validés, seul le périmètre observé est indiqué.
+
+- **Non poussé.** `fc881c9d` sur `fix/android-novels-r1-20261224` ajuste l’espace du manuscrit et la sélection du chapitre. `59ea9f23` sur `feat/luniang-3d-20261118` concerne l’accompagnement dans le bureau, les conversations pour romans et nouvelles et la révision des brouillons.
+- **Brouillon et suite locale.** La [proposition de carte #915](https://github.com/yuanbw2025/storyforge/pull/915) reste en brouillon. Le relief, les marqueurs des localités et le tracé des rivières ont des commits locaux distincts sur `feat/world-atlas-skill`. Le correctif de connexion Gemini ne les inclut pas.
+- **Analyse du livre entier.** `feat/text-parsing-whole-book-v11` et `codex/text-parsing-longform-import` partagent `481db358`. Les propositions de chapitres, l’historique des personnages, l’inventaire et le contrôle des états ont aussi des modifications non validées. Les paramètres Agnes de l’ancien instantané recoupent la branche d’import et ne sont comptés qu’une fois.
+- **Discussion avec les personnages.** Les commits non poussés de `refactor/chat-content-development-plan-20261030` actualisent la conception. La page de discussion et l’explorateur des ressources du monde comportent des modifications non validées.
+
 ## <span id="_23-decembre-·-correctifs-integres-et-travaux-locaux" class="project-doc-anchor" aria-hidden="true"></span>23 décembre · Correctifs intégrés et travaux locaux {#_12月23日-·-已合并的修复与本地开发}
 
 Entre `8dbb7394` et `9d273db2`, [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) et les corrections de langue, reprise et vérification de version ont été intégrées. Les historiques communs, correctifs équivalents et fusions seules ne sont pas comptés comme des nouveautés. Travaux observés ci-dessous.

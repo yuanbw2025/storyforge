@@ -13,6 +13,21 @@
 
 Al elegir un proveedor, comprueba que tu cuenta admita el modelo sugerido, por ejemplo `glm-4.7-flash` para GLM. Los preajustes guardados conservan sus valores. Al cambiar MiniMax a `https://api.minimax.cn/v1` no se copia la clave entre sitios. Comprueba la dirección antes de introducirla. La prueba ajusta los parámetros de razonamiento al servicio y al modelo. Si aparece un error 401 o 403, revisa la clave y los permisos. Tras la prueba, usa una frase sin datos privados en la tarea prevista y comprueba que devuelve texto antes de procesar un borrador largo.
 
+## <span id="¿que-modelo-se-ha-probado" class="project-doc-anchor" aria-hidden="true"></span>¿Qué modelo se ha probado? {#切换模型后-怎样确认测的是哪一个}
+
+1. En los ajustes generales abre «Configuración de modelos de IA». Comprueba el proveedor, la URL base y el modelo antes de probar la conexión. Si cambias de A a B durante la prueba, un resultado tardío de A no aparecerá en B. Repite la prueba aunque vuelvas a A.
+2. Si solo cambias de modelo, puedes seguir usando la lista del servicio. La lista oficial de Gemini muestra `models/gemini-…` como `gemini-…`. Selecciona el modelo que quieras. Los ajustes anteriores y los servicios personalizados conservan los identificadores guardados.
+
+## <span id="opencode-go-indica-que-falta-el-id-de-sesion" class="project-doc-anchor" aria-hidden="true"></span>OpenCode Go indica que falta el ID de sesión {#opencode-go-提示缺少会话标识}
+
+1. Elige **OpenCode Go** como proveedor de texto y comprueba la dirección del servicio Go y el modelo. StoryForge añade automáticamente un ID de sesión distinto para cada conversación en las solicitudes de chat de Go compatibles. No lo incluyas en la clave de API ni en la instrucción.
+2. Si la prueba devuelve `missing x-opencode-session`, revisa la versión de StoryForge. Si usas un proxy, comprueba que reenvíe la cabecera `x-opencode-session` y repite la prueba. El mensaje por sí solo no indica que la clave haya caducado.
+
+## <span id="respuestas-interrumpidas-e-indexacion-por-lotes" class="project-doc-anchor" aria-hidden="true"></span>Respuestas interrumpidas e indexación por lotes {#流式输出中断或索引分批处理}
+
+- **Solo aparece parte del texto.** Conserva el fragmento y consulta el error, el motivo de finalización y el consumo de la solicitud en la actividad del modelo. Un `[DONE]` posterior no anula un error del flujo. Si se desconoce el resultado o se ha agotado la cuota, revisa los registros del proveedor para evitar un doble cobro.
+- **La indexación muestra varias solicitudes.** Con la conexión oficial de DashScope, `text-embedding-v3` y `text-embedding-v4` procesan hasta 10 fragmentos pendientes por lote. Por ejemplo, 23 se dividen en 10, 10 y 3. Revisa los lotes completados y los errores antes de continuar.
+
 ## <span id="seguir-los-avisos-oficiales-de-modelos-y-claves-de-embeddings" class="project-doc-anchor" aria-hidden="true"></span>Seguir los avisos oficiales de modelos y claves de embeddings {#按官方提醒更换模型或向量密钥}
 
 En una conexión oficial de OpenAI, revisa el ID exacto y el aviso en la configuración. OpenAI prevé retirar `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` y los snapshots indicados el 2027-01-14; comprueba cada ID en la [tabla oficial](https://developers.openai.com/api/docs/deprecations). Los avisos de configuración y MCP no cambian modelo por defecto, claves ni ajustes guardados. Un servicio propio con nombre similar no se considera afectado automáticamente.

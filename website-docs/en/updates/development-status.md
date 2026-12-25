@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="development-log-pending-merge-and-branch-verification" class="project-doc-anchor" aria-hidden="true"></span>Development log pending merge and branch verification {#待合并开发记录与分支核对}
 
+## <span id="december-25-·-local-work-and-the-draft-map-pr" class="project-doc-anchor" aria-hidden="true"></span>December 25 · Local work and the draft map PR {#_12月25日-·-本地改动和待合并的地图草稿}
+
+See the [changelog](/en/updates/changelog) for main from `39e17ee5` to `a88c1336`. The work below remains unmerged. Uncommitted files indicate only the areas observed during review.
+
+- **Unpushed.** `fc881c9d` on `fix/android-novels-r1-20261224` adjusts manuscript space and chapter selection. `59ea9f23` on `feat/luniang-3d-20261118` covers study companion writing, long and short fiction conversations and draft review.
+- **Draft and local follow-up.** [Map PR #915](https://github.com/yuanbw2025/storyforge/pull/915) remains a draft. Ridge rendering, settlement markers and river layout have separate local commits on `feat/world-atlas-skill`. The Gemini connection fix does not include them.
+- **Whole-book parsing.** `feat/text-parsing-whole-book-v11` and `codex/text-parsing-longform-import` share `481db358`. Chapter candidates, character history, inventory and state checks have additional uncommitted changes. The older snapshot’s Agnes parameter handling overlaps the import branch and is counted once.
+- **Character chat.** Unpushed commits on `refactor/chat-content-development-plan-20261030` update the design. The chat page and world resource browser have uncommitted changes.
+
 ## <span id="_23-december-·-merged-fixes-and-local-work" class="project-doc-anchor" aria-hidden="true"></span>23 December · Merged fixes and local work {#_12月23日-·-已合并的修复与本地开发}
 
 Between `8dbb7394` and `9d273db2`, [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) and follow-up language, recovery and release checks merged. Shared history, equivalent patches and merge-only commits do not add new features. The following describes observed work.

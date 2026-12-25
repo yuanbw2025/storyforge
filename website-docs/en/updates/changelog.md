@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2026-12-25-·-connection-tests-map-redrawing-and-task-recovery" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Connection tests, map redrawing and task recovery {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
+
+- [Model settings](/en/getting-started/model-config) clear previous test results when you switch services or models. OpenCode Go sends a session ID per conversation and suggests checking proxy forwarding if it is missing (#1208, #1210, #1218).
+- **Responses and retrieval.** Fixed Gemini model prefixes, stream framing and error detection. Streaming retries are limited to explicit throttling or qualifying temporary outages. DashScope v3 and v4 embedding requests index up to 10 items per batch (#1216).
+- [Map reference images](/en/features/longform/worlds-maps) use the selected direct or proxy connection for native Gemini redrawing. Compare the result with the original before applying the base map (#1217).
+- [Writing assistant](/en/guides/assistant) stops an old task from starting if you stop or switch conversations during the recovery check. The [local agent guide](/en/guides/local-agent-mcp) explains how to check truncation receipts in all six interface languages (#1222, #1223).
+- [Text adventure](/en/guides/text-adventure-first-game) now reports each package result once. Check the exported community package in your downloads before sharing (#1226).
+
 ## <span id="_2026-12-23-·-model-connections-startup-recovery-and-multilingual-receipts" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Model connections, startup recovery and multilingual receipts {#_2026-12-23-·-模型连接、启动恢复与多语言回执}
 
 - [Model settings](/en/getting-started/model-config) update presets and reasoning model tests. GLM chat can switch to the local proxy and back on supported setups. See the screenshot (#1201, #1203).

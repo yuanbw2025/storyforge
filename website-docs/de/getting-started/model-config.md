@@ -13,6 +13,21 @@
 
 Prüfen Sie bei der Anbieterwahl, ob Ihr Konto das vorgeschlagene Modell nutzen kann, etwa `glm-4.7-flash` bei GLM. Gespeicherte Vorlagen bleiben erhalten. Beim Wechsel zu `https://api.minimax.cn/v1` für MiniMax wird kein Schlüssel zwischen Websites kopiert. Prüfen Sie die Adresse vor der Eingabe. Der Verbindungstest passt Denkparameter an Dienst und Modell an. Prüfen Sie bei 401 oder 403 zuerst Schlüssel und Berechtigungen. Probieren Sie nach erfolgreichem Test einen unverfänglichen Satz in der Zielaufgabe aus und prüfen Sie die Textausgabe vor der Arbeit am langen Manuskript.
 
+## <span id="fur-welches-modell-gilt-der-verbindungstest" class="project-doc-anchor" aria-hidden="true"></span>Für welches Modell gilt der Verbindungstest? {#切换模型后-怎样确认测的是哪一个}
+
+1. Öffne in den allgemeinen Einstellungen die „Konfiguration der KI-Modelle“. Prüfe Anbieter, Basis-URL und Modell und teste die Verbindung. Wechselst du während des Tests von A zu B, erscheint ein verspätetes Ergebnis für A nicht bei B. Teste auch nach dem Wechsel zurück zu A erneut.
+2. Wenn du nur das Modell wechselst, kannst du die Liste des Dienstes weiterverwenden. Die offizielle Gemini-Liste zeigt `models/gemini-…` als `gemini-…` an. Wähle das gewünschte Modell. Vorhandene Voreinstellungen und eigene Dienste behalten ihre gespeicherten IDs.
+
+## <span id="opencode-go-meldet-eine-fehlende-sitzungs-id" class="project-doc-anchor" aria-hidden="true"></span>OpenCode Go meldet eine fehlende Sitzungs-ID {#opencode-go-提示缺少会话标识}
+
+1. Wähle **OpenCode Go** als Textanbieter und prüfe die Go-Adresse und das Modell. StoryForge fügt unterstützten Go-Chatanfragen automatisch eine eigene Sitzungs-ID je Gespräch hinzu. Trage sie weder im API-Schlüssel noch im Prompt ein.
+2. Meldet der Test `missing x-opencode-session`, prüfe deine StoryForge-Version. Falls du einen Proxy nutzt, prüfe, ob er den Header `x-opencode-session` weiterleitet. Teste dann erneut. Die Meldung allein sagt nichts über den Ablauf des Schlüssels aus.
+
+## <span id="abgebrochene-antworten-und-indexierung-in-gruppen" class="project-doc-anchor" aria-hidden="true"></span>Abgebrochene Antworten und Indexierung in Gruppen {#流式输出中断或索引分批处理}
+
+- **Nur ein Teil des Textes erscheint.** Behalte das Fragment und prüfe Fehler, Abschlussgrund und Verbrauch der Anfrage in der Modellaktivität. Ein späteres `[DONE]` hebt einen Fehler im Stream nicht auf. Ist das Ergebnis unbekannt oder das Kontingent erschöpft, prüfe die Daten beim Anbieter, um doppelte Kosten zu vermeiden.
+- **Die Indexierung zeigt mehrere Anfragen.** Über die offizielle DashScope-Verbindung verarbeiten `text-embedding-v3` und `text-embedding-v4` bis zu 10 ausstehende Abschnitte je Gruppe. Bei 23 Abschnitten sind das 10, 10 und 3. Prüfe abgeschlossene Gruppen und Fehler, bevor du fortfährst.
+
 ## <span id="offizielle-hinweise-zu-modellen-und-embedding-schlusseln-beachten" class="project-doc-anchor" aria-hidden="true"></span>Offizielle Hinweise zu Modellen und Embedding-Schlüsseln beachten {#按官方提醒更换模型或向量密钥}
 
 Prüfen Sie bei einer offiziellen OpenAI-Verbindung die genaue Modell-ID und den Abschalthinweis in den Einstellungen. OpenAI plant die Abschaltung von `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` und den aufgeführten Snapshots zum 2027-01-14; prüfen Sie jede ID in der [offiziellen Tabelle](https://developers.openai.com/api/docs/deprecations). Hinweise in Einstellungen und MCP ändern weder Standardmodell noch Schlüssel oder gespeicherte Vorgaben. Gleichnamige eigene Dienste gelten dadurch nicht als betroffen.
