@@ -1,5 +1,5 @@
 /* global self, fetch, URL */
-// Only the isolated history fixture registers this worker. Routing disables
+// Only isolated test fixtures register this worker. Routing disables
 // Chromium's HTTP cache, otherwise reloading re-fetches the frozen Vite graph
 // for each recovery. Never cache locale data, model calls, HTML or app state.
 const modules = new Map()

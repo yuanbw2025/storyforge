@@ -78,6 +78,9 @@ for (const entry of snapshotEntries) {
     },
   })
 }
+// The navigation fixture needs a script at the base path to control its
+// reloads. Only expose it inside this disposable Vite snapshot.
+await cp(join(snapshotRoot, 'tests/helpers/history-fixture-modules.js'), join(snapshotRoot, 'frozen-fixture-modules.js'))
 await symlink(join(workspaceRoot, 'node_modules'), join(snapshotRoot, 'node_modules'), 'dir')
 
 const viteEntry = join(workspaceRoot, 'node_modules', 'vite', 'bin', 'vite.js')
