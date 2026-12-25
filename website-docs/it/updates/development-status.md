@@ -3,6 +3,8 @@
 
 ## <span id="_25-dicembre-·-modifiche-locali-e-proposta-in-bozza-per-la-mappa" class="project-doc-anchor" aria-hidden="true"></span>25 dicembre · Modifiche locali e proposta in bozza per la mappa {#_12月25日-·-本地改动和待合并的地图草稿}
 
+[La città IA #1232](https://github.com/yuanbw2025/storyforge/pull/1232) è stata integrata in `4cbe4080`. Le modifiche senza commit in `feat/text-parsing-whole-book-v11` riguardano l’importazione di libri interi e le autorizzazioni MCP, quelle in `fix/i18n-mcp-source-review-20261225` l’interfaccia di autorizzazione. Si registra solo l’ambito osservato.
+
 Il [registro delle modifiche](/it/updates/changelog) copre il ramo principale da `39e17ee5` ad `a88c1336`. I lavori seguenti non sono stati integrati. Per i file senza commit si riporta solo l’ambito osservato.
 
 - **Commit non inviati.** `fc881c9d` su `fix/android-novels-r1-20261224` modifica lo spazio del manoscritto e la selezione dei capitoli. `59ea9f23` su `feat/luniang-3d-20261118` riguarda la scrittura assistita nello studio, le conversazioni per romanzi e racconti e la revisione delle bozze.

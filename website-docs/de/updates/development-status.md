@@ -3,6 +3,8 @@
 
 ## <span id="_25-dezember-·-lokale-anderungen-und-kartenentwurf" class="project-doc-anchor" aria-hidden="true"></span>25. Dezember · Lokale Änderungen und Kartenentwurf {#_12月25日-·-本地改动和待合并的地图草稿}
 
+[Die KI-Stadt #1232](https://github.com/yuanbw2025/storyforge/pull/1232) wurde integriert mit `4cbe4080`. Nicht eingecheckte Dateien auf `feat/text-parsing-whole-book-v11` betreffen Buchimport und MCP-Freigaben, auf `fix/i18n-mcp-source-review-20261225` die Freigabeansicht. Erfasst ist nur der beobachtete Umfang.
+
 Das [Änderungsprotokoll](/de/updates/changelog) beschreibt den Hauptzweig von `39e17ee5` bis `a88c1336`. Die folgenden Arbeiten sind noch nicht integriert. Bei nicht eingecheckten Dateien ist nur der beobachtete Umfang angegeben.
 
 - **Noch nicht gepusht.** `fc881c9d` auf `fix/android-novels-r1-20261224` passt den Platz für das Manuskript und die Kapitelauswahl an. `59ea9f23` auf `feat/luniang-3d-20261118` betrifft die Schreibbegleitung im Arbeitszimmer, Gespräche für Romane und Kurzgeschichten sowie die Entwurfsprüfung.

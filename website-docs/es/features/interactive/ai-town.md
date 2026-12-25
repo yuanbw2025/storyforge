@@ -1,7 +1,7 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-12-02
+lastVerified: 2026-12-25
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span><span id="epilogo-el-pueblo-de-ia" class="project-doc-anchor" aria-hidden="true"></span>Epílogo: el pueblo de IA {#后日谈-ai-小镇}
@@ -18,6 +18,14 @@ Primero, formula el «objetivo vital» como un cambio observable. Por ejemplo, �
 
 Cambiar la dirección de producción no modifica automáticamente las versiones publicadas ni las partidas guardadas. Los cambios en el ámbito privado del pueblo tampoco se convierten automáticamente en hechos compartidos del mundo. Si necesitas modificar el mundo, vuelve al motor del mundo para hacerlo por separado y vuelve a sellarlo.
 
+
+## <span id="guardar-las-fuentes-de-la-ciudad-tras-elegir-la-version-del-mundo" class="project-doc-anchor" aria-hidden="true"></span>Guardar las fuentes de la ciudad tras elegir la versión del mundo {#选好世界版本后-怎样保存小镇要用的资料}
+
+1. Abre el borrador de la ciudad y entra en «Motor de mundos». Comprueba el nombre y la versión del mundo, luego pulsa «Elegir esta versión». Cuando aparezca «Versión del mundo seleccionada», revisa las fuentes que hay debajo. Volver a elegir una versión borra el alcance guardado.
+2. Elige el punto de partida de la historia antes de marcar las fuentes. Si lo cambias, se cargará su selección predeterminada. Para una ciudad que se reconstruye tras una inundación, comprueba que estén marcados el relato de la inundación, los habitantes afectados y los lugares dañados.
+3. Pulsa «Guardar el alcance de la salida» y espera a ver «Alcance de los datos guardado». Abre de nuevo el borrador para verificar la versión, el punto de partida y las casillas. Solo cambia el borrador de la ciudad. El mundo sellado permanece intacto y la producción se inicia por separado.
+
+**Si no aparecen las casillas**, conserva los cambios sin guardar y comprueba la obra y la versión del mundo. Si cambió el plan, descarga el archivo de comparación y revisa la versión guardada antes de decidir qué conservar. Evita volver a elegir una versión solo para actualizar la lista.
 
 ## <span id="build-and-observe-a-town-life-cycle" class="project-doc-anchor" aria-hidden="true"></span><span id="crea-y-observa-un-ciclo-de-la-vida-en-un-pueblo" class="project-doc-anchor" aria-hidden="true"></span>Crea y observa un ciclo de la vida en un pueblo {#制作并观察一次小镇生活循环}
 

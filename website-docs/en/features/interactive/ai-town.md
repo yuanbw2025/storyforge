@@ -1,7 +1,7 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-12-02
+lastVerified: 2026-12-25
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span>Epilogue AI Town {#后日谈-ai-小镇}
@@ -18,6 +18,14 @@ First, phrase the “life goal” as an observable change. For example, “rebui
 
 Changing the production direction does not automatically change published versions or saves. Changes in the town’s private domain do not automatically become shared world facts either. If you need to modify the world, return to the world engine to make the changes separately and seal the world again.
 
+
+## <span id="save-the-sources-your-town-needs-after-choosing-a-world-version" class="project-doc-anchor" aria-hidden="true"></span>Save the sources your town needs after choosing a world version {#选好世界版本后-怎样保存小镇要用的资料}
+
+1. Open the town draft and go to “World Engine”. Check the world name and version, then click “Choose this version”. After “World version selected” appears, review the sources below. Selecting a world version again clears the previously saved scope.
+2. Choose the story starting point before selecting sources. Changing it reloads its defaults. For a town rebuilding after a flood, check that the flood story, the residents involved and the damaged locations are all selected.
+3. Click “Save exit scope” and wait for “Data scope saved”. Reopen the draft to verify the version, starting point and checkboxes. Saving changes only the town draft. The sealed world stays intact and you start production separately.
+
+**If the checkboxes are missing**, keep your unsaved changes and check the current work and world version. If the plan has changed, download the comparison file and review the saved version before deciding what to keep. Avoid reselecting a version just to refresh the list.
 
 ## <span id="build-and-observe-a-town-life-cycle" class="project-doc-anchor" aria-hidden="true"></span><span id="create-and-observe-one-cycle-of-small-town-life" class="project-doc-anchor" aria-hidden="true"></span>Create and observe one cycle of small-town life {#制作并观察一次小镇生活循环}
 

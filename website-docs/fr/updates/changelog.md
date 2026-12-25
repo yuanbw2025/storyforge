@@ -3,6 +3,8 @@
 
 ## <span id="_2026-12-25-·-tests-de-connexion-cartes-et-reprise-des-taches" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Tests de connexion, cartes et reprise des tâches {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
 
+[La ville IA](/fr/features/interactive/ai-town) conserve les cases des ressources même si la confirmation de la version du monde arrive tard (#1232). Choisissez le point de départ, cochez les personnages et les lieux, enregistrez et rouvrez le brouillon pour vérifier. Notez le périmètre initial avant de resélectionner une version du monde.
+
 - La [configuration des modèles](/fr/getting-started/model-config) efface le résultat du test précédent quand vous changez de service ou de modèle. OpenCode Go envoie un identifiant par conversation et invite à vérifier le proxy si cet identifiant manque (#1208, #1210, #1218).
 - **Réponses et recherche.** Correction des préfixes Gemini, du découpage du flux et de la détection des erreurs. Les nouvelles tentatives sont limitées aux restrictions de débit explicites et à certaines indisponibilités temporaires. L’indexation avec les modèles vectoriels DashScope v3 et v4 traite au plus 10 éléments par lot (#1216).
 - Les [images de référence des cartes](/fr/features/longform/worlds-maps) passent par la connexion directe ou le proxy choisi pour le dessin avec l’interface native de Gemini. Comparez le résultat à l’original avant d’appliquer le fond de carte (#1217).

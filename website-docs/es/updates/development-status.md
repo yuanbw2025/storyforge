@@ -3,6 +3,8 @@
 
 ## <span id="_25-de-diciembre-·-cambios-locales-y-propuesta-de-mapa-en-borrador" class="project-doc-anchor" aria-hidden="true"></span>25 de diciembre · Cambios locales y propuesta de mapa en borrador {#_12月25日-·-本地改动和待合并的地图草稿}
 
+[La ciudad IA #1232](https://github.com/yuanbw2025/storyforge/pull/1232) se integró en `4cbe4080`. Los cambios sin confirmar de `feat/text-parsing-whole-book-v11` afectan a la importación de libros completos y la autorización MCP, y los de `fix/i18n-mcp-source-review-20261225` a la interfaz de autorización. Solo se registra el alcance observado.
+
 El [registro de cambios](/es/updates/changelog) cubre la rama principal desde `39e17ee5` hasta `a88c1336`. Los trabajos siguientes aún no se han integrado. Para los archivos sin confirmar solo se indica el alcance observado.
 
 - **Sin enviar.** `fc881c9d` en `fix/android-novels-r1-20261224` ajusta el espacio del manuscrito y la selección de capítulos. `59ea9f23` en `feat/luniang-3d-20261118` abarca la escritura acompañada en el estudio, las conversaciones para novelas y relatos y la revisión de borradores.
