@@ -107,6 +107,8 @@ Local stdio configuration is for the same computer. A pairing form needs an alre
 2. If there is an attachment, ask the agent to read the ending with `storyforge_attachment_read`. An empty response may have no attachment. A truncated attachment cannot serve as the next step’s `previousAttachmentId`.
 3. Check the model activity and usage for this request in StoryForge. If a retry is needed, narrow the scope of the step and confirm the new run. After receiving a `completed` receipt, continue only if it includes a `nextStepId` value.
 
+The message `Check native model activity before requesting another experiment.` stays in English in the original receipt and on replay, even if you change the interface language. Check model activity first. Compare the `operationId` in both receipts to confirm the same operation. There is no need to rerun it just because the language stayed the same.
+
 ## <span id="recover-the-original-operation" class="project-doc-anchor" aria-hidden="true"></span>Recover the original operation {#失败时按原操作恢复}
 
 | Symptom | Next step |

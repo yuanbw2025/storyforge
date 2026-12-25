@@ -13,6 +13,21 @@
 
 En choisissant un fournisseur, vérifiez que votre compte autorise le modèle proposé, par exemple `glm-4.7-flash` pour GLM. Les préréglages enregistrés restent inchangés. Le passage à `https://api.minimax.cn/v1` pour MiniMax ne copie pas la clé entre sites. Vérifiez l’adresse avant de saisir la clé. Le test adapte les paramètres de raisonnement au service et au modèle. En cas de code 401 ou 403, vérifiez la clé et les droits. Après un test réussi, essayez une phrase non confidentielle dans la tâche prévue et vérifiez le texte obtenu avant de traiter un long manuscrit.
 
+## <span id="quel-modele-le-test-de-connexion-a-t-il-verifie" class="project-doc-anchor" aria-hidden="true"></span>Quel modèle le test de connexion a-t-il vérifié ? {#切换模型后-怎样确认测的是哪一个}
+
+1. Dans les paramètres généraux, ouvrez « Configuration des modèles d’IA ». Vérifiez le fournisseur, l’URL de base et le modèle, puis testez la connexion. Si vous passez de A à B pendant le test, le résultat tardif de A ne s’affichera pas sous B. Relancez le test même si vous revenez à A.
+2. Si seul le modèle change, vous pouvez réutiliser la liste du service. La liste officielle de Gemini affiche `models/gemini-…` sous la forme `gemini-…`. Sélectionnez le modèle voulu. Les préréglages existants et les services personnalisés conservent leurs identifiants.
+
+## <span id="opencode-go-signale-un-identifiant-de-session-manquant" class="project-doc-anchor" aria-hidden="true"></span>OpenCode Go signale un identifiant de session manquant {#opencode-go-提示缺少会话标识}
+
+1. Choisissez **OpenCode Go** comme fournisseur de texte et vérifiez l’adresse du service Go et le modèle. StoryForge ajoute automatiquement un identifiant de session aux requêtes de discussion Go prises en charge, distinct pour chaque conversation. Ne le saisissez ni dans la clé API ni dans la consigne.
+2. Si le test renvoie `missing x-opencode-session`, vérifiez la version de StoryForge. Si vous utilisez un proxy, assurez-vous qu’il transmet l’en-tête `x-opencode-session`, puis refaites le test. Ce seul message ne permet pas de conclure que la clé a expiré.
+
+## <span id="reponse-interrompue-et-indexation-par-lots" class="project-doc-anchor" aria-hidden="true"></span>Réponse interrompue et indexation par lots {#流式输出中断或索引分批处理}
+
+- **Une partie du texte manque.** Conservez le fragment et consultez l’erreur, le motif de fin et la consommation de cette requête dans l’activité du modèle. Un `[DONE]` ultérieur n’annule pas une erreur du flux. Si le résultat est inconnu ou le quota épuisé, consultez le relevé du fournisseur pour éviter une seconde facturation.
+- **L’indexation affiche plusieurs requêtes.** Avec la connexion officielle DashScope, `text-embedding-v3` et `text-embedding-v4` traitent au plus 10 segments en attente par lot. Ainsi, 23 segments donnent trois lots de 10, 10 et 3. Vérifiez les lots terminés et les erreurs avant de poursuivre.
+
 ## <span id="suivre-les-avis-officiels-sur-modeles-et-cles-vectorielles" class="project-doc-anchor" aria-hidden="true"></span>Suivre les avis officiels sur modèles et clés vectorielles {#按官方提醒更换模型或向量密钥}
 
 Pour une connexion OpenAI officielle, vérifiez l’ID exact et l’avis de retrait dans les paramètres. OpenAI prévoit l’arrêt de `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` et des versions datées indiquées le 2027-01-14 ; vérifiez chaque ID dans le [tableau officiel](https://developers.openai.com/api/docs/deprecations). Les avis des paramètres et du MCP ne changent ni modèle par défaut, ni clé, ni préréglage. Un service personnalisé de nom similaire n’est pas présumé concerné.

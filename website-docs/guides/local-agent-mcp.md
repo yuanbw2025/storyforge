@@ -106,6 +106,8 @@
 2. 有附件时，可请 Agent 用 `storyforge_attachment_read` 读出末段供核对。没有输出文字时可能没有附件。截断的附件不能用作下一步的 `previousAttachmentId`。
 3. 回到 StoryForge 核对该次模型活动和用量。需要重试时，先缩小这一步的任务范围，再由你确认重新运行。拿到 `completed` 回执后，有 `nextStepId` 才继续下一步。
 
+切换界面语言后，原回执和再次查询时的 `Check native model activity before requesting another experiment.` 都会保留英文。它提醒你先查本次模型活动。比较两次回执的 `operationId`，确认查的是同一次操作，不要因语言没变就重新运行。
+
 ## 失败时按原操作恢复
 
 | 现象 | 下一步 |

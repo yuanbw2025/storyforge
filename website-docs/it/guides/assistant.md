@@ -12,6 +12,12 @@ Apri l’assistente di scrittura nell’area di lavoro Narrativa lunga e verific
 
 L’assistente creativo è diverso dal [prodotto per chattare con i personaggi](/it/features/interactive/character-chat): il primo aiuta gli autori a lavorare sull’opera corrente, mentre il secondo serve a creare opere giocabili basate sull’interazione con i personaggi, con salvataggi separati.
 
+## <span id="riprendere-un-attivita-nella-conversazione-originale" class="project-doc-anchor" aria-hidden="true"></span>Riprendere un’attività nella conversazione originale {#在原会谈恢复中断的任务}
+
+1. Apri l’assistente di scrittura nell’opera originale e torna alla conversazione interrotta. Esamina prima le proposte in sospeso. Se compare l’avviso di attività incompleta, fai clic una volta su «Riprendi dall’interruzione» e attendi la verifica dei risultati salvati.
+2. Se hai sbagliato attività, premi «Interrompi» o cambia conversazione durante la verifica. Una risposta tardiva non avvierà l’attività precedente. Se la richiesta è già partita, controlla prima l’attività del modello e il consumo.
+3. Se la verifica fallisce, conserva il messaggio di errore e controlla nella conversazione originale se puoi ancora riprendere l’attività. Esamina le proposte esistenti prima di inviare di nuovo la stessa istruzione.
+
 ## Genera la prima bozza completa del libro da un'idea {#one-click-book}
 
 Questo punto di ingresso si trova in **Bancada di narrativa lunga autonoma → Agente → Dialogo con la Forge Maiden**. Prepara in sequenza impostazioni, personaggi, trame principali e secondarie, outline dei volumi, outline dei capitoli, outline dettagliati delle scene, testo principale e memoria di passaggio tra capitoli; il contenuto generato rimane inizialmente nella bozza, e tu decidi se adottarlo alla fine. Se desideri solo rivedere e procedere capitolo per capitolo, continua a usare il processo [Narrativa lunga passo dopo passo](/it/features/longform/).

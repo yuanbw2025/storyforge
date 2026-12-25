@@ -107,6 +107,8 @@ Die lokale stdio-Konfiguration ist für Verbindungen auf demselben Computer vorg
 2. Falls es einen Anhang gibt, lassen Sie den Agenten das Ende mit `storyforge_attachment_read` lesen. Bei leerer Antwort kann der Anhang fehlen. Ein abgeschnittener Anhang ist als `previousAttachmentId` für den nächsten Schritt ungültig.
 3. Prüfen Sie in StoryForge die Modellaktivität und den Verbrauch dieser Anfrage. Grenzen Sie bei Bedarf die Aufgabe für diesen Schritt ein und bestätigen Sie den erneuten Start. Fahren Sie nach einem Beleg mit `completed` nur fort, wenn `nextStepId` einen Wert enthält.
 
+Auch nach einem Sprachwechsel bleibt `Check native model activity before requesting another experiment.` im ursprünglichen Beleg und beim erneuten Abruf auf Englisch. Prüfe zuerst die Modellaktivität. Vergleiche die `operationId` beider Belege, um denselben Vorgang zu erkennen. Wiederhole ihn nicht allein wegen der Sprache.
+
 ## <span id="nach-einem-fehler-den-ursprunglichen-vorgang-fortsetzen" class="project-doc-anchor" aria-hidden="true"></span>Nach einem Fehler den ursprünglichen Vorgang fortsetzen {#失败时按原操作恢复}
 
 | Problem | Nächster Schritt |

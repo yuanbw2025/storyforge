@@ -137,6 +137,8 @@ Go to “Publishing and Export” and verify the evidence for this version, its 
 
 The complete game package includes published storylines, characters, rules, and images. It does not include your player saves, API configuration, or full production records. Unpublished builds are not presented as official release packages. If the export button is unavailable, first read the notices about quality, rights, and delivery level.
 
+**After exporting a community package**, the panel reports the result once. Check the file and version in your downloads before sharing. Exporting does not publish the work automatically. If it fails, use the panel message to check the requirements for that version before trying again.
+
 Standalone web export requires a genuine release version, valid media assets, and the applicable human acceptance or community candidate eligibility. After downloading the ZIP, **extract the entire directory and host it using an HTTP/HTTPS server**; don’t send just an HTML file or treat double-clicking it to open it via `file://` as the standard way to run it. The player uses frozen content and rules, so players don’t need to enter your model key. It won’t upload the site for you automatically.
 
 Before delivery, check the downloaded files yourself. Import the game package into an authorized separate workspace or open the web version at its hosted URL, play from the opening to the ending, and try restoring a saved game once. Changes to the web address, browser, or version may cause a different save storage area to be used, so keep the old package and the old address.

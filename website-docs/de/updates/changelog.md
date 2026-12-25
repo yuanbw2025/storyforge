@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2026-12-25-·-verbindungstests-karten-und-unterbrochene-aufgaben" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Verbindungstests, Karten und unterbrochene Aufgaben {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
+
+- Die [Modelleinstellungen](/de/getting-started/model-config) löschen alte Testergebnisse beim Wechsel von Dienst oder Modell. OpenCode Go sendet je Gespräch eine Sitzungs-ID. Fehlt sie, erscheint ein Hinweis zur Proxy-Weiterleitung (#1208, #1210, #1218).
+- **Antworten und Suche.** Gemini-Modellpräfixe, die Verarbeitung von Stream-Abschnitten und die Fehlererkennung wurden korrigiert. Wiederholungen sind bei Streams auf eindeutige Drosselung oder bestimmte vorübergehende Ausfälle begrenzt. DashScope v3 und v4 indexieren bis zu 10 Abschnitte je Vektoranfrage (#1216).
+- Für das Neuzeichnen von [Kartenreferenzen](/de/features/longform/worlds-maps) über die native Gemini-Schnittstelle bleibt die gewählte Direkt- oder Proxyverbindung erhalten. Vergleiche das Ergebnis vor dem Übernehmen mit dem Original (#1217).
+- Im [Schreibassistenten](/de/guides/assistant) verhindert ein Stopp oder Gesprächswechsel während der Prüfung, dass die alte Aufgabe startet. Der [Leitfaden für lokale Agenten](/de/guides/local-agent-mcp) erklärt, wie sich Belege für abgeschnittene Antworten in allen sechs Oberflächensprachen prüfen lassen (#1222, #1223).
+- Beim [Textabenteuer](/de/guides/text-adventure-first-game) meldet das Paketfenster jedes Ergebnis einmal. Prüfe das exportierte Community-Paket im Download-Ordner, bevor du es teilst (#1226).
+
 ## <span id="_2026-12-23-·-modellverbindungen-starthilfe-und-mehrsprachige-belege" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Modellverbindungen, Starthilfe und mehrsprachige Belege {#_2026-12-23-·-模型连接、启动恢复与多语言回执}
 
 - Die [Modelleinstellungen](/de/getting-started/model-config) aktualisieren Vorlagen und Tests für Denkmodelle. Im GLM-Chat können Sie lokal zwischen Proxy und Direktverbindung wechseln, sofern unterstützt. Siehe Bildschirmfoto (#1201, #1203).

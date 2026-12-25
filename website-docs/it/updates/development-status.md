@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-di-sviluppo-in-attesa-di-merge-e-verifica-dei-branch" class="project-doc-anchor" aria-hidden="true"></span>Registro di sviluppo in attesa di merge e verifica dei branch {#待合并开发记录与分支核对}
 
+## <span id="_25-dicembre-·-modifiche-locali-e-proposta-in-bozza-per-la-mappa" class="project-doc-anchor" aria-hidden="true"></span>25 dicembre · Modifiche locali e proposta in bozza per la mappa {#_12月25日-·-本地改动和待合并的地图草稿}
+
+Il [registro delle modifiche](/it/updates/changelog) copre il ramo principale da `39e17ee5` ad `a88c1336`. I lavori seguenti non sono stati integrati. Per i file senza commit si riporta solo l’ambito osservato.
+
+- **Commit non inviati.** `fc881c9d` su `fix/android-novels-r1-20261224` modifica lo spazio del manoscritto e la selezione dei capitoli. `59ea9f23` su `feat/luniang-3d-20261118` riguarda la scrittura assistita nello studio, le conversazioni per romanzi e racconti e la revisione delle bozze.
+- **Bozza e sviluppi locali.** La [proposta per la mappa #915](https://github.com/yuanbw2025/storyforge/pull/915) è ancora in bozza. Crinali, simboli degli insediamenti e corsi dei fiumi hanno commit locali separati su `feat/world-atlas-skill`. La correzione della connessione Gemini non li include.
+- **Analisi del libro intero.** `feat/text-parsing-whole-book-v11` e `codex/text-parsing-longform-import` condividono `481db358`. Proposte di capitoli, storia dei personaggi, inventario e controlli di stato hanno altre modifiche senza commit. La gestione dei parametri Agnes nella vecchia istantanea coincide con quella del ramo di importazione e si conta una volta sola.
+- **Chat con i personaggi.** I commit non inviati di `refactor/chat-content-development-plan-20261030` aggiornano il progetto. La pagina della chat e il browser delle risorse del mondo contengono modifiche senza commit.
+
 ## <span id="_23-dicembre-·-correzioni-integrate-e-lavoro-locale" class="project-doc-anchor" aria-hidden="true"></span>23 dicembre · Correzioni integrate e lavoro locale {#_12月23日-·-已合并的修复与本地开发}
 
 Tra `8dbb7394` e `9d273db2` sono state integrate [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) e le successive correzioni di lingua, ripresa e verifiche di rilascio. Cronologia condivisa, patch equivalenti e semplici fusioni non si contano come novità. Seguono le modifiche osservate.
