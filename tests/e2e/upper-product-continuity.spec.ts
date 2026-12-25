@@ -238,10 +238,12 @@ test('演化 Build 展示稳定键兼容报告且旧 Release 与旧存档继续�
   await expect(compatibility).toContainText('Build #1 → #2 · identity')
   await expect(compatibility).toContainText('变化只涉及不进入存档语义的表现内容')
   const lineage = studio.getByTestId('product-production-version-history')
-  await expect(lineage).toContainText('Build #2')
-  await expect(lineage).toContainText('parent #1')
-  await expect(lineage).toContainText('Build #1')
-  await expect(lineage).toContainText(`Release #${seeded.oldReleaseId}`)
+  const newBuild = lineage.getByRole('article').filter({ has: page.getByText('构建 #2', { exact: true }) })
+  const previousBuild = lineage.getByRole('article').filter({ has: page.getByText('构建 #1', { exact: true }) })
+  await expect(newBuild).toHaveCount(1)
+  await expect(newBuild).toContainText('父版本 #1')
+  await expect(previousBuild).toHaveCount(1)
+  await expect(previousBuild).toContainText(`发布版本 #${seeded.oldReleaseId}`)
 
   const playerParams = new URL(page.url()).searchParams
   playerParams.delete('session')
