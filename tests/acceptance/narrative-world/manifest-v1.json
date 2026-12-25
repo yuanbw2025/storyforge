@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261225-issue1230-navigation-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261225-issue1225-codex-cleanup-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261225-issue1230-navigation-v1.json",
+        "sha256": "a15ceada080d32c8471ea73be73a4a6e974952ad34a2194ff6a44570a01f8f13",
+        "note": "Preserved before updating the Codex subprocess directory lifecycle (#1225)."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261224-issue1221-wire-v1.json",
         "sha256": "e603a9a14b4e184e5f593666f5692ef6a6bc546f8e91a6388234fcb65b66621d",

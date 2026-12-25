@@ -4,7 +4,7 @@ import { EventEmitter } from 'node:events'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { PassThrough, Writable } from 'node:stream'
-import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { CodexRuntime, ISOLATION } from './runtime.mjs'
 
@@ -13,8 +13,9 @@ import { CodexRuntime, ISOLATION } from './runtime.mjs'
  * config?: typeof ISOLATION; baseInstructions?: string; developerInstructions?: string; outputSchema?: unknown}} FixtureParams */
 /** @typedef {{id?: number; method?: string; params?: FixtureParams; error?: {code?: number}}} FixtureRpc */
 /** @typedef {{account?: {type: string, email?: string}|null, config?: typeof ISOLATION, instructions?: unknown[]|((options: RuntimeSpawnOptions) => string[])|null, useGlobalInstructions?: boolean, model?: string, tool?: boolean, version?: string, terminal?: string, foreignTerminal?: boolean, disconnected?: boolean, codexErrorInfo?: unknown, events?: unknown[], completion?: Record<string, unknown>, declaredInstructionSources?: Array<{path:string,sha256:string}>, beforeReply?: (message: FixtureRpc, calls: readonly FixtureRpc[]) => void}} FixtureOptions */
-/** @param {import('node:test').TestContext} t @param {FixtureOptions} [options] */
-function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, config = ISOLATION, instructions = [], model = 'test', tool = false, version = '0.162.0', terminal = 'completed', foreignTerminal = false, disconnected = false, codexErrorInfo, events = [], completion, useGlobalInstructions = false, declaredInstructionSources = [], beforeReply } = {}) {
+/** @param {import('node:test').TestContext} t @param {FixtureOptions} [options]
+ * @param {(finish: () => void) => void} [onStop] */
+function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, config = ISOLATION, instructions = [], model = 'test', tool = false, version = '0.162.0', terminal = 'completed', foreignTerminal = false, disconnected = false, codexErrorInfo, events = [], completion, useGlobalInstructions = false, declaredInstructionSources = [], beforeReply } = {}, onStop = finish => finish()) {
   /** @type {FixtureRpc[]} */
   const calls = []
   /** @type {{executable: string; args: string[]; options: RuntimeSpawnOptions}[]} */
@@ -24,7 +25,10 @@ function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, 
     const stdout = new PassThrough()
     /** @param {unknown} message */
     const emit = message => stdout.write(JSON.stringify(message) + '\n')
-    const child = Object.assign(new EventEmitter(), { stdout, stderr: new PassThrough(), kill: () => { stdout.end() }, stdin: new Writable({ write(chunk, _encoding, done) {
+    const eventsForChild = new EventEmitter()
+    const child = Object.assign(eventsForChild, { stdout, stderr: new PassThrough(), kill() {
+      onStop(() => { eventsForChild.emit('exit'); stdout.end(); eventsForChild.emit('close') })
+    }, stdin: new Writable({ write(chunk, _encoding, done) {
       /** @type {FixtureRpc} */
       const m = JSON.parse(chunk.toString())
       calls.push(m)
@@ -62,6 +66,64 @@ function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, 
   return { runtime, calls, spawned }
 }
 const input = { model: 'test', messages: [{ role: 'system', content: 'StoryForge context' }, { role: 'user', content: 'write' }], outputSchema: { type: 'object' } }
+
+test('isolated restart and shutdown release only the stopped process directory after close', async t => {
+  const config = { ...ISOLATION, mcp_servers: { example: { enabled: true } } }
+  /** @type {Array<() => void>} */
+  const stops = []
+  const { runtime, calls, spawned } = fixture(t, {
+    config,
+    beforeReply(message, recorded) {
+      if (message.method === 'initialize' && recorded.length > 1) config.mcp_servers.example.enabled = false
+    },
+  }, finish => stops.push(finish))
+  await runtime.start()
+  assert.equal(spawned.length, 2)
+  assert.ok(spawned[1].args.includes('mcp_servers.example.enabled=false'))
+  assert.equal(calls.filter(x => x.method === 'config/read').length, 2)
+  assert.equal(calls.some(x => x.method === 'turn/start'), false)
+  const [first, second] = spawned.map(x => x.options.cwd)
+  assert.notEqual(first, second)
+  assert.equal(stops.length, 1)
+  assert.ok(existsSync(first))
+  stops[0]()
+  await t.waitFor(() => assert.equal(existsSync(first), false))
+  assert.ok(existsSync(second))
+  runtime.close()
+  runtime.close()
+  assert.equal(stops.length, 2)
+  assert.ok(existsSync(second))
+  stops[1]()
+  await t.waitFor(() => assert.equal(existsSync(second), false))
+})
+
+test('a failed isolation restart preserves the original error and both directories until close', async t => {
+  /** @type {Array<() => void>} */
+  const stops = []
+  const { runtime, calls, spawned } = fixture(t, {
+    config: { ...ISOLATION, mcp_servers: { example: { enabled: true } } },
+  }, finish => stops.push(finish))
+  await assert.rejects(runtime.start(), /无法隔离/)
+  assert.equal(spawned.length, 2)
+  assert.equal(stops.length, 2)
+  assert.equal(calls.some(x => x.method === 'skills/list' || x.method === 'turn/start'), false)
+  const [first, second] = spawned.map(x => x.options.cwd)
+  assert.ok(existsSync(first) && existsSync(second))
+  stops[1]()
+  await t.waitFor(() => assert.equal(existsSync(second), false))
+  assert.ok(existsSync(first))
+  stops[0]()
+  await t.waitFor(() => assert.equal(existsSync(first), false))
+})
+
+test('a synchronous spawn failure cleans up without replacing the startup error', async t => {
+  const failure = new Error('SPAWN_FAILED')
+  let cwd = ''
+  const runtime = new CodexRuntime({ spawnProcess(_bin, _args, options) { cwd = options.cwd; throw failure } })
+  await assert.rejects(runtime.start(), error => error === failure)
+  assert.ok(cwd)
+  await t.waitFor(() => assert.equal(existsSync(cwd), false))
+})
 
 test('reuses native auth, isolates thread, disables tools/retries, preserves schema and final answer', async t => {
   const { runtime, calls, spawned } = fixture(t); const updates = []

@@ -6,7 +6,7 @@ import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 
 const manifest = 'scripts/i18n/project-reader-origins.json'
-const manifestHash = 'e12668c522ae40985dbd53ad3228eb97bc58e6b6f0d04884db1d736a785abdce'
+const manifestHash = 'db4b9407a5154af2c6e355541fcb1ed0318166c33e3643e20984de939fe6f1d0'
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 const policy = 'scripts/local-codex/instructions.json'
 const sourceCatalog = 'domain:project-source'
