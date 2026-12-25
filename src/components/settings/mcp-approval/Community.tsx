@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n'
 import type { LangCode } from '../../../i18n/catalog'
 import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
@@ -37,6 +38,7 @@ export const ONLINE_MANAGEMENT_BUTTONS = {
 
 export function CommunityLfgApproval({ review }: { review: NonNullable<McpApproval['communityLfgChange']>; zh: boolean }) {
   const consentCopy = useConsentCopy()
+  const { lang } = useTranslation()
   const { kind: _kind, ...fields } = review.action
   const oldRequest = review.originalRequestId
   const { evidence } = review
@@ -49,7 +51,7 @@ export function CommunityLfgApproval({ review }: { review: NonNullable<McpApprov
     {oldRequest && <p>{consentCopy.text('/source_f294b69a4d131cc545b320dd')} · {oldRequest}</p>}
     {workspace && <p>{workspace} · {release?.label}</p>}
     {post && <p>{post.title}</p>}
-    {review.action.kind === 'create' && <p>{consentCopy.text('/source_d73b7df333402b903b4e9e4d')} · {new Date(review.action.startsAt).toLocaleString()}</p>}
+    {review.action.kind === 'create' && <p>{consentCopy.text('/source_d73b7df333402b903b4e9e4d')} · {new Date(review.action.startsAt).toLocaleString(lang)}</p>}
     <pre className="max-h-60 overflow-auto whitespace-pre-wrap">{JSON.stringify(fields, null, 2)}</pre>
     {safetyTags && <p>{consentCopy.text('/source_edc919b4fbc920659c199874')} · {safetyTags.join(' · ')}</p>}
   </div>

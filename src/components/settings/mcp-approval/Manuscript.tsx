@@ -184,8 +184,8 @@ export function LongformDraftApproval({ review }: { review: NonNullable<McpAppro
       {'readyCount' in review && review.readyCount != null && <> · {consentCopy.text('/source_f28461bb49c8564716309d57')} {review.readyCount}</>}
       {'wordsPerChapter' in review && review.wordsPerChapter != null && <> · {consentCopy.text('/source_1697968b504c744dc9822256')} {review.wordsPerChapter}</>}
     </p>
-    {book && <p>{book.volumeCount} {consentCopy.text('/source_eb14af94a71d5341116e918e')} · {consentCopy.text('/source_92e6494dd68fcf8b980e4019')} {book.targetWords.toLocaleString()}
-      {'savedWords' in book && <> · {consentCopy.text('/source_1b8c7e93d3bf2c5a9d813eb9')} {book.savedWords.toLocaleString()}</>}</p>}
+    {book && <p>{book.volumeCount} {consentCopy.text('/source_eb14af94a71d5341116e918e')} · {consentCopy.text('/source_92e6494dd68fcf8b980e4019')} {book.targetWords.toLocaleString(lang)}
+      {'savedWords' in book && <> · {consentCopy.text('/source_1b8c7e93d3bf2c5a9d813eb9')} {book.savedWords.toLocaleString(lang)}</>}</p>}
     {review.conversationId != null && <p>{consentCopy.text('/source_f0ef7e963ba2330f29f12c00')} {review.conversationId}</p>}
     {'plannedCalls' in review && review.plannedCalls != null && <p>{consentCopy.text('/source_11b6f325a33e49ff39a29989')} {review.plannedCalls}
       {' · '}{consentCopy.text('/source_e86b58f34d94c59cad9e5ae5')} {review.maxModelCalls}</p>}

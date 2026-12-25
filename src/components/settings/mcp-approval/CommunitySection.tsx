@@ -12,7 +12,7 @@ import type { ApprovalView } from './use-approval'
 
 export function CommunitySection({
   approval, zh, connectingGitHub, githubConnectionDraft, setGitHubConnectionDraft, cloudBackupChange,
-  communityRightsConfirmed, setCommunityRightsConfirmed, feedbackImages, reading, setError, setReading, app,
+  communityRightsConfirmed, setCommunityRightsConfirmed, feedbackImages, reading, setError, showUnavailable, setReading, app,
   feedbackFollowupConfirmed, setFeedbackFollowupConfirmed,
 }: ApprovalView['community']) {
   const { lang } = useTranslation()
@@ -23,8 +23,8 @@ export function CommunitySection({
     {approval.cloudBackupUpload && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{sfDisplayCopy.text('/source_9503d1a7266a053c96eeb653')}</p>
       <p>{approval.cloudBackupUpload.projectName} · GitHub @{approval.cloudBackupUpload.account}</p>
-      <p>{new Date(approval.cloudBackupUpload.capturedAt).toLocaleString()}</p>
-      <p>{approval.cloudBackupUpload.filename} · {approval.cloudBackupUpload.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
+      <p>{new Date(approval.cloudBackupUpload.capturedAt).toLocaleString(lang)}</p>
+      <p>{approval.cloudBackupUpload.filename} · {approval.cloudBackupUpload.size.toLocaleString(lang)} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupUpload.sourceSha256}</code></p>
       <p className="break-all">{approval.cloudBackupUpload.previousRevision ? <>
         {sfDisplayCopy.text('/source_22f65539556d571f22217cc8')} · <code>{approval.cloudBackupUpload.previousRevision}</code>
@@ -32,7 +32,7 @@ export function CommunitySection({
     </div>}
     {approval.cloudBackupEndWaiting && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{sfDisplayCopy.text('/source_fa5aa227aa211a25a6e1492b')}</p>
-      <p>GitHub @{approval.cloudBackupEndWaiting.account} · {new Date(approval.cloudBackupEndWaiting.dispatchedAt).toLocaleString()}</p>
+      <p>GitHub @{approval.cloudBackupEndWaiting.account} · {new Date(approval.cloudBackupEndWaiting.dispatchedAt).toLocaleString(lang)}</p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupEndWaiting.sourceSha256}</code></p>
     </div>}
     {approval.cloudBackupControl && <div className="mt-2 space-y-2 text-sm">
@@ -58,7 +58,7 @@ export function CommunitySection({
       <p>{approval.communitySubmission.account} · {approval.communitySubmission.destination}</p>
       <p>{approval.communitySubmission.publicPenName} · {approval.communitySubmission.license === 'cc-by-4.0'
         ? 'CC BY 4.0' : <SfProjectMessage id="/source_488c89ffafe9c0d775697e86" />}</p>
-      <p className="break-all">SHA-256 <code>{approval.communitySubmission.sha256}</code> · {approval.communitySubmission.byteLength.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
+      <p className="break-all">SHA-256 <code>{approval.communitySubmission.sha256}</code> · {approval.communitySubmission.byteLength.toLocaleString(lang)} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
       <CommunitySnapshotPreview snapshot={approval.communitySubmission.snapshot} />
       <label className="flex items-start gap-2">
         <input type="checkbox" checked={communityRightsConfirmed} onChange={event => setCommunityRightsConfirmed(event.target.checked)} />
@@ -144,17 +144,17 @@ export function CommunitySection({
               const files = Array.from(event.target.files ?? [])
               event.target.value = ''
               if (!files.length) return
-              setError('')
+              setError(null)
               setReading(true)
               void app.addFeedbackImages(approval.operationId, files)
-                .catch(cause => setError(cause instanceof Error ? cause.message : (sfDisplayCopy.text('/source_592aca633eb2bb17ff991ad2'))))
+                .catch(cause => setError(cause instanceof Error ? { cause } : { kind: 'screenshots' }))
                 .finally(() => setReading(false))
             }} />
         </label>
         <ul className="flex flex-wrap gap-2">{feedbackImages.map((image, index) => <li key={`${image.name}-${index}`} className="max-w-44 rounded border border-border p-2">
           <img src={`data:${image.mime};base64,${image.data}`} alt={sfDisplayCopy.text('/source_63ce79502131693d8b4186ba', { p0: String(index + 1) })} className="max-h-28 max-w-full object-contain" />
           <button type="button" className="lf-action" disabled={reading} onClick={() => {
-            try { app.removeFeedbackImage(approval.operationId, index) } catch { setError(sfDisplayCopy.text('/source_2409268e624f6a57bf779542')) }
+            try { app.removeFeedbackImage(approval.operationId, index) } catch { showUnavailable() }
           }}>{sfDisplayCopy.text('/source_6441aed279fcdbe4dcedb854', { p0: String(index + 1) })}</button>
         </li>)}</ul>
       </>}
@@ -174,7 +174,7 @@ export function CommunitySection({
       <p><strong>{approval.snapshot.label}</strong></p>
       {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(lang)}
         {approval.snapshot.type && <> · {(approval.snapshot.type === 'auto' ? <SfProjectMessage2 id="/source_7eb336e42cb5076b0eac0305" /> : <SfProjectMessage2 id="/source_65b96c4fe53d25e2ba6ac9b2" />)}</>}
-        {approval.snapshot.size != null && <> · {approval.snapshot.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></>}</p>}
+        {approval.snapshot.size != null && <> · {approval.snapshot.size.toLocaleString(lang)} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></>}</p>}
       {approval.snapshot.sourceSha256 && <p className="break-all">SHA-256 <code>{approval.snapshot.sourceSha256}</code></p>}
       {approval.name === 'storyforge_project_auto_snapshot_retry' && <>
         {approval.snapshot.problem && <p>{sfDisplayCopy.text('/source_807101d0d8d3c6dbf7f79420')} · {({

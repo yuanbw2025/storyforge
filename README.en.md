@@ -361,8 +361,8 @@ To import several full JSON backups from one folder, call `storyforge_project_im
 
 To create a screenplay or comic directly from original material, use `storyforge_workspace_create_adaptation_from_original` with a workspace creation grant. Supply text or ask the author to choose a TXT, Markdown, DOCX, or PDF in StoryForge. The author reviews the original and target settings before StoryForge saves the source novel and adaptation as separate works. If the source is saved and adaptation creation is interrupted, request fresh author confirmation with the returned `resumeOperationId` to finish the same adaptation. If the original has changed, open its workspace to review and approve it as a new adaptation source.
 
-- **Codex** Select **Copy Codex configuration** and paste it into your Codex user settings.
-- **VS Code** Select **Copy VS Code configuration**, then open **MCP: Open User Configuration** from the command palette. If you already have a configuration, merge the `storyforge` entry.
+- **Codex** Select **Copy Codex config** and paste it into your Codex user settings.
+- **VS Code** Select **Copy VS Code config**, then open **MCP: Open User Configuration** from the command palette. If you already have a configuration, merge the `storyforge` entry.
 - For **Copilot Global** in VS Code, select **Copy Copilot Global config** and merge `mcpServers.storyforge` into your Copilot user file `mcp-config.json`. The default directory is `~/.copilot/`. [VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
 - **Other MCP clients** Select **Copy MCP JSON** and register the stdio command in the format your client uses for user settings.
 

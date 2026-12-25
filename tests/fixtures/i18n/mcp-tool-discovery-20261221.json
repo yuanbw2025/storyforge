@@ -27,7 +27,7 @@
     },
     {
       "path": "src/lib/storyforge-mcp/application/present-approvals.ts",
-      "sha256": "f0a1b12937e6e2487586e8754a82984ecb269a95d754e036daff6cd171aad8ec"
+      "sha256": "8f7ae229b2c099084dfd6e9d67924f8dafc3cd98566dfb46e60e8bb35d1c04fb"
     }
   ],
   "requestTitlesKeptInNativeScan": 903,

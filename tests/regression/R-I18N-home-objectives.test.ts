@@ -29,6 +29,10 @@ it.each(SUPPORTED_LOCALES)('renders only recognized run identifiers and preserve
   check('plan-execute', "炉娘一句话写完百万字长篇", copy.text('/source_803fb219f900661451a81b4d'))
   check('plan-execute', "炉娘写作第 12 卷", copy.text('/source_f1e0ae02bbec853fc1ead6d9', { p0: "12" }))
   check('plan-execute', "炉娘一键写长篇初稿", copy.text('/source_e84a100298abbf1037a70e01'))
+  for (const title of ['炉娘一句话写完百万字长篇', '炉娘写作第 12 卷', '炉娘一键写长篇初稿']) {
+    const contract = { version: 1, workflowKind: 'plan-execute', objective: title }
+    expect(homeRunTitle(copy, { title, contract })).toContain(locale === 'zh-CN' ? '炉娘' : 'Luniang')
+  }
   check('plan-execute', "生成并由作者确认短篇 sample-id 候选", copy.text('/source_93e6ff97c58c247ad6199931', { p0: "sample-id" }))
   check('read-only-audit', "章节 #12 deep 一致性审计（正文 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa）", copy.text('/source_155206e7d55033a7ad1a9e4c', { p0: "12", p1: "deep", p2: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }))
   check('read-only-audit', "全文阅读评审 sample-id #12", copy.text('/source_fd46cfb27530748511772a05', { p0: "sample-id", p1: "12" }))

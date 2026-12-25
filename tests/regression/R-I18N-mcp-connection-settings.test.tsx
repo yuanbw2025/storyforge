@@ -1,13 +1,68 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router'
 import { expect, it, vi } from 'vitest'
-import { StoryForgeMcpSettings } from '../../src/components/settings/StoryForgeMcp'
+import StoryForgeMcpProvider, { StoryForgeMcpSettings } from '../../src/components/settings/StoryForgeMcp'
 import { changeLanguage } from '../../src/i18n'
 import { McpApplication } from '../../src/lib/storyforge-mcp/application'
 import { McpAuthorWindow } from '../../src/lib/storyforge-mcp/author-window'
+import * as channel from '../../src/lib/storyforge-mcp/channel'
 import { McpContext, type McpSettingsContext } from '../../src/lib/storyforge-mcp/connection-context'
 
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+
+it('updates pairing and disconnect notices without replaying an authorization request', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const actor = new McpAuthorWindow()
+  const pairing = { url: 'https://mcp.invalid/test', code: 'b'.repeat(43) }
+  const open = vi.spyOn(channel, 'openMcpWindow')
+    .mockRejectedValueOnce(new Error('pairing rejected'))
+    .mockResolvedValue({ remoteUrl: pairing.url, browserToken: 'fixture', expiresAt: null })
+  const receive = vi.spyOn(channel, 'receiveMcpDelivery').mockRejectedValue(new Error('disconnected'))
+  const revoke = vi.spyOn(channel, 'revokeMcpWindow').mockResolvedValue(undefined)
+  const publish = vi.fn<(context: McpSettingsContext) => void>()
+  const current = () => publish.mock.calls.at(-1)![0]
+  const status = () => host.querySelector('[role="status"]')?.textContent
+  try {
+    await act(async () => {
+      await changeLanguage('zh-CN')
+      root.render(<MemoryRouter>
+        <StoryForgeMcpProvider mountedAuthorWindow={actor} publishRemoteContext={publish}>
+          <StoryForgeMcpSettings />
+        </StoryForgeMcpProvider>
+      </MemoryRouter>)
+    })
+    const authorize = () => current().open('library', undefined, undefined, undefined, pairing)
+    await act(authorize)
+    for (const [locale, prefix] of [
+      ['zh-CN', '远程配对失败'], ['en', 'Remote pairing failed'], ['fr', 'Échec de l’association à distance'],
+      ['de', 'Remote-Kopplung fehlgeschlagen'], ['it', 'Associazione remota non riuscita'], ['es', 'No se pudo vincular a distancia'],
+    ] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(status()?.startsWith(prefix)).toBe(true)
+      expect(current().notice).toBe(status())
+      expect(current().connection).toBeNull()
+      expect(open).toHaveBeenCalledOnce()
+    }
+    await act(authorize)
+    expect(status()).toMatch(/^Conexión finalizada/)
+    await act(async () => { await changeLanguage('fr') })
+    expect(status()).toMatch(/^La connexion a pris fin/)
+    expect(current().connection).toBeNull()
+    expect(open).toHaveBeenCalledTimes(2)
+    expect(receive).toHaveBeenCalledOnce()
+    expect(revoke).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
+    actor.close()
+    host.remove()
+    open.mockRestore()
+    receive.mockRestore()
+    revoke.mockRestore()
+  }
+})
 
 it('switches the remote authorization and copy status language without changing pairing inputs or access', async () => {
   const host = document.createElement('div')

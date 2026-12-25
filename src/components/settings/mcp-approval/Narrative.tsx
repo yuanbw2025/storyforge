@@ -281,7 +281,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     {approval.geographyPreview && <div className="mt-3 space-y-1 break-words text-sm">
       <p>{approval.geographyPreview.title}{approval.geographyPreview.groupName && ` · ${approval.geographyPreview.groupName}`}</p>
       {'locationCount' in approval.geographyPreview && <p>{sfDisplayCopy.text('/source_c542b634c4a52d239277bc83')} · {approval.geographyPreview.locationCount}</p>}
-      {'size' in approval.geographyPreview && <p>{approval.geographyPreview.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>}
+      {'size' in approval.geographyPreview && <p>{approval.geographyPreview.size.toLocaleString(lang)} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>}
       {'sha256' in approval.geographyPreview ? <p className="break-all">SHA-256 <code>{approval.geographyPreview.sha256}</code></p>
         : <p className="break-all">{sfDisplayCopy.text('/source_6674c954313c918bd2cf6d7d')} <code>{approval.geographyPreview.revision}</code></p>}
     </div>}

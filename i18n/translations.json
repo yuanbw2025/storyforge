@@ -834876,21 +834876,21 @@
       "domain:project-source",
       "/source_803fb219f900661451a81b4d",
       "炉娘一句话写完百万字长篇",
-      "Luniang writes a million-character long fiction in one line",
-      "Luniang rédige une fiction longue d'un million de caractères en une seule ligne",
-      "Luniang schreibt eine lange Erzählung mit einer Million Zeichen in einer Zeile",
-      "Luniang scrive una narrativa lunga di un milione di caratteri in una riga",
-      "Luniang escribe una narrativa larga de un millón de caracteres en una línea"
+      "Write a million-character novel with Luniang from one sentence",
+      "Rédiger un roman d’un million de caractères avec Luniang à partir d’une phrase",
+      "Mit Luniang aus einem Satz einen Roman mit einer Million Zeichen schreiben",
+      "Scrivi un romanzo di un milione di caratteri con Luniang partendo da una frase",
+      "Escribir con Luniang una novela de un millón de caracteres a partir de una frase"
     ],
     [
       "domain:project-source",
       "/source_f1e0ae02bbec853fc1ead6d9",
       "炉娘写作第 {p0} 卷",
-      "Forge Girl Writing Volume {p0}",
-      "Écriture de Forge Girl Volume {p0}",
-      "Forge Girl Schreiben Band {p0}",
-      "Scrittura di Forge Girl Volume {p0}",
-      "Escritura de Forge Girl Volumen {p0}"
+      "Luniang is writing volume {p0}",
+      "Luniang rédige le tome {p0}",
+      "Luniang schreibt Band {p0}",
+      "Luniang sta scrivendo il volume {p0}",
+      "Luniang está escribiendo el volumen {p0}"
     ],
     [
       "domain:project-source",
@@ -835106,11 +835106,11 @@
       "domain:project-source",
       "/source_f9e2a65ab20580cc7f764c18",
       "作者结束炉娘全书写作任务",
-      "Author ended the full-book writing task for Run-maid",
-      "L'auteur a terminé la tâche d'écriture du livre entier pour Run-maid",
-      "Autor hat die Vollbuch-Schreibaufgabe für Run-maid beendet",
-      "L'autore ha terminato il compito di scrittura dell'intero libro per Run-maid",
-      "El autor ha terminado la tarea de escritura del libro completo de Run-maid"
+      "The author ended Luniang’s full-book writing task",
+      "L’auteur a mis fin à la rédaction du livre entier par Luniang",
+      "Der Autor hat Luniangs Schreibauftrag für das gesamte Buch beendet",
+      "L’autore ha terminato la stesura dell’intero libro da parte di Luniang",
+      "El autor finalizó la tarea de Luniang de redactar el libro completo"
     ],
     [
       "domain:project-source",
@@ -835556,21 +835556,21 @@
       "domain:project-source",
       "/source_8fce447b8b7fa8dd5ed74486",
       "作者结束炉娘长篇初稿任务",
-      "Author ended the long-fiction first draft task for the furnace girl",
-      "L'auteur a terminé la tâche de premier brouillon de la fiction longue sur la fille de la forge",
-      "Autor beendete die Aufgabe für den ersten Entwurf der langen Erzählung über die Ofenmädchen",
-      "L'autore ha completato il compito della prima bozza della narrativa lunga sulla ragazza della fucina",
-      "El autor terminó la tarea de borrador inicial de la narrativa larga sobre la chica de la fragua"
+      "The author ended Luniang’s novel drafting task",
+      "L’auteur a mis fin à la rédaction du premier jet du roman par Luniang",
+      "Der Autor hat Luniangs Auftrag für den Romanentwurf beendet",
+      "L’autore ha terminato la stesura della bozza del romanzo da parte di Luniang",
+      "El autor finalizó la tarea de Luniang de redactar el borrador de la novela"
     ],
     [
       "domain:project-source",
       "/source_e84a100298abbf1037a70e01",
       "炉娘一键写长篇初稿",
-      "Lunuo one-click write long fiction first draft",
-      "Lunuo écrire en un clic le premier jet de fiction longue",
-      "Lunuo One-Click-Longform-Entwurf schreiben",
-      "Lunuo: crea in un clic la prima bozza di narrativa lunga",
-      "Lunuo: escribir en un clic el primer borrador de narrativa larga"
+      "Draft a novel in one click with Luniang",
+      "Lancer le premier jet du roman en un clic avec Luniang",
+      "Romanentwurf mit Luniang per Klick starten",
+      "Avvia la prima bozza del romanzo con Luniang in un clic",
+      "Iniciar el borrador de la novela con Luniang en un clic"
     ],
     [
       "domain:project-source",
@@ -847677,10 +847677,10 @@
       "/source_7fcdcbf2a2289733e78f9749",
       "决定所选文风学习运行",
       "Decide a native style-learning candidate or abandon an unresolved run",
-      "Décider d'un candidat à l'apprentissage du style local ou abandonner une course non résolue",
-      "Entscheiden Sie sich für einen lokalen Stillernkandidaten oder verlassen Sie einen ungelösten Lauf",
-      "Decidere un candidato locale stile-apprendimento o abbandonare una corsa irrisolta",
-      "Decidir un candidato de aprendizaje de estilo local o abandonar una carrera sin resolver"
+      "Statuer sur le style proposé ou abandonner la tâche en suspens",
+      "Über den Stilvorschlag entscheiden oder den ungeklärten Auftrag aufgeben",
+      "Valuta lo stile proposto o abbandona l’attività in sospeso",
+      "Decidir sobre el estilo propuesto o abandonar la tarea pendiente"
     ],
     [
       "domain:project-source",
@@ -847817,10 +847817,10 @@
       "/source_8effcbfeae28fb9ddcc18194",
       "确认指定拆书候选的处理方式",
       "Adopt or reject a native derived report, or abandon an unresolved run",
-      "Adopter ou rejeter un rapport dérivé local, ou abandonner une course non résolue",
-      "Annahme oder Ablehnung eines lokalen abgeleiteten Berichts oder Verzicht auf einen ungelösten Lauf",
-      "Adottare o rifiutare un rapporto derivato locale, o abbandonare una corsa irrisolta",
-      "Adoptar o rechazar un informe derivado local, o abandonar una carrera sin resolver"
+      "Accepter ou rejeter le rapport d’analyse proposé, ou abandonner la tâche en suspens",
+      "Vorgeschlagenen Analysebericht annehmen oder ablehnen oder den ungeklärten Auftrag aufgeben",
+      "Accetta o rifiuta il rapporto di analisi proposto oppure abbandona l’attività in sospeso",
+      "Aceptar o rechazar el informe de análisis propuesto o abandonar la tarea pendiente"
     ],
     [
       "domain:project-source",
@@ -847877,10 +847877,10 @@
       "/source_45073f6111f02cb669b28999",
       "运行一次本机模型最小连接测试",
       "Run StoryForge’s native short model connection test",
-      "Exécuter StoryForge-S le test local de connexion de modèle court",
-      "Run StoryForges lokaler Kurzmodell-Verbindungstest",
-      "Esegui il test di connessione a corto modello locale di StoryForge",
-      "Prueba de conexión de modelo corto local de Run StoryForge"
+      "Tester brièvement la connexion au modèle dans StoryForge",
+      "Kurzen Verbindungstest zum Modell in StoryForge ausführen",
+      "Esegui un breve test di connessione al modello in StoryForge",
+      "Probar brevemente la conexión con el modelo en StoryForge"
     ],
     [
       "domain:project-source",
@@ -848307,120 +848307,120 @@
       "/source_0f48b63fffa967d478c76105",
       "炉娘一键写长篇初稿",
       "Start the native one-click longform draft",
-      "Démarrer l'ébauche locale de la forme longue à un clic",
-      "Starten Sie den lokalen One-Click Longform Draft",
-      "Avviare la bozza locale di forma lunga con un clic",
-      "Comience el proyecto local de largo de un clic"
+      "Lancer le premier jet du roman en un clic avec Luniang",
+      "Romanentwurf mit Luniang per Klick starten",
+      "Avvia la prima bozza del romanzo con Luniang in un clic",
+      "Iniciar el borrador de la novela con Luniang en un clic"
     ],
     [
       "domain:project-source",
       "/source_b9f6df38c8cf836a8f36240f",
       "继续炉娘长篇初稿",
       "Continue the exact native longform draft",
-      "Poursuivre l'ébauche spécifique de la longue forme locale",
-      "Setzen Sie den spezifischen lokalen Langformentwurf fort",
-      "Continuare la specifica bozza di lungometraggio locale",
-      "Continuar con el proyecto específico de largo plazo local"
+      "Poursuivre le premier jet du roman avec Luniang",
+      "Romanentwurf mit Luniang fortsetzen",
+      "Continua la prima bozza del romanzo con Luniang",
+      "Continuar el borrador de la novela con Luniang"
     ],
     [
       "domain:project-source",
       "/source_baec77ab396496c21965534a",
       "披露炉娘长篇初稿原件",
       "Read approved longform draft evidence or export the draft",
-      "Lire l'ébauche approuvée ou exporter l'ébauche",
-      "Lesen Sie den genehmigten Longform-Beweisentwurf oder exportieren Sie den Entwurf",
-      "Progetto di prova o di esportazione della bozza di lunga forma approvato",
-      "Lea el borrador aprobado de pruebas de larga duración o exporte el proyecto"
+      "Consulter les éléments approuvés du premier jet de Luniang ou exporter le brouillon",
+      "Freigegebene Nachweise zu Luniangs Romanentwurf lesen oder den Entwurf exportieren",
+      "Consulta i dati approvati della bozza di Luniang o esporta la bozza",
+      "Consultar las pruebas autorizadas del borrador de Luniang o exportarlo"
     ],
     [
       "domain:project-source",
       "/source_f5c753495448a164f345f1e9",
       "暂停、停止或结束长篇初稿任务",
       "Pause, stop or end the native longform draft",
-      "Mettre fin à l'ébauche locale de la fiche longue",
-      "Halten, stoppen oder beenden Sie den lokalen Longform-Entwurf",
-      "Pausa, ferma o termina la bozza locale di lunga durata",
-      "Pausa, parar o terminar el proyecto de largo plazo local"
+      "Mettre en pause, arrêter ou terminer la rédaction du premier jet du roman",
+      "Erstellung des Romanentwurfs pausieren, stoppen oder beenden",
+      "Metti in pausa, interrompi o termina la stesura della bozza del romanzo",
+      "Pausar, detener o finalizar la redacción del borrador de la novela"
     ],
     [
       "domain:project-source",
       "/source_ec04e18f2728bf9bb3303b27",
       "采纳长篇初稿为新卷",
       "Adopt the verified longform draft as a new volume",
-      "Adoptez le projet de document détaillé vérifié comme nouveau volume",
-      "Annehmen des verifizierten Longform-Entwurfs als neues Volumen",
-      "Adottare la bozza di forma lunga verificata come nuovo volume",
-      "Aprobar el borrador de largo verificado como un nuevo volumen"
+      "Adopter le premier jet vérifié comme nouveau tome",
+      "Geprüften Romanentwurf als neuen Band übernehmen",
+      "Adotta la bozza verificata come nuovo volume",
+      "Incorporar el borrador verificado como volumen nuevo"
     ],
     [
       "domain:project-source",
       "/source_fee91174a963b416fdd0c623",
       "炉娘一键写全书",
       "Start the native Luniang full-book draft after author approval",
-      "Commencez le projet de livre complet de Luniang local après l'approbation de l'auteur",
-      "Starten Sie den lokalen Luniang-Vollbuchentwurf nach Autorgenehmigung",
-      "Avviare la bozza del libro completo locale Luniang dopo l'approvazione dell'autore",
-      "Comience el proyecto de libro completo local Luniang después de la aprobación del autor"
+      "Lancer le premier jet du livre entier avec Luniang après accord de l’auteur",
+      "Nach Freigabe durch den Autor den vollständigen Buchentwurf mit Luniang starten",
+      "Avvia la bozza dell’intero libro con Luniang dopo l’approvazione dell’autore",
+      "Iniciar el borrador del libro completo con Luniang tras la aprobación del autor"
     ],
     [
       "domain:project-source",
       "/source_08381fa7da21d28b334fbd32",
       "继续炉娘全书初稿",
       "Continue the native full-book draft at a verified checkpoint",
-      "Poursuivre le projet de livre complet local à un point de contrôle vérifié",
-      "Setzen Sie den lokalen Vollbuchentwurf an einem verifizierten Checkpoint fort",
-      "Continuare la bozza del libro completo locale a un checkpoint verificato",
-      "Continuar el proyecto de libro completo local en un puesto de control verificado"
+      "Reprendre le premier jet du livre avec Luniang au point de contrôle vérifié",
+      "Buchentwurf mit Luniang am geprüften Kontrollpunkt fortsetzen",
+      "Riprendi la bozza del libro con Luniang dal punto di controllo verificato",
+      "Reanudar el borrador del libro con Luniang desde el punto de control verificado"
     ],
     [
       "domain:project-source",
       "/source_cb39fcdb0c724157c0ac52c3",
       "披露炉娘全书初稿原件",
       "Disclose a native full-book draft or its saved evidence",
-      "Partager avec le client un brouillon de livre complet local ou ses preuves sauvegardées",
-      "Mit dem Client teilen – einen lokalen Vollbuchentwurf oder seine gespeicherten Beweise",
-      "Condividi con il client un progetto di libro completo locale o le sue prove salvate",
-      "Compartir con el cliente un borrador de libro completo local o sus pruebas guardadas"
+      "Partager avec le client le premier jet du livre de Luniang ou ses justificatifs enregistrés",
+      "Vollständigen Buchentwurf von Luniang oder die gespeicherten Nachweise für den Client freigeben",
+      "Condividi con il client la bozza dell’intero libro di Luniang o le relative prove salvate",
+      "Compartir con el cliente el borrador del libro completo de Luniang o sus pruebas guardadas"
     ],
     [
       "domain:project-source",
       "/source_9308efc3935c82a1ab7e0738",
       "暂停、停止或结束全书初稿任务",
       "Pause, stop or end an authorized full-book draft",
-      "Arrêter ou mettre fin à un projet de livre complet autorisé",
-      "Anhalten, Stoppen oder Beenden eines autorisierten Vollbuchentwurfs",
-      "Pausa, stop o end un progetto di libro completo autorizzato",
-      "Pausa, parar o terminar un borrador autorizado de libro completo"
+      "Mettre en pause, arrêter ou terminer la rédaction autorisée du livre entier",
+      "Freigegebene Erstellung des vollständigen Buchentwurfs pausieren, stoppen oder beenden",
+      "Metti in pausa, interrompi o termina la stesura autorizzata dell’intero libro",
+      "Pausar, detener o finalizar la redacción autorizada del libro completo"
     ],
     [
       "domain:project-source",
       "/source_704225cfe6934c9836bd311e",
       "采纳全书到当前作品",
       "Adopt a verified full-book draft in its existing Work",
-      "Adopter un projet de livre complet vérifié dans son œuvre littéraire existante",
-      "Annahme eines verifizierten Vollbuchentwurfs in seinem bestehenden literarischen Werk",
-      "Adottare una bozza di libro completo verificata nella sua opera letteraria esistente",
-      "Aprobar un borrador de libro completo verificado en su obra literaria actual"
+      "Intégrer le premier jet vérifié du livre entier à l’œuvre en cours",
+      "Geprüften vollständigen Buchentwurf in das aktuelle Werk übernehmen",
+      "Integra la bozza verificata dell’intero libro nell’opera corrente",
+      "Incorporar el borrador verificado del libro completo a la obra actual"
     ],
     [
       "domain:project-source",
       "/source_59893890869965e3d67972af",
       "披露炉娘会谈原件",
       "Disclose a saved Luniang conversation event",
-      "Partager avec le client un événement de conversation enregistré de Luniang",
-      "Mit dem Client teilen – ein gespeichertes Luniang-Gesprächsereignis",
-      "Condividi con il client un evento di conversazione salvato Luniang",
-      "Compartir con el cliente un evento de conversación de Luniang salvado"
+      "Partager avec le client un événement enregistré de la conversation avec Luniang",
+      "Gespeichertes Ereignis aus dem Gespräch mit Luniang für den Client freigeben",
+      "Condividi con il client un evento salvato della conversazione con Luniang",
+      "Compartir con el cliente un evento guardado de la conversación con Luniang"
     ],
     [
       "domain:project-source",
       "/source_9640984831a9d5026aab4653",
       "操作当前炉娘语音",
       "Control the mounted Luniang voice session",
-      "Contrôler la session vocale de Luniang montée",
-      "Steuerung der Luniang Voice Session",
-      "Controllare la sessione di voce Luniang montata",
-      "Controla la sesión de voz montada de Luniang"
+      "Gérer la session vocale en cours avec Luniang",
+      "Aktuelle Sprachsitzung mit Luniang steuern",
+      "Gestisci la sessione vocale in corso con Luniang",
+      "Controlar la sesión de voz actual con Luniang"
     ],
     [
       "domain:project-source",
@@ -848437,50 +848437,50 @@
       "/source_7fd9181343352b62b2789433",
       "提交炉娘会谈请求",
       "Ask Luniang to discuss or propose a plan in the native conversation",
-      "Demandez à Luniang de discuter ou de proposer un plan dans la conversation locale",
-      "Bitten Sie Luniang, einen Plan im lokalen Gespräch zu diskutieren oder vorzuschlagen",
-      "Chiedi a Luniang di discutere o proporre un piano nella conversazione locale",
-      "Pida a Luniang que discuta o proponga un plan en la conversación local"
+      "Demander à Luniang de discuter du projet ou de proposer un plan",
+      "Mit Luniang das Vorhaben besprechen oder einen Plan vorschlagen lassen",
+      "Chiedi a Luniang di discutere il progetto o di proporre un piano",
+      "Pedir a Luniang que comente el proyecto o proponga un plan"
     ],
     [
       "domain:project-source",
       "/source_b303eca1cbdff05c401d6eb4",
       "保存炉娘会谈的需求摘要",
       "Save an author-confirmed summary of the native conversation",
-      "Enregistrer un résumé de la conversation locale confirmé par l'auteur",
-      "Speichern Sie eine vom Autor bestätigte Zusammenfassung der lokalen Konversation",
-      "Salvare un riepilogo ufficiale della conversazione locale",
-      "Guardar un resumen confirmado por el autor de la conversación local"
+      "Enregistrer le résumé de la conversation avec Luniang validé par l’auteur",
+      "Vom Autor bestätigte Zusammenfassung des Gesprächs mit Luniang speichern",
+      "Salva il riepilogo della conversazione con Luniang approvato dall’autore",
+      "Guardar el resumen de la conversación con Luniang aprobado por el autor"
     ],
     [
       "domain:project-source",
       "/source_6ee55494b12b8f8a6eb6691e",
       "开始炉娘待确认的创作计划",
       "Start the exact pending authoring plan with author approval",
-      "Commencer le plan d'auteur en attente avec l'approbation de l'auteur",
-      "Starten Sie den spezifischen ausstehenden Autorenplan mit der Autorgenehmigung",
-      "Avviare il piano di autore in attesa specifico con l'approvazione dell'autore",
-      "Iniciar el plan de autorización pendiente específico con aprobación del autor"
+      "Lancer le plan de rédaction de Luniang en attente avec l’accord de l’auteur",
+      "Ausstehenden Schreibplan von Luniang nach Freigabe durch den Autor starten",
+      "Avvia il piano di scrittura in sospeso di Luniang con l’approvazione dell’autore",
+      "Iniciar el plan de escritura pendiente de Luniang con la aprobación del autor"
     ],
     [
       "domain:project-source",
       "/source_30d963b20fd675d5d20d016b",
       "停止等待炉娘当前请求",
       "Stop waiting for the current native Luniang request",
-      "Arrêtez d'attendre la demande locale actuelle de Luniang",
-      "Stoppen Sie das Warten auf die aktuelle lokale Luniang-Anfrage",
-      "Smettere di aspettare l'attuale richiesta locale Luniang",
-      "Deja de esperar a la actual solicitud local de Luniang"
+      "Cesser d’attendre la réponse actuelle de Luniang",
+      "Nicht länger auf die aktuelle Antwort von Luniang warten",
+      "Smetti di attendere la risposta corrente di Luniang",
+      "Dejar de esperar la respuesta actual de Luniang"
     ],
     [
       "domain:project-source",
       "/source_e62fef9789b1699e75b6e029",
       "继续炉娘原有的创作执行",
       "Continue the original resumable authoring conversation run",
-      "Continuer la conversation originale de création de reprise",
-      "Setzen Sie den originalen wiederholbaren Authoring Conversation Run fort",
-      "Continuare l'originale risuonabile autore conversazione eseguito",
-      "Continúe con la conversación original resumible de autor"
+      "Reprendre la tâche d’écriture de la conversation initiale avec Luniang",
+      "Schreibauftrag aus dem ursprünglichen Gespräch mit Luniang fortsetzen",
+      "Riprendi l’attività di scrittura della conversazione originale con Luniang",
+      "Reanudar la tarea de escritura de la conversación original con Luniang"
     ],
     [
       "domain:project-source",
@@ -848837,10 +848837,10 @@
       "/source_1554687afa171b74d368cece",
       "核对大纲候选的作者决定",
       "Adopt, reject or stop the original volume or chapter outline run",
-      "Adopter, rejeter ou arrêter le volume original ou le plan du chapitre",
-      "Adoptieren, ablehnen oder stoppen Sie den Originalband- oder Kapitelgliederung-Run",
-      "Adottare, rifiutare o fermare il volume originale o capitolo schemi",
-      "Adoptar, rechazar o detener el volumen original o el esquema del capítulo"
+      "Accepter ou rejeter le plan proposé pour un tome ou un chapitre, ou arrêter la tâche",
+      "Vorschlag für die Band- oder Kapitelgliederung annehmen, ablehnen oder den Auftrag stoppen",
+      "Accetta o rifiuta la scaletta proposta per il volume o il capitolo oppure interrompi l’attività",
+      "Aceptar o rechazar el esquema propuesto para el volumen o el capítulo, o detener la tarea"
     ],
     [
       "domain:project-source",
@@ -848957,10 +848957,10 @@
       "/source_85798c51f40257b3363ebd9d",
       "披露本批次的原生结果",
       "Disclose a chapter from a native batch scene-outline run",
-      "Partager avec le client un chapitre d'une exécution locale de scene-outline",
-      "Mit dem Client teilen – ein Kapitel aus einem lokalen Batch-Szenen-Umriss",
-      "Condividi con il client un capitolo di una scena locale-outline run",
-      "Compartir con el cliente un capítulo de una escena local de lotes-outline"
+      "Partager avec le client le plan des scènes d’un chapitre de ce lot",
+      "Szenengliederung eines Kapitels aus diesem Stapel für den Client freigeben",
+      "Condividi con il client la scaletta delle scene di un capitolo di questo lotto",
+      "Compartir con el cliente el esquema de escenas de un capítulo de este lote"
     ],
     [
       "domain:project-source",
@@ -849357,10 +849357,10 @@
       "/source_5f5285467440e2ca1c09b375",
       "核对场景和资料后执行场景考证",
       "Run StoryForge’s native scene research",
-      "Run StoryForge=s local scene research",
-      "Run StoryForges lokale Szenenforschung",
-      "La ricerca sulla scena locale di Run StoryForge",
-      "Investigación de escena local de StoryForge"
+      "Vérifier la scène et les sources avant de lancer la recherche dans StoryForge",
+      "Szene und Quellen prüfen und die Recherche in StoryForge starten",
+      "Verifica la scena e le fonti e avvia la ricerca in StoryForge",
+      "Revisar la escena y las fuentes e iniciar la investigación en StoryForge"
     ],
     [
       "domain:project-source",
@@ -849777,10 +849777,10 @@
       "/source_2f3888a7e323e0e5e43f893c",
       "确认词条候选或恢复任务",
       "Review and control a native Codex production run",
-      "Revoir et contrôler une production locale de Codex",
-      "Überprüfung und Kontrolle eines lokalen Codex-Produktionslaufs",
-      "Recensione e controllo di un codex locale produzione run",
-      "Revisar y controlar una producción local de Codex"
+      "Examiner l’entrée proposée ou reprendre la tâche de création du lexique",
+      "Vorgeschlagenen Eintrag prüfen oder den Auftrag zur Erstellung des Nachschlagewerks fortsetzen",
+      "Verifica la voce proposta o riprendi la creazione del glossario",
+      "Revisar la entrada propuesta o reanudar la creación del glosario"
     ],
     [
       "domain:project-source",
@@ -849937,10 +849937,10 @@
       "/source_320c13ee8c3a27436097a5c5",
       "披露故事线模型原答",
       "Disclose the exact provider reply for a native story arc run",
-      "Partager avec le client la réponse spécifique du fournisseur pour une histoire locale",
-      "Mit dem Client teilen – die spezifische Antwort des Anbieters für einen lokalen Story-Arc-Lauf",
-      "Condividi con il client la risposta specifica del fornitore per un arco di storia locale",
-      "Compartir con el cliente la respuesta específica del proveedor para una carrera de arc de historia local"
+      "Partager avec le client la réponse originale du modèle sur l’arc narratif",
+      "Originalantwort des Modells zum Handlungsbogen für den Client freigeben",
+      "Condividi con il client la risposta originale del modello sull’arco narrativo",
+      "Compartir con el cliente la respuesta original del modelo sobre el arco narrativo"
     ],
     [
       "domain:project-source",
@@ -850137,10 +850137,10 @@
       "/source_c73e0277eb7d1c2f70b90802",
       "核对原历史候选或任务的处理",
       "Review an action on the original history drafting run",
-      "Revoir une action sur la rédaction originale de l'histoire",
-      "Überprüfen Sie eine Aktion auf dem Original History Drafting Run",
-      "Recensione di un'azione sulla storia originale esecuzione di redazione",
-      "Revisar una acción sobre la edición original de la redacción de historia"
+      "Examiner l’action sur la proposition historique ou la tâche initiale",
+      "Aktion zum ursprünglichen Geschichtsentwurf oder Auftrag prüfen",
+      "Verifica l’azione sulla proposta storica o sull’attività originale",
+      "Revisar la acción sobre la propuesta histórica o la tarea original"
     ],
     [
       "domain:project-source",
@@ -850167,10 +850167,10 @@
       "/source_84ba41a5fafeadc0c94ddb59",
       "核对原历史事件候选或任务的处理",
       "Review the original history event candidate or run",
-      "Passez en revue le candidat ou la course d'historique original",
-      "Überprüfen Sie den Original History Event Candidate oder Run",
-      "Recensione del candidato o dell'evento di storia originale",
-      "Revise el candidato original del evento de la historia o correr"
+      "Examiner l’événement historique proposé ou la tâche initiale",
+      "Vorgeschlagenes historisches Ereignis oder ursprünglichen Auftrag prüfen",
+      "Verifica l’evento storico proposto o l’attività originale",
+      "Revisar el hecho histórico propuesto o la tarea original"
     ],
     [
       "domain:project-source",
@@ -850197,10 +850197,10 @@
       "/source_3805fd03a27b5deb6214898b",
       "核对原历史关键词候选或任务的处理",
       "Review a native history keyword candidate or run",
-      "Examiner un candidat à un mot clé d'histoire locale ou courir",
-      "Überprüfen Sie ein lokales History Keyword Candidate oder Run",
-      "Recensione di un candidato chiave di storia locale o eseguire",
-      "Revise un candidato de la palabra clave de la historia local o correr"
+      "Examiner le mot-clé historique proposé ou la tâche initiale",
+      "Vorgeschlagenes historisches Stichwort oder ursprünglichen Auftrag prüfen",
+      "Verifica la parola chiave storica proposta o l’attività originale",
+      "Revisar la palabra clave histórica propuesta o la tarea original"
     ],
     [
       "domain:project-source",
@@ -850307,10 +850307,10 @@
       "/source_3152793b07909d7b44fc0130",
       "核对原力量候选或任务的处理",
       "Review a native power candidate or run",
-      "Examiner un candidat ou un coureur de puissance local",
-      "Überprüfen Sie einen lokalen Power Candidate oder Run",
-      "Verificare un candidato di potere locale o eseguire",
-      "Revise un candidato de poder local o correr"
+      "Examiner le pouvoir proposé ou la tâche initiale",
+      "Vorgeschlagene Fähigkeit oder ursprünglichen Auftrag prüfen",
+      "Verifica il potere proposto o l’attività originale",
+      "Revisar el poder propuesto o la tarea original"
     ],
     [
       "domain:project-source",
@@ -850357,10 +850357,10 @@
       "/source_a726fc38945d8e0f7ca162a4",
       "核对历史关键词草稿操作",
       "Review and apply a native history keyword draft action",
-      "Revoir et appliquer un projet d'action de mot clé d'histoire locale",
-      "Überprüfen und Anwenden einer lokalen History Keyword Draft Action",
-      "Recensione e applicare una storia locale parola chiave progetto di azione",
-      "Revisar y aplicar un proyecto de acción de la historia local"
+      "Vérifier et appliquer l’action sur le brouillon des mots-clés historiques",
+      "Aktion für den Entwurf der historischen Stichwörter prüfen und anwenden",
+      "Verifica e applica l’azione sulla bozza delle parole chiave storiche",
+      "Revisar y aplicar la acción al borrador de palabras clave históricas"
     ],
     [
       "domain:project-source",
@@ -850537,10 +850537,10 @@
       "/source_e324015ac54539945ba278ce",
       "放弃已暂停的伏笔建议运行",
       "Abandon a paused native foreshadowing suggestion run",
-      "Abandonnez une course de préfiguration locale en pause",
-      "Verlassen Sie einen angehaltenen lokalen Vorahnungsvorschlagslauf",
-      "Abbandona una pausa proibizione locale suggerimento run",
-      "Abandonar una propuesta local de falsificación"
+      "Abandonner la tâche de suggestion d’indices narratifs en pause",
+      "Pausierten Auftrag für Vorschläge zu Vorausdeutungen aufgeben",
+      "Abbandona l’attività in pausa per i suggerimenti di anticipazioni narrative",
+      "Abandonar la tarea en pausa de sugerencias de anticipación narrativa"
     ],
     [
       "domain:project-source",
@@ -851377,10 +851377,10 @@
       "/source_10bf8268997bb5421bc31056",
       "导出当前漫画工作台草稿",
       "Export the current Comic studio draft",
-      "Exporter le projet de studio Comic actuel",
-      "Exportieren Sie den aktuellen Comic Studio Draft",
-      "Esportare l'attuale progetto di studio Comic",
-      "Exportar el actual proyecto de estudio Comic"
+      "Exporter le brouillon actuel de l’atelier de bande dessinée",
+      "Aktuellen Entwurf aus dem Comic-Studio exportieren",
+      "Esporta la bozza corrente dallo studio di fumetti",
+      "Exportar el borrador actual del estudio de cómics"
     ],
     [
       "domain:project-source",
@@ -851997,10 +851997,10 @@
       "/source_c1b4b6dec8b26fb7e84881e2",
       "保存修改后的世界观候选",
       "Revise the native worldview candidate for review",
-      "Réviser le candidat local à l'examen de la vision du monde",
-      "Revidieren Sie den Kandidaten für die lokale Weltsicht zur Überprüfung",
-      "Revise the worldview candidate for review",
-      "Revise el candidato de la cosmovisión local para su revisión"
+      "Enregistrer la proposition révisée d’univers pour examen",
+      "Überarbeiteten Weltentwurf zur Prüfung speichern",
+      "Salva la proposta modificata di ambientazione per la revisione",
+      "Guardar la propuesta de ambientación modificada para su revisión"
     ],
     [
       "domain:project-source",
@@ -852027,20 +852027,20 @@
       "/source_1500f5254f155a76e869999d",
       "披露选定世界观运行的已接收模型文本",
       "Disclose the worldview run’s received model text",
-      "Partager avec le client le texte du modèle reçu par worldview run.",
-      "Mit dem Client teilen – den erhaltenen Modelltext des Worldview Runs",
-      "Condividi con il client il testo del modello ricevuto dalla visione del mondo",
-      "Compartir con el cliente la vista del mundo corrido recibido texto modelo"
+      "Partager avec le client le texte reçu du modèle pour cette tâche de création d’univers",
+      "Für diesen Weltentwurf empfangenen Modelltext für den Client freigeben",
+      "Condividi con il client il testo ricevuto dal modello per questa attività di creazione del mondo",
+      "Compartir con el cliente el texto del modelo recibido durante esta tarea de creación del mundo"
     ],
     [
       "domain:project-source",
       "/source_dc008a736ec7ca68e733730e",
       "结束选定的世界观运行并保留证据",
       "End the exact unfinished worldview run",
-      "Fin de la course spécifique inachevée de vision du monde",
-      "Beenden Sie den spezifischen unvollendeten Worldview-Lauf",
-      "Terminare la specifica incompiuta visione del mondo",
-      "Fin de la carrera de visión del mundo sin terminar"
+      "Terminer la tâche de création d’univers sélectionnée et conserver les justificatifs",
+      "Ausgewählten Auftrag zum Weltentwurf beenden und Nachweise behalten",
+      "Termina l’attività selezionata di creazione del mondo e conserva le prove",
+      "Finalizar la tarea seleccionada de creación del mundo y conservar las pruebas"
     ],
     [
       "domain:project-source",
@@ -852317,10 +852317,10 @@
       "/source_2d9300c08043bca17250a598",
       "披露暂停轮次中的已采用原稿",
       "Disclose the exact adopted tabletop source draft",
-      "Partager avec le client le projet de source de table adopté",
-      "Mit dem Client teilen – den spezifischen angenommenen Tabletop Source Draft",
-      "Condividi con il client la specifica bozza di sorgente del piano di tavolo adottata",
-      "Compartir con el cliente el borrador específico de la fuente de mesa adoptado"
+      "Partager avec le client le texte original adopté pour le tour de jeu de rôle en pause",
+      "Übernommenen Originaltext der pausierten Rollenspielrunde für den Client freigeben",
+      "Condividi con il client il testo originale adottato per il turno di gioco di ruolo in pausa",
+      "Compartir con el cliente el texto original adoptado en el turno de rol en pausa"
     ],
     [
       "domain:project-source",
@@ -852637,20 +852637,20 @@
       "/source_0d27dc1c2662e2bab02207f7",
       "披露此文字开放世界 Creator 草稿",
       "Disclose the original open world Creator draft",
-      "Partager avec le client le monde ouvert original",
-      "Mit dem Client teilen – den Original Open World Creator Draft",
-      "Condividi con il client la bozza originale del Creatore del mondo aperto",
-      "Compartir con el cliente el borrador original del Creador del mundo abierto"
+      "Partager avec le client le brouillon de cet univers ouvert textuel dans Creator",
+      "Entwurf dieser textbasierten offenen Welt aus Creator für den Client freigeben",
+      "Condividi con il client la bozza di questo mondo aperto testuale in Creator",
+      "Compartir con el cliente el borrador de este mundo abierto de texto en Creator"
     ],
     [
       "domain:project-source",
       "/source_34aa668f99a860814ddf8caf",
       "保存此文字开放世界 Creator 草稿",
       "Save an exact open world Creator Brief draft",
-      "Sauvegarder un monde ouvert spécifique Créateur Brève ébauche",
-      "Speichern Sie einen spezifischen Open World Creator Brief Draft",
-      "Salvare un mondo aperto specifico Creator Brief Draft",
-      "Guardar un borrador específico del Creador del mundo abierto"
+      "Enregistrer le brouillon du cahier des charges de cet univers ouvert textuel dans Creator",
+      "Entwurf des Konzepts für diese textbasierte offene Welt in Creator speichern",
+      "Salva la bozza del progetto di questo mondo aperto testuale in Creator",
+      "Guardar el borrador del plan de este mundo abierto de texto en Creator"
     ],
     [
       "domain:project-source",
@@ -852927,10 +852927,10 @@
       "/source_108c7eef3b9fbfe2b822d591",
       "处理此文字开放世界工件候选或中断任务",
       "Review, revise or recover a native Creator artifact edit Run",
-      "Examiner, réviser ou récupérer un artefact créateur local modifier Exécuter",
-      "Überprüfen, Überarbeiten oder Wiederherstellen eines lokalen Creator-Artefakts",
-      "Recensione, rivedere o recuperare un artefatto creatore locale edit Run",
-      "Revisar, revisar o recuperar un artefacto creador local Edición Run"
+      "Examiner ou modifier l’élément proposé dans Creator, ou reprendre la tâche interrompue",
+      "Vorgeschlagenes Element in Creator prüfen oder bearbeiten oder den unterbrochenen Auftrag fortsetzen",
+      "Verifica o modifica l’elemento proposto in Creator oppure riprendi l’attività interrotta",
+      "Revisar o modificar el elemento propuesto en Creator o reanudar la tarea interrumpida"
     ],
     [
       "domain:project-source",
@@ -853807,10 +853807,10 @@
       "/source_3b3066de84ace3b3977b8641",
       "披露角色聊天已保存的方案",
       "Disclose the saved character chat authoring draft",
-      "Partager avec le client le brouillon de création de chat de personnage enregistré",
-      "Mit dem Client teilen – den gespeicherten Charakter Chat Authoring Draft",
-      "Condividi con il client il personaggio salvato chat autore bozza",
-      "Compartir con el cliente el borrador de la charla de personajes guardados"
+      "Partager avec le client le projet de discussion avec les personnages enregistré",
+      "Gespeicherten Entwurf des Figurenchats für den Client freigeben",
+      "Condividi con il client il progetto salvato della chat con i personaggi",
+      "Compartir con el cliente el plan guardado del chat con personajes"
     ],
     [
       "domain:project-source",
@@ -854217,10 +854217,10 @@
       "/source_d556026ac327c6eda628323a",
       "结束待核对的小镇会谈",
       "End an original blocked AI town authoring conversation run",
-      "Fin d'une conversation originale bloquée de la ville d'auteur d'IA",
-      "Beenden Sie einen original blockierten AI Town Authoring Conversation Run",
-      "Fine di un originale bloccato città AI che autorizza la conversazione",
-      "Finalizar una ciudad de AI bloqueada original que autorizó la conversación"
+      "Terminer la conversation de création de la ville IA en attente de vérification",
+      "Ausstehendes Planungsgespräch zur KI-Stadt beenden",
+      "Termina la conversazione sulla creazione della città IA in attesa di verifica",
+      "Finalizar la conversación pendiente de revisión sobre la ciudad de IA"
     ],
     [
       "domain:project-source",
@@ -854347,10 +854347,10 @@
       "/source_4c837d3374616538f2c93d35",
       "结束原小镇回复运行并保留凭据",
       "End an unresolved AI town reply run",
-      "Mettre fin à une réponse non résolue de la ville d'IA",
-      "Beenden Sie einen ungelösten AI Town Response Run",
-      "Terminare una corsa di risposta in città AI irrisolta",
-      "Fin de una respuesta de la ciudad de AI sin resolver"
+      "Terminer la tâche de réponse de la ville IA et conserver les justificatifs",
+      "Offenen Antwortauftrag der KI-Stadt beenden und Nachweise behalten",
+      "Termina l’attività di risposta in sospeso della città IA e conserva le prove",
+      "Finalizar la tarea de respuesta pendiente de la ciudad de IA y conservar las pruebas"
     ],
     [
       "domain:project-source",
@@ -854397,20 +854397,20 @@
       "/source_a6f69e9759fc23b49f5e67a8",
       "结束原小镇导演运行并保留凭据",
       "End the original unresolved AI town director run",
-      "Mettre fin à la course originale non résolue de directeur de la ville d'IA",
-      "Beenden Sie den ursprünglichen ungelösten AI Town Director Run",
-      "Termina l'originale non risolta AI city director run",
-      "Fin de la original dirección de la ciudad de AI sin resolver"
+      "Terminer la tâche de direction de la ville IA et conserver les justificatifs",
+      "Offenen Regieauftrag der KI-Stadt beenden und Nachweise behalten",
+      "Termina l’attività di regia in sospeso della città IA e conserva le prove",
+      "Finalizar la tarea de dirección pendiente de la ciudad de IA y conservar las pruebas"
     ],
     [
       "domain:project-source",
       "/source_ca55e0f62915eeb28133c4a9",
       "读取角色聊天历史消息的影响或分支草稿",
       "Review a visible chat message or the current branch draft",
-      "Examiner un message de chat visible ou l'ébauche de la branche actuelle",
-      "Überprüfen Sie eine sichtbare Chatnachricht oder den aktuellen Branch Draft",
-      "Recensione di un messaggio di chat visibile o la bozza di ramo corrente",
-      "Revise un mensaje de chat visible o el borrador de la rama actual"
+      "Examiner les effets d’un message de l’historique ou le brouillon de la branche actuelle",
+      "Auswirkungen einer früheren Chatnachricht oder Entwurf des aktuellen Zweigs prüfen",
+      "Esamina gli effetti di un messaggio precedente o la bozza del ramo corrente",
+      "Revisar los efectos de un mensaje anterior o el borrador de la rama actual"
     ],
     [
       "domain:project-source",
@@ -854427,10 +854427,10 @@
       "/source_334468c4d257aadcf1473cbe",
       "处理当前改写分支的草稿",
       "Process a pending chat branch draft",
-      "Traiter un avant-projet de branche de chat en attente",
-      "Verarbeiten Sie einen ausstehenden Chat Branch Draft",
-      "Elaborare una bozza di chat in sospeso",
-      "Procesar un borrador de la subdivisión de chat pendiente"
+      "Traiter le brouillon de la branche de réécriture actuelle",
+      "Entwurf des aktuellen Überarbeitungszweigs bearbeiten",
+      "Elabora la bozza del ramo di riscrittura corrente",
+      "Procesar el borrador de la rama de reescritura actual"
     ],
     [
       "domain:project-source",
@@ -854607,10 +854607,10 @@
       "/source_d55043d56a77acd861dcccad",
       "结束原行动比较",
       "Cancel the current narrative comparison run",
-      "Annuler la comparaison narrative actuelle",
-      "Stornieren Sie den aktuellen narrativen Vergleichslauf",
-      "Cancellare l'attuale corsa di confronto narrativo",
-      "Cancelar la actual comparación narrativa"
+      "Annuler la comparaison des actions en cours",
+      "Laufenden Aktionsvergleich abbrechen",
+      "Annulla il confronto delle azioni in corso",
+      "Cancelar la comparación de acciones en curso"
     ],
     [
       "domain:project-source",
@@ -855507,10 +855507,10 @@
       "/source_fb79a37df1685d0d2e09c7a9",
       "无法连接到此窗口。请检查应用和项目是否已经打开。",
       "This window could not connect. Check that the application and workspace are open.",
-      "Cette fenêtre n'a pas pu se connecter. Vérifiez que l'application et l'espace de travail sont ouverts.",
-      "Dieses Fenster konnte keine Verbindung herstellen. Überprüfen Sie, ob Anwendung und Arbeitsbereich geöffnet sind.",
-      "Questa finestra non poteva connettersi. Controllare che l'applicazione e lo spazio di lavoro sono aperti.",
-      "Esta ventana no podía conectarse. Compruebe que la aplicación y el espacio de trabajo están abiertos."
+      "Impossible de se connecter à cette fenêtre. Vérifiez que l’application et l’espace de travail sont ouverts.",
+      "Die Verbindung mit diesem Fenster ist fehlgeschlagen. Prüfen Sie, ob die Anwendung und der Arbeitsbereich geöffnet sind.",
+      "Impossibile connettersi a questa finestra. Verifica che l’applicazione e lo spazio di lavoro siano aperti.",
+      "No se pudo conectar con esta ventana. Comprueba que la aplicación y el espacio de trabajo estén abiertos."
     ],
     [
       "domain:project-source",
@@ -855527,20 +855527,20 @@
       "/source_7ff613ed52313bfb4198866c",
       "浏览器性能验收",
       "Browser performance lab",
-      "Laboratoire de performance du navigateur",
-      "Browser Performance Lab",
-      "Laboratorio di prestazioni del browser",
-      "Laboratorio de rendimiento de navegador"
+      "Test de performances du navigateur",
+      "Leistungstest des Browsers",
+      "Test delle prestazioni del browser",
+      "Prueba de rendimiento del navegador"
     ],
     [
       "domain:project-source",
       "/source_d86cea6571c775ae8e794671",
       "浏览器性能验收进度",
       "Browser performance progress",
-      "Progrès de la performance du navigateur",
-      "Browser-Leistungsfortschritt",
-      "Progressi delle prestazioni del browser",
-      "Avance del rendimiento del navegador"
+      "Progression du test de performances du navigateur",
+      "Fortschritt des Browser-Leistungstests",
+      "Avanzamento del test delle prestazioni del browser",
+      "Progreso de la prueba de rendimiento del navegador"
     ],
     [
       "domain:project-source",
@@ -855548,7 +855548,7 @@
       "场景采样",
       "scene samples",
       "échantillons de scène",
-      "Szeneproben",
+      "Szenenstichproben",
       "campioni di scena",
       "muestras de escena"
     ],
@@ -855557,20 +855557,20 @@
       "/source_0ea80464dff8efa669f47517",
       "无法停止当前验收。",
       "The lab could not be stopped.",
-      "Le labo n'a pas pu être arrêté.",
-      "Das Labor konnte nicht gestoppt werden.",
-      "Il laboratorio non poteva essere fermato.",
-      "El laboratorio no podía ser detenido."
+      "Impossible d’arrêter le test de performances.",
+      "Der Leistungstest konnte nicht gestoppt werden.",
+      "Impossibile interrompere il test delle prestazioni.",
+      "No se pudo detener la prueba de rendimiento."
     ],
     [
       "domain:project-source",
       "/source_b8ed4728f98b3c794c94360e",
       "停止性能验收",
       "Stop performance lab",
-      "Arrêter le laboratoire de performance",
-      "Bremsleistungslabor",
-      "Arresto del laboratorio delle prestazioni",
-      "Dejar el laboratorio de rendimiento"
+      "Arrêter le test de performances",
+      "Leistungstest stoppen",
+      "Interrompi il test delle prestazioni",
+      "Detener la prueba de rendimiento"
     ],
     [
       "domain:project-source",
@@ -856037,10 +856037,10 @@
       "/source_427711a308023565212bac61",
       "工作台尚无已保存的草稿",
       "No saved workbench draft yet",
-      "Pas encore d'ébauche d'atelier sauvegardée",
-      "Noch kein gesicherter Workbench Draft",
-      "Nessuna bozza di banco di lavoro salvata",
-      "No se ha salvado el proyecto de banco de trabajo todavía"
+      "Aucun brouillon enregistré dans l’atelier",
+      "Noch kein Entwurf im Arbeitsbereich gespeichert",
+      "Nessuna bozza salvata nell’area di lavoro",
+      "Todavía no hay borradores guardados en el espacio de trabajo"
     ],
     [
       "domain:project-source",
@@ -857897,10 +857897,10 @@
       "/source_91821f72a81634204b6c1cb1",
       "文风学习运行",
       "Style-learning run",
-      "Exécution de l'apprentissage du style",
-      "Style-Learning Lauf",
-      "Corsa di stile-apprendimento",
-      "Carrera de aprendizaje de estilo"
+      "Tâche d’apprentissage du style",
+      "Auftrag zum Erlernen des Schreibstils",
+      "Attività di apprendimento dello stile",
+      "Tarea de aprendizaje del estilo"
     ],
     [
       "domain:project-source",
@@ -858567,10 +858567,10 @@
       "/source_a3354eb1c36846d14c41080c",
       "分块",
       "Chunk",
-      "Mousse",
-      "Bruchstücke",
-      "Copertina",
-      "Chunk"
+      "Segment",
+      "Abschnitt",
+      "Blocco",
+      "Fragmento"
     ],
     [
       "domain:project-source",
@@ -859037,10 +859037,10 @@
       "/source_cb80c76789a211892d78f70b",
       "原生运行",
       "Native run",
-      "Courage autochtone",
-      "Muttersprachler",
-      "Corsa nativa",
-      "Corrección nativa"
+      "Tâche dans l’application",
+      "Auftrag in der App",
+      "Attività nell’app",
+      "Tarea en la aplicación"
     ],
     [
       "domain:project-source",
@@ -859477,10 +859477,10 @@
       "/source_20fde2df5948d74842ae239a",
       "原运行",
       "Original run",
-      "Exécution originale",
-      "Original-Beschreibung",
-      "Corsa originale",
-      "Corrida original"
+      "Tâche initiale",
+      "Ursprünglicher Auftrag",
+      "Attività originale",
+      "Tarea original"
     ],
     [
       "domain:project-source",
@@ -859627,10 +859627,10 @@
       "/source_0dade1ce5fe2857673a52ce4",
       "淡出处理",
       "Veils",
-      "Voils",
-      "Schleier",
-      "Veils",
-      "Vírgenes"
+      "Sujets à traiter hors champ",
+      "Nur angedeutete Inhalte",
+      "Contenuti da lasciare fuori scena",
+      "Temas que se tratarán fuera de escena"
     ],
     [
       "domain:project-source",
@@ -860557,10 +860557,10 @@
       "/source_dd358c4636524a3850edcea0",
       "上级节点",
       "Parent",
-      "Parent",
-      "Eltern",
-      "Parità",
-      "Parent"
+      "Nœud parent",
+      "Übergeordneter Knoten",
+      "Nodo padre",
+      "Nodo superior"
     ],
     [
       "domain:project-source",
@@ -860737,10 +860737,10 @@
       "/source_51c09a0e0c7c12dff0a2f3b2",
       "原执行",
       "Original run",
-      "Exécution originale",
-      "Original-Beschreibung",
-      "Corsa originale",
-      "Corrida original"
+      "Exécution initiale",
+      "Ursprüngliche Ausführung",
+      "Esecuzione originale",
+      "Ejecución original"
     ],
     [
       "domain:project-source",
@@ -861277,10 +861277,10 @@
       "/source_670baa2b73cbc4ded8600a7c",
       "放弃中断的地图运行",
       "Abandon the interrupted map run",
-      "Abandon sur la carte interrompue",
-      "Verlassen Sie den unterbrochenen Map Run",
-      "Abbandona la mappa interrotta",
-      "Abandonar el mapa interrumpido"
+      "Abandonner la génération de carte interrompue",
+      "Unterbrochene Kartenerstellung aufgeben",
+      "Abbandona la generazione interrotta della mappa",
+      "Descartar la generación interrumpida del mapa"
     ],
     [
       "domain:project-source",
@@ -861437,10 +861437,10 @@
       "/source_87abd5d24b7fcd6071ca29ae",
       "结束此次运行并保留已保存的证据。已发出的模型调用仍可能计费。",
       "End this run and keep its saved evidence. Model calls already sent may still be billed.",
-      "Finissez cette course et conservez ses preuves sauvegardées. Les appels de modèles déjà envoyés peuvent encore être facturés.",
-      "Beenden Sie diesen Lauf und bewahren Sie die gespeicherten Beweise auf. Bereits gesendete Musteranrufe können noch in Rechnung gestellt werden.",
-      "Terminare questa corsa e mantenere le sue prove salvate. Le chiamate del modello già inviate possono ancora essere fatturate.",
-      "Terminar esta carrera y mantener sus pruebas guardadas. Las llamadas modelo ya enviadas pueden ser facturadas."
+      "Mettre fin à cette tâche et conserver les justificatifs enregistrés. Les appels déjà envoyés au modèle peuvent être facturés.",
+      "Diesen Auftrag beenden und gespeicherte Nachweise behalten. Bereits gesendete Modellanfragen können weiterhin Kosten verursachen.",
+      "Termina questa attività e conserva le prove salvate. Le richieste già inviate al modello potrebbero comunque essere addebitate.",
+      "Finalizar esta tarea y conservar las pruebas guardadas. Las solicitudes ya enviadas al modelo podrían generar cargos."
     ],
     [
       "domain:project-source",
@@ -861699,8 +861699,8 @@
       "Readability",
       "Lisibilité",
       "Lesbarkeit",
-      "Readability",
-      "Responsabilidad de lectura"
+      "Leggibilità",
+      "Legibilidad"
     ],
     [
       "domain:project-source",
@@ -862057,10 +862057,10 @@
       "/source_95a22682f837586c6a063ca6",
       "结束原运行并保留已保存的记录。",
       "End this run and retain its saved records.",
-      "Finissez cette course et conservez ses enregistrements enregistrés.",
-      "Beenden Sie diesen Lauf und behalten Sie seine gespeicherten Aufzeichnungen.",
-      "Terminare questa corsa e conservare i suoi record salvati.",
-      "Termina esta carrera y conserva sus registros guardados."
+      "Mettre fin à la tâche initiale et conserver son historique.",
+      "Ursprünglichen Auftrag beenden und gespeicherte Einträge behalten.",
+      "Termina l’attività originale e conserva i dati salvati.",
+      "Finalizar la tarea original y conservar los registros guardados."
     ],
     [
       "domain:project-source",
@@ -862867,10 +862867,10 @@
       "/source_7b8501adb64df70bc49a7112",
       "原值",
       "Original",
-      "Original: ANGLAIS",
-      "Original",
-      "Originale",
-      "Original"
+      "Valeur d’origine",
+      "Ursprünglicher Wert",
+      "Valore originale",
+      "Valor original"
     ],
     [
       "domain:project-source",
@@ -863637,10 +863637,10 @@
       "/source_c8cc1ea47b91a4f674c2bc12",
       "根分类",
       "Root",
-      "Racine",
-      "Wurzel",
-      "Radice",
-      "Root"
+      "Catégorie racine",
+      "Stammkategorie",
+      "Categoria principale",
+      "Categoría raíz"
     ],
     [
       "domain:project-source",
@@ -863727,10 +863727,10 @@
       "/source_80f8f26612ccce778c556560",
       "头脑风暴",
       "Brainstorming",
-      "Cible de réflexion",
-      "Brainstorming",
-      "Brainstorming",
-      "Cerebro"
+      "Recherche d’idées",
+      "Ideensammlung",
+      "Raccolta di idee",
+      "Lluvia de ideas"
     ],
     [
       "domain:project-source",
@@ -863767,10 +863767,10 @@
       "/source_a55f8851d1a695d094574d83",
       "结束原任务",
       "End original run",
-      "Fin de l'exécution originale",
-      "Original-Endlauf",
-      "Fine corsa originale",
-      "Fin de la carrera original"
+      "Mettre fin à la tâche initiale",
+      "Ursprünglichen Auftrag beenden",
+      "Termina l’attività originale",
+      "Finalizar la tarea original"
     ],
     [
       "domain:project-source",
@@ -864537,30 +864537,30 @@
       "/source_15d3782a1cb7bec9157a4aac",
       "续接原任务",
       "Resume the original Run",
-      "Reprendre l'exécution originale",
-      "Setzen Sie den ursprünglichen Run fort",
-      "Riprendi la corsa originale",
-      "Reanuda el original Run"
+      "Reprendre la tâche initiale",
+      "Ursprünglichen Auftrag fortsetzen",
+      "Riprendi l’attività originale",
+      "Reanudar la tarea original"
     ],
     [
       "domain:project-source",
       "/source_1c5d7f8409072e2ed7ffcd3d",
       "取消未派发任务",
       "Cancel the undispatched Run",
-      "Annule la course non expédiée",
-      "Streichen Sie den unverspäteten Run",
-      "Annullare la corsa indispaziata",
-      "Cancela la carrera sin desguace"
+      "Annuler la tâche non envoyée",
+      "Noch nicht gesendeten Auftrag abbrechen",
+      "Annulla l’attività non ancora inviata",
+      "Cancelar la tarea aún no enviada"
     ],
     [
       "domain:project-source",
       "/source_7c73b7b097d130bff4d728d9",
       "放弃结果未知的请求",
       "Abandon the request with an unknown outcome",
-      "Abandonnez la demande avec un résultat inconnu",
-      "Verlassen Sie die Anfrage mit einem unbekannten Ergebnis",
-      "Abbandona la richiesta con un risultato sconosciuto",
-      "Abandonar la solicitud con un resultado desconocido"
+      "Abandonner la demande dont le résultat est inconnu",
+      "Anfrage mit unbekanntem Ergebnis aufgeben",
+      "Abbandona la richiesta con esito sconosciuto",
+      "Abandonar la solicitud cuyo resultado se desconoce"
     ],
     [
       "domain:project-source",
@@ -885277,30 +885277,30 @@
       "/source_02a3b13193d0f322dbf59cef",
       "StoryForge MCP 面向创作项目。在源码开发版、桌面安装版或便携版的 **设置 → StoryForge MCP** 中，为本机客户端授权。从通用设置可授权浏览作品列表、请求创建工作区或导入备份。要读取正文或操作某个已有项目，请在该工作区的设置授权。",
       "StoryForge MCP gives clients access to authoring projects. Open **Settings → StoryForge MCP** in the local development, desktop or portable app. Use general settings to authorize library access, workspace creation or import. For a specific project, open its settings and authorize that workspace. Copy the configuration for Codex, VS Code or another stdio MCP client into the client's user settings. In VS Code, use MCP: Open User Configuration.",
-      "StoryForge MCP destiné aux projets de création. Dans **Paramètres → StoryForge MCP**, autorisez le client local dans la version de développement, l'installation de bureau ou la version portative. À partir des paramètres généraux, vous pouvez autoriser la consultation de la liste des œuvres, demander la création d'un espace de travail ou importer un backup. Pour lire le texte ou gérer un projet existant, autorisez-vous dans les paramètres de l'espace de travail.",
-      "StoryForge MCP richtet sich an die Erstellung von Projekten. In der **Einstellungen → StoryForge MCP** der Quellcode-Entwicklungsversion, der Desktop-Installation oder der tragbaren Version wird eine lokale Client-Lizenz erteilt. Aus den allgemeinen Einstellungen können Sie die Liste der Werke durchsuchen, einen Arbeitsbereich erstellen oder eine Sicherung importieren. Um den Textinhalt zu lesen oder auf ein bestehendes Projekt zu handeln, ist eine Lizenz im Arbeitsbereich erforderlich.",
-      "StoryForge MCP orientato ai progetti di creazione. Nella versione di sviluppo del codice, nella versione installata su desktop o nella versione portatile, nell'**Impostazioni → StoryForge MCP**, viene effettuata l'autorizzazione per il client locale. Da Impostazioni generali è possibile autorizzare l'elenco delle opere, richiedere la creazione di un workspace o importare un backup. Per leggere il testo o gestire un progetto già esistente, occorre effettuare l'autorizzazione all'interno delle impostazioni del workspace.",
-      "StoryForge MCP orientado a proyectos de creación. En **Configuración → StoryForge MCP**, se autoriza el cliente local en versiones de desarrollo de código fuente, instalación en escritorio o versión portátil. Desde la configuración general se puede autorizar el acceso a listas de obras, solicitar la creación de un área de trabajo o importar copias de seguridad. Para leer el contenido principal o realizar operaciones sobre un proyecto existente, se debe autorizar en la configuración del área de trabajo."
+      "StoryForge MCP permet à un client local d’accéder à vos projets d’écriture. Dans la version de développement, l’application de bureau ou la version portable, ouvrez **Paramètres → StoryForge MCP**. Les paramètres généraux permettent d’autoriser la consultation de la bibliothèque, la création d’un espace de travail ou l’importation d’une sauvegarde. Pour lire le texte ou modifier un projet existant, accordez l’accès dans les paramètres de son espace de travail.",
+      "Mit StoryForge MCP können lokale Clients auf Ihre Schreibprojekte zugreifen. Öffnen Sie in der Entwicklungs-, Desktop- oder portablen Version **Einstellungen → StoryForge MCP**. In den allgemeinen Einstellungen können Sie den Zugriff auf die Bibliothek, das Anlegen von Arbeitsbereichen oder den Import von Sicherungen erlauben. Um Texte zu lesen oder ein bestehendes Projekt zu bearbeiten, erteilen Sie die Berechtigung in den Einstellungen des jeweiligen Arbeitsbereichs.",
+      "StoryForge MCP consente a un client locale di accedere ai tuoi progetti di scrittura. Nella versione di sviluppo, desktop o portatile, apri **Impostazioni → StoryForge MCP**. Nelle impostazioni generali puoi autorizzare la consultazione della biblioteca, la creazione di uno spazio di lavoro o l’importazione di un backup. Per leggere il testo o intervenire su un progetto esistente, concedi l’accesso nelle impostazioni del relativo spazio di lavoro.",
+      "StoryForge MCP permite que un cliente local acceda a tus proyectos de escritura. En la versión de desarrollo, de escritorio o portátil, abre **Ajustes → StoryForge MCP**. En los ajustes generales puedes autorizar la consulta de la biblioteca, la creación de un espacio de trabajo o la importación de una copia de seguridad. Para leer el texto o trabajar en un proyecto existente, concede acceso en los ajustes de su espacio de trabajo."
     ],
     [
       "domain:project-source",
       "/source_46341597142776235e5400d4",
       "MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独立世界、跑团、角色互动、AI 小镇和 AVG 项目。通用新建工具 `storyforge_workspace_create` 支持长篇、短篇、独立世界、跑团、角色互动、AI 小镇和 AVG。文字冒险和文字开放世界沿用原生制作入口和各自的来源。内置成品及其专属操作不在授权范围内。",
       "The MCP library includes your novels, adaptations, motion-drama projects, independent worlds, tabletop campaigns, character interactions, AI towns and AVG projects. Use `storyforge_workspace_create` for long or short fiction, independent worlds, tabletop campaigns, character interactions, AI towns and AVG projects. Text adventures and text open worlds use their native production flows and sources. Bundled works and their dedicated actions are excluded.",
-      "La bibliothèque des œuvres de MCP permet de rechercher des œuvres longues, courtes, adaptées, en série de manga, dans des mondes indépendants, de jeux de rôle, d'interactions entre personnages, de villes intelligentes basées sur l'IA et de projets de type AVG. L'outil de création général `storyforge_workspace_create` prend en charge les œuvres longues, courtes, les mondes indépendants, les jeux de rôle, les interactions entre personnages, les villes intelligentes basées sur l'IA et les projets de type AVG. Les œuvres de type aventure textuelle et les mondes ouverts textuels utilisent respectivement les interfaces de création originales et leurs sources spécifiques. Les œuvres finales intégrées et les opérations spécifiques associées ne sont pas incluses dans la portée de l'autorisation.",
-      "Die MCP-Arbeitsbibliothek ermöglicht es dem Autor, seine eigenen langen Geschichten, kurzen Geschichten, Adaptationen, Manga-Dramen, autonome Welten, Rollenspiele, Charakter-Interaktionen, AI-Städte und AVG-Projekte zu finden. Das allgemeine Erstellungswerkzeug `storyforge_workspace_create` unterstützt die Erstellung von langen Geschichten, kurzen Geschichten, autonomen Welten, Rollenspielen, Charakter-Interaktionen, AI-Städten und AVG-Projekten. Textabenteuer und textbasierte offene Welten nutzen die ursprünglichen Erstellungseingänge und ihre jeweiligen Quellen. Die integrierten fertigen Produkte sowie die spezifischen Funktionen liegen außerhalb des Lizenzumfangs.",
-      "La libreria MCP consente di cercare i propri romanzi, racconti, adattamenti, progetti di fumetto animato, mondi indipendenti, campagne da tavolo, interazioni con i personaggi, città IA e progetti AVG. Il comando `storyforge_workspace_create` crea romanzi, racconti, mondi indipendenti, campagne da tavolo, interazioni con i personaggi, città IA e AVG. Le avventure testuali e i mondi aperti testuali mantengono i propri percorsi di produzione e le rispettive fonti. Le opere incluse nell’app e le relative azioni esclusive sono escluse dall’autorizzazione.",
-      "La biblioteca de obras de MCP permite buscar obras de larga duración, cortas, adaptadas, de tipo drama en formato de manga, mundos independientes, juegos de rol, interacciones de personajes, villas inteligentes (AI Towns) y proyectos de tipo AVG. La herramienta de creación general `storyforge_workspace_create` soporta obras de larga duración, cortas, mundos independientes, juegos de rol, interacciones de personajes, villas inteligentes y proyectos de tipo AVG. Para obras de aventura en texto y mundos abiertos en texto se mantienen los puntos de entrada originales y sus fuentes respectivas. Los productos finales y sus operaciones específicas no están dentro del alcance de la autorización."
+      "La bibliothèque MCP donne accès à vos romans, récits courts, adaptations, séries de BD animées, univers indépendants, campagnes de jeu de rôle, interactions avec les personnages, villes IA et projets AVG. L’outil général `storyforge_workspace_create` permet de créer tous ces projets sauf les adaptations et les séries de BD animées. Pour les aventures textuelles et les mondes ouverts textuels, utilisez les outils de création de l’application et leurs sources respectives. Les œuvres intégrées et leurs commandes spécifiques restent hors du périmètre autorisé.",
+      "In der MCP-Bibliothek finden Sie Ihre Romane, Kurzgeschichten, Adaptionen, animierten Comicserien, eigenständigen Welten, Rollenspielkampagnen, Figureninteraktionen, KI-Städte und AVG-Projekte. Mit `storyforge_workspace_create` können Sie diese Projekte mit Ausnahme von Adaptionen und animierten Comicserien anlegen. Für Textadventures und textbasierte offene Welten nutzen Sie die jeweiligen Werkzeuge und Quellen in der App. Mitgelieferte Werke und ihre spezifischen Aktionen sind von der Freigabe ausgeschlossen.",
+      "La biblioteca MCP permette di trovare i tuoi romanzi, racconti, adattamenti, serie a fumetti animate, mondi indipendenti, campagne di gioco di ruolo, interazioni con i personaggi, città IA e progetti AVG. Lo strumento generale `storyforge_workspace_create` consente di creare questi progetti tranne gli adattamenti e le serie a fumetti animate. Per le avventure testuali e i mondi aperti testuali, usa gli strumenti di creazione dell’app e le rispettive fonti. Le opere integrate e le loro operazioni specifiche sono escluse dall’autorizzazione.",
+      "La biblioteca MCP permite buscar tus novelas, relatos cortos, adaptaciones, series de cómics animados, mundos independientes, campañas de rol, interacciones con personajes, ciudades de IA y proyectos AVG. La herramienta general `storyforge_workspace_create` permite crear estos proyectos salvo las adaptaciones y las series de cómics animados. Para las aventuras de texto y los mundos abiertos de texto, utiliza las herramientas de creación de la aplicación y sus respectivas fuentes. Las obras incluidas y sus operaciones específicas quedan fuera de la autorización."
     ],
     [
       "domain:project-source",
       "/source_f483b1d26c9e3b06342965de",
       "**连接当前项目**时，请保留授权的浏览器标签页或桌面窗口。用 `storyforge_workspace_get` 确认项目、世界和作品身份，再用 `storyforge_workspace_section_list` 查看工作台可进入的页面。切换作品后重新授权。外观、模型配置、提示词和工作流、工坊、云备份与账号各有独立授权。本机外观授权支持读取和重置长篇输入框的尺寸偏好。记忆工作区开关需单独授权。用 `storyforge_device_memory_workspace_get` 获取状态和修订，再请求 `storyforge_device_memory_workspace_set`。此开关影响本机所有项目，切换时不会读写目录。涉及登录、密钥、文件选择和作者确认的步骤在应用内完成。",
       "**Connect to the current project.** Keep the authorized browser tab or desktop window open. Check the project, world and work with `storyforge_workspace_get` and list its available sections with `storyforge_workspace_section_list`. Authorize again after switching works. Appearance, models, prompts and workflows, Workshop, cloud backup and accounts have separate grants. The appearance grant includes reading and resetting longform input sizes. The local memory workspace switch has its own grant. Read the revision with `storyforge_device_memory_workspace_get` before requesting `storyforge_device_memory_workspace_set`. This switch applies across projects on the device and does not access folders. Complete sign-in, credential entry, file selection and author approvals inside StoryForge.",
-      "Lorsque vous **connectez le projet actuel**, veuillez conserver les onglets du navigateur ou les fenêtres de bureau autorisés. Utilisez `storyforge_workspace_get` pour valider l'identité du projet, du monde et de l'œuvre, puis `storyforge_workspace_section_list` pour consulter les pages accessibles depuis le bureau de travail. Après avoir changé d'œuvre, effectuez à nouveau l'autorisation. Les paramètres d'apparence, la configuration des modèles, les prompts, les workflows, les ateliers, les sauvegardes cloud et le compte sont chacun soumis à une autorisation distincte. L'autorisation locale pour l'apparence permet de lire et de réinitialiser les préférences de taille des champs de saisie longs. L'activation ou désactivation du zone de mémoire nécessite une autorisation séparée. Utilisez `storyforge_device_memory_workspace_get` pour obtenir l'état et les versions, puis demandez `storyforge_device_memory_workspace_set`. Ce bouton influence tous les projets locaux ; lors du changement, il ne lit ni n'écrit le répertoire. Les étapes impliquant la connexion, les clés, le choix de fichiers et la confirmation de l'auteur sont effectuées directement dans l'application.",
-      "Beim **Verbinden mit dem aktuellen Projekt** müssen autorisierte Browser-Tab- oder Desktop-Fenster aufgepflegt werden. Bestätigen Sie mit `storyforge_workspace_get` die Identität des Projekts, der Welt und der Arbeit, und verwenden Sie dann `storyforge_workspace_section_list`, um die Seiten im Arbeitsbereich zu überprüfen, die zugänglich sind. Nach dem Wechsel der Arbeit muss erneut die Autorisierung erfolgen. Die äußere Erscheinung, die Modellkonfiguration, die Prompte, die Arbeitsabläufe, die Werkstätten, die Cloud-Sicherung und das Konto verfügen jeweils über separate Berechtigungen. Die lokale Berechtigung für die äußere Erscheinung ermöglicht das Lesen und die Wiederherstellung der Präferenzen für die Größen von langen Eingabefeldern. Die Berechtigung für den Speicherbereich der Erinnerung muss separat erteilt werden. Nutzen Sie `storyforge_device_memory_workspace_get`, um den Status und die Änderungen abzurufen, und fordern Sie dann `storyforge_device_memory_workspace_set` an. Diese Einstellung wirkt auf alle Projekte auf dem Gerät ein, bei dem Wechseln werden die Verzeichnisse nicht gelesen oder geschrieben. Schritte, die das Anmelden, die Schlüssel, die Datei-Auswahl und die Bestätigung des Autors betreffen, werden innerhalb der Anwendung abgewickelt.",
-      "**Quando si collega al progetto**, tenere aperti i riquadri del browser o le finestre desktop autorizzati. Usare `storyforge_workspace_get` per confermare l'identità del progetto, del mondo e dell'opera, poi `storyforge_workspace_section_list` per visualizzare le pagine accessibili dal workbench. Dopo aver cambiato l'opera, effettuare nuovamente l'autorizzazione. L'aspetto, la configurazione dei modelli, i prompt, i flussi di lavoro, i laboratori, il backup in nuvola e l'account hanno ciascuno un'autorizzazione indipendente. L'autorizzazione all'aspetto locale supporta la lettura e il ripristino delle preferenze relative alla dimensione dei campi di input lunghi. L'interruttore del workspace memorizzato richiede un'autorizzazione separata. Usare `storyforge_device_memory_workspace_get` per ottenere lo stato e le revisioni, poi richiedere `storyforge_device_memory_workspace_set`. Questo interruttore influenza tutti i progetti eseguiti localmente; durante il cambio di progetto, non legge né scrive il directory. I passaggi riguardanti l'accesso, le chiavi, la selezione dei file e il conferimento dell'autore vengono completati all'interno dell'applicazione.",
-      "Al **conectar el proyecto actual**, mantén los pestañas del navegador o ventanas de escritorio autorizadas. Usa `storyforge_workspace_get` para confirmar la identidad del proyecto, del mundo y de la obra, y luego utiliza `storyforge_workspace_section_list` para ver las páginas accesibles desde el escritorio. Al cambiar de obra, debes volver a autorizar. Los aspectos visuales, configuraciones de modelos, prompts, flujos de trabajo, fábricas, respaldo en la nube y cuenta tienen autorizaciones independientes. La autorización del aspecto visual en local permite leer y restablecer las preferencias de tamaño de cuadros de entrada largos. El interruptor del área de memoria requiere autorización separada. Usa `storyforge_device_memory_workspace_get` para obtener el estado y las revisiones, y luego solicita `storyforge_device_memory_workspace_set`. Este interruptor afecta a todos los proyectos en el equipo local; al cambiar entre ellos, no lee ni escribe en el directorio. Los pasos relacionados con el inicio de sesión, claves, selección de archivos y confirmación del autor se completan dentro de la aplicación."
+      "**Connexion au projet en cours.** Gardez l’onglet ou la fenêtre qui a accordé l’accès ouvert. Vérifiez l’identité du projet, de l’univers et de l’œuvre avec `storyforge_workspace_get`, puis affichez les pages accessibles avec `storyforge_workspace_section_list`. Renouvelez l’autorisation après tout changement d’œuvre. L’apparence, les modèles, les modèles d’invite et flux de travail, l’atelier, les sauvegardes en ligne et le compte disposent d’autorisations distinctes. L’accès à l’apparence locale permet de consulter ou de réinitialiser les dimensions des champs de saisie des romans. L’espace de mémoire nécessite une autorisation séparée. Lisez son état et sa révision avec `storyforge_device_memory_workspace_get` avant d’appeler `storyforge_device_memory_workspace_set`. Ce réglage s’applique à tous les projets de l’appareil. Le modifier n’entraîne ni lecture ni écriture dans les dossiers. La connexion au compte, la saisie des clés, le choix des fichiers et les confirmations de l’auteur se font dans l’application.",
+      "**Aktuelles Projekt verbinden.** Lassen Sie den autorisierten Browser-Tab oder das Desktop-Fenster geöffnet. Prüfen Sie Projekt, Welt und Werk mit `storyforge_workspace_get` und rufen Sie die verfügbaren Seiten mit `storyforge_workspace_section_list` ab. Erteilen Sie nach einem Werkwechsel die Berechtigung erneut. Darstellung, Modellkonfiguration, Prompts und Arbeitsabläufe, Workshop, Cloud-Sicherungen und Konto haben jeweils eigene Berechtigungen. Mit der Berechtigung für die lokale Darstellung können Sie die Größe der Eingabefelder für Romane auslesen und zurücksetzen. Für den Speicherarbeitsbereich ist eine separate Berechtigung erforderlich. Lesen Sie zuerst Status und Revision mit `storyforge_device_memory_workspace_get` aus und rufen Sie dann `storyforge_device_memory_workspace_set` auf. Die Einstellung gilt für alle Projekte auf diesem Gerät. Beim Umschalten werden keine Verzeichnisse gelesen oder beschrieben. Anmeldung, Schlüsseleingabe, Dateiauswahl und Bestätigungen durch den Autor erfolgen in der App.",
+      "**Collegare il progetto corrente.** Tieni aperta la scheda o la finestra che ha concesso l’accesso. Verifica l’identità di progetto, mondo e opera con `storyforge_workspace_get`, poi elenca le pagine accessibili con `storyforge_workspace_section_list`. Se cambi opera, rinnova l’autorizzazione. Aspetto, configurazione dei modelli, prompt e flussi di lavoro, Workshop, backup nel cloud e account hanno autorizzazioni distinte. L’accesso all’aspetto locale permette di leggere o reimpostare le dimensioni dei campi di testo dei romanzi. Per attivare o disattivare lo spazio di memoria serve un’autorizzazione separata. Leggi stato e revisione con `storyforge_device_memory_workspace_get` prima di chiamare `storyforge_device_memory_workspace_set`. L’impostazione vale per tutti i progetti del dispositivo. Modificarla non comporta letture o scritture nelle cartelle. L’accesso all’account, l’inserimento delle chiavi, la scelta dei file e le conferme dell’autore avvengono nell’app.",
+      "**Conectar el proyecto actual.** Mantén abierta la pestaña o ventana que concedió el acceso. Comprueba el proyecto, el mundo y la obra con `storyforge_workspace_get` y consulta las páginas disponibles con `storyforge_workspace_section_list`. Vuelve a autorizar el acceso al cambiar de obra. La apariencia, los modelos, las instrucciones y los flujos de trabajo, el Taller, las copias de seguridad en la nube y la cuenta tienen permisos independientes. El permiso de apariencia local permite consultar y restablecer el tamaño de los campos de texto de las novelas. Activar o desactivar el espacio de memoria requiere otro permiso. Consulta su estado y revisión con `storyforge_device_memory_workspace_get` antes de llamar a `storyforge_device_memory_workspace_set`. Este ajuste afecta a todos los proyectos del dispositivo. Cambiarlo no implica leer ni escribir en directorios. El inicio de sesión, la introducción de claves, la selección de archivos y las confirmaciones del autor se realizan en la aplicación."
     ],
     [
       "domain:project-source",
@@ -885576,21 +885576,21 @@
       "domain:project-source",
       "/source_897dfececff5d2bf782ec3db",
       "- **Codex** 使用 **复制 Codex 配置**，将它粘贴到用户的 Codex 配置。\n- **VS Code** 使用 **复制 VS Code 配置**，通过命令面板的 **MCP: Open User Configuration** 写入用户配置。已有配置可合并其中的 `storyforge` 条目。\n- **VS Code 中的 Copilot Global** 使用 **复制 Copilot Global 配置**，将 `mcpServers.storyforge` 合并到 Copilot 的个人 `mcp-config.json`。默认目录是 `~/.copilot/`。 [VS Code 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **其他 MCP 客户端** 使用 **复制 MCP JSON**，按该客户端的用户配置格式登记 stdio 命令。",
-      "- **Codex** Select **Copy Codex configuration** and paste it into your Codex user settings.\n- **VS Code** Select **Copy VS Code configuration**, then open **MCP: Open User Configuration** from the command palette. If you already have a configuration, merge the `storyforge` entry.\n- For **Copilot Global** in VS Code, select **Copy Copilot Global config** and merge `mcpServers.storyforge` into your Copilot user file `mcp-config.json`. The default directory is `~/.copilot/`. [VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **Other MCP clients** Select **Copy MCP JSON** and register the stdio command in the format your client uses for user settings.",
+      "- **Codex** Select **Copy Codex config** and paste it into your Codex user settings.\n- **VS Code** Select **Copy VS Code config**, then open **MCP: Open User Configuration** from the command palette. If you already have a configuration, merge the `storyforge` entry.\n- For **Copilot Global** in VS Code, select **Copy Copilot Global config** and merge `mcpServers.storyforge` into your Copilot user file `mcp-config.json`. The default directory is `~/.copilot/`. [VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **Other MCP clients** Select **Copy MCP JSON** and register the stdio command in the format your client uses for user settings.",
       "- **Codex** Choisissez **Copier la configuration Codex** et collez-la dans vos paramètres utilisateur Codex.\n- **VS Code** Choisissez **Copier la configuration VS Code** puis ouvrez **MCP: Open User Configuration** dans la palette de commandes. Si une configuration existe déjà, intégrez l’entrée `storyforge`.\n- Pour **Copilot Global dans VS Code**, choisissez **Copier la configuration Copilot Global**. Intégrez `mcpServers.storyforge` à votre fichier personnel Copilot `mcp-config.json`, situé par défaut dans `~/.copilot/`. [Configuration de VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **Autres clients MCP** Choisissez **Copier le JSON MCP** puis enregistrez la commande stdio au format des paramètres utilisateur du client.",
-      "- **Codex** Wählen Sie **Codex-Konfiguration kopieren** und fügen Sie sie in Ihre Codex-Benutzereinstellungen ein.\n- **VS Code** Wählen Sie **VS Code-Konfiguration kopieren** und öffnen Sie in der Befehlspalette **MCP: Open User Configuration**. In eine vorhandene Konfiguration können Sie den Eintrag `storyforge` übernehmen.\n- Wählen Sie für **Copilot Global in VS Code** die Option **Copilot Global-Konfiguration kopieren**. Fügen Sie `mcpServers.storyforge` in Ihre persönliche Copilot-Datei `mcp-config.json` ein. Der Standardordner ist `~/.copilot/`. [Konfiguration von VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **Andere MCP-Clients** Wählen Sie **MCP-JSON kopieren**. Tragen Sie den stdio-Befehl im Format der Benutzereinstellungen Ihres Clients ein.",
-      "- **Codex** Scegli **Copia configurazione Codex** e incollala nelle impostazioni utente di Codex.\n- **VS Code** Scegli **Copia configurazione VS Code**, quindi apri **MCP: Open User Configuration** dalla tavolozza dei comandi. Se hai già una configurazione, integra la voce `storyforge`.\n- Per **Copilot Global in VS Code**, scegli **Copia configurazione Copilot Global** e integra `mcpServers.storyforge` nel file personale di Copilot `mcp-config.json`. La cartella predefinita è `~/.copilot/`. [Configurazione di VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **Altri client MCP** Scegli **Copia JSON MCP** e registra il comando stdio nel formato previsto dalle impostazioni utente del client.",
-      "- **Codex** Elige **Copiar configuración de Codex** y pégala en tu configuración de usuario de Codex.\n- **VS Code** Elige **Copiar configuración de VS Code** y abre **MCP: Open User Configuration** desde la paleta de comandos. Si ya tienes una configuración, incorpora la entrada `storyforge`.\n- Para **Copilot Global en VS Code**, elige **Copiar configuración de Copilot Global** e incorpora `mcpServers.storyforge` en tu archivo personal de Copilot `mcp-config.json`. El directorio predeterminado es `~/.copilot/`. [Configuración de VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **Otros clientes MCP** Elige **Copiar JSON de MCP** y registra el comando stdio en el formato de configuración de usuario del cliente."
+      "- **Codex** Wählen Sie **Codex-Konfiguration kopieren** und fügen Sie sie in Ihre Codex-Benutzereinstellungen ein.\n- **VS Code** Wählen Sie **VS-Code-Konfiguration kopieren** und öffnen Sie in der Befehlspalette **MCP: Open User Configuration**. In eine vorhandene Konfiguration können Sie den Eintrag `storyforge` übernehmen.\n- Wählen Sie für **Copilot Global in VS Code** die Option **Copilot-Global-Konfiguration kopieren**. Fügen Sie `mcpServers.storyforge` in Ihre persönliche Copilot-Datei `mcp-config.json` ein. Der Standardordner ist `~/.copilot/`. [Konfiguration von VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **Andere MCP-Clients** Wählen Sie **MCP-JSON kopieren**. Tragen Sie den stdio-Befehl im Format der Benutzereinstellungen Ihres Clients ein.",
+      "- **Codex** Scegli **Copia la configurazione di Codex** e incollala nelle impostazioni utente di Codex.\n- **VS Code** Scegli **Copia la configurazione di VS Code**, quindi apri **MCP: Open User Configuration** dalla tavolozza dei comandi. Se hai già una configurazione, integra la voce `storyforge`.\n- Per **Copilot Global in VS Code**, scegli **Copia la configurazione globale di Copilot** e integra `mcpServers.storyforge` nel file personale di Copilot `mcp-config.json`. La cartella predefinita è `~/.copilot/`. [Configurazione di VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **Altri client MCP** Scegli **Copia il JSON MCP** e registra il comando stdio nel formato previsto dalle impostazioni utente del client.",
+      "- **Codex** Elige **Copiar la configuración de Codex** y pégala en tu configuración de usuario de Codex.\n- **VS Code** Elige **Copiar la configuración de VS Code** y abre **MCP: Open User Configuration** desde la paleta de comandos. Si ya tienes una configuración, incorpora la entrada `storyforge`.\n- Para **Copilot Global en VS Code**, elige **Copiar la configuración global de Copilot** e incorpora `mcpServers.storyforge` en tu archivo personal de Copilot `mcp-config.json`. El directorio predeterminado es `~/.copilot/`. [Configuración de VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)\n- **Otros clientes MCP** Elige **Copiar el JSON de MCP** y registra el comando stdio en el formato de configuración de usuario del cliente."
     ],
     [
       "domain:project-source",
       "/source_3a2640bf9a45826ca7f4492b",
       "配置含本机访问凭证，请只放在客户端的用户设置中。保持授权窗口打开并在线，连接没有固定时限。关闭授权窗口、撤销连接或更换账户后，需要重新授权。GitHub 的 Source code ZIP 和 Git clone 使用相同的 `npm ci` 与 `npm run dev` 入口。",
       "Keep the copied local credential in your client’s user settings. Access has no fixed time limit while the authorizing window remains open and connected. Authorize again if you close the window, revoke access or switch accounts. The client can discover actions for the granted scope and use operation IDs to check progress. Confirm files, model requests, disclosure and changes in StoryForge. Read the returned attachments to obtain the original bytes and verify their checksums. The GitHub source ZIP and a Git clone use the same commands, `npm ci` and `npm run dev`.",
-      "La configuration contient un identifiant d’accès local. Conservez-le uniquement dans les paramètres utilisateur du client. La connexion reste valide sans limite de durée tant que la fenêtre d’autorisation reste ouverte et connectée. Si vous fermez cette fenêtre, révoquez l’accès ou changez de compte, accordez une nouvelle autorisation. L’archive ZIP du code source de GitHub et un clone Git utilisent les mêmes commandes, `npm ci` et `npm run dev`.",
-      "Konfigurieren Sie die lokale Authentifizierungsinformationen und legen Sie diese ausschließlich in den Benutzereinstellungen des Clients ab. Halten Sie das Authorisierungsfenster geöffnet und online, das Verbindung ist zeitlos. Sobald das Authorisierungsfenster geschlossen wird, die Verbindung aufgehoben oder ein anderes Konto gewählt wird, ist ein erneutes Authorisieren erforderlich. GitHubs Source code ZIP und Git clone verwenden die gleichen `npm ci`- und `npm run dev`-Eingänge.",
-      "Configurare l'accesso con credenziali locali, mantenendo tali informazioni solo nelle impostazioni degli utenti del client. Mantenere il finestra di autorizzazione aperta e online; la connessione non ha un tempo di scadenza fisso. Se si chiude la finestra di autorizzazione, si annulla la connessione o si cambia account, è necessario riconfermare l'autorizzazione. I file sorgente ZIP e il clone Git di GitHub utilizzano lo stesso `npm ci` e `npm run dev`.",
-      "Configuración con credenciales de acceso local, colócalas únicamente en las preferencias del usuario del cliente. Mantén el cuadro de autorización abierto y en línea; la conexión no tiene tiempo fijo. Al cerrar el cuadro de autorización, revocar la conexión o cambiar de cuenta, se requiere volver a autorizar. Los códigos ZIP de código fuente y clonación Git de GitHub utilizan los mismos ingresos `npm ci` y `npm run dev`."
+      "La configuration contient des identifiants d’accès local. Conservez-la uniquement dans les paramètres utilisateur du client. L’accès reste valable sans limite de durée tant que la fenêtre autorisée reste ouverte et connectée. Si vous fermez la fenêtre, révoquez l’accès ou changez de compte, vous devrez renouveler l’autorisation. L’archive ZIP du code source de GitHub et le dépôt cloné avec Git utilisent les mêmes commandes, `npm ci` et `npm run dev`.",
+      "Die Konfiguration enthält lokale Zugangsdaten. Speichern Sie sie nur in den persönlichen Einstellungen des Clients. Der Zugriff ist zeitlich unbegrenzt, solange das autorisierte Fenster geöffnet und verbunden bleibt. Wenn Sie das Fenster schließen, den Zugriff widerrufen oder das Konto wechseln, ist eine erneute Freigabe nötig. Für das Quellcode-ZIP von GitHub und einen Git-Klon gelten dieselben Befehle, `npm ci` und `npm run dev`.",
+      "La configurazione contiene credenziali di accesso locale. Salvala solo nelle impostazioni personali del client. L’accesso non ha una scadenza fissa finché la finestra autorizzata resta aperta e connessa. Se chiudi la finestra, revochi l’accesso o cambi account, devi ripetere l’autorizzazione. Per lo ZIP dei sorgenti di GitHub e il repository clonato con Git si usano gli stessi comandi, `npm ci` e `npm run dev`.",
+      "La configuración contiene credenciales de acceso local. Guárdala solo en los ajustes de usuario del cliente. El acceso no tiene un plazo fijo mientras la ventana autorizada siga abierta y conectada. Si cierras la ventana, revocas el acceso o cambias de cuenta, tendrás que volver a autorizarlo. Tanto el ZIP del código fuente de GitHub como el repositorio clonado con Git usan los mismos comandos, `npm ci` y `npm run dev`."
     ],
     [
       "domain:project-source",
@@ -885697,10 +885697,10 @@
       "/source_f1d21a79bb63bbccd58f4941",
       "要删除工作区或其中的作品，选择 **授权删除当前工作区或其中作品**。客户端预览具体范围后，作者在应用内核对目标和备份选项。保留 MCP 返回的操作 ID。原请求发出后 24 小时内，同一作者可重新授权浏览作品列表，以该 ID 读回本机删除回执。",
       "To delete a workspace or one of its works, choose **Authorize deletion in this workspace**. The client previews the deletion, and the author reviews the target and backup options in StoryForge. Keep the operation ID returned by MCP. For 24 hours after the original request, the same author can authorize a fresh library connection and retrieve the local receipt with that ID.",
-      "Pour supprimer un espace de travail ou l'une de ses œuvres, sélectionnez **autorisation de suppression de l'espace de travail actuel ou d'une de ses œuvres**. Après avoir consulté la prévisualisation du cadre précis, l'auteur effectue dans l'interface centrale le choix de la cible et des options de sauvegarde. Conservez l'ID d'opération retourné par MCP. Dans les 24 heures suivant l'envoi de la requête, l'auteur peut réautoriser la consultation de la liste des œuvres afin de lire, à l'aide de cet ID, l'attestation de suppression locale.",
-      "Wählen Sie **Lizenzierung der Löschung des aktuellen Arbeitsbereichs oder der Werke darin** aus. Nach der Client-Vorabansicht der genauen Umfangsbestimmungen bestätigt der Autor im Kernsystem die Ziel- und Sicherungsoptionen. Speichern Sie die Operation ID, die von MCP zurückgegeben wird. Innerhalb von 24 Stunden nach Absendung der ursprünglichen Anfrage kann der gleiche Autor die Durchsicht der Werkliste erneut autorisieren, um mit dieser ID die lokale Löschbestätigung lokal abzurufen.",
-      "Per eliminare un workspace o opere all'interno di un workspace, seleziona **autorizzazione all'eliminazione del workspace attuale o delle opere contenute**. Dopo aver visualizzato in anteprima l'ambito specifico, l'autore configura all'interno del kernel le opzioni di destinazione e di backup. Conserva l'ID dell'operazione restituito dal MCP. Entro 24 ore dalla spedizione della richiesta iniziale, lo stesso autore può riconfermare l'accesso alla lista delle opere per leggere nuovamente il certificato di eliminazione locale con tale ID.",
-      "Para eliminar un área de trabajo o obras dentro de ella, selecciona **autorizar la eliminación del área de trabajo actual o de sus obras**. Después de que el cliente muestre el alcance específico, el autor configura las opciones de destino y de copia de seguridad dentro del núcleo del sistema. Guarda el ID de operación devuelto por MCP. Durante los 24 primeros horas después de que se envíe la solicitud inicial, el mismo autor puede reautorizar la visualización de la lista de obras para leer nuevamente el comprobante de eliminación local con dicho ID."
+      "Pour supprimer un espace de travail ou l’une de ses œuvres, choisissez **Autoriser la suppression de cet espace de travail ou de ses œuvres**. Le client affiche les éléments visés. Vérifiez la cible et les options de sauvegarde dans StoryForge. Conservez l’identifiant de l’opération renvoyé par MCP. Pendant les 24 heures qui suivent la demande, le même auteur peut autoriser à nouveau l’accès à la bibliothèque et utiliser cet identifiant pour consulter le reçu de suppression local.",
+      "Um einen Arbeitsbereich oder eines seiner Werke zu löschen, wählen Sie **Diesen Arbeitsbereich oder enthaltene Werke löschen lassen**. Der Client zeigt die betroffenen Inhalte an. Prüfen Sie das Ziel und die Sicherungsoptionen in StoryForge. Bewahren Sie die von MCP zurückgegebene Vorgangs-ID auf. Innerhalb von 24 Stunden nach der ursprünglichen Anfrage kann derselbe Autor den Bibliothekszugriff erneut freigeben und mit dieser ID die lokale Löschbestätigung abrufen.",
+      "Per eliminare uno spazio di lavoro o una delle sue opere, seleziona **Autorizza l’eliminazione di questo spazio o delle sue opere**. Il client mostra gli elementi interessati. Verifica la destinazione e le opzioni di backup in StoryForge. Conserva l’ID dell’operazione restituito da MCP. Nelle 24 ore successive alla richiesta originale, lo stesso autore può autorizzare di nuovo l’accesso alla biblioteca e usare l’ID per consultare la ricevuta di eliminazione locale.",
+      "Para eliminar un espacio de trabajo o una de sus obras, elige **Autorizar la eliminación de este espacio de trabajo o de sus obras**. El cliente muestra los elementos afectados. Revisa el destino y las opciones de copia de seguridad en StoryForge. Guarda el ID de operación que devuelve MCP. Durante las 24 horas posteriores a la solicitud original, el mismo autor puede volver a autorizar el acceso a la biblioteca y consultar el comprobante local de eliminación con ese ID."
     ],
     [
       "domain:project-source",
@@ -885717,10 +885717,10 @@
       "/source_1d031c3a35a89a92359f88b2",
       "先在数据设备的 **设置 → StoryForge MCP** 授权需要的范围。将生成配置中的 `STORYFORGE_MCP_ENDPOINT` 和 `STORYFORGE_MCP_TOKEN` 通过本机私密环境交给远程服务进程。远程客户端使用服务的 HTTPS MCP URL，通过 OAuth 提供方登录，客户端身份须与服务设置的 `CLIENT_ID` 一致。关闭原授权窗口或在 StoryForge 撤销连接后，远程请求也会停止转发。",
       "On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider with the identity configured as `CLIENT_ID`. Closing the authorizing window or revoking access in it stops remote delivery.",
-      "Commencez par configurer les **paramètres → StoryForge MCP** sur l'appareil de données afin d'authentifier la portée nécessaire. Transférez les configurations `STORYFORGE_MCP_ENDPOINT` et `STORYFORGE_MCP_TOKEN` du cadre local, dans un environnement privé, au processus distant. Le client distant utilise l'URL HTTPS MCP du service, s'authentifie via un fournisseur OAuth, et l'identité du client doit correspondre à `CLIENT_ID` configuré dans le service. Une fois la fenêtre d'authentification fermée ou la connexion retirée dans StoryForge, les demandes distantes seront automatiquement arrêtées.",
-      "Stellen Sie zunächst den erforderlichen Umfang im **Einstellungen → StoryForge MCP** der Datengeräte ein. Übergeben Sie die Konfigurationseinstellungen mit `STORYFORGE_MCP_ENDPOINT` und `STORYFORGE_MCP_TOKEN` über die lokale, geheime Umgebung an den Remote-Dienstprozess. Der Remote-Klient loggt sich über den HTTPS-MCP-URL des Dienstes mit dem OAuth-Anbieter ein, wobei die Clientidentität mit der im Dienst konfigurierten `CLIENT_ID` übereinstimmen muss. Sobald das ursprüngliche Authentifizierungsfenster geschlossen oder nach der Entkopplung im StoryForge der Verbindung aufgehoben wurde, wird auch die Weiterleitung der Remote-Anfragen gestoppt.",
-      "Prima, nell'interfaccia di configurazione del dispositivo dati, accedi a **Impostazioni → StoryForge MCP** e autorizza il range necessario. Trasferisci localmente l'ambiente segreto i valori `STORYFORGE_MCP_ENDPOINT` e `STORYFORGE_MCP_TOKEN` della configurazione generata al processo remoto. Il client remoto utilizza l'URL HTTPS MCP del servizio e si autentica tramite il fornitore OAuth; l'identità del client deve corrispondere esattamente a `CLIENT_ID` impostato nel servizio. Una volta chiuso il finestra di autorizzazione originale o dopo che il client StoryForge ha revocato la connessione, il forwarding delle richieste remote viene interrotto.",
-      "Primero, en el **ajuste → StoryForge MCP**, autoriza el alcance necesario en el dispositivo de datos. Transfiere al entorno privado local los configuraciones `STORYFORGE_MCP_ENDPOINT` y `STORYFORGE_MCP_TOKEN` para entregárselos al proceso de servicio remoto. El cliente remoto utiliza la URL HTTPS del servicio MCP, inicia sesión mediante el proveedor OAuth, y la identidad del cliente debe coincidir con la configurada en el servicio para `CLIENT_ID`. Al cerrar la ventana de autorización original o al revocar la conexión en StoryForge, los pedidos remotos también dejarán de ser redirigidos."
+      "Sur l’appareil qui héberge les données, ouvrez **Paramètres → StoryForge MCP** et accordez les accès nécessaires. Transmettez `STORYFORGE_MCP_ENDPOINT` et `STORYFORGE_MCP_TOKEN` de la configuration au processus du service distant via des variables d’environnement locales privées. Le client distant utilise l’URL HTTPS du service MCP et se connecte via le fournisseur OAuth avec l’identité définie par `CLIENT_ID`. Fermer la fenêtre d’autorisation ou révoquer l’accès dans StoryForge interrompt le transfert des requêtes.",
+      "Öffnen Sie auf dem Gerät mit den Projektdaten **Einstellungen → StoryForge MCP** und erteilen Sie die benötigten Berechtigungen. Übergeben Sie `STORYFORGE_MCP_ENDPOINT` und `STORYFORGE_MCP_TOKEN` aus der Konfiguration über private lokale Umgebungsvariablen an den Prozess des Remote-Dienstes. Der Remote-Client verwendet die HTTPS-URL des MCP-Dienstes und meldet sich über den OAuth-Anbieter mit der unter `CLIENT_ID` angegebenen Identität an. Wenn Sie das Freigabefenster schließen oder den Zugriff in StoryForge widerrufen, endet die Weiterleitung der Anfragen.",
+      "Sul dispositivo che ospita i dati, apri **Impostazioni → StoryForge MCP** e concedi i permessi necessari. Passa `STORYFORGE_MCP_ENDPOINT` e `STORYFORGE_MCP_TOKEN` dalla configurazione al processo del servizio remoto tramite variabili d’ambiente locali private. Il client remoto usa l’URL HTTPS del servizio MCP e accede tramite il provider OAuth con l’identità configurata in `CLIENT_ID`. Chiudendo la finestra di autorizzazione o revocando l’accesso in StoryForge si interrompe l’inoltro delle richieste.",
+      "En el dispositivo que aloja los datos, abre **Ajustes → StoryForge MCP** y concede los permisos necesarios. Pasa `STORYFORGE_MCP_ENDPOINT` y `STORYFORGE_MCP_TOKEN` de la configuración al proceso del servicio remoto mediante variables de entorno locales privadas. El cliente remoto usa la URL HTTPS del servicio MCP e inicia sesión mediante el proveedor OAuth con la identidad configurada en `CLIENT_ID`. Si cierras la ventana de autorización o revocas el acceso en StoryForge, se detiene el reenvío de solicitudes."
     ],
     [
       "domain:project-source",
@@ -885767,10 +885767,10 @@
       "/source_70b7b6a7ea68cefdd381d119",
       "在数据设备的 **设置 → StoryForge MCP** 填写远程 MCP 地址和一次性配对码，然后选择授权范围。用同一个 HTTPS MCP 地址配置 IDE 或 Agent，并由该客户端完成 OAuth 登录。配对码留在数据设备。",
       "In **Settings → StoryForge MCP** on the data device, enter the remote MCP URL and the one-time pairing code, then select the access scope. Configure your IDE or agent with the same HTTPS MCP URL and sign in through OAuth there. Enter the pairing code on the data device.",
-      "Dans les **paramètres → StoryForge MCP**, saisissez l'adresse du MCP distant et un code de paire unique, puis sélectionnez la portée d'autorisation. Configurez l'IDE ou l'agent avec le même adresse HTTPS du MCP, et laissez ce client effectuer la connexion OAuth. Le code de paire reste sur l'appareil de données.",
-      "Füllen Sie im **Einstellungen → StoryForge MCP** den Remote-MCP-Adresse und den einmaligen Paarungscode aus, wählen dann den Berechtigungsbereich. Konfigurieren Sie den IDE oder Agent mit dem gleichen HTTPS-MCP-Adresse und lassen Sie den Client den OAuth-Login durchführen. Der Paarungscode bleibt auf dem Datengerät.",
-      "Nella sezione **Impostazioni → StoryForge MCP** inserire l'indirizzo MCP remoto e il codice di coppia temporaneo, poi selezionare l'ambito di autorizzazione. Configurare l'IDE o l'agente utilizzando lo stesso indirizzo MCP HTTPS e far effettuare l'accesso OAuth dal client. Il codice di coppia rimane sul dispositivo dati.",
-      "En la configuración del dispositivo de datos, **ajuste → StoryForge MCP**, ingrese la dirección remota de MCP y el código de pareamiento único, luego elija el alcance de autorización. Configure el IDE o el agente con la misma dirección HTTPS de MCP y que este cliente realice el inicio de sesión OAuth. El código de pareamiento permanece en el dispositivo de datos."
+      "Sur l’appareil qui héberge les données, ouvrez **Paramètres → StoryForge MCP**. Saisissez l’adresse MCP distante et le code d’association à usage unique, puis choisissez les autorisations. Configurez l’IDE ou l’agent avec la même adresse HTTPS et connectez-vous via OAuth dans ce client. Gardez le code d’association sur l’appareil qui héberge les données.",
+      "Öffnen Sie auf dem Gerät mit den Projektdaten **Einstellungen → StoryForge MCP**. Geben Sie die Remote-MCP-Adresse und den einmaligen Kopplungscode ein und wählen Sie die Berechtigungen aus. Richten Sie die IDE oder den Agenten mit derselben HTTPS-Adresse ein und melden Sie sich dort per OAuth an. Der Kopplungscode bleibt auf dem Gerät mit den Projektdaten.",
+      "Sul dispositivo che ospita i dati, apri **Impostazioni → StoryForge MCP**. Inserisci l’indirizzo MCP remoto e il codice di abbinamento monouso, poi scegli i permessi. Configura l’IDE o l’agente con lo stesso indirizzo HTTPS e accedi tramite OAuth dal client. Il codice di abbinamento resta sul dispositivo che ospita i dati.",
+      "En el dispositivo que aloja los datos, abre **Ajustes → StoryForge MCP**. Introduce la dirección MCP remota y el código de vinculación de un solo uso y elige los permisos. Configura el IDE o el agente con la misma dirección HTTPS e inicia sesión mediante OAuth en ese cliente. El código de vinculación se queda en el dispositivo que aloja los datos."
     ],
     [
       "domain:project-source",
@@ -885797,10 +885797,10 @@
       "/source_3adff673bf9bae747482fd70",
       "采用网页配对时，请从服务环境移除本机 stdio 配置中的 `STORYFORGE_MCP_ENDPOINT` 和 `STORYFORGE_MCP_TOKEN`。配对码在服务启动后 15 分钟内可用。每次重新配对使用新码及对应的新地址，已有连接只通向原作者窗口。作者批准、回执与作品数据继续由该窗口处理。",
       "For browser pairing, remove `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the service environment. Pairing codes can be used within 15 minutes of service startup. Use a fresh code and URL for each new pairing. The existing connection remains bound to its original author window, which handles approvals, receipts, and project data.",
-      "Lors de la configuration par page web, supprimez les configurations locales stdio du environnement de service pour `STORYFORGE_MCP_ENDPOINT` et `STORYFORGE_MCP_TOKEN`. Le code de paire est disponible après 15 minutes de l'activation du service. Chaque nouvelle connexion utilise un nouveau code et une nouvelle adresse ; les connexions existantes restent limitées au cadre initial de l'auteur. L'approbation de l'auteur, le reçu et les données de l'œuvre sont toujours traités par ce cadre.",
-      "Beim Web-Verbindungsaufbau entfernen Sie aus der lokalen stdio-Konfiguration im Dienstumfeld die `STORYFORGE_MCP_ENDPOINT`- und `STORYFORGE_MCP_TOKEN`-Einstellungen. Der Paarungscode ist 15 Minuten nach dem Start des Dienstes verfügbar. Jede neue Verbindung verwendet einen neuen Code und die entsprechende neue Adresse; bestehende Verbindungen führen nur zum ursprünglichen Autorfenster. Die Genehmigung, Bestätigung und Werkdaten werden weiterhin vom Fenster bearbeitet.",
-      "Quando si utilizza una coppia di pagine, rimuovi le configurazioni locali di stdio nel contesto di servizio, specificando i codici `STORYFORGE_MCP_ENDPOINT` e `STORYFORGE_MCP_TOKEN`. Il codice di coppia sarà disponibile entro 15 minuti dopo l'avvio del servizio. Ogni nuova coppia verrà assegnata a un nuovo codice e a un nuovo indirizzo; le connessioni esistenti rimarranno dirette soltanto al finestra originale dell'autore. L'approvazione, il ricevimento e i dati dell'opera verranno continuamente gestiti da tale finestra.",
-      "Al utilizar pareamiento por página, elimine las configuraciones locales de stdio del entorno de servicio para `STORYFORGE_MCP_ENDPOINT` y `STORYFORGE_MCP_TOKEN`. El código de pareamiento estará disponible dentro de los 15 minutos siguientes al arranque del servicio. Cada nueva conexión con pareamiento utilizará un nuevo código y una nueva dirección; las conexiones existentes solo se dirigen al ventan original del autor. La aprobación del autor, el comprobante y los datos del trabajo siguen siendo procesados desde esta ventana."
+      "Pour l’association via le navigateur, retirez de l’environnement du service les variables de la configuration stdio locale `STORYFORGE_MCP_ENDPOINT` et `STORYFORGE_MCP_TOKEN`. Le code d’association est valable pendant les 15 minutes qui suivent le démarrage du service. À chaque nouvelle association, utilisez un nouveau code et l’adresse correspondante. Les connexions existantes restent liées à la fenêtre initiale de l’auteur, qui continue de gérer les approbations, les reçus et les données de l’œuvre.",
+      "Entfernen Sie für die Kopplung im Browser die lokalen stdio-Variablen `STORYFORGE_MCP_ENDPOINT` und `STORYFORGE_MCP_TOKEN` aus der Dienstumgebung. Der Kopplungscode ist ab dem Start des Dienstes 15 Minuten gültig. Verwenden Sie bei jeder erneuten Kopplung einen neuen Code und die dazugehörige neue Adresse. Bestehende Verbindungen führen nur zum ursprünglichen Fenster des Autors. Dort werden weiterhin Freigaben, Bestätigungen und Werkdaten verarbeitet.",
+      "Per l’abbinamento tramite browser, rimuovi dall’ambiente del servizio le variabili della configurazione stdio locale `STORYFORGE_MCP_ENDPOINT` e `STORYFORGE_MCP_TOKEN`. Il codice di abbinamento è valido per 15 minuti dall’avvio del servizio. A ogni nuovo abbinamento usa un nuovo codice e il relativo nuovo indirizzo. Le connessioni esistenti restano collegate solo alla finestra originale dell’autore, che continua a gestire approvazioni, ricevute e dati dell’opera.",
+      "Para vincular desde el navegador, elimina del entorno del servicio las variables de la configuración stdio local `STORYFORGE_MCP_ENDPOINT` y `STORYFORGE_MCP_TOKEN`. El código de vinculación es válido durante los 15 minutos posteriores al inicio del servicio. Para volver a vincular, usa un código nuevo y su nueva dirección. Las conexiones existentes siguen vinculadas únicamente a la ventana original del autor. Esa ventana sigue gestionando las aprobaciones, los comprobantes y los datos de la obra."
     ],
     [
       "domain:project-source",

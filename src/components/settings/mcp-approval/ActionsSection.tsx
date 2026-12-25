@@ -20,7 +20,7 @@ export function ActionsSection({
   productPlaytest, playtestAttestation, openWorldFeedbackDraft, avgFamily, avgRights, avgReference,
   avgReferenceHash, avgAuditionReady, avgRecoveryPending, creatorMedia, creatorMediaReview, creatorRebuild,
   creatorRepairAcknowledged, creatorEditComplete, modelConnectionDraft, connectingGitHub,
-  githubConnectionDraft, app, creatorWarnings, creatorPossibleCharge, extensionToolToken, setError,
+  githubConnectionDraft, app, creatorWarnings, creatorPossibleCharge, extensionToolToken, showUnavailable,
   setExtensionToolToken, setGitHubConnectionDraft, appending, attachingSource, restoringDocumentOriginal,
   archivingDocument, choosingCover, choosingWorkshopPackage, adventureReplacement,
 }: ApprovalView['actions']) {
@@ -112,7 +112,7 @@ export function ActionsSection({
           backupFolderSelection: backupFolder && { reviewId: backupFolder.id, files: selectedBackups },
           communityRightsConfirmed, feedbackFollowupConfirmed, characterReferencesConfirmed,
         })
-          .catch(() => setError(copy.text('/source_2409268e624f6a57bf779542')))
+          .catch(showUnavailable)
           if (extensionToolToken) setExtensionToolToken('')
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
         {appending ? copy.text('/source_a65bae2a097be81916ad503d') : attachingSource ? copy.text('/source_fe8beec4a54ecd3525e0eee9')

@@ -2,6 +2,21 @@ import { expect, it } from 'vitest'
 import { prepareLocale } from '../../src/i18n'
 import { approvalTitle } from '../../src/components/settings/mcp-approval/titles'
 
+it('names the worldbuilding revision in the selected language without replacing the original MCP title', async () => {
+  const approval = Object.freeze({ name: 'storyforge_worldview_candidate_revise', title: 'Revise the native worldview candidate for review' } as const)
+  for (const [locale, title] of [
+    ['zh-CN', '保存修改后的世界观候选'],
+    ['en', approval.title],
+    ['fr', 'Enregistrer la proposition révisée d’univers pour examen'],
+    ['de', 'Überarbeiteten Weltentwurf zur Prüfung speichern'],
+    ['it', 'Salva la proposta modificata di ambientazione per la revisione'],
+    ['es', 'Guardar la propuesta de ambientación modificada para su revisión'],
+  ] as const) {
+    await prepareLocale(locale)
+    expect(approvalTitle(approval, locale)).toBe(title)
+  }
+}, 20_000)
+
 it('reads all six titles for project import and permanent workspace deletion', async () => {
   const importApproval = { name: 'storyforge_project_import_backup', title: 'Import the specified backup' } as const
   const removal = { name: 'storyforge_workspace_delete', title: 'Delete the selected workspace after confirmation' } as const
