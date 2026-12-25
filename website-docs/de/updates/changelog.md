@@ -3,6 +3,8 @@
 
 ## <span id="_2026-12-25-·-verbindungstests-karten-und-unterbrochene-aufgaben" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Verbindungstests, Karten und unterbrochene Aufgaben {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
 
+[Die KI-Stadt](/de/features/interactive/ai-town) zeigt die Quellenauswahl auch bei verspäteter Bestätigung der Weltversion an (#1232). Wähle den Ausgangspunkt, markiere Figuren und Orte, speichere und prüfe den Entwurf nach dem erneuten Öffnen. Notiere den bisherigen Umfang, bevor du erneut eine Weltversion wählst.
+
 - Die [Modelleinstellungen](/de/getting-started/model-config) löschen alte Testergebnisse beim Wechsel von Dienst oder Modell. OpenCode Go sendet je Gespräch eine Sitzungs-ID. Fehlt sie, erscheint ein Hinweis zur Proxy-Weiterleitung (#1208, #1210, #1218).
 - **Antworten und Suche.** Gemini-Modellpräfixe, die Verarbeitung von Stream-Abschnitten und die Fehlererkennung wurden korrigiert. Wiederholungen sind bei Streams auf eindeutige Drosselung oder bestimmte vorübergehende Ausfälle begrenzt. DashScope v3 und v4 indexieren bis zu 10 Abschnitte je Vektoranfrage (#1216).
 - Für das Neuzeichnen von [Kartenreferenzen](/de/features/longform/worlds-maps) über die native Gemini-Schnittstelle bleibt die gewählte Direkt- oder Proxyverbindung erhalten. Vergleiche das Ergebnis vor dem Übernehmen mit dem Original (#1217).

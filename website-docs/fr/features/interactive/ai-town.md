@@ -1,7 +1,7 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-12-02
+lastVerified: 2026-12-25
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span><span id="epilogue-la-petite-ville-ia" class="project-doc-anchor" aria-hidden="true"></span>Épilogue : la petite ville IA {#后日谈-ai-小镇}
@@ -18,6 +18,14 @@ Formulez d’abord l’« objectif de vie » comme un changement observable. Par
 
 Modifier l’orientation de la production ne change pas automatiquement les versions publiées ni les sauvegardes. Les changements dans le domaine privé de la petite ville ne deviennent pas non plus automatiquement des faits partagés du monde. Si vous devez modifier le monde, revenez au moteur de monde pour effectuer les modifications séparément, puis scellez de nouveau le monde.
 
+
+## <span id="enregistrer-les-ressources-de-la-ville-apres-avoir-choisi-la-version-du-monde" class="project-doc-anchor" aria-hidden="true"></span>Enregistrer les ressources de la ville après avoir choisi la version du monde {#选好世界版本后-怎样保存小镇要用的资料}
+
+1. Ouvrez le brouillon de la ville et accédez au « Moteur de mondes ». Vérifiez le nom et la version du monde, puis cliquez sur « Choisir cette version ». Après « Version du monde sélectionnée », examinez les ressources en dessous. Resélectionner une version efface le périmètre enregistré.
+2. Choisissez le point de départ du récit avant de cocher les ressources. Changer de point de départ recharge ses choix par défaut. Pour une ville en reconstruction après une inondation, vérifiez que le récit de la crue, les habitants concernés et les lieux endommagés sont cochés.
+3. Cliquez sur « Enregistrer le périmètre de sortie » et attendez « Périmètre des données enregistré ». Rouvrez le brouillon et vérifiez la version, le point de départ et les cases cochées. Seul le brouillon de la ville change. Le monde scellé reste intact et la production démarre séparément.
+
+**Si les cases manquent**, conservez vos modifications et vérifiez l’œuvre et la version du monde. Si le projet a changé, téléchargez le fichier de comparaison et consultez la version enregistrée avant de décider quoi garder. Évitez de resélectionner une version pour actualiser la liste.
 
 ## <span id="build-and-observe-a-town-life-cycle" class="project-doc-anchor" aria-hidden="true"></span><span id="creer-et-observer-un-cycle-de-vie-dans-une-petite-ville" class="project-doc-anchor" aria-hidden="true"></span>Créer et observer un cycle de vie dans une petite ville {#制作并观察一次小镇生活循环}
 

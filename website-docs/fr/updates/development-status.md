@@ -3,6 +3,8 @@
 
 ## <span id="_25-decembre-·-travaux-locaux-et-proposition-de-carte-en-attente" class="project-doc-anchor" aria-hidden="true"></span>25 décembre · Travaux locaux et proposition de carte en attente {#_12月25日-·-本地改动和待合并的地图草稿}
 
+[La ville IA #1232](https://github.com/yuanbw2025/storyforge/pull/1232) a été intégrée dans `4cbe4080`. Les fichiers non validés de `feat/text-parsing-whole-book-v11` concernent l’import du livre entier et les autorisations MCP, ceux de `fix/i18n-mcp-source-review-20261225` l’interface d’autorisation. Seul le périmètre observé est indiqué.
+
 Le [journal des modifications](/fr/updates/changelog) couvre la branche principale de `39e17ee5` à `a88c1336`. Les travaux suivants ne sont pas fusionnés. Pour les fichiers non validés, seul le périmètre observé est indiqué.
 
 - **Non poussé.** `fc881c9d` sur `fix/android-novels-r1-20261224` ajuste l’espace du manuscrit et la sélection du chapitre. `59ea9f23` sur `feat/luniang-3d-20261118` concerne l’accompagnement dans le bureau, les conversations pour romans et nouvelles et la révision des brouillons.

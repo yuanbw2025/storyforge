@@ -3,6 +3,8 @@
 
 ## <span id="december-25-·-local-work-and-the-draft-map-pr" class="project-doc-anchor" aria-hidden="true"></span>December 25 · Local work and the draft map PR {#_12月25日-·-本地改动和待合并的地图草稿}
 
+[AI Town #1232](https://github.com/yuanbw2025/storyforge/pull/1232) merged at `4cbe4080`. Uncommitted files on `feat/text-parsing-whole-book-v11` cover whole-book import and MCP approval. Those on `fix/i18n-mcp-source-review-20261225` cover the approval interface. Only the observed scope is recorded.
+
 See the [changelog](/en/updates/changelog) for main from `39e17ee5` to `a88c1336`. The work below remains unmerged. Uncommitted files indicate only the areas observed during review.
 
 - **Unpushed.** `fc881c9d` on `fix/android-novels-r1-20261224` adjusts manuscript space and chapter selection. `59ea9f23` on `feat/luniang-3d-20261118` covers study companion writing, long and short fiction conversations and draft review.

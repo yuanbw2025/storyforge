@@ -1,7 +1,7 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-12-02
+lastVerified: 2026-12-25
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span><span id="epilog-die-ki-kleinstadt" class="project-doc-anchor" aria-hidden="true"></span>Epilog: Die KI-Kleinstadt {#后日谈-ai-小镇}
@@ -18,6 +18,14 @@ Formuliere das „Lebensziel“ zunächst als beobachtbare Veränderung. Zum Bei
 
 Eine Änderung der Produktionsrichtung wirkt sich nicht automatisch auf veröffentlichte Versionen oder Spielstände aus. Änderungen im privaten Bereich der Kleinstadt werden ebenfalls nicht automatisch zu gemeinsamen Weltfakten. Wenn du die Welt ändern musst, kehre zur Welt-Engine zurück, nimm die Änderungen dort separat vor und versiegle die Welt erneut.
 
+
+## <span id="quellen-fur-die-stadt-nach-der-wahl-einer-weltversion-speichern" class="project-doc-anchor" aria-hidden="true"></span>Quellen für die Stadt nach der Wahl einer Weltversion speichern {#选好世界版本后-怎样保存小镇要用的资料}
+
+1. Öffne den Stadtentwurf und gehe zu „Welten-Engine“. Prüfe Weltname und Versionsnummer und klicke auf „Diese Version wählen“. Sobald „Weltversion ausgewählt“ erscheint, prüfe die Quellen darunter. Die erneute Auswahl einer Weltversion löscht den zuvor gespeicherten Umfang.
+2. Wähle zuerst den Ausgangspunkt der Geschichte und markiere dann die Quellen. Beim Wechsel des Ausgangspunkts werden dessen Standardwerte geladen. Prüfe etwa für eine Stadt nach einem Hochwasser, ob die Geschichte der Flut, die betroffenen Bewohner und die beschädigten Orte ausgewählt sind.
+3. Klicke auf „Ausgangsbereich speichern“ und warte auf „Datenumfang gespeichert“. Öffne den Entwurf erneut und prüfe Version, Ausgangspunkt und Auswahl. Nur der Stadtentwurf ändert sich. Die versiegelte Welt bleibt erhalten und die Produktion startest du getrennt.
+
+**Fehlen die Kontrollkästchen**, sichere deine ungespeicherten Änderungen und prüfe Werk und Weltversion. Hat sich der Plan geändert, lade die Vergleichsdatei herunter und prüfe die gespeicherte Version, bevor du entscheidest, was du behältst. Wähle die Version nicht erneut, nur um die Liste zu aktualisieren.
 
 ## <span id="build-and-observe-a-town-life-cycle" class="project-doc-anchor" aria-hidden="true"></span><span id="einen-zyklus-des-kleinstadtlebens-erstellen-und-beobachten" class="project-doc-anchor" aria-hidden="true"></span>Einen Zyklus des Kleinstadtlebens erstellen und beobachten {#制作并观察一次小镇生活循环}
 
