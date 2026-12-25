@@ -16,7 +16,9 @@ export default defineConfig({
   webServer: [
     { command: 'npm run preview -- --host 127.0.0.1 --port 4182 --strictPort --outDir dist', url: portable, reuseExistingServer: false, timeout: 120000 },
     {
-      command: 'node scripts/serve-e2e-snapshot.mjs --port 4183', url: source, reuseExistingServer: false, timeout: 120000,
+      // HTML is served before Vite has transformed its entry. Start that work
+      // while the portable checks run, before the first source account login.
+      command: 'node scripts/serve-e2e-snapshot.mjs --port 4183', url: source + 'src/main.tsx', reuseExistingServer: false, timeout: 120000,
       env: { VITE_STORYFORGE_ACCOUNT_TEST_BYPASS: '0', STORYFORGE_LOCAL_ACCOUNT_DISABLED: '1' },
     },
   ],

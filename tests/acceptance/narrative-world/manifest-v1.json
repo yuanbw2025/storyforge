@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261224-issue1221-wire-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261225-issue1230-navigation-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261224-issue1221-wire-v1.json",
+        "sha256": "e603a9a14b4e184e5f593666f5692ef6a6bc546f8e91a6388234fcb65b66621d",
+        "note": "Preserved before verifying navigation and MCP source review changes for the v4.0.13 release (#1230 and #553)."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261224-issue1220-resume-v1.json",
         "sha256": "fc42ca7da7a85c676e23412f94de3c966ca50b5b812fba858b20e266979b7f20",
