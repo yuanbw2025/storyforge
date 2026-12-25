@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-delle-modifiche" class="project-doc-anchor" aria-hidden="true"></span>Registro delle modifiche {#更新日志}
 
+## <span id="_2026-12-25-·-test-di-connessione-mappe-e-ripresa-delle-attivita" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Test di connessione, mappe e ripresa delle attività {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
+
+- La [configurazione dei modelli](/it/getting-started/model-config) cancella il risultato del test precedente quando cambi servizio o modello. OpenCode Go invia un ID di sessione per conversazione e suggerisce di verificare il proxy se manca (#1208, #1210, #1218).
+- **Risposte e ricerca.** Corretti i prefissi dei modelli Gemini, la lettura dei segmenti del flusso e il rilevamento degli errori. I tentativi successivi in streaming sono limitati ai casi di restrizione esplicita della frequenza o di determinate indisponibilità temporanee. I modelli vettoriali DashScope v3 e v4 indicizzano fino a 10 elementi per gruppo (#1216).
+- Per ridisegnare le [immagini di riferimento delle mappe](/it/features/longform/worlds-maps) con l’interfaccia nativa di Gemini si mantiene la connessione diretta o il proxy scelto. Confronta il risultato con l’originale prima di applicare la mappa di base (#1217).
+- Nell’[assistente di scrittura](/it/guides/assistant), interrompere o cambiare conversazione durante la verifica impedisce l’avvio dell’attività precedente. La [guida all’agente locale](/it/guides/local-agent-mcp) spiega come controllare le ricevute di troncamento nelle sei lingue dell’interfaccia (#1222, #1223).
+- Nell’[avventura testuale](/it/guides/text-adventure-first-game) il pannello dei pacchetti segnala ogni risultato una sola volta. Controlla il pacchetto della comunità nei download prima di condividerlo (#1226).
+
 ## <span id="_2026-12-23-·-connessioni-ai-modelli-avvio-e-ricevute-multilingue" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Connessioni ai modelli, avvio e ricevute multilingue {#_2026-12-23-·-模型连接、启动恢复与多语言回执}
 
 - Le [impostazioni dei modelli](/it/getting-started/model-config) aggiornano configurazioni e prove di ragionamento. La chat GLM consente di passare dal proxy locale alla connessione diretta e viceversa dove disponibile. Vedi la schermata (#1201, #1203).

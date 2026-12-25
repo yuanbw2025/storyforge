@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-desarrollo-pendiente-de-fusion-y-verificacion-de-ramas" class="project-doc-anchor" aria-hidden="true"></span>Registro de desarrollo pendiente de fusión y verificación de ramas {#待合并开发记录与分支核对}
 
+## <span id="_25-de-diciembre-·-cambios-locales-y-propuesta-de-mapa-en-borrador" class="project-doc-anchor" aria-hidden="true"></span>25 de diciembre · Cambios locales y propuesta de mapa en borrador {#_12月25日-·-本地改动和待合并的地图草稿}
+
+El [registro de cambios](/es/updates/changelog) cubre la rama principal desde `39e17ee5` hasta `a88c1336`. Los trabajos siguientes aún no se han integrado. Para los archivos sin confirmar solo se indica el alcance observado.
+
+- **Sin enviar.** `fc881c9d` en `fix/android-novels-r1-20261224` ajusta el espacio del manuscrito y la selección de capítulos. `59ea9f23` en `feat/luniang-3d-20261118` abarca la escritura acompañada en el estudio, las conversaciones para novelas y relatos y la revisión de borradores.
+- **Borrador y cambios locales.** La [propuesta del mapa #915](https://github.com/yuanbw2025/storyforge/pull/915) sigue en borrador. Las crestas, los símbolos de poblaciones y el trazado de ríos tienen confirmaciones locales independientes en `feat/world-atlas-skill`. La corrección de la conexión de Gemini no los incluye.
+- **Análisis del libro completo.** `feat/text-parsing-whole-book-v11` y `codex/text-parsing-longform-import` comparten `481db358`. Hay cambios sin confirmar en las propuestas de capítulos, el historial de personajes, el inventario y las comprobaciones de estado. La gestión de parámetros de Agnes de la instantánea anterior coincide con la de la rama de importación y se cuenta una sola vez.
+- **Chat de personajes.** Las confirmaciones aún no enviadas de `refactor/chat-content-development-plan-20261030` actualizan el diseño. La página del chat y el explorador de recursos del mundo tienen cambios sin confirmar.
+
 ## <span id="_23-de-diciembre-·-correcciones-integradas-y-trabajo-local" class="project-doc-anchor" aria-hidden="true"></span>23 de diciembre · Correcciones integradas y trabajo local {#_12月23日-·-已合并的修复与本地开发}
 
 Entre `8dbb7394` y `9d273db2` se integraron [#1169](https://github.com/yuanbw2025/storyforge/pull/1169) y las correcciones posteriores de idioma, recuperación y comprobación de versiones. El historial compartido, los parches equivalentes y las fusiones sin cambios propios no cuentan como nuevas funciones. Estos son los cambios observados.

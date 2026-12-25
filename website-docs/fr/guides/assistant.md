@@ -12,6 +12,12 @@ Ouvrez l’assistant d’écriture dans l’espace de travail Fiction longue, pu
 
 L’assistant de création se distingue du [produit de discussion avec des personnages](/fr/features/interactive/character-chat) : le premier aide les auteurs à travailler sur leur œuvre en cours, tandis que le second sert à créer des œuvres jouables fondées sur des interactions avec des personnages, avec des sauvegardes distinctes.
 
+## <span id="reprendre-une-tache-dans-sa-conversation-d-origine" class="project-doc-anchor" aria-hidden="true"></span>Reprendre une tâche dans sa conversation d’origine {#在原会谈恢复中断的任务}
+
+1. Ouvrez l’assistant d’écriture de l’œuvre d’origine et revenez à la conversation interrompue. Examinez les propositions en attente. Si une tâche inachevée est signalée, cliquez une fois sur « Reprendre après l’interruption » et attendez la vérification des résultats enregistrés.
+2. En cas d’erreur de sélection, cliquez sur « Arrêter » ou changez de conversation pendant la vérification. Une réponse tardive ne lancera pas l’ancienne tâche. Si la requête est déjà partie, consultez d’abord l’activité du modèle et la consommation.
+3. Si la vérification échoue, conservez le message d’erreur et voyez si la reprise reste possible dans la conversation d’origine. Examinez les propositions existantes avant de renvoyer la même consigne.
+
 ## Générer un premier jet complet du livre à partir d'une idée {#one-click-book}
 
 Cette entrée se trouve dans l’**Atelier de fiction longue autonome → Agent → Dialogue avec la Forge Maiden**. Il prépare séquentiellement les paramètres, les personnages, les intrigues principales et secondaires, les plans des tomes, les plans des chapitres, les plans détaillés des scènes, le texte principal et la mémoire de transition entre chapitres ; le contenu généré reste d'abord dans le brouillon, et vous décidez s'il est adopté à la fin. Si vous souhaitez uniquement examiner et progresser chapitre par chapitre, continuez à utiliser le processus [Fiction longue étape par étape](/fr/features/longform/).

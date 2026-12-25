@@ -107,6 +107,8 @@ La configuration stdio locale sert aux connexions sur le même ordinateur. Si la
 2. S’il y a une pièce jointe, demandez à l’agent d’en lire la fin avec `storyforge_attachment_read`. Une réponse vide peut ne pas avoir de pièce jointe. Une pièce tronquée ne peut pas servir de `previousAttachmentId` à l’étape suivante.
 3. Dans StoryForge, vérifiez l’activité du modèle et la consommation de cette requête. Si un nouvel essai est nécessaire, réduisez la portée de l’étape et confirmez la relance. Après réception du reçu `completed`, ne poursuivez que si `nextStepId` contient une valeur.
 
+Même après un changement de langue, le message `Check native model activity before requesting another experiment.` reste en anglais dans le reçu initial et lors de sa relecture. Consultez d’abord l’activité du modèle. Comparez les valeurs `operationId` des deux reçus pour confirmer qu’il s’agit de la même opération. Inutile de la relancer pour une question de langue.
+
 ## <span id="en-cas-d-echec-reprendre-l-operation-d-origine" class="project-doc-anchor" aria-hidden="true"></span>En cas d’échec, reprendre l’opération d’origine {#失败时按原操作恢复}
 
 | Problème | Étape suivante |

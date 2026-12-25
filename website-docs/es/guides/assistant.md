@@ -12,6 +12,12 @@ Abre el asistente de escritura en el espacio de trabajo de Narrativa larga y con
 
 El asistente creativo es distinto del [producto de chat con personajes](/es/features/interactive/character-chat): el primero ayuda a los autores con su obra actual, mientras que el segundo sirve para crear obras jugables centradas en la interacción con personajes, con partidas guardadas independientes.
 
+## <span id="reanudar-una-tarea-en-su-conversacion-original" class="project-doc-anchor" aria-hidden="true"></span>Reanudar una tarea en su conversación original {#在原会谈恢复中断的任务}
+
+1. Abre el asistente de escritura de la obra original y vuelve a la conversación interrumpida. Revisa primero las propuestas pendientes. Si aparece el aviso de tarea incompleta, pulsa una vez «Reanudar desde la interrupción» y espera a que se comprueben los resultados guardados.
+2. Si elegiste otra tarea por error, pulsa «Detener» o cambia de conversación durante la comprobación. Una respuesta tardía no iniciará la tarea anterior. Si la solicitud ya se envió, revisa primero la actividad del modelo y el consumo.
+3. Si falla la comprobación, conserva el mensaje de error y comprueba si aún puedes reanudar la tarea en la conversación original. Revisa las propuestas existentes antes de repetir la instrucción.
+
 ## Genera un primer borrador completo del libro a partir de una idea {#one-click-book}
 
 Este punto de entrada se encuentra en **Taller de narrativa larga independiente → Agente → Diálogo con la Hija del Horno**. Prepara secuencialmente las configuraciones, los personajes, las tramas principales y secundarias, los esquemas de volúmenes, los esquemas de capítulos, los esquemas detallados de escenas, el texto principal y la memoria de transición entre capítulos; el contenido generado permanece inicialmente en el borrador, y tú decides si adoptarlo al final. Si solo deseas revisar y avanzar capítulo a capítulo, continúa usando el proceso [Narrativa larga paso a paso](/es/features/longform/).

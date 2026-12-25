@@ -13,6 +13,21 @@
 
 When choosing a provider, check that your account can use the suggested model. GLM suggests `glm-4.7-flash`, for example. Saved presets keep their values. Moving MiniMax to `https://api.minimax.cn/v1` does not copy keys across sites. Verify the address before entering a key. The connection test adapts reasoning parameters to the service and model. For 401 or 403, check credentials and access first. After a successful test, try one nonprivate sentence in the target task and check for actual output before sending a long draft.
 
+## <span id="which-model-did-the-connection-test-check" class="project-doc-anchor" aria-hidden="true"></span>Which model did the connection test check? {#切换模型后-怎样确认测的是哪一个}
+
+1. In General settings → AI model configuration, check the provider, base URL and model, then run a connection test. If you switch from A to B during the test, a late result for A will never appear under B. Test again even if you switch back to A.
+2. When only the model changes, you can reuse the list for that service. The official Gemini list displays `models/gemini-…` as `gemini-…`. Select the model you want. Existing presets and custom services keep their saved IDs.
+
+## <span id="opencode-go-reports-a-missing-session-id" class="project-doc-anchor" aria-hidden="true"></span>OpenCode Go reports a missing session ID {#opencode-go-提示缺少会话标识}
+
+1. Select **OpenCode Go** as the text provider and check the Go endpoint and model. StoryForge adds a session ID automatically to supported Go chat requests and keeps conversations separate. Leave the ID out of the API key and prompt.
+2. If the test returns `missing x-opencode-session`, check your StoryForge version. If you use a proxy, check that it forwards the `x-opencode-session` header, then test again. This message alone cannot tell you whether the key has expired.
+
+## <span id="interrupted-streams-and-indexing-in-batches" class="project-doc-anchor" aria-hidden="true"></span>Interrupted streams and indexing in batches {#流式输出中断或索引分批处理}
+
+- **Only part of the text appeared.** Keep the fragment and check the error, finish reason and usage for that request in model activity. A later `[DONE]` does not turn a stream error into a success. If the outcome is unknown or the quota is exhausted, check the provider’s records before risking another charge.
+- **Indexing shows several requests.** With the official DashScope connection, `text-embedding-v3` and `text-embedding-v4` process up to 10 pending segments per batch. For example, 23 segments go in groups of 10, 10 and 3. Check completed batches and errors before continuing.
+
 ## <span id="follow-official-model-and-embedding-key-notices" class="project-doc-anchor" aria-hidden="true"></span>Follow official model and embedding-key notices {#按官方提醒更换模型或向量密钥}
 
 For an official OpenAI connection, check the exact model ID and retirement notice in settings. OpenAI plans to shut down `gpt-4o`, `gpt-4o-mini`, `gpt-4.1`, `gpt-4.1-mini` and their listed snapshots on 2027-01-14; verify each ID in the [official deprecation table](https://developers.openai.com/api/docs/deprecations). Mainline settings and MCP notices do not change defaults, keys or saved presets. A similarly named custom service is not presumed to share that retirement.
