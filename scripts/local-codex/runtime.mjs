@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
-import { mkdtempSync, rmSync, openSync, closeSync, fstatSync, lstatSync, readFileSync, constants } from 'node:fs'
+import { mkdtempSync, openSync, closeSync, fstatSync, lstatSync, readFileSync, constants } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir, homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -126,8 +127,14 @@ function instructionFileHash(path) {
   finally { if (descriptor !== undefined) closeSync(descriptor) }
 }
 
+/** @param {string} cwd */
+function removeWorkingDirectory(cwd) {
+  void rm(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+    .catch(() => { console.warn('CODEX_TEMP_CLEANUP_FAILED') })
+}
+
 /** @typedef {{cwd: string, env: NodeJS.ProcessEnv, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: boolean}} RuntimeSpawnOptions */
-/** @typedef {Pick<import('node:child_process').ChildProcessWithoutNullStreams, 'stdin'|'stdout'|'stderr'> & {kill: () => unknown, on: (event: 'error'|'exit', listener: () => void) => unknown}} RuntimeProcess */
+/** @typedef {Pick<import('node:child_process').ChildProcessWithoutNullStreams, 'stdin'|'stdout'|'stderr'> & {kill: () => unknown, on: (event: 'error'|'exit'|'close', listener: () => void) => unknown}} RuntimeProcess */
 export class CodexRuntime {
   /** @param {{executable?: string, spawnProcess?: (executable: string, args: string[], options: RuntimeSpawnOptions) => RuntimeProcess,
    * useGlobalInstructions?: boolean, declaredInstructionSources?: readonly DeclaredInstructionSource[]}} [options] */
@@ -178,23 +185,31 @@ export class CodexRuntime {
     return this.starting
   }
   async initialize(disabledServers = {}) {
-    this.cwd = mkdtempSync(join(tmpdir(), 'storyforge-codex-'))
     const overrides = Object.entries({ ...ISOLATION, ...disabledServers }).flatMap(([k, v]) => ['-c', `${k}=${toml(v)}`])
     const env = { ...process.env }
+    const cwd = mkdtempSync(join(tmpdir(), 'storyforge-codex-'))
     // Check the global sources for the same Codex home the child inherits.
-    const codexHome = env.CODEX_HOME ? resolve(this.cwd, env.CODEX_HOME) : join(homedir(), '.codex')
+    const codexHome = env.CODEX_HOME ? resolve(cwd, env.CODEX_HOME) : join(homedir(), '.codex')
     this.globalInstructionSources = new Set([
       join(codexHome, 'AGENTS.md'),
       join(codexHome, 'AGENTS.override.md'),
     ])
     // Do not inherit a paid API override or a parent chat's execution identity.
     for (const key of ['OPENAI_API_KEY', 'CODEX_API_KEY', 'CODEX_ACCESS_TOKEN', 'CODEX_THREAD_ID', 'CODEX_INTERNAL_ORIGINATOR_OVERRIDE', 'OPENAI_BASE_URL']) delete env[key]
-    this.child = this.spawnProcess(this.executable, ['app-server', '--listen', 'stdio://', ...overrides], {
-      cwd: this.cwd, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
-    })
-    this.child.stdin.on('error', () => {})
-    this.child.stderr.on('data', () => {}) // Codex diagnostics can contain local paths or secrets.
+    try {
+      this.child = this.spawnProcess(this.executable, ['app-server', '--listen', 'stdio://', ...overrides], {
+        cwd, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
+      })
+    } catch (error) {
+      removeWorkingDirectory(cwd)
+      throw error
+    }
+    this.cwd = cwd
     const child = this.child
+    // Windows can keep cwd locked after kill(). A replacement may already own a different cwd.
+    child.on('close', () => removeWorkingDirectory(cwd))
+    child.stdin.on('error', () => {})
+    child.stderr.on('data', () => {}) // Codex diagnostics can contain local paths or secrets.
     this.child.on('error', () => child === this.child && this.fail(new Error('未能启动 Codex。请安装 Codex CLI，或设置 STORYFORGE_CODEX_BIN 为可执行文件路径。')))
     this.child.on('exit', () => child === this.child && this.fail(new Error('Codex 服务已退出；在途请求结果未知，请检查记录后再重试。')))
     this.lines = createInterface({ input: this.child.stdout })
@@ -224,8 +239,7 @@ export class CodexRuntime {
     const activeServers = Object.entries(config.mcp_servers || {}).filter(([, server]) => server.enabled !== false)
     if (activeServers.some(([name]) => !/^[a-zA-Z0-9_-]+$/.test(name))) throw new Error('Codex MCP 配置名称无法安全隔离。')
     if (activeServers.length && !Object.keys(disabledServers).length) {
-      this.child = null; this.lines.close(); child.kill()
-      rmSync(this.cwd, { recursive: true, force: true })
+      this.child = null; this.cwd = null; this.lines.close(); child.kill()
       return this.initialize(Object.fromEntries(activeServers.map(([name]) => [`mcp_servers.${name}.enabled`, false])))
     }
     // Overrides must take effect before any model request. Never weaken admin policy.
@@ -374,8 +388,7 @@ export class CodexRuntime {
     }
   }
   close() {
-    const child = this.child; this.child = null
+    const child = this.child; this.child = null; this.cwd = null
     this.lines?.close(); child?.kill(); this.fail(new Error('Codex 连接已停止。'))
-    if (this.cwd) { rmSync(this.cwd, { recursive: true, force: true }); this.cwd = null }
   }
 }

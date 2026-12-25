@@ -11,7 +11,7 @@
     },
     {
       "path": "scripts/local-codex/runtime.mjs",
-      "sha256": "fa94ba236d6d48743f37233715f55ab4f3fc455c1ce76c2a2905dd383ff34cef"
+      "sha256": "c7897743ff9b88486bfea9723fe6915ee8e3b17112fd95e4b9cd3fe55b519cca"
     },
     {
       "path": "src/lib/agent/context-gateway-tools.ts",
@@ -457,7 +457,7 @@
     },
     {
       "path": "scripts/local-codex/runtime.mjs",
-      "sha256": "fa94ba236d6d48743f37233715f55ab4f3fc455c1ce76c2a2905dd383ff34cef"
+      "sha256": "c7897743ff9b88486bfea9723fe6915ee8e3b17112fd95e4b9cd3fe55b519cca"
     },
     {
       "path": "scripts/local-codex/runtime.test.mjs",
@@ -1964,386 +1964,386 @@
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_7e483eb7d0f629a7f2157bcb",
-      "start": 3892,
-      "end": 3901
+      "start": 3922,
+      "end": 3931
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_b3557fcacecf93041fa399ae",
-      "start": 3926,
-      "end": 3936
+      "start": 3956,
+      "end": 3966
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_de8fca721ca5db403bffbce9",
-      "start": 3960,
-      "end": 3970
+      "start": 3990,
+      "end": 4000
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_c2ba2a9370e791954d4fdffc",
-      "start": 3991,
-      "end": 3999
+      "start": 4021,
+      "end": 4029
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_9b2eb5d378c93703c7de700a",
-      "start": 4020,
-      "end": 4030
+      "start": 4050,
+      "end": 4060
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_75889c7f2226c4642d4071e9",
-      "start": 4050,
-      "end": 4058
+      "start": 4080,
+      "end": 4088
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_9e0999918b08b1c5f00ea5d5",
-      "start": 4075,
-      "end": 4087
+      "start": 4105,
+      "end": 4117
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_9e0999918b08b1c5f00ea5d5",
-      "start": 4118,
-      "end": 4130
-    },
-    {
-      "file": "scripts/local-codex/runtime.mjs",
-      "reader": "src/i18n/codex-diagnostic.ts",
-      "key": "/source_2cfa7a6ab5ed93ef55586ba8",
-      "start": 4150,
+      "start": 4148,
       "end": 4160
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
-      "key": "/source_040a4dae059bdfd5800f2d06",
-      "start": 4183,
-      "end": 4192
+      "key": "/source_2cfa7a6ab5ed93ef55586ba8",
+      "start": 4180,
+      "end": 4190
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
-      "key": "/source_831bea11aa583ee1f40cd7c8",
-      "start": 4210,
+      "key": "/source_040a4dae059bdfd5800f2d06",
+      "start": 4213,
       "end": 4222
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
+      "key": "/source_831bea11aa583ee1f40cd7c8",
+      "start": 4240,
+      "end": 4252
+    },
+    {
+      "file": "scripts/local-codex/runtime.mjs",
+      "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_eb2589593135f68900ae9f58",
-      "start": 4236,
-      "end": 4249
+      "start": 4266,
+      "end": 4279
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_e538f553f3ffb81af05bf4de",
-      "start": 4275,
-      "end": 4286
+      "start": 4305,
+      "end": 4316
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_352ebff48f47bcbb9955aca7",
-      "start": 4302,
-      "end": 4313
+      "start": 4332,
+      "end": 4343
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_cbbbc48efe50d3aecd5c6a5d",
-      "start": 4324,
-      "end": 4337
+      "start": 4354,
+      "end": 4367
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_2338ecfbae99cc63bd934563",
-      "start": 4363,
-      "end": 4371
+      "start": 4393,
+      "end": 4401
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_b5c6baf613fe6a180448a875",
-      "start": 4405,
-      "end": 4414
+      "start": 4435,
+      "end": 4444
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_2c3981ab36e91a1326c325f0",
-      "start": 4446,
-      "end": 4454
+      "start": 4476,
+      "end": 4484
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_eee546f1e1737f5cb762b7d1",
-      "start": 4487,
-      "end": 4499
+      "start": 4517,
+      "end": 4529
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_6a37a3e949cacb692a5c4648",
-      "start": 5235,
-      "end": 5290
+      "start": 5265,
+      "end": 5320
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_056d5c1816cac6b43f94f52a",
-      "start": 5870,
-      "end": 5910
+      "start": 5900,
+      "end": 5940
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_f5ee55af8b6fa336e9ba603b",
-      "start": 5919,
-      "end": 5994
+      "start": 5949,
+      "end": 6024
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_e88ab0a2082956ed95362495",
-      "start": 9587,
-      "end": 9617
+      "start": 9839,
+      "end": 9869
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_9f17247118b2df9b44b6f428",
-      "start": 9836,
-      "end": 9865
+      "start": 10088,
+      "end": 10117
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_bec8c13c569e45b0c3678762",
-      "start": 10341,
-      "end": 10368
+      "start": 10593,
+      "end": 10620
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_3ed0a3ecad70bc6cdc29a956",
-      "start": 12174,
-      "end": 12235
+      "start": 12670,
+      "end": 12731
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_e63983408bed29c53e7fd145",
-      "start": 12315,
-      "end": 12348
+      "start": 12811,
+      "end": 12844
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_69b3dc7c289eebd3881ab856",
-      "start": 12781,
-      "end": 12810
+      "start": 13277,
+      "end": 13306
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_f2ceacb61139151004c0cddb",
-      "start": 13705,
-      "end": 13750
+      "start": 14201,
+      "end": 14246
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_d348f8f92d598ee48d538bef",
-      "start": 14206,
-      "end": 14229
+      "start": 14702,
+      "end": 14725
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_c44197922bea64b02b11c3f4",
-      "start": 15247,
-      "end": 15289
+      "start": 15703,
+      "end": 15745
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_5a5aa1d682baa7a3203a7961",
-      "start": 15622,
-      "end": 15636
+      "start": 16078,
+      "end": 16092
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_442298c8129ff95f8bb87b34",
-      "start": 15799,
-      "end": 15820
+      "start": 16255,
+      "end": 16276
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_2154930d0f218d49aa0c7b58",
-      "start": 16061,
-      "end": 16075
+      "start": 16517,
+      "end": 16531
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_33d2b7997273ffe5668f5901",
-      "start": 16717,
-      "end": 16765
+      "start": 17173,
+      "end": 17221
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_1dcf32a354864d4d9d733599",
-      "start": 16876,
-      "end": 16888
+      "start": 17332,
+      "end": 17344
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_89735dc16418650b91d7ceae",
-      "start": 17004,
-      "end": 17033
+      "start": 17460,
+      "end": 17489
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_63c4c31143f43a67280871cb",
-      "start": 17463,
-      "end": 17486
+      "start": 17919,
+      "end": 17942
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_6cde4c7f8ba24af5545337a0",
-      "start": 17784,
-      "end": 17805
+      "start": 18240,
+      "end": 18261
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_e853dcda4d2d8ceb933f1dc6",
-      "start": 17948,
-      "end": 17990
+      "start": 18404,
+      "end": 18446
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_6a35f21a6086d712d73d9d9f",
-      "start": 18080,
-      "end": 18113
+      "start": 18536,
+      "end": 18569
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_19bc1d46bfbda4301f76d235",
-      "start": 19188,
-      "end": 19232
+      "start": 19644,
+      "end": 19688
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_ee44faf725e245926161d471",
-      "start": 19348,
-      "end": 19356
+      "start": 19804,
+      "end": 19812
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_486dd7eb47146310f08e7b37",
-      "start": 19450,
-      "end": 19472
+      "start": 19906,
+      "end": 19928
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_486dd7eb47146310f08e7b37",
-      "start": 19636,
-      "end": 19658
+      "start": 20092,
+      "end": 20114
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_f29cbf07672a00987beb44ba",
-      "start": 19824,
-      "end": 19847
+      "start": 20280,
+      "end": 20303
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_7c37c47af8c0b6890babb599",
-      "start": 20087,
-      "end": 20108
+      "start": 20543,
+      "end": 20564
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_182d841ff9636811f6bfb0a4",
-      "start": 20175,
-      "end": 20202
+      "start": 20631,
+      "end": 20658
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_fde00c8813d137ab48390c2a",
-      "start": 20696,
-      "end": 20727
+      "start": 21152,
+      "end": 21183
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_22e59a287f14d70a44fc9a1a",
-      "start": 21703,
-      "end": 21731
+      "start": 22159,
+      "end": 22187
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_648c2bc249a96b92087fb6f7",
-      "start": 22025,
-      "end": 22047
+      "start": 22481,
+      "end": 22503
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_ee44faf725e245926161d471",
-      "start": 22091,
-      "end": 22099
+      "start": 22547,
+      "end": 22555
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_ee44faf725e245926161d471",
-      "start": 22786,
-      "end": 22794
+      "start": 23242,
+      "end": 23250
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_75c306b563bfac58e8f44a28",
-      "start": 23033,
-      "end": 23064
+      "start": 23489,
+      "end": 23520
     },
     {
       "file": "scripts/local-codex/runtime.mjs",
       "reader": "src/i18n/codex-diagnostic.ts",
       "key": "/source_5a5aa1d682baa7a3203a7961",
-      "start": 23568,
-      "end": 23582
+      "start": 24041,
+      "end": 24055
     },
     {
       "file": "src/lib/agent/creative-execution.ts",
