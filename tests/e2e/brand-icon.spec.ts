@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-test('all product headers and browser icons use the supplied StoryForge mark', async ({ page, request }) => {
-  for (const route of ['', 'world', 'long', 'short/library', 'script/library', 'comic/library', 'motion/library', 'ttrpg/library', 'chat/library', 'town/library', 'avg/library', 'adventure/library', 'openworld/library', 'community/market']) {
+const headers = {
+  authoring: ['', 'world', 'long', 'short/library', 'script/library', 'comic/library', 'motion/library'],
+  play: ['ttrpg/library', 'chat/library', 'town/library', 'avg/library', 'adventure/library', 'openworld/library', 'community/market'],
+}
+for (const [area, routes] of Object.entries(headers)) test(`${area} headers use the supplied StoryForge mark`, async ({ page }) => {
+  for (const route of routes) {
     await page.goto(`./${route}`)
     const mark = page.locator('[data-storyforge-brand]').first()
     await expect(mark).toBeVisible()
@@ -9,6 +13,9 @@ test('all product headers and browser icons use the supplied StoryForge mark', a
     await expect.poll(() => mark.evaluate((svg: SVGGraphicsElement) => svg.getBBox().width)).toBeGreaterThan(180)
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/storyforge/brand/xuanxiang-mark.svg')
   }
+})
+
+test('mobile header and browser icons use the supplied StoryForge mark', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./')
   await expect(page.locator('[data-storyforge-brand]').first()).toBeVisible()

@@ -374,7 +374,7 @@ test('世界引擎 handoff 按用户选择的冻结 Release ID 与完整 Hash �
     .toHaveAttribute('aria-selected', 'true')
   const selectedCandidate = studio.locator('[role="radio"][aria-checked="true"]')
   await expect(selectedCandidate).toHaveCount(1, { timeout: 30_000 })
-  await expect(selectedCandidate).toContainText(`Release v${seeded.first.version}`)
+  await expect(selectedCandidate).toContainText(`发布版 v${seeded.first.version}`)
   await expect(selectedCandidate).toContainText(seeded.first.label)
   await expect(selectedCandidate).toContainText(seeded.first.hash)
 

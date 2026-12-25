@@ -80,19 +80,24 @@ for (const sameProject of [false, true]) {
       await page.goto(`./comic/references?work=${b.scope.workId}`)
       await expect(page.getByRole('img', { name: `${b.label} 当前参考图`, exact: true })).toBeVisible({ timeout: 15_000 })
       await expect.poll(() => page.getByRole('img', { name: `${b.label} 当前参考图`, exact: true }).evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth === 1)).toBe(true)
-      // The real editor initializes its draft conversation on first open.
-      // Complete that normal B initialization before taking its preservation baseline.
+      // Reads no longer create a conversation. Persist a real draft for B before checking isolation.
+      const description = page.getByRole('textbox', { name: '设计描述', exact: true })
+      const draft = '作品 B 独立设计草稿'
+      await description.fill(draft)
+      await description.blur()
       await expect.poll(() => page.evaluate(async item => {
         const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
         const { db } = await load<typeof import('../../src/lib/db/schema')>('/storyforge/src/lib/db/schema.ts')
         return db.agentConversations.where('projectId').equals(item.scope.projectId).filter(row => row.workId === item.scope.workId && row.purpose.startsWith(`comic-author-draft:subject:${item.subjectId}:r`)).count()
       }, b)).toBeGreaterThan(0)
+      await page.reload()
+      await expect(description).toHaveValue(draft)
       await page.goto(`./comic/references?work=${a.scope.workId}`)
       const visual = page.locator('.comic-visual-layout')
       await expect(visual.getByRole('heading', { name: a.label, exact: true })).toBeVisible({ timeout: 15_000 })
       await expect.poll(() => visual.getByRole('img', { name: `${a.label} 当前参考图`, exact: true }).evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth === 1)).toBe(true)
       const beforeA = await ownedRows(page, a), beforeB = await ownedRows(page, b)
-      await visual.getByRole('button', { name: '删除', exact: true }).click()
+      await visual.locator('.comic-inline-actions').getByRole('button', { name: '删除', exact: true }).click()
       await page.getByRole('dialog', { name: '删除视觉条目？', exact: true }).getByRole('button', { name: '删除视觉条目', exact: true }).click()
       await expect(visual.locator('aside').getByRole('button').filter({ hasText: a.label })).toHaveCount(0)
       await expect.poll(() => targetExists(page, a)).toEqual({ subject: false, asset: false, blob: false })

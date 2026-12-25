@@ -58,15 +58,23 @@ test('two pages share actual IDB/Web Lock; one intent/root/result settles before
     const path = '/storyforge/src/lib/work-cover/repair.ts', { repairSavedWorkCoverImageV1 } = await import(path)
     const testWindow = window as unknown as Record<string, any>
     const original = navigator.locks.request.bind(navigator.locks)
-    navigator.locks.request = ((name: string, options: LockOptions, callback: LockGrantedCallback<unknown>) => original(name, options, async lock => {
-      testWindow.holdingRepair = true
-      await new Promise<void>(resolve => { testWindow.releaseRepairStart = resolve })
-      const result = await callback(lock)
-      testWindow.repairSettledInsideLock = true
-      await new Promise<void>(resolve => { testWindow.releaseRepairEnd = resolve })
-      return result
-    })) as typeof navigator.locks.request
+    // Only gate the repair. Other Web Locks (including background work) must
+    // neither block here nor replace the two release callbacks.
+    navigator.locks.request = ((name: string, options: LockOptions | LockGrantedCallback<unknown>, callback?: LockGrantedCallback<unknown>) => {
+      if (typeof options === 'function') return original(name, options)
+      if (!callback) throw new Error('Lock callback required')
+      if (!name.startsWith('storyforge:work-cover-repair:')) return original(name, options, callback)
+      return original(name, options, async lock => {
+        testWindow.holdingRepair = true
+        await new Promise<void>(resolve => { testWindow.releaseRepairStart = resolve })
+        const result = await callback(lock)
+        testWindow.repairSettledInsideLock = true
+        await new Promise<void>(resolve => { testWindow.releaseRepairEnd = resolve })
+        return result
+      })
+    }) as typeof navigator.locks.request
     testWindow.repairPromise = repairSavedWorkCoverImageV1(input).then((asset: { id: number }) => asset.id)
+    void testWindow.repairPromise.catch((cause: unknown) => { testWindow.repairFailure = String(cause) })
   }, input)
   await expect.poll(() => page.evaluate(() => Boolean((window as any).holdingRepair))).toBe(true)
   await second.evaluate(async input => {
@@ -76,7 +84,10 @@ test('two pages share actual IDB/Web Lock; one intent/root/result settles before
   await expect.poll(() => second.evaluate(async () => (await navigator.locks.query()).pending?.filter(lock => lock.name?.startsWith('storyforge:work-cover-repair:')).length)).toBe(1)
   expect((await state(second, input)).runs).toHaveLength(1)
   await page.evaluate(() => (window as any).releaseRepairStart())
-  await expect.poll(() => page.evaluate(() => Boolean((window as any).repairSettledInsideLock))).toBe(true)
+  await expect.poll(() => page.evaluate(() => {
+    if ((window as any).repairFailure) throw new Error((window as any).repairFailure)
+    return Boolean((window as any).repairSettledInsideLock)
+  })).toBe(true)
   const committed = await state(second, input)
   expect(committed).toMatchObject({ assets: 1, phase: 'candidate-ready', sourceState: 'failed', raw: false, cover: '' })
   expect(committed.runs.map((run: { status: string }) => run.status).sort()).toEqual(['completed', 'failed'])

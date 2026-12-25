@@ -38,7 +38,7 @@ test('empty longform library allows all pages, inner steps and modes without cre
     await expect(page.getByRole('region', { name: '未选择作品的功能页' })).toBeVisible()
     await expect(page.getByRole('region', { name: '选择操作的作品' })).toHaveCount(0)
   }
-  for (const label of ['节点创作', 'Agent']) {
+  for (const label of ['节点创作', '代理']) {
     await page.getByRole('navigation', { name: '工作台创作方式' }).getByRole('button', { name: label, exact: true }).click()
     await page.reload()
     await expect(page.getByRole('region', { name: '未选择作品的功能页' })).toBeVisible()

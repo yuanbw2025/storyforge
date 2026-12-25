@@ -1,16 +1,20 @@
 import { expect, test } from '@playwright/test'
 import { products } from '../../ui-preview/src/catalog'
 
-test('approved home, every product and live longform share complete navigation', async ({ page }) => {
+const catalog = products.filter(product => product.id !== 'community')
+// Overlap the middle transition so every adjacent product and every reload stays covered.
+const midpoint = Math.ceil(catalog.length / 2)
+const journeys = [catalog.slice(0, midpoint + 1), catalog.slice(midpoint - 1)]
+for (const [index, journey] of journeys.entries()) test(`approved home, every product and live longform share complete navigation (journey ${index + 1})`, async ({ page }, info) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('./')
+  await expect(page.getByTestId('home-page')).toBeVisible()
   await page.goto(page.url().replace(/\/$/, ''))
   await expect(page).toHaveURL(/\/storyforge\/$/)
   await expect(page.getByRole('heading', { name: /天地为炉/ })).toBeVisible()
   await expect(page.getByText('你的创作与游玩空间', { exact: true })).toHaveCount(0)
-  const catalog = products.filter(product => product.id !== 'community')
-  for (const product of catalog) {
+  for (const product of journey) {
     const nav = page.getByRole('navigation', { name: '产品导航', exact: true })
     await expect(nav.locator('button, a')).toHaveText(catalog.map(item => item.short))
     await nav.getByText(product.short, { exact: true }).click()
@@ -36,7 +40,7 @@ test('approved home, every product and live longform share complete navigation',
   await page.getByRole('navigation', { name: '产品导航' }).getByText('长篇', { exact: true }).click()
   await page.getByRole('navigation', { name: '产品导航' }).getByText('首页', { exact: true }).click()
   await expect(page.getByRole('heading', { name: /天地为炉/ })).toBeVisible()
-  await page.screenshot({ path: '/tmp/storyforge-restored-home.png' })
+  await page.screenshot({ path: info.outputPath('storyforge-restored-home.png') })
   expect(errors).toEqual([])
 })
 

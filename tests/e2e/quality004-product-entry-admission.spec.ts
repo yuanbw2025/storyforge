@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type APIResponse } from '@playwright/test'
 
 /** Real browser origins and backup lifecycle; private context, no model transport.
  * Each product and opt-in setting gets an isolated four-owner round trip.
@@ -10,7 +10,7 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
       await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'sfqa004-isolated'))
       const localOrigin = new URL(baseURL!).origin
       let modelRequests = 0
-      const staticBytes = new Map<string, { body: Buffer; headers: Record<string, string> }>()
+      const staticBytes = new Map<string, { response: APIResponse; headers: Record<string, string> }>()
       let staticCacheHits = 0
       let staticUpstreamFetches = 0
       await page.route('**/*', async route => {
@@ -33,16 +33,15 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
             staticCacheHits += 1
             return route.fulfill({ status: 200, ...cached })
           }
-          const response = await route.fetch({ url: `${localOrigin}${url.pathname}${url.search}`,
-            ...(cacheable ? { headers: { ...request.headers(), connection: 'close' } } : {}),
-          })
+          const response = await route.fetch({ url: `${localOrigin}${url.pathname}${url.search}` })
           if (cacheable) staticUpstreamFetches += 1
           if (cacheable && response.status() === 200 && /javascript|ecmascript|text\/css/i.test(response.headers()['content-type'] ?? '')) {
             // Cache immutable source bytes, never exports, HTML or business data.
-            // APIResponse.body() is decoded; omit encoding/transport/cookie headers.
+            // Retain the response in this isolated request context. Let Playwright
+            // reuse its decoded bytes without a Buffer round trip on each reload.
             const omitted = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'connection',
               'keep-alive', 'set-cookie', 'proxy-connection', 'upgrade', 'trailer', 'te'])
-            const bytes = { body: await response.body(), headers: Object.fromEntries(Object.entries(response.headers())
+            const bytes = { response, headers: Object.fromEntries(Object.entries(response.headers())
               .filter(([name]) => !omitted.has(name.toLowerCase()))) }
             staticBytes.set(key, bytes)
             return route.fulfill({ status: 200, ...bytes })

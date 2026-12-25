@@ -308,7 +308,7 @@ test('022 browser restores the exact paid candidate and waits for a visible auth
   } finally { await context.close() }
 })
 
-test('031 actual new import automatically fits a complete source and recovers its frozen ranges without another POST', async ({ browser, baseURL }) => {
+test('031 pasted text stays whole beyond a legacy token forecast and recovers its frozen range without another POST', async ({ browser, baseURL }) => {
   const { context, forbidden, submissions } = await isolated(browser, baseURL, JSON.stringify({ worldview: { worldOrigin: '港口源于潮水。' } }))
   const page = await context.newPage()
   try {
@@ -347,7 +347,8 @@ test('031 actual new import automatically fits a complete source and recovers it
       return { session, texts: session.chunks.map(chunk => getChunkText(session.id!, chunk.index)), formalCount: await db.worldviews.count() }
     }, projectId)
     const before = await read()
-    expect(before.session.totalChunks).toBeGreaterThan(1)
+    expect(before.session.totalChunks).toBe(1)
+    expect(before.texts).toEqual([entered])
     expect(before.texts.join('')).toBe(entered); expect(before.formalCount).toBe(0)
     expect(JSON.parse(submissions[0]).messages.some((message: { content: string }) => message.content.includes(before.texts[0]!))).toBe(true)
     await page.reload({ waitUntil: 'domcontentloaded' })
@@ -430,6 +431,8 @@ test('031 native 168 MiB upload uses bounded original reads and recovers the sam
     }, projectId)
     const before = await read()
     expect(before.session.totalChars).toBe(original.chars); expect(before.fileSize).toBe(original.bytes)
+    // File-backed sessions still partition the source for bounded reads.
+    expect(before.session.totalChunks).toBeGreaterThan(1)
     expect(before.firstHash).toBe(before.session.chunks[0].sourceTextHash)
     expect(before.lastHash).toBe(before.session.chunks[before.session.chunks.length - 1]!.sourceTextHash)
     expect(before.last).toMatch(/最后的完整原文。$/)

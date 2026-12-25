@@ -108,7 +108,9 @@ test('047 native object candidate keeps invalid-edit guard and existing adoption
   const editor = frame.locator('textarea'), adopt = review.getByRole('button', { name: '采纳', exact: true })
   await editor.fill('{')
   await expect(adopt).toBeDisabled()
-  await expect(review.getByRole('alert')).toContainText('JSON')
+  const invalidJson = review.getByRole('alert').filter({ hasText: '对象 JSON 无效' })
+  await expect(invalidJson).toHaveCount(2)
+  for (const alert of await invalidJson.all()) await expect(alert).toBeVisible()
   const value = { hasDivinity: true, divineRank: '盐约议会', divineNames: '执潮者', divineRules: '不得取走未许可的记忆。' }
   await editor.fill(JSON.stringify(value))
   await expect(adopt).toBeEnabled()

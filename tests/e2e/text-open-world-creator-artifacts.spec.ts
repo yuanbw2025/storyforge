@@ -384,7 +384,7 @@ test('三线总览从真实生产证据展示缺项并通过键盘定位返修�
   await content.locator('summary').filter({ hasText: '产物与返修位置' }).click()
   const row = content.locator('li').filter({ has: page.getByText(fixture.artifactKey, { exact: true }) })
   await row.getByRole('button', { name: '查看或返修产物' }).click()
-  await expect(browser.getByRole('tab', { name: 'Artifact', exact: true })).toHaveAttribute('aria-selected', 'true')
+  await expect(browser.getByRole('tab', { name: '产物', exact: true })).toHaveAttribute('aria-selected', 'true')
   await expect(browser.getByRole('searchbox', { name: /安全搜索/ })).toHaveValue(fixture.artifactKey)
   await expect(browser.getByTestId('text-open-world-creator-artifact-detail')).toContainText(fixture.artifactContentHash)
   await page.setViewportSize({ width: 390, height: 844 })
@@ -426,7 +426,7 @@ test('Creator 受治理内容浏览器在桌面与窄屏覆盖内容、Artifact�
 
   await contentTab.focus()
   await contentTab.press('ArrowRight')
-  const artifactTab = browser.getByRole('tab', { name: 'Artifact', exact: true })
+  const artifactTab = browser.getByRole('tab', { name: '产物', exact: true })
   await expect(artifactTab).toBeFocused()
   await expect(artifactTab).toHaveAttribute('aria-selected', 'true')
   await artifactTab.press('End')
