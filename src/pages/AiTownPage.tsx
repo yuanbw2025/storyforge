@@ -931,6 +931,9 @@ export default function AiTownPage() {
                                 const savedSource = sourceVersion.current;
                                 const next = await selectAiTownWorld(sc, captured.basis.revision, w.id, w.sourceDeclarationHash);
                                 acknowledgeRevision(next, captured, isCurrent, undefined, savedSource);
+                                // The live query may already have installed defaults before this
+                                // acknowledgement cleared the previous world's saved selection.
+                                if (sourceVersion.current === savedSource) setSourceReload(value => value + 1);
                                 navigate(path("source", target));
                                 setNotice(new SfProjectCopyText("/source_bdf94e74ca64946d726b64b3", "世界版本已选择"));
                               })
