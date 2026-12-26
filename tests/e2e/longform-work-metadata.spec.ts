@@ -90,15 +90,26 @@ test('failed Work persistence keeps author input and explicit retry survives rel
   const id = await create(page, '基本信息失败恢复隔离验收')
   await page.evaluate(async () => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
-    const original = db.works.update.bind(db.works)
-    db.works.update = async () => { throw new DOMException('隔离元数据配额不足', 'QuotaExceededError') }
-    Object.assign(window, { restoreMetadataWrite: () => { db.works.update = original } })
+    // The writer uses transaction.table(), which is a distinct Dexie Table object.
+    const failWrite = (changes: Record<string, unknown>) => {
+      if ('description' in changes) throw new DOMException('隔离元数据配额不足', 'QuotaExceededError')
+    }
+    db.works.hook('updating', failWrite)
+    Object.assign(window, { restoreMetadataWrite: () => db.works.hook('updating').unsubscribe(failWrite) })
   })
   await enterWorkDescriptionEditorV1(page)
   await page.getByLabel('作品简介', { exact: true }).fill('保存失败仍应保留这份简介')
   await page.getByRole('button', { name: '保存', exact: true }).click()
-  await expect(page.getByRole('alert').filter({ hasText: '隔离元数据配额不足' }).filter({ hasText: '请点击保存重试' })).toBeVisible()
-  await expect(page.getByRole('alert').filter({ hasText: '隔离元数据配额不足' }).filter({ hasText: '输入已保留' })).toBeVisible()
+  const alert = page.locator('[data-work-info-save-status="failed"]')
+  await expect(alert).toBeVisible()
+  await expect(alert).toContainText('内容仍保留，请点击保存重试')
+  await expect(page.getByRole('alert').filter({ hasText: '输入已保留' })).toBeVisible()
+  const diagnostics = page.locator('details').filter({ has: page.getByText('原始诊断信息', { exact: true }) })
+  await expect(diagnostics).toHaveCount(2)
+  for (const diagnostic of await diagnostics.all()) {
+    await diagnostic.locator('summary').click()
+    await expect(diagnostic.locator('pre')).toContainText('隔离元数据配额不足')
+  }
   await expectWorkDescriptionSourceV1(page, '保存失败仍应保留这份简介')
   expect((await read(page, id)).work.description).toBe('')
   await page.evaluate(() => { (window as unknown as { restoreMetadataWrite: () => void }).restoreMetadataWrite() })
@@ -131,9 +142,12 @@ test('library rename failure keeps its dialog and name until an acknowledged ret
   await page.getByRole('navigation', { name: '长篇一级导航' }).getByRole('button', { name: '作品库', exact: true }).click()
   await page.evaluate(async () => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
-    const original = db.works.update.bind(db.works)
-    db.works.update = async () => { throw new DOMException('改名写入失败', 'QuotaExceededError') }
-    Object.assign(window, { restoreRenameWrite: () => { db.works.update = original } })
+    // The writer uses transaction.table(), which is a distinct Dexie Table object.
+    const failWrite = (changes: Record<string, unknown>) => {
+      if ('title' in changes) throw new DOMException('改名写入失败', 'QuotaExceededError')
+    }
+    db.works.hook('updating', failWrite)
+    Object.assign(window, { restoreRenameWrite: () => db.works.hook('updating').unsubscribe(failWrite) })
   })
   await page.getByLabel('更多操作：改名失败原作', { exact: true }).click()
   await page.getByRole('button', { name: '重命名', exact: true }).click()

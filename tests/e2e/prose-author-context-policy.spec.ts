@@ -19,7 +19,7 @@ async function seed(page: Page) {
     const id = await db.worldviews.add(stampNewRecord(f.created.scope, 'worldviews', { worldGroupId: null, worldOrigin: marker, races: '公开种族资料', createdAt: 1, updatedAt: 1 }, { owner: 'world' }))
     await updateRagDocumentPolicy({ projectId: f.created.scope.projectId, scope: f.created.scope, tableName: 'worldviews', recordId: id, patch: { weight: 2.5, tokenCap: 1600 } })
     const row = await db.worldviews.get(id)
-    return { scope: f.created.scope as { projectId: number; worldId: number; workId: number }, priorId: f.priorId as number, targetId: f.targetId as number, outlineId: f.outlineId as number, unboundedFactId: unboundedFactId as number, entryKey: makeRagEntryKey(row.ragDocumentId, 'worldOrigin') as string }
+    return { worldviewId: id as number, scope: f.created.scope as { projectId: number; worldId: number; workId: number }, priorId: f.priorId as number, targetId: f.targetId as number, outlineId: f.outlineId as number, unboundedFactId: unboundedFactId as number, entryKey: makeRagEntryKey(row.ragDocumentId, 'worldOrigin') as string }
   }, { marker, unboundedFact })
   await page.goto(`./workspace/${ids.scope.projectId}?work=${ids.scope.workId}`)
   await openLongformLeaf(page, '资料与检索库')
@@ -79,7 +79,12 @@ test('SFQA087: real library switches govern prose and node inputs across reload 
   expect(result.node).not.toContain(marker)
   expect(result.runs).toBe(0)
   await expect(group.getByRole('spinbutton', { name: '默认权重', exact: true })).toHaveValue('2.5')
-  await expect(group.getByRole('spinbutton', { name: '字段上限', exact: true })).toHaveValue('1600')
+  // Legacy policy values survive toggling, but are no longer editable sending limits.
+  await expect(group.getByRole('spinbutton', { name: '字段上限', exact: true })).toHaveCount(0)
+  expect(await page.evaluate(async id => {
+    const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
+    return (await db.worldviews.get(id)).ragPolicy?.tokenCap
+  }, ids.worldviewId)).toBe(1600)
   await document.click()
   await expect(document).toBeChecked()
   result = await readInputs(page, ids)
@@ -93,7 +98,7 @@ test('SFQA087: closing a genuinely required chapter source gives an explicit res
   const ids = await seed(page)
   const chapter = page.getByRole('group').filter({ has: page.getByRole('checkbox', { name: '启用资料 第一章', exact: true }) })
   await chapter.locator('summary').click()
-  const content = chapter.getByRole('checkbox', { name: '启用字段 content', exact: true })
+  const content = chapter.getByRole('checkbox', { name: '启用字段 正文', exact: true })
   await expect(content).toBeChecked()
   await content.click()
   await expect(content).not.toBeChecked()

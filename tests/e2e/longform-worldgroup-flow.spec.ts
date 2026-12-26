@@ -73,7 +73,9 @@ test('a failed multiworld flag write rolls back reassignment and offers an expli
     Object.assign(window, { restoreMultiworldWrite: () => { db.projects.update = update } })
   })
   await page.getByRole('button', { name: '多世界模式', exact: true }).click(); await backupAndContinue(page)
-  await expect(page.getByRole('alert').filter({ hasText: '多世界开关写入失败' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: '多世界设置未保存' })).toContainText('可以重新操作开关')
+  await page.getByText('原始诊断信息', { exact: true }).click()
+  await expect(page.locator('pre[data-i18n-origin="original-diagnostic"]')).toContainText('多世界开关写入失败')
   const after = await read(page, id)
   expect(after.project.enableMultiWorld).toBe(before.project.enableMultiWorld)
   expect(Boolean(after.project.enableMultiWorld)).toBe(false)
@@ -95,12 +97,18 @@ test('world group persistence failure keeps all inputs and the save button usabl
   await page.getByText('世界描述', { exact: true }).locator('..').locator('textarea').fill('作者手改的世界描述必须保留')
   await page.evaluate(async () => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
-    const update = db.worldGroups.update.bind(db.worldGroups)
-    db.worldGroups.update = async () => { throw new DOMException('世界详情配额测试', 'QuotaExceededError') }
-    Object.assign(window, { restoreWorldGroupWrite: () => { db.worldGroups.update = update } })
+    // The writer uses transaction.table(), which is a distinct Dexie Table object.
+    const failWrite = (changes: Record<string, unknown>) => {
+      if ('name' in changes) throw new DOMException('世界详情配额测试', 'QuotaExceededError')
+    }
+    db.worldGroups.hook('updating', failWrite)
+    Object.assign(window, { restoreWorldGroupWrite: () => db.worldGroups.hook('updating').unsubscribe(failWrite) })
   })
   await page.getByRole('button', { name: '保存', exact: true }).click()
-  await expect(page.getByRole('alert').filter({ hasText: '世界详情配额测试' })).toBeVisible()
+  const alert = page.getByRole('alert').filter({ hasText: '草稿仍保留' })
+  await expect(alert).toBeVisible()
+  await alert.getByText('查看原始诊断', { exact: true }).click()
+  await expect(alert.locator('pre[data-i18n-origin="original-diagnostic"]')).toContainText('世界详情配额测试')
   await expect(name).toHaveValue('断桥小界')
   await expect(page.getByRole('button', { name: '保存', exact: true })).toBeEnabled()
   expect(errors).toEqual([])
@@ -121,7 +129,7 @@ test('all visible group controls flush on back, clear, reload and keep A/B setti
   await control('世界名称').fill('断桥小界')
   await control('世界描述').fill('必须通过断桥探路后才能判断去向。')
   await control('世界类型').selectOption('instance')
-  await page.getByRole('button', { name: '🌙', exact: true }).click()
+  await page.getByRole('button', { name: '选择图标 🌙', exact: true }).click()
   await control('预计章节数').fill('12')
   for (const label of ['进入条件', '能力限制', '可带走的能力/物品', '离开条件']) await control(label).fill(`作者确认·${label}·不能自动解决冲突`)
   await page.getByRole('button', { name: '返回世界总览', exact: true }).click()

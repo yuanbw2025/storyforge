@@ -46,7 +46,7 @@ test('manual instruction fallback and help remain usable on narrow screens witho
   await page.getByRole('button', { name: '复制 AI 开发指令', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '未能访问剪贴板' })).toBeVisible()
   await page.getByText('查看并手动复制指令', { exact: true }).click()
-  await expect(page.getByLabel('AI 插件开发指令')).toHaveValue(await readFile('tools/plugin-sdk/authoring/developer-prompt.txt', 'utf8'))
+  await expect(page.getByLabel('AI 插件开发指令')).toHaveValue(await readFile('public/workshop/zh-CN/developer-prompt.txt', 'utf8'))
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(392)
   await page.screenshot({ path: test.info().outputPath('plugin-authoring-mobile.png'), fullPage: true })
   await page.getByRole('link', { name: '我想先了解怎么安装', exact: true }).click()
@@ -66,7 +66,11 @@ test('documented public SDK recipe yields a separately installable, upgradable a
   manifest.views[0].title = '章节检查便笺'
   await writeFile(manifestFile, JSON.stringify(manifest))
   const sourceFile = path.join(source, 'src/index.tsx')
-  await writeFile(sourceFile, (await readFile(sourceFile, 'utf8')).replace('留住一闪而过的念头', '本章修改清单'))
+  const template = await readFile(sourceFile, 'utf8')
+  // The sample renders a localized heading. Edit that element, not translated text.
+  const heading = /<h3>[^<]*<\/h3>/g
+  expect(template.match(heading)).toHaveLength(1)
+  await writeFile(sourceFile, template.replace(heading, '<h3>本章修改清单</h3>'))
   await mkdir(path.join(source, 'assets'))
   await writeFile(path.join(source, 'assets/readme.txt'), 'Community plugin asset')
   cli(['check', source])
