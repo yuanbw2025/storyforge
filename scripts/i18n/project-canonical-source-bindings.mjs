@@ -90,7 +90,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   },
   {
     "path": "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
-    "sha256": "fbfdd1da78112e833d2a58717944adfc405e4719f8f6a66b9369ba1772b0e0f3"
+    "sha256": "da8d66a7e1bcb9a55996bc6e98e2ed2e70f8e4a64e06be0ad9a4bde29d4dc30d"
   },
   {
     "path": "src/lib/node-authoring/executor.ts",
