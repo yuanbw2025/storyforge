@@ -190,3 +190,35 @@ it('keeps the field identifier when localizing both live and recorded validation
     )
   }
 })
+
+it('names comic list controls by localized group, item and field across language changes', async () => {
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  const onChange = vi.fn()
+  const value = {
+    subjects: [{ label: 'A', design: { description: 'B' } }, { label: 'C' }],
+    subjectStates: [{ note: 'D' }],
+  }
+  try {
+    await act(async () => root.render(<ComicFields value={value} onChange={onChange} />))
+    const controls = [...host.querySelectorAll('textarea')]
+    for (const locale of SUPPORTED_LOCALES) {
+      await act(async () => { await changeLanguage(locale) })
+      const item = (n: number) => comicUiTextV1(locale, 'msg_9262812f48', { p0: '', p1: String(n) }).trim()
+      const subjects = comicUiTextV1(locale, 'msg_029d9ed1aa')
+      const name = comicUiTextV1(locale, 'msg_d44e9b3d3b')
+      expect([...host.querySelectorAll('textarea')]).toEqual(controls)
+      expect(controls.map(field => field.getAttribute('aria-label'))).toEqual([
+        [subjects, item(1), name].join(' '),
+        [subjects, item(1), comicUiTextV1(locale, 'msg_65dce09f64'), comicUiTextV1(locale, 'msg_f9da02744d')].join(' '),
+        [subjects, item(2), name].join(' '),
+        [comicUiTextV1(locale, 'msg_3704389453'), item(1), comicUiTextV1(locale, 'msg_b58272503a')].join(' '),
+      ])
+      expect(controls.map(field => field.value)).toEqual(['A', 'B', 'C', 'D'])
+    }
+    expect(onChange).not.toHaveBeenCalled()
+  } finally {
+    await act(async () => root.unmount())
+    setLang('zh-CN')
+  }
+})
