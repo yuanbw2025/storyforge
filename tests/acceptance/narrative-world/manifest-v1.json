@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-distribution-fixtures-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261226-issue1240-node-readback-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-distribution-fixtures-v1.json",
+        "sha256": "df4366bba147550719a5fd0a90c9f7cc0e3a3296bc83bafdd5c9dba69c22d628",
+        "note": "Preserved before the node inspector save readback correction in #1240."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261225-issue1225-codex-cleanup-v1.json",
         "sha256": "1ef2d2c6dfceb7beee04bd9f9a44978ea5c50d9df40a7457af7d4b4fc1b4da7c",
