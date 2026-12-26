@@ -186,7 +186,21 @@ test('小说转漫画从独立产品入口冻结来源，经十二步正式数�
   await page.getByLabel('第2项 原作事实',{exact:true}).fill('林岚决定留下。')
   await page.getByRole('button',{name:'确认原作事实',exact:true}).click()
   await expect.poll(()=>page.evaluate(async()=>{const {db}=await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))();return db.adaptationSourceFacts.count()})).toBe(2)
-  const go=async(id:string)=>{await gotoWithBrowserFixtureAIConfigV1(page, `./comic/${id}?work=${workId}`)}
+  // Stay in the author's workspace between production steps. Keep the facts reload
+  // above and direct visits for independent review, version and media recovery.
+  const steps = {
+    causal: '因果关系', brief: '改编方案', decisions: '删改决定', script: '漫画脚本',
+    rhythm: '分页节奏', layout: '页格分镜', visual: '视觉设定',
+  }
+  const go = async (id: keyof typeof steps | 'review' | 'versions' | 'references' | 'media') => {
+    const target = `./comic/${id}?work=${workId}`
+    if (id === 'review' || id === 'versions' || id === 'references' || id === 'media') {
+      await gotoWithBrowserFixtureAIConfigV1(page, target)
+    } else {
+      await page.getByRole('navigation', { name: '漫画内容分类' }).getByRole('button', { name: steps[id], exact: true }).click()
+    }
+    await expect(page).toHaveURL(target)
+  }
   const confirm=async(name:string)=>{await page.getByRole('button',{name,exact:true}).click();await expect(page.getByText(name.replace(/^确认/,'')+'已确认',{exact:true})).toBeVisible();await expect(page.getByRole('alert')).toHaveCount(0)}
   await go('causal');await page.getByRole('button',{name:'添加因果关系',exact:true}).click();await page.getByLabel('第1项 取舍理由').fill('到站后才做出留下的决定。');await confirm('确认因果关系')
   await go('brief');await page.getByLabel('核心主题',{exact:true}).fill('归属与选择');await page.getByLabel('主导情绪',{exact:true}).fill('温暖');await confirm('确认改编方案')
@@ -196,7 +210,7 @@ test('小说转漫画从独立产品入口冻结来源，经十二步正式数�
   await go('layout');await page.getByRole('button',{name:'作者建立基础分镜',exact:true}).click();await expect(page.locator('.comic-page-thumbnail')).toHaveCount(1)
   await page.screenshot({path:test.info().outputPath('comic-layout.png'),fullPage:true})
   await go('visual');await page.getByLabel('全局画风 美术方向').fill('清晰的钢笔线稿');await page.getByLabel('全局画风 线条').fill('克制');await page.getByLabel('全局画风 光线').fill('柔和顶光');await page.getByLabel('全局画风 色板').fill('黑色\n米白');await page.getByLabel('全局画风 镜头语言').fill('先建立场景，再切近景');await page.getByLabel('全局画风 时代与材质').fill('现代车站');await page.getByRole('button',{name:'添加视觉主体'}).click()
-  await page.getByLabel('段落 第1项 名称',{exact:true}).fill('林岚');await page.getByLabel('段落 第1项 外观设计 设计描述').fill('短发旅人');await page.getByLabel('段落 第1项 外观设计 轮廓').fill('窄肩');await page.getByLabel('段落 第1项 外观设计 面部特征').fill('圆脸');await page.getByLabel('段落 第1项 外观设计 发型与服装').fill('短发风衣');await confirm('确认视觉圣经')
+  await page.getByLabel('视觉主体 第1项 名称',{exact:true}).fill('林岚');await page.getByLabel('视觉主体 第1项 外观设计 设计描述').fill('短发旅人');await page.getByLabel('视觉主体 第1项 外观设计 轮廓').fill('窄肩');await page.getByLabel('视觉主体 第1项 外观设计 面部特征').fill('圆脸');await page.getByLabel('视觉主体 第1项 外观设计 发型与服装').fill('短发风衣');await confirm('确认视觉圣经')
   await page.getByRole('button',{name:'进入图片生产',exact:true}).click();await expect(page.getByRole('button',{name:'进入图片生产',exact:true})).toHaveCount(0)
   await go('review');await page.getByRole('button',{name:'展开专业流程',exact:true}).click();await page.getByRole('button',{name:'作者确认本页叙事无问题',exact:true}).click();await expect(page.getByText('可发布专业分镜版',{exact:true})).toBeVisible()
   await go('versions');await page.getByRole('button',{name:'发布不可变分镜版',exact:true}).click();await page.getByRole('button',{name:'查看版本 v1',exact:true}).click();await expect(page.getByRole('heading',{name:'版本 v1 · 分镜资料'})).toBeVisible()

@@ -58,7 +58,7 @@ test('longform modes share a compact toolbar and the saved editor fills the recl
   await expect(origin).toBeVisible()
   expect((await origin.boundingBox())!.width).toBeGreaterThan(1080)
   expect((await page.locator('.worldview-origin-nav').boundingBox())!.width).toBeLessThanOrEqual(136)
-  for (const name of ['节点创作', 'Agent', '分步骤模式']) {
+  for (const name of ['节点创作', '代理', '分步骤模式']) {
     await modes.getByRole('button', { name, exact: true }).click()
     await expect(modes.getByRole('button', { name, exact: true })).toHaveAttribute('aria-current', 'page')
     expect((await page.locator('.lf-content').boundingBox())!.height).toBeGreaterThan(750)
