@@ -3,9 +3,23 @@ import {expect,test} from '@playwright/test'
 import {publishCurrentWorldRelease} from './helpers/world-release'
 const pages=['worlds','basics','nature','society','characters','history','story','multiverse','map','versions','outlet','sharing','community','settings']
 test('world pages remain browsable without creating data',async({page})=>{
+ const {WORLD_PAGES, WORLD_CONTENT_PAGES}=await import('../../src/components/world-engine/navigation')
+ const primary=page.getByRole('navigation',{name:'世界页面导航'})
+ const content=page.getByRole('navigation',{name:'世界内容导航'})
+ await page.goto('./world/worlds')
  for(const id of pages){
-  await page.goto('./world/'+id)
-  if(id===pages[0]) await reuseFrozenModules(page)
+  const definition=WORLD_PAGES.find(p=>p.id===id)!
+  if(WORLD_CONTENT_PAGES.includes(definition)){
+   if(id==='basics')await primary.getByRole('button',{name:'世界设定',exact:true}).click()
+   const group=content.getByRole('button',{name:definition.label,exact:true})
+   await group.click()
+   await expect(group).toHaveAttribute('aria-expanded','true')
+  }else if(id!=='worlds'){
+   const button=primary.getByRole('button',{name:definition.label,exact:true})
+   await button.click()
+   await expect(button).toHaveAttribute('aria-current','page')
+  }
+  await expect(page).toHaveURL('./world/'+id)
   await expect(page.getByTestId('world-engine-page')).toBeVisible()
   await expect(page.getByText('示例内容 · 未接入',{exact:true})).toHaveCount(0)
  }
@@ -59,8 +73,15 @@ test('world registered editors render inside the shell with world scope',async({
  await page.getByRole('button',{name:'新建世界',exact:true}).click();await page.getByLabel('新世界名称').fill('编辑器核查世界');await page.getByRole('button',{name:'创建世界',exact:true}).click();await expect(page).toHaveURL(/world\/basics\?project=/)
  const project=new URL(page.url()).searchParams.get('project')!
  const {WORLD_PAGES}=await import('../../src/components/world-engine/navigation')
- for(const definition of WORLD_PAGES){for(const [module] of definition.modules??[]){
-  await page.goto(`./world/${definition.id}?project=${project}&module=${module}`)
+ for(const definition of WORLD_PAGES){for(const [index,[module,label]] of (definition.modules??[]).entries()){
+  // Deep-link into every family, then open its other editors via the actual
+  // content navigation. Verify both the route and the selected control.
+  const url=`./world/${definition.id}?project=${project}&module=${module}`
+  const button=page.getByRole('navigation',{name:'世界内容导航'}).getByRole('button',{name:label,exact:true})
+  if(index===0)await page.goto(url)
+  else await button.click()
+  await expect(page).toHaveURL(url)
+  await expect(button).toHaveAttribute('aria-current','page')
   if(definition.id==='multiverse'){
    await page.getByRole('button',{name:'启用多世界',exact:true}).click()
    await page.getByRole('dialog').getByRole('button',{name:'继续',exact:true}).click()

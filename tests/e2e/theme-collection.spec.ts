@@ -18,9 +18,8 @@ function contrast(foreground: string, background: string, backdrop?: string) {
 }
 
 test('all registered themes persist, preserve prose and keep editor and dialog actions readable', async ({ page }) => {
-  // CI traces show 11–14 seconds for each four-navigation theme cycle. Keep
-  // the shared manuscript and every assertion, with a bounded cycle budget
-  // instead of letting the 25th theme exhaust one fixed five-minute timeout.
+  // Exercise the author's home and library controls. Keep a real settings
+  // reload and a fresh load of the saved chapter for every registered theme.
   const themeTimeout = 20_000
   await createLongform(page, '全部主题验收')
   await reuseFrozenModules(page)
@@ -40,7 +39,9 @@ test('all registered themes persist, preserve prose and keep editor and dialog a
   const chapterUrl = page.url(), original = await editor.innerHTML()
   for (const theme of themes) {
     await test.step(theme.name, async () => {
-      await page.goto('./home/settings')
+      await page.getByRole('button', { name: '返回首页', exact: true }).click()
+      await page.getByRole('navigation', { name: '首页导航' }).getByRole('button', { name: '设置', exact: true }).click()
+      await expect(page).toHaveURL(/\/home\/settings$/)
       await page.getByRole('button', { name: theme.name, exact: true }).click()
       await page.reload()
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme.id)
@@ -64,7 +65,9 @@ test('all registered themes persist, preserve prose and keep editor and dialog a
         })
         expect(contrast(badge.ink, badge.background, badge.surface), `${theme.name} ${name}`).toBeGreaterThanOrEqual(4.5)
       }
-      await page.goto('./long')
+      await page.getByRole('navigation', { name: '长篇一级导航' }).getByRole('button', { name: '作品库', exact: true }).click()
+      await expect(page).toHaveURL(/\/long$/)
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme.id)
       await page.getByLabel('更多操作：全部主题验收', { exact: true }).click()
       await page.getByRole('button', { name: '重命名', exact: true }).click()
       const button = page.getByRole('dialog').getByRole('button', { name: '保存名称', exact: true })
