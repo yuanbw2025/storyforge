@@ -27,7 +27,7 @@
     },
     {
       "path": "src/lib/agent/prose-copilot.ts",
-      "sha256": "8412e822f33abc39453a1ad0268599f7ef71f419ad2b34f1ce5a28364d92d97d"
+      "sha256": "44cf0bbd445c9ee74de5cf66887125ab1b739b4995a57e9cf12ba7ed4e911183"
     },
     {
       "path": "src/lib/agent/story-arc-copilot.ts",
@@ -825,15 +825,15 @@
       "file": "src/lib/agent/prose-copilot.ts",
       "reader": "src/i18n/creative-issues.ts",
       "key": "/source_c76a2ccd3cd28f6b24034a70",
-      "start": 44994,
-      "end": 45003
+      "start": 45267,
+      "end": 45276
     },
     {
       "file": "src/lib/agent/prose-copilot.ts",
       "reader": "src/i18n/creative-issues.ts",
       "key": "/source_bbbce3ed33c74f31ebfd78a5",
-      "start": 49726,
-      "end": 49738
+      "start": 49999,
+      "end": 50011
     },
     {
       "file": "src/lib/agent/story-arc-copilot.ts",

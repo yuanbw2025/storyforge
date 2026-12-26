@@ -7777,27 +7777,45 @@ async function checkMcpCopilotCandidates(page: Page, purpose: 'independent-work'
     await page.goto(settings)
     client = await connect(page, '授权操作当前工作区')
     const reviewed = await candidate(ref)
-    const rollback = await page.evaluate(async ({ scope, ref, candidateHash, expectedLastSequence, outlineId }) => {
-      const adoptionPath = '/storyforge/src/lib/agent/run/master-adoption.ts'
-      const dbPath = '/storyforge/src/lib/db/schema.ts'
-      const { commitMasterAgentCandidateAdoptionV1 } = await import(adoptionPath) as typeof import('../../src/lib/agent/run/master-adoption')
-      const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
-      let sawUncommittedChapter = false
-      try {
-        await commitMasterAgentCandidateAdoptionV1({ ...ref, scope, external: { candidateHash, expectedLastSequence,
-          operationFingerprint: 'test-revoked-after-formal-write', async assertCommitAuthority() {
-            if (sawUncommittedChapter) throw new Error('author authorization revoked at commit')
-          } } }, { async afterBusinessAdoption() {
-          sawUncommittedChapter = !!await db.chapters.where('outlineNodeId').equals(outlineId).first()
-        } })
-      } catch (error) { return { sawUncommittedChapter, error: (error as Error).message } }
-      return { sawUncommittedChapter, error: null }
-    }, { scope, ref, outlineId, candidateHash: reviewed.candidateHash as string, expectedLastSequence: reviewed.lastSequence as number })
-    expect(rollback).toEqual({ sawUncommittedChapter: true, error: 'author authorization revoked at commit' })
-    expect((await formal()).chapter).toBeUndefined()
-    expect(await candidate(ref)).toEqual(reviewed)
-    const adoptId = await confirm(await change(ref, await candidate(ref), 'adopt-edited-native-prose', { kind: 'adopt' }), '确认采纳候选')
-    const committed = await wait(adoptId, 'committed')
+    // Exercise the actual digest, including a delayed browser response.
+    const digest = await page.evaluateHandle(() => {
+      const original = crypto.subtle.digest
+      crypto.subtle.digest = async (algorithm, data) => {
+        const result = await original.call(crypto.subtle, algorithm, data)
+        await new Promise<void>(resolve => setTimeout(resolve, 4))
+        return result
+      }
+      return () => { crypto.subtle.digest = original }
+    })
+    let adoptId: string, committed: ToolResponse
+    try {
+      const rollback = await page.evaluate(async ({ scope, ref, candidateHash, expectedLastSequence, outlineId }) => {
+        const adoptionPath = '/storyforge/src/lib/agent/run/master-adoption.ts'
+        const dbPath = '/storyforge/src/lib/db/schema.ts'
+        const { commitMasterAgentCandidateAdoptionV1 } = await import(adoptionPath) as typeof import('../../src/lib/agent/run/master-adoption')
+        const { db } = await import(dbPath) as typeof import('../../src/lib/db/schema')
+        let sawUncommittedChapter = false
+        try {
+          await commitMasterAgentCandidateAdoptionV1({ ...ref, scope, external: { candidateHash, expectedLastSequence,
+            operationFingerprint: 'test-revoked-after-formal-write', async assertCommitAuthority() {
+              if (sawUncommittedChapter) throw new Error('author authorization revoked at commit')
+            } } }, { async afterBusinessAdoption() {
+            sawUncommittedChapter = !!await db.chapters.where('outlineNodeId').equals(outlineId).first()
+            // A local asynchronous check can finish on a later browser task.
+            await new Promise<void>(resolve => setTimeout(resolve, 0))
+          } })
+        } catch (error) { return { sawUncommittedChapter, error: (error as Error).message } }
+        return { sawUncommittedChapter, error: null }
+      }, { scope, ref, outlineId, candidateHash: reviewed.candidateHash as string, expectedLastSequence: reviewed.lastSequence as number })
+      expect(rollback).toEqual({ sawUncommittedChapter: true, error: 'author authorization revoked at commit' })
+      expect((await formal()).chapter).toBeUndefined()
+      expect(await candidate(ref)).toEqual(reviewed)
+      adoptId = await confirm(await change(ref, await candidate(ref), 'adopt-edited-native-prose', { kind: 'adopt' }), '确认采纳候选')
+      committed = await wait(adoptId, 'committed')
+    } finally {
+      await digest.evaluate(restore => restore())
+      await digest.dispose()
+    }
     // The transport receipt must agree with the durable parent, including
     // when an earlier attempt lost commit authority and rolled back.
     const parent = await page.evaluate(async ({ scope, runId }) => {
@@ -15682,9 +15700,12 @@ test('MCP locates exact visible text without editing the native chapter', async 
     expect(await readRich()).toMatchObject({ anchor: 1, head: 1, text: '' })
     await apply('position-rich-select-all', { kind: 'chapter', placement: 'select' })
     expect(await readRich()).toEqual(nativeAll)
-
     const controls = page.getByRole('group', { name: '编辑模式' })
-    await controls.getByRole('button', { name: 'Markdown 源码', exact: true }).click()
+    const sourceButton = controls.getByRole('button', { name: 'Markdown 源码', exact: true })
+    // The chapter toolbar is sticky while the selection scrolls the document.
+    await expect(sourceButton).toBeVisible()
+    await expect(sourceButton).toBeEnabled()
+    await sourceButton.press('Enter')
     await expect.poll(async () => (await status()).result?.mode).toBe('source')
     const protectedQuote = await argsFor('position-protected-markdown', { kind: 'quote', text: '保留旧格式', placement: 'select' })
     expect((await invoke(client, tool, protectedQuote)).state).toBe('invalid_input')
@@ -15698,7 +15719,10 @@ test('MCP locates exact visible text without editing the native chapter', async 
     expect((await readMcpAttachment(client, shared.result?.attachment as McpTestAttachment)).toString('utf8')).toBe(quote)
     await invoke(client, 'attachment_release', { attachmentId: (shared.result?.attachment as McpTestAttachment).id })
 
-    await controls.getByRole('button', { name: '实时预览', exact: true }).click()
+    const previewButton = controls.getByRole('button', { name: '实时预览', exact: true })
+    await expect(previewButton).toBeVisible()
+    await expect(previewButton).toBeEnabled()
+    await previewButton.press('Enter')
     await expect.poll(async () => (await status()).result?.mode).toBe('preview')
     const preview = await apply('position-preview-before-quote', { ...target, placement: 'before' })
     expect(preview.receipt.result).toMatchObject({ mode: 'preview', caret: 'available', selection: 'none' })
@@ -35211,7 +35235,7 @@ test('MCP appearance permission only changes the current device settings after e
   try {
     expect((await client.listTools()).tools.map(tool => tool.name)).toEqual([
       'storyforge_device_appearance_get', 'storyforge_device_appearance_set',
-      'storyforge_operation_get', 'storyforge_operation_cancel',
+      'storyforge_operation_get', 'storyforge_operation_find', 'storyforge_operation_cancel',
     ])
     expect((await invoke(client, 'workspace_get')).state).toBe('not_available')
     expect((await invoke(client, 'library_list')).state).toBe('not_available')
@@ -35310,10 +35334,10 @@ test('MCP appearance permission only changes the current device settings after e
     expect(language.result?.language).toBe('en')
     await expect(page.getByRole('button', { name: 'Copy MCP JSON', exact: true })).toBeVisible()
     await page.reload()
-    await expect(page.getByRole('button', { name: 'Authorize device appearance changes', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Authorize appearance, reader and tabletop preview settings', exact: true })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'rain-study')
     await page.goto(editorUrl)
-    await expect(page.getByRole('combobox', { name: '行距', exact: true })).toHaveValue('1.5')
+    await expect(page.getByRole('combobox', { name: 'Line Spacing', exact: true })).toHaveValue('1.5')
     await expect(page.locator('.tiptap-editor')).toContainText(manuscript)
   } finally {
     await client.close()
@@ -36349,7 +36373,7 @@ test('MCP imports AVG media, plays the native workbench and saves the verified l
       const picker = dialog.getByLabel('选择 MCP AVG 作者素材', { exact: true })
       if (coordinate === 'background') {
         await picker.setInputFiles({ name: '伪造格式.png', mimeType, buffer: Buffer.from('not a PNG') })
-        await expect(dialog.getByRole('alert')).toContainText('supported original format')
+        await expect(dialog.getByRole('alert')).toContainText('受支持的原始格式')
         await expect(approval).toBeDisabled()
       }
       await picker.setInputFiles({ name: fileName, mimeType, buffer })
@@ -38535,7 +38559,7 @@ test('MCP decodes the frozen native Build media and recovers its original receip
       const stopped = await request('stop-current-native-media-decode')
       expect(stopped.state, JSON.stringify(stopped)).toBe('awaiting_author')
       expect((await quality()).result).toEqual(initial.result)
-      await expect(dialog.getByText('Build #1 · 2 项冻结媒资', { exact: true })).toBeVisible()
+      await expect(dialog.getByText('构建 #1 · 2 项冻结媒资', { exact: true })).toBeVisible()
       await confirm.click()
       await expect.poll(() => decode.evaluate(probe => probe.waiting)).toBe(2)
       expect(await invoke(client, 'operation_get', { operationId: stopped.operationId }))
@@ -43644,6 +43668,9 @@ test('MCP grants, continues and stops only the original native tabletop hosting 
     await expect(dialog).toContainText('gpt-4o')
     expect(sends).toBe(0)
     await confirm()
+    // Observe each authorized dispatch before checking the final handoff.
+    // This also catches a stall before the first or between subsequent calls.
+    for (const count of [1, 2, 3]) await expect.poll(() => sends).toBeGreaterThanOrEqual(count)
     const resumed = await waitForOperation(client, continuation.operationId!, 'completed')
     const succeeded = Array.from({ length: 3 }, () => ({ status: 'succeeded' }))
     expect(resumed.result).toMatchObject({ epochKey: fixture.epochKey, calls: succeeded, remainingCalls: 0, handoff: { status: 'handoff' } })

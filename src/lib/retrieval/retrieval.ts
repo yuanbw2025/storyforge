@@ -13,6 +13,7 @@ import { LocalNarrativeIndexError, rethrowNarrativeIndexError } from './index-er
  */
 import Dexie from 'dexie'
 import { db } from '../db/schema'
+import { hashTextInTransactionV1 } from '../agent/run/hash'
 import type { RetrievalChunk } from '../types/retrieval-chunk'
 import type { NarrativeSummaryNode } from '../types/narrative-summary'
 import { cosineSimilarity } from '../types/retrieval-chunk'
@@ -74,6 +75,7 @@ export async function rebuildChapterChunks(args: ChapterChunkInputV1): Promise<{
 }
 async function rebuildChapterChunksWithSnapshotV1(args: ChapterChunkInputV1, ownedChunks?: RetrievalChunk[]): Promise<{ rebuilt: boolean; count: number }> {
   const { projectId, chapter, worldGroupId, knownEntities } = args
+  const inWrite = Dexie.currentTransaction?.mode === 'readwrite'
   if (chapter.id == null) return { rebuilt: false, count: 0 }
   const scope = args.scope ?? await resolveScopeLike(projectId)
   const currentChapter = await db.chapters.get(chapter.id)
@@ -81,7 +83,7 @@ async function rebuildChapterChunksWithSnapshotV1(args: ChapterChunkInputV1, own
     throw new LocalNarrativeIndexError('source-scope')
   }
   const normalized = normalizeChapterText(chapter.content || '')
-  const hash = await Dexie.waitFor(hashChapterText(chapter.content || ''))
+  const hash = inWrite ? hashTextInTransactionV1(normalized) : await Dexie.waitFor(hashChapterText(chapter.content || ''))
 
   const existing = (ownedChunks ?? await readOwnedRows<RetrievalChunk>(scope, 'retrievalChunks', { owner: 'work' }))
     .filter(chunk => chunk.sourceChapterId === chapter.id)

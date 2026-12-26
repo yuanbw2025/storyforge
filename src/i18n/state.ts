@@ -34,18 +34,19 @@ export function createLanguageController(options: {
       revision++
       commit(locale, true)
     },
-    changeLanguage: async (locale: LangCode, persist = true): Promise<boolean> => {
+    changeLanguage: async (locale: LangCode, persist = true, canCommit?: () => boolean): Promise<boolean> => {
       if (!isLangCode(locale)) throw new MessageContractError('I18N_UNSUPPORTED_LOCALE', String(locale), '')
       const requestedRevision = ++revision
+      const isCurrent = () => requestedRevision === revision && (canCommit?.() ?? true)
       try {
         await options.prepare(locale)
-        if (requestedRevision !== revision) return false
-        if (options.beforeCommit) await options.beforeCommit(locale, () => requestedRevision === revision)
+        if (!isCurrent()) return false
+        if (options.beforeCommit) await options.beforeCommit(locale, isCurrent)
       } catch (error) {
-        if (requestedRevision !== revision) return false
+        if (!isCurrent()) return false
         throw error
       }
-      if (requestedRevision !== revision) return false
+      if (!isCurrent()) return false
       prepared.add(locale)
       commit(locale, persist)
       return true

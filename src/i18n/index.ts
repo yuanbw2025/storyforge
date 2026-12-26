@@ -75,9 +75,9 @@ export function setLang(locale: LangCode) {
   controller.setLang(locale)
 }
 
-export async function changeLanguage(locale: LangCode): Promise<boolean> {
+export async function changeLanguage(locale: LangCode, canCommit?: () => boolean): Promise<boolean> {
   assertAvailable(locale)
-  return controller.changeLanguage(locale)
+  return controller.changeLanguage(locale, true, canCommit)
 }
 
 let initialized = false

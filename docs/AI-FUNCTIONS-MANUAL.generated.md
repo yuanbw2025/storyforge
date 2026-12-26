@@ -479,8 +479,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/master-candidate-semantic-review.ts:613 · chat`
 - `src/lib/agent/outline-copilot.ts:641 · chat`
 - `src/lib/agent/outline-copilot.ts:872 · chat`
-- `src/lib/agent/prose-copilot.ts:1117 · chat`
-- `src/lib/agent/prose-copilot.ts:851 · chat`
+- `src/lib/agent/prose-copilot.ts:1123 · chat`
+- `src/lib/agent/prose-copilot.ts:857 · chat`
 - `src/lib/agent/run/character-relationship-durable.ts:368 · chat`
 - `src/lib/agent/run/codex-extraction-durable.ts:874 · chat`
 - `src/lib/agent/run/cultivation-progress-extraction-durable.ts:639 · chat`
@@ -637,4 +637,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `bcef41f5f`
+生成时间基准:commit `29e3129b9`

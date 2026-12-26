@@ -21,7 +21,7 @@ import type {
   WorkspaceScope,
 } from '../types'
 import { readOwnedRows } from '../workspace/scope'
-import { hashCanonicalValue } from './run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from './run/hash'
 import type { LangCode } from '../../i18n/catalog'
 import { proseAuthoringTranslatorV1, ProseBoundaryProtocolErrorV1 } from '../../i18n/prose-authoring-source'
 import {
@@ -443,7 +443,9 @@ export async function buildChapterInformationBoundaryV1(input: {
   }
   return {
     ...body,
-    manifestHash: await Dexie.waitFor(hashCanonicalValue(manifestBody(provisional))),
+    manifestHash: Dexie.currentTransaction?.mode === 'readwrite'
+      ? hashCanonicalValueInTransactionV1(manifestBody(provisional))
+      : await Dexie.waitFor(hashCanonicalValue(manifestBody(provisional))),
   }
 }
 

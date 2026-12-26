@@ -31,6 +31,28 @@ describe('locale matching and readiness', () => {
 })
 
 describe('atomic language changes', () => {
+  it('checks external authority before native synchronization and again before committing', async () => {
+    const persist = vi.fn()
+    const onCommit = vi.fn()
+    let authorized = false
+    const beforeCommit = vi.fn(async (_locale: string, isCurrent: () => boolean) => {
+      expect(isCurrent()).toBe(true)
+      authorized = false
+      expect(isCurrent()).toBe(false)
+    })
+    const controller = createLanguageController({
+      initialLocale: 'zh-CN', prepare: async () => {}, beforeCommit, persist, onCommit,
+    })
+    expect(await controller.changeLanguage('en', true, () => authorized)).toBe(false)
+    expect(beforeCommit).not.toHaveBeenCalled()
+    authorized = true
+    expect(await controller.changeLanguage('en', true, () => authorized)).toBe(false)
+    expect(beforeCommit).toHaveBeenCalledTimes(1)
+    expect(controller.getLang()).toBe('zh-CN')
+    expect(persist).not.toHaveBeenCalled()
+    expect(onCommit).not.toHaveBeenCalled()
+  })
+
   it('does not send a stale prepared language to the native client and suppresses an obsolete native failure', async () => {
     const source = deferred()
     const native = vi.fn(async (_locale: string) => {})

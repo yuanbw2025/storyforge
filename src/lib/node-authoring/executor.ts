@@ -1694,7 +1694,10 @@ export async function runAuthoringGraph(input: {
   startAuthority?: {
     rerun?: { selection: 'stale' | 'target'; assertReviewed: (run: NodeRunRecord, rerun: AuthoringPreparedRerun) => void }
     assertCurrent: (flow: NodeFlow, transaction: Transaction) => Promise<void>
-    recordStarted: (run: NodeRunRecord, transaction: Transaction) => Promise<void>
+    /** Only these values are captured at start, independently of the stored row. */
+    recordStarted: (run: NodeRunRecord, transaction: Transaction, captured: Pick<AuthoringExecutionPlan,
+      'createdAt' | 'instructionLanguage' | 'systemTextLanguage' | 'contextLanguage' | 'detailInstructionLanguage'
+      | 'storyArcInstructionLanguage' | 'proseInstructionLanguage'>) => Promise<void>
     authorizeFieldDispatch?: AuthorizeFieldDispatch
     assertMayPersist?: (transaction?: Transaction) => Promise<void>
   }
@@ -1867,8 +1870,9 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         const runs = transaction.table<NodeRunRecord, number>(db.nodeRuns.name)
         const id = await runs.add(row)
         const saved = await runs.get(id)
-        if (!saved || saved.flowId !== current.id || !await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })) throw new SfProjectCopyError('/source_8f0707566631a71b4d4f3abb', '原生节点运行未能回读。')
-        await startAuthority.recordStarted(saved, transaction)
+        if (!saved || saved.flowId !== current.id || saved.executionPlanJson !== JSON.stringify(plan)
+          || !await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })) throw new SfProjectCopyError('/source_8f0707566631a71b4d4f3abb', '原生节点运行未能回读。')
+        await startAuthority.recordStarted(saved, transaction, { ...capturedLanguage, createdAt: plan.createdAt })
         return saved
       })
       runId = run.id!
