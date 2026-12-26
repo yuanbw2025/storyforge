@@ -1,3 +1,4 @@
+import { expectOriginalDiagnostic } from './helpers/original-diagnostic'
 import { expect, test, type Page } from '@playwright/test'
 import { createLongform } from './helpers/product-entry'
 import { enterMarkdownSourceEditorV1, expectMarkdownSourceValueV1, enterChapterSummaryEditorV1, expectChapterSummarySourceV1 } from './helpers/markdown-source'
@@ -65,7 +66,7 @@ test('a failed save preserves the same draft and retry persists it once storage 
   await setup(page); await failWrites(page)
   await page.getByLabel('章节摘要', { exact: true }).fill('不能因为数据库失败丢掉这一段章纲。')
   await page.getByLabel('章节摘要', { exact: true }).blur()
-  await expect(page.getByRole('alert').filter({ hasText: '大纲配额测试' })).toBeVisible()
+  await expectOriginalDiagnostic(page, 'inline-editor', /大纲配额测试/)
   expect((await rows(page)).rows.find((node: { type: string }) => node.type === 'chapter').summary).toBe('')
   await page.getByRole('button', { name: '添加卷', exact: true }).click()
   await expect(page.getByLabel('章节摘要', { exact: true })).toHaveValue('不能因为数据库失败丢掉这一段章纲。')
@@ -156,7 +157,7 @@ test('a native chapter-title failure rolls back the outline title and retries bo
   })
   await page.getByLabel('章节标题', { exact: true }).fill('探路前先试绳结')
   await page.getByLabel('章节标题', { exact: true }).blur()
-  await expect(page.getByRole('alert').filter({ hasText: '关联正文标题配额测试' })).toBeVisible()
+  await expectOriginalDiagnostic(page, 'inline-editor', /关联正文标题配额测试/)
   expect((await rows(page)).rows.find((node: { id: number }) => node.id === chapter.id).title).toBe('第1章')
   expect(await page.evaluate(async id => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()

@@ -1,3 +1,4 @@
+import { expectOriginalDiagnostic } from './helpers/original-diagnostic'
 import { enterMarkdownSourceEditorV1, expectMarkdownSourceValueV1 } from './helpers/markdown-source'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { expect, test, type Page } from '@playwright/test'
@@ -56,7 +57,7 @@ test('story-arc failure retains the author draft, blocks switching and creation,
   await injectFailure(page)
   const description = page.getByLabel('故事线整体描述', { exact: true })
   await description.fill('保存失败后仍须保留：没有实测数据就不放行粮车。'); await description.blur()
-  await expect(page.getByRole('alert').filter({ hasText: '隔离故事线配额故障' })).toBeVisible()
+  await expectOriginalDiagnostic(page, 'inline-editor', /隔离故事线配额故障/)
   await page.getByRole('button', { name: '支线1', exact: true }).click()
   await expect(description).toHaveValue('保存失败后仍须保留：没有实测数据就不放行粮车。')
   await page.getByTitle('新增支线', { exact: true }).click()

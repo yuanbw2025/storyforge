@@ -1,3 +1,4 @@
+import { expectOriginalDiagnostic } from './helpers/original-diagnostic'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { expect, test, type Page } from '@playwright/test'
 import { createLongform } from './helpers/product-entry'
@@ -261,7 +262,7 @@ test('invalid connections are blocked before any model request', async ({ page }
   }, projectId)
   await page.reload()
   await page.getByRole('button', { name: '运行全部', exact: true }).click()
-  await expect(page.getByText(/不能接入/).last()).toBeVisible()
+  await expectOriginalDiagnostic(page, 'toast', /不能接入/)
   expect(requests).toHaveLength(0)
 })
 
@@ -358,11 +359,11 @@ test('another tab cannot recover or restart a flow while its original model call
     await other.goto(page.url())
     await expect(other.getByRole('button', { name: '恢复已保存结果', exact: true })).toBeVisible()
     await other.getByRole('button', { name: '恢复已保存结果', exact: true }).click()
-    await expect(other.getByText(/节点图正在其他页面运行或恢复/).last()).toBeVisible()
+    await expectOriginalDiagnostic(other, 'toast', /节点图正在其他页面运行或恢复/)
     // A concurrent fresh run is also rejected before it can invoke a second model.
     await selectOrigin(other)
     await other.getByRole('button', { name: '运行到此节点', exact: true }).click()
-    await expect(other.getByText(/节点图正在其他页面运行或恢复/).last()).toBeVisible()
+    await expectOriginalDiagnostic(other, 'toast', /节点图正在其他页面运行或恢复/)
     expect(requests).toBe(1)
   } finally { release!(); await other.close() }
   await expect(page.getByLabel('候选输出')).toHaveValue(/原页面仍在生成/)
@@ -442,7 +443,7 @@ test('selected prompt version and parameters reach the formal model request with
   await menu.getByRole('textbox', { name: '搜索可选节点' }).fill('Prompt 模板')
   await menu.getByRole('button', { name: /Prompt 模板/ }).click()
   await page.getByRole('textbox', { name: '查找提示词' }).fill('隔离海床模板')
-  await page.getByRole('combobox', { name: '提示词模板', exact: true }).selectOption({ label: '隔离海床模板 · 我的模板' })
+  await page.getByRole('combobox', { name: '提示词模板', exact: true }).selectOption({ label: '我的 · 隔离海床模板' })
   await page.getByRole('combobox', { name: '描写节奏' }).selectOption('缓慢')
   await page.getByRole('textbox', { name: '提示词本次补充' }).fill('只用三句话。')
   await page.getByText('查看或调整本节点提示词', { exact: true }).click()
@@ -462,7 +463,8 @@ test('selected prompt version and parameters reach the formal model request with
   await page.getByRole('combobox', { name: '描写节奏' }).selectOption('急促')
   await page.locator('[data-authoring-node-template="world.origin"]').click()
   await page.getByRole('button', { name: '确认采纳', exact: true }).click()
-  await expect(page.getByText('采纳失败：节点字段采纳未完成：执行图已变化；保留原稿和原始证据，不重新调用模型。', { exact: true })).toBeVisible()
+  await expect(page.getByText('节点字段采纳未完成：执行图已变化；保留原稿和原始证据，不重新调用模型。', { exact: true })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: '输入或来源已变化；旧结果保留，请核对后重新运行。' })).toBeVisible()
   const preserved = await page.evaluate(async id => {
     const importer = new Function('p', 'return import(p)') as (p: string) => Promise<any>
     const { db } = await importer('/storyforge/src/lib/db/schema.ts')

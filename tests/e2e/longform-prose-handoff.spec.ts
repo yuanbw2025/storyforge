@@ -1,3 +1,4 @@
+import { expectOriginalDiagnostic } from './helpers/original-diagnostic'
 import { registerBrowserFixtureAIConfigV1 } from './helpers/browser-ai-config'
 import { expect, test, type Page } from '@playwright/test'
 import { createLongform } from './helpers/product-entry'
@@ -139,7 +140,7 @@ test('分步骤实际请求完整交付长备注、元素和作者文风；自�
   await expect(page.locator('.tiptap-editor')).toContainText('最后签收并关灯')
 })
 
-test('输出上限停笔按原任务接续，刷新保留完整候选且不重复请求', async ({ page }) => {
+test('作者允许续接后，输出上限停笔按原任务接续，刷新保留完整候选且不重复请求', async ({ page }) => {
   let calls = 0
   const paragraphs = generated.split('\n')
   const fragments = [paragraphs.slice(0, 5).join('\n'), paragraphs.slice(5).join('\n')]
@@ -148,6 +149,11 @@ test('输出上限停笔按原任务接续，刷新保留完整候选且不重�
     return route.fulfill({ contentType: 'text/event-stream', body: `data: ${JSON.stringify({ choices: [{ delta: { content: fragments[index] ?? '' }, finish_reason: index === 0 ? 'length' : 'stop' }] })}\n\ndata: [DONE]\n\n` })
   })
   await prepare(page)
+  const optIn = page.getByRole('checkbox', { name: '本次允许自动调整篇幅或续接截断内容（最多追加 3 次请求，可能额外计费）', exact: true })
+  await expect(optIn).not.toBeChecked()
+  expect(calls).toBe(0)
+  await optIn.check()
+  await expect(optIn).toBeChecked()
   await page.getByRole('button', { name: '✨ 生成正文', exact: true }).click()
   await page.getByRole('dialog', { name: '正文生成提示', exact: true }).getByRole('button', { name: '开始生成', exact: true }).click()
   const draft = page.getByRole('textbox', { name: 'AI 候选可编辑内容', exact: true })
@@ -199,11 +205,11 @@ test('连接结束缺少完成确认时保留片段及证据，刷新恢复只�
   await prepare(page)
   await page.getByRole('button', { name: '✨ 生成正文', exact: true }).click()
   await page.getByRole('dialog', { name: '正文生成提示', exact: true }).getByRole('button', { name: '开始生成', exact: true }).click()
-  await expect(page.getByText('正文结果未确认；原答已保留，不自动重发。', { exact: true })).toBeVisible()
+  await expectOriginalDiagnostic(page, 'master', '正文结果未确认；原答已保留，不自动重发。')
   await expect(page.getByText(fragment, { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '采纳', exact: true })).toHaveCount(0)
   await page.reload()
-  await expect(page.getByText('正文结果未确认；原答已保留，不自动重发。', { exact: true })).toBeVisible()
+  await expectOriginalDiagnostic(page, 'master', '正文结果未确认；原答已保留，不自动重发。')
   await expect(page.getByText(fragment, { exact: true })).toBeVisible()
   expect(calls).toBe(1)
   await expect(page.locator('.tiptap-editor')).toBeEmpty()
@@ -224,9 +230,9 @@ test('作者在响应到达前停止，刷新保留停止状态，不出现可�
   await expect.poll(() => calls).toBe(1)
   await page.getByRole('button', { name: '停止并保留原稿', exact: true }).click()
   release()
-  await expect(page.getByText('作者已停止；原稿和最佳完整稿保留。', { exact: true })).toBeVisible()
+  await expectOriginalDiagnostic(page, 'master', '作者已停止；原稿和最佳完整稿保留。')
   await page.reload()
-  await expect(page.getByText('作者已停止；原稿和最佳完整稿保留。', { exact: true })).toBeVisible()
+  await expectOriginalDiagnostic(page, 'master', '作者已停止；原稿和最佳完整稿保留。')
   await expect(page.getByRole('button', { name: '采纳', exact: true })).toHaveCount(0)
   expect(calls).toBe(1)
   await expect(page.locator('.tiptap-editor')).toBeEmpty()

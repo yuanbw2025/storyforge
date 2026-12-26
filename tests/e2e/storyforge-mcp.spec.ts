@@ -745,7 +745,7 @@ test('MCP exports the original text adventure packages and installs the exact co
     expect(pending.state).toBe('awaiting_author')
     const fileInput = dialog.getByLabel('选择 MCP 文字冒险社区包')
     await fileInput.setInputFiles({ ...file, buffer: Buffer.concat([json, Buffer.from(' ')]) })
-    await expect(dialog.getByRole('alert')).toContainText('different original bytes')
+    await expect(dialog.getByRole('alert')).toHaveText('作者选择的包原始字节不同。')
     await expect(dialog.getByRole('button', { name: '确认导入', exact: true })).toBeDisabled()
     await fileInput.setInputFiles(file)
     await expect(dialog).toContainText(fixture.candidateHash)
@@ -3460,7 +3460,7 @@ test('MCP resumes the exact native folder restore through database and directory
     const database = await resume('resume-native-folder-database')
     expect(database.state).toBe('awaiting_author')
     await pick(copyDir)
-    await expect(dialog.getByRole('alert')).toContainText('does not match the original workspace restore')
+    await expect(dialog.getByRole('alert')).toHaveText('所选目录与原始工作区恢复不符。')
     await expect(confirm).toBeDisabled()
     await pick(sourceDir)
     await expect(dialog.getByText('从上次核对的原目录继续恢复浏览器项目。')).toBeVisible()
@@ -4628,7 +4628,10 @@ test('MCP imports reviewed Workshop canon into its native World', async ({ page 
     expect(disclosed.result?.changedSincePublication).toBe(true)
     const current = (await readMcpAttachment(client, disclosed.result?.attachment as unknown as McpTestAttachment)).toString('utf8')
     expect(current).toContain(authoredSummary)
-    expect((await read('work', accepted.operationId!, 'reject-non-world-canon-read')).state).toBe('invalid_input')
+    // The request is well-formed. A work cannot discover a world receipt.
+    const wrongOwner = await read('work', accepted.operationId!, 'reject-non-world-canon-read')
+    expect(wrongOwner.state).toBe('not_available')
+    expect(wrongOwner.result).toBeUndefined()
     const frozenAgain = await invoke(client, 'world_release_read', { ...releaseArgs, resourceKey: resource.key, requestKey: 'reread-workshop-frozen-semantics' })
     await approve()
     const unchanged = await waitForOperation(client, frozenAgain.operationId!, 'completed')
@@ -5147,7 +5150,7 @@ test('MCP excludes built-in archives while preserving user-created interactive w
     await expect.poll(async () => {
       const preview = await invoke(client, 'operation_get', { operationId })
       return (await dialog.getByRole('alert').allTextContents())[0] ?? preview.result?.projectName
-    }).toMatch(/creation project/)
+    }).toBe('MCP 仅能恢复属于 StoryForge 创作项目的活跃作品的归档内容。')
     expect((await invoke(client, 'operation_get', { operationId })).result).toBeUndefined()
     await expect(confirm).toBeDisabled()
     expect(await countProjects()).toBe(1)
@@ -5174,7 +5177,7 @@ test('MCP excludes built-in archives while preserving user-created interactive w
     expect(packageRequest.state).toBe('awaiting_author')
     await dialog.getByLabel('选择 MCP 工作区包').setInputFiles({ name: 'finished.storyforge.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(archived.packed)) })
-    await expect(dialog.getByRole('alert')).toContainText('creation project')
+    await expect(dialog.getByRole('alert')).toHaveText('MCP 仅能恢复属于 StoryForge 创作项目的活跃作品的归档内容。')
     await expect(confirm).toBeDisabled()
     expect((await invoke(client, 'operation_get', { operationId: packageRequest.operationId })).result).toBeUndefined()
     expect((await cancel(packageRequest.operationId!)).state).toBe('cancelled')
@@ -5183,7 +5186,7 @@ test('MCP excludes built-in archives while preserving user-created interactive w
     const capsule = await invoke(client, 'project_import_folder', { requestKey: 'project-scope-recovery-folder' })
     expect(capsule.state).toBe('awaiting_author')
     await dialog.getByRole('button', { name: '选择 MCP 工作区文件夹', exact: true }).click()
-    await expect(dialog.getByRole('alert')).toContainText('creation project')
+    await expect(dialog.getByRole('alert')).toHaveText('MCP 仅能恢复属于 StoryForge 创作项目的活跃作品的归档内容。')
     await expect(dialog.getByRole('button', { name: '确认执行', exact: true })).toBeDisabled()
     expect((await invoke(client, 'operation_get', { operationId: capsule.operationId })).result).toBeUndefined()
     expect((await cancel(capsule.operationId!)).state).toBe('cancelled')
@@ -6085,7 +6088,7 @@ test('MCP restores the verified portable workspace package only for its missing 
     const recovery = await invoke(client, 'project_import_workspace_package', { recoverOperationId: requested.operationId, requestKey: 'resume-interrupted-native-restore' })
     expect(recovery).toMatchObject({ state: 'awaiting_author' })
     await input.setInputFiles({ ...file, buffer: Buffer.concat([file.buffer, Buffer.from(' ')]) })
-    await expect(dialog.getByRole('alert')).toContainText('does not match the exact interrupted restore')
+    await expect(dialog.getByRole('alert')).toHaveText('所选文件与精确中断恢复不匹配。')
     await expect(approve).toBeDisabled()
     await input.setInputFiles(file)
     await expect(dialog.getByText('续验上次导入的这个工作区。', { exact: false })).toBeVisible()
@@ -6782,12 +6785,18 @@ async function checkMcpReferenceDocumentImport(page: Page, purpose: 'independent
     expect(stage.state).toBe('awaiting_author')
     await expect(dialog.getByText(/当前作品的项目参考/)).toBeVisible()
     await file.setInputFiles({ name: '空原文.txt', mimeType: 'text/plain', buffer: Buffer.from('  ') })
-    await expect(dialog.getByRole('alert')).toContainText('无可复制文本')
-    await expect(confirmImport).toBeDisabled()
+    await expect(dialog.getByRole('status').filter({ hasText: '未识别到可复制文本，可先保留原件' })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: '只保存原件', exact: true })).toBeEnabled()
+    await expect(confirmImport).toHaveCount(0)
+    expect((await invoke(client, 'document_import_list')).result?.imports).toEqual([])
+    expect((await invoke(client, 'document_reference_list')).result?.references).toEqual([])
+    expect(calls).toBe(0)
     const bytes = Buffer.from(await xlsxImportFixtureV1())
     const digest = createHash('sha256').update(bytes).digest('hex')
     await file.setInputFiles({ name: '潮汐清单.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: bytes })
     await expect(dialog.getByText(/2 个工作表/).first()).toBeVisible()
+    await expect(dialog.getByRole('button', { name: '只保存原件', exact: true })).toHaveCount(0)
+    await expect(confirmImport).toBeEnabled()
     const preview = await invoke(client, 'operation_get', { operationId: stage.operationId })
     expect(preview.result).toMatchObject({ sha256: digest, size: bytes.length, sheetCount: 2 })
     expect(JSON.stringify(preview.result)).not.toContain('隐秘关系')
@@ -7789,6 +7798,19 @@ async function checkMcpCopilotCandidates(page: Page, purpose: 'independent-work'
     expect(await candidate(ref)).toEqual(reviewed)
     const adoptId = await confirm(await change(ref, await candidate(ref), 'adopt-edited-native-prose', { kind: 'adopt' }), '确认采纳候选')
     const committed = await wait(adoptId, 'committed')
+    // The transport receipt must agree with the durable parent, including
+    // when an earlier attempt lost commit authority and rolled back.
+    const parent = await page.evaluate(async ({ scope, runId }) => {
+      const path = '/storyforge/src/lib/agent/run/event-store.ts'
+      const { readAgentRunV1 } = await import(path) as typeof import('../../src/lib/agent/run/event-store')
+      const snapshot = await readAgentRunV1(scope, runId)
+      return { state: snapshot.projection.state,
+        hash: snapshot.projection.terminalReceiptHash ?? null,
+        rejected: snapshot.events.flatMap(event => event.type === 'verification.rejected' ? event.payload.codes : []),
+      }
+    }, { scope, runId: ref.runId })
+    expect(parent).toEqual({ state: 'completed', hash: expect.stringMatching(/^[a-f0-9]{64}$/), rejected: [] })
+    expect(committed.result?.terminalReceiptHash).toBe(parent.hash)
     expect(committed.result).toMatchObject({ state: 'succeeded', liveStateMatches: true, terminalReceiptHash: expect.stringMatching(/^[a-f0-9]{64}$/),
       chapter: { chapterId: expect.any(Number), postAdoptionRun: { runId: expect.any(Number), parentReceiptHash: committed.result?.terminalReceiptHash } } })
     const chapter = (await formal()).chapter

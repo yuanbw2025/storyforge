@@ -1,3 +1,4 @@
+import { expectOriginalDiagnostic } from './helpers/original-diagnostic'
 import { enterChapterSummaryEditorV1, expectMarkdownSourceValueV1 } from './helpers/markdown-source'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { expect, test, type Page } from '@playwright/test'
@@ -104,7 +105,7 @@ test('新任务字段走原细纲 Harness；候选在其它章节仍有标记，
     return before
   })
   await page.getByTitle('关闭，保留原文不采纳', { exact: true }).click()
-  await expect(page.getByText(/细纲拒绝终态配额测试/)).toBeVisible()
+  await expectOriginalDiagnostic(page, 'toast', /细纲拒绝终态配额测试/)
   await expect(draft).toHaveValue(JSON.stringify(output))
   const failedReject = await page.evaluate(async () => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()

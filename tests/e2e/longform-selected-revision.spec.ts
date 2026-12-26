@@ -1,3 +1,4 @@
+import { expectOriginalDiagnostic } from './helpers/original-diagnostic'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { expect, test, type Page } from '@playwright/test'
 import { createLongform } from './helpers/product-entry'
@@ -75,7 +76,7 @@ test('预演落盘前中断的修订刷新后可明确结束，写失败保留�
     }
   })
   await recovery.getByRole('button', { name: '结束未完成运行', exact: true }).click()
-  await expect(page.getByText(/未完成修订结束写入故障/)).toBeVisible()
+  await expectOriginalDiagnostic(page, 'quality-review', /未完成修订结束写入故障/)
   await expect(recovery).toBeVisible()
   const read = async () => page.evaluate(async runId => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
@@ -108,7 +109,7 @@ test('放弃修订写失败保留预演，刷新重试沿原运行取消且不�
     return { runId: run.id, chapters, events }
   })
   await page.getByRole('button', { name: '放弃修订', exact: true }).click()
-  await expect(page.getByText(/修订拒绝终态写入故障/)).toBeVisible()
+  await expectOriginalDiagnostic(page, 'quality-review', /修订拒绝终态写入故障/)
   await expect(preview).toContainText('复核已返回')
   const read = async () => page.evaluate(async runId => {
     const { db } = await (new Function('return import("/storyforge/src/lib/db/schema.ts")'))()
@@ -202,7 +203,7 @@ test('同一作品两个页面同时发起修订，第二页明确拒绝且不�
   await expect.poll(() => state.calls.length).toBe(2)
   await second.getByRole('checkbox', { name: '处理第2段问题', exact: true }).check()
   await second.getByRole('button', { name: '生成修订并复核', exact: true }).click()
-  await expect(second.getByText('另一页面正在修订本章，请等待该次运行结束。')).toBeVisible()
+  await expectOriginalDiagnostic(second, 'quality-review', '另一页面正在修订本章，请等待该次运行结束。')
   expect(state.calls).toHaveLength(2)
   release()
   await expect(page.getByTestId('quality-revision-preview')).toContainText('模型认为已有改善')

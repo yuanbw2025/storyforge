@@ -1,3 +1,4 @@
+import { reuseFrozenModules } from './helpers/frozen-modules'
 import { expect, test } from '@playwright/test'
 import { readThemeOptions } from './helpers/theme-options'
 import { createLongform } from './helpers/product-entry'
@@ -22,6 +23,7 @@ test('all registered themes persist, preserve prose and keep editor and dialog a
   // instead of letting the 25th theme exhaust one fixed five-minute timeout.
   const themeTimeout = 20_000
   await createLongform(page, '全部主题验收')
+  await reuseFrozenModules(page)
   const themes = await readThemeOptions(page)
   test.setTimeout(60_000 + themes.length * themeTimeout)
   await page.getByRole('navigation', { name: '长篇工作台二级导航' }).getByRole('button', { name: '大纲与章纲', exact: true }).click()

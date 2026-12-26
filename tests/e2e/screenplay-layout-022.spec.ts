@@ -1,3 +1,4 @@
+import { reuseFrozenModules } from './helpers/frozen-modules'
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -53,6 +54,7 @@ for (const width of [1728, 1366, 390]) test(`022 all screenplay routes and secon
   // This context has no author profile, credentials or real model traffic.
   await page.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort())
   await page.goto('./script/library', { waitUntil: 'networkidle' })
+  await reuseFrozenModules(page)
   await expect(page.getByRole('button', { name: '新建剧本改编', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '新建剧本改编', exact: true }).click()
   await page.getByRole('button', { name: '冻结来源并创建剧本', exact: true }).click()

@@ -1,3 +1,4 @@
+import { expectOriginalDiagnostic } from './helpers/original-diagnostic'
 import { expect, test, type Page } from '@playwright/test'
 import { createLongform } from './helpers/product-entry'
 import { openLongformLeaf } from './helpers/longform-navigation'
@@ -72,7 +73,7 @@ test('storage failure keeps the scene draft and blocks navigation until explicit
   })
   await page.getByLabel('场景1 · 标题', { exact: true }).fill('不能丢的标题')
   await page.getByLabel('场景1 · 标题', { exact: true }).blur()
-  await expect(page.getByRole('alert').filter({ hasText: '细纲配额故障测试' }).first()).toBeVisible()
+  await expectOriginalDiagnostic(page, 'inline-editor', /细纲配额故障测试/)
   expect((await details(page))[0].scenes[0].title).toBe('新场景')
   await page.getByRole('button', { name: '第2章', exact: true }).click()
   await expect(page.getByRole('heading', { name: '📝 第1章', exact: true })).toBeVisible()
@@ -96,7 +97,7 @@ test('another page change is preserved and the stale scene field remains editabl
   // The confirmed record writer rejects the changed preimage before the
   // legacy scene-writer fallback. Keep both raw data and draft assertions.
   await expect(page.getByRole('alert').filter({ hasText: '文字字段已被修改' }))
-    .toHaveText('文字字段已被修改，当前输入已保留，请核对后保存。')
+    .toHaveText('未保存：文字字段已被修改，当前输入已保留，请核对后保存。 输入已保留。')
   expect((await details(page))[0].scenes[0].summary).toBe('另一页面已经确认的概要')
   await expect(page.getByLabel('场景1 · 概要', { exact: true })).toHaveValue('本页尚未保存的概要')
 })
