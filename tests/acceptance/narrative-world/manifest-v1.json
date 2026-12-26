@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261225-issue1225-codex-cleanup-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-distribution-fixtures-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261225-issue1225-codex-cleanup-v1.json",
+        "sha256": "1ef2d2c6dfceb7beee04bd9f9a44978ea5c50d9df40a7457af7d4b4fc1b4da7c",
+        "note": "Preserved before the verified portable proxy test evidence digest changed."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261225-issue1230-navigation-v1.json",
         "sha256": "a15ceada080d32c8471ea73be73a4a6e974952ad34a2194ff6a44570a01f8f13",

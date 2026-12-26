@@ -97,9 +97,11 @@ test('portable MCP uses the packaged standalone Node entry and authorized browse
   assert.deepEqual((await call).structuredContent, observed)
 })
 
+/** @param {number} port @param {string} path */
 function get(port, path, headers = {}, method = 'GET') {
   return new Promise((resolve, reject) => {
     const req = request({ hostname: '127.0.0.1', port, path, method, headers }, res => {
+      /** @type {Buffer[]} */
       const chunks = []; res.on('data', chunk => chunks.push(chunk)); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString() }))
     }); req.on('error', reject); req.end()
   })
@@ -108,8 +110,10 @@ test('portable package serves deep links/assets, preserves origin and rejects fo
   const dir = mkdtempSync(join(tmpdir(), 'sf-distribution-')); const web = join(dir, 'web'); mkdirSync(web)
   writeFileSync(join(web, 'index.html'), '<html>current release</html>'); writeFileSync(join(web, 'app.js'), 'current app'); writeFileSync(join(web, 'worker.mjs'), 'module worker')
   writeFileSync(join(dir, 'private.txt'), 'private')
-  const server = createPortableServer({ webRoot: web, readDiagnostics: () => ({ occurredAt: '2026-10-15T01:00:00.000Z', kind: 'error', code: 'EADDRINUSE' }) }); await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  const port = server.address().port
+  const server = createPortableServer({ webRoot: web, readDiagnostics: () => ({ occurredAt: '2026-10-15T01:00:00.000Z', kind: 'error', code: 'EADDRINUSE', build: 'unknown' }) })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const port = listeningPort(server)
   try {
     assert.equal((await get(port, '/')).headers.location, '/storyforge/')
     assert.equal((await get(port, '/storyforge/home/settings')).body, '<html>current release</html>')
@@ -138,18 +142,23 @@ test('portable package serves deep links/assets, preserves origin and rejects fo
 })
 
 test('provider proxy streams to a fixed upstream without leaking browser cookies or accepting cross-origin calls', async () => {
+  /** @type {{ path: string | undefined, headers: import('node:http').IncomingHttpHeaders, method?: string }[]} */
   const received = []
   const fixture = createServer((req, res) => {
     received.push({ path: req.url, headers: req.headers, method: req.method })
     req.resume(); req.on('end', () => { res.writeHead(200, { 'content-type': 'text/event-stream' }); res.write('data: first\n\n'); setTimeout(() => res.end('data: last\n\n'), 5) })
   })
-  await new Promise(resolve => fixture.listen(0, '127.0.0.1', resolve))
+  fixture.listen(0, '127.0.0.1')
+  await once(fixture, 'listening')
   const server = createPortableServer({ requestProvider: (options, callback) => {
+    assert.ok(typeof options === 'object' && !(options instanceof URL))
+    assert.ok(typeof callback === 'function')
     assert.equal(options.hostname, 'api.deepseek.com'); assert.equal(options.port, 443)
-    return request({ ...options, hostname: '127.0.0.1', port: fixture.address().port }, callback)
+    return request({ ...options, hostname: '127.0.0.1', port: listeningPort(fixture) }, callback)
   } })
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  const port = server.address().port
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const port = listeningPort(server)
   try {
     const response = await get(port, '/deepseek-proxy/v1/chat/completions?stream=true', { authorization: 'Bearer fixture-only', cookie: 'browser-secret=fixture', 'content-type': 'application/json' }, 'POST')
     assert.equal(response.body, 'data: first\n\ndata: last\n\n')
@@ -162,19 +171,24 @@ test('provider proxy streams to a fixed upstream without leaking browser cookies
 })
 
 test('only the registered Gemini Interactions POST forwards the registered API revision', async () => {
+  /** @type {{ path: string | undefined, headers: import('node:http').IncomingHttpHeaders, method?: string }[]} */
   const received = []
   const fixture = createServer((req, res) => {
     received.push({ path: req.url, headers: req.headers })
     req.resume()
     res.end('ok')
   })
-  await new Promise(resolve => fixture.listen(0, '127.0.0.1', resolve))
+  fixture.listen(0, '127.0.0.1')
+  await once(fixture, 'listening')
   const server = createPortableServer({ requestProvider: (options, callback) => {
+    assert.ok(typeof options === 'object' && !(options instanceof URL))
+    assert.ok(typeof callback === 'function')
     assert.equal(options.hostname, 'generativelanguage.googleapis.com')
-    return request({ ...options, hostname: '127.0.0.1', port: fixture.address().port }, callback)
+    return request({ ...options, hostname: '127.0.0.1', port: listeningPort(fixture) }, callback)
   } })
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  const port = server.address().port
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const port = listeningPort(server)
   const headers = { 'x-goog-api-key': 'fixture-only', 'api-revision': '2026-05-20', cookie: 'private' }
   try {
     for (const [path, method, revision] of [
