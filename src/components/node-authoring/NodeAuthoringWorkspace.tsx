@@ -601,9 +601,14 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (!flow) return
     const current = currentRef.current.draft
     const sameFlow = current?.id === selectedFlowId
-    if (sameFlow && (dirtyRef.current || saving || isRunning || adoptingRef.current
-      || (current.updatedAt === flow.updatedAt && current.graphJson === flow.graphJson
-        && current.name === flow.name && current.description === flow.description))) return
+    if (sameFlow && (dirtyRef.current || saving || isRunning || adoptingRef.current)) return
+    if (sameFlow && current.projectId === flow.projectId && current.worldGroupId === flow.worldGroupId
+      && current.graphJson === flow.graphJson && current.name === flow.name && current.description === flow.description) {
+      // saveFlow stamps the persisted row after the local draft. Re-parsing the
+      // identical graph here resets the node inspector during its own edit flush.
+      if (current.updatedAt !== flow.updatedAt) setDraft(flow)
+      return
+    }
     try {
       const parsed = parseAuthoringGraph(flow.graphJson)
       const ids = new Set(parsed.nodes.map(node => node.id))
