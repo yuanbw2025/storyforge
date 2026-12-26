@@ -2,7 +2,7 @@
   "schema": "storyforge.i18n.ai-manual.v1",
   "source": {
     "path": "docs/AI-FUNCTIONS-MANUAL.generated.md",
-    "sha256": "df9ac2561583cb4f9e89308f07133da9e9f4d8009a28292339872744bd0b2d91"
+    "sha256": "800a8818f5e8955a1ed37db7e828dbd43ada5a8cb35353b81a2bcc9eeaa27314"
   },
   "generator": {
     "path": "scripts/i18n/project-ai-manual.mjs",
@@ -12,27 +12,27 @@
     {
       "locale": "en",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.en.md",
-      "sha256": "89220a18765c3590a915aa5925f3e8e4a02437c3704b836c2add698a099a274d"
+      "sha256": "cfc08e21568b46565e2c6b2864c4cd26369812afe3601c9c0b6eaee98f1db841"
     },
     {
       "locale": "fr",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.fr.md",
-      "sha256": "03b9c4fd6d2eb8a5f42a478f55463a7ce7f8cb9e1529328a12585a10890df9cd"
+      "sha256": "d974e57af0cd63b0de64ecc51bf2b20365c888638f63aacc15a0aba827c1e4cc"
     },
     {
       "locale": "de",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.de.md",
-      "sha256": "cec094df49f8fdf63598fef438e94f396eef75938855cdc37e2ba877c639fd6b"
+      "sha256": "4c54fdbffbb3a7db8fe114e7c35cf7365ddac052c85906822ae74f6c5168601d"
     },
     {
       "locale": "it",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.it.md",
-      "sha256": "8a64fbf3793b567b44f14f52a55aa3bdd6cf7b0f08e9bfe40d6adf539f402788"
+      "sha256": "be9c344509e27aaf4f69a9d358987ca816d1df8d67b3a4f5fa4e74d64bfca258"
     },
     {
       "locale": "es",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.es.md",
-      "sha256": "61d9f4f4e33ed0c655955579efa46013bdb016b9c70c1aecf41751c2d5d57076"
+      "sha256": "5e126a2c038fb9cf0eca82ef41c111934d1b603162318de0c6b3d7d003ac05bb"
     }
   ],
   "bindings": [
@@ -2460,7 +2460,7 @@
     {
       "start": 83498,
       "end": 83524,
-      "textHash": "0564f68b9d749875f9d1047bccbf60fbe0f525dbcb4cc84293af1d1c4fabc35d",
+      "textHash": "21c61e9d619322655e77a4763b0e9c0b359ce2b220967600211a969025c4add8",
       "reference": [
         "domain:project-source",
         "/source_af404e9fdf9d11e8de99a047"

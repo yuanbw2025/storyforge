@@ -49,6 +49,35 @@ describe('Node candidate admission preserves the real transaction boundary', () 
     db.close()
   })
 
+  it('matches an authorized manual start against its own frozen language and rolls back a changed stored plan', async () => {
+    const { flow } = await seedManualCandidate()
+    const started = vi.fn()
+    const startAuthority = { assertCurrent: async () => {}, recordStarted: started }
+    const result = await runAuthoringGraph({ flow, instructionLocale: 'en', startAuthority })
+    expect(result.run.status).toBe('completed')
+    expect(started).toHaveBeenCalledOnce()
+    const [saved, , captured] = started.mock.calls[0]
+    expect(captured.instructionLanguage.locale).toBe('en')
+    expect(JSON.parse(saved.executionPlanJson)).toMatchObject(captured)
+
+    const before = await db.nodeRuns.toArray()
+    const replaceLanguage = (_id: unknown, row: { executionPlanJson?: string | null }) => {
+      const plan = JSON.parse(row.executionPlanJson!)
+      delete plan.instructionLanguage
+      row.executionPlanJson = JSON.stringify(plan)
+    }
+    db.nodeRuns.hook('creating', replaceLanguage)
+    try {
+      await expect(runAuthoringGraph({ flow, instructionLocale: 'en', startAuthority })).rejects.toThrow()
+    } finally {
+      db.nodeRuns.hook('creating').unsubscribe(replaceLanguage)
+    }
+    expect(started).toHaveBeenCalledOnce()
+    expect(await db.nodeRuns.toArray()).toEqual(before)
+    expect(chat).not.toHaveBeenCalled()
+    expect(executeRegisteredAIEntryV1).not.toHaveBeenCalled()
+  })
+
   it.each(['missing', 'foreign', 'unavailable'] as const)(
     'rejects a %s Work without any NodeRun write or model call', async reason => {
       const fixture = await seedManualCandidate()

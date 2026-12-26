@@ -9,7 +9,7 @@ import { loadAvgReaderPreferencesV1, saveAvgReaderPreferencesV1 } from '../avg/r
 import { INPUT_AREA_FIELDS_V1, INPUT_AREA_ROLES_V1, isInputAreaLayoutKeyV1, readInputAreaPreferencesV1,
   saveInputAreaBoxV1, type InputAreaDesiredBoxV1 } from '../input-area-layout'
 import { isMemoryEngineeringRuntimeEnabledV1, setMemoryEngineeringRuntimeEnabledV1 } from '../memory/runtime'
-import { getLang, setLang } from '../../i18n'
+import { changeLanguage, getLang } from '../../i18n'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { EDITOR_TYPOGRAPHY_OPTIONS, loadEditorTypography, saveEditorTypography } from '../editor-typography'
 import {
@@ -84,9 +84,13 @@ function appearanceValue(state: ReturnType<typeof readDeviceAppearance>, change:
   }
 }
 
+function appearanceConflict() {
+  return new McpActionError('conflict', new ProjectCopyText('/source_252c6f504ca926b9de0a5e6e', 'StoryForge appearance changed. Read the current preferences before requesting another change.'))
+}
+
 async function assertAppearanceRevision(state: ReturnType<typeof readDeviceAppearance>, expected: string) {
   if (await hashCanonicalValue(state) !== expected || canonicalStringify(readDeviceAppearance()) !== canonicalStringify(state)) {
-    throw new McpActionError('conflict', new ProjectCopyText('/source_252c6f504ca926b9de0a5e6e', 'StoryForge appearance changed. Read the current preferences before requesting another change.'))
+    throw appearanceConflict()
   }
 }
 
@@ -136,7 +140,19 @@ export async function setMcpAppearance(auth: McpAuthorization, input: Appearance
     case 'narratorVoice': saveTtrpgNarratorVoiceV1(change.value); break
     case 'narrationRate': saveTtrpgNarrationRateV1(change.value); break
     case 'avgReader': saveAvgReaderPreferencesV1({ ...state.avgReader, [change.property]: change.value }); break
-    case 'language': setLang(change.value); break
+    case 'language': {
+      // Loading a locale crosses both a dictionary and a native-client boundary.
+      const approved = canonicalStringify(state)
+      const switched = await changeLanguage(change.value, () => {
+        try { assertMcpAuthorization(auth) } catch { return false }
+        return canonicalStringify(readDeviceAppearance()) === approved
+      })
+      if (!switched) {
+        assertMcpAuthorization(auth)
+        throw appearanceConflict()
+      }
+      break
+    }
     case 'theme':
       if (!choice.themeId) throw new McpActionError('invalid_input', new ProjectCopyText('/source_df79970a7d7e821658945698', 'Choose a known StoryForge theme.'))
       applyStoryForgeTheme(choice.themeId)

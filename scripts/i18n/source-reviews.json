@@ -29783,7 +29783,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "contentHash": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
+      "contentHash": "b344957ad7a057c82adf95e7e46786e9402c2c952f75834e899ca3646f0bd0b4",
       "literalHash": "e4e433f98d785d5f4de3709b303d50e8d1c897d4ac475d14926c76ad3119c676",
       "count": 1,
       "category": "locale-rule",
@@ -29797,7 +29797,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "contentHash": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
+      "contentHash": "b344957ad7a057c82adf95e7e46786e9402c2c952f75834e899ca3646f0bd0b4",
       "literalHash": "54aafa57f83b9e538c23e093cda4b2220d20d0a22a293cf2374511ffed0f5ba7",
       "count": 1,
       "category": "locale-rule",
@@ -29811,7 +29811,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "contentHash": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
+      "contentHash": "b344957ad7a057c82adf95e7e46786e9402c2c952f75834e899ca3646f0bd0b4",
       "literalHash": "766d6428037870c1ed31de573cfc6e629892cd24cc1b01e2eff1c2c9591ac75a",
       "count": 1,
       "category": "locale-rule",
@@ -29825,7 +29825,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "contentHash": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
+      "contentHash": "b344957ad7a057c82adf95e7e46786e9402c2c952f75834e899ca3646f0bd0b4",
       "literalHash": "698c8f354b01f911262eafbabd6642ce713809f9cd609b65d9e7633b09f4b0bc",
       "count": 1,
       "category": "locale-rule",
@@ -29839,7 +29839,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "contentHash": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
+      "contentHash": "b344957ad7a057c82adf95e7e46786e9402c2c952f75834e899ca3646f0bd0b4",
       "literalHash": "fbc1e0996f766f2cff6ed0167290b17f5496d46735ad24bb30636483090b4da7",
       "count": 1,
       "category": "locale-rule",
@@ -29853,7 +29853,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "contentHash": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
+      "contentHash": "b344957ad7a057c82adf95e7e46786e9402c2c952f75834e899ca3646f0bd0b4",
       "literalHash": "28705f993e9dd1de9501b1a02166f7701dd69028bbfe76073afe32de13bc9788",
       "count": 2,
       "category": "locale-rule",
@@ -29867,7 +29867,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "contentHash": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
+      "contentHash": "b344957ad7a057c82adf95e7e46786e9402c2c952f75834e899ca3646f0bd0b4",
       "literalHash": "3c05335d8bc6023a4d1393b1f3a73422f1135a1b4dbe1a9d173695fbdc2816fb",
       "count": 1,
       "category": "locale-rule",
@@ -30187,7 +30187,7 @@
     },
     {
       "file": "src/lib/agent/prose-copilot.ts",
-      "contentHash": "8412e822f33abc39453a1ad0268599f7ef71f419ad2b34f1ce5a28364d92d97d",
+      "contentHash": "44cf0bbd445c9ee74de5cf66887125ab1b739b4995a57e9cf12ba7ed4e911183",
       "literalHash": "0dcf9d85ab398bd219e9b5628396df464e428bb9063b4eb376394ad68e4c085a",
       "count": 1,
       "category": "locale-rule",
@@ -30201,7 +30201,7 @@
     },
     {
       "file": "src/lib/agent/prose-copilot.ts",
-      "contentHash": "8412e822f33abc39453a1ad0268599f7ef71f419ad2b34f1ce5a28364d92d97d",
+      "contentHash": "44cf0bbd445c9ee74de5cf66887125ab1b739b4995a57e9cf12ba7ed4e911183",
       "literalHash": "73049a104a07c3cab132a40ae7b312996eca36586ea7d16fd9f8e4b176c32be4",
       "count": 1,
       "category": "locale-rule",
@@ -30215,7 +30215,7 @@
     },
     {
       "file": "src/lib/agent/prose-copilot.ts",
-      "contentHash": "8412e822f33abc39453a1ad0268599f7ef71f419ad2b34f1ce5a28364d92d97d",
+      "contentHash": "44cf0bbd445c9ee74de5cf66887125ab1b739b4995a57e9cf12ba7ed4e911183",
       "literalHash": "2ae7c48a81eaae642ad677e85661a42e47453be114253ebd7d5141acfb490f52",
       "count": 1,
       "category": "locale-rule",
@@ -30229,7 +30229,7 @@
     },
     {
       "file": "src/lib/agent/prose-copilot.ts",
-      "contentHash": "8412e822f33abc39453a1ad0268599f7ef71f419ad2b34f1ce5a28364d92d97d",
+      "contentHash": "44cf0bbd445c9ee74de5cf66887125ab1b739b4995a57e9cf12ba7ed4e911183",
       "literalHash": "f81327d6815050df8c7334db413e5e73683d52aeb8ca5422a82377597d45d894",
       "count": 1,
       "category": "locale-rule",
@@ -30243,7 +30243,7 @@
     },
     {
       "file": "src/lib/agent/prose-copilot.ts",
-      "contentHash": "8412e822f33abc39453a1ad0268599f7ef71f419ad2b34f1ce5a28364d92d97d",
+      "contentHash": "44cf0bbd445c9ee74de5cf66887125ab1b739b4995a57e9cf12ba7ed4e911183",
       "literalHash": "b087b4521bb65bbed146ab02e4ab520deb30bd11e1e1919229c100043bf18b69",
       "count": 1,
       "category": "locale-rule",
@@ -30257,7 +30257,7 @@
     },
     {
       "file": "src/lib/agent/prose-copilot.ts",
-      "contentHash": "8412e822f33abc39453a1ad0268599f7ef71f419ad2b34f1ce5a28364d92d97d",
+      "contentHash": "44cf0bbd445c9ee74de5cf66887125ab1b739b4995a57e9cf12ba7ed4e911183",
       "literalHash": "5f4478e1ba1c73b23332f6b582ab44798811e827a89f5b26f96fefa71c386383",
       "count": 1,
       "category": "locale-rule",
@@ -30593,7 +30593,7 @@
     },
     {
       "file": "src/lib/agent/run/master-adoption.ts",
-      "contentHash": "95e8c28407cacfae208e842212e135a00d492bd5c2180d814acc109cce672701",
+      "contentHash": "be0e06d3fd5f2eabebaeaca528a35fb82faa736ca77071ec2833665cfa1eb79b",
       "literalHash": "63980cd94fa29b99ba14e7cfb5540d60c31929ee5b599bdbc9686f707a72af6f",
       "count": 1,
       "category": "locale-rule",
@@ -30607,7 +30607,7 @@
     },
     {
       "file": "src/lib/agent/run/master-adoption.ts",
-      "contentHash": "95e8c28407cacfae208e842212e135a00d492bd5c2180d814acc109cce672701",
+      "contentHash": "be0e06d3fd5f2eabebaeaca528a35fb82faa736ca77071ec2833665cfa1eb79b",
       "literalHash": "a2a66108078eadb7633d7a5ef39ded42debd66b63af62137ee9e7dec4ddcdd41",
       "count": 1,
       "category": "locale-rule",
@@ -105511,7 +105511,7 @@
         },
         {
           "path": "tests/regression/R-I18N-adaptation-details.test.tsx",
-          "sha256": "c96aebaeaa6a53985bdfd96aad523f251a5c539cffd3c60e849ace33a8f332b1"
+          "sha256": "dbd06684846f261f2afd9118ff977bfa60a3bae1fa46d3b9df9a28d955b63868"
         }
       ]
     },
@@ -112693,7 +112693,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "contentHash": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
+      "contentHash": "b344957ad7a057c82adf95e7e46786e9402c2c952f75834e899ca3646f0bd0b4",
       "literalHash": "0e6700976eeb650a4887d39d53b1c175b9cc1393dd5d7a10176f93dc811bf922",
       "count": 1,
       "category": "machine-contract",
@@ -120981,7 +120981,7 @@
     },
     {
       "file": "src/lib/agent/run/master-adoption.ts",
-      "contentHash": "95e8c28407cacfae208e842212e135a00d492bd5c2180d814acc109cce672701",
+      "contentHash": "be0e06d3fd5f2eabebaeaca528a35fb82faa736ca77071ec2833665cfa1eb79b",
       "literalHash": "b0385cfe4b424d835963f2ce8a27a7fec98018affaf7c44645933266b8869727",
       "count": 1,
       "category": "machine-contract",
@@ -120995,7 +120995,7 @@
     },
     {
       "file": "src/lib/agent/run/master-adoption.ts",
-      "contentHash": "95e8c28407cacfae208e842212e135a00d492bd5c2180d814acc109cce672701",
+      "contentHash": "be0e06d3fd5f2eabebaeaca528a35fb82faa736ca77071ec2833665cfa1eb79b",
       "literalHash": "16b7568de4799d09bbbb19f5204861c39fbcde3d70e28eb355db830db91fe450",
       "count": 1,
       "category": "machine-contract",

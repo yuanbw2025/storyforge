@@ -87,7 +87,7 @@
     },
     {
       "path": "src/lib/storyforge-mcp/appearance.ts",
-      "sha256": "11e963d083ce58cb8ba0c9577cb3d2a12e5cc002657a715722d9368ee54bdee8"
+      "sha256": "abdd3e9b997eddd21d5792039af7d5c8835263a9c3ffffb73562d8344aef3f19"
     },
     {
       "path": "src/lib/types/history.ts",

@@ -558,7 +558,9 @@ async function adoptCandidate(input: {
   const authority = input.authority
   const revisionTarget = { scope: workspaceScope, worldGroupId: input.worldGroupId }
   const contentRevision = input.snapshot.contentRevision ?? (authority && await captureWorkspaceContentRevisionV1(revisionTarget))
-  const { candidate, informationBoundaryHash } = await validateProseCopilotDraftV1({ ...revisionTarget, snapshot: input.snapshot, draft: input.draft })
+  const { candidate, informationBoundaryHash } = await Dexie.Promise.resolve(validateProseCopilotDraftV1({
+    ...revisionTarget, snapshot: input.snapshot, draft: input.draft,
+  }))
   const baseTables = scopeTransactionTables(db.chapters, db.outlineNodes, db.retrievalChunks, db.narrativeSummaryNodes,
     ...(contentRevision ? [...contentRevisionTableSpecsV1().map(spec => spec.table), db.worldGroups] : []))
   const chapterId = await db.transaction(
@@ -566,13 +568,16 @@ async function adoptCandidate(input: {
     authority ? [...baseTables, ...adoptionTransactionTablesV1('chapters', undefined, { callerOwned: true }), ...authority.tables] : baseTables,
     async transaction => {
       if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
-      await assertProseContentRevisionFreshV1(contentRevision, { ...revisionTarget, transaction: authority ? transaction : undefined })
+      // A nested adoption must not release the caller's transaction while
+      // hashing the Work revision. Use the same bound reads as node adoption.
+      const revisionTransaction = authority || transaction.parent ? transaction : undefined
+      await assertProseContentRevisionFreshV1(contentRevision, { ...revisionTarget, transaction: revisionTransaction })
       const current = await readSnapshot(
         workspaceScope,
         input.snapshot,
         input.worldGroupId,
         informationBoundaryHash,
-        authority ? transaction : undefined,
+        revisionTransaction,
       )
       if (!sameSnapshot(current, input.snapshot)) throw new ProseCopilotStaleError()
       const chapters = authority ? transaction.table<Chapter, number>(db.chapters.name) : db.chapters
@@ -642,6 +647,7 @@ async function adoptCandidate(input: {
   if (chapter) {
     await rebuildChapterChunks({
       projectId: input.projectId,
+      scope: workspaceScope,
       chapter,
       worldGroupId: input.worldGroupId,
       knownEntities: characters.map(character => character.name),

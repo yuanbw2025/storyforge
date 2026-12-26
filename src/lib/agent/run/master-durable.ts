@@ -91,7 +91,7 @@ import {
   completeAgentRunRecoveryV1,
   readLatestVerifiedAgentRunCheckpointV1,
 } from './checkpoint'
-import { canonicalStringify, hashCanonicalValue } from './hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from './hash'
 import {
   recordCreationModelRequestV1,
   recordCreationModelResponseV1,
@@ -118,6 +118,7 @@ import {
   type AgentTeamBudgetProfile,
 } from '../team-budget'
 import { db } from '../../db/schema'
+import { keepIntegrityReadAlive } from '../../db/transaction-integrity'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../../workspace/scope'
 import {
   MASTER_CANDIDATE_SEMANTIC_REVIEW_VERIFIER_SET_V1,
@@ -1889,7 +1890,7 @@ async function readPersistedCandidates(input: {
     if (payload.contextSources.some(source => !allowedSources.has(source))) {
       fail(((sfDetailP0104)=>new SfProjectCopyText("/source_66d3aedac37f9b349425c1b5",`候选事件 ${sfDetailP0104} 使用了契约未授权的上下文源`,{p0:sfDetailP0104}))(sfCopyParameter(event.id)))
     }
-    const expectedHash = await computeCandidateHash(payload, event.content)
+    const expectedHash = await keepIntegrityReadAlive(computeCandidateHash(payload, event.content))
     if (expectedHash !== payload.candidateHash) fail(((sfDetailP0105)=>new SfProjectCopyText("/source_eac64dff47544c67d8f098ca",`候选事件 ${sfDetailP0105} candidateHash 校验失败`,{p0:sfDetailP0105}))(sfCopyParameter(event.id)))
     const semanticRequired = input.snapshot.contract.candidateSemanticReviewPolicy
       ?.taskIds.includes(payload.taskId) === true
@@ -1907,21 +1908,21 @@ async function readPersistedCandidates(input: {
           || !payload.generator
           || payload.semanticReview.verdict !== 'pass'
           || payload.semanticReview.runGeneration !== payload.runGeneration
-          || !await verifyMasterCandidateSemanticReviewArtifactV1({
+          || !await keepIntegrityReadAlive(verifyMasterCandidateSemanticReviewArtifactV1({
             artifact: payload.semanticReview,
             candidateText: event.content,
             generator: payload.generator,
-          })
+          }))
       )) fail(((sfDetailP0106)=>new SfProjectCopyText("/source_d6c7e56bd72296dcd02d8a1f",`候选事件 ${sfDetailP0106} 缺少 fresh 独立语义终验`,{p0:sfDetailP0106}))(sfCopyParameter(event.id)))
       if (payload.semanticReview) {
-        const fresh = await readFreshMasterCandidateStepReceiptV1({
+        const fresh = await keepIntegrityReadAlive(readFreshMasterCandidateStepReceiptV1({
           snapshot: input.snapshot,
           stepId: taskStepId(payload.taskId),
           candidateHash: payload.candidateHash!,
-          outputHash: await hashCanonicalValue(event.content),
+          outputHash: hashCanonicalValueInTransactionV1(event.content),
           semanticReview: payload.semanticReview,
           generator: payload.generator,
-        })
+        }))
         if (!fresh) fail(((sfDetailP0107)=>new SfProjectCopyText("/source_f6fe17b8aaf18b4ce9255cc7",`候选事件 ${sfDetailP0107} 的独立语义终验 durable 证据无效或已过期`,{p0:sfDetailP0107}))(sfCopyParameter(event.id)))
       }
     }
@@ -3338,7 +3339,7 @@ export async function restoreMasterAgentCandidatesV1(input: {
   const latest = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
   if (!latest) fail(new SfProjectCopyText("/source_ec45d89730e72b1a9d3e069b",'主 Agent durable run 缺少计划检查点'))
   const checkpoint = parsePlanCheckpoint(latest.resumePayload)
-  const expectedPlanHash = await hashMasterAgentPlanV1(checkpoint.plan)
+  const expectedPlanHash = await keepIntegrityReadAlive(hashMasterAgentPlanV1(checkpoint.plan))
   if (expectedPlanHash !== checkpoint.planHash) fail(new SfProjectCopyText("/source_b15506296e27f6441aef456d",'主 Agent 计划检查点 planHash 校验失败'))
   const restored = await readPersistedCandidates({
     scope: input.scope,

@@ -7,7 +7,7 @@ import { useNodeFlowStore } from '../../stores/node-flow'
 import { usePromptStore } from '../../stores/prompt'
 import { readOutlineCopilotTargetV1 } from '../agent/outline-copilot'
 import { readProseCopilotTargetV1 } from '../agent/prose-copilot'
-import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { readLatestWholeChapterQualityReviewV1, wholeChapterQualityReviewCategoryV1 } from '../agent/run/quality-review-durable'
 import { resolveRequestConfig, type AICallMeta } from '../ai/client'
 import { isAIConfigReady } from '../ai/config-readiness'
@@ -396,10 +396,10 @@ export async function startMcpNodeRun(owner: Owner, auth: McpAuthorization, inpu
         throw new McpActionError('conflict', new ProjectCopyText('/source_427d4f27b8aa74cb38f091ce', 'The original run or native rerun selection changed before execution.'))
       }
     } } }),
-    recordStarted: async (saved, transaction) => {
+    recordStarted: async (saved, transaction, captured) => {
       const actualPlan = parseAuthoringExecutionPlan(saved.executionPlanJson)
       if (saved.id === undefined || saved.flowId !== input.flowId || saved.graphSnapshotJson !== safeAuthoringGraphJson(prepared.flow.graphJson)
-        || !actualPlan || JSON.stringify(actualPlan) !== JSON.stringify({ ...prepared.plan, createdAt: actualPlan.createdAt })) {
+        || !actualPlan || canonicalStringify(actualPlan) !== canonicalStringify({ ...prepared.plan, ...captured })) {
         throw new ProjectCopyError('/source_50744f7563eb459f2740128d', 'The original native node execution plan could not be verified.')
       }
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash: input.planHash,

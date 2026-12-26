@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-verified-skills-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261226-issue1249-authorized-plans-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-verified-skills-v1.json",
+        "sha256": "f558791f88751cd4723cee1ccaf6142b3c936211b3987fb2ca8cd828b1683085",
+        "note": "Preserved before the authorized plan, adoption and language fixes in #1249, #1250 and #1251."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-frozen-snapshot-v1.json",
         "sha256": "adc13b8d27dcbd23de6ba8a102b75e5e8e6e0ad2cdb83e338d4f6106b602f999",

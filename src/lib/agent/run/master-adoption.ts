@@ -18,6 +18,7 @@ import { powerAuthoringTransactionTablesV1 } from '../../cultivation/power-autho
 import Dexie, { type Transaction } from 'dexie'
 import { detailedOutlineAuthoringPostStateMatchesV1, type DetailedOutlineAuthoringSnapshotV1 } from '../detailed-outline-authoring'
 import { db } from '../../db/schema'
+import { keepIntegrityReadAlive } from '../../db/transaction-integrity'
 import type { OutlineNode } from '../../types'
 import {
   assertMasterCandidateDependenciesAdoptedV1,
@@ -188,14 +189,14 @@ async function assertRequiredSemanticReviewFresh(
   const policy = resolved.snapshot.contract.candidateSemanticReviewPolicy
   if (!policy?.taskIds.includes(resolved.candidate.payload.taskId)) return
   const candidateHash = resolved.candidate.payload.candidateHash!
-  const receipt = await readFreshMasterCandidateStepReceiptV1({
+  const receipt = await keepIntegrityReadAlive(readFreshMasterCandidateStepReceiptV1({
     snapshot: resolved.snapshot,
     stepId: resolved.stepId,
     candidateHash,
-    outputHash: await hashCanonicalValue(resolved.candidate.draft),
+    outputHash: hashCanonicalValueInTransactionV1(resolved.candidate.draft),
     semanticReview: resolved.candidate.payload.semanticReview,
     generator: resolved.candidate.payload.generator,
-  })
+  }))
   if (!receipt) {
     throw new SfProjectCopyError("/source_8b77d2a3566f89959cdee6c7", '主 Agent durable 候选缺少 fresh 独立语义终验，重新执行并通过终验前不能采纳。')
   }
@@ -378,12 +379,10 @@ export async function commitMasterAgentCandidateAdoptionV1(input: MasterAgentCan
   const result = await db.transaction('rw', scopeTransactionTables(...projectScopedTables().map(spec => spec.table)), async transaction => {
     await authority.assertCommitAuthority(transaction)
     if (authority.assertReviewedAdoption) await authority.assertReviewedAdoption(transaction)
-    const directScopeWrite = source.candidate.payload.agentId === 'inspiration'
-      || source.candidate.payload.skillId === 'world-origin.creative-rules'
-      || source.candidate.payload.skillId === 'outline.storyline-progress'
-    const committed = await commitMasterCandidate(input, dependencies, directScopeWrite ? transaction : undefined)
-    await authority.assertCommitAuthority(transaction)
-    return committed
+    return Dexie.Promise.resolve(commitMasterCandidate(input, dependencies, transaction)).then(async committed => {
+      await authority.assertCommitAuthority(transaction)
+      return committed
+    })
   })
   if (isWorkAgentRunScopeV1(input.scope)) await refreshMasterCandidateStoresV1(input.scope, result.snapshot.run.worldGroupId ?? null)
   await reportMasterCandidateImpact(input, result.snapshot, source.candidate)
@@ -393,7 +392,7 @@ export async function commitMasterAgentCandidateAdoptionV1(input: MasterAgentCan
 async function commitMasterCandidate(
   input: MasterAgentCandidateAdoptionRefV1,
   dependencies: MasterAgentAdoptionDependenciesV1 = {},
-  scopedCandidateTransaction?: Transaction,
+  externalTransaction?: Transaction,
 ): Promise<MasterAgentCandidateAdoptionResultV1> {
   let resolved = await resolveCandidate(input)
   assertReviewedCandidate(input, resolved)
@@ -440,7 +439,7 @@ async function commitMasterCandidate(
       payload: {
         stepId: resolved.stepId,
         candidateHash: resolved.candidate.payload.candidateHash!,
-        intentHash: await hashCanonicalValue({
+        intentHash: hashCanonicalValueInTransactionV1({
           version: 1,
           kind: 'master-agent-adoption',
           candidateHash: resolved.candidate.payload.candidateHash,
@@ -534,10 +533,16 @@ async function commitMasterCandidate(
     runtime: input.runtime,
     assertStoryCoreCommitAuthority: input.assertStoryCoreCommitAuthority,
     assertStoryArcCommitAuthority: input.assertStoryArcCommitAuthority,
-    scopedCandidateTransaction,
+    scopedCandidateTransaction: resolved.candidate.payload.agentId === 'inspiration'
+      || resolved.candidate.payload.skillId === 'world-origin.creative-rules'
+      || resolved.candidate.payload.skillId === 'outline.storyline-progress' ? externalTransaction : undefined,
     refreshStores: !input.external,
   })
-  await dependencies.afterBusinessAdoption?.()
+  if (dependencies.afterBusinessAdoption) {
+    const pending = dependencies.afterBusinessAdoption()
+    if (input.external && pending) await Dexie.waitFor(pending)
+    else await pending
+  }
   maybeInjectHarnessFaultV1('adoption.after-write')
   adoptionHash = hashCanonicalValueInTransactionV1({
     version: 1,
@@ -548,36 +553,55 @@ async function commitMasterCandidate(
       message,
     },
   })
-  snapshot = await readAgentRunV1(input.scope, input.runId)
-  step = snapshot.projection.steps[resolved.stepId]
-  await db.transaction(
-    'rw',
-    scopeTransactionTables(db.agentRuns, db.agentRunEvents),
-    async () => {
-      snapshot = await appendAgentRunEventV1({
-        scope: input.scope,
-        runId: input.runId,
-        type: 'adoption.committed',
-        payload: {
-          stepId: resolved.stepId,
-          candidateHash: resolved.candidate.payload.candidateHash!,
-          adoptionHash,
-        },
-        expectedLastSequence: snapshot.projection.lastSequence,
-      })
-      snapshot = await appendAgentRunEventV1({
-        scope: input.scope,
-        runId: input.runId,
-        type: 'step.succeeded',
-        payload: {
-          stepId: resolved.stepId,
-          attempt: step.attempt,
-          outputHash: resolved.candidate.payload.candidateHash!,
-        },
-        expectedLastSequence: snapshot.projection.lastSequence,
-      })
-    },
-  )
+  if (externalTransaction) {
+    // Both events are non-terminal. Keep their writes and projection hashes in
+    // the original authorized transaction, as in the domain adoption path.
+    const original = await readAgentRunV1(input.scope, input.runId)
+    const candidateHash = resolved.candidate.payload.candidateHash!
+    const stepId = resolved.stepId
+    const envelope = { version: 1, runId: input.runId, generation: original.run.generation,
+      projectId: input.scope.projectId, worldGroupId: original.run.worldGroupId,
+      contractHash: original.run.contractHash, createdAt: Date.now() }
+    const committed = await appendPrivilegedAgentRunEventInTransactionV1(original, parseAgentRunEventV1({
+      ...envelope, sequence: original.projection.lastSequence + 1, type: 'adoption.committed',
+      payload: { stepId, candidateHash, adoptionHash },
+    }), undefined, externalTransaction)
+    snapshot = await appendPrivilegedAgentRunEventInTransactionV1(committed, parseAgentRunEventV1({
+      ...envelope, sequence: committed.projection.lastSequence + 1, type: 'step.succeeded',
+      payload: { stepId, attempt: original.projection.steps[stepId].attempt, outputHash: candidateHash },
+    }), undefined, externalTransaction)
+  } else {
+    snapshot = await readAgentRunV1(input.scope, input.runId)
+    step = snapshot.projection.steps[resolved.stepId]
+    await db.transaction(
+      'rw',
+      scopeTransactionTables(db.agentRuns, db.agentRunEvents),
+      async () => {
+        snapshot = await appendAgentRunEventV1({
+          scope: input.scope,
+          runId: input.runId,
+          type: 'adoption.committed',
+          payload: {
+            stepId: resolved.stepId,
+            candidateHash: resolved.candidate.payload.candidateHash!,
+            adoptionHash,
+          },
+          expectedLastSequence: snapshot.projection.lastSequence,
+        })
+        snapshot = await appendAgentRunEventV1({
+          scope: input.scope,
+          runId: input.runId,
+          type: 'step.succeeded',
+          payload: {
+            stepId: resolved.stepId,
+            attempt: step.attempt,
+            outputHash: resolved.candidate.payload.candidateHash!,
+          },
+          expectedLastSequence: snapshot.projection.lastSequence,
+        })
+      },
+    )
+  }
   }
 
   if (!input.external) await reportMasterCandidateImpact(input, snapshot, resolved.candidate)

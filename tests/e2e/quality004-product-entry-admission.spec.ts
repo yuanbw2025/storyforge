@@ -1,4 +1,5 @@
-import { expect, test, type APIResponse } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { reuseFrozenModules } from './helpers/frozen-modules'
 
 /** Real browser origins and backup lifecycle; private context, no model transport.
  * Each product and opt-in setting gets an isolated four-owner round trip.
@@ -10,49 +11,24 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
       await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'sfqa004-isolated'))
       const localOrigin = new URL(baseURL!).origin
       let modelRequests = 0
-      const staticBytes = new Map<string, { response: APIResponse; headers: Record<string, string> }>()
-      let staticCacheHits = 0
-      let staticUpstreamFetches = 0
+      // Chromium resolves *.localhost on loopback. This secure, separate origin
+      // runs the real Vite app without relaying every source file through Node.
+      const destination = new URL(localOrigin)
+      destination.hostname = 'sfqa004.localhost'
+      const productionOrigin = destination.origin
+      expect(productionOrigin).not.toBe(localOrigin)
       await page.route('**/*', async route => {
-        const request = route.request()
-        const url = new URL(request.url())
+        const url = new URL(route.request().url())
         if (/\/chat\/completions|\/requests(?:\/|$)/.test(url.pathname)) {
           modelRequests += 1
           return route.abort()
         }
-        if (url.hostname === 'sfqa004.example') {
-          const staticPath = ['/storyforge/src/', '/storyforge/ui-preview/', '/storyforge/node_modules/',
-            '/storyforge/@fs/', '/storyforge/@vite/', '/storyforge/@id/', '/storyforge/tests/helpers/']
-            .some(prefix => url.pathname.startsWith(prefix))
-            || ['/storyforge/@react-refresh', '/storyforge/package.json'].includes(url.pathname)
-          const cacheable = request.method() === 'GET' && staticPath
-            && ['script', 'stylesheet'].includes(request.resourceType())
-          const key = JSON.stringify([url.href, request.resourceType(), request.headers()['accept'] ?? ''])
-          const cached = cacheable ? staticBytes.get(key) : undefined
-          if (cached) {
-            staticCacheHits += 1
-            return route.fulfill({ status: 200, ...cached })
-          }
-          const response = await route.fetch({ url: `${localOrigin}${url.pathname}${url.search}` })
-          if (cacheable) staticUpstreamFetches += 1
-          if (cacheable && response.status() === 200 && /javascript|ecmascript|text\/css/i.test(response.headers()['content-type'] ?? '')) {
-            // Cache immutable source bytes, never exports, HTML or business data.
-            // Retain the response in this isolated request context. Let Playwright
-            // reuse its decoded bytes without a Buffer round trip on each reload.
-            const omitted = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'connection',
-              'keep-alive', 'set-cookie', 'proxy-connection', 'upgrade', 'trailer', 'te'])
-            const bytes = { response, headers: Object.fromEntries(Object.entries(response.headers())
-              .filter(([name]) => !omitted.has(name.toLowerCase()))) }
-            staticBytes.set(key, bytes)
-            return route.fulfill({ status: 200, ...bytes })
-          }
-          return route.fulfill({ response })
-        }
-        if (url.origin === localOrigin) return route.continue()
+        if (url.origin === localOrigin || url.origin === productionOrigin) return route.continue()
         return route.abort()
       })
       const nav = () => page.getByRole('navigation', { name: '产品导航', exact: true })
       await page.goto('./')
+      await reuseFrozenModules(page)
       await nav().waitFor({ state: 'visible', timeout: 20_000 })
       await expect(nav().getByRole('link', { name: '角色聊天', exact: true })).toBeVisible()
       await expect(nav().getByRole('link', { name: '社区', exact: true })).toHaveCount(0)
@@ -78,8 +54,11 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
       await nav().waitFor({ state: 'visible', timeout: 20_000 })
       await expect(nav().getByRole('link', { name: '社区', exact: true })).toBeVisible()
 
-      await page.goto('https://sfqa004.example/storyforge/')
+      await page.goto(`${productionOrigin}/storyforge/`)
       await nav().waitFor({ state: 'visible', timeout: 20_000 })
+      expect(await page.evaluate(() => ({ origin: location.origin, secure: isSecureContext })))
+        .toEqual({ origin: productionOrigin, secure: true })
+      await reuseFrozenModules(page)
       const imported = await page.evaluate(async historical => {
         const load = new Function('path', 'return import(path)') as (path: string) => Promise<unknown>
         const { importProjectJSON } = await load('/storyforge/src/lib/export/json-export.ts') as typeof import('../../src/lib/export/json-export')
@@ -133,7 +112,7 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
       if (!item) throw new Error(`缺少目标产品的历史作品：${targetKind}`)
       const title = { chat: '004 historical browser work', avg: '004 historical browser AVG',
         town: '004 historical browser town', ttrpg: '004 historical browser campaign' }[targetKind]
-      const route = `https://sfqa004.example/storyforge/${item.kind}`
+      const route = `${productionOrigin}/storyforge/${item.kind}`
       const query = `?project=${item.scope.projectId}&work=${item.scope.workId}`
       await page.goto(`${route}/library${query}`)
       await nav().waitFor({ state: 'visible', timeout: 20_000 })
@@ -157,11 +136,11 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
       await settings.click()
       await expect(page).toHaveURL(/\/home\/settings/)
       await page.getByRole('heading', { name: 'AI 模型配置', exact: true }).waitFor({ state: 'visible', timeout: 20_000 })
-      await page.goto('https://sfqa004.example/storyforge/')
+      await page.goto(`${productionOrigin}/storyforge/`)
       await nav().waitFor({ state: 'visible', timeout: 20_000 })
       expect(modelRequests).toBe(0)
-      await test.info().attach('frozen-static-proxy', { contentType: 'application/json', body: JSON.stringify({
-        targetKind, staticCacheHits, staticUpstreamFetches, cachedModules: staticBytes.size, modelRequests,
+      await test.info().attach('isolated-catalog-origins', { contentType: 'application/json', body: JSON.stringify({
+        targetKind, localOrigin, productionOrigin, modelRequests,
       }) })
     })
   }
