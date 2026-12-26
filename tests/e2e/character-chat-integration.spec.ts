@@ -1,3 +1,4 @@
+import { reuseFrozenModules } from './helpers/frozen-modules'
 import { registerBrowserFixtureAIConfigV1, gotoWithBrowserFixtureAIConfigV1, reloadWithBrowserFixtureAIConfigV1 } from './helpers/browser-ai-config'
 import {chatActionResponseFixture, fulfillChatActionChoiceFixture} from './helpers/character-chat-choice'
 import {openChatNarrativeTools} from './helpers/character-chat-ui'
@@ -626,6 +627,7 @@ test('character chat pages stay open; draft and confirmed main Agent candidate s
     registerBrowserFixtureAIConfigV1(page, { provider: 'custom', baseUrl: 'https://chat-test.invalid/v1', model: 'test', temperature: .2, maxTokens: 8000, apiKey: 'isolated-test-key' }, { serviceContextWindow: 64000 })
     await page.route('https://chat-test.invalid/v1/chat/completions', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ choices: [{ message: { role: 'assistant', content: chatActionResponseFixture(route, { answer: '建议让玩家成为档案员，请确认。', changes: [{field: 'playerRole', value: '档案员', reason: '按作者本次要求起草身份提议，不改动其他设置。', basis: 'proposal', evidence: []}] }) }, finish_reason: 'stop' }], usage: { prompt_tokens: 100, completion_tokens: 100, total_tokens: 200 } }) }));
     await gotoWithBrowserFixtureAIConfigV1(page, './chat/library');
+    await reuseFrozenModules(page);
     const pages = await page.evaluate(async path => (await import(path)).CHAT_PAGES as typeof import('../../src/components/character-interaction/navigation').CHAT_PAGES,
       '/storyforge/src/components/character-interaction/navigation.ts');
     for (const [id] of pages) {

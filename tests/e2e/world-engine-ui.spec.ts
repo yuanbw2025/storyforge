@@ -1,8 +1,14 @@
+import { reuseFrozenModules } from './helpers/frozen-modules'
 import {expect,test} from '@playwright/test'
 import {publishCurrentWorldRelease} from './helpers/world-release'
 const pages=['worlds','basics','nature','society','characters','history','story','multiverse','map','versions','outlet','sharing','community','settings']
 test('world pages remain browsable without creating data',async({page})=>{
- for(const id of pages){await page.goto('./world/'+id);await expect(page.getByTestId('world-engine-page')).toBeVisible();await expect(page.getByText('示例内容 · 未接入',{exact:true})).toHaveCount(0)}
+ for(const id of pages){
+  await page.goto('./world/'+id)
+  if(id===pages[0]) await reuseFrozenModules(page)
+  await expect(page.getByTestId('world-engine-page')).toBeVisible()
+  await expect(page.getByText('示例内容 · 未接入',{exact:true})).toHaveCount(0)
+ }
  const counts=await page.evaluate(async()=>{const imp=new Function('p','return import(p)');const {db}=await imp('/storyforge/src/lib/db/schema.ts');return [await db.worlds.count(),await db.works.count(),await db.worldNodes.count()]})
  expect(counts).toEqual([0,0,0])
 })
@@ -48,7 +54,9 @@ test('map manual regeneration persists through refresh and legacy deep link keep
 test('world registered editors render inside the shell with world scope',async({page})=>{
  test.setTimeout(180000)
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message))
- await page.goto('./world/worlds');await page.getByRole('button',{name:'新建世界',exact:true}).click();await page.getByLabel('新世界名称').fill('编辑器核查世界');await page.getByRole('button',{name:'创建世界',exact:true}).click();await expect(page).toHaveURL(/world\/basics\?project=/)
+ await page.goto('./world/worlds')
+ await reuseFrozenModules(page)
+ await page.getByRole('button',{name:'新建世界',exact:true}).click();await page.getByLabel('新世界名称').fill('编辑器核查世界');await page.getByRole('button',{name:'创建世界',exact:true}).click();await expect(page).toHaveURL(/world\/basics\?project=/)
  const project=new URL(page.url()).searchParams.get('project')!
  const {WORLD_PAGES}=await import('../../src/components/world-engine/navigation')
  for(const definition of WORLD_PAGES){for(const [module] of definition.modules??[]){

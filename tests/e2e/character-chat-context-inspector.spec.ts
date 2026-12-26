@@ -48,7 +48,11 @@ test('inspects the exact historical player-visible context after refresh without
   const knowledge = selection.locator('summary').filter({hasText: '来源知识的选入与省略'})
   await expect(knowledge).toContainText('已选入 37 条，本轮省略 0 条')
   await knowledge.click()
-  while (await selection.getByRole('button', {name: '再显示 12 条资料'}).count()) await selection.getByRole('button', {name: '再显示 12 条资料'}).click()
+  // onToggle mounts the first page asynchronously. Await each page of
+  // the 37 shared records, including the one beyond the first 36.
+  const more = knowledge.locator('..').getByRole('button', { name: '再显示 12 条资料', exact: true })
+  for (let shown = 12; shown < 37; shown += 12) await more.click()
+  await expect(more).toHaveCount(0)
   await expect(selection).toContainText('靛蓝地图的出口就在北墙。')
   await expect(selection).toContainText('已选入 · 与本轮对话相关')
   for (const hidden of ['无辜旅人', '柜台下', '可以建议查看后门', '担心再次错怪人', '排除标记', '未来标记', '私密暗号']) await expect(inspector).not.toContainText(hidden)

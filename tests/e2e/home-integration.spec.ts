@@ -1,3 +1,4 @@
+import { reuseFrozenModules } from './helpers/frozen-modules'
 import {appendFile} from 'node:fs/promises'
 import {expect,test,type Page} from '@playwright/test'
 
@@ -24,7 +25,7 @@ const fixture=async(page:Page)=>{
  return page.evaluate(async()=>{const imp=new Function('p','return import(p)');const {createWorkspace}=await imp('/storyforge/src/lib/workspace/create-workspace.ts');const {db}=await imp('/storyforge/src/lib/db/schema.ts');const a=await createWorkspace({name:'潮水来信',description:'独立创作的第一部作品',genres:[],status:'drafting',targetWordCount:10000},{kind:'novel',novelProfile:'long',importedNovelText:'# 第一章 铜铃\n\n只有这部作品包含 HOME_UNIQUE_728 的正文。'});const b=await createWorkspace({name:'独立的世界',description:'不属于小说列表',genres:[],status:'drafting',targetWordCount:10000},{purpose:'world-engine',kind:'novel',novelProfile:'long'});const chapters=await db.chapters.where('projectId').equals(a.project.id).toArray();return {projectId:a.project.id,workId:a.work.id,chapter:chapters[0].outlineNodeId,worldProjectId:b.project.id}})
 }
 test('home starts honestly empty and each global page remains browsable without creating data',async({page})=>{
- for(const route of ['', 'home/library','home/detail','home/cover','home/results','home/tasks','home/search','home/settings','home/data','home/products']){await page.goto('./'+route);await expect(page.getByTestId('home-page')).toBeVisible();await expect(page.getByText('雾港纪事',{exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:/全部页面/})).toHaveCount(0)}
+ for(const route of ['', 'home/library','home/detail','home/cover','home/results','home/tasks','home/search','home/settings','home/data','home/products']){await page.goto('./'+route);if(!route)await reuseFrozenModules(page);await expect(page.getByTestId('home-page')).toBeVisible();await expect(page.getByText('雾港纪事',{exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:/全部页面/})).toHaveCount(0)}
  const counts=await page.evaluate(async()=>{const imp=new Function('p','return import(p)');const {db}=await imp('/storyforge/src/lib/db/schema.ts');return [await db.projects.count(),await db.works.count()]});expect(counts).toEqual([0,0]);await page.goto('./?tab=home');await expect(page.getByTestId('home-page')).toBeVisible();await page.screenshot({path:'/tmp/home-integrated-empty.png'})
 })
 test('home creates through the product page and resumes the exact real Work and chapter after refresh',async({page})=>{

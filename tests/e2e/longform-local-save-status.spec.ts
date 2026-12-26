@@ -802,7 +802,7 @@ test('050 Geography native atomic form preserves IME, failed location text and r
   await description.fill('# 港口地理\n\n原文不丢。  '); const locationRaw = await description.inputValue()
   await expect(status).toHaveAttribute('data-local-save-status', 'failed')
   await section.getByRole('button', { name: '地点库', exact: true }).click()
-  await expect(page.getByText(/地点编辑保存失败：.*isolated geography quota failure/)).toBeVisible()
+  await expect(page.locator('span').filter({ hasText: /地点编辑保存失败：.*isolated geography quota failure/ })).toBeVisible()
   await expect(description).toBeVisible(); await expect(description).toHaveValue(locationRaw)
   await page.evaluate(() => (window as unknown as { clearGeography050Fault: () => void }).clearGeography050Fault())
   await section.getByRole('button', { name: '重试保存地理', exact: true }).click()
