@@ -31,7 +31,7 @@
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
+      "contentHash": "fd402795a08786bfbedafd0797a0e140a4e44e23aa102300cb30307166fb8e1d",
       "matches": [
         {
           "line": 32,
@@ -44,27 +44,27 @@
           "literalHash": "2b65f799de13103cb06724af6ef52eb0b1f000a89f74595d8dbf1976380e23b7"
         },
         {
-          "line": 482,
+          "line": 483,
           "category": "machine-contract",
           "literalHash": "c1072ec26b75a0b505b6bd0ae7d1403776dabc5696e9dedff749c0dcc1e51974"
         },
         {
-          "line": 483,
+          "line": 484,
           "category": "machine-contract",
           "literalHash": "cb9c6cb1596e7ee4bdee486ef8c2c00138b2bf1449b516e47a5334d21adeced4"
         },
         {
-          "line": 484,
+          "line": 485,
           "category": "machine-contract",
           "literalHash": "836e2b9b7400447d72093a799003e5306c44d7ca19cd59497bc8584b89424ea3"
         },
         {
-          "line": 530,
+          "line": 531,
           "category": "machine-contract",
           "literalHash": "d292ab1978e5139903377e469f9f5fbbc873424c2ec728c0f8dc3bebfde158a3"
         },
         {
-          "line": 483,
+          "line": 484,
           "category": "locale-rule",
           "literalHash": "00aff44e73a3e03dd772f7bf5546d7e075a39f78cc2916f13f3fe090503f2986"
         }

@@ -457,11 +457,12 @@ function installBaseRedirect(server: ViteDevServer | PreviewServer) {
 
 export default defineConfig(({ mode }) => {
   const showcase = mode === 'showcase'
+  const frozenSnapshot = process.env.STORYFORGE_E2E_SNAPSHOT === '1'
   const entryInputs: Record<string, string> = showcase ? { main: 'index.html' } : { main: 'index.html', 'ui-preview': 'ui-preview/index.html' }
   return {
   // 冻结 E2E 工作区通过符号链接复用 node_modules，但必须使用自己的
   // Vite optimizer 缓存，避免与作者正在运行的预览互相改写预构建依赖。
-  cacheDir: process.env.STORYFORGE_E2E_SNAPSHOT === '1'
+  cacheDir: frozenSnapshot
     ? '.vite-e2e-cache'
     : 'node_modules/.vite',
   define: {
@@ -550,6 +551,9 @@ export default defineConfig(({ mode }) => {
   ],
   base: '/storyforge/',
   server: {
+    // The disposable E2E snapshot is immutable. Skip Fast Refresh instrumentation
+    // and file watching on its repeated full navigations only.
+    ...(frozenSnapshot ? { hmr: false } : {}),
     port: 1111,
     // CF-1: 端口被占用时直接失败报错，而不是静默换到 1112 —— 避免用户以为在 1111、
     // 实际打开的却是被旧进程占用的 1111（错误服务 / 重定向循环）。
@@ -557,7 +561,7 @@ export default defineConfig(({ mode }) => {
     open: '/storyforge/',
     // Parallel verification emits portable-player HTML into these directories.
     // Generated files must not reload an author's live production session.
-    watch: {
+    watch: frozenSnapshot ? null : {
       ignored: ['**/dist/**', '**/dist-adventure-player/**', '**/dist-showcase/**', '**/dist-android/**'],
     },
     proxy: showcase ? {} : providerProxies,

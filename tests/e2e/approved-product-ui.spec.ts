@@ -75,7 +75,7 @@ test('shortform pages remain browsable without creating a work', async ({ page }
   expect(count).toBe(0)
   await page.goto('./short/intent')
   await expect(page.getByRole('button', {name:'选择或创建短篇'})).toBeVisible()
-  await page.screenshot({ path: '/tmp/storyforge-restored-short.png' })
+  await page.screenshot({ path: test.info().outputPath('storyforge-restored-short.png') })
 })
 
 test('mobile navigation reaches shortform and home without horizontal page overflow', async ({ page }) => {

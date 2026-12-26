@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261226-issue1240-node-readback-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-frozen-snapshot-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261226-issue1240-node-readback-v1.json",
+        "sha256": "59001ae42b0e118882a600cdba8fb064b707597b701d8488ab1293e874193fb0",
+        "note": "Preserved before switching off the development watcher in the frozen release workspace in #553."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-distribution-fixtures-v1.json",
         "sha256": "df4366bba147550719a5fd0a90c9f7cc0e3a3296bc83bafdd5c9dba69c22d628",
