@@ -36919,7 +36919,7 @@
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
+      "contentHash": "fd402795a08786bfbedafd0797a0e140a4e44e23aa102300cb30307166fb8e1d",
       "literalHash": "00aff44e73a3e03dd772f7bf5546d7e075a39f78cc2916f13f3fe090503f2986",
       "count": 1,
       "category": "locale-rule",
@@ -36931,7 +36931,7 @@
         },
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
@@ -99795,7 +99795,7 @@
         },
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
@@ -99813,7 +99813,7 @@
         },
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
@@ -99831,7 +99831,7 @@
         },
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
@@ -99845,7 +99845,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
@@ -100313,7 +100313,7 @@
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
+      "contentHash": "fd402795a08786bfbedafd0797a0e140a4e44e23aa102300cb30307166fb8e1d",
       "literalHash": "2b65f799de13103cb06724af6ef52eb0b1f000a89f74595d8dbf1976380e23b7",
       "count": 1,
       "category": "machine-contract",
@@ -100325,13 +100325,13 @@
         },
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
+      "contentHash": "fd402795a08786bfbedafd0797a0e140a4e44e23aa102300cb30307166fb8e1d",
       "literalHash": "c1072ec26b75a0b505b6bd0ae7d1403776dabc5696e9dedff749c0dcc1e51974",
       "count": 1,
       "category": "machine-contract",
@@ -100343,13 +100343,13 @@
         },
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
+      "contentHash": "fd402795a08786bfbedafd0797a0e140a4e44e23aa102300cb30307166fb8e1d",
       "literalHash": "d292ab1978e5139903377e469f9f5fbbc873424c2ec728c0f8dc3bebfde158a3",
       "count": 1,
       "category": "machine-contract",
@@ -100361,7 +100361,7 @@
         },
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
@@ -123165,7 +123165,7 @@
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
+      "contentHash": "fd402795a08786bfbedafd0797a0e140a4e44e23aa102300cb30307166fb8e1d",
       "literalHash": "cb9c6cb1596e7ee4bdee486ef8c2c00138b2bf1449b516e47a5334d21adeced4",
       "count": 1,
       "category": "machine-contract",
@@ -123177,13 +123177,13 @@
         },
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
     {
       "file": "vite.config.ts",
-      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb",
+      "contentHash": "fd402795a08786bfbedafd0797a0e140a4e44e23aa102300cb30307166fb8e1d",
       "literalHash": "836e2b9b7400447d72093a799003e5306c44d7ca19cd59497bc8584b89424ea3",
       "count": 1,
       "category": "machine-contract",
@@ -123195,7 +123195,7 @@
         },
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ]
     },
@@ -123208,10 +123208,10 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/entry-loading-contracts-20261222.json",
-          "sha256": "7032c30de6103d2c34105d17ffb4dd73e37db34ac78a49d2a6514823567c10be"
+          "sha256": "d529c5b9a7e4c1c2ba3d12732b3391172186fc035884f7f9215bf20dcf503f40"
         }
       ],
-      "contentHash": "0fc890fca9ac84bb712f4039f07a87b77baeb14a7ef4a4e6394552ad9a0dd9fb"
+      "contentHash": "fd402795a08786bfbedafd0797a0e140a4e44e23aa102300cb30307166fb8e1d"
     },
     {
       "file": "website-docs/public/brand/storyforge-mark.svg",

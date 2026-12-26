@@ -901951,6 +901951,26 @@
       "---\nproductId: upper.ai-town\nstatus: preview\nlastVerified: 2026-12-25\n---\n# Epilog: Die KI-Kleinstadt",
       "---\nproductId: upper.ai-town\nstatus: preview\nlastVerified: 2026-12-25\n---\n# Epilogo: la cittadina IA",
       "---\nproductId: upper.ai-town\nstatus: preview\nlastVerified: 2026-12-25\n---\n# Epílogo: el pueblo de IA"
+    ],
+    [
+      "domain:project-source",
+      "/source_d66bf4691ceb5be0e6142ca4",
+      "- 在长篇节点模式里，保存节点图时会保留正在编辑的审校面板。可以继续预览修订，确认后再写入正文。",
+      "- In node mode for long-form fiction, saving the graph keeps the review panel open. You can preview revisions and decide when to apply them to your manuscript.",
+      "- En mode nœuds pour les romans, le panneau de relecture reste ouvert lors de l’enregistrement du graphe. Vous pouvez prévisualiser les révisions et les confirmer avant de les appliquer au manuscrit.",
+      "- Im Knotenmodus für Romane bleibt das Lektorat beim Speichern des Graphen geöffnet. Sie können die Änderungen in der Vorschau prüfen und erst nach Bestätigung in den Text übernehmen.",
+      "- In modalità nodi per i romanzi, il pannello di revisione rimane aperto quando si salva il grafo. Puoi vedere le modifiche in anteprima e confermarle prima di applicarle al manoscritto.",
+      "- En el modo de nodos para novelas, el panel de revisión permanece abierto al guardar el grafo. Puedes previsualizar los cambios y confirmarlos antes de aplicarlos al manuscrito."
+    ],
+    [
+      "domain:project-source",
+      "/source_8349f02978ba1c7be6eb2d84",
+      "- 修复 Windows 上本机 Codex 连接检查时，临时目录仍被占用可能导致连接中断的问题。",
+      "- Fixed an issue on Windows where a temporary folder still in use could interrupt a local Codex connection check.",
+      "- Sous Windows, un dossier temporaire encore utilisé pouvait interrompre la vérification de la connexion à Codex en local. Ce problème est corrigé.",
+      "- Unter Windows konnte ein noch verwendeter temporärer Ordner die Prüfung der lokalen Codex-Verbindung unterbrechen. Dieser Fehler wurde behoben.",
+      "- Su Windows, una cartella temporanea ancora in uso poteva interrompere la verifica della connessione locale a Codex. Il problema è stato risolto.",
+      "- Se ha corregido un problema en Windows por el que una carpeta temporal en uso podía interrumpir la comprobación de la conexión local con Codex."
     ]
   ]
 }
