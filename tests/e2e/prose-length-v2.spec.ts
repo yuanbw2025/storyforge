@@ -119,8 +119,12 @@ test('篇幅达到目标但输出截断，保留可复制的原稿，刷新不�
   const truncated = '港口'.repeat(50)
   const posts = await setup(page, [{ truncated }])
   await generate(page)
-  await expect(page.getByText(truncated, { exact: true })).toBeVisible({ timeout: 30_000 })
+  // A streaming preview can contain the text before its durable receipt exists.
+  const receipt = page.getByRole('status').filter({ hasText: '以下只读原答不是可采纳候选：' })
+  await expect(receipt).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(truncated, { exact: true })).toBeVisible()
   await page.reload()
+  await expect(receipt).toBeVisible()
   await expect(page.getByText(truncated, { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '采纳', exact: true })).toHaveCount(0)
   expect(posts).toHaveLength(1)

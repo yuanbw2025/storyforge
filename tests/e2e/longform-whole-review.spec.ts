@@ -4,6 +4,17 @@ import { createLongform } from './helpers/product-entry'
 
 const original = '两人安静清点工具。'.repeat(650) + '\n\n未出现付款动作，却记为已收款。'
 const quote = '未出现付款动作，却记为已收款。'
+async function expectReviewFailure(page: Page, cause: RegExp) {
+  const alert = page.getByTestId('quality-review-failure')
+  await expect(alert).toBeVisible()
+  await expect(alert.locator('p')).toHaveText(/^(全文评审|一致性审计)未完成。请查看原始诊断/)
+  const diagnostic = alert.locator('[data-i18n-original-diagnostic="quality-review"]')
+  await expect(diagnostic).toBeHidden()
+  await alert.locator('summary').click()
+  await expect(diagnostic).toBeVisible()
+  await expect(diagnostic).toContainText(cause)
+}
+
 async function setup(page: Page, small = false) {
   await page.addInitScript(({ small }) => localStorage.setItem('storyforge-ai-config', JSON.stringify({ provider: 'ollama', baseUrl: 'https://whole-review.invalid/v1', model: 'whole-review-test', maxTokens: small ? 500 : 4000, temperature: 0, contextWindow: small ? 1500 : 128000 })), { small })
   await installBrowserServiceCapacityFixtureV1(page, { provider: 'ollama', baseUrl: 'https://whole-review.invalid/v1', model: 'whole-review-test' }, small ? 1500 : 128000)
@@ -98,7 +109,7 @@ test('bounded Agnes review records the exact thinking toggle for all three modes
       const [{ resolveScope }, { readLatestWholeChapterQualityReviewV1 }] = await Promise.all([imp('/storyforge/src/lib/workspace/scope.ts'), imp('/storyforge/src/lib/agent/run/quality-review-durable.ts')])
       return (await readLatestWholeChapterQualityReviewV1({ scope: await resolveScope({ projectId: target.projectId }), chapterId: target.chapterId, mode }))?.report.reviewer.settings
     }, { target, mode })
-    expect(settings.parameters.chat_template_kwargs).toEqual(requests.at(-1).chat_template_kwargs)
+    expect(settings.parameters.chat_template_kwargs).toEqual(requests[requests.length - 1].chat_template_kwargs)
   }
   expect(requests).toHaveLength(3)
   await page.reload(); await page.getByRole('button', { name: '质量审校', exact: true }).click()
@@ -121,7 +132,7 @@ test('假引文拒绝报告，保存原响应且不自动重发；原稿不改',
   const target = await setup(page)
   await page.getByRole('button', { name: '审校', exact: true }).click()
   await page.getByRole('button', { name: '开始检测', exact: true }).click()
-  await expect(page.getByText(/引文不存在或重复/)).toBeVisible()
+  await expectReviewFailure(page, /引文不存在或重复/)
   await expect(page.getByTestId('whole-chapter-quality-report')).toHaveCount(0)
   expect(calls).toBe(1)
   await expect(page.locator('.tiptap-editor')).toContainText(quote)
@@ -132,15 +143,22 @@ test('假引文拒绝报告，保存原响应且不自动重发；原稿不改',
   }, target.projectId)).toEqual(['failed'])
 })
 
-test('小窗口不能装入全章时零请求，不拿前段充当全文报告', async ({ page }) => {
-  let calls = 0
-  await page.route('https://whole-review.invalid/v1/chat/completions', route => { calls++; return route.abort() })
+test('小窗口描述不截断全章，服务拒绝时不重发也不生成部分报告', async ({ page }) => {
+  const inputs: string[] = []
+  await page.route('https://whole-review.invalid/v1/chat/completions', route => {
+    inputs.push(route.request().postDataJSON().messages[1].content)
+    return route.fulfill({ status: 413, body: '全文超出该服务允许的请求大小' })
+  })
   await setup(page, true)
   await page.getByRole('button', { name: '审校', exact: true }).click()
   await page.getByRole('button', { name: '开始检测', exact: true }).click()
-  await expect(page.getByText(/上下文窗口不足|评审响应未完成|mandatory-selection-exceeds-budget/)).toBeVisible()
-  expect(calls).toBe(0)
+  await expectReviewFailure(page, /413/)
+  expect(inputs).toHaveLength(1)
+  expect(inputs[0]).toContain(original)
+  expect(inputs[0]).toContain('【正文结束】')
+  expect(inputs[0]).toContain('"anchorId":"p2"')
   await expect(page.getByTestId('whole-chapter-quality-report')).toHaveCount(0)
+  await expect(page.locator('.tiptap-editor')).toContainText(quote)
 })
 
 test('提供商503只发送一次，失败不能生成有效报告', async ({ page }) => {
@@ -149,7 +167,7 @@ test('提供商503只发送一次，失败不能生成有效报告', async ({ pa
   const target = await setup(page)
   await page.getByRole('button', { name: '审校', exact: true }).click()
   await page.getByRole('button', { name: '开始检测', exact: true }).click()
-  await expect(page.getByText(/暂时不可用|503/)).toBeVisible()
+  await expectReviewFailure(page, /暂时不可用|503/)
   expect(calls).toBe(1)
   await expect(page.getByTestId('whole-chapter-quality-report')).toHaveCount(0)
   await expect(page.locator('.tiptap-editor')).toContainText(quote)
@@ -243,7 +261,7 @@ test('一致性无效引文显示失败而不是空报告，不自动重发或�
   await page.getByRole('button', { name: '一致性', exact: true }).click()
   await page.getByRole('button', { name: 'Deep Audit · 因果/动机/伏笔', exact: true }).click()
   await page.getByRole('button', { name: '开始检测', exact: true }).click()
-  await expect(page.getByText(/JSON 无法解析或引文、证据无效/)).toBeVisible()
+  await expectReviewFailure(page, /JSON 无法解析或引文、证据无效/)
   await expect(page.getByText(/本次未发现可定位的一致性问题/)).toHaveCount(0)
   expect(calls).toBe(1)
   await expect(page.locator('.tiptap-editor')).toContainText(quote)
@@ -260,7 +278,7 @@ test('一致性专审503单次停止，不在durable预算外重发', async ({ p
   await page.getByRole('button', { name: '一致性', exact: true }).click()
   await page.getByRole('button', { name: 'Deep Audit · 因果/动机/伏笔', exact: true }).click()
   await page.getByRole('button', { name: '开始检测', exact: true }).click()
-  await expect(page.getByText(/503|专审暂时不可用/)).toBeVisible()
+  await expectReviewFailure(page, /503|专审暂时不可用/)
   expect(calls).toBe(1)
   await expect(page.getByText(/本次未发现可定位的一致性问题/)).toHaveCount(0)
   await expect(page.locator('.tiptap-editor')).toContainText(quote)
@@ -276,7 +294,7 @@ test('一致性专审被截断时即使收到有效空JSON也不认证无问题'
   await page.getByRole('button', { name: '一致性', exact: true }).click()
   await page.getByRole('button', { name: 'Deep Audit · 因果/动机/伏笔', exact: true }).click()
   await page.getByRole('button', { name: '开始检测', exact: true }).click()
-  await expect(page.getByText(/一致性响应未完整结束/)).toBeVisible()
+  await expectReviewFailure(page, /一致性响应未完整结束/)
   await expect(page.getByText(/本次未发现可定位的一致性问题/)).toHaveCount(0)
   expect(calls).toBe(1)
 })

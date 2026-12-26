@@ -11,10 +11,26 @@ async function openWorkshop(page: Page, project: string, owner = 'work') {
   if (await preview.isVisible()) await preview.click()
   await expect(page.getByTestId('plugin-workshop')).toBeVisible()
 }
-async function install(page: Page, name: string) {
-  const card = page.locator('.sf-workshop-card').filter({ has: page.getByRole('heading', { name, exact: true }) })
+// Discovery also lists earlier releases, sometimes with the same translated name.
+// Resolve the exact package from the current checked-in reference manifest.
+const packages = {
+  '创作便笺': 'writing-notes', '世界历史工作台': 'world-timeline',
+  '冲突驱动的情节流程': 'plot-flow', '资料检索台': 'research-desk',
+  '灵感卡片 AI': 'idea-cards', '世界节庆簿': 'world-festivals', 'MCP 工具台': 'tool-desk',
+}
+async function referenceCard(page: Page, name: keyof typeof packages) {
+  const manifest = JSON.parse(await readFile(`examples/plugins/${packages[name]}/manifest.json`, 'utf8'))
+  const card = page.locator('.sf-workshop-card')
+    .filter({ has: page.getByRole('heading', { name, exact: true }) })
+    .filter({ has: page.getByText(`${manifest.author} · v${manifest.version}`, { exact: true }) })
+  await expect(card).toHaveCount(1)
+  return { card, identity: `${manifest.id}@${manifest.version}` }
+}
+async function install(page: Page, name: keyof typeof packages) {
+  const { card, identity } = await referenceCard(page, name)
   await card.getByRole('button', { name: '下载并安装' }).click()
   await expect(card.getByRole('button', { name: '已安装此版本' })).toBeVisible()
+  return identity
 }
 async function enable(page: Page, name: string) {
   await page.getByRole('link', { name: '已安装', exact: true }).click()
@@ -28,7 +44,7 @@ test('independent plugin package persists author notes through refresh, safe sta
   await createLongform(page, '插件隔离验收')
   const project = new URL(page.url()).pathname.match(/workspace\/(\d+)/)![1]
   await openWorkshop(page, project)
-  await install(page, '创作便笺'); await enable(page, '创作便笺')
+  const identity = await install(page, '创作便笺'); await enable(page, '创作便笺')
   await page.getByRole('link', { name: '插件工作台', exact: true }).click()
   await page.getByRole('button', { name: '创作便笺', exact: true }).click()
   await page.getByLabel('插件创作便笺').fill('第三章：让守钟人主动放下钥匙。')
@@ -45,14 +61,14 @@ test('independent plugin package persists author notes through refresh, safe sta
   await card.getByRole('button', { name: '停用', exact: true }).click()
   await card.getByRole('button', { name: '卸载', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: '卸载', exact: true }).click()
-  await expect(page.getByText('缺少安装包：storyforge.writing-notes@1.0.0')).toBeVisible()
+  await expect(page.getByText(`缺少安装包：${identity}`)).toBeVisible()
   await page.getByRole('link', { name: '发现插件', exact: true }).click()
   await install(page, '创作便笺'); await enable(page, '创作便笺')
   await page.getByRole('link', { name: '插件工作台', exact: true }).click()
   await page.getByRole('button', { name: '创作便笺', exact: true }).click()
   await expect(page.getByLabel('插件创作便笺')).toHaveValue('第三章：让守钟人主动放下钥匙。')
   expect(errors).toEqual([])
-  await page.screenshot({ path: '/tmp/storyforge-plugin-notes.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('storyforge-plugin-notes.png'), fullPage: true })
 })
 test('world timeline replaces core panel, composes calendar service and preserves downstream events after disable', async ({ page }) => {
   await createWorld(page, '插件年表世界')
@@ -67,7 +83,7 @@ test('world timeline replaces core panel, composes calendar service and preserve
   await page.getByRole('button', { name: '保存历史事件' }).click()
   await expect(page.getByRole('heading', { name: '灯塔建立' })).toBeVisible()
   await expect(page.getByText('新纪 125 年', { exact: true })).toBeVisible()
-  await page.screenshot({ path: '/tmp/storyforge-plugin-timeline.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('storyforge-plugin-timeline.png'), fullPage: true })
   await gotoWithBrowserFixtureAIConfigV1(page, `./workshop/installed?project=${project}&owner=world`)
   await page.locator('.sf-workshop-card').filter({ has: page.getByRole('heading', { name: '世界历史工作台', exact: true }) }).getByRole('button', { name: '停用' }).click()
   await gotoWithBrowserFixtureAIConfigV1(page, `./world/history?project=${project}`)
@@ -77,9 +93,10 @@ test('world timeline replaces core panel, composes calendar service and preserve
 test('workshop remains usable on narrow screens and packages need no runtime network dependency', async ({ page }) => {
   await page.setViewportSize({ width:390, height:844 })
   await openWorkshop(page, '0')
-  await expect(page.getByRole('heading', { name:'创作便笺', exact:true })).toBeVisible()
+  const { card } = await referenceCard(page, '创作便笺')
+  await expect(card.getByRole('heading', { name: '创作便笺', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(392)
-  await page.screenshot({ path:'/tmp/storyforge-plugin-workshop-mobile.png',fullPage:true })
+  await page.screenshot({ path:test.info().outputPath('storyforge-plugin-workshop-mobile.png'),fullPage:true })
 })
 
 test('plugin workflow creates a durable editable graph without executing AI, external capability stays separately declared', async ({ page }) => {
@@ -230,7 +247,7 @@ test('independent AI plugin keeps editable candidates and terminal history after
   await page.getByRole('button',{name:/插件 灵感卡片 AI.*已确认/}).click()
   await page.getByRole('button',{name:'查看 JSON',exact:true}).click()
   await expect(candidate).toHaveValue(edited); expect(calls).toBe(1)
-  await page.screenshot({path:'/tmp/storyforge-plugin-ai-history.png',fullPage:true})
+  await page.screenshot({path:test.info().outputPath('storyforge-plugin-ai-history.png'),fullPage:true})
   if (process.env.PLAYWRIGHT_PRODUCTION_PREVIEW !== '1') {
     const imported = await page.evaluate(async project => {
       const importer = new Function('path','return import(path)') as (path:string)=>Promise<any>
@@ -259,7 +276,7 @@ test('world semantics are editable in an independent plugin and explicitly confi
  await expect(page.getByRole('heading',{name:'确认世界语义',exact:true})).toBeVisible()
  await page.getByRole('button',{name:'确认导入这些内容',exact:true}).click()
  await expect(page.getByText('世界语义已确认，可在世界出口封存。',{exact:false})).toBeVisible()
- await page.screenshot({path:'/tmp/storyforge-plugin-world-semantics.png',fullPage:true})
+ await page.screenshot({path:test.info().outputPath('storyforge-plugin-world-semantics.png'),fullPage:true})
 })
 
 test('MCP tool panel executes once, keeps host credentials out of parameters and retains history after refresh',async({page})=>{
@@ -287,7 +304,7 @@ test('MCP tool panel executes once, keeps host credentials out of parameters and
  await page.getByRole('button',{name:'外部工具 storyforge.tool-desk：lookup',exact:true}).click()
  await expect(page.getByLabel('工具执行结果')).toContainText('本机工具找到了灯塔资料。')
  await expect(page.getByLabel('工具访问令牌',{exact:true})).toHaveValue('');expect(calls).toBe(1)
- await page.screenshot({path:'/tmp/storyforge-plugin-mcp-history.png',fullPage:true})
+ await page.screenshot({path:test.info().outputPath('storyforge-plugin-mcp-history.png'),fullPage:true})
 })
 
 test('two browser tabs reject stale plugin edits, keep the winning data, and dispose listeners when leaving a surface',async({page,context})=>{
