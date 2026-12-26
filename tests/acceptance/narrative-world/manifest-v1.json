@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-frozen-snapshot-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-verified-skills-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261226-issue553-frozen-snapshot-v1.json",
+        "sha256": "adc13b8d27dcbd23de6ba8a102b75e5e8e6e0ad2cdb83e338d4f6106b602f999",
+        "note": "Preserved before recording newly verified skill dates in #553."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261226-issue1240-node-readback-v1.json",
         "sha256": "59001ae42b0e118882a600cdba8fb064b707597b701d8488ab1293e874193fb0",
