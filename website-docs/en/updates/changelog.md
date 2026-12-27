@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2026-12-27-·-paragraph-revisions-comic-forms-and-local-permissions" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Paragraph revisions, comic forms and local permissions {#_2026-12-27-·-逐段修订、漫画表单与本地授权}
+
+- [Node-based authoring](/en/features/nodes) keeps the review panel open when the saved graph loads back unchanged. Select paragraphs, preview the revision and check the chapter after accepting it (#1241).
+- [Novel-to-comics forms](/en/features/comic) now identify list inputs by their group and item number. Screen readers can distinguish the appearance fields of different characters (#1246).
+- [Local Codex](/en/getting-started/model-config) fixes a Windows connection check that could be interrupted when a previous process still held its temporary folder open (#1237).
+- [Local agent](/en/guides/local-agent-mcp) connection and permission messages follow the interface language. Node plans, prose adoption and language changes are checked against the current authorization (#1234, #1252).
+
 ## <span id="_2026-12-25-·-connection-tests-map-redrawing-and-task-recovery" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Connection tests, map redrawing and task recovery {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
 
 [AI Town](/en/features/interactive/ai-town) now keeps source checkboxes available when confirmation of the selected world version arrives late (#1232). Choose the starting point, select characters and locations, then save and reopen the draft to check. Note the original scope before selecting a world version again.

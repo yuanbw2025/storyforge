@@ -1,10 +1,18 @@
 ---
 productId: authoring.nodes
 status: preview
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="creazione-a-nodi" class="project-doc-anchor" aria-hidden="true"></span>Creazione a nodi {#节点创作}
+
+## <span id="rivedere-un-solo-paragrafo-e-verificare-l-originale" class="project-doc-anchor" aria-hidden="true"></span>Rivedere un solo paragrafo e verificare l’originale {#只修一段-如何确认原稿有没有变}
+
+1. Seleziona il nodo di revisione integrale del capitolo interessato e fai clic su «Esegui fino a questo nodo». Quando compare il rapporto in sola lettura nell’output della proposta, fai clic su «Visualizza problemi e rivedi questo capitolo». Se il pulsante è disattivato, verifica che il rapporto del capitolo sia pronto.
+2. Seleziona solo i paragrafi da correggere. In «Requisiti della revisione» indica cosa conservare. Ad esempio, «Elimina solo l’istruzione di scrittura alla fine del secondo paragrafo. Mantieni il nome del firmatario e l’importo». Fai clic su «Genera revisione e ricontrolla».
+3. Confronta l’anteprima con l’originale. Il testo del capitolo è ancora invariato. Se va bene, fai clic su «Conferma l’adozione della revisione». Quando compare la conferma in sola lettura, riapri lo stesso capitolo in modalità passo passo e verifica il nome e l’importo.
+
+Il pannello di revisione rimane aperto se il grafo riletto dopo il salvataggio è identico. Se gli input o le fonti sono cambiati, controlla il capitolo e i collegamenti tra i nodi prima di decidere se ripetere l’esecuzione.
 
 ## <span id="quando-viene-eliminato-il-nodo-di-una-sessione-sospesa" class="project-doc-anchor" aria-hidden="true"></span>Quando viene eliminato il nodo di una sessione sospesa {#断点目标被删除时}
 

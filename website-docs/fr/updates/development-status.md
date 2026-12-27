@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="notes-de-developpement-en-attente-de-fusion-et-verification-des-branches" class="project-doc-anchor" aria-hidden="true"></span>Notes de développement en attente de fusion et vérification des branches {#待合并开发记录与分支核对}
 
+## <span id="_27-decembre-·-analyse-de-livres-moteur-de-mondes-et-cartes" class="project-doc-anchor" aria-hidden="true"></span>27 décembre · Analyse de livres, moteur de mondes et cartes {#_12月27日-·-整书解析、世界引擎与地图}
+
+[Les correctifs de langue MCP #1234](https://github.com/yuanbw2025/storyforge/pull/1234) ont été intégrés à la branche principale. Les travaux suivants étaient encore en cours à la révision `5352f2a3`.
+
+- **Analyse de livres**. Le commit local `4036962e`, non envoyé, est commun à `feat/text-parsing-whole-book-v11` et `feat/text-parsing-workbench-20261225`. Compté une seule fois, il concerne les estimations distinctes pour les passages manqués et la révision intégrale, l’heure du prochain lot et la mise de côté des requêtes au résultat incertain lors de la reprise.
+- **Moteur de mondes**. Les changements locaux non envoyés de `feat/world-engine-revision-20261202` à la révision `547264ea` portent sur la copie par œuvre des paramètres et du texte enregistré ainsi que sur le catalogue et l’éditeur de l’univers partagés avec les romans.
+- **Cartes**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) reste un brouillon. La suite locale `cfafb422` sur `feat/world-atlas-skill` concerne les tableaux de positions relatives, la vérification des repères spatiaux et le placement des villes dans les régions. Elle n’a pas été envoyée.
+- **Ville IA**. Des modifications non validées sur `feat/ai-town-development-20261204` touchent les scènes en pixel art, les maisons et les données initiales du monde. Leur portée reste à confirmer.
+
 ## <span id="_25-decembre-·-travaux-locaux-et-proposition-de-carte-en-attente" class="project-doc-anchor" aria-hidden="true"></span>25 décembre · Travaux locaux et proposition de carte en attente {#_12月25日-·-本地改动和待合并的地图草稿}
 
 [La ville IA #1232](https://github.com/yuanbw2025/storyforge/pull/1232) a été intégrée dans `4cbe4080`. Les fichiers non validés de `feat/text-parsing-whole-book-v11` concernent l’import du livre entier et les autorisations MCP, ceux de `fix/i18n-mcp-source-review-20261225` l’interface d’autorisation. Seul le périmètre observé est indiqué.

@@ -1,10 +1,18 @@
 ---
 productId: authoring.nodes
 status: preview
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="kreatives-arbeiten-mit-knoten" class="project-doc-anchor" aria-hidden="true"></span>Kreatives Arbeiten mit Knoten {#节点创作}
+
+## <span id="einen-absatz-uberarbeiten-und-das-original-prufen" class="project-doc-anchor" aria-hidden="true"></span>Einen Absatz überarbeiten und das Original prüfen {#只修一段-如何确认原稿有没有变}
+
+1. Wähle den Knoten für die Prüfung des gesamten Kapitels und klicke auf „Bis zu diesem Knoten ausführen“. Sobald der schreibgeschützte Bericht in der Kandidatenausgabe erscheint, klicke auf „Probleme anzeigen und dieses Kapitel überarbeiten“. Ist die Schaltfläche deaktiviert, prüfe, ob der Bericht für dieses Kapitel vorliegt.
+2. Markiere nur die betroffenen Absätze. Gib unter „Überarbeitungsanforderungen“ an, was bleiben muss. Beispiel „Entferne nur die Schreibanweisung am Ende des zweiten Absatzes. Behalte den Namen der unterzeichnenden Person und den Betrag bei.“ Klicke auf „Überarbeitung erstellen und nachprüfen“.
+3. Vergleiche die Vorschau mit dem Original. Der Kapiteltext ist noch unverändert. Wenn alles stimmt, klicke auf „Übernahme bestätigen“. Sobald der schreibgeschützte Eintrag erscheint, öffne dasselbe Kapitel im Schritt-für-Schritt-Modus und prüfe Namen und Betrag.
+
+Das Prüffenster bleibt geöffnet, wenn der gespeicherte Graph unverändert eingelesen wird. Haben sich Eingaben oder Quellen geändert, prüfe das Kapitel und die Verbindungen, bevor du über einen neuen Lauf entscheidest.
 
 ## <span id="wenn-das-ziel-eines-pausierten-laufs-geloscht-wurde" class="project-doc-anchor" aria-hidden="true"></span>Wenn das Ziel eines pausierten Laufs gelöscht wurde {#断点目标被删除时}
 

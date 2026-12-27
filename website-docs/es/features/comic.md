@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="adaptar-una-novela-a-comic" class="project-doc-anchor" aria-hidden="true"></span>Adaptar una novela a cómic {#小说转漫画}
@@ -24,6 +24,12 @@ Para el primer intento, procura completar una sola escena breve. Por ejemplo: «
 
 Si el aspecto de un personaje no es correcto, revisa primero el diseño visual y las referencias. Si las viñetas están desordenadas, vuelve a la distribución de viñetas de la página. Si no cabe el diálogo, prueba primero a acortarlo o a cambiar la maquetación. No hace falta regenerar todo el cómic. Después de sustituir una imagen, relee esa página, la anterior y la siguiente para comprobar que la rotulación siga concordando con las imágenes.
 
+
+## <span id="distinguir-los-campos-de-descripcion-de-dos-personajes" class="project-doc-anchor" aria-hidden="true"></span>Distinguir los campos de descripción de dos personajes {#两个人物都有-设计描述-怎样找对输入框}
+
+1. Abre «Biblia visual» en la navegación del cómic y busca «Sujeto visual». Comprueba el nombre de cada elemento para identificar al personaje que quieres modificar.
+2. Si Lin Lan es el primer elemento, abre ahí «Diseño de apariencia». Escribe «viajera de pelo corto» en «Descripción de diseño» y «hombros estrechos» en «Silueta». Si usas un lector de pantalla, espera a oír el grupo, el primer elemento, la apariencia y la descripción antes de escribir.
+3. Guarda y vuelve a abrir la biblia visual. Comprueba ambas descripciones. Si cambiaste la apariencia de Lin Lan, revisa las viñetas en las que aparece.
 
 ## <span id="from-source-to-readable-comic-pages" class="project-doc-anchor" aria-hidden="true"></span><span id="de-la-obra-original-a-un-comic-paginado-y-listo-para-leer" class="project-doc-anchor" aria-hidden="true"></span>De la obra original a un cómic paginado y listo para leer {#从原作到可阅读页漫}
 

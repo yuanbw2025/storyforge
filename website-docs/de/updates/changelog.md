@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2026-12-27-·-absatzkorrekturen-comic-formulare-und-lokale-berechtigungen" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Absatzkorrekturen, Comic-Formulare und lokale Berechtigungen {#_2026-12-27-·-逐段修订、漫画表单与本地授权}
+
+- Bei der [Arbeit mit Knoten](/de/features/nodes) bleibt das Prüffenster geöffnet, wenn der gespeicherte Graph unverändert eingelesen wird. Wähle Absätze aus, prüfe die Vorschau und kontrolliere nach der Übernahme das Kapitel (#1241).
+- In [Comic-Formularen](/de/features/comic) tragen Listenfelder die Gruppe und die Nummer des Eintrags. Screenreader können Beschreibungen verschiedener Figuren unterscheiden (#1246).
+- Bei [lokalem Codex](/de/getting-started/model-config) unterbrach ein vom alten Prozess belegter temporärer Ordner gelegentlich die Verbindungsprüfung unter Windows. Das wurde behoben (#1237).
+- Verbindungs- und Berechtigungshinweise des [lokalen Agenten](/de/guides/local-agent-mcp) folgen der Sprache der Oberfläche. Knotenpläne, Textübernahmen und Sprachwechsel werden mit der aktuellen Freigabe abgeglichen (#1234, #1252).
+
 ## <span id="_2026-12-25-·-verbindungstests-karten-und-unterbrochene-aufgaben" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Verbindungstests, Karten und unterbrochene Aufgaben {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
 
 [Die KI-Stadt](/de/features/interactive/ai-town) zeigt die Quellenauswahl auch bei verspäteter Bestätigung der Weltversion an (#1232). Wähle den Ausgangspunkt, markiere Figuren und Orte, speichere und prüfe den Entwurf nach dem erneuten Öffnen. Notiere den bisherigen Umfang, bevor du erneut eine Weltversion wählst.

@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="adapter-un-roman-en-bande-dessinee" class="project-doc-anchor" aria-hidden="true"></span>Adapter un roman en bande dessinée {#小说转漫画}
@@ -24,6 +24,12 @@ Pour un premier essai, limitez-vous à une scène courte. Par exemple : « Un pe
 
 Si l’apparence d’un personnage ne convient pas, vérifiez d’abord sa conception visuelle et les références. Si les cases sont dans le mauvais ordre, revenez au découpage de la page. Si les dialogues ne tiennent pas, commencez par les raccourcir ou par modifier la mise en page. Inutile de régénérer toute la bande dessinée. Après avoir remplacé une image, relisez la page concernée ainsi que les pages précédente et suivante pour vérifier que le lettrage reste cohérent avec les illustrations.
 
+
+## <span id="reperer-le-bon-champ-de-description-pour-deux-personnages" class="project-doc-anchor" aria-hidden="true"></span>Repérer le bon champ de description pour deux personnages {#两个人物都有-设计描述-怎样找对输入框}
+
+1. Ouvrez « Bible visuelle » dans la navigation de la BD et repérez « Sujet visuel ». Vérifiez le nom de chaque entrée pour identifier le personnage voulu.
+2. Si Lin Lan est la première entrée, ouvrez « Design d'apparence » dans cette entrée. Saisissez « voyageuse aux cheveux courts » dans « Description du design » et « épaules étroites » dans « Silhouette ». Avec un lecteur d’écran, attendez d’entendre le groupe, le premier élément, l’apparence et la description avant de saisir le texte.
+3. Enregistrez et rouvrez la bible visuelle. Vérifiez les deux descriptions. Si l’apparence de Lin Lan a changé, contrôlez les cases où elle figure.
 
 ## <span id="from-source-to-readable-comic-pages" class="project-doc-anchor" aria-hidden="true"></span><span id="de-l-œuvre-originale-a-une-bande-dessinee-paginee-prete-a-lire" class="project-doc-anchor" aria-hidden="true"></span>De l’œuvre originale à une bande dessinée paginée prête à lire {#从原作到可阅读页漫}
 

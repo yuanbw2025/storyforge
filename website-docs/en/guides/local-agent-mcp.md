@@ -73,6 +73,14 @@ Example
 
 > Prepare two motivation candidates for this character using StoryForge’s existing model and sources. Show them for my revision and approval; do not adopt automatically. Keep the operation ID and read back the fields I ultimately adopt.
 
+## <span id="check-a-pending-request-after-switching-languages" class="project-doc-anchor" aria-hidden="true"></span>Check a pending request after switching languages {#切换语言后-怎样核对待确认的请求}
+
+Pairing, disconnection and configuration copy messages follow the interface language. The pairing details you entered and your manuscript keep their original text. Return to the same dialog and identify the request by the work, action and proposed text. Do not have the agent resubmit just to translate the message.
+
+- **Changing the interface language through the agent**. Check permission to change appearance settings. Revoking access or choosing other settings while the language loads can invalidate the request. Have the agent read the current settings and request another change only if needed.
+- **Running nodes**. Check the work, graph and execution scope. If the plan does not match at startup, check the original operation and preview the current graph before authorizing another run. Avoid rerunning the whole graph by default.
+- **Adopting prose**. Check the chapter and the last edit of the candidate. Click “Adopt the candidate”. If you revoke access or see no success confirmation, look up the receipt with the original operation ID and reopen the chapter. A visible candidate alone does not prove the text was saved.
+
 ## <span id="follow-each-native-workflow" class="project-doc-anchor" aria-hidden="true"></span>Follow each native workflow {#各类任务怎样接回原生流程}
 
 | Task | Sequence and detailed guide |

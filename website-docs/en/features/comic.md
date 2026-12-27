@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="novel-to-comics-adaptation" class="project-doc-anchor" aria-hidden="true"></span>Novel-to-comics adaptation {#小说转漫画}
@@ -24,6 +24,12 @@ For your first attempt, aim to finish just one short scene. For example: “A ch
 
 If a character looks wrong, check the visual design and references first. If the panels are out of order, go back to the page’s panel layout. If the dialogue doesn’t fit, shorten it or change the layout first. There’s no need to regenerate the entire comic. After replacing an image, reread that page and the pages immediately before and after it to make sure the lettering still matches the artwork.
 
+
+## <span id="find-the-right-design-field-when-two-characters-share-a-label" class="project-doc-anchor" aria-hidden="true"></span>Find the right design field when two characters share a label {#两个人物都有-设计描述-怎样找对输入框}
+
+1. Open “Visual Bible” in the comic navigation and find “Visual subject”. Check the name in each entry to identify the character you want.
+2. If Lin Lan is the first entry, open “Appearance design” there. Enter “short-haired traveler” in “Design description” and “narrow shoulders” in “Silhouette”. With a screen reader, listen for the group, first item, appearance and description before typing.
+3. Save and reopen the visual bible. Check the descriptions for both characters. If Lin Lan’s appearance changed, review the panels that feature her.
 
 ## <span id="from-source-to-readable-comic-pages" class="project-doc-anchor" aria-hidden="true"></span><span id="from-the-original-work-to-a-readable-page-based-comic" class="project-doc-anchor" aria-hidden="true"></span>From the original work to a readable page-based comic {#从原作到可阅读页漫}
 

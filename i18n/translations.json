@@ -901971,6 +901971,176 @@
       "- Unter Windows konnte ein noch verwendeter temporärer Ordner die Prüfung der lokalen Codex-Verbindung unterbrechen. Dieser Fehler wurde behoben.",
       "- Su Windows, una cartella temporanea ancora in uso poteva interrompere la verifica della connessione locale a Codex. Il problema è stato risolto.",
       "- Se ha corregido un problema en Windows por el que una carpeta temporal en uso podía interrumpir la comprobación de la conexión local con Codex."
+    ],
+    [
+      "domain:project-source",
+      "/source_216b4d35e19cc6ef794b315b",
+      "## 只修一段，如何确认原稿有没有变",
+      "## Revise one paragraph and check the original",
+      "## Réviser un seul paragraphe et vérifier le texte original",
+      "## Einen Absatz überarbeiten und das Original prüfen",
+      "## Rivedere un solo paragrafo e verificare l’originale",
+      "## Revisar un solo párrafo y comprobar el original"
+    ],
+    [
+      "domain:project-source",
+      "/source_46ca9068cdac9f6882eff390",
+      "1. 选中目标章节的全文审校节点，点“运行到此节点”。等“候选输出”出现只读报告，再点“查看问题并修订本章”。按钮还不能用时，先检查本章的报告是否已生成。\n2. 只勾选要处理的段落，在“本轮修稿要求”写清哪些内容不能改。例如“只删第二段末尾混入的写作指令，保留签字人和金额”。点“生成修订并复核”。\n3. 对照原文检查修订预览。此时正文仍是原稿。确认无误后点“确认采纳修订”，看到只读采纳记录，再回分步骤模式打开同一章核对签字人和金额。",
+      "1. Select the full chapter review node for the chapter you want and click “Run to this node”. When the read-only report appears in the candidate output, click “View issues and revise this chapter”. If the button is disabled, check whether the report for this chapter is ready.\n2. Select only the paragraphs to fix. In “Revision requirements”, specify what must stay. For example, “Remove only the writing instruction at the end of paragraph two. Keep the signatory and the amount.” Click “Generate revision and recheck”.\n3. Compare the preview with the original. The chapter text is still unchanged. Click “Confirm revision adoption” if the changes are right. Once the read-only acceptance record appears, open the same chapter in step-by-step mode to verify the signatory and the amount.",
+      "1. Sélectionnez le nœud de relecture intégrale du chapitre voulu et cliquez sur « Exécuter jusqu'à ce nœud ». Une fois le rapport en lecture seule affiché dans la sortie proposée, cliquez sur « Voir les problèmes et réviser ce chapitre ». Si le bouton est grisé, vérifiez que le rapport de ce chapitre est prêt.\n2. Cochez uniquement les paragraphes à corriger. Précisez dans « Exigences de révision » ce qui doit rester. Par exemple, « Supprime seulement la consigne de rédaction à la fin du deuxième paragraphe. Conserve le signataire et le montant. » Cliquez sur « Générer la révision et revérifier ».\n3. Comparez l’aperçu à l’original. Le texte du chapitre reste intact à ce stade. Si le résultat convient, cliquez sur « Confirmer l’adoption de la révision ». Quand la confirmation en lecture seule apparaît, rouvrez le même chapitre en mode pas à pas pour vérifier le signataire et le montant.",
+      "1. Wähle den Knoten für die Prüfung des gesamten Kapitels und klicke auf „Bis zu diesem Knoten ausführen“. Sobald der schreibgeschützte Bericht in der Kandidatenausgabe erscheint, klicke auf „Probleme anzeigen und dieses Kapitel überarbeiten“. Ist die Schaltfläche deaktiviert, prüfe, ob der Bericht für dieses Kapitel vorliegt.\n2. Markiere nur die betroffenen Absätze. Gib unter „Überarbeitungsanforderungen“ an, was bleiben muss. Beispiel „Entferne nur die Schreibanweisung am Ende des zweiten Absatzes. Behalte den Namen der unterzeichnenden Person und den Betrag bei.“ Klicke auf „Überarbeitung erstellen und nachprüfen“.\n3. Vergleiche die Vorschau mit dem Original. Der Kapiteltext ist noch unverändert. Wenn alles stimmt, klicke auf „Übernahme bestätigen“. Sobald der schreibgeschützte Eintrag erscheint, öffne dasselbe Kapitel im Schritt-für-Schritt-Modus und prüfe Namen und Betrag.",
+      "1. Seleziona il nodo di revisione integrale del capitolo interessato e fai clic su «Esegui fino a questo nodo». Quando compare il rapporto in sola lettura nell’output della proposta, fai clic su «Visualizza problemi e rivedi questo capitolo». Se il pulsante è disattivato, verifica che il rapporto del capitolo sia pronto.\n2. Seleziona solo i paragrafi da correggere. In «Requisiti della revisione» indica cosa conservare. Ad esempio, «Elimina solo l’istruzione di scrittura alla fine del secondo paragrafo. Mantieni il nome del firmatario e l’importo». Fai clic su «Genera revisione e ricontrolla».\n3. Confronta l’anteprima con l’originale. Il testo del capitolo è ancora invariato. Se va bene, fai clic su «Conferma l’adozione della revisione». Quando compare la conferma in sola lettura, riapri lo stesso capitolo in modalità passo passo e verifica il nome e l’importo.",
+      "1. Selecciona el nodo de revisión completa del capítulo y pulsa «Ejecutar hasta este nodo». Cuando aparezca el informe de solo lectura en la salida de la propuesta, pulsa «Ver problemas y revisar este capítulo». Si el botón está desactivado, comprueba que el informe de ese capítulo esté listo.\n2. Marca solo los párrafos que quieras corregir. En «Requisitos de revisión», indica qué se debe conservar. Por ejemplo, «Elimina solo la instrucción de escritura al final del segundo párrafo. Conserva el nombre del firmante y el importe». Pulsa «Generar revisión y recomprobar».\n3. Compara la vista previa con el original. El capítulo sigue intacto. Si todo está bien, pulsa «Confirmar adopción de la revisión». Cuando aparezca el registro de aceptación de solo lectura, abre el mismo capítulo en el modo paso a paso y comprueba el nombre y el importe."
+    ],
+    [
+      "domain:project-source",
+      "/source_0b19d5beb1ecc92bf698d1d1",
+      "保存后读回的节点图内容相同时，审校面板会保持打开。如果提示输入或来源已变化，先核对当前章节和节点连接，再决定是否重新运行。",
+      "The review panel stays open when the saved graph loads back unchanged. If the inputs or sources have changed, check the chapter and node connections before deciding whether to run again.",
+      "Le panneau de relecture reste ouvert si le graphe relu après l’enregistrement est identique. Si les entrées ou les sources ont changé, vérifiez le chapitre et les connexions des nœuds avant de relancer l’opération.",
+      "Das Prüffenster bleibt geöffnet, wenn der gespeicherte Graph unverändert eingelesen wird. Haben sich Eingaben oder Quellen geändert, prüfe das Kapitel und die Verbindungen, bevor du über einen neuen Lauf entscheidest.",
+      "Il pannello di revisione rimane aperto se il grafo riletto dopo il salvataggio è identico. Se gli input o le fonti sono cambiati, controlla il capitolo e i collegamenti tra i nodi prima di decidere se ripetere l’esecuzione.",
+      "El panel de revisión permanece abierto si el grafo guardado se vuelve a leer sin cambios. Si cambiaron las entradas o las fuentes, revisa el capítulo y las conexiones entre nodos antes de decidir si quieres repetir la ejecución."
+    ],
+    [
+      "domain:project-source",
+      "/source_760dd51f2e9c7c64bbfef8f0",
+      "## 两个人物都有“设计描述”，怎样找对输入框",
+      "## Find the right design field when two characters share a label",
+      "## Repérer le bon champ de description pour deux personnages",
+      "## Das richtige Beschreibungsfeld für zwei Figuren finden",
+      "## Distinguere i campi di descrizione di due personaggi",
+      "## Distinguir los campos de descripción de dos personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_6b4cd3fc26929131eea6b2f0",
+      "1. 在“漫画内容分类”打开“视觉设定”，找到“视觉主体”。先看每一项的“名称”，确定要改的人物。\n2. 例如第一项是林岚，在这一项的“外观设计”里把“设计描述”填为“短发旅人”，把“轮廓”填为“窄肩”。使用读屏软件时，听到“视觉主体 第1项 外观设计 设计描述”再输入。\n3. 保存后重新打开视觉设定，核对林岚和另一名人物的描述是否各自正确。如果改变了外观，再检查引用林岚的页格。",
+      "1. Open “Visual Bible” in the comic navigation and find “Visual subject”. Check the name in each entry to identify the character you want.\n2. If Lin Lan is the first entry, open “Appearance design” there. Enter “short-haired traveler” in “Design description” and “narrow shoulders” in “Silhouette”. With a screen reader, listen for the group, first item, appearance and description before typing.\n3. Save and reopen the visual bible. Check the descriptions for both characters. If Lin Lan’s appearance changed, review the panels that feature her.",
+      "1. Ouvrez « Bible visuelle » dans la navigation de la BD et repérez « Sujet visuel ». Vérifiez le nom de chaque entrée pour identifier le personnage voulu.\n2. Si Lin Lan est la première entrée, ouvrez « Design d'apparence » dans cette entrée. Saisissez « voyageuse aux cheveux courts » dans « Description du design » et « épaules étroites » dans « Silhouette ». Avec un lecteur d’écran, attendez d’entendre le groupe, le premier élément, l’apparence et la description avant de saisir le texte.\n3. Enregistrez et rouvrez la bible visuelle. Vérifiez les deux descriptions. Si l’apparence de Lin Lan a changé, contrôlez les cases où elle figure.",
+      "1. Öffne in der Comic-Navigation „Visuelle Bibel“ und suche „Visuelles Hauptmotiv“. Prüfe den Namen jedes Eintrags, um die richtige Figur zu finden.\n2. Steht Lin Lan an erster Stelle, öffne dort „Erscheinungsbild“. Trage bei „Designdetails“ „Reisende mit kurzen Haaren“ und bei „Umriss“ „schmale Schultern“ ein. Warte beim Einsatz eines Screenreaders vor der Eingabe auf Gruppe, ersten Eintrag, Erscheinungsbild und Beschreibung.\n3. Speichere und öffne die visuelle Bibel erneut. Prüfe beide Beschreibungen. Hat sich Lin Lans Aussehen geändert, kontrolliere die Panels, in denen sie vorkommt.",
+      "1. Apri «Visual bible» nella navigazione del fumetto e individua «Soggetto visivo». Controlla il nome di ogni voce per trovare il personaggio giusto.\n2. Se Lin Lan è la prima voce, apri «Design estetico» in quella voce. Inserisci «viaggiatrice dai capelli corti» in «Descrizione del design» e «spalle strette» in «Silhouette». Con un lettore di schermo, attendi di sentire il gruppo, la prima voce, l’aspetto e la descrizione prima di scrivere.\n3. Salva e riapri la bibbia visiva. Controlla entrambe le descrizioni. Se hai modificato l’aspetto di Lin Lan, rivedi le vignette in cui compare.",
+      "1. Abre «Biblia visual» en la navegación del cómic y busca «Sujeto visual». Comprueba el nombre de cada elemento para identificar al personaje que quieres modificar.\n2. Si Lin Lan es el primer elemento, abre ahí «Diseño de apariencia». Escribe «viajera de pelo corto» en «Descripción de diseño» y «hombros estrechos» en «Silueta». Si usas un lector de pantalla, espera a oír el grupo, el primer elemento, la apariencia y la descripción antes de escribir.\n3. Guarda y vuelve a abrir la biblia visual. Comprueba ambas descripciones. Si cambiaste la apariencia de Lin Lan, revisa las viñetas en las que aparece."
+    ],
+    [
+      "domain:project-source",
+      "/source_0ddf7428dafd26e844944814",
+      "## 切换语言后，怎样核对待确认的请求",
+      "## Check a pending request after switching languages",
+      "## Vérifier une demande en attente après un changement de langue",
+      "## Offene Anfragen nach einem Sprachwechsel prüfen",
+      "## Verificare una richiesta in sospeso dopo il cambio di lingua",
+      "## Revisar una solicitud pendiente tras cambiar de idioma"
+    ],
+    [
+      "domain:project-source",
+      "/source_d858ebd99fe6500efa192385",
+      "切换界面语言后，配对、断开连接和复制配置的提示会随语言更新。已填的配对信息和作品原文会保留。回到原确认框，按目标作品、操作和待写入内容认出原请求，别让 Agent 为了翻译提示再提交一次。",
+      "Pairing, disconnection and configuration copy messages follow the interface language. The pairing details you entered and your manuscript keep their original text. Return to the same dialog and identify the request by the work, action and proposed text. Do not have the agent resubmit just to translate the message.",
+      "Les messages d’appairage, de déconnexion et de copie de la configuration suivent la langue de l’interface. Les données d’appairage saisies et votre manuscrit restent intacts. Retrouvez la demande dans la même fenêtre en vérifiant l’œuvre, l’action et le texte proposé. Inutile de demander à l’agent de la renvoyer pour traduire le message.",
+      "Hinweise zu Kopplung, Trennung und Kopieren der Konfiguration folgen der Sprache der Oberfläche. Eingegebene Kopplungsdaten und Manuskript bleiben unverändert. Prüfe im selben Dialog das Werk, die Aktion und den vorgeschlagenen Text. Lass den Agenten die Anfrage nicht noch einmal senden, nur um den Hinweis zu übersetzen.",
+      "I messaggi di abbinamento, disconnessione e copia della configurazione seguono la lingua dell’interfaccia. I dati di abbinamento inseriti e il manoscritto restano invariati. Nella stessa finestra verifica l’opera, l’azione e il testo proposto per riconoscere la richiesta. Evita di farla inviare di nuovo all’agente solo per tradurre il messaggio.",
+      "Los avisos de vinculación, desconexión y copia de la configuración siguen el idioma de la interfaz. Los datos de vinculación que escribiste y el manuscrito se conservan. Vuelve al mismo cuadro de diálogo e identifica la solicitud por la obra, la acción y el texto propuesto. Evita que el agente la reenvíe solo para traducir el aviso."
+    ],
+    [
+      "domain:project-source",
+      "/source_e4cb5cb4014becdad7dcd2b6",
+      "- **让 Agent 更改界面语言**。先核对外观设置授权。加载期间若撤销授权或另选了设置，旧请求可能失效。让 Agent 重新读取当前设置，确认还需要改动再发起新请求。\n- **运行节点**。先核对作品、节点图和执行范围。若启动时提示计划不匹配，先查原操作的状态，再按当前图重新预览，别直接批准整图重跑。\n- **采纳正文**。核对章节和最后编辑的候选，点“确认采纳候选”。若中途撤销授权或未看到成功结果，先用原操作 ID 查回执，再打开同一章核对正文。仍能看到候选不能证明已经写入。",
+      "- **Changing the interface language through the agent**. Check permission to change appearance settings. Revoking access or choosing other settings while the language loads can invalidate the request. Have the agent read the current settings and request another change only if needed.\n- **Running nodes**. Check the work, graph and execution scope. If the plan does not match at startup, check the original operation and preview the current graph before authorizing another run. Avoid rerunning the whole graph by default.\n- **Adopting prose**. Check the chapter and the last edit of the candidate. Click “Adopt the candidate”. If you revoke access or see no success confirmation, look up the receipt with the original operation ID and reopen the chapter. A visible candidate alone does not prove the text was saved.",
+      "- **Changer la langue avec l’agent**. Vérifiez l’autorisation de modifier l’apparence. Révoquer l’accès ou choisir d’autres réglages pendant le chargement peut invalider la demande. Faites relire les réglages actuels par l’agent avant toute nouvelle demande.\n- **Exécuter des nœuds**. Vérifiez l’œuvre, le graphe et le périmètre. Si le plan ne correspond plus au démarrage, consultez l’opération initiale et prévisualisez le graphe actuel. Évitez de relancer tout le graphe par défaut.\n- **Adopter un texte**. Vérifiez le chapitre et la dernière version de la proposition. Cliquez sur « Adopter la proposition ». En cas de révocation ou d’absence de confirmation, consultez le reçu avec l’identifiant de l’opération initiale et rouvrez le chapitre. Une proposition encore visible ne prouve pas que le texte a été enregistré.",
+      "- **Sprache über den Agenten ändern**. Prüfe die Berechtigung für die Darstellung. Entziehst du den Zugriff oder änderst du Einstellungen während des Ladens, kann die Anfrage ungültig werden. Lass den Agenten die aktuellen Einstellungen lesen und nur bei Bedarf eine neue Änderung anfordern.\n- **Knoten ausführen**. Prüfe Werk, Graph und Ausführungsumfang. Stimmt der Plan beim Start nicht überein, sieh dir den ursprünglichen Vorgang und die Vorschau des aktuellen Graphen an. Starte nicht pauschal den gesamten Graphen neu.\n- **Text übernehmen**. Prüfe Kapitel und letzte Fassung des Vorschlags. Klicke auf „Vorschlag übernehmen“. Hast du den Zugriff entzogen oder fehlt die Bestätigung, rufe den Beleg mit der ursprünglichen Vorgangs-ID ab und öffne das Kapitel erneut. Ein sichtbarer Vorschlag allein belegt keine Speicherung.",
+      "- **Cambiare lingua tramite l’agente**. Verifica il permesso di modificare l’aspetto. Revocare l’accesso o cambiare impostazioni durante il caricamento può invalidare la richiesta. Fai rileggere le impostazioni attuali all’agente e richiedi la modifica solo se serve ancora.\n- **Eseguire i nodi**. Controlla l’opera, il grafo e l’ambito di esecuzione. Se il piano non corrisponde all’avvio, verifica lo stato dell’operazione originale e visualizza l’anteprima del grafo attuale. Evita di rilanciare automaticamente tutto il grafo.\n- **Adottare il testo**. Verifica il capitolo e l’ultima versione della proposta. Fai clic su «Adotta la proposta». Se revochi l’accesso o manca la conferma, consulta la ricevuta usando l’ID dell’operazione originale e riapri il capitolo. Una proposta ancora visibile non dimostra che il testo sia stato salvato.",
+      "- **Cambiar el idioma mediante el agente**. Comprueba el permiso para modificar la apariencia. Revocar el acceso o cambiar los ajustes mientras se carga el idioma puede invalidar la solicitud. Pide al agente que lea los ajustes actuales y solicite el cambio solo si sigue haciendo falta.\n- **Ejecutar nodos**. Revisa la obra, el grafo y el alcance de la ejecución. Si el plan no coincide al iniciar, consulta la operación original y abre la vista previa del grafo actual. Evita volver a ejecutar todo el grafo por defecto.\n- **Adoptar texto**. Comprueba el capítulo y la última versión de la propuesta. Pulsa «Adoptar la propuesta». Si revocas el acceso o falta la confirmación, consulta el comprobante con el ID de la operación original y vuelve a abrir el capítulo. Ver la propuesta no basta para saber si se guardó el texto."
+    ],
+    [
+      "domain:project-source",
+      "/source_511413807fb6c03e3a37a204",
+      "### Windows 上停止连接后再检测",
+      "### Check the connection again after stopping it on Windows",
+      "### Revérifier la connexion après son arrêt sous Windows",
+      "### Verbindung unter Windows nach dem Beenden erneut prüfen",
+      "### Ricontrollare la connessione dopo averla interrotta su Windows",
+      "### Volver a comprobar la conexión tras detenerla en Windows"
+    ],
+    [
+      "domain:project-source",
+      "/source_d2c096019c2fc1d4a61f7598",
+      "先确认没有正在生成的任务，再点“停止连接”。回到同一个本机 Codex 预设，点“检测连接”，核对登录状态和可用模型。旧进程关闭后才会清理它自己的临时目录，无需手动删目录或退出账号。检测仍失败时，保留原报错，先看提示涉及登录、额度还是连接，再决定下一步。",
+      "Make sure no generation is running, then stop the connection. Return to the same local Codex preset, check the connection and verify the sign-in status and available models. The old process closes before its own temporary folder is cleaned up. You can leave that folder alone and stay signed in. If the check still fails, keep the original message and see whether it concerns sign-in, quota or connectivity.",
+      "Vérifiez qu’aucune génération n’est en cours, puis arrêtez la connexion. Revenez au même préréglage Codex local, testez la connexion et vérifiez la session et les modèles disponibles. Le dossier temporaire de l’ancien processus est nettoyé après sa fermeture. Vous pouvez le laisser en place et rester connecté. En cas d’échec, conservez le message initial et vérifiez s’il concerne la connexion au compte, le quota ou le réseau.",
+      "Beende die Verbindung erst, wenn keine Generierung mehr läuft. Öffne dieselbe lokale Codex-Voreinstellung, prüfe die Verbindung und kontrolliere Anmeldung und verfügbare Modelle. Der temporäre Ordner des alten Prozesses wird erst nach dessen Ende bereinigt. Du kannst angemeldet bleiben und den Ordner unangetastet lassen. Schlägt die Prüfung fehl, bewahre die ursprüngliche Meldung auf und prüfe, ob sie Anmeldung, Kontingent oder Verbindung betrifft.",
+      "Verifica che non ci siano generazioni in corso, poi interrompi la connessione. Torna allo stesso profilo Codex locale, controlla la connessione e verifica lo stato di accesso e i modelli disponibili. La cartella temporanea del vecchio processo viene rimossa dopo la sua chiusura. Puoi lasciarla al suo posto e restare connesso. Se il controllo fallisce, conserva il messaggio originale e verifica se riguarda l’accesso, la quota o la connessione.",
+      "Comprueba que no haya ninguna generación en curso y detén la conexión. Vuelve al mismo perfil local de Codex, comprueba la conexión y revisa el estado de la sesión y los modelos disponibles. La carpeta temporal del proceso anterior se elimina cuando este se cierra. Puedes dejarla como está y mantener la sesión iniciada. Si la comprobación falla, conserva el mensaje original y revisa si se refiere al inicio de sesión, a la cuota o a la conexión."
+    ],
+    [
+      "domain:project-source",
+      "/source_618c75425f0538ccc0f484f0",
+      "## 2026-12-27 · 逐段修订、漫画表单与本地授权",
+      "## 2026-12-27 · Paragraph revisions, comic forms and local permissions",
+      "## 2026-12-27 · Révision par paragraphe, formulaires de BD et autorisations locales",
+      "## 2026-12-27 · Absatzkorrekturen, Comic-Formulare und lokale Berechtigungen",
+      "## 2026-12-27 · Revisione dei paragrafi, moduli dei fumetti e autorizzazioni locali",
+      "## 2026-12-27 · Revisión por párrafos, formularios de cómic y permisos locales"
+    ],
+    [
+      "domain:project-source",
+      "/source_b77048838ac8a02938296ea6",
+      "- [节点创作](/features/nodes)保存后读回相同的图时，审校面板保持打开。可继续勾选段落、预览修订，确认采纳后再回正文检查（#1241）。\n- [小说转漫画](/features/comic)的列表输入框按实际分组和序号标注。编辑多个人物时，可用读屏软件区分各自的外观描述（#1246）。\n- [本机 Codex](/getting-started/model-config)修复了 Windows 检测连接时旧进程占用临时目录可能造成的中断（#1237）。\n- [本地 Agent](/guides/local-agent-mcp)的连接与授权提示跟随界面语言。核对节点执行计划、采纳正文或切换语言时，会检查请求与授权是否仍匹配（#1234、#1252）。",
+      "- [Node-based authoring](/features/nodes) keeps the review panel open when the saved graph loads back unchanged. Select paragraphs, preview the revision and check the chapter after accepting it (#1241).\n- [Novel-to-comics forms](/features/comic) now identify list inputs by their group and item number. Screen readers can distinguish the appearance fields of different characters (#1246).\n- [Local Codex](/getting-started/model-config) fixes a Windows connection check that could be interrupted when a previous process still held its temporary folder open (#1237).\n- [Local agent](/guides/local-agent-mcp) connection and permission messages follow the interface language. Node plans, prose adoption and language changes are checked against the current authorization (#1234, #1252).",
+      "- [Création par nœuds](/features/nodes) garde le panneau de relecture ouvert quand le graphe enregistré est relu à l’identique. Sélectionnez les paragraphes, prévisualisez la révision et vérifiez le chapitre après validation (#1241).\n- Les [formulaires de BD](/features/comic) identifient les champs par groupe et numéro. Un lecteur d’écran peut distinguer les descriptions de plusieurs personnages (#1246).\n- [Codex local](/getting-started/model-config) corrige une interruption possible du test de connexion sous Windows quand l’ancien processus retenait son dossier temporaire (#1237).\n- Les messages de connexion et d’autorisation de l’[agent local](/guides/local-agent-mcp) suivent la langue de l’interface. Les plans de nœuds, l’adoption du texte et les changements de langue sont vérifiés selon l’autorisation en vigueur (#1234, #1252).",
+      "- Bei der [Arbeit mit Knoten](/features/nodes) bleibt das Prüffenster geöffnet, wenn der gespeicherte Graph unverändert eingelesen wird. Wähle Absätze aus, prüfe die Vorschau und kontrolliere nach der Übernahme das Kapitel (#1241).\n- In [Comic-Formularen](/features/comic) tragen Listenfelder die Gruppe und die Nummer des Eintrags. Screenreader können Beschreibungen verschiedener Figuren unterscheiden (#1246).\n- Bei [lokalem Codex](/getting-started/model-config) unterbrach ein vom alten Prozess belegter temporärer Ordner gelegentlich die Verbindungsprüfung unter Windows. Das wurde behoben (#1237).\n- Verbindungs- und Berechtigungshinweise des [lokalen Agenten](/guides/local-agent-mcp) folgen der Sprache der Oberfläche. Knotenpläne, Textübernahmen und Sprachwechsel werden mit der aktuellen Freigabe abgeglichen (#1234, #1252).",
+      "- Nella [creazione a nodi](/features/nodes) il pannello di revisione rimane aperto se il grafo salvato viene riletto senza modifiche. Seleziona i paragrafi, controlla l’anteprima e verifica il capitolo dopo l’adozione (#1241).\n- I [moduli dei fumetti](/features/comic) identificano i campi degli elenchi per gruppo e numero. I lettori di schermo distinguono le descrizioni dei diversi personaggi (#1246).\n- [Codex locale](/getting-started/model-config) risolve un’interruzione del controllo della connessione su Windows quando il vecchio processo teneva aperta la cartella temporanea (#1237).\n- Gli avvisi di connessione e autorizzazione dell’[agente locale](/guides/local-agent-mcp) seguono la lingua dell’interfaccia. I piani dei nodi, l’adozione del testo e i cambi di lingua vengono verificati rispetto all’autorizzazione attuale (#1234, #1252).",
+      "- En la [creación con nodos](/features/nodes), el panel de revisión sigue abierto si el grafo guardado se lee sin cambios. Selecciona párrafos, consulta la vista previa y revisa el capítulo tras aceptar los cambios (#1241).\n- Los [formularios del cómic](/features/comic) identifican cada campo de la lista por grupo y número. Los lectores de pantalla pueden distinguir las descripciones de distintos personajes (#1246).\n- [Codex local](/getting-started/model-config) corrige una interrupción de la comprobación de conexión en Windows cuando el proceso anterior mantenía abierta su carpeta temporal (#1237).\n- Los avisos de conexión y permisos del [agente local](/guides/local-agent-mcp) siguen el idioma de la interfaz. Los planes de nodos, la adopción de texto y los cambios de idioma se comprueban con la autorización vigente (#1234, #1252)."
+    ],
+    [
+      "domain:project-source",
+      "/source_697ccc400d7fb0ada1018b17",
+      "## 12月27日 · 整书解析、世界引擎与地图",
+      "## December 27 · Book analysis, world engine and maps",
+      "## 27 décembre · Analyse de livres, moteur de mondes et cartes",
+      "## 27. Dezember · Buchanalyse, Welt-Engine und Karten",
+      "## 27 dicembre · Analisi dei libri, motore dei mondi e mappe",
+      "## 27 de diciembre · Análisis de libros, motor de mundos y mapas"
+    ],
+    [
+      "domain:project-source",
+      "/source_113d8fc8d2a301d125151143",
+      "[MCP 多语言修复 #1234](https://github.com/yuanbw2025/storyforge/pull/1234) 已合入主干。以下是核对到 `5352f2a3` 时仍在开发的内容。",
+      "[MCP language fixes #1234](https://github.com/yuanbw2025/storyforge/pull/1234) have merged into main. The following work was still in development at `5352f2a3`.",
+      "[Les correctifs de langue MCP #1234](https://github.com/yuanbw2025/storyforge/pull/1234) ont été intégrés à la branche principale. Les travaux suivants étaient encore en cours à la révision `5352f2a3`.",
+      "[Die MCP-Sprachkorrekturen #1234](https://github.com/yuanbw2025/storyforge/pull/1234) sind im Hauptzweig enthalten. Beim Stand `5352f2a3` waren folgende Arbeiten noch in Entwicklung.",
+      "[Le correzioni linguistiche MCP #1234](https://github.com/yuanbw2025/storyforge/pull/1234) sono confluite nel ramo principale. Alla revisione `5352f2a3` erano ancora in corso i lavori seguenti.",
+      "[Las correcciones de idioma de MCP #1234](https://github.com/yuanbw2025/storyforge/pull/1234) ya están en la rama principal. En la revisión `5352f2a3` seguían en desarrollo los siguientes cambios."
+    ],
+    [
+      "domain:project-source",
+      "/source_9b9abe5a31f9d490b6ee7079",
+      "- **整书解析**。本地未推送的 `4036962e` 同时出现在 `feat/text-parsing-whole-book-v11` 和 `feat/text-parsing-workbench-20261225`，只计一次。涉及漏段补读与全量复核分别估价、显示下一批时间，以及续跑时跳过结果未明的请求。\n- **世界引擎**。`feat/world-engine-revision-20261202` 的 `547264ea` 尚未推送，涉及按作品复制设定和已保存正文，以及与长篇共用世界观目录和编辑入口。\n- **世界地图**。[#915](https://github.com/yuanbw2025/storyforge/pull/915) 仍是草稿。`feat/world-atlas-skill` 的本地后续 `cfafb422` 涉及相对位置表导入、空间依据核对和区域内城市排布，尚未推送。\n- **AI 小镇**。`feat/ai-town-development-20261204` 另有未提交的像素场景、房屋和开局世界资料改动，功能范围待确认。",
+      "- **Book analysis**. The unpushed commit `4036962e` is shared by `feat/text-parsing-whole-book-v11` and `feat/text-parsing-workbench-20261225`. It covers separate estimates for missed passages and full review, the next batch time and skipping unresolved requests on resume. It is counted once.\n- **World engine**. Unpushed work at `547264ea` on `feat/world-engine-revision-20261202` covers copying settings and saved prose by work and sharing the worldbuilding catalog and editor with long-form writing.\n- **World maps**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) is still a draft. Local follow-up `cfafb422` on `feat/world-atlas-skill` covers relative location tables, spatial evidence checks and city placement within regions. It has not been pushed.\n- **AI town**. Uncommitted changes on `feat/ai-town-development-20261204` touch pixel scenes, houses and initial world data. Their scope is still under review.",
+      "- **Analyse de livres**. Le commit local `4036962e`, non envoyé, est commun à `feat/text-parsing-whole-book-v11` et `feat/text-parsing-workbench-20261225`. Compté une seule fois, il concerne les estimations distinctes pour les passages manqués et la révision intégrale, l’heure du prochain lot et la mise de côté des requêtes au résultat incertain lors de la reprise.\n- **Moteur de mondes**. Les changements locaux non envoyés de `feat/world-engine-revision-20261202` à la révision `547264ea` portent sur la copie par œuvre des paramètres et du texte enregistré ainsi que sur le catalogue et l’éditeur de l’univers partagés avec les romans.\n- **Cartes**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) reste un brouillon. La suite locale `cfafb422` sur `feat/world-atlas-skill` concerne les tableaux de positions relatives, la vérification des repères spatiaux et le placement des villes dans les régions. Elle n’a pas été envoyée.\n- **Ville IA**. Des modifications non validées sur `feat/ai-town-development-20261204` touchent les scènes en pixel art, les maisons et les données initiales du monde. Leur portée reste à confirmer.",
+      "- **Buchanalyse**. Der noch nicht gepushte Commit `4036962e` liegt auf `feat/text-parsing-whole-book-v11` und `feat/text-parsing-workbench-20261225` und zählt nur einmal. Er betrifft getrennte Schätzungen für fehlende Passagen und vollständige Prüfungen, die nächste Stapelzeit und das Überspringen ungeklärter Anfragen beim Fortsetzen.\n- **Welt-Engine**. Der lokale Stand `547264ea` auf `feat/world-engine-revision-20261202` betrifft das Kopieren von Einstellungen und gespeichertem Text je Werk sowie den gemeinsamen Weltenbaukatalog und Editor für Romane. Der Stand wurde noch nicht gepusht.\n- **Weltkarten**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) bleibt ein Entwurf. Der noch nicht gepushte Stand `cfafb422` auf `feat/world-atlas-skill` betrifft Tabellen relativer Positionen, räumliche Belege und die Platzierung von Städten in Regionen.\n- **KI-Stadt**. Noch nicht eingecheckte Änderungen auf `feat/ai-town-development-20261204` betreffen Pixelszenen, Häuser und anfängliche Weltdaten. Der Umfang wird noch geprüft.",
+      "- **Analisi dei libri**. Il commit locale `4036962e` compare sia in `feat/text-parsing-whole-book-v11` sia in `feat/text-parsing-workbench-20261225`. Non è stato inviato e viene contato una sola volta. Riguarda stime distinte per i brani mancanti e la revisione completa, l’orario del lotto successivo e le richieste con esito incerto da saltare alla ripresa.\n- **Motore dei mondi**. Le modifiche non inviate in `feat/world-engine-revision-20261202` alla revisione `547264ea` riguardano la copia per opera delle impostazioni e del testo salvato, oltre al catalogo e all’editor dell’ambientazione condivisi con i romanzi.\n- **Mappe**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) resta una bozza. Il lavoro locale non inviato `cfafb422` in `feat/world-atlas-skill` riguarda tabelle di posizioni relative, verifica dei riferimenti spaziali e disposizione delle città nelle regioni.\n- **Città IA**. Le modifiche senza commit in `feat/ai-town-development-20261204` riguardano scene in pixel art, case e dati iniziali del mondo. L’ambito è da confermare.",
+      "- **Análisis de libros**. El commit local `4036962e`, todavía sin subir, figura en `feat/text-parsing-whole-book-v11` y `feat/text-parsing-workbench-20261225` y se cuenta una sola vez. Abarca presupuestos separados para pasajes omitidos y revisión completa, la hora del próximo lote y la omisión de solicitudes sin resultado claro al reanudar.\n- **Motor de mundos**. Los cambios sin subir en `feat/world-engine-revision-20261202`, revisión `547264ea`, se refieren a la copia de ajustes y texto guardado por obra, y al catálogo y editor de construcción del mundo compartidos con las novelas.\n- **Mapas**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) sigue en borrador. El trabajo local sin subir `cfafb422` de `feat/world-atlas-skill` incluye tablas de posiciones relativas, comprobación de referencias espaciales y ubicación de ciudades en regiones.\n- **Ciudad IA**. Los cambios sin commit en `feat/ai-town-development-20261204` afectan a escenas de píxeles, casas y datos iniciales del mundo. El alcance está por confirmar."
+    ],
+    [
+      "domain:project-source",
+      "/source_27eab42c73282ec7108acec8",
+      "---\nproductId: authoring.nodes\nstatus: preview\nlastVerified: 2026-12-27\n---\n# 节点创作",
+      "---\nproductId: authoring.nodes\nstatus: preview\nlastVerified: 2026-12-27\n---\n# Node-based authoring",
+      "---\nproductId: authoring.nodes\nstatus: preview\nlastVerified: 2026-12-27\n---\n# Création par nœuds",
+      "---\nproductId: authoring.nodes\nstatus: preview\nlastVerified: 2026-12-27\n---\n# Kreatives Arbeiten mit Knoten",
+      "---\nproductId: authoring.nodes\nstatus: preview\nlastVerified: 2026-12-27\n---\n# Creazione a nodi",
+      "---\nproductId: authoring.nodes\nstatus: preview\nlastVerified: 2026-12-27\n---\n# Creación mediante nodos"
+    ],
+    [
+      "domain:project-source",
+      "/source_e4393d788c7f738ce26c7fe7",
+      "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-27\n---\n# 小说转漫画",
+      "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-27\n---\n# Novel-to-comics adaptation",
+      "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-27\n---\n# Adapter un roman en bande dessinée",
+      "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-27\n---\n# Einen Roman als Comic adaptieren",
+      "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-27\n---\n# Adattare un romanzo a fumetti",
+      "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-27\n---\n# Adaptar una novela a cómic"
     ]
   ]
 }

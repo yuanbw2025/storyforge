@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="adattare-un-romanzo-a-fumetti" class="project-doc-anchor" aria-hidden="true"></span>Adattare un romanzo a fumetti {#小说转漫画}
@@ -24,6 +24,12 @@ Per il primo tentativo, punta a completare una sola scena breve. Per esempio: «
 
 Se l’aspetto di un personaggio non è corretto, controlla prima il design visivo e i riferimenti. Se l’ordine delle vignette è sbagliato, torna alla suddivisione della pagina in vignette. Se i dialoghi non ci stanno, prova prima ad accorciarli o a cambiare l’impaginazione. Non serve rigenerare l’intero fumetto. Dopo aver sostituito un’immagine, rileggi la pagina interessata, quella precedente e quella successiva per verificare che il lettering sia ancora coerente con le immagini.
 
+
+## <span id="distinguere-i-campi-di-descrizione-di-due-personaggi" class="project-doc-anchor" aria-hidden="true"></span>Distinguere i campi di descrizione di due personaggi {#两个人物都有-设计描述-怎样找对输入框}
+
+1. Apri «Visual bible» nella navigazione del fumetto e individua «Soggetto visivo». Controlla il nome di ogni voce per trovare il personaggio giusto.
+2. Se Lin Lan è la prima voce, apri «Design estetico» in quella voce. Inserisci «viaggiatrice dai capelli corti» in «Descrizione del design» e «spalle strette» in «Silhouette». Con un lettore di schermo, attendi di sentire il gruppo, la prima voce, l’aspetto e la descrizione prima di scrivere.
+3. Salva e riapri la bibbia visiva. Controlla entrambe le descrizioni. Se hai modificato l’aspetto di Lin Lan, rivedi le vignette in cui compare.
 
 ## <span id="from-source-to-readable-comic-pages" class="project-doc-anchor" aria-hidden="true"></span><span id="dall-opera-originale-a-un-fumetto-impaginato-e-pronto-da-leggere" class="project-doc-anchor" aria-hidden="true"></span>Dall’opera originale a un fumetto impaginato e pronto da leggere {#从原作到可阅读页漫}
 

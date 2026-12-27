@@ -1,10 +1,18 @@
 ---
 productId: authoring.nodes
 status: preview
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="node-based-authoring" class="project-doc-anchor" aria-hidden="true"></span>Node-based authoring {#节点创作}
+
+## <span id="revise-one-paragraph-and-check-the-original" class="project-doc-anchor" aria-hidden="true"></span>Revise one paragraph and check the original {#只修一段-如何确认原稿有没有变}
+
+1. Select the full chapter review node for the chapter you want and click “Run to this node”. When the read-only report appears in the candidate output, click “View issues and revise this chapter”. If the button is disabled, check whether the report for this chapter is ready.
+2. Select only the paragraphs to fix. In “Revision requirements”, specify what must stay. For example, “Remove only the writing instruction at the end of paragraph two. Keep the signatory and the amount.” Click “Generate revision and recheck”.
+3. Compare the preview with the original. The chapter text is still unchanged. Click “Confirm revision adoption” if the changes are right. Once the read-only acceptance record appears, open the same chapter in step-by-step mode to verify the signatory and the amount.
+
+The review panel stays open when the saved graph loads back unchanged. If the inputs or sources have changed, check the chapter and node connections before deciding whether to run again.
 
 ## <span id="when-a-paused-run-s-target-was-deleted" class="project-doc-anchor" aria-hidden="true"></span>When a paused run’s target was deleted {#断点目标被删除时}
 

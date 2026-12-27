@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-cambios" class="project-doc-anchor" aria-hidden="true"></span>Registro de cambios {#更新日志}
 
+## <span id="_2026-12-27-·-revision-por-parrafos-formularios-de-comic-y-permisos-locales" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Revisión por párrafos, formularios de cómic y permisos locales {#_2026-12-27-·-逐段修订、漫画表单与本地授权}
+
+- En la [creación con nodos](/es/features/nodes), el panel de revisión sigue abierto si el grafo guardado se lee sin cambios. Selecciona párrafos, consulta la vista previa y revisa el capítulo tras aceptar los cambios (#1241).
+- Los [formularios del cómic](/es/features/comic) identifican cada campo de la lista por grupo y número. Los lectores de pantalla pueden distinguir las descripciones de distintos personajes (#1246).
+- [Codex local](/es/getting-started/model-config) corrige una interrupción de la comprobación de conexión en Windows cuando el proceso anterior mantenía abierta su carpeta temporal (#1237).
+- Los avisos de conexión y permisos del [agente local](/es/guides/local-agent-mcp) siguen el idioma de la interfaz. Los planes de nodos, la adopción de texto y los cambios de idioma se comprueban con la autorización vigente (#1234, #1252).
+
 ## <span id="_2026-12-25-·-pruebas-de-conexion-mapas-y-reanudacion-de-tareas" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Pruebas de conexión, mapas y reanudación de tareas {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
 
 [La ciudad IA](/es/features/interactive/ai-town) mantiene las casillas de las fuentes aunque la confirmación de la versión del mundo llegue tarde (#1232). Elige el punto de partida, marca personajes y lugares, guarda y vuelve a abrir el borrador para comprobarlo. Anota el alcance original antes de volver a elegir una versión del mundo.

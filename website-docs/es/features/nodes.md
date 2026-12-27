@@ -1,10 +1,18 @@
 ---
 productId: authoring.nodes
 status: preview
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="creacion-mediante-nodos" class="project-doc-anchor" aria-hidden="true"></span>Creación mediante nodos {#节点创作}
+
+## <span id="revisar-un-solo-parrafo-y-comprobar-el-original" class="project-doc-anchor" aria-hidden="true"></span>Revisar un solo párrafo y comprobar el original {#只修一段-如何确认原稿有没有变}
+
+1. Selecciona el nodo de revisión completa del capítulo y pulsa «Ejecutar hasta este nodo». Cuando aparezca el informe de solo lectura en la salida de la propuesta, pulsa «Ver problemas y revisar este capítulo». Si el botón está desactivado, comprueba que el informe de ese capítulo esté listo.
+2. Marca solo los párrafos que quieras corregir. En «Requisitos de revisión», indica qué se debe conservar. Por ejemplo, «Elimina solo la instrucción de escritura al final del segundo párrafo. Conserva el nombre del firmante y el importe». Pulsa «Generar revisión y recomprobar».
+3. Compara la vista previa con el original. El capítulo sigue intacto. Si todo está bien, pulsa «Confirmar adopción de la revisión». Cuando aparezca el registro de aceptación de solo lectura, abre el mismo capítulo en el modo paso a paso y comprueba el nombre y el importe.
+
+El panel de revisión permanece abierto si el grafo guardado se vuelve a leer sin cambios. Si cambiaron las entradas o las fuentes, revisa el capítulo y las conexiones entre nodos antes de decidir si quieres repetir la ejecución.
 
 ## <span id="si-se-elimino-el-destino-de-una-ejecucion-pausada" class="project-doc-anchor" aria-hidden="true"></span>Si se eliminó el destino de una ejecución pausada {#断点目标被删除时}
 

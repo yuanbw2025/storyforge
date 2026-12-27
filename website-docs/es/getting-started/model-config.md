@@ -98,6 +98,10 @@ Después de recargar la página o perder la conexión, consulta primero el panel
 
 Mantén la dirección y el puerto originales del navegador y no confundas un cambio de dirección con una migración de datos. Los manuscritos de IndexedDB no se comparten entre orígenes distintos. Antes de cambiar, sigue la [guía de copias de seguridad](/es/guides/backup-restore) para proteger tus obras. Según la [documentación de OpenAI sobre app-server](https://learn.chatgpt.com/docs/app-server), esta función se limita a conectar aplicaciones personales o de código abierto que se ejecuten en el equipo local y no debe usarse como API comercial alojada ni como sistema de suscripciones compartidas.
 
+### <span id="volver-a-comprobar-la-conexion-tras-detenerla-en-windows" class="project-doc-anchor" aria-hidden="true"></span>Volver a comprobar la conexión tras detenerla en Windows {#windows-上停止连接后再检测}
+
+Comprueba que no haya ninguna generación en curso y detén la conexión. Vuelve al mismo perfil local de Codex, comprueba la conexión y revisa el estado de la sesión y los modelos disponibles. La carpeta temporal del proceso anterior se elimina cuando este se cierra. Puedes dejarla como está y mantener la sesión iniciada. Si la comprobación falla, conserva el mensaje original y revisa si se refiere al inicio de sesión, a la cuota o a la conexión.
+
 ### <span id="cuando-existen-instrucciones-globales-de-codex" class="project-doc-anchor" aria-hidden="true"></span>Cuando existen instrucciones globales de Codex {#已有-codex-全局指令时}
 
 La conexión por defecto sigue verificando el estado de aislamiento. Si un error indica explícitamente que ya existen instrucciones globales de Codex, verifique primero que el archivo contiene realmente el contenido que desea heredar para esta sesión creativa, luego establezca `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1` explícitamente en el **entorno que inicia el servicio local** y reinicie dicho servicio. Por ejemplo, en macOS/Linux use `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1 npm run dev`; en PowerShell, ejecute primero `$env:STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS='1'` y luego `npm run dev`.
