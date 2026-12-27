@@ -1,5 +1,14 @@
 # 待合并开发记录与分支核对
 
+## 12月27日 · 整书解析、世界引擎与地图
+
+[MCP 多语言修复 #1234](https://github.com/yuanbw2025/storyforge/pull/1234) 已合入主干。以下是核对到 `5352f2a3` 时仍在开发的内容。
+
+- **整书解析**。本地未推送的 `4036962e` 同时出现在 `feat/text-parsing-whole-book-v11` 和 `feat/text-parsing-workbench-20261225`，只计一次。涉及漏段补读与全量复核分别估价、显示下一批时间，以及续跑时跳过结果未明的请求。
+- **世界引擎**。`feat/world-engine-revision-20261202` 的 `547264ea` 尚未推送，涉及按作品复制设定和已保存正文，以及与长篇共用世界观目录和编辑入口。
+- **世界地图**。[#915](https://github.com/yuanbw2025/storyforge/pull/915) 仍是草稿。`feat/world-atlas-skill` 的本地后续 `cfafb422` 涉及相对位置表导入、空间依据核对和区域内城市排布，尚未推送。
+- **AI 小镇**。`feat/ai-town-development-20261204` 另有未提交的像素场景、房屋和开局世界资料改动，功能范围待确认。
+
 ## 12月25日 · 本地改动和待合并的地图草稿
 
 [AI 小镇 #1232](https://github.com/yuanbw2025/storyforge/pull/1232) 已合入 `4cbe4080`。`feat/text-parsing-whole-book-v11` 的整书导入和 MCP 授权、`fix/i18n-mcp-source-review-20261225` 的授权界面另有未提交修改，仅登记观察范围。

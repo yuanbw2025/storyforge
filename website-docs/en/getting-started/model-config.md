@@ -98,6 +98,10 @@ After refreshing or losing the connection, check the “Recent Requests” panel
 
 Keep the original browser address and port, and don’t mistake a change of address for a data migration. Manuscripts in IndexedDB are not shared across origins. Before switching, follow the [backup guide](/en/guides/backup-restore) to protect your work. Based on the [OpenAI app-server documentation](https://learn.chatgpt.com/docs/app-server), this feature is limited to connections from local personal or open-source apps and is not intended for use as a hosted commercial API or a shared subscription pool.
 
+### <span id="check-the-connection-again-after-stopping-it-on-windows" class="project-doc-anchor" aria-hidden="true"></span>Check the connection again after stopping it on Windows {#windows-上停止连接后再检测}
+
+Make sure no generation is running, then stop the connection. Return to the same local Codex preset, check the connection and verify the sign-in status and available models. The old process closes before its own temporary folder is cleaned up. You can leave that folder alone and stay signed in. If the check still fails, keep the original message and see whether it concerns sign-in, quota or connectivity.
+
 ### <span id="when-global-codex-instructions-exist" class="project-doc-anchor" aria-hidden="true"></span>When Global Codex Instructions Exist {#已有-codex-全局指令时}
 
 The default connection still verifies isolation state. If an error explicitly points out that global Codex instructions already exist, first verify that this file indeed contains the content you want to inherit for this creative session, then explicitly set `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1` in the **environment that starts the local service** and restart that service. For example, on macOS/Linux use `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1 npm run dev`; in PowerShell, first run `$env:STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS='1'`, then run `npm run dev`.

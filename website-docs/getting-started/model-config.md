@@ -97,6 +97,10 @@
 
 请保持原来的浏览器地址与端口，不要把换地址误认为数据迁移。不同 origin 的 IndexedDB 手稿互不共享，切换前先按[备份指南](/guides/backup-restore)保护作品。本功能限本机个人/开源应用连接，不作为托管商业 API 或共享订阅池；依据 [OpenAI app-server 文档](https://learn.chatgpt.com/docs/app-server)。
 
+### Windows 上停止连接后再检测
+
+先确认没有正在生成的任务，再点“停止连接”。回到同一个本机 Codex 预设，点“检测连接”，核对登录状态和可用模型。旧进程关闭后才会清理它自己的临时目录，无需手动删目录或退出账号。检测仍失败时，保留原报错，先看提示涉及登录、额度还是连接，再决定下一步。
+
 ### 已有 Codex 全局指令时
 
 默认连接仍核对隔离状态。若错误明确指出已有 Codex 全局指令，先核对该文件确实是你希望本次创作继承的内容，再在**启动本机服务的环境**显式设置 `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1` 并重启该服务。例如 macOS/Linux 使用 `STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS=1 npm run dev`；PowerShell 先执行 `$env:STORYFORGE_CODEX_USE_GLOBAL_INSTRUCTIONS='1'`，再运行 `npm run dev`。

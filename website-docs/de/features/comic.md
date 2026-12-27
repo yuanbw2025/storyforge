@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="einen-roman-als-comic-adaptieren" class="project-doc-anchor" aria-hidden="true"></span>Einen Roman als Comic adaptieren {#小说转漫画}
@@ -24,6 +24,12 @@ Beschränken Sie sich beim ersten Mal auf eine kurze Szene. Beispiel: „Eine Fi
 
 Wenn das Aussehen einer Figur nicht stimmt, prüfen Sie zuerst die visuelle Gestaltung und die Referenzen. Stimmt die Reihenfolge der Panels nicht, kehren Sie zur Panelaufteilung der Seite zurück. Passt der Dialog nicht hinein, kürzen Sie ihn zunächst oder ändern Sie das Layout. Sie müssen nicht den ganzen Comic neu generieren. Lesen Sie nach dem Austausch eines Bildes die betroffene Seite sowie die vorherige und die folgende Seite erneut, um zu prüfen, ob Lettering und Bilder noch zusammenpassen.
 
+
+## <span id="das-richtige-beschreibungsfeld-fur-zwei-figuren-finden" class="project-doc-anchor" aria-hidden="true"></span>Das richtige Beschreibungsfeld für zwei Figuren finden {#两个人物都有-设计描述-怎样找对输入框}
+
+1. Öffne in der Comic-Navigation „Visuelle Bibel“ und suche „Visuelles Hauptmotiv“. Prüfe den Namen jedes Eintrags, um die richtige Figur zu finden.
+2. Steht Lin Lan an erster Stelle, öffne dort „Erscheinungsbild“. Trage bei „Designdetails“ „Reisende mit kurzen Haaren“ und bei „Umriss“ „schmale Schultern“ ein. Warte beim Einsatz eines Screenreaders vor der Eingabe auf Gruppe, ersten Eintrag, Erscheinungsbild und Beschreibung.
+3. Speichere und öffne die visuelle Bibel erneut. Prüfe beide Beschreibungen. Hat sich Lin Lans Aussehen geändert, kontrolliere die Panels, in denen sie vorkommt.
 
 ## <span id="from-source-to-readable-comic-pages" class="project-doc-anchor" aria-hidden="true"></span><span id="vom-originalwerk-zum-lesbaren-comic-im-seitenformat" class="project-doc-anchor" aria-hidden="true"></span>Vom Originalwerk zum lesbaren Comic im Seitenformat {#从原作到可阅读页漫}
 

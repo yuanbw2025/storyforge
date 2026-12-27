@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="journal-des-modifications" class="project-doc-anchor" aria-hidden="true"></span>Journal des modifications {#更新日志}
 
+## <span id="_2026-12-27-·-revision-par-paragraphe-formulaires-de-bd-et-autorisations-locales" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Révision par paragraphe, formulaires de BD et autorisations locales {#_2026-12-27-·-逐段修订、漫画表单与本地授权}
+
+- [Création par nœuds](/fr/features/nodes) garde le panneau de relecture ouvert quand le graphe enregistré est relu à l’identique. Sélectionnez les paragraphes, prévisualisez la révision et vérifiez le chapitre après validation (#1241).
+- Les [formulaires de BD](/fr/features/comic) identifient les champs par groupe et numéro. Un lecteur d’écran peut distinguer les descriptions de plusieurs personnages (#1246).
+- [Codex local](/fr/getting-started/model-config) corrige une interruption possible du test de connexion sous Windows quand l’ancien processus retenait son dossier temporaire (#1237).
+- Les messages de connexion et d’autorisation de l’[agent local](/fr/guides/local-agent-mcp) suivent la langue de l’interface. Les plans de nœuds, l’adoption du texte et les changements de langue sont vérifiés selon l’autorisation en vigueur (#1234, #1252).
+
 ## <span id="_2026-12-25-·-tests-de-connexion-cartes-et-reprise-des-taches" class="project-doc-anchor" aria-hidden="true"></span>2026-12-25 · Tests de connexion, cartes et reprise des tâches {#_2026-12-25-·-连接测试、地图重绘与中断恢复}
 
 [La ville IA](/fr/features/interactive/ai-town) conserve les cases des ressources même si la confirmation de la version du monde arrive tard (#1232). Choisissez le point de départ, cochez les personnages et les lieux, enregistrez et rouvrez le brouillon pour vérifier. Notez le périmètre initial avant de resélectionner une version du monde.

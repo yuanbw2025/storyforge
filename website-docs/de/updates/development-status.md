@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="entwicklungsprotokoll-zur-ausstehenden-zusammenfuhrung-und-branch-abgleich" class="project-doc-anchor" aria-hidden="true"></span>Entwicklungsprotokoll zur ausstehenden Zusammenführung und Branch-Abgleich {#待合并开发记录与分支核对}
 
+## <span id="_27-dezember-·-buchanalyse-welt-engine-und-karten" class="project-doc-anchor" aria-hidden="true"></span>27. Dezember · Buchanalyse, Welt-Engine und Karten {#_12月27日-·-整书解析、世界引擎与地图}
+
+[Die MCP-Sprachkorrekturen #1234](https://github.com/yuanbw2025/storyforge/pull/1234) sind im Hauptzweig enthalten. Beim Stand `5352f2a3` waren folgende Arbeiten noch in Entwicklung.
+
+- **Buchanalyse**. Der noch nicht gepushte Commit `4036962e` liegt auf `feat/text-parsing-whole-book-v11` und `feat/text-parsing-workbench-20261225` und zählt nur einmal. Er betrifft getrennte Schätzungen für fehlende Passagen und vollständige Prüfungen, die nächste Stapelzeit und das Überspringen ungeklärter Anfragen beim Fortsetzen.
+- **Welt-Engine**. Der lokale Stand `547264ea` auf `feat/world-engine-revision-20261202` betrifft das Kopieren von Einstellungen und gespeichertem Text je Werk sowie den gemeinsamen Weltenbaukatalog und Editor für Romane. Der Stand wurde noch nicht gepusht.
+- **Weltkarten**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) bleibt ein Entwurf. Der noch nicht gepushte Stand `cfafb422` auf `feat/world-atlas-skill` betrifft Tabellen relativer Positionen, räumliche Belege und die Platzierung von Städten in Regionen.
+- **KI-Stadt**. Noch nicht eingecheckte Änderungen auf `feat/ai-town-development-20261204` betreffen Pixelszenen, Häuser und anfängliche Weltdaten. Der Umfang wird noch geprüft.
+
 ## <span id="_25-dezember-·-lokale-anderungen-und-kartenentwurf" class="project-doc-anchor" aria-hidden="true"></span>25. Dezember · Lokale Änderungen und Kartenentwurf {#_12月25日-·-本地改动和待合并的地图草稿}
 
 [Die KI-Stadt #1232](https://github.com/yuanbw2025/storyforge/pull/1232) wurde integriert mit `4cbe4080`. Nicht eingecheckte Dateien auf `feat/text-parsing-whole-book-v11` betreffen Buchimport und MCP-Freigaben, auf `fix/i18n-mcp-source-review-20261225` die Freigabeansicht. Erfasst ist nur der beobachtete Umfang.

@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-desarrollo-pendiente-de-fusion-y-verificacion-de-ramas" class="project-doc-anchor" aria-hidden="true"></span>Registro de desarrollo pendiente de fusión y verificación de ramas {#待合并开发记录与分支核对}
 
+## <span id="_27-de-diciembre-·-analisis-de-libros-motor-de-mundos-y-mapas" class="project-doc-anchor" aria-hidden="true"></span>27 de diciembre · Análisis de libros, motor de mundos y mapas {#_12月27日-·-整书解析、世界引擎与地图}
+
+[Las correcciones de idioma de MCP #1234](https://github.com/yuanbw2025/storyforge/pull/1234) ya están en la rama principal. En la revisión `5352f2a3` seguían en desarrollo los siguientes cambios.
+
+- **Análisis de libros**. El commit local `4036962e`, todavía sin subir, figura en `feat/text-parsing-whole-book-v11` y `feat/text-parsing-workbench-20261225` y se cuenta una sola vez. Abarca presupuestos separados para pasajes omitidos y revisión completa, la hora del próximo lote y la omisión de solicitudes sin resultado claro al reanudar.
+- **Motor de mundos**. Los cambios sin subir en `feat/world-engine-revision-20261202`, revisión `547264ea`, se refieren a la copia de ajustes y texto guardado por obra, y al catálogo y editor de construcción del mundo compartidos con las novelas.
+- **Mapas**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) sigue en borrador. El trabajo local sin subir `cfafb422` de `feat/world-atlas-skill` incluye tablas de posiciones relativas, comprobación de referencias espaciales y ubicación de ciudades en regiones.
+- **Ciudad IA**. Los cambios sin commit en `feat/ai-town-development-20261204` afectan a escenas de píxeles, casas y datos iniciales del mundo. El alcance está por confirmar.
+
 ## <span id="_25-de-diciembre-·-cambios-locales-y-propuesta-de-mapa-en-borrador" class="project-doc-anchor" aria-hidden="true"></span>25 de diciembre · Cambios locales y propuesta de mapa en borrador {#_12月25日-·-本地改动和待合并的地图草稿}
 
 [La ciudad IA #1232](https://github.com/yuanbw2025/storyforge/pull/1232) se integró en `4cbe4080`. Los cambios sin confirmar de `feat/text-parsing-whole-book-v11` afectan a la importación de libros completos y la autorización MCP, y los de `fix/i18n-mcp-source-review-20261225` a la interfaz de autorización. Solo se registra el alcance observado.

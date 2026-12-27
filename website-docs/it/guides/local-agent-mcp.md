@@ -73,6 +73,14 @@ Esempio
 
 > Prepara due proposte per la motivazione del personaggio attuale usando il modello e i materiali già disponibili in StoryForge. Mostrami le proposte e aspetta che le modifichi e le confermi, senza adottarle direttamente. Alla fine annota l’ID dell’operazione e rileggi i campi della scheda del personaggio di cui ho adottato i valori.
 
+## <span id="verificare-una-richiesta-in-sospeso-dopo-il-cambio-di-lingua" class="project-doc-anchor" aria-hidden="true"></span>Verificare una richiesta in sospeso dopo il cambio di lingua {#切换语言后-怎样核对待确认的请求}
+
+I messaggi di abbinamento, disconnessione e copia della configurazione seguono la lingua dell’interfaccia. I dati di abbinamento inseriti e il manoscritto restano invariati. Nella stessa finestra verifica l’opera, l’azione e il testo proposto per riconoscere la richiesta. Evita di farla inviare di nuovo all’agente solo per tradurre il messaggio.
+
+- **Cambiare lingua tramite l’agente**. Verifica il permesso di modificare l’aspetto. Revocare l’accesso o cambiare impostazioni durante il caricamento può invalidare la richiesta. Fai rileggere le impostazioni attuali all’agente e richiedi la modifica solo se serve ancora.
+- **Eseguire i nodi**. Controlla l’opera, il grafo e l’ambito di esecuzione. Se il piano non corrisponde all’avvio, verifica lo stato dell’operazione originale e visualizza l’anteprima del grafo attuale. Evita di rilanciare automaticamente tutto il grafo.
+- **Adottare il testo**. Verifica il capitolo e l’ultima versione della proposta. Fai clic su «Adotta la proposta». Se revochi l’accesso o manca la conferma, consulta la ricevuta usando l’ID dell’operazione originale e riapri il capitolo. Una proposta ancora visibile non dimostra che il testo sia stato salvato.
+
 ## <span id="riprendere-ogni-tipo-di-attivita-nel-relativo-flusso-di-storyforge" class="project-doc-anchor" aria-hidden="true"></span>Riprendere ogni tipo di attività nel relativo flusso di StoryForge {#各类任务怎样接回原生流程}
 
 | Attività | Procedura e tutorial dettagliati |

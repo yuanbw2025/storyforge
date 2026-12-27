@@ -73,6 +73,14 @@ Exemple
 
 > Prépare deux propositions de motivation pour le personnage actuel avec le modèle et les ressources déjà disponibles dans StoryForge. Montre-les-moi et attends que je les modifie et les confirme. N’adopte rien directement. À la fin, note l’ID de l’opération et relis les champs de la fiche du personnage que j’ai finalement adoptés.
 
+## <span id="verifier-une-demande-en-attente-apres-un-changement-de-langue" class="project-doc-anchor" aria-hidden="true"></span>Vérifier une demande en attente après un changement de langue {#切换语言后-怎样核对待确认的请求}
+
+Les messages d’appairage, de déconnexion et de copie de la configuration suivent la langue de l’interface. Les données d’appairage saisies et votre manuscrit restent intacts. Retrouvez la demande dans la même fenêtre en vérifiant l’œuvre, l’action et le texte proposé. Inutile de demander à l’agent de la renvoyer pour traduire le message.
+
+- **Changer la langue avec l’agent**. Vérifiez l’autorisation de modifier l’apparence. Révoquer l’accès ou choisir d’autres réglages pendant le chargement peut invalider la demande. Faites relire les réglages actuels par l’agent avant toute nouvelle demande.
+- **Exécuter des nœuds**. Vérifiez l’œuvre, le graphe et le périmètre. Si le plan ne correspond plus au démarrage, consultez l’opération initiale et prévisualisez le graphe actuel. Évitez de relancer tout le graphe par défaut.
+- **Adopter un texte**. Vérifiez le chapitre et la dernière version de la proposition. Cliquez sur « Adopter la proposition ». En cas de révocation ou d’absence de confirmation, consultez le reçu avec l’identifiant de l’opération initiale et rouvrez le chapitre. Une proposition encore visible ne prouve pas que le texte a été enregistré.
+
 ## <span id="reprendre-chaque-type-de-tache-dans-storyforge" class="project-doc-anchor" aria-hidden="true"></span>Reprendre chaque type de tâche dans StoryForge {#各类任务怎样接回原生流程}
 
 | Tâche | Marche à suivre et tutoriels détaillés |

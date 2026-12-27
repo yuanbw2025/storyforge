@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="development-log-pending-merge-and-branch-verification" class="project-doc-anchor" aria-hidden="true"></span>Development log pending merge and branch verification {#待合并开发记录与分支核对}
 
+## <span id="december-27-·-book-analysis-world-engine-and-maps" class="project-doc-anchor" aria-hidden="true"></span>December 27 · Book analysis, world engine and maps {#_12月27日-·-整书解析、世界引擎与地图}
+
+[MCP language fixes #1234](https://github.com/yuanbw2025/storyforge/pull/1234) have merged into main. The following work was still in development at `5352f2a3`.
+
+- **Book analysis**. The unpushed commit `4036962e` is shared by `feat/text-parsing-whole-book-v11` and `feat/text-parsing-workbench-20261225`. It covers separate estimates for missed passages and full review, the next batch time and skipping unresolved requests on resume. It is counted once.
+- **World engine**. Unpushed work at `547264ea` on `feat/world-engine-revision-20261202` covers copying settings and saved prose by work and sharing the worldbuilding catalog and editor with long-form writing.
+- **World maps**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) is still a draft. Local follow-up `cfafb422` on `feat/world-atlas-skill` covers relative location tables, spatial evidence checks and city placement within regions. It has not been pushed.
+- **AI town**. Uncommitted changes on `feat/ai-town-development-20261204` touch pixel scenes, houses and initial world data. Their scope is still under review.
+
 ## <span id="december-25-·-local-work-and-the-draft-map-pr" class="project-doc-anchor" aria-hidden="true"></span>December 25 · Local work and the draft map PR {#_12月25日-·-本地改动和待合并的地图草稿}
 
 [AI Town #1232](https://github.com/yuanbw2025/storyforge/pull/1232) merged at `4cbe4080`. Uncommitted files on `feat/text-parsing-whole-book-v11` cover whole-book import and MCP approval. Those on `fix/i18n-mcp-source-review-20261225` cover the approval interface. Only the observed scope is recorded.

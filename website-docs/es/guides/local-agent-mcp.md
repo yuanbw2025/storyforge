@@ -73,6 +73,14 @@ Ejemplo
 
 > Prepara dos propuestas de motivación para el personaje actual con el modelo y los materiales que ya hay en StoryForge. Muéstrame las propuestas y espera a que las modifique y confirme. No las adoptes directamente. Al terminar, anota el ID de la operación y vuelve a leer los campos de la ficha del personaje cuyos valores adopté.
 
+## <span id="revisar-una-solicitud-pendiente-tras-cambiar-de-idioma" class="project-doc-anchor" aria-hidden="true"></span>Revisar una solicitud pendiente tras cambiar de idioma {#切换语言后-怎样核对待确认的请求}
+
+Los avisos de vinculación, desconexión y copia de la configuración siguen el idioma de la interfaz. Los datos de vinculación que escribiste y el manuscrito se conservan. Vuelve al mismo cuadro de diálogo e identifica la solicitud por la obra, la acción y el texto propuesto. Evita que el agente la reenvíe solo para traducir el aviso.
+
+- **Cambiar el idioma mediante el agente**. Comprueba el permiso para modificar la apariencia. Revocar el acceso o cambiar los ajustes mientras se carga el idioma puede invalidar la solicitud. Pide al agente que lea los ajustes actuales y solicite el cambio solo si sigue haciendo falta.
+- **Ejecutar nodos**. Revisa la obra, el grafo y el alcance de la ejecución. Si el plan no coincide al iniciar, consulta la operación original y abre la vista previa del grafo actual. Evita volver a ejecutar todo el grafo por defecto.
+- **Adoptar texto**. Comprueba el capítulo y la última versión de la propuesta. Pulsa «Adoptar la propuesta». Si revocas el acceso o falta la confirmación, consulta el comprobante con el ID de la operación original y vuelve a abrir el capítulo. Ver la propuesta no basta para saber si se guardó el texto.
+
 ## <span id="como-retomar-cada-tarea-en-el-flujo-correspondiente-de-storyforge" class="project-doc-anchor" aria-hidden="true"></span>Cómo retomar cada tarea en el flujo correspondiente de StoryForge {#各类任务怎样接回原生流程}
 
 | Tarea | Procedimiento y tutoriales detallados |

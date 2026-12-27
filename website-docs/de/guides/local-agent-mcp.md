@@ -73,6 +73,14 @@ Beispiel
 
 > Erarbeite zwei Vorschläge für die Motivation der aktuellen Figur. Verwende das vorhandene Modell und die Materialien in StoryForge. Zeige mir zuerst die Vorschläge und warte, bis ich sie bearbeitet und bestätigt habe. Übernimm nichts direkt. Notiere zum Schluss die Vorgangs-ID und rufe die Felder des Figurenprofils erneut ab, deren Werte ich übernommen habe.
 
+## <span id="offene-anfragen-nach-einem-sprachwechsel-prufen" class="project-doc-anchor" aria-hidden="true"></span>Offene Anfragen nach einem Sprachwechsel prüfen {#切换语言后-怎样核对待确认的请求}
+
+Hinweise zu Kopplung, Trennung und Kopieren der Konfiguration folgen der Sprache der Oberfläche. Eingegebene Kopplungsdaten und Manuskript bleiben unverändert. Prüfe im selben Dialog das Werk, die Aktion und den vorgeschlagenen Text. Lass den Agenten die Anfrage nicht noch einmal senden, nur um den Hinweis zu übersetzen.
+
+- **Sprache über den Agenten ändern**. Prüfe die Berechtigung für die Darstellung. Entziehst du den Zugriff oder änderst du Einstellungen während des Ladens, kann die Anfrage ungültig werden. Lass den Agenten die aktuellen Einstellungen lesen und nur bei Bedarf eine neue Änderung anfordern.
+- **Knoten ausführen**. Prüfe Werk, Graph und Ausführungsumfang. Stimmt der Plan beim Start nicht überein, sieh dir den ursprünglichen Vorgang und die Vorschau des aktuellen Graphen an. Starte nicht pauschal den gesamten Graphen neu.
+- **Text übernehmen**. Prüfe Kapitel und letzte Fassung des Vorschlags. Klicke auf „Vorschlag übernehmen“. Hast du den Zugriff entzogen oder fehlt die Bestätigung, rufe den Beleg mit der ursprünglichen Vorgangs-ID ab und öffne das Kapitel erneut. Ein sichtbarer Vorschlag allein belegt keine Speicherung.
+
 ## <span id="aufgaben-in-den-jeweiligen-ablaufen-von-storyforge-fortsetzen" class="project-doc-anchor" aria-hidden="true"></span>Aufgaben in den jeweiligen Abläufen von StoryForge fortsetzen {#各类任务怎样接回原生流程}
 
 | Aufgabe | Ablauf und ausführliche Anleitungen |

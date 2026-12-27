@@ -1,10 +1,18 @@
 ---
 productId: authoring.nodes
 status: preview
-lastVerified: 2026-12-02
+lastVerified: 2026-12-27
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="node-authoring" class="project-doc-anchor" aria-hidden="true"></span><span id="creation-par-nœuds" class="project-doc-anchor" aria-hidden="true"></span>Création par nœuds {#节点创作}
+
+## <span id="reviser-un-seul-paragraphe-et-verifier-le-texte-original" class="project-doc-anchor" aria-hidden="true"></span>Réviser un seul paragraphe et vérifier le texte original {#只修一段-如何确认原稿有没有变}
+
+1. Sélectionnez le nœud de relecture intégrale du chapitre voulu et cliquez sur « Exécuter jusqu'à ce nœud ». Une fois le rapport en lecture seule affiché dans la sortie proposée, cliquez sur « Voir les problèmes et réviser ce chapitre ». Si le bouton est grisé, vérifiez que le rapport de ce chapitre est prêt.
+2. Cochez uniquement les paragraphes à corriger. Précisez dans « Exigences de révision » ce qui doit rester. Par exemple, « Supprime seulement la consigne de rédaction à la fin du deuxième paragraphe. Conserve le signataire et le montant. » Cliquez sur « Générer la révision et revérifier ».
+3. Comparez l’aperçu à l’original. Le texte du chapitre reste intact à ce stade. Si le résultat convient, cliquez sur « Confirmer l’adoption de la révision ». Quand la confirmation en lecture seule apparaît, rouvrez le même chapitre en mode pas à pas pour vérifier le signataire et le montant.
+
+Le panneau de relecture reste ouvert si le graphe relu après l’enregistrement est identique. Si les entrées ou les sources ont changé, vérifiez le chapitre et les connexions des nœuds avant de relancer l’opération.
 
 ## <span id="si-la-cible-d-une-execution-suspendue-a-ete-supprimee" class="project-doc-anchor" aria-hidden="true"></span>Si la cible d’une exécution suspendue a été supprimée {#断点目标被删除时}
 
