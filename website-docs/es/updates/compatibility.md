@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versiones-actualizaciones-y-compatibilidad-de-datos" class="project-doc-anchor" aria-hidden="true"></span>Versiones, actualizaciones y compatibilidad de datos {#版本、升级与数据兼容}
 
+## <span id="_2026-12-27-·-version-estable-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Versión estable v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
+
+[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) se publicó el 27 de diciembre de 2026 a las 13:11 UTC a partir del commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). Incluye paquetes para Windows x64, ambas arquitecturas de Mac, Arch x86_64 y Android, además de cuatro ZIP portátiles. Para otras versiones, usa el archivo `SHA256SUMS.txt` de la página correspondiente.
+
+Esta versión usa la base de datos v22 y el formato v20 de copia de seguridad completa. Antes de actualizar, [exporta una copia de seguridad completa](/es/guides/backup-restore) en el entorno de origen y conserva el original. No abras la base de datos actualizada con una versión anterior. Las entradas siguientes reflejan la situación en cada fecha.
+
 ## <span id="_2026-12-23-·-versiones-del-codigo-y-las-descargas" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Versiones del código y las descargas {#_2026-12-23-·-源码与下载包的版本号}
 
 En main, en `9d273db2`, el paquete `4.0.13` sigue en preparación. La última versión estable pública es [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Si informas de un problema de proxy o inicio, indica la versión instalada o el commit del código. Main mantiene la base de datos v22 y la copia completa v20. Antes de actualizar, guarda la obra y [exporta una copia completa](/es/guides/backup-restore) en el entorno original.

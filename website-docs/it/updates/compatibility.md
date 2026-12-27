@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versioni-aggiornamenti-e-compatibilita-dei-dati" class="project-doc-anchor" aria-hidden="true"></span>Versioni, aggiornamenti e compatibilità dei dati {#版本、升级与数据兼容}
 
+## <span id="_2026-12-27-·-versione-stabile-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Versione stabile v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
+
+La versione [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) è stata pubblicata il 27 dicembre 2026 alle 13:11 UTC dal commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). Include pacchetti per Windows x64, entrambe le architetture Mac, Arch x86_64 e Android, più quattro ZIP portatili. Per altre versioni usa `SHA256SUMS.txt` dalla pagina della versione scelta.
+
+Questa versione usa il database v22 e il formato v20 per i backup completi. Prima di aggiornare, [esporta un backup completo](/it/guides/backup-restore) nell’ambiente originale e conservane l’originale. Non aprire il database aggiornato con una versione precedente. Le voci seguenti descrivono la situazione alle rispettive date.
+
 ## <span id="_2026-12-23-·-versioni-del-codice-e-dei-pacchetti" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Versioni del codice e dei pacchetti {#_2026-12-23-·-源码与下载包的版本号}
 
 Su main, al commit `9d273db2`, il pacchetto `4.0.13` è in preparazione. L’ultima versione stabile pubblica è [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Per problemi con il proxy o l’avvio indica la versione installata o il commit del codice. Main usa ancora il database v22 e il backup completo v20. Prima di aggiornare, salva l’opera ed [esporta un backup completo](/it/guides/backup-restore) nell’ambiente originale.

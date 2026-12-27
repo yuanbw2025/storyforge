@@ -1,5 +1,11 @@
 # 版本、升级与数据兼容
 
+## 2026-12-27 · 正式版 v4.0.13
+
+[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) 于 2026-12-27 13:11 UTC 发布，对应提交 [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4)。提供 Windows x64、两种 Mac、Arch x86_64 和 Android 安装包，以及四种便携 ZIP。下载其他版本时，请使用该版本页面上的 `SHA256SUMS.txt`。
+
+此版使用数据库 v22、完整备份格式 v20。升级前在原环境[导出完整备份](/guides/backup-restore)，保留原件。不要用旧版程序直接打开升级后的数据库。下方记录按各自日期说明当时的发行状态。
+
 ## 2026-12-23 · 源码与下载包的版本号
 
 主干 `9d273db2` 的包版本已改为 `4.0.13`，仍在准备发行。最新公开稳定版为 [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12)（`b1fec661`）。排查代理按钮或启动提示时，请注明使用的安装包版本或源码提交。主干仍用数据库 v22、完整备份 v20。升级前请在原环境保存作品并[导出完整备份](/guides/backup-restore)。

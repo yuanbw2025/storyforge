@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versionen-upgrades-und-datenkompatibilitat" class="project-doc-anchor" aria-hidden="true"></span>Versionen, Upgrades und Datenkompatibilität {#版本、升级与数据兼容}
 
+## <span id="_2026-12-27-·-stabile-version-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Stabile Version v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
+
+[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) wurde am 27.12.2026 um 13:11 UTC aus Commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4) veröffentlicht. Es gibt Installationspakete für Windows x64, beide Mac-Architekturen, Arch x86_64 und Android sowie vier portable ZIP-Archive. Verwenden Sie für andere Versionen die Datei `SHA256SUMS.txt` der jeweiligen Release-Seite.
+
+Diese Version verwendet Datenbank v22 und das Format v20 für vollständige Sicherungen. [Exportieren Sie vor dem Update eine vollständige Sicherung](/de/guides/backup-restore) in der bisherigen Umgebung und behalten Sie das Original. Öffnen Sie die aktualisierte Datenbank nicht mit einer älteren Version. Die folgenden Einträge beschreiben den Stand zum jeweiligen Datum.
+
 ## <span id="_2026-12-23-·-quellcode-und-downloadversionen" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Quellcode und Downloadversionen {#_2026-12-23-·-源码与下载包的版本号}
 
 Auf main steht bei `9d273db2` die Paketversion `4.0.13` in Vorbereitung. Die aktuelle öffentliche stabile Version ist [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Geben Sie bei Proxy- oder Startproblemen Paketversion oder Quellcommit an. Main verwendet weiterhin Datenbank v22 und Vollsicherung v20. Speichern Sie vor dem Upgrade Ihr Werk in der ursprünglichen Umgebung und [exportieren Sie eine Vollsicherung](/de/guides/backup-restore).

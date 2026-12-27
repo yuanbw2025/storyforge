@@ -56,9 +56,9 @@ The source-code service, portable package, and desktop local service incorporati
 
 See PRs [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940), and [#956](https://github.com/yuanbw2025/storyforge/pull/956) for implementation and subsequent recovery fixes.
 
-## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Current stable version: v4.0.12 {#当前稳定版-v4-0-12}
+## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Download the stable release {#当前稳定版-v4-0-12}
 
-Download [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) and verify it against `SHA256SUMS.txt`. On Arch x86_64, use `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; on other Linux distributions, you can use the portable ZIP. Before upgrading, save your edits and export a full backup. Keep the user directory when replacing the application. See [Version compatibility](/en/updates/compatibility) for details.
+Open the [latest stable release](https://github.com/yuanbw2025/storyforge/releases/latest), choose the asset for your device and verify it against `SHA256SUMS.txt` on the same page. On Arch x86_64, download the file ending in `-arch-x64.pkg.tar.zst` and enter `sudo pacman -U` followed by a space and the file path in a terminal. Other Linux users can choose the portable ZIP.
 
 <details>
 <summary>Early installation instructions (historical)</summary>
@@ -82,14 +82,14 @@ Choose a client installer or a portable ZIP from the [latest release downloads p
 
 ## <span id="windows-android-clients-in-development" class="project-doc-anchor" aria-hidden="true"></span>Clients for Windows, macOS, and Android {#开发中的-windows-android-客户端}
 
-[v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) has been officially released, with desktop installers, an Arch desktop package, an Android APK, and portable ZIPs for four platforms. The iOS release is on hold this time. Save your edits and export a full backup before upgrading. See [Version compatibility](/en/updates/compatibility) for details.
+On the [latest release page](https://github.com/yuanbw2025/storyforge/releases/latest), find the installer by the filename ending shown below. Before upgrading, save your work, export a full backup and keep your user directory. See [version compatibility](/en/updates/compatibility) for changes by release.
 
-| Device | Download file | Installation |
+| Device | Filename ends in | Installation |
 |---|---|---|
-| Windows x64 | `StoryForge-4.0.12-windows-x64-setup.exe` | Run the installer |
-| Mac with an M-series chip | `StoryForge-4.0.12-macos-arm64.dmg` | Drag StoryForge into Applications |
-| Mac with an Intel chip | `StoryForge-4.0.12-macos-x64.dmg` | Drag StoryForge into Applications |
-| Android | `StoryForge-4.0.12-android.apk` | Allow app installation from this download source, then confirm the installation |
+| Windows x64 | `-windows-x64-setup.exe` | Run the installer |
+| Mac with an M-series chip | `-macos-arm64.dmg` | Drag StoryForge into Applications |
+| Mac with an Intel chip | `-macos-x64.dmg` | Drag StoryForge into Applications |
+| Android | `-android.apk` | Allow app installation from this download source, then confirm the installation |
 
 The Windows installer does not yet have a publisher certificate. The macOS version is signed locally and has not yet been notarized by Apple. Your system may require explicit permission to open it. First verify the official release source and the checksum. Do not disable system-wide security protections.
 

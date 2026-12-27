@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span>Versions, upgrades, and data compatibility {#版本、升级与数据兼容}
 
+## <span id="_2026-12-27-·-stable-release-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Stable release v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
+
+[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) was released on 2026-12-27 at 13:11 UTC from commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). It includes installers for Windows x64, both Mac architectures, Arch x86_64 and Android, plus four portable ZIPs. For other releases, use `SHA256SUMS.txt` from the corresponding release page.
+
+This release uses database v22 and full backup format v20. [Export a full backup](/en/guides/backup-restore) in your original environment before upgrading and keep the original copy. Do not open an upgraded database with older software. Entries below describe the release status on their respective dates.
+
 ## <span id="_2026-12-23-·-source-and-download-versions" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Source and download versions {#_2026-12-23-·-源码与下载包的版本号}
 
 The package version on main at `9d273db2` is `4.0.13`, still in preparation. The latest public stable release is [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Include your package version or source commit when reporting proxy button or startup issues. Main still uses database v22 and full backup v20. Save your work and [export a full backup](/en/guides/backup-restore) in the original environment before upgrading.

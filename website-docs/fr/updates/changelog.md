@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="journal-des-modifications" class="project-doc-anchor" aria-hidden="true"></span>Journal des modifications {#更新日志}
 
+## <span id="_2026-12-27-·-version-stable-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Version stable v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
+
+[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corrige une erreur d’estimation de la longueur des données qui pouvait bloquer la génération par lots des plans de tomes d’un roman avant l’envoi (#936). Après la [mise à niveau](/fr/getting-started/install), rechargez les sources et vérifiez-les avant de confirmer. La limite de contexte du fournisseur reste applicable. Voir les [notes de compatibilité](/fr/updates/compatibility).
+
 ## <span id="_2026-12-27-·-revision-par-paragraphe-formulaires-de-bd-et-autorisations-locales" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Révision par paragraphe, formulaires de BD et autorisations locales {#_2026-12-27-·-逐段修订、漫画表单与本地授权}
 
 - [Création par nœuds](/fr/features/nodes) garde le panneau de relecture ouvert quand le graphe enregistré est relu à l’identique. Sélectionnez les paragraphes, prévisualisez la révision et vérifiez le chapitre après validation (#1241).
