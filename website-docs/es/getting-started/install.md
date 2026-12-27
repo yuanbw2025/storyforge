@@ -56,9 +56,9 @@ El servicio de código fuente, el paquete portable y el servicio local de escrit
 
 Consulten las PR [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940) y [#956](https://github.com/yuanbw2025/storyforge/pull/956) para la implementación y las correcciones posteriores de recuperación.
 
-## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span><span id="version-estable-actual-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Versión estable actual: v4.0.12 {#当前稳定版-v4-0-12}
+## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Descargar la versión estable {#当前稳定版-v4-0-12}
 
-Descarga la [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) y verifícala con `SHA256SUMS.txt`. En Arch x86_64, usa `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; en otras distribuciones de Linux, puedes usar el ZIP portátil. Antes de actualizar, guarda los cambios y exporta una copia de seguridad completa. Conserva el directorio de usuario al sustituir la aplicación. Consulta [Compatibilidad entre versiones](/es/updates/compatibility) para más detalles.
+Abre la [última versión estable](https://github.com/yuanbw2025/storyforge/releases/latest), elige el archivo para tu dispositivo y compruébalo con `SHA256SUMS.txt` en la misma página. En Arch x86_64, descarga el archivo que termina en `-arch-x64.pkg.tar.zst`. En el terminal, escribe `sudo pacman -U` seguido de un espacio y la ruta del archivo. Para otras distribuciones de Linux puedes elegir el ZIP portátil.
 
 <details>
 <summary>Primeras instrucciones de instalación (archivo histórico)</summary>
@@ -82,14 +82,14 @@ En la [página de descargas de la última versión](https://github.com/yuanbw202
 
 ## <span id="windows-android-clients-in-development" class="project-doc-anchor" aria-hidden="true"></span>Clientes para Windows, macOS y Android {#开发中的-windows-android-客户端}
 
-La versión [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) ya se ha publicado oficialmente. Incluye instaladores de escritorio, un paquete de escritorio para Arch, un APK para Android y archivos ZIP portátiles para cuatro plataformas. El lanzamiento para iOS se aplaza en esta ocasión. Antes de actualizar, guarda los cambios y exporta una copia de seguridad completa. Consulta [Compatibilidad entre versiones](/es/updates/compatibility) para más información.
+En la [página de la última versión](https://github.com/yuanbw2025/storyforge/releases/latest), busca el instalador por la terminación del nombre de archivo que aparece en la tabla. Antes de actualizar, guarda los cambios, exporta una copia de seguridad completa y conserva tu carpeta de usuario. Consulta la [compatibilidad entre versiones](/es/updates/compatibility) para conocer los cambios.
 
-| Dispositivo | Archivo de descarga | Instalación |
+| Dispositivo | Terminación del nombre de archivo | Instalación |
 |---|---|---|
-| Windows x64 | `StoryForge-4.0.12-windows-x64-setup.exe` | Ejecuta el instalador |
-| Mac con chip de la serie M | `StoryForge-4.0.12-macos-arm64.dmg` | Arrastra StoryForge a «Aplicaciones» |
-| Mac con chip Intel | `StoryForge-4.0.12-macos-x64.dmg` | Arrastra StoryForge a «Aplicaciones» |
-| Android | `StoryForge-4.0.12-android.apk` | Permite la instalación de aplicaciones desde esta fuente de descarga y, a continuación, confirma la instalación |
+| Windows x64 | `-windows-x64-setup.exe` | Ejecuta el instalador |
+| Mac con chip de la serie M | `-macos-arm64.dmg` | Arrastra StoryForge a «Aplicaciones» |
+| Mac con chip Intel | `-macos-x64.dmg` | Arrastra StoryForge a «Aplicaciones» |
+| Android | `-android.apk` | Permite la instalación de aplicaciones desde esta fuente de descarga y, a continuación, confirma la instalación |
 
 El instalador de Windows aún no tiene un certificado de editor. La versión para macOS está firmada localmente y Apple aún no la ha notarizado. Es posible que el sistema te pida autorización explícita para abrirla. Verifica primero la fuente oficial de la versión y la suma de comprobación. No desactives las protecciones de seguridad de todo el sistema.
 

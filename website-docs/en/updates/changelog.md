@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2026-12-27-·-stable-release-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Stable release v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
+
+[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) fixes an incorrect input length check that could block batch generation of volume outlines for long novels before sending the request (#936). After [upgrading](/en/getting-started/install), reload the source material and review it before confirming generation. The model provider’s context limit still applies. See [version compatibility](/en/updates/compatibility).
+
 ## <span id="_2026-12-27-·-paragraph-revisions-comic-forms-and-local-permissions" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Paragraph revisions, comic forms and local permissions {#_2026-12-27-·-逐段修订、漫画表单与本地授权}
 
 - [Node-based authoring](/en/features/nodes) keeps the review panel open when the saved graph loads back unchanged. Select paragraphs, preview the revision and check the chapter after accepting it (#1241).

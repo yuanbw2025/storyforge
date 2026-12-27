@@ -56,9 +56,9 @@ Der Quellcode-Dienst, das Portable-Paket und der lokale Desktop-Dienst, die dies
 
 Siehe die PRs [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940) und [#956](https://github.com/yuanbw2025/storyforge/pull/956) für Implementierung und nachfolgende Wiederherstellungs-Korrekturen.
 
-## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span><span id="aktuelle-stabile-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Aktuelle stabile Version: v4.0.12 {#当前稳定版-v4-0-12}
+## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Stabile Version herunterladen {#当前稳定版-v4-0-12}
 
-Laden Sie [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) herunter und überprüfen Sie den Download anhand von `SHA256SUMS.txt`. Verwenden Sie unter Arch x86_64 `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; unter anderen Linux-Distributionen können Sie die portable ZIP-Datei verwenden. Speichern Sie vor dem Upgrade Ihre Änderungen und exportieren Sie eine vollständige Sicherung. Behalten Sie beim Austausch der Anwendung das Benutzerverzeichnis bei. Einzelheiten finden Sie unter [Versionskompatibilität](/de/updates/compatibility).
+Öffnen Sie die [neueste stabile Version](https://github.com/yuanbw2025/storyforge/releases/latest). Laden Sie die Datei für Ihr Gerät herunter und prüfen Sie sie mit `SHA256SUMS.txt` auf derselben Seite. Wählen Sie für Arch x86_64 die Datei mit der Endung `-arch-x64.pkg.tar.zst`. Geben Sie im Terminal `sudo pacman -U` gefolgt von einem Leerzeichen und dem Dateipfad ein. Für andere Linux-Distributionen gibt es das portable ZIP-Archiv.
 
 <details>
 <summary>Frühe Installationsanleitung (Archiv)</summary>
@@ -82,14 +82,14 @@ Wähle auf der [Downloadseite der neuesten Version](https://github.com/yuanbw202
 
 ## <span id="windows-android-clients-in-development" class="project-doc-anchor" aria-hidden="true"></span>Clients für Windows, macOS und Android {#开发中的-windows-android-客户端}
 
-[v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) ist offiziell erschienen und bietet Desktop-Installationsprogramme, ein Desktop-Paket für Arch, eine Android-APK und portable ZIP-Dateien für vier Plattformen. Die Veröffentlichung für iOS ist diesmal zurückgestellt. Speichern Sie vor dem Upgrade Ihre Änderungen und exportieren Sie eine vollständige Sicherung. Weitere Informationen finden Sie unter [Versionskompatibilität](/de/updates/compatibility).
+Suchen Sie auf der [aktuellen Release-Seite](https://github.com/yuanbw2025/storyforge/releases/latest) das Installationspaket anhand des Dateinamensendes in der Tabelle. Speichern Sie vor dem Update Ihre Arbeit, exportieren Sie eine vollständige Sicherung und behalten Sie Ihr Benutzerverzeichnis. Änderungen nach Version finden Sie unter [Kompatibilität](/de/updates/compatibility).
 
-| Gerät | Download-Datei | Installation |
+| Gerät | Ende des Dateinamens | Installation |
 |---|---|---|
-| Windows x64 | `StoryForge-4.0.12-windows-x64-setup.exe` | Installationsprogramm ausführen |
-| Mac mit Chip der M-Serie | `StoryForge-4.0.12-macos-arm64.dmg` | StoryForge in den Ordner „Programme“ ziehen |
-| Mac mit Intel-Chip | `StoryForge-4.0.12-macos-x64.dmg` | StoryForge in den Ordner „Programme“ ziehen |
-| Android | `StoryForge-4.0.12-android.apk` | App-Installationen aus dieser Downloadquelle zulassen und anschließend die Installation bestätigen |
+| Windows x64 | `-windows-x64-setup.exe` | Installationsprogramm ausführen |
+| Mac mit Chip der M-Serie | `-macos-arm64.dmg` | StoryForge in den Ordner „Programme“ ziehen |
+| Mac mit Intel-Chip | `-macos-x64.dmg` | StoryForge in den Ordner „Programme“ ziehen |
+| Android | `-android.apk` | App-Installationen aus dieser Downloadquelle zulassen und anschließend die Installation bestätigen |
 
 Das Windows-Installationsprogramm hat noch kein Herausgeberzertifikat. Die macOS-Version ist lokal signiert und wurde von Apple noch nicht notarisiert. Das System kann verlangen, dass Sie das Öffnen ausdrücklich erlauben. Prüfen Sie zuerst die offizielle Veröffentlichungsquelle und die Prüfsumme. Deaktivieren Sie keine systemweiten Sicherheitsfunktionen.
 

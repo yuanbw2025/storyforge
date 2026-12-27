@@ -56,9 +56,9 @@ Le service de code source, le package portable et le service local du bureau int
 
 Voir les PR [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940) et [#956](https://github.com/yuanbw2025/storyforge/pull/956) pour l'implémentation et les corrections ultérieures de récupération.
 
-## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span><span id="version-stable-actuelle-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Version stable actuelle : v4.0.12 {#当前稳定版-v4-0-12}
+## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Télécharger la version stable {#当前稳定版-v4-0-12}
 
-Téléchargez la [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) et vérifiez-la à l’aide de `SHA256SUMS.txt`. Sous Arch x86_64, utilisez `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst` ; sous les autres distributions Linux, vous pouvez utiliser le ZIP portable. Avant la mise à niveau, enregistrez vos modifications et exportez une sauvegarde complète. Conservez le répertoire utilisateur lorsque vous remplacez l’application. Pour en savoir plus, consultez la page [Compatibilité des versions](/fr/updates/compatibility).
+Ouvrez la [dernière version stable](https://github.com/yuanbw2025/storyforge/releases/latest), choisissez le fichier adapté à votre appareil et vérifiez-le avec `SHA256SUMS.txt` sur la même page. Sous Arch x86_64, téléchargez le fichier se terminant par `-arch-x64.pkg.tar.zst`. Dans un terminal, saisissez `sudo pacman -U` suivi d’une espace et du chemin du fichier. Pour les autres distributions Linux, choisissez le ZIP portable.
 
 <details>
 <summary>Premières instructions d’installation (archives)</summary>
@@ -82,14 +82,14 @@ Choisissez un programme d’installation du client ou un ZIP portable sur la [pa
 
 ## <span id="windows-android-clients-in-development" class="project-doc-anchor" aria-hidden="true"></span>Clients pour Windows, macOS et Android {#开发中的-windows-android-客户端}
 
-La version [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) est officiellement disponible, avec des programmes d’installation pour ordinateur, un paquet pour Arch, un APK Android et des ZIP portables pour quatre plateformes. La publication sur iOS est reportée pour cette version. Avant la mise à niveau, enregistrez vos modifications et exportez une sauvegarde complète. Pour en savoir plus, consultez la page [Compatibilité des versions](/fr/updates/compatibility).
+Sur la [page de la dernière version](https://github.com/yuanbw2025/storyforge/releases/latest), repérez le programme d’installation grâce à la fin du nom de fichier indiquée ci-dessous. Avant la mise à niveau, enregistrez votre travail, exportez une sauvegarde complète et conservez votre dossier utilisateur. Consultez les [notes de compatibilité](/fr/updates/compatibility) par version.
 
-| Appareil | Fichier à télécharger | Installation |
+| Appareil | Fin du nom du fichier | Installation |
 |---|---|---|
-| Windows x64 | `StoryForge-4.0.12-windows-x64-setup.exe` | Lancez le programme d’installation |
-| Mac avec puce de série M | `StoryForge-4.0.12-macos-arm64.dmg` | Faites glisser StoryForge dans « Applications » |
-| Mac avec puce Intel | `StoryForge-4.0.12-macos-x64.dmg` | Faites glisser StoryForge dans « Applications » |
-| Android | `StoryForge-4.0.12-android.apk` | Autorisez l’installation d’applications depuis cette source de téléchargement, puis confirmez l’installation |
+| Windows x64 | `-windows-x64-setup.exe` | Lancez le programme d’installation |
+| Mac avec puce de série M | `-macos-arm64.dmg` | Faites glisser StoryForge dans « Applications » |
+| Mac avec puce Intel | `-macos-x64.dmg` | Faites glisser StoryForge dans « Applications » |
+| Android | `-android.apk` | Autorisez l’installation d’applications depuis cette source de téléchargement, puis confirmez l’installation |
 
 Le programme d’installation Windows n’a pas encore de certificat d’éditeur. La version macOS est signée localement et n’a pas encore été notariée par Apple. Le système peut vous demander d’autoriser explicitement son ouverture. Vérifiez d’abord la source de distribution officielle et la somme de contrôle. Ne désactivez pas les protections de sécurité à l’échelle du système.
 

@@ -902141,6 +902141,86 @@
       "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-27\n---\n# Einen Roman als Comic adaptieren",
       "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-27\n---\n# Adattare un romanzo a fumetti",
       "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-27\n---\n# Adaptar una novela a cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_e395ee4f9a40d93aae8875f8",
+      "## 下载稳定版 {{#当前稳定版-v4-0-12}}",
+      "## Download the stable release {{#当前稳定版-v4-0-12}}",
+      "## Télécharger la version stable {{#当前稳定版-v4-0-12}}",
+      "## Stabile Version herunterladen {{#当前稳定版-v4-0-12}}",
+      "## Scaricare la versione stabile {{#当前稳定版-v4-0-12}}",
+      "## Descargar la versión estable {{#当前稳定版-v4-0-12}}"
+    ],
+    [
+      "domain:project-source",
+      "/source_e194bda809a8c6af9fec2dae",
+      "打开[最新稳定版](https://github.com/yuanbw2025/storyforge/releases/latest)，在附件中选择对应设备的文件，用同一页的 `SHA256SUMS.txt` 核对。Arch x86_64 用户下载 `-arch-x64.pkg.tar.zst` 结尾的包，在终端输入 `sudo pacman -U`，空一格后填入文件路径。其他 Linux 用户可选便携 ZIP。",
+      "Open the [latest stable release](https://github.com/yuanbw2025/storyforge/releases/latest), choose the asset for your device and verify it against `SHA256SUMS.txt` on the same page. On Arch x86_64, download the file ending in `-arch-x64.pkg.tar.zst` and enter `sudo pacman -U` followed by a space and the file path in a terminal. Other Linux users can choose the portable ZIP.",
+      "Ouvrez la [dernière version stable](https://github.com/yuanbw2025/storyforge/releases/latest), choisissez le fichier adapté à votre appareil et vérifiez-le avec `SHA256SUMS.txt` sur la même page. Sous Arch x86_64, téléchargez le fichier se terminant par `-arch-x64.pkg.tar.zst`. Dans un terminal, saisissez `sudo pacman -U` suivi d’une espace et du chemin du fichier. Pour les autres distributions Linux, choisissez le ZIP portable.",
+      "Öffnen Sie die [neueste stabile Version](https://github.com/yuanbw2025/storyforge/releases/latest). Laden Sie die Datei für Ihr Gerät herunter und prüfen Sie sie mit `SHA256SUMS.txt` auf derselben Seite. Wählen Sie für Arch x86_64 die Datei mit der Endung `-arch-x64.pkg.tar.zst`. Geben Sie im Terminal `sudo pacman -U` gefolgt von einem Leerzeichen und dem Dateipfad ein. Für andere Linux-Distributionen gibt es das portable ZIP-Archiv.",
+      "Apri la [versione stabile più recente](https://github.com/yuanbw2025/storyforge/releases/latest), scegli il file per il tuo dispositivo e verificalo con `SHA256SUMS.txt` nella stessa pagina. Su Arch x86_64 scarica il file che termina con `-arch-x64.pkg.tar.zst`. Nel terminale digita `sudo pacman -U` seguito da uno spazio e dal percorso del file. Per le altre distribuzioni Linux puoi scegliere lo ZIP portatile.",
+      "Abre la [última versión estable](https://github.com/yuanbw2025/storyforge/releases/latest), elige el archivo para tu dispositivo y compruébalo con `SHA256SUMS.txt` en la misma página. En Arch x86_64, descarga el archivo que termina en `-arch-x64.pkg.tar.zst`. En el terminal, escribe `sudo pacman -U` seguido de un espacio y la ruta del archivo. Para otras distribuciones de Linux puedes elegir el ZIP portátil."
+    ],
+    [
+      "domain:project-source",
+      "/source_ea6ec18003465ae3ff8ee6f4",
+      "在[最新发行页](https://github.com/yuanbw2025/storyforge/releases/latest)按下表中的文件名结尾查找安装包。升级前先保存编辑、导出完整备份并保留用户目录。各版本的变化见[兼容说明](/updates/compatibility)。",
+      "On the [latest release page](https://github.com/yuanbw2025/storyforge/releases/latest), find the installer by the filename ending shown below. Before upgrading, save your work, export a full backup and keep your user directory. See [version compatibility](/updates/compatibility) for changes by release.",
+      "Sur la [page de la dernière version](https://github.com/yuanbw2025/storyforge/releases/latest), repérez le programme d’installation grâce à la fin du nom de fichier indiquée ci-dessous. Avant la mise à niveau, enregistrez votre travail, exportez une sauvegarde complète et conservez votre dossier utilisateur. Consultez les [notes de compatibilité](/updates/compatibility) par version.",
+      "Suchen Sie auf der [aktuellen Release-Seite](https://github.com/yuanbw2025/storyforge/releases/latest) das Installationspaket anhand des Dateinamensendes in der Tabelle. Speichern Sie vor dem Update Ihre Arbeit, exportieren Sie eine vollständige Sicherung und behalten Sie Ihr Benutzerverzeichnis. Änderungen nach Version finden Sie unter [Kompatibilität](/updates/compatibility).",
+      "Nella [pagina dell’ultima versione](https://github.com/yuanbw2025/storyforge/releases/latest), individua il pacchetto di installazione in base alla parte finale del nome del file riportata sotto. Prima di aggiornare, salva il lavoro, esporta un backup completo e conserva la cartella utente. Consulta le [note sulla compatibilità](/updates/compatibility) per le modifiche di ogni versione.",
+      "En la [página de la última versión](https://github.com/yuanbw2025/storyforge/releases/latest), busca el instalador por la terminación del nombre de archivo que aparece en la tabla. Antes de actualizar, guarda los cambios, exporta una copia de seguridad completa y conserva tu carpeta de usuario. Consulta la [compatibilidad entre versiones](/updates/compatibility) para conocer los cambios."
+    ],
+    [
+      "domain:project-source",
+      "/source_ea7a8817a6feeab88f14f2a2",
+      "| 设备 | 文件名结尾 | 安装方式 |\n|---|---|---|\n| Windows x64 | `-windows-x64-setup.exe` | 运行安装器 |\n| Mac，M 系列芯片 | `-macos-arm64.dmg` | 将 StoryForge 拖入“应用程序” |\n| Mac，Intel 芯片 | `-macos-x64.dmg` | 将 StoryForge 拖入“应用程序” |\n| Android | `-android.apk` | 允许该下载来源安装应用，再确认安装 |",
+      "| Device | Filename ends in | Installation |\n|---|---|---|\n| Windows x64 | `-windows-x64-setup.exe` | Run the installer |\n| Mac with an M-series chip | `-macos-arm64.dmg` | Drag StoryForge into Applications |\n| Mac with an Intel chip | `-macos-x64.dmg` | Drag StoryForge into Applications |\n| Android | `-android.apk` | Allow app installation from this download source, then confirm the installation |",
+      "| Appareil | Fin du nom du fichier | Installation |\n|---|---|---|\n| Windows x64 | `-windows-x64-setup.exe` | Lancez le programme d’installation |\n| Mac avec puce de série M | `-macos-arm64.dmg` | Faites glisser StoryForge dans « Applications » |\n| Mac avec puce Intel | `-macos-x64.dmg` | Faites glisser StoryForge dans « Applications » |\n| Android | `-android.apk` | Autorisez l’installation d’applications depuis cette source de téléchargement, puis confirmez l’installation |",
+      "| Gerät | Ende des Dateinamens | Installation |\n|---|---|---|\n| Windows x64 | `-windows-x64-setup.exe` | Installationsprogramm ausführen |\n| Mac mit Chip der M-Serie | `-macos-arm64.dmg` | StoryForge in den Ordner „Programme“ ziehen |\n| Mac mit Intel-Chip | `-macos-x64.dmg` | StoryForge in den Ordner „Programme“ ziehen |\n| Android | `-android.apk` | App-Installationen aus dieser Downloadquelle zulassen und anschließend die Installation bestätigen |",
+      "| Dispositivo | Parte finale del nome del file | Installazione |\n|---|---|---|\n| Windows x64 | `-windows-x64-setup.exe` | Esegui il programma di installazione |\n| Mac con chip della serie M | `-macos-arm64.dmg` | Trascina StoryForge in «Applicazioni» |\n| Mac con chip Intel | `-macos-x64.dmg` | Trascina StoryForge in «Applicazioni» |\n| Android | `-android.apk` | Consenti l’installazione di app da questa fonte di download, quindi conferma l’installazione |",
+      "| Dispositivo | Terminación del nombre de archivo | Instalación |\n|---|---|---|\n| Windows x64 | `-windows-x64-setup.exe` | Ejecuta el instalador |\n| Mac con chip de la serie M | `-macos-arm64.dmg` | Arrastra StoryForge a «Aplicaciones» |\n| Mac con chip Intel | `-macos-x64.dmg` | Arrastra StoryForge a «Aplicaciones» |\n| Android | `-android.apk` | Permite la instalación de aplicaciones desde esta fuente de descarga y, a continuación, confirma la instalación |"
+    ],
+    [
+      "domain:project-source",
+      "/source_701eca1a46376d49e57b3e00",
+      "## 2026-12-27 · 正式版 v4.0.13",
+      "## 2026-12-27 · Stable release v4.0.13",
+      "## 2026-12-27 · Version stable v4.0.13",
+      "## 2026-12-27 · Stabile Version v4.0.13",
+      "## 2026-12-27 · Versione stabile v4.0.13",
+      "## 2026-12-27 · Versión estable v4.0.13"
+    ],
+    [
+      "domain:project-source",
+      "/source_a024aab112c95a972a2577bd",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) 于 2026-12-27 13:11 UTC 发布，对应提交 [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4)。提供 Windows x64、两种 Mac、Arch x86_64 和 Android 安装包，以及四种便携 ZIP。下载其他版本时，请使用该版本页面上的 `SHA256SUMS.txt`。",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) was released on 2026-12-27 at 13:11 UTC from commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). It includes installers for Windows x64, both Mac architectures, Arch x86_64 and Android, plus four portable ZIPs. For other releases, use `SHA256SUMS.txt` from the corresponding release page.",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) a été publiée le 27 décembre 2026 à 13:11 UTC à partir du commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). Elle comprend des paquets pour Windows x64, les deux architectures Mac, Arch x86_64 et Android, ainsi que quatre ZIP portables. Pour une autre version, utilisez le fichier `SHA256SUMS.txt` de la page correspondante.",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) wurde am 27.12.2026 um 13:11 UTC aus Commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4) veröffentlicht. Es gibt Installationspakete für Windows x64, beide Mac-Architekturen, Arch x86_64 und Android sowie vier portable ZIP-Archive. Verwenden Sie für andere Versionen die Datei `SHA256SUMS.txt` der jeweiligen Release-Seite.",
+      "La versione [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) è stata pubblicata il 27 dicembre 2026 alle 13:11 UTC dal commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). Include pacchetti per Windows x64, entrambe le architetture Mac, Arch x86_64 e Android, più quattro ZIP portatili. Per altre versioni usa `SHA256SUMS.txt` dalla pagina della versione scelta.",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) se publicó el 27 de diciembre de 2026 a las 13:11 UTC a partir del commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). Incluye paquetes para Windows x64, ambas arquitecturas de Mac, Arch x86_64 y Android, además de cuatro ZIP portátiles. Para otras versiones, usa el archivo `SHA256SUMS.txt` de la página correspondiente."
+    ],
+    [
+      "domain:project-source",
+      "/source_8cdf2d34eeaca71688786916",
+      "此版使用数据库 v22、完整备份格式 v20。升级前在原环境[导出完整备份](/guides/backup-restore)，保留原件。不要用旧版程序直接打开升级后的数据库。下方记录按各自日期说明当时的发行状态。",
+      "This release uses database v22 and full backup format v20. [Export a full backup](/guides/backup-restore) in your original environment before upgrading and keep the original copy. Do not open an upgraded database with older software. Entries below describe the release status on their respective dates.",
+      "Cette version utilise la base de données v22 et le format de sauvegarde complète v20. Avant la mise à niveau, [exportez une sauvegarde complète](/guides/backup-restore) dans l’environnement d’origine et conservez l’original. N’ouvrez pas la base mise à niveau avec un ancien logiciel. Les entrées suivantes décrivent la situation à la date indiquée.",
+      "Diese Version verwendet Datenbank v22 und das Format v20 für vollständige Sicherungen. [Exportieren Sie vor dem Update eine vollständige Sicherung](/guides/backup-restore) in der bisherigen Umgebung und behalten Sie das Original. Öffnen Sie die aktualisierte Datenbank nicht mit einer älteren Version. Die folgenden Einträge beschreiben den Stand zum jeweiligen Datum.",
+      "Questa versione usa il database v22 e il formato v20 per i backup completi. Prima di aggiornare, [esporta un backup completo](/guides/backup-restore) nell’ambiente originale e conservane l’originale. Non aprire il database aggiornato con una versione precedente. Le voci seguenti descrivono la situazione alle rispettive date.",
+      "Esta versión usa la base de datos v22 y el formato v20 de copia de seguridad completa. Antes de actualizar, [exporta una copia de seguridad completa](/guides/backup-restore) en el entorno de origen y conserva el original. No abras la base de datos actualizada con una versión anterior. Las entradas siguientes reflejan la situación en cada fecha."
+    ],
+    [
+      "domain:project-source",
+      "/source_0066d9d955d2af32ba3356f5",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) 已修正长篇批量生成卷级大纲时，旧版在发送前误判输入过长的问题（#936）。[升级](/getting-started/install)后点击“重新读取”，核对资料再确认生成。模型服务自身的上下文上限仍然适用。详见[版本兼容](/updates/compatibility)。",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) fixes an incorrect input length check that could block batch generation of volume outlines for long novels before sending the request (#936). After [upgrading](/getting-started/install), reload the source material and review it before confirming generation. The model provider’s context limit still applies. See [version compatibility](/updates/compatibility).",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corrige une erreur d’estimation de la longueur des données qui pouvait bloquer la génération par lots des plans de tomes d’un roman avant l’envoi (#936). Après la [mise à niveau](/getting-started/install), rechargez les sources et vérifiez-les avant de confirmer. La limite de contexte du fournisseur reste applicable. Voir les [notes de compatibilité](/updates/compatibility).",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) korrigiert eine fehlerhafte Längenprüfung, die das gemeinsame Erstellen von Bandgliederungen für lange Romane vor dem Senden blockieren konnte (#936). Laden Sie nach dem [Update](/getting-started/install) das Quellmaterial erneut und prüfen Sie es vor der Bestätigung. Das Kontextlimit des Modellanbieters gilt weiterhin. Siehe [Kompatibilität](/updates/compatibility).",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corregge una stima errata della lunghezza dei dati che poteva bloccare la generazione in serie delle scalette dei volumi di un romanzo prima dell’invio (#936). Dopo [l’aggiornamento](/getting-started/install), ricarica e verifica il materiale prima di confermare. Rimane valido il limite di contesto del fornitore del modello. Vedi le [note sulla compatibilità](/updates/compatibility).",
+      "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corrige un cálculo erróneo de la longitud de la entrada que podía bloquear la generación por lotes de esquemas de volúmenes de una novela larga antes del envío (#936). Tras [actualizar](/getting-started/install), vuelve a cargar y revisa el material antes de confirmar. Se sigue aplicando el límite de contexto del proveedor. Consulta la [compatibilidad entre versiones](/updates/compatibility)."
     ]
   ]
 }

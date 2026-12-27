@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2026-12-27-·-stabile-version-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Stabile Version v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
+
+[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) korrigiert eine fehlerhafte Längenprüfung, die das gemeinsame Erstellen von Bandgliederungen für lange Romane vor dem Senden blockieren konnte (#936). Laden Sie nach dem [Update](/de/getting-started/install) das Quellmaterial erneut und prüfen Sie es vor der Bestätigung. Das Kontextlimit des Modellanbieters gilt weiterhin. Siehe [Kompatibilität](/de/updates/compatibility).
+
 ## <span id="_2026-12-27-·-absatzkorrekturen-comic-formulare-und-lokale-berechtigungen" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Absatzkorrekturen, Comic-Formulare und lokale Berechtigungen {#_2026-12-27-·-逐段修订、漫画表单与本地授权}
 
 - Bei der [Arbeit mit Knoten](/de/features/nodes) bleibt das Prüffenster geöffnet, wenn der gespeicherte Graph unverändert eingelesen wird. Wähle Absätze aus, prüfe die Vorschau und kontrolliere nach der Übernahme das Kapitel (#1241).

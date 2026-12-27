@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versions-mises-a-niveau-et-compatibilite-des-donnees" class="project-doc-anchor" aria-hidden="true"></span>Versions, mises à niveau et compatibilité des données {#版本、升级与数据兼容}
 
+## <span id="_2026-12-27-·-version-stable-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Version stable v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
+
+[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) a été publiée le 27 décembre 2026 à 13:11 UTC à partir du commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). Elle comprend des paquets pour Windows x64, les deux architectures Mac, Arch x86_64 et Android, ainsi que quatre ZIP portables. Pour une autre version, utilisez le fichier `SHA256SUMS.txt` de la page correspondante.
+
+Cette version utilise la base de données v22 et le format de sauvegarde complète v20. Avant la mise à niveau, [exportez une sauvegarde complète](/fr/guides/backup-restore) dans l’environnement d’origine et conservez l’original. N’ouvrez pas la base mise à niveau avec un ancien logiciel. Les entrées suivantes décrivent la situation à la date indiquée.
+
 ## <span id="_2026-12-23-·-versions-du-code-et-des-telechargements" class="project-doc-anchor" aria-hidden="true"></span>2026-12-23 · Versions du code et des téléchargements {#_2026-12-23-·-源码与下载包的版本号}
 
 Sur main à `9d273db2`, la version du paquet est `4.0.13`, encore en préparation. La dernière version stable publique est [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) (`b1fec661`). Indiquez la version installée ou le commit source pour tout problème de proxy ou de démarrage. Main conserve la base v22 et la sauvegarde complète v20. Avant la mise à niveau, enregistrez votre œuvre et [exportez une sauvegarde complète](/fr/guides/backup-restore) dans l’environnement initial.

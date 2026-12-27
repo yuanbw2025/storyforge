@@ -55,9 +55,9 @@
 
 实现及后续恢复修正见 [#939](https://github.com/yuanbw2025/storyforge/pull/939)、[#940](https://github.com/yuanbw2025/storyforge/pull/940)、[#956](https://github.com/yuanbw2025/storyforge/pull/956)。
 
-## 当前稳定版：v4.0.12
+## 下载稳定版 {#当前稳定版-v4-0-12}
 
-下载 [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) 并核对 `SHA256SUMS.txt`。Arch x86_64 使用 `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`；其他 Linux 可使用便携 ZIP。升级前保存编辑、导出完整备份，替换程序时保留用户目录。详见[版本兼容](/updates/compatibility)。
+打开[最新稳定版](https://github.com/yuanbw2025/storyforge/releases/latest)，在附件中选择对应设备的文件，用同一页的 `SHA256SUMS.txt` 核对。Arch x86_64 用户下载 `-arch-x64.pkg.tar.zst` 结尾的包，在终端输入 `sudo pacman -U`，空一格后填入文件路径。其他 Linux 用户可选便携 ZIP。
 
 <details>
 <summary>早期安装说明（历史）</summary>
@@ -81,14 +81,14 @@ Arch Linux x86_64 桌面 `.pkg.tar.zst` 与 pacman 安装、更新验证已进�
 
 ## Windows / macOS / Android 客户端 {#开发中的-windows-android-客户端}
 
-[v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) 已正式发布，提供桌面安装器、Arch 桌面包、Android APK 与四平台便携 ZIP。iOS 本次暂缓。升级前请保存编辑并导出完整备份，详见[版本兼容](/updates/compatibility)。
+在[最新发行页](https://github.com/yuanbw2025/storyforge/releases/latest)按下表中的文件名结尾查找安装包。升级前先保存编辑、导出完整备份并保留用户目录。各版本的变化见[兼容说明](/updates/compatibility)。
 
-| 设备 | 下载文件 | 安装方式 |
+| 设备 | 文件名结尾 | 安装方式 |
 |---|---|---|
-| Windows x64 | `StoryForge-4.0.12-windows-x64-setup.exe` | 运行安装器 |
-| Mac，M 系列芯片 | `StoryForge-4.0.12-macos-arm64.dmg` | 将 StoryForge 拖入“应用程序” |
-| Mac，Intel 芯片 | `StoryForge-4.0.12-macos-x64.dmg` | 将 StoryForge 拖入“应用程序” |
-| Android | `StoryForge-4.0.12-android.apk` | 允许该下载来源安装应用，再确认安装 |
+| Windows x64 | `-windows-x64-setup.exe` | 运行安装器 |
+| Mac，M 系列芯片 | `-macos-arm64.dmg` | 将 StoryForge 拖入“应用程序” |
+| Mac，Intel 芯片 | `-macos-x64.dmg` | 将 StoryForge 拖入“应用程序” |
+| Android | `-android.apk` | 允许该下载来源安装应用，再确认安装 |
 
 Windows 安装器尚无发布者证书；macOS 使用本地签名，尚未通过 Apple 公证。系统可能要求明确允许打开。请先核对官方发行来源及校验值，不要关闭系统整体安全防护。
 

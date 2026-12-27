@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-cambios" class="project-doc-anchor" aria-hidden="true"></span>Registro de cambios {#更新日志}
 
+## <span id="_2026-12-27-·-version-estable-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Versión estable v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
+
+[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corrige un cálculo erróneo de la longitud de la entrada que podía bloquear la generación por lotes de esquemas de volúmenes de una novela larga antes del envío (#936). Tras [actualizar](/es/getting-started/install), vuelve a cargar y revisa el material antes de confirmar. Se sigue aplicando el límite de contexto del proveedor. Consulta la [compatibilidad entre versiones](/es/updates/compatibility).
+
 ## <span id="_2026-12-27-·-revision-por-parrafos-formularios-de-comic-y-permisos-locales" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Revisión por párrafos, formularios de cómic y permisos locales {#_2026-12-27-·-逐段修订、漫画表单与本地授权}
 
 - En la [creación con nodos](/es/features/nodes), el panel de revisión sigue abierto si el grafo guardado se lee sin cambios. Selecciona párrafos, consulta la vista previa y revisa el capítulo tras aceptar los cambios (#1241).

@@ -56,9 +56,9 @@ Il servizio del codice sorgente, il pacchetto portatile e il servizio locale des
 
 Vedi le PR [#939](https://github.com/yuanbw2025/storyforge/pull/939), [#940](https://github.com/yuanbw2025/storyforge/pull/940) e [#956](https://github.com/yuanbw2025/storyforge/pull/956) per l'implementazione e le successive correzioni di ripristino.
 
-## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span><span id="versione-stabile-attuale-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Versione stabile attuale: v4.0.12 {#当前稳定版-v4-0-12}
+## <span id="current-stable-version-v4-0-12" class="project-doc-anchor" aria-hidden="true"></span>Scaricare la versione stabile {#当前稳定版-v4-0-12}
 
-Scarica la [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) e verificala con `SHA256SUMS.txt`. Su Arch x86_64 usa `sudo pacman -U StoryForge-4.0.12-arch-x64.pkg.tar.zst`; sulle altre distribuzioni Linux puoi usare lo ZIP portatile. Prima di aggiornare, salva le modifiche ed esporta un backup completo. Conserva la directory utente quando sostituisci l’applicazione. Per i dettagli, consulta la pagina [Compatibilità tra versioni](/it/updates/compatibility).
+Apri la [versione stabile più recente](https://github.com/yuanbw2025/storyforge/releases/latest), scegli il file per il tuo dispositivo e verificalo con `SHA256SUMS.txt` nella stessa pagina. Su Arch x86_64 scarica il file che termina con `-arch-x64.pkg.tar.zst`. Nel terminale digita `sudo pacman -U` seguito da uno spazio e dal percorso del file. Per le altre distribuzioni Linux puoi scegliere lo ZIP portatile.
 
 <details>
 <summary>Prime istruzioni di installazione (archivio)</summary>
@@ -82,14 +82,14 @@ Dalla [pagina di download dell’ultima versione](https://github.com/yuanbw2025/
 
 ## <span id="windows-android-clients-in-development" class="project-doc-anchor" aria-hidden="true"></span>Client per Windows, macOS e Android {#开发中的-windows-android-客户端}
 
-La versione [v4.0.12](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12) è stata rilasciata ufficialmente e include programmi di installazione per desktop, un pacchetto desktop per Arch, un APK per Android e ZIP portatili per quattro piattaforme. Il rilascio per iOS è rimandato per questa versione. Prima di aggiornare, salva le modifiche ed esporta un backup completo. Per i dettagli, consulta [Compatibilità delle versioni](/it/updates/compatibility).
+Nella [pagina dell’ultima versione](https://github.com/yuanbw2025/storyforge/releases/latest), individua il pacchetto di installazione in base alla parte finale del nome del file riportata sotto. Prima di aggiornare, salva il lavoro, esporta un backup completo e conserva la cartella utente. Consulta le [note sulla compatibilità](/it/updates/compatibility) per le modifiche di ogni versione.
 
-| Dispositivo | File da scaricare | Installazione |
+| Dispositivo | Parte finale del nome del file | Installazione |
 |---|---|---|
-| Windows x64 | `StoryForge-4.0.12-windows-x64-setup.exe` | Esegui il programma di installazione |
-| Mac con chip della serie M | `StoryForge-4.0.12-macos-arm64.dmg` | Trascina StoryForge in «Applicazioni» |
-| Mac con chip Intel | `StoryForge-4.0.12-macos-x64.dmg` | Trascina StoryForge in «Applicazioni» |
-| Android | `StoryForge-4.0.12-android.apk` | Consenti l’installazione di app da questa fonte di download, quindi conferma l’installazione |
+| Windows x64 | `-windows-x64-setup.exe` | Esegui il programma di installazione |
+| Mac con chip della serie M | `-macos-arm64.dmg` | Trascina StoryForge in «Applicazioni» |
+| Mac con chip Intel | `-macos-x64.dmg` | Trascina StoryForge in «Applicazioni» |
+| Android | `-android.apk` | Consenti l’installazione di app da questa fonte di download, quindi conferma l’installazione |
 
 Il programma di installazione per Windows non dispone ancora di un certificato dell’editore. La versione per macOS è firmata localmente e non è ancora stata autenticata da Apple. Il sistema potrebbe chiederti di autorizzarne esplicitamente l’apertura. Verifica prima la fonte ufficiale di distribuzione e la somma di controllo. Non disattivare le protezioni di sicurezza a livello di sistema.
 
