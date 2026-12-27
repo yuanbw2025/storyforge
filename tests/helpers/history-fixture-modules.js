@@ -13,14 +13,14 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const interception = /** @type {Event & { request: Request, respondWith(result: Promise<Response>): void }} */ (event)
   const request = interception.request
-  const url = new URL(request.url)
+  const url = new self.URL(request.url)
   if (request.method !== 'GET' || request.destination !== 'script' || url.origin !== self.location.origin ||
       !url.pathname.startsWith('/storyforge/src/') || url.pathname.includes('/i18n/') ||
       !/\.[tj]sx?$/.test(url.pathname)) return
   interception.respondWith((async () => {
     const cached = modules.get(url.href)
     if (cached) return cached.clone()
-    const response = await fetch(request, { redirect: 'error' })
+    const response = await self.fetch(request, { redirect: 'error' })
     if (response.ok && response.headers.get('content-type')?.includes('javascript')) modules.set(url.href, response.clone())
     return response
   })())
