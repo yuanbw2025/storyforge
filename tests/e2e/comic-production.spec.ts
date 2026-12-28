@@ -258,3 +258,38 @@ test('漫画 AI 候选保留作者编辑与排除选择，刷新后明确采纳'
  await expect(page.getByLabel('第2项 原作事实',{exact:true})).toHaveCount(0)
  expect(calls).toBe(1)
 })
+
+test('漫画图片模型随官方入口更新，保留作者修改且不自动发图', async ({ page }) => {
+  const sent: string[] = []
+  await page.route('https://api.openai.com/**', route => route.abort())
+  await page.route('**/images/generations', route => {
+    sent.push(route.request().method())
+    return route.abort()
+  })
+  await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'e2e'))
+  await gotoWithBrowserFixtureAIConfigV1(page, './comic/library?create=1')
+  await page.getByLabel('漫画名称', { exact: true }).fill('图片模型回归')
+  await page.getByLabel('来源方式', { exact: true }).selectOption('import')
+  await page.getByLabel('导入原作内容').fill('雨后的车站，旅客提着一盏灯。')
+  await page.getByRole('button', { name: '冻结来源并创建漫画', exact: true }).click()
+  await expect(page).toHaveURL(/comic\/source\?work=\d+/)
+  const work = new URL(page.url()).searchParams.get('work')
+  await gotoWithBrowserFixtureAIConfigV1(page, './comic/media?work=' + work)
+  const model = page.getByRole('textbox', { name: '图片模型', exact: true })
+  const setEndpoint = (baseUrl: string) => page.evaluate(async url => {
+    const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>
+    const { useAIConfigStore } = await load<typeof import('../../src/stores/ai-config')>('/storyforge/src/stores/ai-config.ts')
+    useAIConfigStore.getState().setConfig({ provider: 'openai', baseUrl: url, model: 'text-only', apiKey: '' })
+  }, baseUrl)
+  await setEndpoint('https://comic-test.invalid/v1')
+  await expect(model).toHaveValue('gpt-image-1')
+  await setEndpoint('https://api.openai.com/v1')
+  await expect(model).toHaveValue('gpt-image-2.6-flare')
+  await model.fill('author-model')
+  await setEndpoint('https://comic-test.invalid/v1')
+  await expect(model).toHaveValue('author-model')
+  await model.clear()
+  await setEndpoint('https://api.openai.com/v1')
+  await expect(model).toHaveValue('')
+  expect(sent).toEqual([])
+})

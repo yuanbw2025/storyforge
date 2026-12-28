@@ -35,6 +35,7 @@ import {
   compileComicPanelImagePromptV2,
   compileComicSubjectReferencePromptV2,
   generateComicPanelCandidatesV1,
+  previewComicImageGenerationV1,
   readComicAssetDataUrlV1,
   removeComicMediaAssetV1,
   selectComicMediaAssetV1,
@@ -197,6 +198,41 @@ describe('COMIC-1/2 · complete comic production workflow', () => {
     expect(prop).toContain('in-use scale view')
     expect(prop).toContain('克制的黑色电影漫画')
     expect(prop).toContain('No text, no labels, no letters')
+  })
+
+  it('official image preview, panel and subject requests bind the same model and only persist candidates', async () => {
+    const item = await fixture()
+    const { panels: [panel] } = await createComicPage(item.scope, pageDraft(item.unit.id!))
+    const subject = await saveComicVisualSubject({ scope: item.scope, draft: {
+      stableKey: 'lamp', kind: 'prop', characterId: null, locationRefKey: null, label: 'Lamp',
+      design: { ...EMPTY_DESIGN, description: 'Desk lamp' }, sourceUnitIds: [item.unit.id!], status: 'reviewed',
+    } })
+    const aiConfig = { provider: 'openai' as const, baseUrl: 'https://api.openai.com/v1', apiKey: 'fixture', model: 'text-only', temperature: .7, maxTokens: 1000 }
+    const common = { scope: item.scope, aiConfig, count: 2 as const, rights: rights('provider-generated') }
+    const input = { ...common, panelId: panel.id!, expectedPanelRevision: panel.revision }
+    const picture = { b64_json: base64(pngBytes()) }
+    const send = vi.fn(async (_url: string, _options: RequestInit) => new Response(JSON.stringify({ data: [picture, picture] }), {
+      headers: { 'x-request-id': 'image-request' },
+    }))
+    vi.stubGlobal('fetch', send)
+    const preview = await previewComicImageGenerationV1(input)
+    expect(send).not.toHaveBeenCalled()
+    const first = await generateComicPanelCandidatesV1(input)
+    const reference = await generateComicSubjectCandidatesV1({ ...common, subjectId: subject.id!, expectedSubjectRevision: subject.revision })
+    expect(first.requestHash).toBe(preview.requestHash)
+    expect(await generateComicPanelCandidatesV1({ ...input, imageModel: 'gpt-image-2.6-flare' })).toMatchObject({ reused: true, requestHash: first.requestHash })
+    expect(send).toHaveBeenCalledTimes(2)
+    for (const [url, options] of send.mock.calls) {
+      expect(url).toBe('https://api.openai.com/v1/images/generations')
+      const body = JSON.parse(String(options.body))
+      expect(body).toMatchObject({ model: 'gpt-image-2.6-flare', n: 2, output_format: 'png' })
+      expect(body).not.toHaveProperty('response_format')
+    }
+    for (const asset of [...first.assets, ...reference.assets]) {
+      expect((await db.comicMediaAssets.get(asset.id!))?.providerReceipt).toMatchObject({ model: 'gpt-image-2.6-flare', requestId: 'image-request' })
+    }
+    expect((await db.comicPanels.get(panel.id!))?.selectedMediaAssetKey).toBeFalsy()
+    expect((await db.comicVisualSubjects.get(subject.id!))?.selectedMediaAssetKey).toBeFalsy()
   })
 
   it('provider 失败/低尺寸响应零落库；成功请求幂等、选片与回收闭合', async () => {

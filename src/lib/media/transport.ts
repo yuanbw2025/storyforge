@@ -40,7 +40,13 @@ export async function requestOpenAICompatibleImagesV1(input: {
   const response = await fetch(`${input.binding.baseUrl}/images/generations`, {
     method: 'POST', signal: input.signal,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.binding.apiKey}` },
-    body: JSON.stringify({ model: input.binding.model, prompt: input.prompt, n: input.count, size: `${input.width}x${input.height}`, response_format: 'b64_json' }),
+    body: JSON.stringify({
+      model: input.binding.model, prompt: input.prompt, n: input.count, size: `${input.width}x${input.height}`,
+      // GPT Image returns base64 by default and rejects the legacy response_format field.
+      ...(input.binding.generationOutputFormat
+        ? { output_format: input.binding.generationOutputFormat }
+        : { response_format: 'b64_json' }),
+    }),
   })
   if (!response.ok) throw ((sfErrorP03) => new SfProjectCopyError("/source_28f5e3a1ad341b1217af7836", `[media] 图片 provider 调用失败：HTTP ${sfErrorP03}`, {p0: sfErrorP03}))(`${(response.status)}`)
   const json = await response.json() as { id?: string; data?: Array<{ b64_json?: string; url?: string }> }
