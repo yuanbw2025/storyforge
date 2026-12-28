@@ -1,6 +1,7 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AIConfig, MediaProviderReceiptV1 } from '../types'
 import { hashCanonicalValue } from '../agent/run/hash'
+import { targetsOfficialProvider } from '../ai/provider-model-lifecycle'
 import { normalizeOpenAIBaseUrl } from '../ai/openai-endpoint'
 
 export interface ImageProviderCapabilityV1 {
@@ -22,6 +23,7 @@ export interface ImageGenerationBindingV1 {
   baseUrl: string
   apiKey: string
   model: string
+  generationOutputFormat?: 'png'
 }
 
 export interface AgnesReferenceImageBindingV1 extends Omit<ImageGenerationBindingV1, 'provider'> {
@@ -56,10 +58,22 @@ export function resolveOpenAICompatibleImageSizeV1(width: number, height: number
   return { width: 1024, height: 1024 }
 }
 
-export function imageBindingFromAIConfigV1(config: AIConfig, imageModel = 'gpt-image-1'): ImageGenerationBindingV1 {
+function usesOpenAIImages(config: AIConfig): boolean {
+  return config.provider === 'openai' && targetsOfficialProvider(config)
+}
+
+export function defaultComicImageModelV1(config: AIConfig): string {
+  return usesOpenAIImages(config) ? 'gpt-image-2.6-flare' : 'gpt-image-1'
+}
+
+export function imageBindingFromAIConfigV1(config: AIConfig, imageModel = defaultComicImageModelV1(config)): ImageGenerationBindingV1 {
   if (!['openai', 'custom'].includes(config.provider)) throw new SfProjectCopyError("/source_a611c8d6ba06c1410c77208d", '[media] 当前 AI provider 未登记图片生成能力；可改用上传图片')
   if (!config.baseUrl.trim() || !imageModel.trim() || !config.apiKey.trim()) throw new SfProjectCopyError("/source_66896c2f2731d2a31612d4f3", '[media] 图片 provider 的地址、模型或 API Key 未配置')
-  return { provider: 'openai-compatible', baseUrl: config.baseUrl.replace(/\/+$/, ''), apiKey: config.apiKey, model: imageModel.trim() }
+  const model = imageModel.trim()
+  return {
+    provider: 'openai-compatible', baseUrl: config.baseUrl.replace(/\/+$/, ''), apiKey: config.apiKey, model,
+    ...(usesOpenAIImages(config) && model.startsWith('gpt-image-') ? { generationOutputFormat: 'png' } : {}),
+  }
 }
 
 export async function createMediaProviderReceiptV1(input: { binding: ImageGenerationBindingV1; requestId: string | null }): Promise<MediaProviderReceiptV1> {

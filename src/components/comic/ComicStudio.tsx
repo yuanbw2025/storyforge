@@ -79,6 +79,7 @@ import {
 } from "../../lib/comic/renderers";
 import { comicDraftExportFilenameV1, prepareComicDraftVisualBookV1 } from "../../lib/comic/draft-export";
 import { isAIConfigReady } from "../../lib/ai/config-readiness"
+import { defaultComicImageModelV1 } from "../../lib/media/capability";
 import { useAIConfigStore } from "../../stores/ai-config";
 import { useDialog } from "../shared/Dialog";
 import ComicPanelInspector from "./ComicPanelInspector";
@@ -160,7 +161,6 @@ export default function ComicStudio({ scope, page }: Props) {
   const [redistribution, setRedistribution] =
     useState<MediaRightsV1["redistribution"]>("unknown");
   const [allowLimitedConsistency, setAllowLimitedConsistency] = useState(false);
-  const [imageModel, setImageModel] = useState("gpt-image-1");
   const [busy, setBusy] = useState(false);
   const [failure, setError] = useState<unknown>('');
   const error = comicFailureTextV1(getLang(), failure)
@@ -169,6 +169,7 @@ export default function ComicStudio({ scope, page }: Props) {
   const [dragPanelId, setDragPanelId] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const aiConfig = useAIConfigStore((state) => state.config);
+  const [imageModel, setImageModel] = useEditableDefault(defaultComicImageModelV1(aiConfig));
   const dialog = useDialog();
 
   const reload = useCallback(async () => {
