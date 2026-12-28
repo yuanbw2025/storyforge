@@ -125,15 +125,18 @@ function updateSelectedFeedback(id: string, change: (row: FeedbackRecord) => Fee
   })
 }
 
-export async function readFeedbackProgress(id: string, options?: FeedbackFollowupOptions) {
-  await updateSelectedFeedback(id, row => ({ ...row, readRevision: Math.max(row.readRevision, row.progress?.revision ?? 0), nextCheckAt: 0 }), options)
-  if (options) return refreshFeedbackEntry(id, { signal: options.signal, assertAuthorized: options.assertAuthorized })
-  await refreshFeedbacks(true)
+export async function readFeedbackProgress(id: string, options?: FeedbackFollowupOptions & { displayedRevision?: number }) {
+  options?.assertAuthorized?.()
+  // A different window may receive a later revision while we wait for the metadata lock.
+  const visible = options?.displayedRevision ?? feedbackSnapshot().entries.find(row => row.id === id)?.progress?.revision ?? 0
+  await updateSelectedFeedback(id, row => ({
+    ...row, readRevision: Math.max(row.readRevision, Math.min(visible, row.progress?.revision ?? 0)), nextCheckAt: 0,
+  }), options)
+  return refreshFeedbackEntry(id, { signal: options?.signal, assertAuthorized: options?.assertAuthorized })
 }
 export async function stopFeedbackFollowup(id: string, options?: FeedbackFollowupOptions) {
   await updateSelectedFeedback(id, row => ({ ...row, state: 'revoking', failures: 0, nextCheckAt: 0 }), options)
-  if (options) return refreshFeedbackEntry(id, { signal: options.signal, assertAuthorized: options.assertAuthorized })
-  await refreshFeedbacks(true)
+  return refreshFeedbackEntry(id, { signal: options?.signal, assertAuthorized: options?.assertAuthorized })
 }
 export async function removeExpiredFeedback(id: string, options?: FeedbackFollowupOptions) {
   await updateSelectedFeedback(id, row => row.state === 'unavailable' ? null : row, options)

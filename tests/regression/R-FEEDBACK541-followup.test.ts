@@ -81,7 +81,8 @@ it('acknowledges exactly what was read and keeps a newer concurrently published 
 it('retains withdrawal offline and an old in-flight progress response cannot undo withdrawal', async () => {
   const a = report(); await rememberFeedback(a.id, a.followup!.token, a.title); await acknowledgeFeedback(a.id)
   let resolve!: (value: Response) => void
-  vi.spyOn(globalThis, 'fetch').mockImplementationOnce(() => new Promise<Response>(done => { resolve = done }))
+  vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('offline'))
+    .mockImplementationOnce(() => new Promise<Response>(done => { resolve = done }))
   const checking = refreshFeedbacks(true)
   await vi.waitFor(() => expect(resolve).toBeTypeOf('function'))
   const stopping = stopFeedbackFollowup(a.id)
@@ -154,4 +155,48 @@ it('persists notice dismissal separately from reading and keeps subsequent revis
   expect(JSON.parse(localStorage.getItem(FEEDBACK_FOLLOWUP_KEY)!).entries[0].notifiedRevision).toBe(2)
   await changeFeedback(rows => rows.map(row => ({ ...row, progress: progress(3) })))
   expect(feedbackSnapshot().entries[0]!.progress!.revision).toBeGreaterThan(feedbackSnapshot().entries[0]!.notifiedRevision)
+})
+
+it('sends only the selected read receipt beyond the first six rows without retrying paused entries', async () => {
+  const rows = Array.from({ length: 7 }, report)
+  for (const row of rows) await rememberFeedback(row.id, row.followup!.token, row.title)
+  const selected = rows[6]!
+  await changeFeedback(entries => entries.map(row => ({
+    ...row, state: 'active', progress: progress(), failures: row.id === selected.id ? 0 : 5,
+  })))
+  const sent: string[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+    sent.push(JSON.parse(String(init?.body)).id)
+    return Response.json({ progress: progress() })
+  })
+  await readFeedbackProgress(selected.id)
+  expect(sent).toEqual([selected.id])
+  expect(feedbackSnapshot().entries.slice(0, 6).every(row => row.failures === 5)).toBe(true)
+})
+
+it('marks only the progress visible at click time when another window publishes a newer local version first', async () => {
+  const a = report()
+  await rememberFeedback(a.id, a.followup!.token, a.title)
+  await changeFeedback(rows => rows.map(row => ({ ...row, state: 'active', progress: progress(1) })))
+  const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ progress: progress(2) }))
+  // A second window has queued the new version under the metadata lock.
+  const incoming = changeFeedback(rows => rows.map(row => ({ ...row, progress: progress(2) })))
+  const read = readFeedbackProgress(a.id)
+  await Promise.all([incoming, read])
+  expect(feedbackSnapshot().entries[0]).toMatchObject({ readRevision: 1, progress: { revision: 2 } })
+  expect(JSON.parse(String(fetcher.mock.calls[0]![1]?.body)).acknowledgment.readRevision).toBe(1)
+})
+
+it('withdraws only the selected feedback without polling unrelated entries', async () => {
+  const a = report(), b = report()
+  for (const row of [a, b]) await rememberFeedback(row.id, row.followup!.token, row.title)
+  const sent: string[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+    const body = JSON.parse(String(init?.body))
+    sent.push(body.id)
+    return Response.json(body.revoke ? { revoked: true } : { progress: progress() })
+  })
+  await stopFeedbackFollowup(b.id)
+  expect(sent).toEqual([b.id])
+  expect(feedbackSnapshot().entries).toEqual([expect.objectContaining({ id: a.id, state: 'pending' })])
 })

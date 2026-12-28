@@ -68,7 +68,7 @@ export default function FeedbackInbox({ monitor = false }: { monitor?: boolean }
           {row.progress.release && <a className="ml-3 underline" href={row.progress.release.url} target="_blank" rel="noopener noreferrer">{text('release', { tag: row.progress.release.tag })}</a>}</>}
         {row.failures >= 5 && <p role="status">{text('checksPaused')}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
-          {row.progress && row.state === 'active' && row.progress.revision > row.readRevision && <button type="button" className={button} disabled={busy} onClick={() => void act(() => readFeedbackProgress(row.id))}>{text('markRead')}</button>}
+          {row.progress && row.state === 'active' && row.progress.revision > row.readRevision && <button type="button" className={button} disabled={busy} onClick={() => void act(() => readFeedbackProgress(row.id, { displayedRevision: row.progress?.revision }))}>{text('markRead')}</button>}
           {row.state === 'unavailable' ? <button type="button" className={button} disabled={busy} onClick={() => void act(() => removeExpiredFeedback(row.id))}>{text('clearRecord')}</button>
             : <button type="button" className={button} disabled={busy || row.state === 'revoking'} onClick={() => void act(() => stopFeedbackFollowup(row.id))}>{text('stopFollowup')}</button>}
         </div>

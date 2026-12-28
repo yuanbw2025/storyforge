@@ -54,3 +54,36 @@ test('an open feedback inbox reflects offline state and receives a due update af
   expect(calls.some(call => call.revoke)).toBe(true)
   expect(unexpected).toEqual([])
 })
+
+test('reading the seventh item sends its own acknowledgment and keeps the incoming revision unread', async ({ page }) => {
+  const now = Date.now()
+  const selected = 'd2026112-7270-4000-8000-000000000007'
+  const calls: { id: string; read: number }[] = []
+  const progress = {
+    revision: 1, stage: 'investigating', message: '隔离验收排查中',
+    issueUrl: 'https://github.com/yuanbw2025/storyforge/issues/1261', updatedAt: now, expiresAt: now + 86400_000,
+  }
+  await page.route('https://storyforge-lab.com/v1/client-support/**', async route => {
+    if (!route.request().url().endsWith('/feedback-followup')) return route.fulfill({ json: {} })
+    const body = route.request().postDataJSON()
+    calls.push({ id: body.id, read: body.acknowledgment.readRevision })
+    return route.fulfill({ json: { progress: { ...progress, revision: 2, message: '隔离验收新进展' } } })
+  })
+  await page.addInitScript(({ now, progress, selected }) => {
+    localStorage.setItem('storyforge_guide_completed', 'feedback-inbox-isolated')
+    const entries = Array.from({ length: 7 }, (_, i) => ({
+      id: selected.slice(0, -1) + (i + 1), token: String(i + 1).repeat(64), title: '隔离反馈' + (i + 1),
+      state: 'active', createdAt: now, failures: i === 6 ? 0 : 5, nextCheckAt: now + 600_000,
+      readRevision: i === 6 ? 0 : 1, notifiedRevision: 0, progress,
+    }))
+    localStorage.setItem('storyforge_feedback_followup_v1', JSON.stringify({ version: 1, entries }))
+  }, { now, progress, selected })
+  await page.goto('home/settings')
+  await page.getByRole('button', { name: '查看我的反馈', exact: true }).click()
+  const inbox = page.getByRole('dialog', { name: '我的反馈', exact: true })
+  const read = inbox.getByRole('button', { name: '标为已读', exact: true })
+  await read.click()
+  await expect(inbox.getByText('隔离验收新进展', { exact: true })).toBeVisible()
+  await expect(read).toBeEnabled()
+  expect(calls).toEqual([{ id: selected, read: 1 }])
+})
