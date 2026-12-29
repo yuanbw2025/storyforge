@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import { reuseFrozenModules } from './helpers/frozen-modules'
 
 /** Real browser origins and backup lifecycle; private context, no model transport.
@@ -8,7 +8,7 @@ import { reuseFrozenModules } from './helpers/frozen-modules'
 for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
   for (const optIn of [false, true]) {
     test(`${targetKind} catalog boundaries preserve imported historical work across production reloads (opt-in ${optIn})`, async ({ page, baseURL }) => {
-      await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'sfqa004-isolated'))
+      await page.context().addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'sfqa004-isolated'))
       const localOrigin = new URL(baseURL!).origin
       let modelRequests = 0
       // Chromium resolves *.localhost on loopback. This secure, separate origin
@@ -17,7 +17,7 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
       destination.hostname = 'sfqa004.localhost'
       const productionOrigin = destination.origin
       expect(productionOrigin).not.toBe(localOrigin)
-      await page.route('**/*', async route => {
+      const guard = async (route: Route) => {
         const url = new URL(route.request().url())
         if (/\/chat\/completions|\/requests(?:\/|$)/.test(url.pathname)) {
           modelRequests += 1
@@ -25,14 +25,17 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
         }
         if (url.origin === localOrigin || url.origin === productionOrigin) return route.continue()
         return route.abort()
-      })
-      const nav = () => page.getByRole('navigation', { name: '产品导航', exact: true })
-      await page.goto('./')
-      await reuseFrozenModules(page)
-      await nav().waitFor({ state: 'visible', timeout: 20_000 })
-      await expect(nav().getByRole('link', { name: '角色聊天', exact: true })).toBeVisible()
-      await expect(nav().getByRole('link', { name: '社区', exact: true })).toHaveCount(0)
-      const historical = await page.evaluate(async () => {
+      }
+      const nav = (tab: Page = page) => tab.getByRole('navigation', { name: '产品导航', exact: true })
+      // Start the destination only after the first cold module load. The local
+      // app unregisters workers on reload, so only the destination reuses them.
+      const source = await page.context().newPage()
+      await Promise.all([source.route('**/*', guard), page.route('**/*', guard)])
+      await source.goto('./')
+      await nav(source).waitFor({ state: 'visible', timeout: 20_000 })
+      await expect(nav(source).getByRole('link', { name: '角色聊天', exact: true })).toBeVisible()
+      await expect(nav(source).getByRole('link', { name: '社区', exact: true })).toHaveCount(0)
+      const historical = await source.evaluate(async () => {
         const load = new Function('path', 'return import(path)') as (path: string) => Promise<unknown>
         const drafts = await load('/storyforge/src/lib/character-interaction/draft-service.ts') as typeof import('../../src/lib/character-interaction/draft-service')
         const { exportProjectJSON } = await load('/storyforge/src/lib/export/json-export.ts') as typeof import('../../src/lib/export/json-export')
@@ -49,12 +52,14 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
         for (const [kind, owner] of companions) others.push({ kind, backup: JSON.stringify(await exportProjectJSON(owner.scope.projectId)) })
         return { backup: JSON.stringify(await exportProjectJSON(created.scope.projectId)), settingsJson: (await drafts.readChatDraftV1(created.scope)).settingsJson, others }
       })
-      await page.evaluate(() => localStorage.setItem('storyforge:experimental-products', 'enabled'))
-      await page.reload()
-      await nav().waitFor({ state: 'visible', timeout: 20_000 })
-      await expect(nav().getByRole('link', { name: '社区', exact: true })).toBeVisible()
+      await source.evaluate(() => localStorage.setItem('storyforge:experimental-products', 'enabled'))
+      // These reads are on separate origins. Import only after the source
+      // has passed both navigation checks and closed its workspace.
+      await Promise.all([source.reload(), page.goto(`${productionOrigin}/storyforge/`)])
+      await nav(source).waitFor({ state: 'visible', timeout: 20_000 })
+      await expect(nav(source).getByRole('link', { name: '社区', exact: true })).toBeVisible()
+      await source.close()
 
-      await page.goto(`${productionOrigin}/storyforge/`)
       await nav().waitFor({ state: 'visible', timeout: 20_000 })
       expect(await page.evaluate(() => ({ origin: location.origin, secure: isSecureContext })))
         .toEqual({ origin: productionOrigin, secure: true })
@@ -136,8 +141,10 @@ for (const targetKind of ['chat', 'avg', 'town', 'ttrpg'] as const) {
       await settings.click()
       await expect(page).toHaveURL(/\/home\/settings/)
       await page.getByRole('heading', { name: 'AI 模型配置', exact: true }).waitFor({ state: 'visible', timeout: 20_000 })
-      await page.goto(`${productionOrigin}/storyforge/`)
+      await nav().getByRole('link', { name: '首页', exact: true }).click()
+      await expect(page).toHaveURL(`${productionOrigin}/storyforge/`)
       await nav().waitFor({ state: 'visible', timeout: 20_000 })
+      await expect(page.getByTestId('home-page').locator('.home-hero')).toBeVisible()
       expect(modelRequests).toBe(0)
       await test.info().attach('isolated-catalog-origins', { contentType: 'application/json', body: JSON.stringify({
         targetKind, localOrigin, productionOrigin, modelRequests,
