@@ -44,6 +44,7 @@ it('checks a candidate before loading the entire automatic backup history and le
     expect(await read()).toMatchObject({ lastSuccessAt: 20, snapshotId: ids[19], state: 'unverified' })
   } finally { db.snapshots.hook('reading').unsubscribe(trace) }
   expect(firstCheck).toBe(1)
+  expect(fetched).toBe(1)
   expect(decoded).toBe(1)
   expect(useBackupStore.getState().snapshots).toEqual([])
   expect(await db.snapshots.toArray()).toEqual(records.map((row, index) => ({ ...row, id: ids[index] })))
@@ -57,4 +58,21 @@ it('uses timestamp and then id, ignoring later manual, invalid and differently o
   ], { allKeys: true })
   expect(await read()).toMatchObject({ lastSuccessAt: 40, snapshotId: ids[1], state: 'unverified' })
   expect(await db.snapshots.count()).toBe(6)
+})
+
+it('hydrates only current project automatic candidates and stops on the newest valid one', async () => {
+  const { snapshot, read } = await fixture()
+  const other = await seedCurrentWorkspace('Other')
+  const ids = await db.snapshots.bulkAdd([
+    snapshot(10), snapshot(40), snapshot(60, '{'), snapshot(42, JSON.stringify({ project: { workspaceUid: 'stale' } })),
+    snapshot(80, '{}', 'manual'), { ...snapshot(90), projectId: other.project.id! }, snapshot(20),
+  ], { allKeys: true })
+  const seen: Array<number | undefined> = []
+  const observe = (row: Snapshot) => { seen.push(row.id); return row }
+  db.snapshots.hook('reading', observe)
+  try {
+    expect(await read()).toMatchObject({ lastSuccessAt: 40, snapshotId: ids[1], state: 'unverified' })
+  } finally { db.snapshots.hook('reading').unsubscribe(observe) }
+  expect(seen).toEqual([ids[2], ids[3], ids[1]])
+  expect(await db.snapshots.count()).toBe(7)
 })

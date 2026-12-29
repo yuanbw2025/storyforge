@@ -298,13 +298,23 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
   },
 }))
 
-// The export panel needs two fields. Each full snapshot can contain an entire project.
-// Visit higher ids first so equal timestamps retain the previous newest-id tie break.
+// Intersect key-only indexes in one read transaction. Loading even a single
+// snapshot value can materialize the full workspace, so fetch only candidates.
 async function latestAutoBackup(owner: BackupOwner) {
-  let latest: Pick<Snapshot, 'id' | 'createdAt'> | undefined
-  await db.snapshots.where('projectId').equals(owner.projectId).reverse().each(row => {
-    if (row.type !== 'auto' || (latest && row.createdAt <= latest.createdAt)) return
-    if (snapshotMatchesOwner(row, owner)) latest = { id: row.id, createdAt: row.createdAt }
+  return db.transaction('r', db.snapshots, async () => {
+    const project = new Set(await db.snapshots.where('projectId').equals(owner.projectId).primaryKeys())
+    if (!project.size) return
+    const automatic = new Set((await db.snapshots.where('type').equals('auto').primaryKeys()).filter(id => project.has(id)))
+    if (!automatic.size) return
+
+    // Equal timestamps are ordered by primary key, newest id first in reverse.
+    const ids = await db.snapshots.orderBy('createdAt').reverse().primaryKeys()
+    for (const id of ids) {
+      if (!automatic.has(id)) continue
+      const row = await db.snapshots.get(id)
+      if (row?.projectId === owner.projectId && row.type === 'auto' && snapshotMatchesOwner(row, owner)) {
+        return { id: row.id, createdAt: row.createdAt }
+      }
+    }
   })
-  return latest
 }
