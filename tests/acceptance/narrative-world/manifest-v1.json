@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-inputs-1278-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-v1.json",
+        "sha256": "d326338c01103dd8f1b63ff5eb71dfce572b170179658239318475937f6b1db2",
+        "note": "Preserve the first v4.0.14 candidate measurement. Re-evaluate after the registered reader and localization evidence updates in the release integration (#1278)."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261226-issue1249-authorized-plans-v1.json",
         "sha256": "c0fa883af39b421d0daeed073c74034da844446c2f5cc7402d12147c38de6e5a",
