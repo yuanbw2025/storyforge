@@ -3155,8 +3155,10 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
       let fullHtml = html
       let fullText = normalizeProseForEditorV1(text)
       if (aiAction === 'continue') {
-        if (proseSession) {
-          // CM 的外部采纳在 CAS 写库后由回执同步 effect 刷新，不提前改动作者草稿。
+        if (proseSession || androidNovel) {
+          // On Android, inserting into the live rich editor would also queue
+          // an autosave before the durable run has checked the source revision.
+          // Compose the payload offline and apply only the committed result.
           fullHtml = beforeHtml + html
           fullText = htmlToPlainText(fullHtml)
         } else {
@@ -3181,12 +3183,13 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
           wordCount: fullWordCount,
         })
         proseSnapshotRef.current = verification.snapshot
+        if (androidNovel) setProseGenerationError('')
         await refreshChapter(acceptedChapterId)
         setProseCandidate(null)
         proseCandidateRef.current = null
         ai.reset()
-        if (aiAction === 'generate' && !proseSession) {
-          editorRef.current!.setContent(fullHtml)
+        if (!proseSession && (aiAction === 'generate' || androidNovel)) {
+          editorRef.current?.setContent(fullHtml)
         }
         setContent(fullHtml)
         setPlainText(fullText)
@@ -3205,6 +3208,10 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
           setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_180f6f12'))
         })
       } catch (error) {
+        if (androidNovel) {
+          setProseGenerationError({ cause: error })
+          return
+        }
         if (aiAction === 'continue' && !proseSession) {
           editorRef.current!.setContent(beforeHtml)
           setContent(beforeHtml)
@@ -3265,6 +3272,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
     ai.reset()
   }
 
+  useShowManuscriptResult(Boolean(androidNovel && proseGenerationFailure))
   useShowManuscriptResult(Boolean(pendingGeneration || proseGenerationError || ai.output || ai.isStreaming || ai.error ||
     showOutlinePreview || showSettingsLookup || showReviewPanel || showNotePanel || compareSourceHtml != null))
 
@@ -3717,7 +3725,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
           && <button type="button" className="mt-2 text-accent" onClick={() => { void endStoredProseTask() }}>{editorUiTextV1(getLang(), 'ChapterEditor_dd4e36c2')}</button>}
       </div>}
       {proseGenerationError && (
-        <div className="mb-3 rounded-lg border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
+        <div role={androidNovel ? 'alert' : undefined} className="mb-3 rounded-lg border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
           {previewText('candidateUnfinished', { detail: proseGenerationError })}
         </div>
       )}
