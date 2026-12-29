@@ -1,6 +1,16 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-di-sviluppo-in-attesa-di-merge-e-verifica-dei-branch" class="project-doc-anchor" aria-hidden="true"></span>Registro di sviluppo in attesa di merge e verifica dei branch {#待合并开发记录与分支核对}
 
+## <span id="_29-dicembre-08-43-utc-·-revisione-del-libro-copie-del-mondo-e-gioco-delegato" class="project-doc-anchor" aria-hidden="true"></span>29 dicembre, 08:43 UTC · Revisione del libro, copie del mondo e gioco delegato {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
+
+Le modifiche seguenti non erano ancora integrate nel ramo principale al commit `605ae4a1`.
+
+- **Analisi del libro, solo in locale**. Entrambi i rami puntano allo stesso commit non inviato, `d7eed397`, conteggiato una volta sola. La revisione distingue le corrispondenze nello stesso punto del testo da quelle dell’intero evento. Se due persone compiono azioni diverse in una frase, ritrovare la frase non basta per identificare l’evento. I conteggi omettono i nomi e il testo originale.
+- **Copie del mondo, commit locali non inviati**. Le modifiche al motore del mondo citate in precedenza sono registrate fino a `34c01b75`. Riguardano la riapertura di una copia specifica, il confronto di ambientazione e testo con l’originale e il dettaglio delle risorse archiviate per categoria, con elementi copiati, candidati, conflitti e omissioni.
+- **Gioco di ruolo, modifiche inviate in attesa di integrazione**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) riutilizza gli stessi dati per verificare le condizioni delle azioni durante una singola lettura. Un test verifica che la preautorizzazione dell’azione delegata appartenga alla delega iniziale. Altre modifiche ai comandi di esecuzione e alla verifica delle entità sono ancora senza commit e da esaminare.
+
+Nell’area di lavoro della chat con i personaggi ci sono anche modifiche senza commit alla raccolta, ai pacchetti di esperienze e ai personaggi privati. I passaggi esatti sono da verificare.
+
 ## <span id="_29-dicembre-·-ripresa-dell-analisi-del-libro-schermi-android-piccoli-e-mappe-del-mondo" class="project-doc-anchor" aria-hidden="true"></span>29 dicembre · Ripresa dell’analisi del libro, schermi Android piccoli e mappe del mondo {#_12月29日-·-整书解析续跑、安卓小屏与世界地图}
 
 Questi commit locali non erano ancora stati inviati al repository remoto né integrati nel ramo principale a `c7821648`.
