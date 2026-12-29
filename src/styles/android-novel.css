@@ -572,6 +572,22 @@ body:has(.an-manuscript) [data-client-notice] { display: none; }
   :root [data-novel-module]:not(:has(.an-manuscript)) button:is(.text-xs,.text-sm) { font-size: 13px; }
   [data-novel-module]:not(:has(.an-manuscript)) button:has(> svg:only-child) { min-width: 42px; }
   [data-novel-module] :is(.sf-step-panel,.lf-world-panel) { min-width: 0; }
+  /* The longform settings tab mounts the desktop usage ledger. Keep its
+     controls out of the table's horizontal scrolling area. */
+  :root [data-novel-module="usage-stats"] .max-w-5xl { padding: 8px 0; }
+  [data-novel-module="usage-stats"] .max-w-5xl > .flex:first-child,
+  [data-novel-module="usage-stats"] .max-w-5xl > .flex:first-child > .ml-auto {
+    flex-wrap: wrap; gap: 8px;
+  }
+  [data-novel-module="usage-stats"] .max-w-5xl > .flex:first-child > .ml-auto {
+    flex: 1 0 100%; margin: 0;
+  }
+  [data-novel-module="usage-stats"] .ml-auto > :is(button,label) { min-height: 42px; white-space: nowrap; }
+  :root [data-novel-module="usage-stats"] .grid-cols-3 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  [data-novel-module="usage-stats"] .grid-cols-3 > div:last-child { grid-column: 1 / -1; }
+  [data-novel-module="usage-stats"] .tabular-nums { overflow-wrap: anywhere; }
+  [data-novel-module="usage-stats"] .max-w-5xl > div:has(>table) { overflow-x: auto; }
+  [data-novel-module="usage-stats"] table:has(tbody td:not([colspan])) { min-width: 620px; }
   :root [data-novel-module="global-replace"] label:has(input:is([type=radio],[type=checkbox])) {
     min-height: 42px; padding-inline: 8px; font-size: 13px;
   }
