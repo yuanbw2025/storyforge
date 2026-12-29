@@ -103777,7 +103777,7 @@
     },
     {
       "file": "src/main.tsx",
-      "contentHash": "c9371515850283af41d522af70b32f8e9b34e712b8e076711ad7471c14e7a030",
+      "contentHash": "2accfbbd22401111e68f3f4a24e2d93e9346f07e77cf172ea1777ec4786933e1",
       "literalHash": "333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954",
       "count": 1,
       "category": "machine-contract",
@@ -103786,6 +103786,10 @@
         {
           "path": "tests/fixtures/i18n/ui-identity-20261221.json",
           "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        },
+        {
+          "path": "tests/fixtures/i18n/feedback-1269-bootstrap-review.json",
+          "sha256": "16339e7d09a2568d08547f489ce10bd6ff52f710d7e41253eb076c27af9277fd"
         }
       ]
     },

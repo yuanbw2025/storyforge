@@ -55,6 +55,45 @@ test('an open feedback inbox reflects offline state and receives a due update af
   expect(unexpected).toEqual([])
 })
 
+test('an open feedback inbox survives a failed background module and can still receive progress', async ({ page }) => {
+  const now = Date.now()
+  const progress = {
+    revision: 1, stage: 'investigating', message: '正在核查加载问题',
+    issueUrl: 'https://github.com/yuanbw2025/storyforge/issues/1269', updatedAt: now, expiresAt: now + 86400_000,
+  }
+  await page.addInitScript(({ now, progress }) => {
+    localStorage.setItem('storyforge_guide_completed', 'feedback-inbox-isolated')
+    localStorage.setItem('storyforge_feedback_followup_v1', JSON.stringify({ version: 1, entries: [{
+      id: 'd2026112-7270-4000-8000-000000001269', token: '1'.repeat(64), title: '隔离反馈模块加载',
+      createdAt: now, state: 'active', readRevision: 0, notifiedRevision: 0, failures: 0, nextCheckAt: now + 600_000, progress,
+    }] }))
+  }, { now, progress })
+  await page.route('https://storyforge-lab.com/v1/client-support/**', route => {
+    if (!route.request().url().endsWith('/feedback-followup')) return route.fulfill({ json: {} })
+    return route.fulfill({ json: { progress: { ...progress, revision: 2, stage: 'merged', message: '已修复，等待发行验证' } } })
+  })
+  // Fail the lazy import only after the notification has opened the inbox.
+  let disconnect!: () => void
+  const pending = new Promise<void>(resolve => { disconnect = resolve })
+  await page.route(url => /\/AutoBackupStatusNotice(?:\.tsx|-[\w-]+\.js)$/.test(url.pathname), async route => {
+    await pending
+    await route.abort('internetdisconnected')
+  })
+  const inbox = page.getByRole('dialog', { name: '我的反馈', exact: true })
+  try {
+    await page.goto('home/settings', { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: '查看我的反馈', exact: true }).click()
+    await expect(inbox.getByText('排查中', { exact: true })).toBeVisible()
+  } finally {
+    disconnect()
+  }
+  await expect(page.locator('[data-diagnostic-action="retry"]')).toBeVisible()
+  await expect(inbox).toBeVisible()
+  await inbox.getByRole('button', { name: '检查进展', exact: true }).click()
+  await expect(inbox.getByText('已合并，待发行', { exact: true })).toBeVisible()
+  await expect(inbox.getByRole('button', { name: '标为已读', exact: true })).toBeEnabled()
+})
+
 test('reading the seventh item sends its own acknowledgment and keeps the incoming revision unread', async ({ page }) => {
   const now = Date.now()
   const selected = 'd2026112-7270-4000-8000-000000000007'
