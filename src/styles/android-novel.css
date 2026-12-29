@@ -18,20 +18,20 @@ body:has([data-android-novel]) [data-client-notice] {
 body:has([data-android-novel]) [data-client-notice] button { flex: none; min-height: 38px; }
 body:has([data-client-notice]) [data-android-novel] { --an-notice: 40px; }
 body:has([data-android-novel] :is(input, textarea, [contenteditable]):focus) [data-client-notice],
-body:has(.an-manuscript:not([data-panel="navigation"])) [data-client-notice] { display: none; }
+body:has(.an-manuscript) [data-client-notice] { display: none; }
 :root .longform-app[data-android-novel]:has(:is(input, textarea, [contenteditable]):focus) { --an-notice: 0px; }
-:root .longform-app[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) {
+:root .longform-app[data-android-novel]:has(.an-manuscript) {
   --an-notice: 0px;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 }
-[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) > :is(.lf-top, .lf-sidebar),
-[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) > .lf-main > .lf-heading,
-[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) .lf-body > .lf-steps,
-[data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) :is([data-novel-work-header], .short-studio-top),
+[data-android-novel]:has(.an-manuscript) > :is(.lf-top, .lf-sidebar),
+[data-android-novel]:has(.an-manuscript) > .lf-main > .lf-heading,
+[data-android-novel]:has(.an-manuscript) .lf-body > .lf-steps,
+[data-android-novel]:has(.an-manuscript) :is([data-novel-work-header], .short-studio-top),
 [data-android-novel] .short-embedded:has(.an-manuscript) > header { display: none; }
-:root [data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) > .lf-main { border-radius: 0; }
-:root [data-android-novel]:has(.an-manuscript:not([data-panel="navigation"])) > .lf-main > .lf-body {
+:root [data-android-novel]:has(.an-manuscript) > .lf-main { border-radius: 0; }
+:root [data-android-novel]:has(.an-manuscript) > .lf-main > .lf-body {
   padding: 0;
   gap: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -253,3 +253,196 @@ body:has(.an-manuscript:not([data-panel="navigation"])) [data-client-notice] { d
 }
 .an-manuscript { position: relative; }
 .an-manuscript:not([data-panel="write"]) .an-save-error { display: none; }
+
+/* A single route strip replaces the product and step rails inside a novel.
+   The same navigation works at split-screen widths and with TalkBack. */
+:root .longform-app[data-android-novel]:has(.an-workstrip) {
+  grid-template-rows: minmax(0,1fr);
+  grid-template-columns: minmax(0,1fr);
+}
+:root [data-android-novel]:has(.an-workstrip) > :is(.lf-top, .lf-sidebar),
+:root [data-android-novel] .lf-main:has(> .an-workstrip) > .lf-heading,
+:root [data-android-novel] .lf-main:has(.an-manuscript) > .an-workstrip { display: none; }
+:root [data-android-novel]:has(.an-workstrip) > .lf-main { border-radius: 0; }
+:root [data-android-novel]:has(.an-workstrip) > .lf-main > .lf-with-steps { grid-template-rows: minmax(0,1fr); }
+.an-workstrip {
+  display: flex;
+  gap: 8px;
+  padding: 4px 10px 4px 6px;
+  align-items: center;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+.an-workstrip > div { flex: 1; min-width: 0; }
+.an-workstrip strong, .an-workstrip small, .an-bar .an-title small {
+  display: block;
+  line-height: 1.38;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.an-workstrip strong { font-size: 16px; font-weight: 600; }
+.an-workstrip small, .an-bar .an-title small { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+.an-workstrip button, .an-navigation button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  min-height: 46px;
+  border-radius: 10px;
+  padding: 6px 12px;
+  gap: 6px;
+  font-size: 14px;
+}
+.an-workstrip .an-go-write { color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.an-navigation {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(348px,90vw);
+  max-height: 100%;
+  height: var(--an-height, 100dvh);
+  margin: 0;
+  padding: 0 14px 24px;
+  border: 0;
+  box-shadow: 8px 0 45px rgb(0 0 0 / .16);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+.an-navigation::backdrop { background: rgb(0 0 0 / .5); }
+.an-navigation > header {
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  gap: 6px;
+  padding: 6px 0 6px 11px;
+  border-bottom: 1px solid var(--border);
+}
+.an-navigation > header strong { font-family: var(--font-serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; }
+.an-navigation nav > button, .an-navigation details button { display: flex; width: 100%; justify-content: flex-start; text-align: start; font-size: 15px; }
+.an-navigation button:hover, .an-navigation button:active { background: var(--bg-hover); }
+.an-navigation nav > h3 { font: 500 12px/1.5 var(--font-sans); padding: 16px 12px 5px; color: var(--text-muted); }
+.an-navigation summary { font-size: 15px; padding: 13px 12px; min-height: 48px; }
+.an-navigation details > button { padding-left: 34px; font-size: 14px; color: var(--text-secondary); }
+.an-navigation .an-destinations { display: flex; gap: 8px; margin-top: 12px; }
+.an-navigation .an-destinations button { flex: 1; background: var(--bg-elevated); border: 1px solid var(--border); }
+.an-navigation .an-destinations svg { flex: none; }
+.an-navigation .lf-modes { display: flex; flex-wrap: wrap; gap: 2px; margin: 6px 0; }
+.an-navigation nav .lf-modes > button { font-size: 13px; justify-content: center; padding: 6px; flex: 1; width: auto; }
+.an-navigation button[aria-current] { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); font-weight: 600; }
+.an-bar { container-type: inline-size; }
+@container (max-width: 790px) {
+  .an-history .an-resume span { display: none; }
+}
+@container (max-width: 560px) {
+  .an-status .an-words { display: none; }
+  :root [data-android-novel] .an-bar .an-save span { display: none; }
+}
+.an-history { display: flex; align-items: center; }
+.an-history:empty { display: none; }
+.an-history button:disabled { opacity: .35; }
+:root [data-android-novel] .an-history button.an-resume { color: var(--accent); }
+:root [data-android-novel] .an-bar .an-title { text-align: start; }
+:root [data-android-novel] .an-bar .an-title > span { min-width: 0; }
+:root [data-android-novel] .an-directory .an-search { margin: 6px 12px; font-size: 15px; padding: 7px 12px; flex: none; }
+.an-missing { height: 100%; display: flex; flex-direction: column; }
+.an-missing > p { padding: 12px; color: var(--text-secondary); }
+.an-missing .an-directory { flex: 1; max-height: none; }
+:root [data-android-novel] .an-drawer .flex.flex-wrap.border-t { padding: 8px 0; }
+:root [data-android-novel] .an-drawer .flex.flex-wrap.border-t > button { flex: 1 0 auto; justify-content: center; }
+:root [data-android-novel] .an-drawer .short-chapter-run > footer { margin-top: 8px; }
+:root [data-android-novel] .an-drawer .short-chapter-run { padding: 10px; }
+:root [data-android-novel] .an-drawer .short-chapter-run header { margin-bottom: 4px; }
+:root [data-android-novel] .an-drawer summary { line-height: 1.6; padding-block: 10px; }
+@media(max-width: 900px) {
+  :root [data-android-novel]:has(.an-workstrip) > .lf-main > .lf-with-steps { grid-template-columns: minmax(0,1fr); }
+  :root [data-android-novel]:has(.an-workstrip) .lf-body > .lf-steps { display: none; }
+  .an-history .an-resume span { display: none; }
+}
+@media(max-width: 640px) {
+  :root [data-android-novel] .an-history button.an-redo:disabled,
+  :root [data-android-novel] .an-history:has(.an-resume) button.an-redo,
+  :root [data-android-novel] .an-history button.an-undo:disabled,
+  :root [data-android-novel] .an-history:has(.an-resume) button.an-undo { display: none; }
+  :root [data-android-novel] .an-bar button { padding: 0 4px; min-width: 44px; }
+  :root [data-android-novel] .an-bar .an-title { min-width: 0; }
+  :root [data-android-novel] .an-bar .an-title > svg { width: 14px; }
+  :root [data-android-novel] .an-directory { height: 64%; max-height: 64%; }
+  :root [data-android-novel] .short-studio .short-stage-main .short-fields label { min-width: 0; }
+  :root [data-android-novel] .short-studio .short-fields { grid-template-columns: minmax(0,1fr); }
+  :root [data-android-novel] .short-progress small { display: none; }
+  :root [data-android-novel] .short-studio .short-json-editor header { flex-wrap: wrap; }
+  :root [data-android-novel] .short-studio .short-stage-main .short-fields :is(textarea,input,select) { font-size: 16px; }
+  :root [data-android-novel] .short-studio .short-stage-main > .short-json-editor button { min-height: 44px; }
+}
+@media(max-width: 389px) {
+  :root [data-android-novel] .an-history:has(.an-undo:enabled) button.an-redo { display: none; }
+}
+@media(max-width: 400px) {
+  :root [data-android-novel] .an-bar .an-save span { display: none; }
+}
+@media(max-height: 390px) {
+  :root [data-android-novel] .lf-main:has(.lf-content :is(input,textarea):focus) .an-workstrip { display: none; }
+  .an-bar .an-title small { display: none; }
+  :root [data-android-novel] .an-directory, :root [data-android-novel] .an-drawer { height: auto; max-height: calc(100% - 52px); }
+  :root [data-android-novel] .an-directory { height: calc(100% - 52px); }
+}
+
+.an-length summary { font-size: 14px; padding: 10px; color: var(--text-secondary); border-bottom: 1px solid var(--border); }
+:root [data-android-novel] .an-drawer .an-length + div { margin-top: 0; border-top: 0; }
+:root [data-android-novel] .an-drawer [aria-labelledby="chapter-generation-prompt-title"] {
+  max-height: calc(var(--an-height, 100dvh) - 28px);
+  padding: 15px;
+  overscroll-behavior: contain;
+}
+
+.an-shelfbar { display: none; }
+@media (max-width: 900px) {
+  :root .longform-app[data-android-novel]:has(.an-shelfbar) {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr);
+  }
+  :root [data-android-novel]:has(.an-shelfbar) > :is(.lf-top, .lf-sidebar),
+  :root [data-android-novel] .lf-main:has(> .an-shelfbar) > .lf-heading { display: none; }
+  :root [data-android-novel]:has(.an-shelfbar) > .lf-main { border-radius: 0; }
+  .an-shelfbar, .an-shelfbar > nav { display: flex; align-items: center; }
+  .an-shelfbar {
+    justify-content: space-between;
+    padding: 3px 6px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+  .an-shelfbar > nav { min-width: 0; }
+  .an-shelfbar a, .an-shelfbar > button {
+    min-height: 48px; min-width: 48px;
+    padding: 0 12px; color: var(--text-secondary);
+    display: flex; align-items: center; font-size: 15px;
+  }
+  .an-shelfbar a[aria-current] { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); border-radius: 10px; }
+  .an-shelfbar .an-navigation a { padding-left: 28px; }
+}
+:root [data-android-novel] :is(.lf-library-grid, .short-between, .lf-library-create-actions, .lf-library-toolbar) .lf-action {
+  min-height: 46px; font-size: 14px; padding-inline: 14px;
+}
+:root [data-android-novel] .lf-library-grid:has(.an-more) article {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 15px;
+}
+:root [data-android-novel] article:has(.an-more) > :is(h3, p) {
+  grid-column: 1/-1; margin-block: 0; overflow-wrap: anywhere;
+}
+.an-more { min-width: 0; }
+.an-more summary {
+  list-style: none; min-height: 46px; display: flex; align-items: center; justify-content: flex-end;
+  gap: 6px; font-size: 14px; color: var(--text-secondary); padding-inline: 8px;
+}
+:root [data-android-novel] article:has(.an-more[open]) > .lf-action { grid-row: 4; grid-column: 1; z-index: 1; align-self: start; }
+.an-more[open] { grid-row: 4; grid-column: 1/-1; }
+:root [data-android-novel] .an-more .short-row-actions { border-top: 1px solid var(--border); gap: 6px; flex-wrap: wrap; }
+:root [data-android-novel] .an-more .short-row-actions button { min-height: 48px; padding-inline: 8px; font-size: 14px; }
+:root [data-android-novel] .an-more .short-row-actions button:last-child { color: var(--error); margin-inline-start: auto; }

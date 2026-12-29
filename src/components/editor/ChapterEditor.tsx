@@ -1,4 +1,4 @@
-import { ChapterSlot, CompactSave, useShowManuscriptResult } from './AndroidManuscript'
+import { ChapterLengthOptions, ChapterSlot, CompactSave, useShowManuscriptResult } from './AndroidManuscript'
 import { presentProseLengthMessageV1 } from '../../lib/prose/length-observation'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { shortNovelDefaultTitleV1 } from '../../lib/short-novel/defaults'
@@ -3349,7 +3349,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         )}
       </ChapterSlot>
       <ChapterSlot place="ai">
-        {compareSourceHtml == null && currentChapter?.id && <div className="rounded-lg border border-border bg-bg-surface p-3">
+        {compareSourceHtml == null && currentChapter?.id && <ChapterLengthOptions automatic={authorLength.mode === 'automatic' && !autoReviseLength}>
+          <div className="rounded-lg border border-border bg-bg-surface p-3">
           <AuthorLengthControl value={authorLength} onChange={setAuthorLength} disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)}
             basis={activeLengthPlan?.basis ?? 'final-text'} plan={activeLengthPlan} chapterCounting />
           <p className="mt-1 text-xs text-text-muted">{editorUiTextV1(lang, 'editorLengthAdoptionNotice')}</p>
@@ -3358,7 +3359,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
               disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)} />
             {editorUiTextV1(lang, 'editorAllowLengthRevision', { p0: PROSE_MAX_EXTRA_CALLS_V2 })}
           </label>
-        </div>}
+          </div>
+        </ChapterLengthOptions>}
         {/* AI 工具栏 */}
         {compareSourceHtml == null && (
           <ChapterEditorToolbar

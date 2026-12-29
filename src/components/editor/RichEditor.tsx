@@ -1,4 +1,4 @@
-import { ChapterSlot } from './AndroidManuscript'
+import { ChapterSlot, AndroidHistory, androidBuild } from './AndroidManuscript'
 
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 
@@ -602,6 +602,8 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       >
         <EditorContent editor={editor} />
       </div>
+      {/* EditorContent mounts the editable DOM before Android can bind its scroll container. */}
+      {androidBuild && className.includes('sf-manuscript-editor') && <AndroidHistory editor={editor} />}
       <RichEditorEntityOverlays
         menu={entityMenu}
         candidates={entityCandidates}

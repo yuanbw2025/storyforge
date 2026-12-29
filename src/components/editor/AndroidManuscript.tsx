@@ -1,13 +1,19 @@
+import { displayAuthorLength } from '../../i18n/author-length'
+import { readingPosition, rememberPosition, type ReadingPosition } from '../../lib/workspace/android-writing-place'
+import { useNovelLabels, NovelMenuButton } from './AndroidNovelChrome'
+import { useEditorState, type Editor } from '@tiptap/react'
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, ChevronDown, Loader2, Menu, Save, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { Check, ChevronDown, Loader2, Save, SlidersHorizontal, Sparkles, Undo2, Redo2, TextCursorInput } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 
 export const androidBuild = import.meta.env.MODE === 'android'
-type Pane = 'navigation' | 'chapters' | 'ai' | 'tools'
-type Slot = 'ai' | 'tools' | 'save'
+type Pane = 'chapters' | 'ai' | 'tools'
+type Slot = 'ai' | 'tools' | 'save' | 'history'
 interface Slots {
+  scope: string
+  history: HTMLDivElement | null
   ai: HTMLDivElement | null
   tools: HTMLDivElement | null
   save: HTMLDivElement | null
@@ -19,8 +25,18 @@ const Drawer = createContext<Slots | null>(null)
 // Android workspace the original elements remain in their original parents.
 export function ChapterSlot({ place, children, inline }: { place: Slot; inline?: boolean; children: ReactNode }) {
   const slots = useContext(Drawer)
-  if (!slots || inline) return place === 'save' ? null : <>{children}</>
+  if (!slots || inline) return place === 'save' || place === 'history' ? null : <>{children}</>
   return slots[place] ? createPortal(children, slots[place]) : null
+}
+
+export function ChapterLengthOptions({ automatic, children }: { automatic: boolean; children: ReactNode }) {
+  const slots = useContext(Drawer)
+  const { lang } = useTranslation()
+  if (!slots || !automatic) return <>{children}</>
+  return <details className="an-length">
+    <summary>{displayAuthorLength(lang, 'length')} · {displayAuthorLength(lang, 'modeAutomatic')}</summary>
+    {children}
+  </details>
 }
 
 export function useShowManuscriptResult(visible: boolean) {
@@ -47,6 +63,7 @@ export function CompactSave({ words, saved, saving, error, disabled, onSave }: {
 
 interface ManuscriptProps {
   title: string
+  workTitle?: string
   scope: string
   directory: ReactNode
   tools: ReactNode
@@ -55,8 +72,9 @@ interface ManuscriptProps {
   children: ReactNode
 }
 
-export function AndroidManuscript({ title, scope, directory, tools, assist, shortTask, children }: ManuscriptProps) {
-  const zh = useTranslation().lang.startsWith('zh')
+export function AndroidManuscript({ title, workTitle, scope, directory, tools, assist, shortTask, children }: ManuscriptProps) {
+  const labels = useNovelLabels()
+  const [history, setHistory] = useState<HTMLDivElement | null>(null)
   const [pane, setPane] = useState<Pane | null>(null)
   const [ai, setAi] = useState<HTMLDivElement | null>(null)
   const [extras, setExtras] = useState<HTMLDivElement | null>(null)
@@ -67,33 +85,16 @@ export function AndroidManuscript({ title, scope, directory, tools, assist, shor
     if (pane === 'chapters') directoryRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' })
   }, [pane])
   useNovelBack(Boolean(pane), () => setPane(null))
-  const slots = useMemo<Slots>(() => ({ ai, tools: extras, save, reveal: () => {
+  const slots = useMemo<Slots>(() => ({ scope, history, ai, tools: extras, save, reveal: () => {
     setPane(null)
     if (body.current) body.current.scrollTop = 0
-  } }), [ai, extras, save])
+  } }), [ai, extras, save, scope, history])
   const toggle = (next: Pane) => setPane(old => old === next ? null : next)
   useLayoutEffect(() => {
     setPane(null)
     const el = body.current
     if (!el) return
-    const target = scrollPositions.get(scope) ?? 0
-    const restore = () => {
-      el.scrollTop = target
-      if (el.scrollHeight >= target + el.clientHeight) observer?.disconnect()
-    }
-    const observer = target && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(restore) : null
-    // The loading placeholder is replaced by the editor after the store resolves.
-    const content = el.querySelector('.an-document')
-    if (content) observer?.observe(content)
-    const frame = requestAnimationFrame(restore)
-    const timer = setTimeout(() => observer?.disconnect(), 1200)
-    return () => {
-      cancelAnimationFrame(frame)
-      clearTimeout(timer)
-      observer?.disconnect()
-      scrollPositions.set(scope, el.scrollTop)
-      if (scrollPositions.size > 80) scrollPositions.delete(scrollPositions.keys().next().value!)
-    }
+    el.scrollTop = 0
   }, [scope])
   useEffect(() => {
     function close(event: KeyboardEvent) {
@@ -106,16 +107,16 @@ export function AndroidManuscript({ title, scope, directory, tools, assist, shor
   return <Drawer.Provider value={slots}>
     <div className="an-manuscript" data-panel={pane ?? 'write'}>
       <div className="an-bar">
-        <button type="button" aria-label={zh ? '工作台导航' : 'Workspace navigation'} aria-expanded={pane === 'navigation'}
-          onClick={() => toggle('navigation')}>{pane === 'navigation' ? <X /> : <Menu />}</button>
+        <NovelMenuButton />
         <button type="button" className="an-title" aria-expanded={pane === 'chapters'} title={title} onClick={() => toggle('chapters')}>
-          <span>{title}</span><ChevronDown size={16} />
+          <span>{workTitle && <small>{workTitle}</small>}{title}</span><ChevronDown size={16} />
         </button>
+        <div className="an-history" ref={setHistory} />
         <div className="an-status" ref={setSave} />
         <button type="button" className="an-ai" aria-expanded={pane === 'ai'} onClick={() => toggle('ai')}
-          aria-label={zh ? 'AI 写作' : 'AI writing'}><Sparkles size={17} />AI</button>
+          aria-label={labels.ai}><Sparkles size={17} />AI</button>
         {assist}
-        <button type="button" aria-label={zh ? '章节工具与格式' : 'Chapter tools and formatting'} aria-expanded={pane === 'tools'}
+        <button type="button" aria-label={labels.tools} aria-expanded={pane === 'tools'}
           onClick={() => toggle('tools')}><SlidersHorizontal size={19} /></button>
       </div>
       <section hidden={pane !== 'chapters'} ref={directoryRef} className="an-directory" onClick={event => {
@@ -134,15 +135,94 @@ export function AndroidManuscript({ title, scope, directory, tools, assist, shor
   </Drawer.Provider>
 }
 
-// Only UI coordinates and node IDs, never manuscript content.
-const scrollPositions = new Map<string, number>()
-const selections = new Map<string, number>()
-export function lastChapter(owner: string) {
-  return selections.get(owner)
-}
-export function rememberChapter(owner: string, id: number) {
-  selections.set(owner, id)
-  if (selections.size > 80) selections.delete(selections.keys().next().value!)
+// Only offsets are persisted, never document content. A changed document may
+// invalidate a caret. In that case restore the reading area, without a selection.
+export function AndroidHistory({ editor }: { editor: Editor }) {
+  const labels = useNovelLabels()
+  const { lang } = useTranslation()
+  const owner = useContext(Drawer)?.scope
+  const history = useEditorState({ editor, selector: ({ editor }) => ({
+    undo: !editor.isDestroyed && editor.can().undo(),
+    redo: !editor.isDestroyed && editor.can().redo(),
+  }) })
+  const [resume, setResume] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    if (!owner || editor.isDestroyed) return
+    const el = editor.view.dom.closest<HTMLElement>('.an-scroll')
+    if (!el) return
+    const saved = readingPosition(owner)
+    let timer = 0
+    let touched = false
+    let restored = false
+    let caret: Pick<ReadingPosition, 'size' | 'cursor'> = {}
+    // EditorContent detaches before cleanup. Reading scrollTop at that point
+    // would overwrite the last visible offset with the empty container's zero.
+    let pending: ReadingPosition | undefined
+    const store = () => {
+      window.clearTimeout(timer)
+      if (pending) rememberPosition(owner, pending)
+      pending = undefined
+    }
+    const schedule = () => {
+      if ((!touched && !restored) || !el.isConnected || !el.clientWidth || editor.isDestroyed) return
+      pending = { top: Math.max(0, Math.round(el.scrollTop)), width: el.clientWidth, ...caret }
+      window.clearTimeout(timer)
+      timer = window.setTimeout(store, 220)
+    }
+    const capture = () => {
+      if (editor.isDestroyed || !editor.isFocused) return
+      touched = true
+      setResume(null)
+      const { doc, selection } = editor.state
+      if (!selection.empty || !selection.$from.parent.inlineContent) {
+        caret = {}
+        return
+      }
+      caret = { size: doc.content.size, cursor: selection.from }
+      schedule()
+    }
+    const restore = requestAnimationFrame(() => {
+      restored = true
+      if (!saved || editor.isDestroyed || touched) return
+      el.scrollTop = saved.top
+      if (saved.cursor != null && saved.size === editor.state.doc.content.size
+        && editor.state.doc.resolve(saved.cursor).parent.inlineContent) {
+        caret = { size: saved.size, cursor: saved.cursor }
+        setResume(saved.cursor)
+        if (Math.abs(saved.width - el.clientWidth) > 12) {
+          const rect = editor.view.coordsAtPos(saved.cursor)
+          el.scrollTop += rect.top - el.getBoundingClientRect().top - el.clientHeight * 0.35
+        }
+      }
+    })
+    el.addEventListener('scroll', schedule, { passive: true })
+    editor.on('selectionUpdate', capture).on('update', capture).on('focus', capture).on('blur', store)
+    document.addEventListener('visibilitychange', store)
+    return () => {
+      cancelAnimationFrame(restore)
+      store()
+      el.removeEventListener('scroll', schedule)
+      document.removeEventListener('visibilitychange', store)
+      editor.off('selectionUpdate', capture).off('update', capture).off('focus', capture).off('blur', store)
+    }
+  }, [editor, owner])
+  if (!owner) return null
+  const undo = editorUiTextV1(lang, 'RichEditorToolbar_7f96b02b')
+  const redo = editorUiTextV1(lang, 'RichEditorToolbar_ee781beb')
+  return <ChapterSlot place="history">
+    {resume != null && <button type="button" className="an-resume" title={labels.resume} aria-label={labels.resume}
+      onClick={() => {
+        const saved = readingPosition(owner)
+        if (saved?.cursor === resume && saved.size === editor.state.doc.content.size) editor.commands.focus(resume)
+        setResume(null)
+      }}>
+      <TextCursorInput size={18}/><span>{labels.resume}</span>
+    </button>}
+    <button type="button" className="an-undo" aria-label={undo} title={undo} disabled={!history.undo}
+      onClick={() => editor.chain().focus().undo().run()}><Undo2 size={18}/></button>
+    <button type="button" className="an-redo" aria-label={redo} title={redo} disabled={!history.redo}
+      onClick={() => editor.chain().focus().redo().run()}><Redo2 size={18}/></button>
+  </ChapterSlot>
 }
 
 export function useNovelBack(enabled: boolean, onBack: () => void) {
@@ -193,6 +273,16 @@ export function useNovelViewport() {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(adjust)
     }
+    const closeMenu = (event: Event) => {
+      const dialog = root.querySelector<HTMLDialogElement>('dialog.an-navigation[open]')
+      const menu = root.querySelector<HTMLDetailsElement>('.an-more[open], .lf-library-more[open]')
+      if (!dialog && !menu) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      if (dialog) dialog.close()
+      else if (menu) menu.open = false
+    }
+    window.addEventListener('storyforge-novel-back', closeMenu, true)
     adjust()
     viewport?.addEventListener('resize', schedule)
     window.addEventListener('resize', schedule)
@@ -201,6 +291,7 @@ export function useNovelViewport() {
     document.addEventListener('selectionchange', schedule)
     return () => {
       cancelAnimationFrame(frame)
+      window.removeEventListener('storyforge-novel-back', closeMenu, true)
       viewport?.removeEventListener('resize', schedule)
       window.removeEventListener('resize', schedule)
       root.removeEventListener('focusin', schedule)
