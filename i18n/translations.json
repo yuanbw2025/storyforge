@@ -902391,6 +902391,46 @@
       "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-29\n---\n# Einen Roman als Comic adaptieren",
       "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-29\n---\n# Adattare un romanzo a fumetti",
       "---\nproductId: independent.comic\nstatus: released\nlastVerified: 2026-12-29\n---\n# Adaptar una novela a cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_8a7977dde902563b7443f90d",
+      "## 12月29日 08:43 UTC · 整书审阅、世界副本与跑团托管",
+      "## 29 December, 08:43 UTC · Book review, world copies and delegated play",
+      "## 29 décembre à 08:43 UTC · Relecture du livre, copies de monde et jeu délégué",
+      "## 29. Dezember, 08:43 UTC · Buchprüfung, Weltkopien und delegiertes Spielen",
+      "## 29 dicembre, 08:43 UTC · Revisione del libro, copie del mondo e gioco delegato",
+      "## 29 de diciembre, 08:43 UTC · Revisión de libros, copias del mundo y juego delegado"
+    ],
+    [
+      "domain:project-source",
+      "/source_60792b73ee13904e532d2754",
+      "以下是相对主干 `605ae4a1` 的开发进展，尚未合入。",
+      "The following changes had not yet been merged into main at `605ae4a1`.",
+      "Les changements suivants restaient à intégrer à la branche principale au commit `605ae4a1`.",
+      "Die folgenden Änderungen waren beim Stand `605ae4a1` noch nicht in den Hauptzweig integriert.",
+      "Le modifiche seguenti non erano ancora integrate nel ramo principale al commit `605ae4a1`.",
+      "Estos cambios aún no se habían integrado en la rama principal en `605ae4a1`."
+    ],
+    [
+      "domain:project-source",
+      "/source_6577bb232685eb7194cc5204",
+      "- **整书解析，本地未推送**。两个分支现指向同一提交 `d7eed397`，只计一次。审阅时分别统计原文位置相同和完整事件相同的条数。例如，同一句中两个人先后做了两件事，命中同一句不代表命中同一事件。统计结果不展示姓名或原文。\n- **世界副本，本地已提交、未推送**。前一条记录中的世界引擎改动已提交到 `34c01b75`。涉及回读指定副本，核对原稿和副本中的设定与正文，并按类别展开封存资源，区分已复制、候选、冲突和遗漏。\n- **跑团，已推送、待合并**。[#1274](https://github.com/yuanbw2025/storyforge/pull/1274) 在同一次读取中复用行动条件的判断依据。配套用例检查托管行动的预授权是否属于原委托。运行指令和实体核对另有未提交修改，范围待确认。",
+      "- **Book analysis, local only**. Both branches now point to the same unpushed commit, `d7eed397`, counted once. Review counts matches on the same source span separately from matches on the full event. If two people perform different actions in one sentence, finding the same sentence does not identify the same event. The counts omit names and source text.\n- **World copies, committed locally but not pushed**. The world engine work in the previous entry is now committed through `34c01b75`. It covers reopening a specific copy, comparing lore and prose with the original, and expanding archived resources by category to distinguish copied items, candidates, conflicts and omissions.\n- **Tabletop play, pushed and awaiting merge**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) reuses the same inputs for action checks within one read. A test checks whether the preauthorization for a delegated action belongs to the original delegation. Separate uncommitted edits to runtime commands and entity checks still need review.",
+      "- **Analyse du livre, en local**. Les deux branches pointent désormais vers le même commit non poussé, `d7eed397`, compté une seule fois. La relecture distingue le nombre de correspondances avec le même passage de celui des correspondances avec l’événement complet. Si deux personnes agissent dans la même phrase, retrouver la phrase ne suffit pas à identifier l’événement. Ces décomptes ne révèlent ni noms ni texte source.\n- **Copies de monde, commits locaux non poussés**. Les changements du moteur de monde mentionnés précédemment sont enregistrés jusqu’au commit `34c01b75`. Ils concernent la réouverture d’une copie précise, la comparaison des éléments d’univers et du texte avec l’original et le détail des ressources archivées par catégorie, avec les éléments copiés, les candidats, les conflits et les omissions.\n- **Jeu de rôle, branche poussée en attente de fusion**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) réutilise les mêmes données pour vérifier les conditions des actions lors d’une même lecture. Un test vérifie que l’autorisation préalable de l’action déléguée correspond à la délégation initiale. Les modifications locales des commandes d’exécution et de la vérification des entités restent à examiner.",
+      "- **Buchanalyse, nur lokal**. Beide Zweige zeigen auf denselben noch nicht hochgeladenen Commit `d7eed397`, der nur einmal zählt. Die Prüfung zählt Treffer an derselben Textstelle getrennt von Übereinstimmungen beim vollständigen Ereignis. Handeln zwei Personen in einem Satz unterschiedlich, reicht der Satz allein zur Zuordnung nicht aus. Die Zählung zeigt weder Namen noch Originaltext.\n- **Weltkopien, lokal eingecheckt und noch nicht hochgeladen**. Die zuvor erwähnten Änderungen an der Welt-Engine sind bis `34c01b75` eingecheckt. Sie betreffen das erneute Öffnen einer bestimmten Kopie, den Vergleich von Weltdetails und Text mit dem Original und aufklappbare Archivkategorien mit kopierten Einträgen, Kandidaten, Konflikten und Auslassungen.\n- **Rollenspiel, hochgeladen und noch nicht zusammengeführt**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) nutzt innerhalb eines Lesevorgangs dieselben Daten für die Prüfung der Aktionsbedingungen. Ein Test prüft, ob die Vorabfreigabe für eine delegierte Aktion zum ursprünglichen Auftrag gehört. Weitere Änderungen an Laufzeitbefehlen und Entitätsprüfungen sind noch nicht eingecheckt und müssen geprüft werden.",
+      "- **Analisi del libro, solo in locale**. Entrambi i rami puntano allo stesso commit non inviato, `d7eed397`, conteggiato una volta sola. La revisione distingue le corrispondenze nello stesso punto del testo da quelle dell’intero evento. Se due persone compiono azioni diverse in una frase, ritrovare la frase non basta per identificare l’evento. I conteggi omettono i nomi e il testo originale.\n- **Copie del mondo, commit locali non inviati**. Le modifiche al motore del mondo citate in precedenza sono registrate fino a `34c01b75`. Riguardano la riapertura di una copia specifica, il confronto di ambientazione e testo con l’originale e il dettaglio delle risorse archiviate per categoria, con elementi copiati, candidati, conflitti e omissioni.\n- **Gioco di ruolo, modifiche inviate in attesa di integrazione**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) riutilizza gli stessi dati per verificare le condizioni delle azioni durante una singola lettura. Un test verifica che la preautorizzazione dell’azione delegata appartenga alla delega iniziale. Altre modifiche ai comandi di esecuzione e alla verifica delle entità sono ancora senza commit e da esaminare.",
+      "- **Análisis de libros, solo en local**. Ambas ramas apuntan al mismo commit sin enviar, `d7eed397`, que se cuenta una sola vez. La revisión distingue las coincidencias en el mismo fragmento de las que corresponden al evento completo. Si dos personas realizan acciones distintas en una misma frase, encontrar la frase no basta para identificar el evento. Los recuentos omiten los nombres y el texto original.\n- **Copias del mundo, commits locales sin enviar**. Los cambios del motor del mundo mencionados en la entrada anterior se han registrado hasta `34c01b75`. Abarcan la reapertura de una copia concreta, el cotejo de la ambientación y el texto con el original y el desglose por categoría de los recursos archivados, con elementos copiados, candidatos, conflictos y omisiones.\n- **Rol, cambios enviados y pendientes de integración**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) reutiliza los mismos datos para comprobar las condiciones de las acciones dentro de una lectura. Una prueba comprueba que la autorización previa de la acción delegada corresponde a la delegación original. Otros cambios en los comandos de ejecución y la comprobación de entidades siguen sin commit y pendientes de revisión."
+    ],
+    [
+      "domain:project-source",
+      "/source_1a5f87134e00b66fb8086f1c",
+      "角色聊天工作区还观察到资料库、体验包和私人角色相关的未提交改动，具体操作尚待核对。",
+      "The character chat workspace also has uncommitted changes to the library, experience packages and private characters. The exact steps still need confirmation.",
+      "L’espace de travail du dialogue avec les personnages contient aussi des modifications sans commit sur la bibliothèque, les packs d’expérience et les personnages privés. Les étapes restent à vérifier.",
+      "Im Arbeitsbereich für den Figurenchat gibt es zudem noch nicht eingecheckte Änderungen an Bibliothek, Erlebnispaketen und privaten Figuren. Die genauen Schritte sind noch zu prüfen.",
+      "Nell’area di lavoro della chat con i personaggi ci sono anche modifiche senza commit alla raccolta, ai pacchetti di esperienze e ai personaggi privati. I passaggi esatti sono da verificare.",
+      "El área de trabajo del chat de personajes también contiene cambios sin commit en la biblioteca, los paquetes de experiencias y los personajes privados. Los pasos concretos están pendientes de verificación."
     ]
   ]
 }

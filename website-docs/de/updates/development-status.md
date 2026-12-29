@@ -1,6 +1,16 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="entwicklungsprotokoll-zur-ausstehenden-zusammenfuhrung-und-branch-abgleich" class="project-doc-anchor" aria-hidden="true"></span>Entwicklungsprotokoll zur ausstehenden Zusammenführung und Branch-Abgleich {#待合并开发记录与分支核对}
 
+## <span id="_29-dezember-08-43-utc-·-buchprufung-weltkopien-und-delegiertes-spielen" class="project-doc-anchor" aria-hidden="true"></span>29. Dezember, 08:43 UTC · Buchprüfung, Weltkopien und delegiertes Spielen {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
+
+Die folgenden Änderungen waren beim Stand `605ae4a1` noch nicht in den Hauptzweig integriert.
+
+- **Buchanalyse, nur lokal**. Beide Zweige zeigen auf denselben noch nicht hochgeladenen Commit `d7eed397`, der nur einmal zählt. Die Prüfung zählt Treffer an derselben Textstelle getrennt von Übereinstimmungen beim vollständigen Ereignis. Handeln zwei Personen in einem Satz unterschiedlich, reicht der Satz allein zur Zuordnung nicht aus. Die Zählung zeigt weder Namen noch Originaltext.
+- **Weltkopien, lokal eingecheckt und noch nicht hochgeladen**. Die zuvor erwähnten Änderungen an der Welt-Engine sind bis `34c01b75` eingecheckt. Sie betreffen das erneute Öffnen einer bestimmten Kopie, den Vergleich von Weltdetails und Text mit dem Original und aufklappbare Archivkategorien mit kopierten Einträgen, Kandidaten, Konflikten und Auslassungen.
+- **Rollenspiel, hochgeladen und noch nicht zusammengeführt**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) nutzt innerhalb eines Lesevorgangs dieselben Daten für die Prüfung der Aktionsbedingungen. Ein Test prüft, ob die Vorabfreigabe für eine delegierte Aktion zum ursprünglichen Auftrag gehört. Weitere Änderungen an Laufzeitbefehlen und Entitätsprüfungen sind noch nicht eingecheckt und müssen geprüft werden.
+
+Im Arbeitsbereich für den Figurenchat gibt es zudem noch nicht eingecheckte Änderungen an Bibliothek, Erlebnispaketen und privaten Figuren. Die genauen Schritte sind noch zu prüfen.
+
 ## <span id="_29-dezember-·-buchanalyse-fortsetzen-kleine-android-bildschirme-und-weltkarten" class="project-doc-anchor" aria-hidden="true"></span>29. Dezember · Buchanalyse fortsetzen, kleine Android-Bildschirme und Weltkarten {#_12月29日-·-整书解析续跑、安卓小屏与世界地图}
 
 Diese lokalen Commits waren bei `c7821648` weder hochgeladen noch in den Hauptzweig aufgenommen.

@@ -1,6 +1,16 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-desarrollo-pendiente-de-fusion-y-verificacion-de-ramas" class="project-doc-anchor" aria-hidden="true"></span>Registro de desarrollo pendiente de fusión y verificación de ramas {#待合并开发记录与分支核对}
 
+## <span id="_29-de-diciembre-08-43-utc-·-revision-de-libros-copias-del-mundo-y-juego-delegado" class="project-doc-anchor" aria-hidden="true"></span>29 de diciembre, 08:43 UTC · Revisión de libros, copias del mundo y juego delegado {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
+
+Estos cambios aún no se habían integrado en la rama principal en `605ae4a1`.
+
+- **Análisis de libros, solo en local**. Ambas ramas apuntan al mismo commit sin enviar, `d7eed397`, que se cuenta una sola vez. La revisión distingue las coincidencias en el mismo fragmento de las que corresponden al evento completo. Si dos personas realizan acciones distintas en una misma frase, encontrar la frase no basta para identificar el evento. Los recuentos omiten los nombres y el texto original.
+- **Copias del mundo, commits locales sin enviar**. Los cambios del motor del mundo mencionados en la entrada anterior se han registrado hasta `34c01b75`. Abarcan la reapertura de una copia concreta, el cotejo de la ambientación y el texto con el original y el desglose por categoría de los recursos archivados, con elementos copiados, candidatos, conflictos y omisiones.
+- **Rol, cambios enviados y pendientes de integración**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) reutiliza los mismos datos para comprobar las condiciones de las acciones dentro de una lectura. Una prueba comprueba que la autorización previa de la acción delegada corresponde a la delegación original. Otros cambios en los comandos de ejecución y la comprobación de entidades siguen sin commit y pendientes de revisión.
+
+El área de trabajo del chat de personajes también contiene cambios sin commit en la biblioteca, los paquetes de experiencias y los personajes privados. Los pasos concretos están pendientes de verificación.
+
 ## <span id="_29-de-diciembre-·-reanudacion-del-analisis-de-libros-pantallas-android-pequenas-y-mapas-del-mundo" class="project-doc-anchor" aria-hidden="true"></span>29 de diciembre · Reanudación del análisis de libros, pantallas Android pequeñas y mapas del mundo {#_12月29日-·-整书解析续跑、安卓小屏与世界地图}
 
 Estos commits locales aún no se habían enviado al repositorio remoto ni integrado en la rama principal en `c7821648`.
