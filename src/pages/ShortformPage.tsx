@@ -1,3 +1,4 @@
+import { AndroidSavedCount } from '../components/editor/AndroidSavedCount'
 import { AndroidNovelChrome, AndroidShelfBar } from '../components/editor/AndroidNovelChrome'
 import { rememberPage, resumePath, writingOwner } from '../lib/workspace/android-writing-place'
 import { androidBuild, useNovelViewport, useNovelBack } from '../components/editor/AndroidManuscript'
@@ -12,7 +13,7 @@ import ExampleLibrary from '../components/examples/ExampleLibrary'
 import { ensureShortNovelProductionV1, reopenShortNovelProductionV1 } from '../lib/short-novel/service'
 import { useAutoBackup } from '../hooks/useAutoBackup'
 import { useGistAutoBackup } from '../hooks/useGistAutoBackup'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { liveQuery } from 'dexie'
 import { BookOpen, MoreHorizontal } from 'lucide-react'
@@ -22,7 +23,7 @@ import { createWorkspace } from '../lib/workspace/create-workspace'
 import { effectiveNovelProfile, effectiveWorkKind } from '../lib/workspace/work-kind'
 import { deleteWork } from '../lib/workspace/lifecycle'
 import { requireBackupBefore } from '../lib/safety/require-backup-before'
-import { readCanonicalWorkManuscriptWordCount, switchActiveWork } from '../lib/workspace/works'
+import { switchActiveWork } from '../lib/workspace/works'
 import { downloadAndExpandShortNovelV1 } from '../lib/short-novel/expansion'
 import { useProjectStore } from '../stores/project'
 import { useDialog } from '../components/shared/Dialog'
@@ -50,28 +51,6 @@ const PAGE_DESCRIPTIONS: Record<string,string> = {
   get community() { return getSfPanelCopy().text("/source_d0b369e95a5722263ff52f72") },
 }
 const dialogLabel = (key: ShortNovelMessageKey) => () => shortNovelTranslatorV1(getLang())(key)
-// Count visible Android cards from the saved manuscript, without writing Work
-// metadata or loading every novel when the shelf opens.
-function AndroidSavedCount({ work }: { work: Work }) {
-  const [count, setCount] = useState<number | null>(null)
-  const ref = useRef<HTMLSpanElement>(null)
-  const { projectId, worldId, id } = work
-  useEffect(() => {
-    if (!id || !ref.current) return
-    const subscribe = () => liveQuery(() =>
-      readCanonicalWorkManuscriptWordCount({ projectId, worldId, workId: id })
-    ).subscribe({ next: setCount, error: () => setCount(null) })
-    let sub: ReturnType<typeof subscribe> | undefined
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) sub ??= subscribe()
-      else { sub?.unsubscribe(); sub = undefined }
-    }, { rootMargin: '160px' })
-    observer.observe(ref.current)
-    return () => { observer.disconnect(); sub?.unsubscribe() }
-  }, [projectId, worldId, id])
-  return <span ref={ref}>{count?.toLocaleString(getLang()) ?? '—'}</span>
-}
-
 export default function ShortformPage() {
   const { lang } = useTranslation(), t = shortNovelTranslatorV1(lang)
 const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610edfa825")],['intent',getSfPanelCopy().text("/source_57e500d6b6ec7d52c5e70cee")],['story',getSfPanelCopy().text("/source_a4b297949d88da35cc5df7a5")],['chapters',getSfPanelCopy().text("/source_2f5d8988a80f67e54204b14b")],['editor',getSfPanelCopy().text("/source_7e2474c0a253d41e8bafb560")],['review',getSfPanelCopy().text("/source_4920b795793added40d785eb")],['versions',getSfPanelCopy().text("/source_2caa932a21ab2adc452c1818")],['derive',getSfPanelCopy().text("/source_310dc97b342c1ec7e67b32f7")],['community',getSfPanelCopy().text("/source_ee82eca57a98435ceef60e8d")],['settings',getSfPanelCopy().text("/source_bc9dc0b7a613a2eb8ecf0efb")]] as const
