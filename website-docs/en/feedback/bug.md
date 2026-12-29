@@ -17,6 +17,13 @@ description: Submit a StoryForge bug report
 This webpage creates a **public GitHub Issue**. In the app, “Issues and Suggestions” sends feedback to the maintainers’ private inbox, so the two have different visibility. When asking a local agent for help, you can have it check for duplicates, remove sensitive information, submit your feedback directly through the official channel, and give you the issue number or link. There’s no need to relay it in the group chat.
 
 
+## <span id="check-progress-after-reconnecting-and-understand-unread-updates" class="project-doc-anchor" aria-hidden="true"></span>Check progress after reconnecting and understand unread updates {#断网后怎样查看进展-为什么标为已读后还有未读}
+
+1. When submitting in the app, select “Receive progress updates for this feedback”. In the original browser or client, open “General settings → Problems and suggestions → My feedback”. Find the report by title and receipt ID. You can also click “View my feedback” in a notification.
+2. While offline, read the saved entries. After reconnecting, wait for “Check progress” to become available and click it if needed. An inbox opened from a notification stays visible even if a background page fails to load. There is no need to submit again.
+3. “Later” only dismisses the notification. “Mark as read” acknowledges the update you saw for that report. If you read an investigation notice while another window received a newer result, the new message stays unread. Read it, then mark it as read.
+4. To stop receiving updates for that report, click “Stop follow-up and remove” on its entry. If offline, the action completes after reconnecting. Marking an update as read and stopping follow-up each query only the selected entry. You can handle the others separately.
+
 ## <span id="november-27-follow-up-my-feedback-network-state" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-update-my-feedback-connection-status" class="project-doc-anchor" aria-hidden="true"></span>November 27 update: “My Feedback” connection status {#_11月27日追加-我的反馈-联网状态}
 
 The “Check Progress” button and the offline notice in “My Feedback” update immediately when the connection is lost or restored. While offline, existing records remain available and no check requests are sent. When the connection returns, the existing bounded catch-up process resumes. Read status, reminder deduplication, stopping follow-up, and retention periods are unchanged. If you see an offline notice, check your connection first rather than submitting the same bug repeatedly. Based on #691.

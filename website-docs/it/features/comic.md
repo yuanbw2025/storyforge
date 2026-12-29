@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-27
+lastVerified: 2026-12-29
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="adattare-un-romanzo-a-fumetti" class="project-doc-anchor" aria-hidden="true"></span>Adattare un romanzo a fumetti {#小说转漫画}
@@ -75,6 +75,13 @@ Questa demo da riprodurre è stata realizzata separatamente con risorse già pro
 Prima verifica che le vignette della pagina raccontino bene la storia, poi sostieni il costo della generazione delle immagini. Dialoghi e balloon sono conservati su un livello di lettering separato, quindi per correggere un refuso non occorre rigenerare l’intera immagine della vignetta.
 
 Serve ancora una revisione umana per verificare se le immagini coprono il testo e se i movimenti dei personaggi sono in continuità.
+
+## <span id="provare-una-vignetta-dopo-aver-cambiato-servizio-immagini" class="project-doc-anchor" aria-hidden="true"></span>Provare una vignetta dopo aver cambiato servizio immagini {#换了图片服务-先试一格}
+
+1. Nel fumetto apri «Pannello e candidati». Seleziona una vignetta dello storyboard, rileggi la descrizione della scena e controlla «Modello di immagine». Cambiare servizio o modificare il nome del modello non avvia la generazione.
+2. Se scegli OpenAI con l’indirizzo ufficiale, il campo non modificato propone `gpt-image-2.6-flare`. Per GPT Image l’app richiede il formato PNG. I servizi compatibili di terze parti conservano le impostazioni precedenti. Verifica con il fornitore quali modelli supporta.
+3. Quando cambi servizio, il nome inserito a mano viene mantenuto. Se hai svuotato il campo, resta vuoto. Inserisci un modello disponibile per il tuo account, controlla i diritti d’uso e il numero di proposte, poi fai clic su «Genera/Ripristina».
+4. In «Candidati immagine» valuta i personaggi, la composizione e lo spazio per il testo prima di scegliere un’immagine. Se il servizio rifiuta la richiesta, controlla indirizzo, modello e permessi. L’app non riprova automaticamente con un altro modello.
 
 ## <span id="image-service-limitations" class="project-doc-anchor" aria-hidden="true"></span><span id="limiti-del-servizio-di-immagini" class="project-doc-anchor" aria-hidden="true"></span>Limiti del servizio di immagini {#图片服务的限制}
 

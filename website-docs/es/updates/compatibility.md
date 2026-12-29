@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versiones-actualizaciones-y-compatibilidad-de-datos" class="project-doc-anchor" aria-hidden="true"></span>Versiones, actualizaciones y compatibilidad de datos {#版本、升级与数据兼容}
 
+## <span id="_2026-12-29-·-version-del-codigo-fuente-y-descarga-estable" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Versión del código fuente y descarga estable {#_2026-12-29-·-源码版本与稳定下载}
+
+La versión `4.0.14` de la rama principal en `c7821648` seguía en preparación (#1266). Al comprobarlo, la [versión estable](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) era la v4.0.13. Al informar de problemas con las imágenes de cómic o la reconexión, indica la versión instalada. Si usas Git, adjunta la salida de `git rev-parse --short HEAD`.
+
 ## <span id="_2026-12-27-·-version-estable-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Versión estable v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
 
 [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) se publicó el 27 de diciembre de 2026 a las 13:11 UTC a partir del commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). Incluye paquetes para Windows x64, ambas arquitecturas de Mac, Arch x86_64 y Android, además de cuatro ZIP portátiles. Para otras versiones, usa el archivo `SHA256SUMS.txt` de la página correspondiente.

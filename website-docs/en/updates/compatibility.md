@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span>Versions, upgrades, and data compatibility {#版本、升级与数据兼容}
 
+## <span id="_2026-12-29-·-source-version-and-stable-download" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Source version and stable download {#_2026-12-29-·-源码版本与稳定下载}
+
+Version `4.0.14` on main at `c7821648` was still in preparation (#1266). The [stable download](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) at the time of review was v4.0.13. When reporting comic image or reconnection issues, include the installed version. For a Git checkout, include the output of `git rev-parse --short HEAD`.
+
 ## <span id="_2026-12-27-·-stable-release-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Stable release v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
 
 [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) was released on 2026-12-27 at 13:11 UTC from commit [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4). It includes installers for Windows x64, both Mac architectures, Arch x86_64 and Android, plus four portable ZIPs. For other releases, use `SHA256SUMS.txt` from the corresponding release page.

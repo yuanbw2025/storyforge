@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-27
+lastVerified: 2026-12-29
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="adaptar-una-novela-a-comic" class="project-doc-anchor" aria-hidden="true"></span>Adaptar una novela a cómic {#小说转漫画}
@@ -75,6 +75,13 @@ Esta demostración se ha producido por separado con recursos preparados de antem
 Comprueba primero que las viñetas de la página cuenten la historia con claridad antes de gastar dinero en generar imágenes. Los diálogos y los bocadillos se mantienen en una capa de rotulación independiente, así que corregir una errata no exige volver a generar toda la imagen de la viñeta.
 
 Sigue siendo necesaria una revisión humana para comprobar si las imágenes tapan el texto y si los movimientos de los personajes tienen continuidad.
+
+## <span id="probar-una-vineta-al-cambiar-de-servicio-de-imagenes" class="project-doc-anchor" aria-hidden="true"></span>Probar una viñeta al cambiar de servicio de imágenes {#换了图片服务-先试一格}
+
+1. En el cómic, abre «Paneles y candidatos». Selecciona una viñeta del guion gráfico, revisa la descripción y comprueba «Modelo de imagen». Cambiar de servicio o editar el nombre del modelo no inicia la generación.
+2. Si eliges OpenAI con su dirección oficial, el campo sin editar muestra `gpt-image-2.6-flare` de forma predeterminada. La aplicación solicita PNG para GPT Image. Los servicios compatibles de terceros conservan sus ajustes. Consulta con tu proveedor qué modelos de imagen admite.
+3. Al cambiar de servicio se conserva el nombre que hayas escrito. Si vaciaste el campo, seguirá vacío. Escribe un modelo disponible para tu cuenta, comprueba los derechos de uso y el número de propuestas y pulsa «Generar / Recuperar».
+4. En «Candidatos de imagen», revisa los personajes, la composición y el espacio para el texto antes de elegir una imagen. Si el servicio rechaza la solicitud, comprueba la dirección, el modelo y los permisos. La aplicación no lo reintentará automáticamente con otro modelo.
 
 ## <span id="image-service-limitations" class="project-doc-anchor" aria-hidden="true"></span><span id="limitaciones-del-servicio-de-imagenes" class="project-doc-anchor" aria-hidden="true"></span>Limitaciones del servicio de imágenes {#图片服务的限制}
 

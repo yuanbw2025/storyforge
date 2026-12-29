@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-27
+lastVerified: 2026-12-29
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="adapter-un-roman-en-bande-dessinee" class="project-doc-anchor" aria-hidden="true"></span>Adapter un roman en bande dessinée {#小说转漫画}
@@ -75,6 +75,13 @@ Cette démonstration à visionner a été produite séparément à partir de res
 Vérifiez d’abord que les cases de la page racontent clairement l’histoire avant d’engager des frais de génération d’images. Les dialogues et les bulles sont conservés sur un calque de lettrage distinct : inutile de régénérer toute l’image d’une case pour corriger une coquille.
 
 Une relecture humaine reste nécessaire pour vérifier si les images masquent le texte et si les mouvements des personnages s’enchaînent sans rupture.
+
+## <span id="tester-une-case-apres-un-changement-de-service-d-images" class="project-doc-anchor" aria-hidden="true"></span>Tester une case après un changement de service d’images {#换了图片服务-先试一格}
+
+1. Dans la BD, ouvrez « Cases et candidats ». Sélectionnez une case du découpage, relisez la description et vérifiez « Modèle d'image ». Changer de service ou modifier le nom du modèle ne lance aucune génération.
+2. Avec OpenAI et son point d’accès officiel, le champ non modifié indique par défaut `gpt-image-2.6-flare`. L’application demande du PNG pour GPT Image. Les services tiers compatibles conservent leurs réglages. Vérifiez les modèles disponibles auprès de votre fournisseur.
+3. Un nom saisi à la main est conservé lors du changement de service. Si vous avez vidé le champ, il reste vide. Indiquez un modèle accessible à votre compte, vérifiez les droits d’utilisation et le nombre de propositions, puis cliquez sur « Générer / Restaurer ».
+4. Dans « Candidats d'images », vérifiez les personnages, la composition et l’espace réservé au lettrage avant de choisir une image. En cas de refus, vérifiez l’adresse, le modèle et les autorisations. L’application ne réessaie pas automatiquement avec un autre modèle.
 
 ## <span id="image-service-limitations" class="project-doc-anchor" aria-hidden="true"></span><span id="limites-du-service-d-images" class="project-doc-anchor" aria-hidden="true"></span>Limites du service d’images {#图片服务的限制}
 

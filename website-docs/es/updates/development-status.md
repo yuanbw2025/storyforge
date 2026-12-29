@@ -1,6 +1,16 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-desarrollo-pendiente-de-fusion-y-verificacion-de-ramas" class="project-doc-anchor" aria-hidden="true"></span>Registro de desarrollo pendiente de fusión y verificación de ramas {#待合并开发记录与分支核对}
 
+## <span id="_29-de-diciembre-·-reanudacion-del-analisis-de-libros-pantallas-android-pequenas-y-mapas-del-mundo" class="project-doc-anchor" aria-hidden="true"></span>29 de diciembre · Reanudación del análisis de libros, pantallas Android pequeñas y mapas del mundo {#_12月29日-·-整书解析续跑、安卓小屏与世界地图}
+
+Estos commits locales aún no se habían enviado al repositorio remoto ni integrado en la rama principal en `c7821648`.
+
+- **Análisis de libros**. El commit del área de trabajo `a621e1a6` incluye la rama del libro completo en `5287e25e`. Se cuentan una sola vez. Los cambios incluyen localizar tareas pendientes y volver a comprobar las frases originales y los comprobantes tras una interrupción.
+- **Pantallas Android pequeñas**. La tercera ronda (`48b1d1f6`) abarca los controles de capítulos, la reanudación de borradores, el recuento de palabras de relatos, los detalles de personajes y los filtros de uso. Los tres parches de la segunda ronda tienen su equivalente en la tercera.
+- **Mapas del mundo**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) sigue en borrador. El commit local posterior `133dda27` aborda ubicaciones medidas y distancias sobre una esfera.
+
+En distintas áreas de trabajo hay cambios sin confirmar cuyo alcance sigue pendiente de revisión. Afectan a la copia de resúmenes, la creación de mundos derivados y las versiones del motor del mundo, la disposición de mapas y MCP, las vistas previas de calles de la ciudad de IA, las fuentes de contexto del chat de personajes y los borradores de relatos e instrucciones de Luniang.
+
 ## <span id="_27-de-diciembre-·-analisis-de-libros-motor-de-mundos-y-mapas" class="project-doc-anchor" aria-hidden="true"></span>27 de diciembre · Análisis de libros, motor de mundos y mapas {#_12月27日-·-整书解析、世界引擎与地图}
 
 [Las correcciones de idioma de MCP #1234](https://github.com/yuanbw2025/storyforge/pull/1234) ya están en la rama principal. En la revisión `5352f2a3` seguían en desarrollo los siguientes cambios.

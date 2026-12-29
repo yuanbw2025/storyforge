@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-27
+lastVerified: 2026-12-29
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="einen-roman-als-comic-adaptieren" class="project-doc-anchor" aria-hidden="true"></span>Einen Roman als Comic adaptieren {#小说转漫画}
@@ -75,6 +75,13 @@ Diese separat produzierte Vorführdemo verwendet vorbereitete Medien. Sie enthä
 Prüfe zuerst, ob die Panels auf der Seite die Geschichte verständlich erzählen, bevor du Geld für die Bildgenerierung ausgibst. Dialoge und Sprechblasen liegen auf einer separaten Lettering-Ebene. Für die Korrektur eines Tippfehlers muss daher nicht das gesamte Panelbild neu generiert werden.
 
 Ob die Bilder den Text verdecken und die Bewegungen der Figuren lückenlos aufeinanderfolgen, muss weiterhin von einem Menschen geprüft werden.
+
+## <span id="nach-einem-dienstwechsel-ein-einzelnes-panel-testen" class="project-doc-anchor" aria-hidden="true"></span>Nach einem Dienstwechsel ein einzelnes Panel testen {#换了图片服务-先试一格}
+
+1. Öffne im Comic „Panels und Kandidaten“. Wähle ein Panel im Storyboard, prüfe die Bildbeschreibung und sieh unter „Bildmodell“ nach. Der Wechsel des Dienstes oder die Eingabe eines Modellnamens löst noch keine Generierung aus.
+2. Wenn OpenAI und der offizielle Endpunkt ausgewählt sind, steht im unbearbeiteten Feld standardmäßig `gpt-image-2.6-flare`. Die App fordert bei GPT Image PNG an. Kompatible Drittanbieter behalten ihre Einstellungen. Erkundige dich beim Anbieter nach den unterstützten Bildmodellen.
+3. Beim Dienstwechsel bleibt der eingegebene Modellname erhalten. Hast du das Feld geleert, bleibt es leer. Trage ein für dein Konto verfügbares Modell ein, prüfe Nutzungsrechte und Anzahl der Vorschläge und klicke auf „Generieren / wiederherstellen“.
+4. Prüfe unter „Bildkandidaten“ Figuren, Bildaufbau und Platz für Text, bevor du ein Bild auswählst. Lehnt der Dienst die Anfrage ab, prüfe Adresse, Modell und Berechtigungen. Die App versucht es nicht automatisch mit einem anderen Modell.
 
 ## <span id="image-service-limitations" class="project-doc-anchor" aria-hidden="true"></span><span id="einschrankungen-des-bilddienstes" class="project-doc-anchor" aria-hidden="true"></span>Einschränkungen des Bilddienstes {#图片服务的限制}
 

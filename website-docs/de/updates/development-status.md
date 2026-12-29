@@ -1,6 +1,16 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="entwicklungsprotokoll-zur-ausstehenden-zusammenfuhrung-und-branch-abgleich" class="project-doc-anchor" aria-hidden="true"></span>Entwicklungsprotokoll zur ausstehenden Zusammenführung und Branch-Abgleich {#待合并开发记录与分支核对}
 
+## <span id="_29-dezember-·-buchanalyse-fortsetzen-kleine-android-bildschirme-und-weltkarten" class="project-doc-anchor" aria-hidden="true"></span>29. Dezember · Buchanalyse fortsetzen, kleine Android-Bildschirme und Weltkarten {#_12月29日-·-整书解析续跑、安卓小屏与世界地图}
+
+Diese lokalen Commits waren bei `c7821648` weder hochgeladen noch in den Hauptzweig aufgenommen.
+
+- **Buchanalyse**. Der Werkstatt-Commit `a621e1a6` enthält bereits den Stand `5287e25e` des Zweigs für das gesamte Buch. Beide zählen zusammen als ein Eintrag. Es geht um fehlende Aufgaben sowie die Prüfung von Originaltext und Verarbeitungsbelegen nach einer Unterbrechung.
+- **Kleine Android-Bildschirme**. Runde drei (`48b1d1f6`) betrifft Kapitelaktionen, das Fortsetzen von Entwürfen, Wortzahlen für Kurzgeschichten, Figurendetails und Nutzungsfilter. Alle drei Patches aus Runde zwei finden sich sinngleich in Runde drei.
+- **Weltkarten**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) bleibt ein Entwurf. Der lokale Folgecommit `133dda27` betrifft gemessene Positionen und Entfernungen auf einer Kugel.
+
+In getrennten Arbeitsbereichen liegen weitere Änderungen ohne Commit vor. Ihr Umfang ist noch zu prüfen. Sie betreffen kopierte Zusammenfassungen, abgeleitete Welten und Versionen in der Welt-Engine, Kartenlayout und MCP, Straßenvorschauen in der KI-Stadt, Hintergrundquellen im Figurenchat sowie Kurzgeschichtenentwürfe und Prompts in Luniang.
+
 ## <span id="_27-dezember-·-buchanalyse-welt-engine-und-karten" class="project-doc-anchor" aria-hidden="true"></span>27. Dezember · Buchanalyse, Welt-Engine und Karten {#_12月27日-·-整书解析、世界引擎与地图}
 
 [Die MCP-Sprachkorrekturen #1234](https://github.com/yuanbw2025/storyforge/pull/1234) sind im Hauptzweig enthalten. Beim Stand `5352f2a3` waren folgende Arbeiten noch in Entwicklung.

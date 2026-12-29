@@ -1,7 +1,7 @@
 ---
 productId: independent.comic
 status: released
-lastVerified: 2026-12-27
+lastVerified: 2026-12-29
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="novel-to-comic" class="project-doc-anchor" aria-hidden="true"></span><span id="novel-to-comics-adaptation" class="project-doc-anchor" aria-hidden="true"></span>Novel-to-comics adaptation {#小说转漫画}
@@ -75,6 +75,13 @@ This is an independently produced playback demo made with prepared assets. It in
 First check whether the page panels tell the story clearly, then spend money on image generation. Dialogue and speech bubbles are kept on a separate lettering layer, so fixing a typo doesn’t require regenerating the entire panel image.
 
 A human still needs to review whether the visuals obscure the text and whether the characters’ movements are continuous.
+
+## <span id="try-one-panel-after-changing-image-services" class="project-doc-anchor" aria-hidden="true"></span>Try one panel after changing image services {#换了图片服务-先试一格}
+
+1. Open “Panel Images & Candidates” in your comic. Select a storyboard panel, review the scene description and check “Image Model”. Changing services or editing a model name alone sends no generation request.
+2. With OpenAI selected and its official endpoint in use, the untouched field defaults to `gpt-image-2.6-flare`. The app requests PNG for GPT Image. Third-party compatible services keep their existing settings. Check supported image models with your provider.
+3. Switching services preserves a model name you entered manually. If you cleared the field, it stays blank. Enter a model your account can use, check usage rights and the number of candidates, then click “Generate/Restore”.
+4. In “Image candidate”, review the characters, composition and space for lettering before picking an image. If the service rejects the request, check the endpoint, model and permissions. The app will not retry with a different model automatically.
 
 ## <span id="image-service-limitations" class="project-doc-anchor" aria-hidden="true"></span>Image service limitations {#图片服务的限制}
 
