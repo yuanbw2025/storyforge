@@ -1,6 +1,16 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="notes-de-developpement-en-attente-de-fusion-et-verification-des-branches" class="project-doc-anchor" aria-hidden="true"></span>Notes de développement en attente de fusion et vérification des branches {#待合并开发记录与分支核对}
 
+## <span id="_29-decembre-·-reprise-de-l-analyse-du-livre-petits-ecrans-android-et-cartes-du-monde" class="project-doc-anchor" aria-hidden="true"></span>29 décembre · Reprise de l’analyse du livre, petits écrans Android et cartes du monde {#_12月29日-·-整书解析续跑、安卓小屏与世界地图}
+
+Ces commits locaux n’ont pas encore été poussés ni intégrés à la branche principale au commit `c7821648`.
+
+- **Analyse du livre**. Le commit de l’atelier `a621e1a6` inclut la branche du livre entier à `5287e25e`. Ces travaux comptent une seule fois. Ils portent sur les tâches manquantes et la vérification des phrases sources et des accusés de traitement après une interruption.
+- **Petits écrans Android**. La troisième série (`48b1d1f6`) concerne les commandes des chapitres, la reprise des brouillons, le décompte des mots des nouvelles, les fiches des personnages et les filtres d’utilisation. Les trois correctifs de la deuxième série ont leurs équivalents dans la troisième.
+- **Cartes du monde**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) reste un brouillon. Le commit local suivant `133dda27` porte sur les positions mesurées et les distances sur une sphère.
+
+Des changements non validés restent dans des espaces de travail distincts. Leur portée reste à vérifier. Ils concernent la copie des résumés, la création de mondes dérivés et les versions du moteur de monde, la disposition des cartes et MCP, les aperçus de rues de la ville IA, les sources de contexte du dialogue avec les personnages, ainsi que les brouillons de nouvelles et les instructions de Luniang.
+
 ## <span id="_27-decembre-·-analyse-de-livres-moteur-de-mondes-et-cartes" class="project-doc-anchor" aria-hidden="true"></span>27 décembre · Analyse de livres, moteur de mondes et cartes {#_12月27日-·-整书解析、世界引擎与地图}
 
 [Les correctifs de langue MCP #1234](https://github.com/yuanbw2025/storyforge/pull/1234) ont été intégrés à la branche principale. Les travaux suivants étaient encore en cours à la révision `5352f2a3`.

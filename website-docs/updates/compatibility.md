@@ -1,5 +1,9 @@
 # 版本、升级与数据兼容
 
+## 2026-12-29 · 源码版本与稳定下载
+
+主干 `c7821648` 中的 `4.0.14` 仍在准备发行（#1266）。核对时，[稳定下载](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13)为 v4.0.13。反馈漫画出图或断网重连问题时，请注明安装包版本。用 Git 运行时，请附上 `git rev-parse --short HEAD` 的输出。
+
 ## 2026-12-27 · 正式版 v4.0.13
 
 [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) 于 2026-12-27 13:11 UTC 发布，对应提交 [5352f2a38](https://github.com/yuanbw2025/storyforge/commit/5352f2a385210682fc0073735abc4fe9c910e1d4)。提供 Windows x64、两种 Mac、Arch x86_64 和 Android 安装包，以及四种便携 ZIP。下载其他版本时，请使用该版本页面上的 `SHA256SUMS.txt`。

@@ -1,6 +1,11 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="journal-des-modifications" class="project-doc-anchor" aria-hidden="true"></span>Journal des modifications {#更新日志}
 
+## <span id="_2026-12-29-·-images-de-bd-et-suivi-des-retours" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Images de BD et suivi des retours {#_2026-12-29-·-漫画出图与反馈进展}
+
+- [Du roman à la BD](/fr/features/comic) propose un modèle d’image pour l’API officielle d’OpenAI. Changer de service conserve votre saisie, même si vous avez vidé le champ. Vérifiez le modèle et faites un essai sur une case (#1265).
+- Dans [Mes retours](/fr/feedback/bug), vous pouvez à nouveau consulter l’avancement après la reconnexion. Seule la mise à jour consultée est marquée comme lue. Un nouvel avis reçu dans une autre fenêtre reste non lu. L’arrêt du suivi concerne uniquement le retour sélectionné (#1262, #1270).
+
 ## <span id="_2026-12-27-·-version-stable-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Version stable v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
 
 [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corrige une erreur d’estimation de la longueur des données qui pouvait bloquer la génération par lots des plans de tomes d’un roman avant l’envoi (#936). Après la [mise à niveau](/fr/getting-started/install), rechargez les sources et vérifiez-les avant de confirmer. La limite de contexte du fournisseur reste applicable. Voir les [notes de compatibilité](/fr/updates/compatibility).

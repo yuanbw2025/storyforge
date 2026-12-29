@@ -1,6 +1,11 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-delle-modifiche" class="project-doc-anchor" aria-hidden="true"></span>Registro delle modifiche {#更新日志}
 
+## <span id="_2026-12-29-·-immagini-dei-fumetti-e-aggiornamenti-sulle-segnalazioni" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Immagini dei fumetti e aggiornamenti sulle segnalazioni {#_2026-12-29-·-漫画出图与反馈进展}
+
+- [Dal romanzo al fumetto](/it/features/comic) propone un modello di immagini per l’API ufficiale di OpenAI. Cambiando servizio si mantengono le modifiche, anche se hai svuotato il campo. Controlla il modello e prova una sola vignetta (#1265).
+- In [Le mie segnalazioni](/it/feedback/bug) puoi controllare di nuovo gli aggiornamenti dopo la riconnessione. Viene segnata come letta solo la versione che hai visto. Un aggiornamento più recente ricevuto in un’altra finestra resta da leggere. Puoi interrompere il monitoraggio della sola segnalazione selezionata (#1262, #1270).
+
 ## <span id="_2026-12-27-·-versione-stabile-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Versione stabile v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
 
 [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corregge una stima errata della lunghezza dei dati che poteva bloccare la generazione in serie delle scalette dei volumi di un romanzo prima dell’invio (#936). Dopo [l’aggiornamento](/it/getting-started/install), ricarica e verifica il materiale prima di confermare. Rimane valido il limite di contesto del fornitore del modello. Vedi le [note sulla compatibilità](/it/updates/compatibility).

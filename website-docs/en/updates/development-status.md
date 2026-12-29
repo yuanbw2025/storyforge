@@ -1,6 +1,16 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="development-log-pending-merge-and-branch-verification" class="project-doc-anchor" aria-hidden="true"></span>Development log pending merge and branch verification {#待合并开发记录与分支核对}
 
+## <span id="_29-december-·-resuming-book-analysis-small-android-screens-and-world-maps" class="project-doc-anchor" aria-hidden="true"></span>29 December · Resuming book analysis, small Android screens and world maps {#_12月29日-·-整书解析续跑、安卓小屏与世界地图}
+
+These local commits had not been pushed or merged into main at `c7821648`.
+
+- **Book analysis**. Workbench commit `a621e1a6` includes the whole-book branch at `5287e25e`. The two are counted once. Changes cover finding missing tasks and rechecking source sentences and receipts after interruptions.
+- **Small Android screens**. Round three (`48b1d1f6`) covers chapter controls, resuming drafts, short story word counts, character details and usage filters. All three patches from round two have equivalents in round three.
+- **World maps**. [#915](https://github.com/yuanbw2025/storyforge/pull/915) is still a draft. Local follow-up `133dda27` covers measured locations and distances on a sphere.
+
+Uncommitted changes remain in separate workspaces. Their scope still needs confirmation. They touch summary copying, world derivation and versions in the world engine, map layout and MCP, street previews in AI Town, background sources in character chat, and short story drafts and prompts in Luniang.
+
 ## <span id="december-27-·-book-analysis-world-engine-and-maps" class="project-doc-anchor" aria-hidden="true"></span>December 27 · Book analysis, world engine and maps {#_12月27日-·-整书解析、世界引擎与地图}
 
 [MCP language fixes #1234](https://github.com/yuanbw2025/storyforge/pull/1234) have merged into main. The following work was still in development at `5352f2a3`.
