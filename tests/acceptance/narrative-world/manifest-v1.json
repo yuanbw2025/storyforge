@@ -25,9 +25,14 @@
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
       {
+        "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-voice-1280-v1.json",
+        "sha256": "4c14f5d578edee8b61f0daacb31fa721dc0ca2f7ba72739d7e8366bdb62fc26a",
+        "note": "Preserve the v4.0.14 MCP voice measurement from #1281. Refresh the Android novel editor, copilot and localization evidence against the combined inputs."
+      },
+      {
         "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-inputs-1278-v1.json",
         "sha256": "061434c5551c6f891f59537984cb4a008c5bdc39a08e1deab3004da01a9fe386",
-        "note": "Preserve the v4.0.14 release-input measurement. Android novel editing, copilot UI and locale evidence changed four input fingerprints. The measured outcomes are identical."
+        "note": "Retain the measurement from #1279. The voice cancellation fix changes the source hashes of three MCP files with existing tool diagnostics."
       },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-v1.json",

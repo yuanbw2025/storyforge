@@ -78071,7 +78071,7 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/approve.ts",
-      "contentHash": "392d6b18e639df71addbca0ec3cf1b39b024d0a3367fd16301fde8751b99dccd",
+      "contentHash": "7cb6c63775882500aabbae0561919ce82529cccfb84222c8bea2ad472161450b",
       "literalHash": "157b6dbdcebe5f2697ebd1c3b69f35103055db6bc388cd662992eadf44091554",
       "count": 1,
       "category": "machine-contract",
@@ -78080,6 +78080,10 @@
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
           "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+        },
+        {
+          "path": "tests/fixtures/i18n/mcp-voice-cancel-1280-review.json",
+          "sha256": "cafff96e694fc143d5091031cbc4a57301991e6cb40cbfcaabea2c8f06f4d336"
         }
       ]
     },
@@ -78645,7 +78649,7 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/routes/live.ts",
-      "contentHash": "a2d62a1611a9cf7bb65aab15d582d7a095b69d1246272552d35003a6ab4889b4",
+      "contentHash": "19e5944af02d09b08cd6648fb8cbf236424493dd77f34e03ed5b9a069d1573f5",
       "literalHash": "c465897831208f7a548abeb6d1508011dc1c474f5c384f309e31d04c70a0f53d",
       "count": 1,
       "category": "machine-contract",
@@ -78654,6 +78658,10 @@
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
           "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+        },
+        {
+          "path": "tests/fixtures/i18n/mcp-voice-cancel-1280-review.json",
+          "sha256": "cafff96e694fc143d5091031cbc4a57301991e6cb40cbfcaabea2c8f06f4d336"
         }
       ]
     },
@@ -78701,7 +78709,7 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/session.ts",
-      "contentHash": "a88501df170e90fcbcd9f7059a5b60def090cf5a1cf53a095455f90e9da1345c",
+      "contentHash": "c29afe47cb74c6e7419308953a293bbef8315944c63599861348b6fefd797e55",
       "literalHash": "c4a70ac81359af9595ddfa58a129acc360e912ad8da5041eeed31c25a4060c1e",
       "count": 1,
       "category": "machine-contract",
@@ -78710,12 +78718,16 @@
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
           "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+        },
+        {
+          "path": "tests/fixtures/i18n/mcp-voice-cancel-1280-review.json",
+          "sha256": "cafff96e694fc143d5091031cbc4a57301991e6cb40cbfcaabea2c8f06f4d336"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/application/session.ts",
-      "contentHash": "a88501df170e90fcbcd9f7059a5b60def090cf5a1cf53a095455f90e9da1345c",
+      "contentHash": "c29afe47cb74c6e7419308953a293bbef8315944c63599861348b6fefd797e55",
       "literalHash": "9de4626d857c31c90c6af2902b18a15cc0c1e6fa106ece0a27be3440e055b690",
       "count": 2,
       "category": "machine-contract",
@@ -78724,6 +78736,10 @@
         {
           "path": "tests/fixtures/i18n/wire-20261221.json",
           "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+        },
+        {
+          "path": "tests/fixtures/i18n/mcp-voice-cancel-1280-review.json",
+          "sha256": "cafff96e694fc143d5091031cbc4a57301991e6cb40cbfcaabea2c8f06f4d336"
         }
       ]
     },
