@@ -116,9 +116,12 @@ async function bootstrap() {
           <BrowserRouter basename="/storyforge/">
             <ToastProvider>
               {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <ClientAccountGate mcpLogin={canConnectStoryForgeMcp()} mcpRemoteLogin={canPairRemoteStoryForgeMcp()}>
-                {canConnectStoryForgeMcp()
-                  ? <React.Suspense fallback={null}><StoryForgeMcpProvider><App /></StoryForgeMcpProvider></React.Suspense>
-                  : canPairRemoteStoryForgeMcp() ? <StoryForgeRemoteMcpHost><App /></StoryForgeRemoteMcpHost> : <App />}
+                {/* A failed lazy import must not unmount the open feedback inbox during reconnect. */}
+                <ErrorBoundary>
+                  {canConnectStoryForgeMcp()
+                    ? <React.Suspense fallback={null}><StoryForgeMcpProvider><App /></StoryForgeMcpProvider></React.Suspense>
+                    : canPairRemoteStoryForgeMcp() ? <StoryForgeRemoteMcpHost><App /></StoryForgeRemoteMcpHost> : <App />}
+                </ErrorBoundary>
                 <ClientUpdatePanel notice /><FeedbackInbox monitor />
               </ClientAccountGate>}
             </ToastProvider>
