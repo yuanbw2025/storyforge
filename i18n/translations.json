@@ -841713,6 +841713,276 @@
       "Puedes aceptar el borrador tal cual, editarlo antes de aceptarlo o aceptarlo y seguir escribiendo. Volver a intentarlo enviará otra solicitud al modelo."
     ],
     [
+      "domain:editor-ui",
+      "/androidNovelMenu",
+      "工作台导航",
+      "Workspace",
+      "Navigation",
+      "Navigation",
+      "Navigazione",
+      "Navegación"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelClose",
+      "关闭",
+      "Close",
+      "Fermer",
+      "Schließen",
+      "Chiudi",
+      "Cerrar"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelWrite",
+      "正文",
+      "Write",
+      "Écrire",
+      "Text",
+      "Testo",
+      "Texto"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelSteps",
+      "写作步骤",
+      "Writing",
+      "Rédaction",
+      "Schreiben",
+      "Scrittura",
+      "Escritura"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelManage",
+      "作品管理",
+      "Manage work",
+      "Gérer",
+      "Verwalten",
+      "Gestione",
+      "Gestionar"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelResume",
+      "继续写作",
+      "Resume",
+      "Reprendre",
+      "Weiter",
+      "Riprendi",
+      "Retomar"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelFind",
+      "查找章节",
+      "Find chapters",
+      "Chercher un chapitre",
+      "Kapitel suchen",
+      "Cerca capitoli",
+      "Buscar capítulos"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelEmpty",
+      "没有匹配的章节",
+      "No matching chapters",
+      "Aucun chapitre",
+      "Keine Treffer",
+      "Nessun capitolo",
+      "Sin coincidencias"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelTools",
+      "工具与格式",
+      "Tools and formatting",
+      "Outils et formatage",
+      "Werkzeuge und Formatierung",
+      "Strumenti e formato",
+      "Herramientas y formato"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelAi",
+      "AI 写作",
+      "AI writing",
+      "Écriture IA",
+      "KI-Schreiben",
+      "Scrittura IA",
+      "Escritura con IA"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelLocal",
+      "作品保存在本机。可在「版本与导出」中备份。",
+      "Saved on this device. Back up in Versions and export.",
+      "Stockage local. Sauvegarde dans Versions et export.",
+      "Lokal gespeichert. Sicherung unter Versionen und Export.",
+      "Salvataggio locale. Backup in Versioni ed esportazione.",
+      "Guardado en este dispositivo. Copia en Versiones y exportación."
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelLater",
+      "稍后处理",
+      "Later",
+      "Plus tard",
+      "Später",
+      "Più tardi",
+      "Más tarde"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelReview",
+      "查看候选稿",
+      "Review draft",
+      "Voir la proposition",
+      "Entwurf prüfen",
+      "Vedi proposta",
+      "Ver propuesta"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelRange",
+      "本次修改范围",
+      "Text to change",
+      "Texte à modifier",
+      "Zu bearbeitender Text",
+      "Testo da modificare",
+      "Texto a modificar"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelSelect",
+      "请先选择要修改的正文",
+      "Select the text to edit first",
+      "Sélectionnez le texte à modifier",
+      "Zuerst Text auswählen",
+      "Seleziona prima il testo",
+      "Primero selecciona el texto"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelParagraph",
+      "请选择原文或将光标放入要修改的段落",
+      "Select text or place the cursor in a paragraph",
+      "Sélectionnez le texte ou placez le curseur dans un paragraphe",
+      "Text auswählen oder den Cursor in einen Absatz setzen",
+      "Seleziona il testo o posiziona il cursore in un paragrafo",
+      "Selecciona texto o sitúa el cursor en un párrafo"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelCancel",
+      "取消",
+      "Cancel",
+      "Annuler",
+      "Abbrechen",
+      "Annulla",
+      "Cancelar"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelUnavailable",
+      "尚未收到可采纳的候选，请先核对任务状态。",
+      "No draft available. Check the task status first.",
+      "Aucune proposition. Vérifiez d’abord la tâche.",
+      "Kein Entwurf vorhanden. Bitte Aufgabenstatus prüfen.",
+      "Nessuna proposta. Controlla lo stato dell’attività.",
+      "No hay borrador. Comprueba el estado de la tarea."
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelDiscussion",
+      "讨论 / 试写",
+      "Discuss / Try a draft",
+      "Discuter / Essayer",
+      "Besprechen / Testen",
+      "Discuti / Prova",
+      "Conversar / Probar"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelDiscussionInfo",
+      "只参考本次对话。可以粘贴片段，讨论结果由你决定如何使用。",
+      "Only this conversation is used. Paste an excerpt and decide how to use the reply.",
+      "Seule cette discussion est utilisée. Collez un extrait et choisissez comment utiliser la réponse.",
+      "Nur dieser Chat wird verwendet. Text einfügen und selbst entscheiden, was übernommen wird.",
+      "Viene usata solo questa conversazione. Incolla un estratto e scegli come usare la risposta.",
+      "Solo se usa esta conversación. Pega un fragmento y decide cómo usar la respuesta."
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelDiscussionAppend",
+      "加入补充要求",
+      "Add to instructions",
+      "Ajouter aux consignes",
+      "Zu den Vorgaben",
+      "Aggiungi alle istruzioni",
+      "Añadir a las instrucciones"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelSelectionHelp",
+      "请勾选要写入的词条。保存作者稿会保留改动，重新打开后需再次勾选。",
+      "Choose the entries to write. Edits are saved in the draft. Select entries again after reopening.",
+      "Cochez les entrées à enregistrer. Le brouillon conserve les modifications. Refaites votre sélection à la réouverture.",
+      "Einträge zur Übernahme auswählen. Der Entwurf speichert Änderungen. Beim erneuten Öffnen bitte neu auswählen.",
+      "Seleziona le voci da inserire. La bozza conserva le modifiche. Riaprendola dovrai selezionare di nuovo le voci.",
+      "Marca las entradas que quieras guardar. El borrador conserva los cambios. Vuelve a marcarlas al abrirlo."
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelPrompt",
+      "提示词模板",
+      "Prompt template",
+      "Modèle de prompt",
+      "Promptvorlage",
+      "Modello di prompt",
+      "Plantilla de instrucciones"
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelField",
+      "请填写{p0}",
+      "Fill in {p0}.",
+      "Renseignez le champ « {p0} ».",
+      "Bitte „{p0}“ ausfüllen.",
+      "Compila il campo «{p0}».",
+      "Completa el campo «{p0}»."
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelMissingChapter",
+      "上次的章节已不可用，请重新选择章节。",
+      "The previous chapter is unavailable. Choose another chapter.",
+      "Le dernier chapitre est indisponible. Choisissez-en un autre.",
+      "Das letzte Kapitel ist nicht mehr verfügbar. Bitte ein anderes auswählen.",
+      "L’ultimo capitolo non è disponibile. Scegline un altro.",
+      "El último capítulo ya no está disponible. Elige otro."
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelComposing",
+      "请先完成选字，再保存正文。",
+      "Finish composing before saving the chapter.",
+      "Terminez la saisie avant d’enregistrer le chapitre.",
+      "Bitte die Eingabe vor dem Speichern abschließen.",
+      "Completa la digitazione prima di salvare il capitolo.",
+      "Termina de escribir antes de guardar el capítulo."
+    ],
+    [
+      "domain:editor-ui",
+      "/androidNovelAiShort",
+      "AI",
+      "AI",
+      "IA",
+      "KI",
+      "IA",
+      "IA"
+    ],
+    [
       "domain:short-novel",
       "/planBudgetBelow",
       "章节预算合计 {p0} 字，目标 {p1} 字，少 {p2} 字。",
