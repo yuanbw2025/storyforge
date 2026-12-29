@@ -1,21 +1,25 @@
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 import { Link } from 'react-router'
 import { useProductNavigation } from '../navigation/product-navigation'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { BookOpen, Home, Menu, PenLine, X } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 
-const copy = {
-  'zh-CN': ['工作台导航', '关闭', '正文', '写作步骤', '作品管理', '继续写作', '查找章节', '没有匹配的章节', '工具与格式', 'AI 写作', '作品保存在本机。可在「版本与导出」中备份。'],
-  en: ['Workspace', 'Close', 'Write', 'Writing', 'Manage work', 'Resume', 'Find chapters', 'No matching chapters', 'Tools and formatting', 'AI writing', 'Saved on this device. Back up in Versions and export.'],
-  fr: ['Navigation', 'Fermer', 'Écrire', 'Rédaction', 'Gérer', 'Reprendre', 'Chercher un chapitre', 'Aucun chapitre', 'Outils et formatage', 'Écriture IA', 'Stockage local. Sauvegarde dans Versions et export.'],
-  de: ['Navigation', 'Schließen', 'Text', 'Schreiben', 'Verwalten', 'Weiter', 'Kapitel suchen', 'Keine Treffer', 'Werkzeuge und Formatierung', 'KI-Schreiben', 'Lokal gespeichert. Sicherung unter Versionen und Export.'],
-  es: ['Navegación', 'Cerrar', 'Texto', 'Escritura', 'Gestionar', 'Retomar', 'Buscar capítulos', 'Sin coincidencias', 'Herramientas y formato', 'Escritura con IA', 'Guardado en este dispositivo. Copia en Versiones y exportación.'],
-  it: ['Navigazione', 'Chiudi', 'Testo', 'Scrittura', 'Gestione', 'Riprendi', 'Cerca capitoli', 'Nessun capitolo', 'Strumenti e formato', 'Scrittura IA', 'Salvataggio locale. Backup in Versioni ed esportazione.'],
-}
 export function useNovelLabels() {
-  const labels = copy[useTranslation().lang] ?? copy.en
-  const [menu, close, write, steps, manage, resume, find, empty, tools, ai, local] = labels
-  return { menu, close, write, steps, manage, resume, find, empty, tools, ai, local }
+  const { lang } = useTranslation()
+  return {
+    menu: editorUiTextV1(lang, 'androidNovelMenu'),
+    close: editorUiTextV1(lang, 'androidNovelClose'),
+    write: editorUiTextV1(lang, 'androidNovelWrite'),
+    steps: editorUiTextV1(lang, 'androidNovelSteps'),
+    manage: editorUiTextV1(lang, 'androidNovelManage'),
+    resume: editorUiTextV1(lang, 'androidNovelResume'),
+    find: editorUiTextV1(lang, 'androidNovelFind'),
+    empty: editorUiTextV1(lang, 'androidNovelEmpty'),
+    tools: editorUiTextV1(lang, 'androidNovelTools'),
+    ai: editorUiTextV1(lang, 'androidNovelAi'),
+    local: editorUiTextV1(lang, 'androidNovelLocal'),
+  }
 }
 
 export function NovelMenuButton() {

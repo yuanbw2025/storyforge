@@ -1,3 +1,4 @@
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 import { useWorldSettingsLayout } from '../longform/WorldSettingsLayout'
 import { displayAuthorLength } from '../../i18n/author-length'
 import { CandidateDraftSyncErrorV1 } from '../../lib/agent/candidate-draft-coordinator'
@@ -267,7 +268,7 @@ export default function WorldviewAgentControls({
 
       {import.meta.env.MODE === 'android' && longform ? (
         <details className="an-ai-options" open={lengthError ? true : undefined}>
-          <summary>{displayAuthorLength(lang, 'length')} · {({ 'zh-CN': '提示词模板', en: 'Prompt template', fr: 'Modèle de prompt', de: 'Promptvorlage', es: 'Plantilla', it: 'Modello di prompt' })[lang]}</summary>
+          <summary>{displayAuthorLength(lang, 'length')} · {editorUiTextV1(lang, 'androidNovelPrompt')}</summary>
           {preferences}
         </details>
       ) : preferences}

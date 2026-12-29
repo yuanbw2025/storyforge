@@ -1,18 +1,18 @@
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from '../../i18n'
 
-const labels = {
-  'zh-CN': ['稍后处理', '查看候选稿', '本次修改范围', '请先选择要修改的正文', '请选择原文或将光标放入要修改的段落', '取消', '尚未收到可采纳的候选，请先核对任务状态。'],
-  en: ['Later', 'Review draft', 'Text to change', 'Select the text to edit first', 'Select text or place the cursor in a paragraph', 'Cancel', 'No draft available. Check the task status first.'],
-  fr: ['Plus tard', 'Voir la proposition', 'Texte à modifier', 'Sélectionnez le texte à modifier', 'Sélectionnez le texte ou placez le curseur dans un paragraphe', 'Annuler', 'Aucune proposition. Vérifiez d’abord la tâche.'],
-  de: ['Später', 'Entwurf prüfen', 'Zu bearbeitender Text', 'Zuerst Text auswählen', 'Text auswählen oder den Cursor in einen Absatz setzen', 'Abbrechen', 'Kein Entwurf vorhanden. Bitte Aufgabenstatus prüfen.'],
-  es: ['Más tarde', 'Ver propuesta', 'Texto a modificar', 'Primero selecciona el texto', 'Selecciona texto o sitúa el cursor en un párrafo', 'Cancelar', 'No hay borrador. Comprueba el estado de la tarea.'],
-  it: ['Più tardi', 'Vedi proposta', 'Testo da modificare', 'Seleziona prima il testo', 'Seleziona il testo o posiziona il cursore in un paragrafo', 'Annulla', 'Nessuna proposta. Controlla lo stato dell’attività.'],
-}
-
 export function useReviewLabels() {
-  const [later, review, range, select, paragraph, cancel, unavailable] = labels[useTranslation().lang] ?? labels.en
-  return { later, review, range, select, paragraph, cancel, unavailable }
+  const { lang } = useTranslation()
+  return {
+    later: editorUiTextV1(lang, 'androidNovelLater'),
+    review: editorUiTextV1(lang, 'androidNovelReview'),
+    range: editorUiTextV1(lang, 'androidNovelRange'),
+    select: editorUiTextV1(lang, 'androidNovelSelect'),
+    paragraph: editorUiTextV1(lang, 'androidNovelParagraph'),
+    cancel: editorUiTextV1(lang, 'androidNovelCancel'),
+    unavailable: editorUiTextV1(lang, 'androidNovelUnavailable'),
+  }
 }
 
 // Keep the editor and the original draft mounted. A system Back must never

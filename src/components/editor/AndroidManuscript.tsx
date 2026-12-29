@@ -104,6 +104,7 @@ interface ManuscriptProps {
 
 export function AndroidManuscript({ title, workTitle, scope, directory, tools, assist, shortTask, children }: ManuscriptProps) {
   const labels = useNovelLabels()
+  const { lang } = useTranslation()
   const [history, setHistory] = useState<HTMLDivElement | null>(null)
   const [pane, setPane] = useState<Pane | null>(null)
   const [ai, setAi] = useState<HTMLDivElement | null>(null)
@@ -144,7 +145,7 @@ export function AndroidManuscript({ title, workTitle, scope, directory, tools, a
         <div className="an-history" ref={setHistory} />
         <div className="an-status" ref={setSave} />
         <button type="button" className="an-ai" aria-expanded={pane === 'ai'} onClick={() => toggle('ai')}
-          aria-label={labels.ai}><Sparkles size={17} />AI</button>
+          aria-label={labels.ai}><Sparkles size={17} />{editorUiTextV1(lang, 'androidNovelAiShort')}</button>
         {assist}
         <button type="button" aria-label={labels.tools} aria-expanded={pane === 'tools'}
           onClick={() => toggle('tools')}><SlidersHorizontal size={19} /></button>
@@ -371,7 +372,7 @@ export function useNovelViewport() {
         const bottom = Math.min(height, bounds.bottom) - 20
         if (caret.bottom > bottom) scroller.scrollTop += caret.bottom - bottom
         else if (caret.top < bounds.top + 8) scroller.scrollTop -= bounds.top + 8 - caret.top
-      } else if (active.matches('input, textarea, select')) {
+      } else if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement) {
         // Keep the editable result's controls above the IME when they fit.
         const output = active.closest<HTMLElement>('.an-scroll [data-ai-output]')
         const scroller = output?.closest<HTMLElement>('.an-scroll')

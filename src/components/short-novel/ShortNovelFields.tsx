@@ -1,3 +1,4 @@
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from '../../i18n'
 import { ShortNovelMessageErrorV1, shortNovelTranslatorV1, shortNovelOwnedLabelV1 } from '../../i18n/short-novel'
@@ -43,8 +44,8 @@ function FieldAlert({ issue, label }: { issue: FieldIssue; label: string }) {
   }, [issue])
   const error = issue.field === 'targetWordCount' ? issue.error :
     new ShortNovelMessageErrorV1(issue.error.key, { p0: label })
-  const message = lang === 'zh-CN' && error.key === 'contract_text_d51326'
-    ? `请填写${label}` : error.formatNative(lang).replace(/^\[short-novel\]\s*/, '')
+  const message = error.key === 'contract_text_d51326'
+    ? editorUiTextV1(lang, 'androidNovelField', { p0: label }) : error.formatNative(lang).replace(/^\[short-novel\]\s*/, '')
   return <small ref={ref} className="an-field-alert" role="alert">{message}</small>
 }
 

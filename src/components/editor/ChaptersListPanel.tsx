@@ -323,7 +323,7 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
   }
   if (mobile && !selectedNode && totalChapters > 0 && (initialNodeId != null || lastPlace(owner).node)) {
     return <div className="an-missing">
-      <p role="status">{getLang() === 'zh-CN' ? '上次的章节已不可用，请重新选择章节。' : 'Chapter unavailable. Choose a chapter to continue.'}</p>
+      <p role="status">{editorUiTextV1(getLang(), 'androidNovelMissingChapter')}</p>
       <div className="an-directory">{sidebarContent}</div>
     </div>
   }

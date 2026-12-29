@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">StoryForge 试写</string>
-    <string name="title_activity_main">StoryForge 试写</string>
+    <string name="app_name">StoryForge Test</string>
+    <string name="title_activity_main">StoryForge Test</string>
 </resources>

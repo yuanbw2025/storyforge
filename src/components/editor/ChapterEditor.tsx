@@ -956,7 +956,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
       return { html, plain, wordCount: session.getWordCount() }
     }
     if (androidNovel && editorRef.current?.getEditor()?.view.composing) {
-      throw new ProjectCopyError('/source_d5faec1d8d73d05d4b824bd9', '请先结束输入法组合，当前源草稿已保留。')
+      throw new EditorUiErrorV1('androidNovelComposing')
     }
     const html = editorRef.current?.getHTML() ?? content
     const plain = editorRef.current?.getPlainText() ?? htmlToPlainText(html)

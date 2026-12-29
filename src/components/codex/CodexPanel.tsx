@@ -1,3 +1,4 @@
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 /**
  * Phase 35-a — 通用词条面板
  *
@@ -78,14 +79,6 @@ function ExtractionSurface({ android, title, onBack, children }: {
   return android ? <AndroidReview title={title} onBack={onBack}>{children}</AndroidReview> : <>{children}</>
 }
 
-const selectionHelp = {
-  'zh-CN': '请勾选要写入的词条。保存作者稿会保留改动，重新打开后需再次勾选。',
-  en: 'Choose the entries to write. Edits are saved in the draft. Select entries again after reopening.',
-  fr: 'Cochez les entrées à enregistrer. Le brouillon conserve les modifications. Refaites votre sélection à la réouverture.',
-  de: 'Einträge zur Übernahme auswählen. Der Entwurf speichert Änderungen. Beim erneuten Öffnen bitte neu auswählen.',
-  es: 'Marca las entradas que quieras guardar. El borrador conserva los cambios. Vuelve a marcarlas al abrirlo.',
-  it: 'Seleziona le voci da inserire. La bozza conserva le modifiche. Riaprendola dovrai selezionare di nuovo le voci.',
-}
 const DOMAINS: CodexDomain[] = ['natural', 'humanity']
 
 export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, embedded, extractionSourceText = '', compact = false, androidReview = false, existingOnly = false, initialCategoryKey }: Props) {
@@ -937,7 +930,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
                     {t('extractSelectionFrozen')}
                   </p>
                 )}
-                {androidReview && candidates.length > 0 && !selectionFrozen && <p className="text-sm text-text-secondary">{selectionHelp[lang] ?? selectionHelp.en}</p>}
+                {androidReview && candidates.length > 0 && !selectionFrozen && <p className="text-sm text-text-secondary">{editorUiTextV1(lang, 'androidNovelSelectionHelp')}</p>}
                 {candidates.map((item, index) => (
                   <div key={index}><label className="flex gap-3 p-3 border border-border rounded-lg bg-bg-base">
                     <input type="checkbox" checked={selectedCandidates.has(index)} disabled={selectionFrozen} onChange={() => {

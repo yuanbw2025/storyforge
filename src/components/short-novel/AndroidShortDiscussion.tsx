@@ -1,3 +1,4 @@
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from '../../i18n'
 import { masterUITranslator } from '../../i18n/master-ui'
@@ -6,17 +7,8 @@ import { useMasterCopilot } from '../agent/useMasterCopilot'
 import MasterFailure from '../agent/MasterFailure'
 import { AndroidReview, useReviewLabels } from '../editor/AndroidReview'
 
-const labels = {
-  'zh-CN': ['讨论 / 试写', '只参考本次对话。可以粘贴片段，讨论结果由你决定如何使用。', '加入补充要求'],
-  en: ['Discuss / Try a draft', 'Only this conversation is used. Paste an excerpt and decide how to use the reply.', 'Add to instructions'],
-  fr: ['Discuter / Essayer', 'Seule cette discussion est utilisée. Collez un extrait et choisissez comment utiliser la réponse.', 'Ajouter aux consignes'],
-  de: ['Besprechen / Testen', 'Nur dieser Chat wird verwendet. Text einfügen und selbst entscheiden, was übernommen wird.', 'Zu den Vorgaben'],
-  es: ['Conversar / Probar', 'Solo se usa esta conversación. Pega un fragmento y decide cómo usar la respuesta.', 'Añadir a las instrucciones'],
-  it: ['Discuti / Prova', 'Viene usata solo questa conversazione. Incolla un estratto e scegli come usare la risposta.', 'Aggiungi alle istruzioni'],
-}
-
 export function useDiscussionLabel() {
-  return (labels[useTranslation().lang] ?? labels.en)[0]
+  return editorUiTextV1(useTranslation().lang, 'androidNovelDiscussion')
 }
 
 export default function AndroidShortDiscussion({ project, visible, onClose, onAppend, canAppend }: {
@@ -24,7 +16,9 @@ export default function AndroidShortDiscussion({ project, visible, onClose, onAp
   onAppend: (text: string) => void
 }) {
   const { lang } = useTranslation()
-  const [title, description, append] = labels[lang] ?? labels.en
+  const title = editorUiTextV1(lang, 'androidNovelDiscussion')
+  const description = editorUiTextV1(lang, 'androidNovelDiscussionInfo')
+  const append = editorUiTextV1(lang, 'androidNovelDiscussionAppend')
   const t = masterUITranslator(lang)
   const { later } = useReviewLabels()
   const chat = useMasterCopilot({ project, worldGroupId: null, discussionOnly: true })
