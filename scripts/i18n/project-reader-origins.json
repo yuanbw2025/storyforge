@@ -171,7 +171,7 @@
     },
     {
       "path": "src/lib/ttrpg/runtime-commands.ts",
-      "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
+      "sha256": "7541ee66af188c70054207eb4c68c19bfe4caab95af4f2dc9208c5c0f7057a43"
     },
     {
       "path": "src/lib/ttrpg/viewer-projection.ts",
@@ -3497,183 +3497,183 @@
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_13126922736f6582f3f9aaf6",
-      "start": 270106,
-      "end": 270137
+      "start": 270546,
+      "end": 270577
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_ef5e9cbcae5cfc1b50329fe1",
-      "start": 270275,
-      "end": 270314
+      "start": 270715,
+      "end": 270754
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_20c94af887de16c4f7a857cd",
-      "start": 270623,
-      "end": 270649
+      "start": 271063,
+      "end": 271089
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_f4115f717523350879b9ab5f",
-      "start": 270801,
-      "end": 270826
+      "start": 271241,
+      "end": 271266
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_b31f8258d9099bebcf0430e3",
-      "start": 271007,
-      "end": 271061
+      "start": 271447,
+      "end": 271501
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_0dd929da886eaa8fd06d551a",
-      "start": 271039,
-      "end": 271045
+      "start": 271479,
+      "end": 271485
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_5af0aeae6b5931bbb665d943",
-      "start": 271743,
-      "end": 271761
+      "start": 272183,
+      "end": 272201
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_0305ed1db8fa9f4c3f0ffb2c",
-      "start": 272060,
-      "end": 272079
+      "start": 272500,
+      "end": 272519
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_6b33a61b8f7a2e96507a3a26",
-      "start": 272297,
-      "end": 272315
+      "start": 272737,
+      "end": 272755
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_c1fab24e13ea41a95d59ef51",
-      "start": 272460,
-      "end": 272507
+      "start": 272900,
+      "end": 272947
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_b45645250d519a54c7ff378d",
-      "start": 272678,
-      "end": 272684
+      "start": 273118,
+      "end": 273124
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_e246195c1a39636ea3f94c9b",
-      "start": 272703,
-      "end": 272708
+      "start": 273143,
+      "end": 273148
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_81f0b1df66ab6f9f202bf7ac",
-      "start": 272727,
-      "end": 272733
+      "start": 273167,
+      "end": 273173
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_4ab69d4c0f44350623527d08",
-      "start": 272756,
-      "end": 272762
+      "start": 273196,
+      "end": 273202
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_7691d77c83914260ccc86f6b",
-      "start": 272783,
-      "end": 272790
+      "start": 273223,
+      "end": 273230
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_6a46069c80db7041bebd00b7",
-      "start": 272816,
-      "end": 272820
+      "start": 273256,
+      "end": 273260
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_67d052bf11ef27e52ae31372",
-      "start": 272845,
-      "end": 272849
+      "start": 273285,
+      "end": 273289
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_60a6f5e7a1cfca000f6a1713",
-      "start": 272874,
-      "end": 272883
+      "start": 273314,
+      "end": 273323
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_e0e4df56cccc07058fdae759",
-      "start": 272906,
-      "end": 272913
+      "start": 273346,
+      "end": 273353
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_7ed98fc4828219ead88aa7ce",
-      "start": 273015,
-      "end": 273108
+      "start": 273455,
+      "end": 273548
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_2a8bd20f368f321db6224135",
-      "start": 273045,
-      "end": 273073
+      "start": 273485,
+      "end": 273513
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_a2123d69506f51ff112bad06",
-      "start": 273065,
-      "end": 273068
+      "start": 273505,
+      "end": 273508
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_bef19fd0476c3381559e4968",
-      "start": 273076,
-      "end": 273090
+      "start": 273516,
+      "end": 273530
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_74ec83970d84f2b70bec144e",
-      "start": 273395,
-      "end": 273458
+      "start": 273835,
+      "end": 273898
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_bcceb0dde1c6c2149df97f64",
-      "start": 274293,
-      "end": 274386
+      "start": 274733,
+      "end": 274826
     },
     {
       "file": "src/lib/ttrpg/runtime-commands.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_04f1cb73ec7b9a845d3300da",
-      "start": 274758,
-      "end": 274799
+      "start": 275198,
+      "end": 275239
     },
     {
       "file": "src/lib/ttrpg/viewer-projection.ts",
