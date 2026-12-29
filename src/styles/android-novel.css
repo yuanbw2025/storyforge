@@ -834,3 +834,32 @@ body:has(.an-manuscript) [data-client-notice] { display: none; }
 :root [data-android-novel] .short-stage-tools:has(.an-discuss) { gap: 4px 8px; align-items: start; flex-wrap: wrap; }
 :root [data-android-novel] .short-stage-tools:has(.an-discuss) details { flex: 1 1 180px; min-width: 0; }
 :root [data-android-novel] .short-stage-tools:has(.an-discuss) details[open] { flex-basis: 100%; }
+
+/* Setting extraction is a review step, including inside a narrow dialogue pane. */
+:root [data-android-novel] .an-review:has([data-an-extraction]) { width: min(720px,100vw); }
+:root [data-android-novel] [data-an-extraction] {
+  position: static; display: block; padding: 0; background: transparent; min-height: 0;
+}
+:root [data-android-novel] [data-an-extraction] > div {
+  width: 100%; max-width: none; padding: 12px; overscroll-behavior: contain; border: none;
+  max-height: min(92dvh, var(--an-height,100dvh)); border-radius: 0;
+}
+:root [data-android-novel] [data-an-extraction] > div > div:first-child {
+  position: sticky; top: -12px; z-index: 2; background: var(--bg-surface); padding-block: 6px;
+}
+:root [data-android-novel] [data-an-extraction] :is(summary, button) { min-height: 44px; font-size: 14px; padding-block: 10px; }
+:root [data-android-novel] [data-an-extraction] label { min-height: 44px; font-size: 14px; }
+:root [data-android-novel] [data-an-extraction] input[type=checkbox] { width: 22px; height: 22px; flex: none; }
+:root [data-android-novel] [data-an-extraction] :is(input:not([type=checkbox]),textarea) { min-height: 44px; font-size: 16px; }
+:root [data-android-novel] [data-an-extraction="results"] > div > textarea { height: 88px; }
+:root [data-android-novel] [data-an-extraction="results"] > div > :is(label,button:disabled:first-of-type) { display: none; }
+:root [data-android-novel] [data-an-extraction] [data-an-decision] {
+  position: sticky; bottom: -12px; padding-block: 8px; gap: 6px; align-items: stretch;
+  border-top: 1px solid var(--border); background: var(--bg-surface);
+}
+:root [data-android-novel] [data-an-decision] button {
+  flex: 1; padding: 6px; min-width: 0; min-height: 48px; font-size: 14px; white-space: normal;
+}
+@media (max-height: 520px) {
+  :root [data-android-novel] [data-an-extraction] > div > div:first-child { position: static; }
+}

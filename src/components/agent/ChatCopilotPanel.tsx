@@ -514,7 +514,7 @@ export default function ChatCopilotPanel({
           </form>
         </section>
         <section className="agent-drafts" aria-label={t('draftWorkspace')}>
-          {extractSource !== null && <div className="mb-3 rounded border border-border p-2"><div className="flex items-center justify-between text-sm"><p>{t('extractionTitle')}</p><button type="button" onClick={() => setExtractSource(null)}>{t('closeExtraction')}</button></div><p className="my-2 text-xs text-text-muted">{t('extractionHelp')}</p><CodexPanel project={project} embedded compact extractionSourceText={extractSource} /></div>}
+          {extractSource !== null && <div className="mb-3 rounded border border-border p-2"><div className="flex items-center justify-between text-sm"><p>{t('extractionTitle')}</p><button type="button" onClick={() => setExtractSource(null)}>{t('closeExtraction')}</button></div><p className="my-2 text-xs text-text-muted">{t('extractionHelp')}</p><CodexPanel project={project} embedded compact androidReview={Boolean(unsent)} extractionSourceText={extractSource} /></div>}
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">
               {t('draftWorkspace')}{copilot.pendingCandidates.length > 0 && t('pendingCount', { count: copilot.pendingCandidates.length })}
