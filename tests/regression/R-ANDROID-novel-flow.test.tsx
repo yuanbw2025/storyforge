@@ -1,7 +1,8 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
-import ShortNovelFields from '../../src/components/short-novel/ShortNovelFields'
+import { ShortNovelMessageErrorV1 } from '../../src/i18n/short-novel'
+import ShortNovelFields, { shortFieldIssue } from '../../src/components/short-novel/ShortNovelFields'
 
 it('keeps the chapter plan intact across Android card switches and preserves the full web form', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -34,6 +35,18 @@ it('keeps the chapter plan intact across Android card switches and preserves the
     expect(titles()[0].value).toBe(cards[0].title)
     await act(() => buttons[7].click())
     expect(titles()[0].value).toBe('After the rain')
+    const failure = new ShortNovelMessageErrorV1('contract_text_d51326', { p0: 'ChapterPlan[2].conflict' })
+    expect(shortFieldIssue('design', failure)).toBeUndefined()
+    expect(shortFieldIssue('plan', new Error('stale'))).toBeUndefined()
+    const issue = shortFieldIssue('plan', failure)
+    await act(() => root.render(<ShortNovelFields kind="scene-plan" text={text}
+      onChange={vi.fn()} issue={issue} />))
+    expect(buttons[2].getAttribute('aria-current')).toBe('step')
+    expect(host.querySelector('[data-short-field="conflict"] [aria-invalid="true"]')).toBeTruthy()
+    expect(host.querySelector('[role="alert"]')?.textContent).not.toMatch(/ChapterPlan|short-novel/)
+    await act(render)
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    expect(titles()[0].value).toBe(cards[2].title)
     vi.stubEnv('MODE', 'production')
     await act(render)
     expect(host.querySelector('.an-plan')).toBeNull()

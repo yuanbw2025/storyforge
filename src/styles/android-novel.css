@@ -509,6 +509,11 @@ body:has(.an-manuscript) [data-client-notice] { display: none; }
 /* Only the page should scroll while editing a form. An overflow on
    .short-studio would capture both sticky controls below. */
 :root [data-android-novel="short"] .short-studio:not(:has(.an-manuscript)) { overflow: visible; }
+:root [data-android-novel="short"] .short-studio:not(:has(.an-manuscript)) > .short-error {
+  position: static; margin: 8px 0; overflow-wrap: anywhere;
+}
+[data-android-novel="short"] .an-field-alert { font-size: 14px; color: var(--error, #df764b); }
+:root [data-android-novel="short"] .short-fields [aria-invalid="true"] { border-color: var(--error, #df764b); }
 [data-android-novel="short"] .lf-content:has(.an-plan) { scroll-padding-block: 56px 60px; }
 [data-android-novel] .short-json-editor > footer {
   position: sticky;
