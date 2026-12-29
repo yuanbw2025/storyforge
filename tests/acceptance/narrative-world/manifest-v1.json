@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-inputs-1278-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261229-android-novels-r5-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-inputs-1278-v1.json",
+        "sha256": "061434c5551c6f891f59537984cb4a008c5bdc39a08e1deab3004da01a9fe386",
+        "note": "Preserve the v4.0.14 release-input measurement. Android novel editing, copilot UI and locale evidence changed four input fingerprints. The measured outcomes are identical."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-v1.json",
         "sha256": "d326338c01103dd8f1b63ff5eb71dfce572b170179658239318475937f6b1db2",
