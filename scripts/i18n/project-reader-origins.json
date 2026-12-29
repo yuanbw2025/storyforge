@@ -529,7 +529,7 @@
     },
     {
       "path": "src/components/agent/ChatCopilotPanel.tsx",
-      "sha256": "81c20d366b2ce4e8f578ce0cc04ecafd54c6a82cf63657c196b68c94e8f7603b"
+      "sha256": "d2050cb8ed8cd86ee9930b551113d38f6b3f9dc2d43a3b6c1b26383299dad0c8"
     },
     {
       "path": "src/components/agent/CreativeArtifactSummary.tsx",
@@ -629,11 +629,11 @@
     },
     {
       "path": "src/components/agent/useMasterCopilot.ts",
-      "sha256": "8b5a2a43c5821ca2505fba33096f870ada0f64312045824ea0f2c9f7f57bf3e9"
+      "sha256": "a56998a3b3b9a1f34bf11fedbae6cc80ac1a4bf7bd69019aed4ea22b2d55884f"
     },
     {
       "path": "src/components/agent/LongformDraftPanel.tsx",
-      "sha256": "ccfbacadf1b23a263fdb821365e6522a0ce10fcd73291967e39f83c56187e717"
+      "sha256": "1db0bc5bcd4141b5e475dbed224e739a7426005626ceb51478b0edb13ecdd87c"
     },
     {
       "path": "src/lib/agent/structured-output-pipeline.ts",
