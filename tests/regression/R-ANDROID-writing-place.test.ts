@@ -57,6 +57,17 @@ describe('Android writing position', () => {
     expect(readingPosition(key)).toEqual({ top: 600, width: 800 })
   })
 
+  it('aligns at the saved caret when changing surfaces, even at identical widths', () => {
+    const key = 'test-mode'
+    const caret = { top: 440, width: 412, cursor: 202, size: 203 }
+    rememberPosition(key, { ...caret, fromMarkdown: true })
+    expect(readingPosition(key)).toEqual({ ...caret, fromMarkdown: true })
+    rememberPosition(key, { ...caret, cursor: 204, fromMarkdown: true })
+    expect(readingPosition(key)).toEqual({ top: 440, width: 412 })
+    rememberPosition(key, caret)
+    expect(readingPosition(key)).toEqual(caret)
+  })
+
   it('falls back when local preferences are unavailable', () => {
     vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw Error('quota') } })
     expect(() => rememberChapter(writingOwner(work), 18, 37)).not.toThrow()

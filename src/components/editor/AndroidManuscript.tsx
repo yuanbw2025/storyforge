@@ -188,7 +188,7 @@ export function AndroidMarkdownHistory({ session }: { session: LongformMarkdownS
       const selection = view.state.selection
       const caret = selection.ranges.length === 1 && selection.main.empty
         ? session.adapter.plainCaretForReopen(selection.main.head) : undefined
-      pending = { top: Math.max(0, Math.round(el.scrollTop)), width: el.clientWidth, ...caret }
+      pending = { top: Math.max(0, Math.round(el.scrollTop)), width: el.clientWidth, ...caret, fromMarkdown: true }
       window.clearTimeout(timer)
       timer = window.setTimeout(store, 220)
     }
@@ -294,7 +294,7 @@ export function AndroidHistory({ editor }: { editor: Editor }) {
         && editor.state.doc.resolve(saved.cursor).parent.inlineContent) {
         caret = { size: saved.size, cursor: saved.cursor }
         setResume(saved.cursor)
-        if (Math.abs(saved.width - el.clientWidth) > 12) {
+        if (saved.fromMarkdown || Math.abs(saved.width - el.clientWidth) > 12) {
           const rect = editor.view.coordsAtPos(saved.cursor)
           el.scrollTop += rect.top - el.getBoundingClientRect().top - el.clientHeight * 0.35
         }

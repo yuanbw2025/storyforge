@@ -20,6 +20,8 @@ export interface ReadingPosition {
   width: number
   cursor?: number
   size?: number
+  // Markdown and rich text use different line heights at the same width.
+  fromMarkdown?: true
 }
 function numeric(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
@@ -65,6 +67,7 @@ export function readingPosition(key: string): ReadingPosition | undefined {
   const result: ReadingPosition = { top: raw.top, width: raw.width }
   if (numeric(raw.cursor) && numeric(raw.size) && raw.cursor <= raw.size) {
     Object.assign(result, { cursor: raw.cursor, size: raw.size })
+    if (raw.fromMarkdown === true) result.fromMarkdown = true
   }
   return result
 }
