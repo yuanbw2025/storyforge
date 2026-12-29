@@ -32,7 +32,7 @@ export interface RichEditorHandle {
   /** 替换当前选区为 HTML 内容 */
   replaceSelection: (html: string) => void
   /** 冻结当前选区、纯文本和完整 HTML，供 durable 局部编辑绑定。 */
-  getSelectionSnapshot: () => { from: number; to: number; text: string; sourceHtml: string } | null
+  getSelectionSnapshot: (includeParagraph?: boolean) => { from: number; to: number; text: string; sourceHtml: string } | null
   /** 在不修改当前编辑器的前提下预演精确范围替换后的完整 HTML。 */
   previewRangeReplacement: (from: number, to: number, text: string) => string | null
   /** 获取选中文字（纯文本） */
@@ -395,10 +395,13 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
             .run()
         }
       },
-      getSelectionSnapshot: () => {
+      getSelectionSnapshot: (includeParagraph = false) => {
         if (!editor || editor.isDestroyed) return null
-        const { from, to, empty } = editor.state.selection
-        if (empty) return null
+        const range = editor.state.selection
+        if (range.empty && (!includeParagraph || !range.$from.parent.isTextblock)) return null
+        const from = range.empty ? range.$from.start() : range.from
+        const to = range.empty ? range.$from.end() : range.to
+        if (from === to) return null
         return {
           from,
           to,

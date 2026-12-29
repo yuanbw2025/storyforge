@@ -399,6 +399,7 @@ export default function ChatCopilotPanel({
             )}
             {longformDraftTarget && (
               <LongformDraftPanel
+                androidCompact={Boolean(unsent)}
                 key={longformDraftTarget.conversationId}
                 target={longformDraftTarget}
                 instruction={copilot.authorRequest}

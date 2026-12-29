@@ -4,7 +4,7 @@ import { ProjectCopyText } from "../../i18n/project-copy-value"
 import { registeredFieldFirstLabelText } from "../../i18n/registered-field-captions"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { BookOpen, Loader2 } from 'lucide-react'
 import { adoptLongformBookV1 } from '../../lib/agent/run/longform-book-adoption'
 import { createLongformBookV1, endLongformBookV1, listLongformBooksV1, readLongformBookV1, type LongformBookView } from '../../lib/agent/run/longform-book-durable'
@@ -17,6 +17,7 @@ import {
 } from '../../lib/agent/run/longform-draft-durable'
 
 interface Props {
+  androidCompact?: boolean
   target: LongformDraftTarget
   instruction: string
   hasAuthorMessages: boolean
@@ -98,7 +99,7 @@ function BookPlanPreview({ draft }: { draft: LongformBookView }) {
   )
 }
 
-export default function LongformDraftPanel({ target, instruction, hasAuthorMessages, discussionBusy, onStart, onOpenChapters }: Props) {
+export default function LongformDraftPanel({ androidCompact, target, instruction, hasAuthorMessages, discussionBusy, onStart, onOpenChapters }: Props) {
  const sfDisplayCopy=useSfDisplayCopy()
  const { lang } = useTranslation()
 const STATUS: Record<LongformDraftView['state'], string> = {
@@ -179,6 +180,7 @@ const STATUS: Record<LongformDraftView['state'], string> = {
 "章节交接记忆": sfProjectCopy.text("/source_7514a88d2aa9dcfac8c823af"),
 "输出格式校正": sfProjectCopy.text("/source_9726b3a973c605065f87210a")
   }
+  const StartOptions = androidCompact ? 'details' : Fragment
   const progressText = progress && (pauseMode === 'now' ? sfProjectCopy.text("/source_fffef753f86c778b775d3c64")
     : pauseMode === 'next' ? sfProjectCopy.text("/source_765f8eb52a79d33a66640d94")
     : 'stage' in progress ? (progress.stage === '输出格式校正' ? sfProjectCopy.text("/source_41006fa3af7962c6d5dff92b") : sfProjectCopy.text("/source_5f4cb1600865971cdf030c8e", { p0: stageLabels[progress.stage] })) + (progress.volume ? sfProjectCopy.text("/source_075aaba205a1b265af1b487b", { p0: progress.volume, p1: progress.volumeCount }) : '')
@@ -266,7 +268,8 @@ const STATUS: Record<LongformDraftView['state'], string> = {
         </>
       )}
       {canStart && !progress && (
-        <>
+        <StartOptions>
+          {androidCompact && <summary className="an-book-options"><SfProjectMessage id="/source_f95a100d10650c5809568d26" params={{p0: (<BookOpen size={16} aria-hidden />)}} /></summary>}
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={PRIMARY + ' inline-flex items-center gap-1.5'}
               disabled={loading || busy || discussionBusy || !size || (!instruction.trim() && !hasAuthorMessages)}
@@ -296,7 +299,7 @@ const STATUS: Record<LongformDraftView['state'], string> = {
                 onChange={e => setWordsPerChapter(e.target.value)} className="w-28 rounded border border-border bg-bg-base p-1" />)}} /></label>
             </div>
           )}
-        </>
+        </StartOptions>
       )}
       {!progress && runs.length > 1 && (
         <label className="flex items-center gap-2"><SfProjectMessage id="/source_87fd9516a2202ab150ec28f7" params={{p0: (<select disabled={busy} value={draft?.runId ?? ''} onChange={e => {

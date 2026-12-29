@@ -666,3 +666,171 @@ body:has(.an-manuscript) [data-client-notice] { display: none; }
   [data-android-novel] .short-json-editor:focus-within > footer { position: static; }
   [data-an-prompts="list"]:has(input:focus) > div:not(:has(input:focus)):not([data-an-prompt-columns]) { display: none; }
 }
+
+/* Keep the draft and its actions together when the IME changes the viewport. */
+:root [data-android-novel] .an-review[open] {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0;
+  max-width: 100vw;
+  width: min(100vw, 800px);
+  max-height: min(100dvh, var(--an-height, 100dvh));
+  margin: auto;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.an-review::backdrop { background: rgb(0 0 0 / 54%); }
+:root [data-android-novel] .an-review .short-candidate {
+  display: flex;
+  flex-flow: column;
+  margin: 0;
+  height: min(90dvh, var(--an-height, 100dvh), 920px);
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  gap: 0;
+}
+:root [data-android-novel] .an-review :is(header,footer) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 8px 16px;
+  margin: 0;
+  font-size: 15px;
+  background: var(--bg-elevated);
+}
+:root [data-android-novel] .an-review header { border-bottom: 1px solid var(--border); }
+:root [data-android-novel] .an-review footer { border-top: 1px solid var(--border); }
+:root [data-android-novel] .an-review :is(header,footer) button,
+:root [data-android-novel] button.an-return-candidate {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+}
+:root [data-android-novel] button.an-return-candidate {
+  background: var(--bg-elevated); color: var(--accent); width: 100%; border: 1px solid var(--border);
+}
+:root [data-android-novel] .an-review header button { padding-inline: 6px; color: var(--accent); }
+:root [data-android-novel] .an-review footer button { flex: 1; min-width: 0; white-space: normal; }
+:root [data-android-novel] .an-review footer button.primary { flex: 1.5; background: var(--accent); color: white; }
+:root [data-android-novel] .an-review .short-error { max-height: 22dvh; overflow: auto; margin: 0; padding: 6px 12px; }
+.an-review-fields {
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 14px 16px;
+  line-height: 1.7;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.an-review-fields blockquote { color: var(--text-secondary); border-inline-start: 3px solid var(--accent); padding-inline-start: 12px; margin-top: 1em; }
+:root [data-android-novel] .an-review .short-fields:has([data-short-field=content]) { grid-template-columns: minmax(0,1fr); }
+:root [data-android-novel] .an-review [data-short-field=content] textarea {
+  height: clamp(190px, calc(var(--an-height, 100dvh) - 356px), 520px);
+  min-height: 0;
+  padding: 12px;
+  font-size: 17px;
+  line-height: 1.85;
+  scroll-margin: 4px;
+}
+:root [data-android-novel] .an-review .short-candidate-check { font-size: 13px; }
+:root [data-android-novel] .an-outline summary,
+:root [data-android-novel] .an-book-options {
+  font-size: 14px; color: var(--text-secondary); padding: 12px 8px; min-height: 46px;
+}
+.an-book-options svg { display: inline-block; vertical-align: text-bottom; }
+.an-outline { border-bottom: 1px solid var(--border); }
+:root [data-android-novel] .an-outline textarea { font-size: 16px; line-height: 1.65; padding: 8px; }
+:root [data-android-novel] :is([data-an-selection], [data-ai-output]) button {
+  min-width: 44px; min-height: 44px; font-size: 14px; justify-content: center;
+}
+:root [data-android-novel] [data-an-selection="result"] {
+  left: 50% !important; top: 12px !important;
+  max-height: calc(var(--an-height, 100dvh) - 24px) !important;
+  max-width: min(540px, calc(100vw - 20px));
+}
+:root [data-android-novel] [data-an-selection] [data-i18n-original-text] {
+  max-height: 48dvh; font-size: 16px; line-height: 1.75;
+}
+:root [data-android-novel] [data-ai-output] > .overflow-y-auto:has(textarea) {
+  padding: 6px; max-height: none; min-height: 0;
+}
+:root [data-android-novel] [data-ai-output] textarea {
+  min-height: 0; height: clamp(150px, 43dvh, 460px); font-size: 16px;
+}
+:root [data-android-novel] [data-ai-output] > div:last-child { padding: 6px; gap: 4px; }
+:root [data-android-novel] [data-ai-output] > div:last-child > div { gap: 4px; }
+:root [data-android-novel] .agent-workspace :is(.agent-drafts, .agent-messages, .agent-composer) button {
+  min-height: 44px; min-width: 44px; font-size: 13px;
+}
+:root [data-android-novel] .agent-workspace :is(textarea, input:not([type=checkbox])) { font-size: 16px; }
+:root [data-android-novel] .agent-workspace .agent-composer select { min-height: 40px; max-width: 100%; font-size: 14px; }
+:root [data-android-novel] .agent-composer:has(textarea:focus) > p { display: none; }
+@media (max-width: 650px), (max-height: 610px) {
+  :root [data-android-novel] .an-review[open] { border-radius: 0; }
+  :root [data-android-novel] .an-review .short-candidate { height: min(100dvh, var(--an-height, 100dvh)); }
+  :root [data-android-novel] .an-review :is(header,footer) { padding: 4px 10px; }
+  :root [data-android-novel] .an-review-fields { padding: 10px 12px; }
+  :root [data-android-novel] .agent-composer:has(textarea:focus) > div:has(select) { display: none; }
+}
+@media (max-height: 430px), (max-width: 369px) {
+  :root [data-android-novel] .an-review header > span { display: none; }
+  :root [data-android-novel] .an-review :is(header,footer) button { padding-inline: 4px; }
+}
+
+:root [data-android-novel] .short-studio button.an-discuss,
+:root [data-android-novel] .short-studio .an-trial button {
+  display: inline-flex; padding: 6px 10px; gap: 6px; align-items: center; min-height: 44px;
+  border: none; font-size: 14px; color: var(--accent); background: transparent;
+}
+:root [data-android-novel] .an-trial { height: min(55dvh, 560px); min-height: 60px; }
+.an-trial > p { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; }
+.an-trial [data-role] { margin-bottom: 12px; }
+.an-trial [data-role="user"] {
+  background: var(--bg-elevated); border-left: 3px solid var(--accent); margin-inline-start: 18px;
+  border-radius: 8px; padding: 8px 12px;
+}
+.an-trial-compose {
+  display: flex; align-items: end; gap: 8px; padding: 10px; border-top: 1px solid var(--border); flex: none;
+}
+:root [data-android-novel] .an-trial-compose textarea {
+  flex: 1; padding: 8px; min-width: 0; border-radius: 8px; color: var(--text-primary);
+  background: var(--bg-base); font-size: 16px; line-height: 1.55; min-height: 60px; height: clamp(60px, 16dvh, 115px);
+}
+:root [data-android-novel] .an-trial-compose button {
+  background: var(--accent); color: white; max-width: 36%; font-size: 14px; padding: 8px 12px;
+  min-height: 48px; white-space: normal; border-radius: 8px;
+}
+
+@media (min-width: 651px) and (min-height: 611px) {
+  :root [data-android-novel] .an-review [data-short-field=content] textarea {
+    height: clamp(175px, calc(90dvh - 365px), 520px);
+  }
+}
+@media (max-height: 430px) {
+  :root [data-android-novel] [data-ai-output] textarea { height: clamp(86px, calc(var(--an-height, 100dvh) - 186px), 210px); }
+}
+@media (max-width: 470px) {
+  :root [data-android-novel] [data-ai-output] > div:last-child > div { width: 100%; justify-content: space-between; }
+  :root [data-android-novel] [data-ai-output] > div:last-child button { padding-inline: 6px; }
+}
+:root [data-android-novel] .short-stage-tools:has(.an-discuss) { gap: 4px 8px; align-items: start; flex-wrap: wrap; }
+:root [data-android-novel] .short-stage-tools:has(.an-discuss) details { flex: 1 1 180px; min-width: 0; }
+:root [data-android-novel] .short-stage-tools:has(.an-discuss) details[open] { flex-basis: 100%; }

@@ -166,3 +166,59 @@ it('retranslates an already-retained typed failure without depending on the fail
  await mount(<SelectionEditFailure cause={new SelectionEditError('sourceStale')}/>);
  for(const locale of SUPPORTED_LOCALES){await act(async()=>{await changeLanguage(locale)});expect(host.textContent).toBe(translateSelectionEdit(locale,'sourceStale'));expect(host.querySelector('pre')).toBeNull()}
 })
+
+async function withAndroidReview(run: () => Promise<void>) {
+  // jsdom does not implement the browser's native dialog top layer.
+  const proto = HTMLDialogElement.prototype
+  const modal = Object.getOwnPropertyDescriptor(proto, 'showModal')
+  const close = Object.getOwnPropertyDescriptor(proto, 'close')
+  Object.defineProperties(proto, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false } },
+  })
+  try { await run() } finally {
+    await mount(<></>)
+    if (modal) Object.defineProperty(proto, 'showModal', modal)
+    else Reflect.deleteProperty(proto, 'showModal')
+    if (close) Object.defineProperty(proto, 'close', close)
+    else Reflect.deleteProperty(proto, 'close')
+  }
+}
+
+it('Android Back leaves an empty selection unchanged and sends no model request', () => withAndroidReview(async () => {
+  const props = await fixture()
+  const onClose = vi.fn()
+  await mount(<FloatingToolbar {...props} request={{ chapterId: props.chapterId, action: 'polish',
+    snapshot: null, instruction: '', markdown: true }} onCloseRequest={onClose} />)
+  expect(host.querySelector('dialog[open] [role="alert"]')).toBeTruthy()
+  expect(button(translate('zh-CN', 'selectionEdit.actions.polish')).disabled).toBe(true)
+  const back = new Event('storyforge-novel-back', { cancelable: true })
+  await act(async () => { window.dispatchEvent(back) })
+  expect(back.defaultPrevented).toBe(true)
+  expect(onClose).toHaveBeenCalledOnce()
+  expect(transport.chat).not.toHaveBeenCalled()
+  expect((await db.chapters.get(props.chapterId))!.content).toBe(SOURCE)
+}))
+
+it('Android previews a frozen paragraph and instruction before sending and applies only the confirmed range', () => withAndroidReview(async () => {
+  const props = await fixture()
+  const onClose = vi.fn()
+  const instruction = 'Preserve the station name.'
+  const action = translate('zh-CN', 'selectionEdit.actions.expand')
+  const request = { chapterId: props.chapterId, action: 'expand' as const, snapshot: props.getSelectionSnapshot(), instruction, markdown: false }
+  await mount(<FloatingToolbar {...props} request={request} onCloseRequest={onClose} />)
+  await vi.waitFor(async () => { await flush(); expect(button(action).disabled).toBe(false) })
+  expect(host.querySelector('dialog[open] p')?.textContent).toBe(SELECTED)
+  expect(host.querySelector('blockquote')?.textContent).toBe(instruction)
+  expect(transport.chat).not.toHaveBeenCalled()
+  await act(async () => { button(action).click() })
+  await mount(<FloatingToolbar {...props} onCloseRequest={onClose} />)
+  const accept = translateSelectionEdit('zh-CN', 'confirmReplace')
+  await waitForButton(accept)
+  expect((await readPendingSelectionEditCandidateV1(props))?.candidate.instruction).toBe(instruction)
+  expect((await db.chapters.get(props.chapterId))!.content).toBe(SOURCE)
+  await act(async () => { button(accept).click() })
+  await vi.waitFor(async () => { await flush(); expect(props.onContentAdopted).toHaveBeenCalledOnce() })
+  expect((await db.chapters.get(props.chapterId))!.content).toBe(EXPECTED)
+  expect(transport.chat).toHaveBeenCalledOnce()
+}))

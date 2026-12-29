@@ -163,7 +163,7 @@ export default function AIStreamOutput({
 
 
   return (
-    <div className="border border-border rounded-lg overflow-hidden border-l-2 border-l-accent">
+    <div data-ai-output="" className="border border-border rounded-lg overflow-hidden border-l-2 border-l-accent">
       {canSaveDraft && <div className="px-4 py-2 text-xs border-b border-border">
         <p role="status">{savingDraft ? t('savingDraft') : editableOutput === savedDraft ? t('savedDraft') : t('unsavedDraft')}</p>
         {draftFailure && <MasterFailure cause={draftFailure.cause} message={isKnownAuthorSaveFailure(draftFailure.cause) ? undefined : t('draftFailed')} className="mt-1 text-error" />}

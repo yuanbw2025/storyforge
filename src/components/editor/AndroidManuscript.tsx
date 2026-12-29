@@ -39,6 +39,15 @@ export function ChapterLengthOptions({ automatic, children }: { automatic: boole
   </details>
 }
 
+export function useAndroidManuscript() {
+  return Boolean(useContext(Drawer))
+}
+
+export function RevealManuscript({ active }: { active: boolean }) {
+  useShowManuscriptResult(active)
+  return null
+}
+
 export function useShowManuscriptResult(visible: boolean) {
   const reveal = useContext(Drawer)?.reveal
   useEffect(() => { if (visible) reveal?.() }, [visible, reveal])
@@ -266,6 +275,19 @@ export function useNovelViewport() {
         if (caret.bottom > bottom) scroller.scrollTop += caret.bottom - bottom
         else if (caret.top < bounds.top + 8) scroller.scrollTop -= bounds.top + 8 - caret.top
       } else if (active.matches('input, textarea, select')) {
+        // Keep the editable result's controls above the IME when they fit.
+        const output = active.closest<HTMLElement>('.an-scroll [data-ai-output]')
+        const scroller = output?.closest<HTMLElement>('.an-scroll')
+        if (output && scroller) {
+          const result = output.getBoundingClientRect()
+          const view = scroller.getBoundingClientRect()
+          const bottom = Math.min(height, view.bottom)
+          if (result.height <= bottom - view.top) {
+            if (result.bottom > bottom) scroller.scrollTop += result.bottom - bottom
+            else if (result.top < view.top) scroller.scrollTop -= view.top - result.top
+            return
+          }
+        }
         const bounds = active.getBoundingClientRect()
         if (bounds.bottom > height || bounds.top < 0) active.scrollIntoView({ block: 'nearest' })
       }

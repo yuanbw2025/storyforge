@@ -7,6 +7,7 @@ import { sha256Text } from '../../lib/ai/chapter-memory/text-normalization'
 import { useTranslation } from '../../i18n'
 import { displaySelectionEdit, type SelectionEditKey } from '../../i18n/selection-edit'
 import { SelectionEditError } from '../../i18n/selection-edit-error'
+import { AndroidReview, useReviewLabels } from './AndroidReview'
 import SelectionEditFailure from './SelectionEditFailure'
 import {
   abandonSelectionEditRunV1,
@@ -20,7 +21,17 @@ import {
   type SelectionSnapshotV1,
 } from '../../lib/agent/run/selection-edit-durable'
 
+export interface AndroidSelectionRequest {
+  chapterId: number
+  action: 'polish' | 'expand'
+  snapshot: SelectionSnapshotV1 | null
+  instruction: string
+  markdown: boolean
+}
+
 interface Props {
+  request?: AndroidSelectionRequest | null
+  onCloseRequest?: () => void
   scope: WorkspaceScope
   projectId: number
   chapterId: number
@@ -40,10 +51,11 @@ const ACTIONS = [
 ] as const satisfies readonly { type: SelectionEditActionV1; icon: typeof Wand2 }[]
 
 export default function FloatingToolbar({
-  scope: requestedScope, projectId, chapterId, worldGroupId, aiConfig, getSelectionSnapshot,
+  request, onCloseRequest, scope: requestedScope, projectId, chapterId, worldGroupId, aiConfig, getSelectionSnapshot,
   getSelectionRect, getCurrentHtml, previewRangeReplacement, persistBeforeGenerate, onContentAdopted, disabled,
 }: Props) {
   const { lang, t } = useTranslation()
+  const labels = useReviewLabels()
   const st = (key: SelectionEditKey) => displaySelectionEdit(lang, key)
   const scope = useMemo(() => ({ projectId: requestedScope.projectId, worldId: requestedScope.worldId, workId: requestedScope.workId }), [requestedScope.projectId, requestedScope.worldId, requestedScope.workId])
   const owner = `${scope.projectId}:${scope.worldId}:${scope.workId}:${chapterId}:${worldGroupId}`
@@ -146,8 +158,8 @@ export default function FloatingToolbar({
     return () => { observer?.disconnect(); window.removeEventListener('resize', place) }
   }, [position, lang, visible, busy, restoring, candidate, failure, recoveryFailure])
 
-  const handleAction = async (action: SelectionEditActionV1) => {
-    if (!selection || busy || restoring || restorationFailed) return
+  const handleAction = async (action: SelectionEditActionV1, frozen = selection, instruction?: string) => {
+    if (!frozen || busy || restoring || restorationFailed || disabled || candidate || unsafeRunId) return
     // Capture the one application language before saving can await or the display can change.
     const locale = lang
     cancelPendingHide(); setBusy(true); setFailure(undefined); setRecoveryFailure(undefined)
@@ -155,10 +167,9 @@ export default function FloatingToolbar({
       const saved = await persistBeforeGenerate()
       if (!live()) return
       if (!saved) throw new SelectionEditError('saveFailed')
-      if (saved.html !== selection.sourceHtml) throw new SelectionEditError('sourceStale')
-      const frozen = selection
+      if (saved.html !== frozen.sourceHtml) throw new SelectionEditError('sourceStale')
       const generated = await generateSelectionEditCandidateV1({
-        scope, worldGroupId, chapterId, action, selection: frozen, locale,
+        scope, worldGroupId, chapterId, action, selection: frozen, locale, ...(instruction ? { instruction } : {}),
         previewReplacement: ({ selection: target, outputText }) => {
           if (!live()) throw new SelectionEditError('previewUnavailable')
           const html = previewRangeReplacement(target.from, target.to, outputText)
@@ -220,8 +231,36 @@ export default function FloatingToolbar({
     } catch (cause) { if (live()) setFailure(cause) }
     finally { if (live()) setBusy(false) }
   }
+  const preview = request && onCloseRequest && request.chapterId === chapterId && viewOwner === owner
+  const blocked = !!candidate || !!unsafeRunId || restorationFailed || busy
+  useEffect(() => {
+    if (preview && blocked) { setVisible(true); onCloseRequest?.() }
+  }, [preview, blocked, onCloseRequest])
+  if (preview && !blocked) {
+    const { action, snapshot, instruction, markdown } = request
+    const valid = !!snapshot && snapshot.text.trim().length >= 6 && snapshot.text.trim().length < 5000
+    const dismiss = () => { setVisible(false); onCloseRequest() }
+    return <AndroidReview title={labels.range} onBack={dismiss}>
+      <header><strong>{labels.range}</strong></header>
+      <div className="an-review-fields">
+        {snapshot && <p className="whitespace-pre-wrap">{snapshot.text}</p>}
+        {!snapshot ? <p role="alert">{markdown ? labels.select : labels.paragraph}</p>
+          : !valid && <SelectionEditFailure cause={new SelectionEditError('selectionLength')} />}
+        {instruction && <blockquote>{instruction}</blockquote>}
+      </div>
+      <footer>
+        <button type="button" onClick={dismiss}>{labels.cancel}</button>
+        <button type="button" className="primary" disabled={restoring || disabled || !valid} onClick={() => {
+          setPosition({ top: 64, left: window.innerWidth / 2 })
+          setVisible(true)
+          onCloseRequest()
+          void handleAction(action, snapshot, instruction)
+        }}>{t(`selectionEdit.actions.${action}`)}</button>
+      </footer>
+    </AndroidReview>
+  }
   if (viewOwner !== owner || (!visible && !busy)) return null
-  return <div ref={toolbarRef} className="fixed z-50 w-max -translate-x-1/2 transform max-w-[calc(100vw-16px)] overflow-y-auto"
+  return <div ref={toolbarRef} data-an-selection={onCloseRequest ? (blocked || failure ? 'result' : 'actions') : undefined} className="fixed z-50 w-max -translate-x-1/2 transform max-w-[calc(100vw-16px)] overflow-y-auto"
     style={{ top: layout.top, left: layout.left, maxHeight: 'calc(100vh - 16px)' }} data-project-id={projectId}>
     {!candidate && !busy && !restoring && !restorationFailed && !unsafeRunId && <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-bg-elevated px-1 py-0.5 shadow-lg">
       {ACTIONS.map(({ type, icon: Icon }) => <button key={type} type="button" onClick={() => { void handleAction(type) }} className="flex items-center gap-1 rounded px-2 py-1.5 text-xs text-text-secondary transition-colors hover:bg-accent/10 hover:text-accent" title={t(`selectionEdit.actions.${type}`)}><Icon className="h-3 w-3 shrink-0" />{t(`selectionEdit.actions.${type}`)}</button>)}

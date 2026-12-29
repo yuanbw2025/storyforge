@@ -177,9 +177,10 @@ export function useMasterCopilot(input: {
   project: Project
   worldGroupId: number | null
   historyAuthoring?: boolean
+  discussionOnly?: boolean
   unsent?: { current: { scope: string; text: string } | null }
 }) {
-  const { project, worldGroupId, unsent } = input
+  const { project, worldGroupId, unsent, discussionOnly } = input
   const [conversationId, setConversationId] = useState<number | null>(null)
   const [events, setEvents] = useState<AgentEvent[]>([])
   const requestOwner = useRef<string | null>(null)
@@ -299,6 +300,13 @@ export function useMasterCopilot(input: {
       requestOwner.current = `${scopeKey}:${conversation.id}`
       setConversationId(conversation.id!)
       if (unsent?.current?.scope === `${scopeKey}:${conversation.id}`) setAuthorRequest(unsent.current.text)
+      // Short fiction shares the registered conversation, without entering
+      // planning, run recovery or adoption for a long-form work.
+      if (discussionOnly) {
+        const rows = await readAgentEvents(conversation.id!, workspaceScope)
+        if (active) { setEvents(rows); setLoading(false) }
+        return
+      }
       if (workspaceScope) {
         const recovered = await recoverPendingMasterAgentAdoptionsV1(workspaceScope)
         for (const runId of recovered.recoveredRunIds) {
@@ -341,7 +349,7 @@ export function useMasterCopilot(input: {
       abortRef.current?.abort()
       abortRef.current = null
     }
-  }, [overlayLocalCandidateDrafts, project.id, scopeKey, workspaceScope, worldGroupId, unsent])
+  }, [overlayLocalCandidateDrafts, project.id, scopeKey, workspaceScope, worldGroupId, unsent, discussionOnly])
 
   // Retain an unsent instruction only for this mounted novel workspace and
   // conversation. Never read the previous conversation during a scope change.
@@ -431,6 +439,8 @@ export function useMasterCopilot(input: {
     const instructionLocale = options?.instructionLocale === undefined ? getLang() : options.instructionLocale
     const request = (requestOverride ?? authorRequest).trim()
     if (!request || busy || conversationId == null) return
+    if (discussionOnly && (!options?.planningOnly || !options.freeDiscussion || options.discussionSource !== 'none'
+      || options.pinnedTask || options.confirmedPlan)) return
     if (pendingCandidates.length && !options?.planningOnly) return
     const scopeOwner = claimMasterCopilotScope(scopeKey)
     if (!scopeOwner) return
@@ -558,6 +568,7 @@ export function useMasterCopilot(input: {
   }, [
     candidateDraftPrefix,
     unsent,
+    discussionOnly,
     authorRequest,
     busy,
     conversationId,

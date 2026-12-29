@@ -335,7 +335,7 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
     return (
       <AndroidManuscript scope={owner ? `${owner}.${selectedNode.id}.${selectedNode.createdAt}` : ''} title={title} workTitle={activeWork?.title}
         directory={sidebarContent} tools={chapterTools} assist={androidAssist} shortTask={androidShortTask}>
-        <ChapterEditor key={selectedNode.id} project={project} outlineNodeId={selectedNode.id} />
+        <ChapterEditor onOpenDetailedOutline={onOpenDetailedOutline} key={selectedNode.id} project={project} outlineNodeId={selectedNode.id} />
       </AndroidManuscript>
     )
   }

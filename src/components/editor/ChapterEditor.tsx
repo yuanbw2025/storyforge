@@ -1,4 +1,6 @@
-import { ChapterLengthOptions, ChapterSlot, CompactSave, useShowManuscriptResult } from './AndroidManuscript'
+import AndroidChapterOutline from './AndroidChapterOutline'
+import type { AndroidSelectionRequest } from './FloatingToolbar'
+import { useAndroidManuscript, ChapterLengthOptions, ChapterSlot, CompactSave, useShowManuscriptResult } from './AndroidManuscript'
 import { presentProseLengthMessageV1 } from '../../lib/prose/length-observation'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { shortNovelDefaultTitleV1 } from '../../lib/short-novel/defaults'
@@ -165,11 +167,12 @@ interface PendingChapterGeneration {
 interface Props {
   project: Project
   outlineNodeId?: number | null
+  onOpenDetailedOutline?: (id: number) => void
 }
 
 const emptyStateCards: StateCard[] = []
 
-export default function ChapterEditor({ project, outlineNodeId }: Props) {
+export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOutline }: Props) {
   const { lang } = useTranslation()
   const previewText = (key: ContextPreviewKey, params?: import('../../i18n/types').MessageParams) => displayContextPreview(lang, key, params)
   const navigate = useNavigate()
@@ -276,6 +279,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     && stateCardScope.worldId === stateCardTarget.worldId && stateCardScope.workId === stateCardTarget.workId
   const stateCards = stateCardsReady ? loadedStateCards : emptyStateCards
   const [showContext, setShowContext] = useState(false)
+  const androidNovel = useAndroidManuscript()
+  const outlinePanel = useRef<HTMLDetailsElement>(null)
+  const [request, setRequest] = useState<AndroidSelectionRequest | null>(null)
+  useEffect(() => { setRequest(null) }, [currentChapter?.id, androidNovel])
   const [customInstruction, setCustomInstruction] = useState('')
   const [authorLength, setAuthorLength] = useState<AuthorLengthControlValueV1>(AUTOMATIC_AUTHOR_LENGTH_V1)
   const [activeLengthPlan, setActiveLengthPlan] = useState<TaskLengthPlanV1 | null>(null)
@@ -3261,6 +3268,30 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   useShowManuscriptResult(Boolean(pendingGeneration || proseGenerationError || ai.output || ai.isStreaming || ai.error ||
     showOutlinePreview || showSettingsLookup || showReviewPanel || showNotePanel || compareSourceHtml != null))
 
+  const chooseRange = (action: AndroidSelectionRequest['action']) => {
+    if (!currentChapter?.id || !editorWorkspaceScope) return
+    // Never turn an empty selection into an arbitrary tail of the chapter.
+    const snapshot = markdownCmActive ? markdownSessionRef.current?.getToolbarSelectionV1().snapshot
+      : editorRef.current?.getSelectionSnapshot(true)
+    setRequest({ chapterId: currentChapter.id, action, snapshot: snapshot ?? null,
+      instruction: customInstruction.trim(), markdown: markdownCmActive })
+  }
+  const hasDetail = detailedOutlines.some(detail => detail.outlineNodeId === outlineNode?.id)
+  const startProse = async (action: () => Promise<void>) => {
+    const panel = outlinePanel.current
+    if (panel && !outlineNode?.summary.trim() && !panel.querySelector('textarea')?.value.trim()) {
+      panel.open = true
+      panel.querySelector('textarea')?.focus()
+      panel.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    if (panel && !hasDetail && onOpenDetailedOutline) {
+      panel.open = true
+      panel.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    await action()
+  }
   // 没有选中章节
   if (!currentChapter) {
     if (outlineNodeId) {
@@ -3349,6 +3380,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         )}
       </ChapterSlot>
       <ChapterSlot place="ai">
+        {androidNovel && activeWork?.novelProfile !== 'short' && stateCardTarget && outlineNode?.id != null && compareSourceHtml == null &&
+          <AndroidChapterOutline key={outlineNode.id} node={outlineNode} scope={stateCardTarget} panel={outlinePanel}
+            onDetail={onOpenDetailedOutline} hasDetail={hasDetail} />}
         {compareSourceHtml == null && currentChapter?.id && <ChapterLengthOptions automatic={authorLength.mode === 'automatic' && !autoReviseLength}>
           <div className="rounded-lg border border-border bg-bg-surface p-3">
           <AuthorLengthControl value={authorLength} onChange={setAuthorLength} disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)}
@@ -3364,6 +3398,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         {/* AI 工具栏 */}
         {compareSourceHtml == null && (
           <ChapterEditorToolbar
+            omitContinue={androidNovel && activeWork?.novelProfile === 'short' && !hasDetail}
+            omitGenerate={androidNovel && activeWork?.novelProfile === 'short'}
             chapterTitle={outlineNode?.title}
             isStreaming={ai.isStreaming || proseTaskBusy}
             hasText={!!plainText}
@@ -3419,10 +3455,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             customInstruction={customInstruction}
             perspectiveCharacterId={perspectiveCharacterId}
             perspectiveCharacters={perspectiveCharacters}
-            onGenerate={() => { void handleGenerate() }}
-            onContinue={() => { void handleContinue() }}
-            onExpand={handleExpand}
-            onPolish={handlePolish}
+            onGenerate={() => { void startProse(handleGenerate) }}
+            onContinue={() => { void startProse(handleContinue) }}
+            onExpand={androidNovel ? () => chooseRange('expand') : handleExpand}
+            onPolish={androidNovel ? () => chooseRange('polish') : handlePolish}
             onDeAI={() => { void handleDeAI() }}
             onOrganizeChapter={() => { void handleRunChapterOrganization() }}
             onAnalyzeImpact={() => { void handleEditImpact() }}
@@ -3927,6 +3963,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       {/* Phase 24.3: 选中文本浮动工具栏 */}
       {compareSourceHtml == null && editorWorkspaceScope && currentChapter.id && <FloatingToolbar
         key={`selection-edit-${currentChapter.id}`}
+        request={androidNovel ? request : null}
+        onCloseRequest={androidNovel ? () => setRequest(null) : undefined}
         scope={editorWorkspaceScope}
         projectId={project.id!}
         chapterId={currentChapter.id}
