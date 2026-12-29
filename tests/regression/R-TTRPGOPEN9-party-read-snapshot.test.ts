@@ -18,8 +18,10 @@ describe('R-TTRPGOPEN9 one verified party snapshot with unchanged recipient proj
     const input = { scope: s.f.scope, sessionId: s.f.sessionId }
     const original = await Promise.all(['companion.1', 'companion.2', 'hero'].map(actorKey => loadTtrpgOpenPartyProjectionV1({ ...input, actorKey })))
     const verify = vi.spyOn(source, 'verifyProductRuntimeSessionSourceV1')
+    const predicates = vi.spyOn(plan, 'ttrpgOpenPredicateContextV1')
     const common = await loadTtrpgOpenCommonProjectionV1(input)
     expect(verify).toHaveBeenCalledTimes(1)
+    expect(predicates).toHaveBeenCalledTimes(1)
     for (const key of ['actorsHere', 'initialObservations', 'knowledge', 'sessionFacts', 'pressureSignals'] as const) {
       const sets = original.map(row => new Set(row.view[key].map(value => stable(value))))
       const expected = original[0].view[key].filter(value => sets.every(set => set.has(stable(value))))
@@ -30,6 +32,9 @@ describe('R-TTRPGOPEN9 one verified party snapshot with unchanged recipient proj
     expect(common.view).not.toHaveProperty('self')
     expect(common.view.knowledge).toEqual([])
     expect(original.every(row => stable(row.readEvidence) === stable(common.readEvidence))).toBe(true)
+    await loadTtrpgOpenKpPartyProjectionV1(input)
+    expect(predicates).toHaveBeenCalledTimes(2)
+    expect(predicates.mock.results[1].value).not.toBe(predicates.mock.results[0].value)
   })
   it('preserves legacy KP consent without granting the logging-dependent common memory reader', async () => {
     const s = await setupIdentityKnowledgeRuntimeV1(false, true)
