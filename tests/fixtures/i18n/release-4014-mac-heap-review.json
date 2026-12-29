@@ -1,0 +1,315 @@
+{
+  "scope": "Both macOS build steps inherit the workflow Node heap. Workflow names, inputs and step labels are unchanged.",
+  "previous": "7549b12b7b90e6fc2ed61abfcdd791309c82c073",
+  "file": ".github/workflows/clients.yml",
+  "previousSha256": "c84a8958e482cb6efab3bed756f26934ee32682bc901b84c8346118fca09e9f2",
+  "sha256": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+  "matches": [
+    {
+      "literalHash": "817da9a7ffaf85c7040e7f02644df727e195904505b5a63f1978974957efc917",
+      "before": [
+        {
+          "line": 1,
+          "start": 6,
+          "end": 39
+        }
+      ],
+      "after": [
+        {
+          "line": 1,
+          "start": 6,
+          "end": 39
+        }
+      ]
+    },
+    {
+      "literalHash": "b6ebdc1b2a9bbba78f944117944161ed2e392d71830b4f5b218a91bf851aacc1",
+      "before": [
+        {
+          "line": 6,
+          "start": 112,
+          "end": 180
+        }
+      ],
+      "after": [
+        {
+          "line": 6,
+          "start": 112,
+          "end": 180
+        }
+      ]
+    },
+    {
+      "literalHash": "0326bca2c77a71fc9f9a65e2dc328376b5dc8c6ac3a2b663d7b6c25fca231c0e",
+      "before": [
+        {
+          "line": 11,
+          "start": 331,
+          "end": 404
+        }
+      ],
+      "after": [
+        {
+          "line": 11,
+          "start": 331,
+          "end": 404
+        }
+      ]
+    },
+    {
+      "literalHash": "167c8c97a642ef3c537d81ce1cbf96df68d296905a6ca6bced01342c6149a34f",
+      "before": [
+        {
+          "line": 62,
+          "start": 2280,
+          "end": 2321
+        }
+      ],
+      "after": [
+        {
+          "line": 63,
+          "start": 2367,
+          "end": 2408
+        }
+      ]
+    },
+    {
+      "literalHash": "ed664897985555eda3d8ac5d973712162dc037ffa438ea3320443e8fc63296be",
+      "before": [
+        {
+          "line": 93,
+          "start": 3615,
+          "end": 3657
+        }
+      ],
+      "after": [
+        {
+          "line": 94,
+          "start": 3702,
+          "end": 3744
+        }
+      ]
+    },
+    {
+      "literalHash": "3d73e82bc1bf4019a21863ee26d2e2ca73930bca4b22a1028c06a3850f6e4513",
+      "before": [
+        {
+          "line": 95,
+          "start": 3760,
+          "end": 3792
+        }
+      ],
+      "after": [
+        {
+          "line": 96,
+          "start": 3847,
+          "end": 3879
+        }
+      ]
+    },
+    {
+      "literalHash": "139d9de7c98ef4f5826e9f48face3097db2bc531807a79f41839145b4ddb0060",
+      "before": [
+        {
+          "line": 107,
+          "start": 4150,
+          "end": 4212
+        }
+      ],
+      "after": [
+        {
+          "line": 108,
+          "start": 4237,
+          "end": 4299
+        }
+      ]
+    },
+    {
+      "literalHash": "a1d03dbb0d8b685433b070b655fe477f616b6d6a9a5e819d0ec88e20a57f6fc4",
+      "before": [
+        {
+          "line": 112,
+          "start": 4334,
+          "end": 4400
+        }
+      ],
+      "after": [
+        {
+          "line": 113,
+          "start": 4421,
+          "end": 4487
+        }
+      ]
+    },
+    {
+      "literalHash": "9cc5b269ff852722736f0c04940fd1c23c6ecd55d77e48e04f471189df69c419",
+      "before": [
+        {
+          "line": 152,
+          "start": 5956,
+          "end": 5987
+        }
+      ],
+      "after": [
+        {
+          "line": 150,
+          "start": 5902,
+          "end": 5933
+        }
+      ]
+    },
+    {
+      "literalHash": "f0b07e48d4d4f65bba83cfcb5633ff43b4c0d593a12df9573098974ae7729498",
+      "before": [
+        {
+          "line": 158,
+          "start": 6251,
+          "end": 6322
+        }
+      ],
+      "after": [
+        {
+          "line": 156,
+          "start": 6197,
+          "end": 6268
+        }
+      ]
+    },
+    {
+      "literalHash": "37c8ac55c97459638f093577216fd297f9d29d4b7f894a61f2eea55b188ddcef",
+      "before": [
+        {
+          "line": 167,
+          "start": 6723,
+          "end": 6775
+        }
+      ],
+      "after": [
+        {
+          "line": 163,
+          "start": 6606,
+          "end": 6658
+        }
+      ]
+    },
+    {
+      "literalHash": "5c3b38d2b19fbd80a1e59aa0d238775d1acac8df419f73159da65e6cb22f0170",
+      "before": [
+        {
+          "line": 175,
+          "start": 7340,
+          "end": 7371
+        }
+      ],
+      "after": [
+        {
+          "line": 171,
+          "start": 7223,
+          "end": 7254
+        }
+      ]
+    },
+    {
+      "literalHash": "e5198ba3aab44e5ee4864ca180c8bcc9a36996cf3e48d561b8ac0eaa5cfe1848",
+      "before": [
+        {
+          "line": 203,
+          "start": 8325,
+          "end": 8349
+        }
+      ],
+      "after": [
+        {
+          "line": 199,
+          "start": 8208,
+          "end": 8232
+        }
+      ]
+    },
+    {
+      "literalHash": "5bcb7afff07ffabee01d44d6b4dcb082663019f13d054d174081e104fa2f2564",
+      "before": [
+        {
+          "line": 206,
+          "start": 8456,
+          "end": 8496
+        }
+      ],
+      "after": [
+        {
+          "line": 202,
+          "start": 8339,
+          "end": 8379
+        }
+      ]
+    },
+    {
+      "literalHash": "7c8f6ffaadfe4a9be5d9bf716a4a4bf3fec042d7b57e15e33e90762301d8df72",
+      "before": [
+        {
+          "line": 231,
+          "start": 10130,
+          "end": 10191
+        }
+      ],
+      "after": [
+        {
+          "line": 227,
+          "start": 10013,
+          "end": 10074
+        }
+      ]
+    },
+    {
+      "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
+      "before": [
+        {
+          "line": 244,
+          "start": 10837,
+          "end": 10865
+        }
+      ],
+      "after": [
+        {
+          "line": 240,
+          "start": 10720,
+          "end": 10748
+        }
+      ]
+    },
+    {
+      "literalHash": "62a5ceee900896c7ba1a4c37e6bda6f0452242bf50dd8506d5460a8cc233b7c9",
+      "before": [
+        {
+          "line": 249,
+          "start": 11120,
+          "end": 11172
+        }
+      ],
+      "after": [
+        {
+          "line": 245,
+          "start": 11003,
+          "end": 11055
+        }
+      ]
+    },
+    {
+      "literalHash": "ff5dd7a2b720d1145e7ba0274a01c44dab578e7cd09c4bc3a8ab356d21a4a61a",
+      "before": [
+        {
+          "line": 257,
+          "start": 11454,
+          "end": 11490
+        }
+      ],
+      "after": [
+        {
+          "line": 253,
+          "start": 11337,
+          "end": 11373
+        }
+      ]
+    }
+  ]
+}
