@@ -33,8 +33,8 @@ permissions:
   contents: read
 env:
   NODE_OPTIONS: --max-old-space-size=6500
-  PREVIOUS_CLIENT_REF: b1fec6612a89024f98e651168248e5e108d8607d
-  PREVIOUS_CLIENT_VERSION: 4.0.12
+  PREVIOUS_CLIENT_REF: 5352f2a385210682fc0073735abc4fe9c910e1d4
+  PREVIOUS_CLIENT_VERSION: 4.0.13
   # Public build-time coordinates only. The sharing UI stays hidden until the
   # production service is verified and STORYFORGE_COMMUNITY_SHARING is set to 1.
   VITE_STORYFORGE_COMMUNITY_SHARING: ${{ vars.STORYFORGE_COMMUNITY_SHARING }}

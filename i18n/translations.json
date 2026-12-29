@@ -902221,6 +902221,46 @@
       "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) korrigiert eine fehlerhafte Längenprüfung, die das gemeinsame Erstellen von Bandgliederungen für lange Romane vor dem Senden blockieren konnte (#936). Laden Sie nach dem [Update](/getting-started/install) das Quellmaterial erneut und prüfen Sie es vor der Bestätigung. Das Kontextlimit des Modellanbieters gilt weiterhin. Siehe [Kompatibilität](/updates/compatibility).",
       "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corregge una stima errata della lunghezza dei dati che poteva bloccare la generazione in serie delle scalette dei volumi di un romanzo prima dell’invio (#936). Dopo [l’aggiornamento](/getting-started/install), ricarica e verifica il materiale prima di confermare. Rimane valido il limite di contesto del fornitore del modello. Vedi le [note sulla compatibilità](/updates/compatibility).",
       "[v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corrige un cálculo erróneo de la longitud de la entrada que podía bloquear la generación por lotes de esquemas de volúmenes de una novela larga antes del envío (#936). Tras [actualizar](/getting-started/install), vuelve a cargar y revisa el material antes de confirmar. Se sigue aplicando el límite de contexto del proveedor. Consulta la [compatibilidad entre versiones](/updates/compatibility)."
+    ],
+    [
+      "domain:project-source",
+      "/source_3e550131875025932a7c7d26",
+      "# 叙事熔炉 StoryForge v4.0.14",
+      "# StoryForge v4.0.14",
+      "# StoryForge v4.0.14",
+      "# StoryForge v4.0.14",
+      "# StoryForge v4.0.14",
+      "# StoryForge v4.0.14"
+    ],
+    [
+      "domain:project-source",
+      "/source_9accf49e05fe487000d8a8cb",
+      "- 在“我的反馈”中标记已读或停止接收时，只会查询所选条目。如果另一个窗口刚收到新进展，读过旧消息后，新消息仍显示为未读。",
+      "- In My feedback, marking an item as read or stopping updates now checks only that item. If another window receives a new update, reading the earlier message leaves the new one unread.",
+      "- Dans « Mes retours », marquer un élément comme lu ou arrêter les notifications ne consulte que cet élément. Si une autre fenêtre reçoit une mise à jour, celle-ci reste non lue quand vous lisez le message précédent.",
+      "- Wenn du unter „Mein Feedback“ einen Eintrag als gelesen markierst oder seine Benachrichtigungen abstellst, wird nur dieser Eintrag abgefragt. Neue Meldungen in einem anderen Fenster bleiben ungelesen, wenn du die ältere Meldung liest.",
+      "- In «I miei feedback», quando segni un elemento come letto o interrompi gli aggiornamenti, viene consultato solo quel singolo elemento. Se arriva un aggiornamento in un’altra finestra, il nuovo messaggio rimane da leggere quando leggi quello precedente.",
+      "- En «Mis comentarios», al marcar un elemento como leído o dejar de recibir novedades, solo se consulta ese elemento. Si otra ventana recibe una actualización, el mensaje nuevo sigue sin leer cuando lees el anterior."
+    ],
+    [
+      "domain:project-source",
+      "/source_a482ff2754cc472558461a32",
+      "- 使用 OpenAI 官方接口生成漫画图片时，默认模型改为 `gpt-image-2.6-flare`，并修正了 GPT Image 的 PNG 输出参数。手动填写的型号和第三方服务配置保持不变。",
+      "- Comic images generated through the official OpenAI API now default to `gpt-image-2.6-flare`. We fixed the PNG output settings for GPT Image. Manually entered model names and third-party service settings are unchanged.",
+      "- Pour les images de BD générées via l’API officielle d’OpenAI, le modèle par défaut est désormais `gpt-image-2.6-flare`. Les paramètres de sortie PNG de GPT Image ont été corrigés. Les noms de modèles saisis à la main et les paramètres des services tiers sont conservés.",
+      "- Für Comicbilder über die offizielle OpenAI-API ist jetzt `gpt-image-2.6-flare` voreingestellt. Die PNG-Ausgabe von GPT Image verwendet die korrigierten Parameter. Manuell eingegebene Modellnamen und Einstellungen für Drittanbieter bleiben erhalten.",
+      "- Le immagini dei fumetti generate tramite l’API ufficiale di OpenAI usano ora `gpt-image-2.6-flare` come modello predefinito. Abbiamo corretto i parametri di output PNG di GPT Image. I nomi dei modelli inseriti a mano e le impostazioni di terze parti restano invariati.",
+      "- Las imágenes de cómic generadas mediante la API oficial de OpenAI usan ahora `gpt-image-2.6-flare` de forma predeterminada. Se han corregido los parámetros de salida PNG de GPT Image. Se conservan los modelos introducidos a mano y la configuración de servicios de terceros."
+    ],
+    [
+      "domain:project-source",
+      "/source_691d060ad14fb0acf7973c6e",
+      "从 v4.0.13 升级前，建议先导出完整作品备份。直接覆盖安装即可，无需卸载或清空数据。下载文件的校验值见 `SHA256SUMS.txt`。\n",
+      "Export a full backup before upgrading from v4.0.13. Install over the existing version without uninstalling or clearing data. See `SHA256SUMS.txt` for download checksums.\n",
+      "Exportez une sauvegarde complète avant de quitter la version v4.0.13. Installez la mise à jour sur la version existante sans désinstaller ni effacer vos données. Vérifiez les fichiers avec `SHA256SUMS.txt`.\n",
+      "Exportiere vor dem Update von v4.0.13 eine vollständige Sicherung. Installiere das Update über die vorhandene Version, ohne sie zu deinstallieren oder Daten zu löschen. Die Prüfsummen stehen in `SHA256SUMS.txt`.\n",
+      "Esporta un backup completo prima di aggiornare dalla versione v4.0.13. Installa sopra la versione esistente senza disinstallarla né cancellare i dati. Le somme di controllo sono in `SHA256SUMS.txt`.\n",
+      "Exporta una copia completa antes de actualizar desde v4.0.13. Instala sobre la versión actual sin desinstalar ni borrar datos. Consulta las sumas de verificación en `SHA256SUMS.txt`.\n"
     ]
   ]
 }
