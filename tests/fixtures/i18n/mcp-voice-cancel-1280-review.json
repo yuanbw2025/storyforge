@@ -1,0 +1,65 @@
+{
+  "scope": "MCP voice startup and cancellation only. The recorded tool diagnostics retain identical text, context and multiplicity. No UI strings changed.",
+  "previous": "77de006a9bbfd763af2540b1ab70528f282d69b1",
+  "files": [
+    {
+      "file": "src/lib/storyforge-mcp/application/approve.ts",
+      "previousSha256": "392d6b18e639df71addbca0ec3cf1b39b024d0a3367fd16301fde8751b99dccd",
+      "sha256": "7cb6c63775882500aabbae0561919ce82529cccfb84222c8bea2ad472161450b",
+      "matches": [
+        {
+          "literalHash": "157b6dbdcebe5f2697ebd1c3b69f35103055db6bc388cd662992eadf44091554",
+          "before": [
+            429
+          ],
+          "after": [
+            433
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/routes/live.ts",
+      "previousSha256": "a2d62a1611a9cf7bb65aab15d582d7a095b69d1246272552d35003a6ab4889b4",
+      "sha256": "19e5944af02d09b08cd6648fb8cbf236424493dd77f34e03ed5b9a069d1573f5",
+      "matches": [
+        {
+          "literalHash": "c465897831208f7a548abeb6d1508011dc1c474f5c384f309e31d04c70a0f53d",
+          "before": [
+            50
+          ],
+          "after": [
+            51
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/session.ts",
+      "previousSha256": "a88501df170e90fcbcd9f7059a5b60def090cf5a1cf53a095455f90e9da1345c",
+      "sha256": "c29afe47cb74c6e7419308953a293bbef8315944c63599861348b6fefd797e55",
+      "matches": [
+        {
+          "literalHash": "c4a70ac81359af9595ddfa58a129acc360e912ad8da5041eeed31c25a4060c1e",
+          "before": [
+            54
+          ],
+          "after": [
+            54
+          ]
+        },
+        {
+          "literalHash": "9de4626d857c31c90c6af2902b18a15cc0c1e6fa106ece0a27be3440e055b690",
+          "before": [
+            261,
+            277
+          ],
+          "after": [
+            261,
+            277
+          ]
+        }
+      ]
+    }
+  ]
+}

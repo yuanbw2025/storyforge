@@ -293,17 +293,17 @@ export class McpSession {
     if (!target || workspaceReceiptOutsideScope(target)) throw mcpUnavailable()
     if (!supportsMcpReceipt(target)) return mcpReceiptResult(target)
     const active = this.cancellableRequests.get(id)
-    if (active) {
+    if (active || this.voiceActivities.has(id)) {
       await readAuthorizedWorkspace(this.auth)
-      active.controller.abort()
-      await active.settled
-      return this.getOperation(id)
-    }
-    const voice = this.voiceActivities.get(id)
-    if (voice) {
-      await readAuthorizedWorkspace(this.auth)
-      voice.stop()
-      await voice.done.catch(() => undefined)
+      // The device may have started while the workspace authority was checked.
+      const voice = this.voiceActivities.get(id)
+      if (voice) {
+        voice.stop()
+        await voice.done.catch(() => undefined)
+      } else if (active) {
+        active.controller.abort()
+        await active.settled
+      }
       return this.getOperation(id)
     }
     const lab = this.performanceLab
