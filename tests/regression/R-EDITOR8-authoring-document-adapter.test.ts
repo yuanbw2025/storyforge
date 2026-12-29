@@ -8,6 +8,26 @@ const identity: AuthoringDocumentIdentityV1 = { projectId: 1, worldId: 2, workId
 const edit = (adapter: AuthoringDocumentAdapterV1, from: number, to: number, insert: string) => adapter.applySourceChange({ identity, sourceRevision: adapter.sourceRevision, changes: { from, to, insert } })
 
 describe('037 hidden prototype: one HTML document with positional source projection', () => {
+  it('projects a fresh chapter caret into rich text without writing or splitting characters', () => {
+    const changed = vi.fn()
+    const adapter = new AuthoringDocumentAdapterV1({ identity, html: '', onHtmlChange: changed })
+    edit(adapter, 0, 0, 'First\nRain😀')
+    const source = adapter.getSource()
+    const doc = parseAuthoringHtmlV1(adapter.getHtml()).pmDoc
+    const size = doc.content.size
+    changed.mockClear()
+    expect(adapter.plainCaretForReopen(source.length)).toEqual({ size, cursor: size - 1 })
+    expect(adapter.plainCaretForReopen(source.indexOf('Rain') + 2)?.cursor).toBe(size - 5)
+    expect(adapter.plainCaretForReopen(source.length - 1)).toBeUndefined()
+    expect(adapter.plainCaretForReopen(source.length + 1)).toBeUndefined()
+    adapter.setCompositionState({ compositionStarted: true, composing: true })
+    expect(adapter.plainCaretForReopen(1)).toBeUndefined()
+    adapter.setCompositionState({ compositionStarted: false, composing: false })
+    expect(changed).not.toHaveBeenCalled()
+    const marked = new AuthoringDocumentAdapterV1({ identity, html: '<p><strong>Rain</strong></p>' })
+    expect(marked.plainCaretForReopen(1)).toBeUndefined()
+  })
+
   it('keeps whole-document plain text exact when reusing paragraph fragments across edits and undo', () => {
     const html = '\n<!--gap--><p> 甲 &amp; 😀 </p>\n<p></p><p></p><blockquote><p>乙<br>丙</p></blockquote>\n<p style="color:red">保护</p><p>末尾</p>\n'
     const changed = vi.fn(), adapter = new AuthoringDocumentAdapterV1({ identity, html, onHtmlChange: changed })

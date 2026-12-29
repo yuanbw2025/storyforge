@@ -1,4 +1,4 @@
-import { ChapterSlot, AndroidHistory, androidBuild } from './AndroidManuscript'
+import { ChapterSlot, AndroidHistory, androidBuild, useAndroidManuscript } from './AndroidManuscript'
 
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 
@@ -131,6 +131,8 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
   // 避免 onChange 引起 editor 重建
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
+  const inManuscript = useAndroidManuscript()
+  const composingFrom = useRef<EditorState['doc'] | null>(null)
   const savedSelectionRef = useRef<{ from: number; to: number } | null>(null)
   const pendingTextStyleRef = useRef<PendingTextStyle>({})
   const [pendingTextStyle, setPendingTextStyle] = useState<PendingTextStyle>({})
@@ -217,6 +219,9 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       },
     },
     onUpdate: ({ editor }) => {
+      // Inline pinyin is already present in ProseMirror, sometimes for seconds.
+      // The chapter draft must only see the result of the candidate choice.
+      if (composingFrom.current) return
       const html = editor.getHTML()
       const plain = editor.getText()
       onChangeRef.current(html, plain)
@@ -228,6 +233,29 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       updateEntityMenu(editor)
     },
   })
+  useEffect(() => {
+    if (!inManuscript || !editor || editor.isDestroyed) return
+    const dom = editor.view.dom
+    const start = () => { composingFrom.current ??= editor.state.doc }
+    const end = () => {
+      const before = composingFrom.current
+      const last = editor.state.doc
+      composingFrom.current = null
+      // If a final transaction follows compositionend, onUpdate handles it.
+      // Some WebViews deliver the final transaction before compositionend.
+      queueMicrotask(() => {
+        if (!before || editor.isDestroyed || composingFrom.current || editor.state.doc !== last || last.eq(before)) return
+        onChangeRef.current(editor.getHTML(), editor.getText())
+      })
+    }
+    dom.addEventListener('compositionstart', start, true)
+    dom.addEventListener('compositionend', end, true)
+    return () => {
+      dom.removeEventListener('compositionstart', start, true)
+      dom.removeEventListener('compositionend', end, true)
+      composingFrom.current = null
+    }
+  }, [editor, inManuscript])
   useEffect(() => {
     if (!editor || editor.isDestroyed) return
     editor.view.dispatch(editor.state.tr.setMeta('i18n-placeholder', true).setMeta('addToHistory', false))
@@ -347,7 +375,7 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
   useEffect(() => {
     // React 严格模式会重连 passive effect；此时 useEditor 的旧实例可能已经销毁，
     // 但引用尚未被下一次 render 清空。访问其 schema 会在 getHTML 内崩溃。
-    if (!editor || editor.isDestroyed) return
+    if (!editor || editor.isDestroyed || composingFrom.current) return
     const current = editor.getHTML()
     const incoming = value
     if (incoming !== current) {

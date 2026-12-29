@@ -2,6 +2,8 @@ import { displayAuthorLength } from '../../i18n/author-length'
 import { readingPosition, rememberPosition, type ReadingPosition } from '../../lib/workspace/android-writing-place'
 import { useNovelLabels, NovelMenuButton } from './AndroidNovelChrome'
 import { useEditorState, type Editor } from '@tiptap/react'
+import { redoDepth, undoDepth } from '@codemirror/commands'
+import type { LongformMarkdownSessionV1 } from '../../lib/editor/longform-markdown-session'
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -163,6 +165,72 @@ export function AndroidManuscript({ title, workTitle, scope, directory, tools, a
   </Drawer.Provider>
 }
 
+// Blank long-form chapters start in Markdown. Share the existing history and
+// save just enough information to resume in the rich editor on the next visit.
+export function AndroidMarkdownHistory({ session }: { session: LongformMarkdownSessionV1 }) {
+  const { lang } = useTranslation()
+  const owner = useContext(Drawer)?.scope
+  const view = session.view.view
+  const [history, setHistory] = useState({ undo: false, redo: false })
+  useLayoutEffect(() => {
+    const el = view.dom.closest<HTMLElement>('.an-scroll')
+    if (!el) return
+    let timer = 0
+    let pending: ReadingPosition | undefined
+    const store = () => {
+      window.clearTimeout(timer)
+      if (owner && pending) rememberPosition(owner, pending)
+      pending = undefined
+    }
+    const schedule = () => {
+      if (!owner || !el.clientWidth || !view.hasFocus || view.compositionStarted || view.composing) return
+      const selection = view.state.selection
+      const caret = selection.ranges.length === 1 && selection.main.empty
+        ? session.adapter.plainCaretForReopen(selection.main.head) : undefined
+      pending = { top: Math.max(0, Math.round(el.scrollTop)), width: el.clientWidth, ...caret }
+      window.clearTimeout(timer)
+      timer = window.setTimeout(store, 220)
+    }
+    const refresh = () => {
+      const undo = undoDepth(view.state) > 0
+      const redo = redoDepth(view.state) > 0
+      setHistory(prev => prev.undo === undo && prev.redo === redo ? prev : { undo, redo })
+      schedule()
+    }
+    refresh()
+    const off = session.subscribeSelection(refresh)
+    let frame = 0
+    const settled = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(refresh)
+    }
+    view.contentDOM.addEventListener('compositionend', settled)
+    view.contentDOM.addEventListener('blur', store)
+    el.addEventListener('scroll', schedule, { passive: true })
+    document.addEventListener('visibilitychange', store)
+    return () => {
+      off()
+      cancelAnimationFrame(frame)
+      store()
+      view.contentDOM.removeEventListener('compositionend', settled)
+      view.contentDOM.removeEventListener('blur', store)
+      el.removeEventListener('scroll', schedule)
+      document.removeEventListener('visibilitychange', store)
+    }
+  }, [owner, session, view])
+  const apply = (action: 'undo' | 'redo') => {
+    if (view.dom.isConnected && session.view.applyHistory(action)) view.focus()
+  }
+  const undo = editorUiTextV1(lang, 'RichEditorToolbar_7f96b02b')
+  const redo = editorUiTextV1(lang, 'RichEditorToolbar_ee781beb')
+  return <ChapterSlot place="history">
+    <button type="button" className="an-undo" aria-label={undo} title={undo} disabled={!history.undo}
+      onClick={() => apply('undo')}><Undo2 size={18}/></button>
+    <button type="button" className="an-redo" aria-label={redo} title={redo} disabled={!history.redo}
+      onClick={() => apply('redo')}><Redo2 size={18}/></button>
+  </ChapterSlot>
+}
+
 // Only offsets are persisted, never document content. A changed document may
 // invalidate a caret. In that case restore the reading area, without a selection.
 export function AndroidHistory({ editor }: { editor: Editor }) {
@@ -198,17 +266,25 @@ export function AndroidHistory({ editor }: { editor: Editor }) {
       timer = window.setTimeout(store, 220)
     }
     const capture = () => {
-      if (editor.isDestroyed || !editor.isFocused) return
+      if (editor.isDestroyed || !editor.isFocused || editor.view.composing) return
       touched = true
       setResume(null)
       const { doc, selection } = editor.state
       if (!selection.empty || !selection.$from.parent.inlineContent) {
         caret = {}
+        schedule()
         return
       }
       caret = { size: doc.content.size, cursor: selection.from }
       schedule()
     }
+    const dom = editor.view.dom
+    let afterIme = 0
+    const settled = () => {
+      cancelAnimationFrame(afterIme)
+      afterIme = requestAnimationFrame(capture)
+    }
+    dom.addEventListener('compositionend', settled)
     const restore = requestAnimationFrame(() => {
       restored = true
       if (!saved || editor.isDestroyed || touched) return
@@ -228,6 +304,8 @@ export function AndroidHistory({ editor }: { editor: Editor }) {
     document.addEventListener('visibilitychange', store)
     return () => {
       cancelAnimationFrame(restore)
+      cancelAnimationFrame(afterIme)
+      dom.removeEventListener('compositionend', settled)
       store()
       el.removeEventListener('scroll', schedule)
       document.removeEventListener('visibilitychange', store)

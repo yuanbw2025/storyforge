@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import RichEditor from '../../src/components/editor/RichEditor'
 import type { RichEditorHandle } from '../../src/components/editor/RichEditor'
+import { AndroidManuscript } from '../../src/components/editor/AndroidManuscript'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -42,6 +43,30 @@ afterEach(async () => {
 })
 
 describe('R-EDITOR3 · 富文本编辑器严格模式生命周期', () => {
+  it('keeps inline pinyin out of the manuscript draft until the IME commits, including cancellation', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    mounted.push({ host, root })
+    const ref = createRef<RichEditorHandle>()
+    const onChange = vi.fn()
+    await act(async () => {
+      root.render(<AndroidManuscript scope="ime-test" title="A" directory={null} tools={null}>
+        <RichEditor ref={ref} className="sf-manuscript-editor" value="<p>A</p>" onChange={onChange} showToolbar={false} />
+      </AndroidManuscript>)
+    })
+    const editor = ref.current!.getEditor()!
+    const compose = (event: string) => editor.view.dom.dispatchEvent(new CompositionEvent(event, { bubbles: true }))
+    const update = (text: string) => editor.commands.setContent('<p>' + text + '</p>')
+    await act(async () => { compose('compositionstart'); update('Awen xue') })
+    expect(onChange).not.toHaveBeenCalled()
+    await act(async () => { update('A文学'); compose('compositionend') })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith('<p>A文学</p>', 'A文学')
+    await act(async () => { compose('compositionstart'); update('A文学pin'); update('A文学'); compose('compositionend') })
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
   it('初始化、载入正文和只读切换不产生作者编辑；作者主动清空正文仍通知保存', async () => {
     const host = document.createElement('div')
     document.body.append(host)

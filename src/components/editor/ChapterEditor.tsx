@@ -1,6 +1,6 @@
 import AndroidChapterOutline from './AndroidChapterOutline'
 import type { AndroidSelectionRequest } from './FloatingToolbar'
-import { AndroidAfterWriting, useAndroidManuscript, ChapterLengthOptions, ChapterSlot, CompactSave, useShowManuscriptResult } from './AndroidManuscript'
+import { AndroidAfterWriting, AndroidMarkdownHistory, useAndroidManuscript, ChapterLengthOptions, ChapterSlot, CompactSave, useShowManuscriptResult } from './AndroidManuscript'
 import { presentProseLengthMessageV1 } from '../../lib/prose/length-observation'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { shortNovelDefaultTitleV1 } from '../../lib/short-novel/defaults'
@@ -280,6 +280,20 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
   const stateCards = stateCardsReady ? loadedStateCards : emptyStateCards
   const [showContext, setShowContext] = useState(false)
   const androidNovel = useAndroidManuscript()
+  const [androidSession, setAndroidSession] = useState<LongformMarkdownSessionV1 | null>(null)
+  useEffect(() => {
+    if (!androidNovel) return
+    const save = () => {
+      if (chapterDrafts.hasPending()) void flushChapterDrafts().catch(() => undefined)
+    }
+    const onVisibility = () => { if (document.hidden) save() }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', save)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', save)
+    }
+  }, [androidNovel, chapterDrafts, flushChapterDrafts])
   const outlinePanel = useRef<HTMLDetailsElement>(null)
   const [request, setRequest] = useState<AndroidSelectionRequest | null>(null)
   useEffect(() => { setRequest(null) }, [currentChapter?.id, androidNovel])
@@ -941,10 +955,13 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
       const plain = session.getPlainText()
       return { html, plain, wordCount: session.getWordCount() }
     }
+    if (androidNovel && editorRef.current?.getEditor()?.view.composing) {
+      throw new ProjectCopyError('/source_d5faec1d8d73d05d4b824bd9', '请先结束输入法组合，当前源草稿已保留。')
+    }
     const html = editorRef.current?.getHTML() ?? content
     const plain = editorRef.current?.getPlainText() ?? htmlToPlainText(html)
     return { html, plain, wordCount: countWords(plain) }
-  }, [content])
+  }, [androidNovel, content])
 
   const persistCurrentEditorContent = useCallback(async (): Promise<{ html: string; plain: string; wordCount: number } | null> => {
     const chapter = currentChapter as ChapterEditorRecordV1 | null, owner = proseViewOwnerRef.current
@@ -1147,15 +1164,17 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
     }
     markdownSessionRef.current = session
     markdownMountKeyRef.current = mountKey
+    if (androidNovel) setAndroidSession(session)
     setMarkdownError('')
     return () => {
+      if (androidNovel) setAndroidSession(null)
       session.destroy()
       if (markdownSessionRef.current === session) markdownSessionRef.current = null
       if (markdownMountKeyRef.current === mountKey) markdownMountKeyRef.current = ''
     }
     // 重建只由换章/准入/CM 边界触发，绝不随显示模式或每键 content 重建。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [markdownCmActive, currentChapter?.id, currentChapter?.ragDocumentId, editorWorkspaceScope, switchMarkdownMode])
+  }, [androidNovel, markdownCmActive, currentChapter?.id, currentChapter?.ragDocumentId, editorWorkspaceScope, switchMarkdownMode])
 
   // 源码↔实时预览：同一个 CM 会话/EditorState/history 只切显示，不重建、不写库。
   useEffect(() => {
@@ -1180,6 +1199,13 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
     if (!session || chapterId == null || !markdownCmActive) return
     const incoming = currentChapter?.content ?? ''
     if (!incoming) return
+    // A previous save can arrive between IME commits. Its receipt updates the
+    // saved baseline, never the newer source being typed in the same chapter.
+    const revision = session.getSourceRevision()
+    const locallyEdited = () => androidNovel && (chapterDrafts.read(chapterId) != null ||
+      markdownSessionRef.current !== session || session.getSourceRevision() !== revision ||
+      session.view.view.compositionStarted || session.view.view.composing)
+    if (locallyEdited()) return
     const storeUpdatedAt = currentChapter?.updatedAt
     let sessionHtml: string
     try {
@@ -1199,6 +1225,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
         if (!committed || committed.projectId !== project.id) return
         // 章行必须仍是本次观测到的已提交版本；否则等下一轮，避免拿旧值覆盖。
         if (committed.content !== incoming || committed.updatedAt !== storeUpdatedAt) return
+        if (locallyEdited()) return
         session.commitExternalHtml({
           identity: session.adapter.identity,
           sourceRevision: session.getSourceRevision(),
@@ -1222,7 +1249,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
     })()
     return () => { cancelled = true }
     // 只在章行的已提交内容/版本变化时评估同步；会话自身编辑不回灌。
-  }, [currentChapter?.content, currentChapter?.updatedAt, currentChapter?.id, markdownCmActive, project.id])
+  }, [androidNovel, chapterDrafts, currentChapter?.content, currentChapter?.updatedAt, currentChapter?.id, markdownCmActive, project.id])
 
 
   // 未决粘贴不得跨章或跨会话残留：换章/销毁时取消，内容仍在剪贴板。
@@ -3948,6 +3975,8 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
               <button type="button" disabled={pasteBusy} onClick={cancelLargePaste} className="rounded border border-amber-400 px-2 py-0.5 disabled:opacity-45">{editorUiTextV1(getLang(), 'ChapterEditor_6ae71f9b')}</button>
             </div>
           )}
+          {androidSession && markdownCmActive && androidSession.adapter.identity.chapterId === currentChapter.id &&
+            <AndroidMarkdownHistory session={androidSession} />}
           {markdownAdmitted && markdownMode !== 'richtext'
             ? <div ref={markdownHostRef} className="sf-manuscript-editor sf-md-session border-0 bg-transparent" aria-label={editorUiTextV1(getLang(), 'ChapterEditor_6d8ff577')} />
             : <RichEditor
