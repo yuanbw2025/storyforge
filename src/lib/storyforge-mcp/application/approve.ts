@@ -118,7 +118,10 @@ export async function approveCommand(app: McpSession, id: string, {
   const wantsClipboard = clipboardNames.some(name => command.name === name)
   let nativeClipboard: ReturnType<typeof beginNativeClipboardTextWrite> | undefined
   const effects = { clipboardWritten: false, localViewChanged: false, voiceStarted: false }
-  const controller = command.name === 'storyforge_node_workflow_experiment'
+  // A running voice receipt can be cancelled while the native session is still being prepared.
+  const startingVoice = (command.name === 'storyforge_longform_voice_change' || command.name === 'storyforge_chat_player_voice_session_control')
+    && (command.args.action.kind === 'listen' || command.args.action.kind === 'speak')
+  const controller = startingVoice || command.name === 'storyforge_node_workflow_experiment'
     || command.name === 'storyforge_world_map_paint_generate' || command.name === 'storyforge_work_chapter_organization_start'
     || command.name === 'storyforge_work_constitution_generate' || command.name === 'storyforge_work_annotation_generate'
     || command.name === 'storyforge_ttrpg_design_generate'
@@ -153,6 +156,7 @@ export async function approveCommand(app: McpSession, id: string, {
     if (live) {
       return await live.run({
         app, id, started, pending, update, nativeClipboard, effects, communityRightsConfirmed, feedbackFollowupConfirmed,
+        voiceSignal: startingVoice ? controller?.signal : undefined,
       }, command)
     }
     if (command.name === 'storyforge_device_cloud_backup_control') {

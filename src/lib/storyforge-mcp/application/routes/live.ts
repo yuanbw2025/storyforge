@@ -34,6 +34,7 @@ export interface LiveContext {
   nativeClipboard?: ReturnType<typeof beginNativeClipboardTextWrite>
   communityRightsConfirmed: boolean
   feedbackFollowupConfirmed: boolean
+  voiceSignal?: AbortSignal
   effects: { clipboardWritten: boolean; localViewChanged: boolean; voiceStarted: boolean }
 }
 
@@ -191,7 +192,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
       applyMcpMapViewChange(app.auth, await readAuthorizedWorkspace(app.auth), command.args))
     if (!await update(outcome)) throw new ProjectCopyError('/source_57f55fcdc07266f5d771a657', 'Native map view receipt could not be recorded.')
   }),
-  liveAction('storyforge_longform_voice_change', async ({ app, id, update, effects }, command) => {
+  liveAction('storyforge_longform_voice_change', async ({ app, id, update, effects, voiceSignal }, command) => {
     const operations = await import('../../longform-voice')
     const owner = await readAuthorizedWorkspace(app.auth)
     const prepared = await operations.prepareMcpLongformVoice(app.auth, owner, command.args)
@@ -199,6 +200,10 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
     if (kind !== 'listen' && kind !== 'speak') {
       const result = operations.controlMcpLongformVoice(app.auth, prepared, kind)
       await update({ state: 'completed', result })
+      return
+    }
+    if (voiceSignal?.aborted) {
+      await update({ state: 'cancelled' })
       return
     }
     const active = operations.startMcpLongformVoice(app.auth, prepared, kind)
@@ -218,12 +223,16 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
     const attachment = await app.attachments.add(transcript.blob, transcript.filename, app.auth.signal, transcript.sha256)
     await update({ state: 'completed', result: { attachment, operationId: transcript.operationId, conversationId: transcript.conversationId } })
   }),
-  liveAction('storyforge_chat_player_voice_session_control', async ({ app, id, update, effects }, command) => {
+  liveAction('storyforge_chat_player_voice_session_control', async ({ app, id, update, effects, voiceSignal }, command) => {
     const operations = await import('../../chat-live-voice')
     const prepared = await operations.prepareMcpChatVoiceSession(app.auth, await readAuthorizedWorkspace(app.auth), command.args)
     const { kind } = command.args.action
     if (kind !== 'listen' && kind !== 'speak') {
       await update(await operations.controlMcpChatVoiceSession(app.auth, prepared, kind, id))
+      return
+    }
+    if (voiceSignal?.aborted) {
+      await update({ state: 'cancelled' })
       return
     }
     const active = operations.startMcpChatVoiceSession(app.auth, prepared, kind)
