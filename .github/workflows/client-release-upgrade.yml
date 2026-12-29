@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 env:
-  PREVIOUS_CLIENT_VERSION: 4.0.12
+  PREVIOUS_CLIENT_VERSION: 4.0.13
 jobs:
   signed-apk-upgrade:
     permissions:

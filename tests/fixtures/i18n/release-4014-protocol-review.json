@@ -1,0 +1,564 @@
+{
+  "scope": "Recheck previously registered GitHub Actions identities and HTTP or data URI literals after changing upgrade inputs and the GPT Image JSON body. No UI copy or new exemptions.",
+  "previous": "5352f2a385210682fc0073735abc4fe9c910e1d4",
+  "files": [
+    {
+      "file": ".github/workflows/arch-client.yml",
+      "previousSha256": "c93f3735404d743ffcd333c9423eb1633cf143fd0d47aadd97cd87fbffa20698",
+      "sha256": "0ec9e058307e574670cc861a28322d7e69f2d034e816955e9d5ae7ea17a531aa",
+      "matches": [
+        {
+          "literalHash": "1a37142c8ce4d0628102f3164d137f015a9f61742e966ff9d0c2db2f64b533cd",
+          "before": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 38
+            }
+          ],
+          "after": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 38
+            }
+          ]
+        },
+        {
+          "literalHash": "1126f1335a69197b66f15dccc8f3d8f3d71be3eb6b8ac9b493c0a00fb16894df",
+          "before": [
+            {
+              "line": 34,
+              "start": 1243,
+              "end": 1298
+            }
+          ],
+          "after": [
+            {
+              "line": 34,
+              "start": 1243,
+              "end": 1298
+            }
+          ]
+        },
+        {
+          "literalHash": "585e9b3c10376a2e3d3462fe3389bf7673da712fa36d3fb34f14bde8d3046c72",
+          "before": [
+            {
+              "line": 43,
+              "start": 1912,
+              "end": 1974
+            }
+          ],
+          "after": [
+            {
+              "line": 43,
+              "start": 1912,
+              "end": 1974
+            }
+          ]
+        },
+        {
+          "literalHash": "eea0933c6e8a2433cc063f2b1c75952e3b3368a21d5447d49e07a49ec0f2ec27",
+          "before": [
+            {
+              "line": 51,
+              "start": 2433,
+              "end": 2467
+            }
+          ],
+          "after": [
+            {
+              "line": 51,
+              "start": 2433,
+              "end": 2467
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/client-release-upgrade.yml",
+      "previousSha256": "fe5e1a714a382a852888555b280e99ad5040f471dc1825a63656540de3567a85",
+      "sha256": "97e6c3ee0763b1ae9d03c8a79a2028e052280fb1e9a1dc23591715df85271740",
+      "matches": [
+        {
+          "literalHash": "45afeb41a04e12123b8440e99d68a5f22a08bb125684acd29f15da9a55df5f0f",
+          "before": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 43
+            }
+          ],
+          "after": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 43
+            }
+          ]
+        },
+        {
+          "literalHash": "316cfc16ce1396304e8e7a73a3477089d276a87c893e6abe15c1c25d1ef92147",
+          "before": [
+            {
+              "line": 7,
+              "start": 142,
+              "end": 215
+            }
+          ],
+          "after": [
+            {
+              "line": 7,
+              "start": 142,
+              "end": 215
+            }
+          ]
+        },
+        {
+          "literalHash": "d87ed266439b53a26d4c7382b2237191c91dc2dbe440f999e0667f1a0b2802d5",
+          "before": [
+            {
+              "line": 35,
+              "start": 1022,
+              "end": 1097
+            }
+          ],
+          "after": [
+            {
+              "line": 35,
+              "start": 1022,
+              "end": 1097
+            }
+          ]
+        },
+        {
+          "literalHash": "300fac79b3c3aca82bd85057f6b9c440edb8e482879812d529125ddb36a17e90",
+          "before": [
+            {
+              "line": 49,
+              "start": 1919,
+              "end": 1975
+            }
+          ],
+          "after": [
+            {
+              "line": 49,
+              "start": 1919,
+              "end": 1975
+            }
+          ]
+        },
+        {
+          "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
+          "before": [
+            {
+              "line": 55,
+              "start": 2397,
+              "end": 2425
+            }
+          ],
+          "after": [
+            {
+              "line": 55,
+              "start": 2397,
+              "end": 2425
+            }
+          ]
+        },
+        {
+          "literalHash": "fd4b14f874e148102c609db646198c48239522bd3c48260eab742456c4b20fc6",
+          "before": [
+            {
+              "line": 67,
+              "start": 2934,
+              "end": 2996
+            }
+          ],
+          "after": [
+            {
+              "line": 67,
+              "start": 2934,
+              "end": 2996
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "previousSha256": "207e56bcc5337a7cf75d0179d20616009f4a10fa8bb9cfec30f1d8d6d693a218",
+      "sha256": "c84a8958e482cb6efab3bed756f26934ee32682bc901b84c8346118fca09e9f2",
+      "matches": [
+        {
+          "literalHash": "817da9a7ffaf85c7040e7f02644df727e195904505b5a63f1978974957efc917",
+          "before": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 39
+            }
+          ],
+          "after": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 39
+            }
+          ]
+        },
+        {
+          "literalHash": "b6ebdc1b2a9bbba78f944117944161ed2e392d71830b4f5b218a91bf851aacc1",
+          "before": [
+            {
+              "line": 6,
+              "start": 112,
+              "end": 180
+            }
+          ],
+          "after": [
+            {
+              "line": 6,
+              "start": 112,
+              "end": 180
+            }
+          ]
+        },
+        {
+          "literalHash": "0326bca2c77a71fc9f9a65e2dc328376b5dc8c6ac3a2b663d7b6c25fca231c0e",
+          "before": [
+            {
+              "line": 11,
+              "start": 331,
+              "end": 404
+            }
+          ],
+          "after": [
+            {
+              "line": 11,
+              "start": 331,
+              "end": 404
+            }
+          ]
+        },
+        {
+          "literalHash": "167c8c97a642ef3c537d81ce1cbf96df68d296905a6ca6bced01342c6149a34f",
+          "before": [
+            {
+              "line": 62,
+              "start": 2280,
+              "end": 2321
+            }
+          ],
+          "after": [
+            {
+              "line": 62,
+              "start": 2280,
+              "end": 2321
+            }
+          ]
+        },
+        {
+          "literalHash": "ed664897985555eda3d8ac5d973712162dc037ffa438ea3320443e8fc63296be",
+          "before": [
+            {
+              "line": 93,
+              "start": 3615,
+              "end": 3657
+            }
+          ],
+          "after": [
+            {
+              "line": 93,
+              "start": 3615,
+              "end": 3657
+            }
+          ]
+        },
+        {
+          "literalHash": "3d73e82bc1bf4019a21863ee26d2e2ca73930bca4b22a1028c06a3850f6e4513",
+          "before": [
+            {
+              "line": 95,
+              "start": 3760,
+              "end": 3792
+            }
+          ],
+          "after": [
+            {
+              "line": 95,
+              "start": 3760,
+              "end": 3792
+            }
+          ]
+        },
+        {
+          "literalHash": "139d9de7c98ef4f5826e9f48face3097db2bc531807a79f41839145b4ddb0060",
+          "before": [
+            {
+              "line": 107,
+              "start": 4150,
+              "end": 4212
+            }
+          ],
+          "after": [
+            {
+              "line": 107,
+              "start": 4150,
+              "end": 4212
+            }
+          ]
+        },
+        {
+          "literalHash": "a1d03dbb0d8b685433b070b655fe477f616b6d6a9a5e819d0ec88e20a57f6fc4",
+          "before": [
+            {
+              "line": 112,
+              "start": 4334,
+              "end": 4400
+            }
+          ],
+          "after": [
+            {
+              "line": 112,
+              "start": 4334,
+              "end": 4400
+            }
+          ]
+        },
+        {
+          "literalHash": "9cc5b269ff852722736f0c04940fd1c23c6ecd55d77e48e04f471189df69c419",
+          "before": [
+            {
+              "line": 152,
+              "start": 5956,
+              "end": 5987
+            }
+          ],
+          "after": [
+            {
+              "line": 152,
+              "start": 5956,
+              "end": 5987
+            }
+          ]
+        },
+        {
+          "literalHash": "f0b07e48d4d4f65bba83cfcb5633ff43b4c0d593a12df9573098974ae7729498",
+          "before": [
+            {
+              "line": 158,
+              "start": 6251,
+              "end": 6322
+            }
+          ],
+          "after": [
+            {
+              "line": 158,
+              "start": 6251,
+              "end": 6322
+            }
+          ]
+        },
+        {
+          "literalHash": "37c8ac55c97459638f093577216fd297f9d29d4b7f894a61f2eea55b188ddcef",
+          "before": [
+            {
+              "line": 167,
+              "start": 6723,
+              "end": 6775
+            }
+          ],
+          "after": [
+            {
+              "line": 167,
+              "start": 6723,
+              "end": 6775
+            }
+          ]
+        },
+        {
+          "literalHash": "5c3b38d2b19fbd80a1e59aa0d238775d1acac8df419f73159da65e6cb22f0170",
+          "before": [
+            {
+              "line": 175,
+              "start": 7340,
+              "end": 7371
+            }
+          ],
+          "after": [
+            {
+              "line": 175,
+              "start": 7340,
+              "end": 7371
+            }
+          ]
+        },
+        {
+          "literalHash": "e5198ba3aab44e5ee4864ca180c8bcc9a36996cf3e48d561b8ac0eaa5cfe1848",
+          "before": [
+            {
+              "line": 203,
+              "start": 8325,
+              "end": 8349
+            }
+          ],
+          "after": [
+            {
+              "line": 203,
+              "start": 8325,
+              "end": 8349
+            }
+          ]
+        },
+        {
+          "literalHash": "5bcb7afff07ffabee01d44d6b4dcb082663019f13d054d174081e104fa2f2564",
+          "before": [
+            {
+              "line": 206,
+              "start": 8456,
+              "end": 8496
+            }
+          ],
+          "after": [
+            {
+              "line": 206,
+              "start": 8456,
+              "end": 8496
+            }
+          ]
+        },
+        {
+          "literalHash": "7c8f6ffaadfe4a9be5d9bf716a4a4bf3fec042d7b57e15e33e90762301d8df72",
+          "before": [
+            {
+              "line": 231,
+              "start": 10130,
+              "end": 10191
+            }
+          ],
+          "after": [
+            {
+              "line": 231,
+              "start": 10130,
+              "end": 10191
+            }
+          ]
+        },
+        {
+          "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
+          "before": [
+            {
+              "line": 244,
+              "start": 10837,
+              "end": 10865
+            }
+          ],
+          "after": [
+            {
+              "line": 244,
+              "start": 10837,
+              "end": 10865
+            }
+          ]
+        },
+        {
+          "literalHash": "62a5ceee900896c7ba1a4c37e6bda6f0452242bf50dd8506d5460a8cc233b7c9",
+          "before": [
+            {
+              "line": 249,
+              "start": 11120,
+              "end": 11172
+            }
+          ],
+          "after": [
+            {
+              "line": 249,
+              "start": 11120,
+              "end": 11172
+            }
+          ]
+        },
+        {
+          "literalHash": "ff5dd7a2b720d1145e7ba0274a01c44dab578e7cd09c4bc3a8ab356d21a4a61a",
+          "before": [
+            {
+              "line": 257,
+              "start": 11454,
+              "end": 11490
+            }
+          ],
+          "after": [
+            {
+              "line": 257,
+              "start": 11454,
+              "end": 11490
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/lib/media/transport.ts",
+      "previousSha256": "5dee0d95447a2c79bcbfdffa0fae8fbcef4ddce76cf3821f80f96321868964fb",
+      "sha256": "4bb3d397d2800fc3c77385f773a4c78a5df964b0caebfb9a9b6a42ce6535d34e",
+      "matches": [
+        {
+          "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+          "before": [
+            {
+              "line": 42,
+              "start": 2744,
+              "end": 2776
+            },
+            {
+              "line": 83,
+              "start": 5197,
+              "end": 5229
+            },
+            {
+              "line": 110,
+              "start": 6475,
+              "end": 6507
+            }
+          ],
+          "after": [
+            {
+              "line": 42,
+              "start": 2744,
+              "end": 2776
+            },
+            {
+              "line": 89,
+              "start": 5427,
+              "end": 5459
+            },
+            {
+              "line": 116,
+              "start": 6705,
+              "end": 6737
+            }
+          ]
+        },
+        {
+          "literalHash": "2f021bf6f477c344b26effd176f51e61f729fa87d9ed6cb797c99e2c8acebdd1",
+          "before": [
+            {
+              "line": 112,
+              "start": 6648,
+              "end": 6687
+            }
+          ],
+          "after": [
+            {
+              "line": 118,
+              "start": 6878,
+              "end": 6917
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

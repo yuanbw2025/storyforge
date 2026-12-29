@@ -109,7 +109,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   skillCopy:[
   {
     "path": "src/lib/agent/skill-registry.ts",
-    "sha256": "6cfea99e0200eff19fc23d56c525a632cc5c9105694c63917b52c6b8a1ca844b"
+    "sha256": "64be0d6d880b6066d6764f70e5fe9887c1b76d4ebc1c0a281fa76d787394d80f"
   },
   {
     "path": "src/lib/agent/master-candidate-semantic-review.ts",
