@@ -7837,7 +7837,7 @@
       "tests/acceptance/narrative-world/impact-model-protocol-20261015-v1.json": "842a089019217e274a8bc3248f0a44049ca3eb7725032fcaa3a10776b2d32d34",
       "tests/acceptance/narrative-world/impact-model-protocol-20261015-v2.json": "8182063a8c9649f94cb580efa5887caec05e8f8e52e456e3f80e082d617606fc",
       "tests/acceptance/narrative-world/impact-semantic-20261015-v2.json": "ef4079a373e51ebeed959f467fb106e04b2345f1cf5ccba107b35b96dab82440",
-      "tests/acceptance/narrative-world/manifest-v1.json": "3dd093a2c929bca1116ba79f29c941278fa835f00527ed1cf9d81637a21f2278",
+      "tests/acceptance/narrative-world/manifest-v1.json": "d1db405a8fb274610ca9c6fa486c904d1918d8ae5a804b93260b179bb5dd1699",
       "tests/acceptance/narrative-world/raw/nw2e-reader-quarantine-20261015-v1/interruption-audit.json": "ae112d585a826ef1492ca40aec8544b189c7539bf056f09dc2428607c47b00a7",
       "tests/acceptance/narrative-world/raw/reader-semantic-judge-20261015-v3/calls/2b912ed54820752a26c14b67f937b52ea56f6d0652aed0231695eac9447aebb0.request.json": "d07378fcb0bbe1069ace718c10938b8c6f90f8433f7c18881400d82fb78cf2cb",
       "tests/acceptance/narrative-world/raw/reader-semantic-judge-20261015-v3/calls/2b912ed54820752a26c14b67f937b52ea56f6d0652aed0231695eac9447aebb0.result.json": "8bb56e6add1fae9be63ece3b171a971ac6a4e0709f2315a666e823f942d2bc7e",
@@ -8001,11 +8001,11 @@
       "vite.config.ts": "fd402795a08786bfbedafd0797a0e140a4e44e23aa102300cb30307166fb8e1d",
       "vitest.config.ts": "d95877f7130bf751d07761303dde21b8d82625a6e6bc4d418a85e9f7edf7ecd5"
     },
-    "sha256": "64f7edd5925c55ebcc0dc3d04cac76edb85b1d0db886c535ca75f443f0873f8d"
+    "sha256": "4a5a138df710bde1900e4d372372b4d01ba25d22f111f59418c0b72e38e1320e"
   },
   "run": {
-    "evaluatedCommit": "05e53756aec21a412cb23cc1b464b19929ba9323",
-    "generatedAt": "2026-12-29T15:13:55.122Z",
+    "evaluatedCommit": "4aa373a5fbd6660a4f51eac19809c218308b25f5",
+    "generatedAt": "2026-12-29T15:22:30.046Z",
     "node": "v24.16.0",
     "platform": "darwin",
     "architecture": "arm64",
