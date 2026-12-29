@@ -151,9 +151,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     const before = get().autoStatus[key]
     // A reload establishes only facts actually present in IndexedDB. An old,
     // in-memory failure is never replaced with an invented healthy status.
-    const rows = await db.snapshots.where('projectId').equals(projectId)
-      .filter(row => row.type === 'auto').sortBy('createdAt')
-    const latest = rows.reverse().find(row => snapshotMatchesOwner(row, owner))
+    const latest = await latestAutoBackup(owner)
     if (!sameOwner(await readOwner(projectId), owner)) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
     set(state => {
       const current = state.autoStatus[key]
@@ -299,3 +297,24 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     })
   },
 }))
+
+// Intersect key-only indexes in one read transaction. Loading even a single
+// snapshot value can materialize the full workspace, so fetch only candidates.
+async function latestAutoBackup(owner: BackupOwner) {
+  return db.transaction('r', db.snapshots, async () => {
+    const project = new Set(await db.snapshots.where('projectId').equals(owner.projectId).primaryKeys())
+    if (!project.size) return
+    const automatic = new Set((await db.snapshots.where('type').equals('auto').primaryKeys()).filter(id => project.has(id)))
+    if (!automatic.size) return
+
+    // Equal timestamps are ordered by primary key, newest id first in reverse.
+    const ids = await db.snapshots.orderBy('createdAt').reverse().primaryKeys()
+    for (const id of ids) {
+      if (!automatic.has(id)) continue
+      const row = await db.snapshots.get(id)
+      if (row?.projectId === owner.projectId && row.type === 'auto' && snapshotMatchesOwner(row, owner)) {
+        return { id: row.id, createdAt: row.createdAt }
+      }
+    }
+  })
+}
