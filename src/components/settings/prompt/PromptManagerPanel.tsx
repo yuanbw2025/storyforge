@@ -1,3 +1,5 @@
+import { saveFile } from '../../../lib/platform/save-file'
+import { useNovelBack } from '../../editor/AndroidManuscript'
 import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../../../i18n/author-save'
 import { promptOriginalDiagnostic } from '../../../i18n/prompt-failure'
@@ -24,9 +26,10 @@ type ScopeFilter = 'all' | 'system' | 'user' | 'craft'
 interface Props {
   /** 当前项目 — 工作流的「保存到项目」需要 */
   project?: Project
+  androidNovel?: boolean
 }
 
-export default function PromptManagerPanel({ project }: Props = {}) {
+export default function PromptManagerPanel({ project, androidNovel }: Props = {}) {
   const toast = useToast()
   const { lang, t } = useTranslation()
   const { pt } = usePromptLibraryTranslation()
@@ -44,6 +47,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
       description: view.issue!, systemPrompt: '', userPromptTemplate: '' }
   })
 
+  const [reading, setReading] = useState(false)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>('all')
   const [search, setSearch] = useState('')
@@ -79,6 +83,8 @@ export default function PromptManagerPanel({ project }: Props = {}) {
   const selectedView = selectedId ? views.get(selectedId) : undefined
   const selected = selectedView?.template ?? null
 
+  useNovelBack(Boolean(androidNovel && reading && tab === 'templates'), () => setReading(false), '(max-width: 900px)')
+
   /** 新建一个空模板（user scope） */
   const handleNew = async () => {
     const now = Date.now()
@@ -98,14 +104,17 @@ export default function PromptManagerPanel({ project }: Props = {}) {
     try {
       const newId = await saveTemplate(blank)
       setSelectedId(newId)
+      if (androidNovel) setReading(true)
     } catch (cause) { toast.error(promptUiFailure('createFailed', cause)) }
   }
 
   /** 导出全部模板为 JSON */
-  const handleExportAll = () => {
+  const handleExportAll = async () => {
     try {
       const blob = new Blob([encodePromptTemplateExchange(templates.map(row => resolveBuiltinPrompt(row, lang)))], { type: 'application/json' })
-      triggerDownload(blob, `storyforge-prompts-${new Date().toISOString().slice(0, 10)}.json`)
+      const filename = `storyforge-prompts-${new Date().toISOString().slice(0, 10)}.json`
+      if (androidNovel) await saveFile(blob, filename)
+      else triggerDownload(blob, filename)
     } catch (cause) {
       toast.error(promptUiFailure('exportFailed', cause))
     }
@@ -161,6 +170,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
         </div>
       ) : (
         <PromptTemplatesView
+          androidNovel={androidNovel} reading={reading} setReading={setReading}
           templates={configurableTemplates}
           filtered={filtered}
           selected={selected}
@@ -186,6 +196,9 @@ export default function PromptManagerPanel({ project }: Props = {}) {
 }
 
 interface TemplatesViewProps {
+  androidNovel?: boolean
+  reading: boolean
+  setReading: (value: boolean) => void
   templates: PromptTemplate[]
   filtered: PromptTemplate[]
   selected: PromptTemplate | null | undefined
@@ -207,6 +220,7 @@ interface TemplatesViewProps {
 }
 
 function PromptTemplatesView({
+  androidNovel, reading, setReading,
   filtered, selected, selectedIssue, selectedId, setSelectedId, search, setSearch, scopeFilter, setScopeFilter,
   genrePack, handleGenrePackChange, handleNew, handleImportClick,
   handleExportAll, handleImportFile, fileInputRef, reload,
@@ -214,7 +228,7 @@ function PromptTemplatesView({
   const { pt } = usePromptLibraryTranslation()
   const genreDescription = PROMPT_GENRE_LABELS[genrePack]?.description
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
+    <div data-an-prompts={androidNovel ? reading ? 'reading' : 'list' : undefined} className="flex-1 flex flex-col overflow-hidden">
       {/* 题材包切换器（一级显著位置） */}
       <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-border flex-shrink-0 bg-bg-elevated/30">
         <div className="flex items-center gap-2 flex-1 min-w-0">
@@ -299,20 +313,27 @@ function PromptTemplatesView({
       </div>
 
       {/* 主区：左列表 + 右编辑器 */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden" data-an-prompt-columns={androidNovel || undefined}>
         <div className="w-80 flex-shrink-0 border-r border-border overflow-y-auto">
           <PromptTemplateList
             templates={filtered}
             selectedId={selectedId}
-            onSelect={setSelectedId}
+            onSelect={id => { setSelectedId(id); if (androidNovel) setReading(true) }}
           />
         </div>
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto" ref={node => {
+          if (node && androidNovel && node.dataset.template !== String(selectedId)) {
+            node.dataset.template = String(selectedId)
+            node.scrollTop = 0
+          }
+        }}>
+          {androidNovel && <button type="button" className="an-return-list" onClick={() => setReading(false)}>‹ {pt('templates')}</button>}
           {selectedIssue && <p role="alert" className="p-4 text-sm text-error">{selectedIssue}</p>}
           <PromptTemplateEditor
+            androidNovel={androidNovel}
             template={selected ?? null}
             onChanged={() => reload()}
-            onDeleted={() => setSelectedId(null)}
+            onDeleted={() => { setSelectedId(null); setReading(false) }}
           />
         </div>
       </div>

@@ -574,10 +574,11 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             : editorNodeId}
         />
       case 'chapters-list':
-        return <ChaptersListPanel key={`${project.id}:${project.activeWorkId}`} project={project} androidAssist={androidNovel ? copilotButton : undefined} initialNodeId={handoffChapterNodeId ?? editorNodeId} onOpenDetailedOutline={handleOpenDetailedOutline} />
+        return <ChaptersListPanel key={`${project.id}:${project.activeWorkId}`} project={project} androidAssist={androidNovel ? copilotButton : undefined}
+          onStartOutline={androidNovel ? () => selectModule('outline') : undefined} initialNodeId={handoffChapterNodeId ?? editorNodeId} onOpenDetailedOutline={handleOpenDetailedOutline} />
       case 'editor':
         if (androidNovel) return <ChaptersListPanel key={`${project.id}:${project.activeWorkId}`} project={project}
-          androidAssist={copilotButton} initialNodeId={handoffChapterNodeId ?? editorNodeId} onOpenDetailedOutline={handleOpenDetailedOutline} />
+          androidAssist={copilotButton} onStartOutline={() => selectModule('outline')} initialNodeId={handoffChapterNodeId ?? editorNodeId} onOpenDetailedOutline={handleOpenDetailedOutline} />
         return <div className="h-full flex flex-col"><section className="p-4 border-b border-border"><h3 className="text-xl"><SfProjectMessage id="/source_7440f72812a56473ee9640c9" /></h3><p className="mt-2 text-sm text-text-secondary"><SfProjectMessage id="/source_2bccdf813e17cff1fcb71bf0" /></p></section><div className="min-h-0 flex-1"><ChaptersListPanel project={project} initialNodeId={handoffChapterNodeId ?? editorNodeId} /></div></div>
       case 'foreshadow':
         return <ForeshadowPanel project={project} />
@@ -636,7 +637,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
 
       // ── 提示词库（一级） ───────────────────────────────────────────
       case 'prompts':
-        return <PromptManagerPanel project={project} />
+        return <PromptManagerPanel androidNovel={androidNovel} project={project} />
 
       // ── 设置区 ─────────────────────────────────────────────────────
       case 'version-history':
@@ -654,7 +655,7 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
         return <UsageStatsPage project={project} />
       case 'data-management':
       case 'export':
-        return <DataManagementPanel
+        return <DataManagementPanel androidNovel={androidNovel}
           project={project}
           onImported={(newId) => navigate(`/workspace/${newId}`)}
           onOpenStorageSettings={() => selectModule('settings')}
@@ -778,11 +779,11 @@ export default function WorkspacePage({ embeddedProjectId, embeddedModule, embed
             )}
           </div>
         )}
-        <div className={`workspace-module-body min-h-0 flex-1 overflow-y-auto ${isImmersiveModule ? '' : 'p-3'} ${compactWorldSettings ? 'lf-world-settings' : ''}`}>
+        <div data-novel-module={androidNovel ? activeModule : undefined} className={`workspace-module-body min-h-0 flex-1 overflow-y-auto ${isImmersiveModule ? '' : 'p-3'} ${compactWorldSettings ? 'lf-world-settings' : ''}`}>
           {/* Phase 3.5: 懒加载面板(地图类)加载时显示 fallback */}
           <Suspense fallback={<div className="flex items-center justify-center h-64 text-text-muted text-sm"><SfProjectMessage3 id="/source_8e69e1b3f0af3bc912c28038" /></div>}>
             {isLongform && longSection === 'versions' && <nav className="lf-subtabs" aria-label={sfProjectCopy2.text("/source_51b1e19fed424461901480af")}>{LONGFORM_VERSIONS.map(([id]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{id === 'version-history' ? sfDisplayCopy.text('/source_bb58d709f19dedbfee7df2da') : sfDisplayCopy.text('/source_e5627a760b0f1da180375ba2')}</button>)}</nav>}
-            {isLongform && longSection === 'versions' && <><LongformCompletion project={project}/><ShortNovelHistory project={project}/></>}
+            {isLongform && longSection === 'versions' && <><LongformCompletion compact={androidNovel && activeModule === 'export'} project={project}/><ShortNovelHistory project={project}/></>}
             {isLongform && longSection === 'settings' && <nav className="lf-subtabs" aria-label={sfProjectCopy.text("/source_6f0841bfad97cb0b2b72b8ba")}>{LONGFORM_SETTINGS.map(([id]) => <button key={id} aria-current={activeModule === id ? 'page' : undefined} onClick={() => selectModule(id)}>{id === 'settings' ? sfDisplayCopy.text('/source_6f0841bfad97cb0b2b72b8ba') : sfDisplayCopy.text('/source_baa3fd6cfa2e66de2206a6d0')}</button>)}</nav>}
             <AuthorRecordSaveScopeV1.Provider value={isLongform && project.activeWorldId != null && project.activeWorkId != null ? { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId } : null}>
             <WorldSettingsLayoutProvider value={compactWorldSettings ? { tools: copilotButton } : null}>

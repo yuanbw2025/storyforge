@@ -295,7 +295,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
 
         <div>
           <label className="block text-sm text-text-secondary mb-1.5">{text('descriptionLabel')}</label>
-          <MarkdownDraftField key={formOwner?.scope.workId ?? 'loading'} labelKey="workDescription" value={form.description} sourceScope={formOwner?.scope ?? null}
+          <MarkdownDraftField emptyEditLabel={import.meta.env.MODE === 'android' && project.workspacePurpose === 'independent-work' && activeWork?.kind === 'novel' ? text('workDescriptionLabel') : undefined} key={formOwner?.scope.workId ?? 'loading'} labelKey="workDescription" value={form.description} sourceScope={formOwner?.scope ?? null}
             disabled={!ownerIsActive || !activeWork || activeWork.id !== project.activeWorkId} onCommit={handleSave}>
           <CTextarea
             aria-label={text('workDescriptionLabel')}

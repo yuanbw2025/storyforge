@@ -43,7 +43,7 @@ export default function LongformLayout({ children, title, section, mode = 'steps
       else if (item.id === 'long') { event.preventDefault(); selectSection('library') }
       else if (onNavigate) { event.preventDefault(); onNavigate(item.path) }
     }}>{item.label}</Link>)}</nav></header>
-    <aside className="lf-sidebar"><small><SfProjectMessage id="/source_9d444e43d05c36f2ce623993" /></small><h1><SfProjectMessage id="/source_e1124ae68018a85ab6f41004" /></h1><p><SfProjectMessage id="/source_98540cbb8420da38f1afff50" /></p>{title && <button className="lf-current" title={title} onClick={() => selectSection('library')}><BookOpen/><span>{title}</span></button>}<nav aria-label={sfProjectCopy.text("/source_cc3ad9cdc8b958ea5fff8c3f")}>{sections.map(([id, label]) => <button key={id} aria-current={id === section ? 'page' : undefined} onClick={() => selectSection(id)}>{label}</button>)}</nav></aside>
+    <aside className="lf-sidebar"><small><SfProjectMessage id="/source_9d444e43d05c36f2ce623993" /></small><h1><SfProjectMessage id="/source_e1124ae68018a85ab6f41004" /></h1><p><SfProjectMessage id="/source_98540cbb8420da38f1afff50" /></p>{!androidBuild && title && <button className="lf-current" title={title} onClick={() => selectSection('library')}><BookOpen/><span>{title}</span></button>}<nav aria-label={sfProjectCopy.text("/source_cc3ad9cdc8b958ea5fff8c3f")}>{sections.map(([id, label]) => <button key={id} aria-current={id === section ? 'page' : undefined} onClick={() => selectSection(id)}>{label}</button>)}</nav></aside>
     <section className="lf-main">
       {androidBuild && !title && section === 'library' && <AndroidShelfBar product="long" title={sectionText}
         sections={sections.map(([id, label]) => <button key={id} aria-current={id === section ? 'page' : undefined}
@@ -53,6 +53,12 @@ export default function LongformLayout({ children, title, section, mode = 'steps
         shelfLabel={sections.find(([id]) => id === 'library')![1]} onShelf={() => selectSection('library')}
         current={writing && moduleText ? moduleText : sectionText}
         onWrite={() => selectModule('chapters-list')}
+        shortcuts={<>
+          {(['outline','characters','story-design'] as const).map(id => <button type="button" key={id}
+            onClick={() => selectModule(id)}>{steps.find(step => step.modules[0][0] === id)?.label}</button>)}
+          {(['versions','import','settings'] as const).map(id => <button type="button" key={id}
+            onClick={() => selectSection(id)}>{sections.find(([sectionId]) => sectionId === id)?.[1]}</button>)}
+        </>}
         steps={<>
           <button className="an-primary" onClick={() => selectModule('chapters-list')} aria-current={writing && module === 'chapters-list' ? 'page' : undefined}>
             {steps.find(step => step.modules[0][0] === 'chapters-list')?.label}

@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { useTranslation } from '../../i18n'
 import { shortNovelTranslatorV1, shortNovelOwnedLabelV1 } from '../../i18n/short-novel'
 import type { ShortNovelArtifactKindV1 } from '../../lib/short-novel/prompts'
@@ -12,6 +13,37 @@ function Fields({ fields, value, change, prefix = '' }: { fields: Field[]; value
   return <div className="short-fields">{fields.map(([key,label,type]) => <label key={key} data-short-field={key} className={['area','list'].includes(type) ? 'wide' : ''}><span>{labelText(label)}</span>{type === 'pov' || type === 'tense' ? <select aria-label={prefix+labelText(label)} value={String(value[key] ?? '')} onChange={event => change({...value,[key]:event.target.value})}>{(type === 'pov' ? [['first-person','第一人称'],['third-limited','第三人称限知'],['third-omniscient','第三人称全知']] : [['past','过去时'],['present','现在时']]).map(([id,text]) => <option key={id} value={id}>{labelText(text)}</option>)}</select> : type === 'area' || type === 'list' ? <textarea aria-label={prefix+labelText(label)} rows={3} value={type === 'list' ? (Array.isArray(value[key]) ? (value[key] as string[]).join('\n') : '') : String(value[key] ?? '')} onChange={event => change({...value,[key]:type === 'list' ? event.target.value.split('\n') : event.target.value})} onBlur={() => { if(type === 'list') change({...value,[key]:(value[key] as string[] ?? []).map(item=>item.trim()).filter(Boolean)}) }}/> : <input aria-label={prefix+labelText(label)} type={type === 'number' ? 'number' : 'text'} value={String(value[key] ?? '')} onChange={event => change({...value,[key]:type === 'number' ? Number(event.target.value) : event.target.value})}/>}</label>)}</div>
 }
 
+function ChapterCards({ cards, change }: {
+  cards: Record<string, unknown>[]
+  change: (cards: Record<string, unknown>[]) => void
+}) {
+  const { lang } = useTranslation(), t = shortNovelTranslatorV1(lang)
+  const [page, setPage] = useState(0)
+  const nav = useRef<HTMLElement>(null)
+  const index = Math.min(page, cards.length - 1)
+  const card = cards[index]
+  if (!card) return <p role="alert">{t('orderedCards')}</p>
+  const title = t('chapterNumber', { number: index + 1 })
+  return <div className="short-card-list an-plan">
+    <nav ref={nav} aria-label={t('chapterSelectionAria')}>
+      {cards.map((row, i) => <button type="button" key={i}
+        aria-current={i === index ? 'step' : undefined}
+        aria-label={t('chapterNumber', { number: i + 1 }) + ' ' + String(row.title ?? '')}
+        onClick={e => {
+          setPage(i)
+          e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+          const scroll = nav.current?.closest('.lf-content')
+          if (scroll && nav.current) scroll.scrollTop += nav.current.parentElement!.getBoundingClientRect().top - scroll.getBoundingClientRect().top
+        }}>{i + 1}</button>)}
+    </nav>
+    <section className="short-chapter-card" key={index}>
+      <h4>{title} <small>{index + 1} / {cards.length}</small></h4>
+      <Fields fields={plan} value={card} prefix={t('chapterPrefix', { number: index + 1 })}
+        change={next => change(cards.map((item, i) => i === index ? next : item))} />
+    </section>
+  </div>
+}
+
 export default function ShortNovelFields({ kind, text, onChange }: { kind: ShortNovelArtifactKindV1; text: string; onChange: (text:string)=>void }) {
   const { lang } = useTranslation(), t = shortNovelTranslatorV1(lang)
   let value: any
@@ -20,6 +52,9 @@ export default function ShortNovelFields({ kind, text, onChange }: { kind: Short
   if ((kind === 'scene-plan' && (!Array.isArray(value) || value.some((item:unknown)=>!item || typeof item !== 'object'))) || (kind === 'continuity-review' && (!Array.isArray(value.issues) || value.issues.some((item:unknown)=>!item || typeof item !== 'object')))) return <label>{t('formatNeedsRepair')}<textarea aria-label={t('formatRepairAria')} value={text} onChange={event=>onChange(event.target.value)}/></label>
   const change = (next: unknown) => onChange(JSON.stringify(next, null, 2))
   if (kind === 'brief' || kind === 'story-design') return <Fields fields={kind === 'brief' ? brief : design} value={value} change={change}/>
+  if (import.meta.env.MODE === 'android' && kind === 'scene-plan' && Array.isArray(value)) {
+    return <ChapterCards cards={value} change={change} />
+  }
   if (kind === 'scene-plan') return Array.isArray(value) ? <div className="short-card-list">{value.map((card,index)=><section className="short-chapter-card" key={card.stableKey ?? index}><h4>{t('chapterNumber', { number: index+1 })}</h4><Fields fields={plan} value={card} prefix={t('chapterPrefix', { number: index+1 })} change={next=>change(value.map((item:any,i:number)=>i===index?next:item))}/></section>)}</div> : <p role="alert">{t('orderedCards')}</p>
   if (kind === 'chapter-draft' || kind === 'targeted-rewrite') return <><p>{t('target')}{value.chapterKey} · {kind === 'targeted-rewrite' ? t('rewriteScope') : t('writeOnlyChapter')}</p><Fields fields={[['title','候选章节标题','text'],['content','候选正文','area']]} value={value} change={change}/></>
   return <><Fields fields={[['summary','审校结论','area'],['strengths','优点（每行一项）','list']]} value={value} change={change}/><div className="short-card-list">{(value.issues ?? []).map((issue:any,index:number)=><section className="short-chapter-card" key={issue.stableKey}><h4>{t('issueNumber', { number: index+1 })}</h4><label>{t('severity')}<select aria-label={t('issueSeverityAria', { number: index+1 })} value={issue.severity} onChange={event=>change({...value,issues:value.issues.map((item:any,i:number)=>i===index?{...item,severity:event.target.value}:item)})}>{[['critical','阻塞'],['major','重要'],['minor','一般']].map(([id,label])=><option key={id} value={id}>{shortNovelOwnedLabelV1(lang, label)}</option>)}</select></label><Fields fields={[['chapterKeys','关联章节（每行一个，如 chapter-1）','list'],['evidence','原文证据（含带引号的短引文）','area'],['problem','问题描述','area'],['suggestion','修改建议','area']]} value={issue} prefix={t('issuePrefix', { number: index+1 })} change={next=>change({...value,issues:value.issues.map((item:any,i:number)=>i===index?next:item)})}/><button onClick={()=>change({...value,issues:value.issues.filter((_:unknown,i:number)=>i!==index)})}>{t('removeIssue')}</button></section>)}</div><button onClick={()=>change({...value,issues:[...(value.issues??[]),{stableKey:crypto.randomUUID(),severity:'major',category:'continuity',chapterKeys:['chapter-1'],evidence:'',problem:'',suggestion:'',status:'open'}]})}>{t('addIssue')}</button></>

@@ -1,3 +1,4 @@
+import { saveFile } from '../../lib/platform/save-file'
 import { lastPlace, writingOwner } from '../../lib/workspace/android-writing-place'
 import { androidBuild } from '../editor/AndroidManuscript'
 import { useChapterStore } from '../../stores/chapter'
@@ -79,8 +80,10 @@ const PHASE_STAGE: Record<ShortNovelProductionV1['phase'], Stage> = {
   intent: 'brief', design: 'design', planning: 'plan', drafting: 'draft', review: 'review', 'release-ready': 'release', complete: 'release',
 }
 
-function download(filename: string, content: string, mimeType: string) {
-  const url = URL.createObjectURL(new Blob([content], { type: `${mimeType};charset=utf-8` }))
+async function download(filename: string, content: string, mimeType: string) {
+  const blob = new Blob([content], { type: `${mimeType};charset=utf-8` })
+  if (androidBuild) return saveFile(blob, filename)
+  const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; anchor.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
@@ -132,6 +135,10 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
   const editRevision = useRef(0)
   const draftRead = useRef<{ identity: string } | null>(null)
   useEffect(() => () => { draftRead.current = null }, [])
+  const warning = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (androidBuild && structured && errorText) warning.current?.scrollIntoView({ block: 'nearest' })
+  }, [errorText, structured])
   const activeGeneration = useRef<AbortController | null>(null)
   const [tasks, setTasks] = useState<Awaited<ReturnType<typeof listShortNovelTasksV1>>>([])
   const draftPrefix = `short:${scope.projectId}:${scope.workId}:`
@@ -268,9 +275,9 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
     void act(async () => {
       const manifest = await readShortNovelReleaseManifestV1(scope, release.id!)
       const base = `${safeName(manifest.work.title, lang)}-v${release.version}`
-      if (format === 'md') download(`${base}.md`, renderShortNovelReleaseMarkdownV1(manifest), 'text/markdown')
-      else if (format === 'txt') download(`${base}.txt`, renderShortNovelReleaseTextV1(manifest), 'text/plain')
-      else download(`${base}.json`, renderShortNovelReleaseJsonV1(manifest), 'application/json')
+      if (format === 'md') await download(`${base}.md`, renderShortNovelReleaseMarkdownV1(manifest), 'text/markdown')
+      else if (format === 'txt') await download(`${base}.txt`, renderShortNovelReleaseTextV1(manifest), 'text/plain')
+      else await download(`${base}.json`, renderShortNovelReleaseJsonV1(manifest), 'application/json')
     }, false)
   }
 
@@ -389,7 +396,7 @@ export default function ShortNovelStudio({ project, scope, activeStage, onStageC
       </main>
     </div>
     {selectedIssueKey && <span className="sr-only">{t('currentIssueLabel')}{selectedIssueKey}</span>}
-    {errorText && <div className="short-error" role="alert">{errorText}</div>}
+    {errorText && <div ref={warning} className="short-error" role="alert">{errorText}</div>}
     {invalidReply?.scopeKey === draftPrefix && invalidReply.text && <details className="short-json-editor">
       <summary>{t('invalidReplyTitle')}</summary>
       <p>{t('invalidReplyHelp')}</p>

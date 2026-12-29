@@ -62,12 +62,13 @@ type Tab = 'export' | 'backup'
 type ExportStatus = 'idle' | 'loading' | 'success' | 'error'
 
 interface Props {
+  androidNovel?: boolean
   project: Project
   onImported?: (newProjectId: number) => void
   onOpenStorageSettings?: () => void
 }
 
-export default function DataManagementPanel({ project, onImported, onOpenStorageSettings }: Props) {
+export default function DataManagementPanel({ androidNovel, project, onImported, onOpenStorageSettings }: Props) {
  const sfDisplayCopy2=useSfDisplayCopy2()
 
 
@@ -79,7 +80,7 @@ export default function DataManagementPanel({ project, onImported, onOpenStorage
   ]
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div data-an-backup={androidNovel || undefined} className="max-w-2xl space-y-4">
       <div>
         <h2 className="text-xl font-bold text-text-primary mb-1"><SfProjectMessage id="/source_9bb882c6229ac143d2c048dc" /></h2>
         <p className="text-sm text-text-muted"><SfProjectMessage id="/source_f8c1f6ec60cb517504e0c89b" /></p>
@@ -110,7 +111,7 @@ export default function DataManagementPanel({ project, onImported, onOpenStorage
         })}
       </div>
 
-      {activeTab === 'export'    && <ExportTab project={project} onImported={onImported} onOpenStorageSettings={onOpenStorageSettings} />}
+      {activeTab === 'export'    && <ExportTab androidNovel={androidNovel} project={project} onImported={onImported} onOpenStorageSettings={onOpenStorageSettings} />}
       {activeTab === 'backup'    && <BackupTab    project={project} onImported={onImported} />}
     </div>
   )
@@ -141,7 +142,7 @@ function RestoredReferenceReports({ projectId }: { projectId: number }) {
 }
 
 // ── 导出/导入 Tab ────────────────────────────────────────────
-function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
+function ExportTab({ androidNovel, project, onImported, onOpenStorageSettings }: Props) {
   const sfAttributeCopy = useSfDisplayCopy2()
 
   const sfProjectCopy3 = useSfProjectCopy2()
@@ -491,7 +492,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       </SectionCard>
 
       {/* 云备份（GitHub Gist）—— 清浏览器/换设备都不丢 */}
-      <CloudBackupCard projectId={project.id!} onImported={onImported} />
+      {!androidNovel && <CloudBackupCard projectId={project.id!} onImported={onImported} />}
 
       {/* Markdown */}
       <SectionCard
@@ -510,6 +511,7 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
       >
         <ActionButton onClick={handleExportTXT} disabled={status === 'loading'} variant="yellow"><SfProjectMessage id="/source_a385827b011c4910c23c3c65" params={{p0: (<Download className="w-4 h-4" />)}} /></ActionButton>
       </SectionCard>
+      {androidNovel && <CloudBackupCard projectId={project.id!} onImported={onImported} />}
 
       {/* 本地文件夹 */}
       <SectionCard

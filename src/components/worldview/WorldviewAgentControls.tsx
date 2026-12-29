@@ -1,3 +1,5 @@
+import { useWorldSettingsLayout } from '../longform/WorldSettingsLayout'
+import { displayAuthorLength } from '../../i18n/author-length'
 import { CandidateDraftSyncErrorV1 } from '../../lib/agent/candidate-draft-coordinator'
 import AuthorLengthControl, { AuthorLengthProgress } from '../shared/AuthorLengthControl'
 import { getLang, useTranslation } from '../../i18n'
@@ -135,6 +137,7 @@ export default function WorldviewAgentControls({
   resizableInputs?: boolean
 }) {
   const { lang } = useTranslation(), t = worldFieldUiTranslator(lang)
+  const longform = useWorldSettingsLayout()
   const [hint, setHint] = useState('')
   const [parameterValues, setParameterValues] = useState<Record<string, unknown>>({})
   const [systemOverride, setSystemOverride] = useState<string | null>(null)
@@ -223,6 +226,22 @@ export default function WorldviewAgentControls({
     || Boolean(lengthError)
     || (project.enableMultiWorld === true && activeGroupId == null)
 
+  const preferences = <>
+      <PromptRunPanel
+        moduleKey="worldview.dimension"
+        parameterValues={parameterValues}
+        onParamChange={setParameterValues}
+        systemOverride={systemOverride}
+        onSystemOverrideChange={setSystemOverride}
+        userOverride={userOverride}
+        onUserOverrideChange={setUserOverride}
+      />
+
+      <AuthorLengthControl value={effectiveLength} onChange={setLength} disabled={copilot.busy}
+        basis={basis} allowBasisChoice={mode === 'expand'} plan={copilot.activeTaskLengthPlan}
+        noticeKey={authorLengthInstructionNoticeKeyV1(hint,basis)} />
+  </>
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -246,19 +265,12 @@ export default function WorldviewAgentControls({
         </button>
       </div>
 
-      <PromptRunPanel
-        moduleKey="worldview.dimension"
-        parameterValues={parameterValues}
-        onParamChange={setParameterValues}
-        systemOverride={systemOverride}
-        onSystemOverrideChange={setSystemOverride}
-        userOverride={userOverride}
-        onUserOverrideChange={setUserOverride}
-      />
-
-      <AuthorLengthControl value={effectiveLength} onChange={setLength} disabled={copilot.busy}
-        basis={basis} allowBasisChoice={mode === 'expand'} plan={copilot.activeTaskLengthPlan}
-        noticeKey={authorLengthInstructionNoticeKeyV1(hint,basis)} />
+      {import.meta.env.MODE === 'android' && longform ? (
+        <details className="an-ai-options" open={lengthError ? true : undefined}>
+          <summary>{displayAuthorLength(lang, 'length')} · {({ 'zh-CN': '提示词模板', en: 'Prompt template', fr: 'Modèle de prompt', de: 'Promptvorlage', es: 'Plantilla', it: 'Modello di prompt' })[lang]}</summary>
+          {preferences}
+        </details>
+      ) : preferences}
       {copilot.activeLengthProgress && <AuthorLengthProgress rounds={copilot.activeLengthProgress.rounds}
         count={copilot.activeLengthProgress.words} status={copilot.activeLengthProgress.status} />}
 

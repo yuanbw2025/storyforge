@@ -225,10 +225,11 @@ export function AndroidHistory({ editor }: { editor: Editor }) {
   </ChapterSlot>
 }
 
-export function useNovelBack(enabled: boolean, onBack: () => void) {
+export function useNovelBack(enabled: boolean, onBack: () => void, media?: string) {
   useEffect(() => {
     if (!androidBuild || !enabled) return
     function back(event: Event) {
+      if (media && !window.matchMedia(media).matches) return
       if (document.querySelector('[aria-modal="true"], dialog[open]')) return
       event.preventDefault()
       event.stopImmediatePropagation()
@@ -236,7 +237,7 @@ export function useNovelBack(enabled: boolean, onBack: () => void) {
     }
     window.addEventListener('storyforge-novel-back', back)
     return () => window.removeEventListener('storyforge-novel-back', back)
-  }, [enabled, onBack])
+  }, [enabled, onBack, media])
 }
 
 // Android WebViews can either resize the page or just shrink the visual viewport.

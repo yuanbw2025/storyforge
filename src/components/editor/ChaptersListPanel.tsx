@@ -1,3 +1,4 @@
+import { getLongformNavigation } from '../../i18n/longform-navigation'
 import { useNovelLabels } from './AndroidNovelChrome'
 import { lastPlace, rememberChapter, writingOwner } from '../../lib/workspace/android-writing-place'
 import { androidBuild, AndroidManuscript } from './AndroidManuscript'
@@ -33,6 +34,7 @@ import { useToast } from '../shared/Toast'
 import { INITIAL_RECORD_TARGET_CLASS, initialRecordTargetAttributes, useInitialRecordTarget } from '../shared/initial-record-target'
 
 interface Props {
+  onStartOutline?: () => void
   androidAssist?: ReactNode
   androidShortTask?: ReactNode
   onAndroidSelect?: (nodeId: number) => void
@@ -58,7 +60,7 @@ const STATUS_DOT: Record<ChapterStatus, string> = {
   final:    'bg-success',
 }
 
-export default function ChaptersListPanel({ project, initialNodeId, onOpenDetailedOutline, androidAssist, androidShortTask, onAndroidSelect }: Props) {
+export default function ChaptersListPanel({ project, initialNodeId, onOpenDetailedOutline, onStartOutline, androidAssist, androidShortTask, onAndroidSelect }: Props) {
   const activeWork = useActiveWork(project)
   useTranslation()
 
@@ -311,6 +313,14 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
   )
 
   if (!ready) return null
+  if (mobile && !totalChapters && onStartOutline) {
+    return <div className="an-missing an-empty-chapters">
+      <p>{editorUiTextV1(getLang(), 'ChaptersListPanel_9e0bbfaf')}</p>
+      <button type="button" onClick={onStartOutline}>
+        {getLongformNavigation().steps.find(step => step.modules[0][0] === 'outline')?.label}
+      </button>
+    </div>
+  }
   if (mobile && !selectedNode && totalChapters > 0 && (initialNodeId != null || lastPlace(owner).node)) {
     return <div className="an-missing">
       <p role="status">{getLang() === 'zh-CN' ? '上次的章节已不可用，请重新选择章节。' : 'Chapter unavailable. Choose a chapter to continue.'}</p>
