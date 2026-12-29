@@ -1,6 +1,16 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="notes-de-developpement-en-attente-de-fusion-et-verification-des-branches" class="project-doc-anchor" aria-hidden="true"></span>Notes de développement en attente de fusion et vérification des branches {#待合并开发记录与分支核对}
 
+## <span id="_29-decembre-a-08-43-utc-·-relecture-du-livre-copies-de-monde-et-jeu-delegue" class="project-doc-anchor" aria-hidden="true"></span>29 décembre à 08:43 UTC · Relecture du livre, copies de monde et jeu délégué {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
+
+Les changements suivants restaient à intégrer à la branche principale au commit `605ae4a1`.
+
+- **Analyse du livre, en local**. Les deux branches pointent désormais vers le même commit non poussé, `d7eed397`, compté une seule fois. La relecture distingue le nombre de correspondances avec le même passage de celui des correspondances avec l’événement complet. Si deux personnes agissent dans la même phrase, retrouver la phrase ne suffit pas à identifier l’événement. Ces décomptes ne révèlent ni noms ni texte source.
+- **Copies de monde, commits locaux non poussés**. Les changements du moteur de monde mentionnés précédemment sont enregistrés jusqu’au commit `34c01b75`. Ils concernent la réouverture d’une copie précise, la comparaison des éléments d’univers et du texte avec l’original et le détail des ressources archivées par catégorie, avec les éléments copiés, les candidats, les conflits et les omissions.
+- **Jeu de rôle, branche poussée en attente de fusion**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) réutilise les mêmes données pour vérifier les conditions des actions lors d’une même lecture. Un test vérifie que l’autorisation préalable de l’action déléguée correspond à la délégation initiale. Les modifications locales des commandes d’exécution et de la vérification des entités restent à examiner.
+
+L’espace de travail du dialogue avec les personnages contient aussi des modifications sans commit sur la bibliothèque, les packs d’expérience et les personnages privés. Les étapes restent à vérifier.
+
 ## <span id="_29-decembre-·-reprise-de-l-analyse-du-livre-petits-ecrans-android-et-cartes-du-monde" class="project-doc-anchor" aria-hidden="true"></span>29 décembre · Reprise de l’analyse du livre, petits écrans Android et cartes du monde {#_12月29日-·-整书解析续跑、安卓小屏与世界地图}
 
 Ces commits locaux n’ont pas encore été poussés ni intégrés à la branche principale au commit `c7821648`.

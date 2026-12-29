@@ -1,6 +1,16 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="development-log-pending-merge-and-branch-verification" class="project-doc-anchor" aria-hidden="true"></span>Development log pending merge and branch verification {#待合并开发记录与分支核对}
 
+## <span id="_29-december-08-43-utc-·-book-review-world-copies-and-delegated-play" class="project-doc-anchor" aria-hidden="true"></span>29 December, 08:43 UTC · Book review, world copies and delegated play {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
+
+The following changes had not yet been merged into main at `605ae4a1`.
+
+- **Book analysis, local only**. Both branches now point to the same unpushed commit, `d7eed397`, counted once. Review counts matches on the same source span separately from matches on the full event. If two people perform different actions in one sentence, finding the same sentence does not identify the same event. The counts omit names and source text.
+- **World copies, committed locally but not pushed**. The world engine work in the previous entry is now committed through `34c01b75`. It covers reopening a specific copy, comparing lore and prose with the original, and expanding archived resources by category to distinguish copied items, candidates, conflicts and omissions.
+- **Tabletop play, pushed and awaiting merge**. [#1274](https://github.com/yuanbw2025/storyforge/pull/1274) reuses the same inputs for action checks within one read. A test checks whether the preauthorization for a delegated action belongs to the original delegation. Separate uncommitted edits to runtime commands and entity checks still need review.
+
+The character chat workspace also has uncommitted changes to the library, experience packages and private characters. The exact steps still need confirmation.
+
 ## <span id="_29-december-·-resuming-book-analysis-small-android-screens-and-world-maps" class="project-doc-anchor" aria-hidden="true"></span>29 December · Resuming book analysis, small Android screens and world maps {#_12月29日-·-整书解析续跑、安卓小屏与世界地图}
 
 These local commits had not been pushed or merged into main at `c7821648`.

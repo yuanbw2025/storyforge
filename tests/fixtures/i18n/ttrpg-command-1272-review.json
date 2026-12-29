@@ -1,0 +1,91 @@
+{
+  "scope": "Only the command preflight and isolated input copies changed. All recorded receipt and error literals and their call sites are identical in the common suffix. Offsets are UTF-16 code units.",
+  "previous": "605ae4a1fe407dc960fc276f8f594db510c0cb11",
+  "file": "src/lib/ttrpg/runtime-commands.ts",
+  "previousSha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9",
+  "sha256": "7541ee66af188c70054207eb4c68c19bfe4caab95af4f2dc9208c5c0f7057a43",
+  "before": [
+    [
+      4305,
+      275471,
+      275495,
+      "intent-receipt",
+      "reason",
+      "c9f1a2bb38ace50f40725cc3163887b1ecb7e87485baa1b7ba49843844d0a907"
+    ],
+    [
+      4525,
+      282800,
+      282814,
+      "decline-wire",
+      "ConditionalExpression",
+      "196ce77f2bbad16c0703d9f9ff4f13452b5e1de30b5584a00d00b12e7d0037db"
+    ],
+    [
+      947,
+      61824,
+      61830,
+      "error-kind",
+      "commonOracleConfirmationError",
+      "1e7dc6d6c16565406afd121a89164b990879f5f47695e03b9c3fd0f07395a4ca"
+    ],
+    [
+      1016,
+      68574,
+      68582,
+      "error-kind",
+      "commonOracleConfirmationError",
+      "c97ace4c8fef2cee8fa0f3c9f52aab18dbd4f42438afe362ffb8f75ce4c04b84"
+    ],
+    [
+      1092,
+      76947,
+      76955,
+      "error-kind",
+      "TtrpgOpenOracleReceiptPendingError",
+      "c97ace4c8fef2cee8fa0f3c9f52aab18dbd4f42438afe362ffb8f75ce4c04b84"
+    ]
+  ],
+  "after": [
+    [
+      4312,
+      275911,
+      275935,
+      "intent-receipt",
+      "reason",
+      "c9f1a2bb38ace50f40725cc3163887b1ecb7e87485baa1b7ba49843844d0a907"
+    ],
+    [
+      4532,
+      283240,
+      283254,
+      "decline-wire",
+      "ConditionalExpression",
+      "196ce77f2bbad16c0703d9f9ff4f13452b5e1de30b5584a00d00b12e7d0037db"
+    ],
+    [
+      954,
+      62264,
+      62270,
+      "error-kind",
+      "commonOracleConfirmationError",
+      "1e7dc6d6c16565406afd121a89164b990879f5f47695e03b9c3fd0f07395a4ca"
+    ],
+    [
+      1023,
+      69014,
+      69022,
+      "error-kind",
+      "commonOracleConfirmationError",
+      "c97ace4c8fef2cee8fa0f3c9f52aab18dbd4f42438afe362ffb8f75ce4c04b84"
+    ],
+    [
+      1099,
+      77387,
+      77395,
+      "error-kind",
+      "TtrpgOpenOracleReceiptPendingError",
+      "c97ace4c8fef2cee8fa0f3c9f52aab18dbd4f42438afe362ffb8f75ce4c04b84"
+    ]
+  ]
+}

@@ -1,3 +1,5 @@
+import * as runtimeCore from '../../src/lib/product/runtime-core'
+import * as openContract from '../../src/lib/ttrpg/open-runtime-contract'
 import * as timingPlans from '../../src/lib/ttrpg/open-rule-plan'
 import { settleOpenPaidTurnsV1 } from '../helpers/open-ttrpg-paid-turns'
 import { resolveTtrpgOracleV1 } from '../../src/lib/ttrpg/oracle'
@@ -25,6 +27,21 @@ async function assertReplay(sessionId: number) {
 describe('R-TTRPGOPEN5 actual durable pressure owner', { timeout: 60000 }, () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => { vi.restoreAllMocks(); db.close() })
+  it('verifies one private head per pressure command and never mutates the source snapshot', async () => {
+    const { f, command } = await fixture()
+    await resumeTtrpgOpenOperationV1(command)
+    const input = await nextInput(command)
+    const read = vi.spyOn(runtimeCore, 'readVerifiedProductRuntimeHeadV1')
+    const parse = vi.spyOn(openContract, 'parseTtrpgRuntimeStateV2')
+    const event = await advanceTtrpgOpenPressureV1(input)
+    expect(read).toHaveBeenCalledTimes(1)
+    const head = await read.mock.results[0].value
+    expect(parse.mock.calls.filter(([raw]) => raw === head.state.ttrpg)).toHaveLength(1)
+    expect(JSON.stringify(head.state)).toBe(head.stateJson)
+    expect(event.sequence).toBe(head.sequence + 1)
+    expect((await readProductRuntimeState(f.sessionId)).lastSequence).toBe(event.sequence)
+    expect(await advanceTtrpgOpenPressureV1(input)).toEqual(event)
+  })
   it('rejects pressure before mechanical/time receipts, then consumes every idle turn once and publishes a real signal', async () => {
     const { f, command } = await fixture()
     await expect(advanceTtrpgOpenPressureV1(await nextInput(command))).rejects.toThrow(/真实检定/)
