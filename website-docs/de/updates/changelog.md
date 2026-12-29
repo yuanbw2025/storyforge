@@ -1,6 +1,11 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2026-12-29-·-comicbilder-und-ruckmeldungen" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Comicbilder und Rückmeldungen {#_2026-12-29-·-漫画出图与反馈进展}
+
+- [Vom Roman zum Comic](/de/features/comic) trägt für die offizielle OpenAI-API ein Bildmodell ein. Beim Dienstwechsel bleibt Ihre Eingabe erhalten, auch wenn Sie das Feld geleert haben. Prüfen Sie das Modell und testen Sie ein einzelnes Panel (#1265).
+- Unter [Meine Rückmeldungen](/de/feedback/bug) können Sie nach der Wiederverbindung erneut den Stand abrufen. Nur die gelesene Version wird als gelesen markiert. Eine neuere Meldung aus einem anderen Fenster bleibt ungelesen. Sie beenden die Nachverfolgung nur für den ausgewählten Eintrag (#1262, #1270).
+
 ## <span id="_2026-12-27-·-stabile-version-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Stabile Version v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
 
 [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) korrigiert eine fehlerhafte Längenprüfung, die das gemeinsame Erstellen von Bandgliederungen für lange Romane vor dem Senden blockieren konnte (#936). Laden Sie nach dem [Update](/de/getting-started/install) das Quellmaterial erneut und prüfen Sie es vor der Bestätigung. Das Kontextlimit des Modellanbieters gilt weiterhin. Siehe [Kompatibilität](/de/updates/compatibility).

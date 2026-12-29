@@ -1,6 +1,11 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2026-12-29-·-comic-panels-and-feedback-updates" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Comic panels and feedback updates {#_2026-12-29-·-漫画出图与反馈进展}
+
+- [Novel to comic](/en/features/comic) now fills in an image model for the official OpenAI endpoint. Switching services preserves your edits, even an empty field. Check the model and try one panel first (#1265).
+- In [My feedback](/en/feedback/bug), you can check for updates again after reconnecting. Marking an update as read only acknowledges the version you saw. A newer update received in another window stays unread. Stopping follow-up affects only the selected report (#1262, #1270).
+
 ## <span id="_2026-12-27-·-stable-release-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Stable release v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
 
 [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) fixes an incorrect input length check that could block batch generation of volume outlines for long novels before sending the request (#936). After [upgrading](/en/getting-started/install), reload the source material and review it before confirming generation. The model provider’s context limit still applies. See [version compatibility](/en/updates/compatibility).

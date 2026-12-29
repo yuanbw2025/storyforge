@@ -1,6 +1,11 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-cambios" class="project-doc-anchor" aria-hidden="true"></span>Registro de cambios {#更新日志}
 
+## <span id="_2026-12-29-·-imagenes-de-comic-y-seguimiento-de-avisos" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Imágenes de cómic y seguimiento de avisos {#_2026-12-29-·-漫画出图与反馈进展}
+
+- [De novela a cómic](/es/features/comic) propone un modelo de imágenes al usar la API oficial de OpenAI. Al cambiar de servicio se conservan tus cambios, aunque hayas vaciado el campo. Comprueba el modelo y prueba con una sola viñeta (#1265).
+- En [Mis comentarios](/es/feedback/bug) puedes volver a consultar las novedades al recuperar la conexión. Solo se marca como leída la actualización que viste. Una nueva recibida en otra ventana sigue pendiente. Dejar de seguir un aviso solo afecta al que seleccionaste (#1262, #1270).
+
 ## <span id="_2026-12-27-·-version-estable-v4-0-13" class="project-doc-anchor" aria-hidden="true"></span>2026-12-27 · Versión estable v4.0.13 {#_2026-12-27-·-正式版-v4-0-13}
 
 [v4.0.13](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) corrige un cálculo erróneo de la longitud de la entrada que podía bloquear la generación por lotes de esquemas de volúmenes de una novela larga antes del envío (#936). Tras [actualizar](/es/getting-started/install), vuelve a cargar y revisa el material antes de confirmar. Se sigue aplicando el límite de contexto del proveedor. Consulta la [compatibilidad entre versiones](/es/updates/compatibility).
