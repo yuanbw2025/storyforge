@@ -151,9 +151,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     const before = get().autoStatus[key]
     // A reload establishes only facts actually present in IndexedDB. An old,
     // in-memory failure is never replaced with an invented healthy status.
-    const rows = await db.snapshots.where('projectId').equals(projectId)
-      .filter(row => row.type === 'auto').sortBy('createdAt')
-    const latest = rows.reverse().find(row => snapshotMatchesOwner(row, owner))
+    const latest = await latestAutoBackup(owner)
     if (!sameOwner(await readOwner(projectId), owner)) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
     set(state => {
       const current = state.autoStatus[key]
@@ -299,3 +297,14 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     })
   },
 }))
+
+// The export panel needs two fields. Each full snapshot can contain an entire project.
+// Visit higher ids first so equal timestamps retain the previous newest-id tie break.
+async function latestAutoBackup(owner: BackupOwner) {
+  let latest: Pick<Snapshot, 'id' | 'createdAt'> | undefined
+  await db.snapshots.where('projectId').equals(owner.projectId).reverse().each(row => {
+    if (row.type !== 'auto' || (latest && row.createdAt <= latest.createdAt)) return
+    if (snapshotMatchesOwner(row, owner)) latest = { id: row.id, createdAt: row.createdAt }
+  })
+  return latest
+}
