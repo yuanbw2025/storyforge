@@ -7,6 +7,7 @@ import { sha256Text } from '../../lib/ai/chapter-memory/text-normalization'
 import { useTranslation } from '../../i18n'
 import { displaySelectionEdit, type SelectionEditKey } from '../../i18n/selection-edit'
 import { SelectionEditError } from '../../i18n/selection-edit-error'
+import { useCloseAndroidTools } from './AndroidManuscript'
 import { AndroidReview, useReviewLabels } from './AndroidReview'
 import SelectionEditFailure from './SelectionEditFailure'
 import {
@@ -231,6 +232,7 @@ export default function FloatingToolbar({
     } catch (cause) { if (live()) setFailure(cause) }
     finally { if (live()) setBusy(false) }
   }
+  useCloseAndroidTools(Boolean(onCloseRequest && (busy || candidate)))
   const preview = request && onCloseRequest && request.chapterId === chapterId && viewOwner === owner
   const blocked = !!candidate || !!unsafeRunId || restorationFailed || busy
   useEffect(() => {
@@ -269,6 +271,10 @@ export default function FloatingToolbar({
     {(busy || restoring) && <div role="status" className="min-w-[220px] rounded-lg border border-accent/30 bg-bg-elevated px-3 py-2 shadow-lg"><div className="flex items-center gap-2 text-xs text-accent"><Loader2 className="h-3 w-3 shrink-0 animate-spin" />{busy ? st('recordingRun') : t('common.loading')}</div></div>}
     {(candidate || unsafeRunId || failure !== undefined || restorationFailed) && !busy && !restoring && <div className="max-w-md rounded-lg border border-border bg-bg-elevated p-3 shadow-lg">
       {candidate && <><p className="mb-1 text-[10px] text-warning">{st(candidate.mode === 'edit' ? 'candidateNotApplied' : 'readOnlyReport')}</p>
+        {onCloseRequest && candidate.mode === 'edit' && <details className="an-source">
+          <summary>{labels.range}</summary>
+          <p className="whitespace-pre-wrap">{candidate.selectedText}</p>
+        </details>}
         <p data-i18n-original-text="selection-candidate" className="mb-2 max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-xs text-text-primary">{candidate.outputText}</p></>}
       {restorationFailed && <p className="mb-2 text-xs text-warning">{st('recoveryReadFailed')}</p>}
       {failure !== undefined && <SelectionEditFailure cause={failure} />}

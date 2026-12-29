@@ -17,6 +17,7 @@ interface Slots {
   ai: HTMLDivElement | null
   tools: HTMLDivElement | null
   save: HTMLDivElement | null
+  close: () => void
   reveal: () => void
 }
 const Drawer = createContext<Slots | null>(null)
@@ -39,6 +40,19 @@ export function ChapterLengthOptions({ automatic, children }: { automatic: boole
   </details>
 }
 
+export function AndroidAfterWriting({ state, children }: { state?: string | null; children: ReactNode }) {
+  const { lang } = useTranslation()
+  const android = useAndroidManuscript()
+  const label = state === 'downstream-suggested' ? 'ChapterEditor_546e3ee4'
+    : state === 'downstream-skipped' ? 'ChapterEditor_b3148ccd'
+    : state === 'downstream-completed' ? 'ChapterEditor_720be4ce' : null
+  if (!android || !label) return <>{children}</>
+  return <details className="an-after" key={state}>
+    <summary>{editorUiTextV1(lang, label)}</summary>
+    {children}
+  </details>
+}
+
 export function useAndroidManuscript() {
   return Boolean(useContext(Drawer))
 }
@@ -46,6 +60,11 @@ export function useAndroidManuscript() {
 export function RevealManuscript({ active }: { active: boolean }) {
   useShowManuscriptResult(active)
   return null
+}
+
+export function useCloseAndroidTools(active: boolean) {
+  const close = useContext(Drawer)?.close
+  useEffect(() => { if (active) close?.() }, [active, close])
 }
 
 export function useShowManuscriptResult(visible: boolean) {
@@ -94,7 +113,7 @@ export function AndroidManuscript({ title, workTitle, scope, directory, tools, a
     if (pane === 'chapters') directoryRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' })
   }, [pane])
   useNovelBack(Boolean(pane), () => setPane(null))
-  const slots = useMemo<Slots>(() => ({ scope, history, ai, tools: extras, save, reveal: () => {
+  const slots = useMemo<Slots>(() => ({ scope, history, ai, tools: extras, save, close: () => setPane(null), reveal: () => {
     setPane(null)
     if (body.current) body.current.scrollTop = 0
   } }), [ai, extras, save, scope, history])

@@ -863,3 +863,22 @@ body:has(.an-manuscript) [data-client-notice] { display: none; }
 @media (max-height: 520px) {
   :root [data-android-novel] [data-an-extraction] > div > div:first-child { position: static; }
 }
+
+:root [data-android-novel] .an-after {
+  margin-bottom: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border);
+}
+:root [data-android-novel] :is(.an-source,.an-after) summary {
+  min-height: 46px; cursor: pointer; padding: 12px 6px; font-size: 14px; line-height: 1.55;
+}
+:root [data-android-novel] [data-an-post] button { min-height: 46px; font-size: 14px; padding-inline: 12px; }
+:root [data-android-novel] [data-an-selection="result"] {
+  top: 58px !important; max-height: calc(var(--an-height, 100dvh) - 70px) !important;
+}
+:root [data-android-novel] .an-source { color: var(--text-secondary); }
+:root [data-android-novel] .an-source p {
+  max-height: 26dvh; overflow: auto; padding: 8px; margin-bottom: 8px;
+  background: var(--bg-base); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere;
+}
+:root [data-android-novel] [data-an-selection="result"] > div > div:last-child {
+  position: sticky; bottom: -1px; background: var(--bg-elevated); padding-top: 4px;
+}

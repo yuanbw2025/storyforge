@@ -1,6 +1,6 @@
 import AndroidChapterOutline from './AndroidChapterOutline'
 import type { AndroidSelectionRequest } from './FloatingToolbar'
-import { useAndroidManuscript, ChapterLengthOptions, ChapterSlot, CompactSave, useShowManuscriptResult } from './AndroidManuscript'
+import { AndroidAfterWriting, useAndroidManuscript, ChapterLengthOptions, ChapterSlot, CompactSave, useShowManuscriptResult } from './AndroidManuscript'
 import { presentProseLengthMessageV1 } from '../../lib/prose/length-observation'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { shortNovelDefaultTitleV1 } from '../../lib/short-novel/defaults'
@@ -289,6 +289,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
   const [autoReviseLength, setAutoReviseLength] = useState(false)
   useEffect(() => { setAutoReviseLength(false) }, [project.activeWorkId, currentChapter?.id])
   const [proseTaskBusy, setProseTaskBusy] = useState(false)
+  const dismissedTask = useRef<number | null>(null)
   const [proseTaskRecord, setProseTaskRecord] = useState<ProseLengthTaskResultV2 | null>(null)
   const [proseTaskProgress, setProseTaskProgress] = useState<{ scope: WorkspaceScope; runId: number; rounds: number; words: number; status: string } | null>(null)
   const proseTaskRef = useRef<{ controller: AbortController; chapterId: number } | null>(null)
@@ -713,6 +714,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
         try {
           const stored = await readProseLengthTaskV2(scope, taskRunId)
           if (!active || !matchesProseView(scope, chapterId) || stored.snapshot.projection.state === 'completed') return
+          if (androidNovel && (stored.snapshot.projection.state === 'cancelled' || dismissedTask.current === taskRunId)) return
           setActiveLengthPlan(stored.root.lengthPlan)
           const last = stored.history[stored.history.length - 1]
           setProseTaskProgress({ scope, runId: taskRunId, rounds: stored.history.length, words: last?.round.observation.measuredWords ?? 0, status: 'stored' })
@@ -737,7 +739,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
       if (active) console.warn(editorUiTextV1('en', 'ChapterEditor_ce0868fb'), error)
     })
     return () => { active = false }
-  }, [currentChapter?.id, project.id, project.activeWorldId, project.activeWorkId, restoreAI, displayProseTaskResult, matchesProseView, ai.isStreaming, ai.operation])
+  }, [currentChapter?.id, project.id, project.activeWorldId, project.activeWorkId, restoreAI, displayProseTaskResult, matchesProseView, ai.isStreaming, ai.operation, androidNovel])
 
   // 字数（基于纯文本）
   const wordCount = useMemo(() => countWords(plainText), [plainText])
@@ -3246,8 +3248,9 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
   }
 
   const handleDismissAI = async () => {
-
-
+    if (androidNovel && proseTaskRecord && ['cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state)) {
+      dismissedTask.current = proseTaskRecord.runId
+    }
     const candidate = proseCandidateRef.current
     if (candidate) {
       try {
@@ -3272,6 +3275,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
     ai.reset()
   }
 
+  useShowManuscriptResult(androidNovel && proseTaskBusy)
   useShowManuscriptResult(Boolean(androidNovel && proseGenerationFailure))
   useShowManuscriptResult(Boolean(pendingGeneration || proseGenerationError || ai.output || ai.isStreaming || ai.error ||
     showOutlinePreview || showSettingsLookup || showReviewPanel || showNotePanel || compareSourceHtml != null))
@@ -3756,6 +3760,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
           </p>}
           {proseCandidate?.lengthObservation?.message && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_d81107fd')}{presentProseLengthMessageV1(proseCandidate.lengthObservation, getLang())}</p>}
           <AIStreamOutput key={proseCandidate?.durable.runId ?? 'active-prose-output'} output={ai.output} isStreaming={ai.isStreaming} error={ai.error} tokenUsage={ai.tokenUsage}
+            countOutput={androidNovel ? countWords : undefined}
             editable={!!proseCandidate && !proseCandidate.semanticReview}
             onSaveDraft={proseCandidate && !proseCandidate.semanticReview ? handleSaveProseCandidateDraft : undefined}
             onStop={stopCurrentProseTask}
@@ -3794,7 +3799,8 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
         </div>
       )}
       {(postAdoptionRunId != null || transitionRunId != null || transitionError) && (
-        <div className={`mb-3 p-3 rounded-lg border text-xs ${transitionError
+        <AndroidAfterWriting state={transitionError ? null : postAdoptionChainState}>
+        <div data-an-post={androidNovel || undefined} className={`mb-3 p-3 rounded-lg border text-xs ${transitionError
           ? 'bg-amber-500/10 border-amber-500/20 text-amber-300'
           : 'bg-sky-500/10 border-sky-500/20 text-sky-300'}`}>
           <div>
@@ -3874,6 +3880,7 @@ export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOu
               {editorUiTextV1(getLang(), 'ChapterEditor_f95a0baf')}</button>
           )}
         </div>
+        </AndroidAfterWriting>
       )}
 
       <ChapterSlot place="tools">

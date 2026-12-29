@@ -40,6 +40,7 @@ interface AIStreamOutputProps {
   moduleKey?: PromptModuleKey
   /** 允许作者在确认前修订；由采纳或可选的 onSaveDraft 持久化。 */
   editable?: boolean
+  countOutput?: (text: string) => number
   /** Opt-in durable candidate draft save, separate from formal adoption. */
   onSaveDraft?: (text: string) => Promise<void>
 }
@@ -63,6 +64,7 @@ export default function AIStreamOutput({
   moduleKey,
   tokenUsage,
   editable = false,
+  countOutput,
   onSaveDraft,
 }: AIStreamOutputProps) {
   const { lang } = useTranslation(), t = streamUITranslator(lang)
@@ -242,7 +244,7 @@ export default function AIStreamOutput({
       {/* 操作栏 */}
       <div className="flex flex-wrap gap-2 items-center justify-between px-4 py-2 bg-bg-elevated border-t border-border">
         <span className="text-text-muted text-xs flex items-center gap-2">
-          {hasOutput && <span>{t('characters', { count: displayedOutput.length })}</span>}
+          {hasOutput && <span>{t('characters', { count: countOutput?.(displayedOutput) ?? displayedOutput.length })}</span>}
           {tokenUsage ? (
             <span title={t('tokenDetails', { input: tokenUsage.inputTokens, output: tokenUsage.outputTokens })}>
               {t('tokenUsage', { input: tokenUsage.inputTokens, output: tokenUsage.outputTokens })}
