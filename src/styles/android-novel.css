@@ -402,6 +402,35 @@ body:has(.an-manuscript) [data-client-notice] { display: none; }
   :root [data-android-novel] .an-directory { height: calc(100% - 52px); }
 }
 
+/* In a phone's landscape IME viewport, the top row can leave only one line.
+   Keep two rows of actions alongside the text until the keyboard closes. */
+@media (min-width: 550px) and (max-height: 180px) {
+  .an-manuscript[data-panel="write"] { flex-direction: row-reverse; }
+  .an-manuscript[data-panel="write"] > .an-scroll { min-width: 0; }
+  .an-manuscript[data-panel="write"] > .an-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 44px);
+    grid-auto-rows: 48px;
+    align-content: safe center;
+    overflow-y: auto;
+    width: 221px;
+    padding: 0;
+    gap: 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--border);
+  }
+  :root [data-android-novel] .an-manuscript[data-panel="write"] .an-bar button { min-width: 44px; padding-inline: 3px; }
+  :root [data-android-novel] .an-manuscript[data-panel="write"] .an-bar .an-title { grid-column: span 3; font-size: 14px; }
+  .an-bar .an-status { grid-area: 1 / 5; }
+  .an-bar .an-history { grid-column: span 2; }
+  :root [data-android-novel] .an-manuscript[data-panel="write"] .an-history:not(:has(.an-resume)) button:disabled {
+    display: inline-flex;
+  }
+  .an-manuscript[data-panel="write"] .an-history:has(.an-resume) :is(.an-undo, .an-redo),
+  .an-manuscript[data-panel="write"] .an-bar .an-ai svg { display: none; }
+  .an-bar .an-ai { grid-area: 2 / 3; }
+}
+
 .an-length summary { font-size: 14px; padding: 10px; color: var(--text-secondary); border-bottom: 1px solid var(--border); }
 :root [data-android-novel] .an-drawer .an-length + div { margin-top: 0; border-top: 0; }
 :root [data-android-novel] .an-drawer [aria-labelledby="chapter-generation-prompt-title"] {
