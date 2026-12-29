@@ -7,10 +7,11 @@ import { randomUUID } from 'node:crypto'
 /** @typedef {(event: RestartAcknowledgement, id: unknown, ready: unknown) => void} RestartListener */
 /** @typedef {Pick<import('electron').WebContentsDidStartNavigationEventParams, 'isMainFrame' | 'isSameDocument'>} RestartNavigation */
 /** @typedef {{mainFrame: RestartFrame | null;
+ * isCrashed: () => boolean; isLoadingMainFrame: () => boolean;
  * send: (event: string, payload: string | {id: string, installOperationId: string | undefined}) => void;
  * on(event: 'did-start-navigation', listener: (details: RestartNavigation) => void): void;
  * on(event: 'render-process-gone', listener: () => void): void}} RestartContents */
-/** @typedef {{webContents: RestartContents; isDestroyed: () => boolean;
+/** @typedef {{webContents: RestartContents; close: () => void; isDestroyed: () => boolean;
  * once(event: 'closed', listener: () => void): void}} RestartWindow */
 /** @typedef {{on(event: 'client-restart:ready', listener: RestartListener): void;
  * removeListener(event: 'client-restart:ready', listener: RestartListener): void}} RestartIpc */
@@ -23,6 +24,8 @@ export function installDesktopRestartReadiness({ window, ipcMain, origin, setInv
    * timer: ReturnType<typeof setTimeout> | undefined} | undefined} */
   let active
   let closed = false
+  /** @type {'live' | 'gone' | 'closing'} */
+  let renderer = 'live'
 
   /** @param {RestartFrame | null} frame @returns {frame is RestartFrame} */
   function isAuthorFrame(frame) {
@@ -56,9 +59,15 @@ export function installDesktopRestartReadiness({ window, ipcMain, origin, setInv
 
   ipcMain.on('client-restart:ready', acknowledge)
   owner.on('did-start-navigation', ({ isSameDocument, isMainFrame }) => {
-    if (isMainFrame && !isSameDocument) resume()
+    if (isMainFrame && !isSameDocument) {
+      renderer = 'live'
+      resume()
+    }
   })
-  owner.on('render-process-gone', resume)
+  owner.on('render-process-gone', () => {
+    renderer = 'gone'
+    resume()
+  })
   window.once('closed', () => {
     closed = true
     ipcMain.removeListener('client-restart:ready', acknowledge)
@@ -67,7 +76,7 @@ export function installDesktopRestartReadiness({ window, ipcMain, origin, setInv
 
   /** @param {string | undefined} installOperationId @returns {Promise<RestartReadiness|undefined>} */
   async function prepare(installOperationId) {
-    if (active || closed || window.isDestroyed()) return undefined
+    if (active || closed || window.isDestroyed() || renderer !== 'live') return undefined
     const frame = owner.mainFrame
     if (!isAuthorFrame(frame)) return undefined
     const id = randomUUID()
@@ -79,5 +88,27 @@ export function installDesktopRestartReadiness({ window, ipcMain, origin, setInv
     })
   }
 
-  return { prepare }
+  // Only a confirmed manual close can use this path. An exited renderer
+  // cannot acknowledge saving, and must never authorize an update.
+  function stillCrashed() {
+    return !closed && !active && !window.isDestroyed() && owner.isCrashed() && !owner.isLoadingMainFrame()
+  }
+
+  function closeAfterRendererExit() {
+    if (renderer !== 'gone' || !stillCrashed()) return false
+    renderer = 'closing'
+    try { window.close() }
+    catch (error) { renderer = 'gone'; throw error }
+    return true
+  }
+
+  // Consume once when Electron delivers the second close event. Navigation
+  // or another renderer exit has already invalidated the previous decision.
+  function consumeCrashedClose() {
+    if (renderer !== 'closing') return false
+    renderer = 'gone'
+    return stillCrashed()
+  }
+
+  return { prepare, closeAfterRendererExit, consumeCrashedClose }
 }

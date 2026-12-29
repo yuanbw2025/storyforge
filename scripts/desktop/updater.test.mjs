@@ -26,12 +26,14 @@ function fixture(platform = 'win32', { directory, version = '4.0.0', failTermina
     autoDownload: true, autoInstallOnAppQuit: true, allowDowngrade: true, allowPrerelease: true,
   })
   const mainFrame = { url: 'http://localhost:17831/storyforge/' }
+  const renderer = { crashed: false, loading: false }
   const webContents = Object.assign(new EventEmitter(), { mainFrame,
+    isCrashed: () => renderer.crashed, isLoadingMainFrame: () => renderer.loading,
     send(/** @type {string} */ channel, /** @type {string | {id:string, installOperationId?:string}} */ message) {
       if (channel === 'client-restart:prepare' && typeof message === 'object') onPrepare(message)
     },
   })
-  const window = Object.assign(new EventEmitter(), { isDestroyed: () => false, webContents })
+  const window = Object.assign(new EventEmitter(), { isDestroyed: () => false, close: () => { calls.push('close') }, webContents })
   const ipcMain = Object.assign(new EventEmitter(), {
     handle: (/** @type {string} */ key, /** @type {(sender:unknown,...args:unknown[])=>any} */ callback) => handlers.set(key, callback),
   })
@@ -64,7 +66,7 @@ function fixture(platform = 'win32', { directory, version = '4.0.0', failTermina
     } } : store,
     assertUpdateGrant: token => broker.assertBrowserScope(token, window, 'device-client-update'),
   })
-  return { autoUpdater, calls, prompts, setLocale: (/** @type {string} */ next) => { locale = next }, event, broker, grant, owner: window, allow: () => { response = 1 },
+  return { readiness, renderer, autoUpdater, calls, prompts, setLocale: (/** @type {string} */ next) => { locale = next }, event, broker, grant, owner: window, allow: () => { response = 1 },
     replyReadiness, setPrepareHook: (/** @type {typeof onPrepare} */ callback) => { onPrepare = callback },
     setDialogHook: (/** @type {()=>void} */ callback) => { onDialog = callback },
     setBeforeLaunch: (/** @type {()=>void} */ callback) => { beforeLaunch = callback },
@@ -74,6 +76,56 @@ function fixture(platform = 'win32', { directory, version = '4.0.0', failTermina
       return handler(sender, ...args)
     } }
 }
+test('confirmed manual close after a renderer exit is single-use and cannot authorize an update', async () => {
+  const { owner, readiness, renderer, calls } = fixture()
+  renderer.crashed = true
+  assert.equal(readiness.closeAfterRendererExit(), false)
+  owner.webContents.emit('render-process-gone')
+  assert.equal(readiness.consumeCrashedClose(), false)
+  assert.equal(await readiness.prepare(installId), undefined)
+  assert.deepEqual(calls, [])
+  assert.equal(readiness.closeAfterRendererExit(), true)
+  assert.equal(readiness.consumeCrashedClose(), true)
+  assert.equal(readiness.consumeCrashedClose(), false)
+  assert.deepEqual(calls, ['close'])
+})
+
+test('a responsive or unresponsive renderer still needs its ordinary save acknowledgement', async () => {
+  const { owner, readiness, calls, replyReadiness, setPrepareHook } = fixture()
+  owner.emit('unresponsive')
+  assert.equal(readiness.closeAfterRendererExit(), false)
+  setPrepareHook(request => replyReadiness(request.id, false))
+  assert.equal(await readiness.prepare(undefined), undefined)
+  assert.equal(readiness.consumeCrashedClose(), false)
+  assert.deepEqual(calls, [])
+})
+
+test('recovery, navigation, or another exit invalidates an outstanding manual close', () => {
+  for (const change of ['recovery', 'loading', 'navigate', 'exit', 'closed']) {
+    const { owner, readiness, renderer } = fixture()
+    const wc = owner.webContents
+    renderer.crashed = true
+    wc.emit('render-process-gone')
+    assert.equal(readiness.closeAfterRendererExit(), true)
+    if (change === 'recovery') renderer.crashed = false
+    if (change === 'loading') renderer.loading = true
+    if (change === 'navigate') wc.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false })
+    if (change === 'exit') wc.emit('render-process-gone')
+    if (change === 'closed') owner.emit('closed')
+    assert.equal(readiness.consumeCrashedClose(), false, change)
+    assert.equal(readiness.consumeCrashedClose(), false, change)
+  }
+})
+
+test('a failed native close leaves no approval for the next close request', () => {
+  const { owner, readiness, renderer } = fixture()
+  renderer.crashed = true
+  owner.webContents.emit('render-process-gone')
+  owner.close = () => { throw new Error('native close failed') }
+  assert.throws(() => readiness.closeAfterRendererExit(), /native close failed/)
+  assert.equal(readiness.consumeCrashedClose(), false)
+})
+
 test('no automatic download, exit installation, downgrade or prerelease', () => {
   const { autoUpdater } = fixture()
   for (const key of /** @type {const} */ (['autoDownload', 'autoInstallOnAppQuit', 'allowDowngrade', 'allowPrerelease'])) assert.equal(autoUpdater[key], false)
