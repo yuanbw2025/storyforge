@@ -134,7 +134,14 @@ async function loadOpenPlayerProjectionBasisV1(input: { scope: WorkspaceScope; s
   }
   const authorization = assertTtrpgOpenAuthorizationRowsCurrentV1({ authorization: runtime.authorization, participants })
   const admissionStateHash = await ttrpgOpenMechanicalStateHashV1(state), stateHash = await hashProductRuntimeStateV1(state)
-  return { session, source, content, state, runtime, authorization, admissionStateHash, stateHash }
+  // The mechanical predicate inputs belong to this one verified read. Build
+  // them after seat admission, never across reads or for each binding/actor.
+  let predicates: ReturnType<typeof ttrpgOpenPredicateContextV1> | undefined
+  const readPredicates = () => {
+    predicates ??= ttrpgOpenPredicateContextV1(state, content)
+    return predicates
+  }
+  return { session, source, content, state, runtime, authorization, admissionStateHash, stateHash, readPredicates }
 }
 async function projectOpenPlayerProjectionV1(input: OpenPlayerReadV1, basis: Awaited<ReturnType<typeof loadOpenPlayerProjectionBasisV1>>, humanViewerKey?: string, partyNarration = false) {
   const { session, content, state, runtime, authorization, admissionStateHash, stateHash } = basis
@@ -169,14 +176,15 @@ async function projectOpenPlayerProjectionV1(input: OpenPlayerReadV1, basis: Awa
   const ownedItems = Object.values(runtime.product.inventory.items).filter(item => item.ownerRef === input.actorKey && item.quantity > 0)
   const grantedActions = new Set([...template.actionKeys, ...ownedItems.filter(item => !item.stateTags.includes('broken'))
     .flatMap(item => mechanicalRules.items.find(definition => definition.key === item.definitionRef)?.grantedActionKeys ?? [])])
-  const availableActions = new Set(ttrpgOpenPredicateContextV1(state, content).actors![input.actorKey].abilityKeys)
+  const predicates = basis.readPredicates()
+  const availableActions = new Set(predicates.actors![input.actorKey].abilityKeys)
   const actionDefinitions = mechanicalRules.actions.filter(action => grantedActions.has(action.key))
   const genericChecks = content.rulePack.content.genericChecks.filter(check => ['public', 'party', `actor:${input.actorKey}`].includes(check.audience))
   const interactionBindings = content.rulePack.content.interactionBindings?.filter(binding => grantedActions.has(binding.actionKey))
     .map(binding => ({ interactionKey: binding.interactionKey,kind: binding.kind,title: binding.title,actionKey: binding.actionKey,
       timeCostWorldTurns: binding.timeCostWorldTurns,requiresEffectReview: binding.effectPlanRef !== null,
       available: availableActions.has(binding.actionKey) && (binding.kind !== 'retreat' || seat.controller === 'human' || seat.controller === 'hybrid')
-        && binding.preconditions.every(predicate => evaluateTtrpgPredicateV1(predicate,ttrpgOpenPredicateContextV1(state,content))) }))
+        && binding.preconditions.every(predicate => evaluateTtrpgPredicateV1(predicate, predicates)) }))
   const view = {
     schema: 'storyforge.ttrpg-open-player-context', version: 1,
     source: { campaignKey: content.campaign.campaignKey, rulePackContentHash: content.rulePack.contentHash,

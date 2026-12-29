@@ -22,9 +22,9 @@ export async function verifyTtrpgOpenEntityPlanHashesV1(operations: readonly Ttr
 }
 
 /** Actual mutable resources may evolve; immutable instance identity and its sole ledger owner may not disappear or change type. */
-export async function verifyTtrpgOpenEntityStateV1(state: import('../types').ProductRuntimeState, content: TtrpgRuntimeContentV2) {
+export async function readVerifiedTtrpgOpenEntityRuntimeV1(state: import('../types').ProductRuntimeState, content: TtrpgRuntimeContentV2) {
   const runtime = (await import('./open-runtime-contract')).parseTtrpgRuntimeStateV2(state.ttrpg)
-  if (!runtime?.openRun) return
+  if (!runtime?.openRun) return runtime
   await verifyTtrpgOpenEntityPlanHashesV1(runtime.openRun.entityOperations ?? [], content)
   const catalog = (await import('./open-entity-catalog')).ttrpgOpenEntityIdentityCatalogV1(content, runtime.openRun.entityOperations ?? [])
   for (const identity of catalog.filter(row => row.dynamic)) {
@@ -34,4 +34,9 @@ export async function verifyTtrpgOpenEntityStateV1(state: import('../types').Pro
       || entity.attributes.controller !== (identity.kind === 'actor' ? 'gm' : null)) throw new SfProjectCopyError("/source_e0d55874b744ebaa9e3ffbcb", '已创建实体的原身份、类别或机械 owner 已损坏')
     if (identity.kind === 'item' && runtime.product.inventory.items[identity.entityKey]?.definitionRef !== identity.templateKey) throw new SfProjectCopyError("/source_548cf8e875f40f135d6f65c6", '已创建物品缺少同一原库存 owner')
   }
+  return runtime
+}
+
+export async function verifyTtrpgOpenEntityStateV1(state: import('../types').ProductRuntimeState, content: TtrpgRuntimeContentV2) {
+  await readVerifiedTtrpgOpenEntityRuntimeV1(state, content)
 }

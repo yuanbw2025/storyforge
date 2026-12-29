@@ -25,7 +25,7 @@ import { assertTtrpgOpenCommonOracleEpochAuthorityV1, assertTtrpgOpenCommonOracl
 import { assertTtrpgOpenEntityModelCallOriginV1 } from './open-model-calls'
 import { prepareTtrpgOpenEntityAdoptionV1, reconcileTtrpgOpenEntityRunV1, TtrpgOpenEntityReceiptPendingError } from './open-entity-adoption'
 import { assertTtrpgOpenEntityCandidateReaderV1 } from './open-entity-candidate'
-import { verifyTtrpgOpenEntityStateV1 } from './open-entity-proof'
+import { readVerifiedTtrpgOpenEntityRuntimeV1 } from './open-entity-proof'
 import { createTtrpgOpenEntityPlanV1 } from './open-entity-plan'
 import { parseTtrpgOpenEntityProposalV1 } from './open-entity-contract'
 import { assertTtrpgOpenEntityLiveV1, recheckTtrpgOpenEntityMaterializationV1 } from './open-entity-operation'
@@ -93,7 +93,7 @@ import { parseTtrpgItemCommandV2, ttrpgItemDefinitionFromRuleV1, applyTtrpgItemC
 import { readTtrpgSessionParticipantsV2, finalizeTtrpgSessionParticipantsV2 } from "./participants";
 import { resetTtrpgAbilityUsageV2, ttrpgAbilityStateKeyV2 } from "./ability-ledger";
 import { spendTtrpgActionEconomyV2 } from "./action-economy";
-import { applyProductRuntimeEvent, assertFiniteInteger, cloneState, hashStateJson, isObject, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readLatestSessionEventSequenceV1, readProductRuntimeState, readProductRuntimeStateVersion, readSessionEvents, readVerifiedProductRuntimeHeadV1, replayProductRuntimeEvents, stableJson } from "../product/runtime-core";
+import { applyProductRuntimeEvent, assertFiniteInteger, hashStateJson, isObject, normalizeCommandId, parseEventPayload, parseProductRuntimeState, readLatestSessionEventSequenceV1, readProductRuntimeState, readProductRuntimeStateVersion, readSessionEvents, readVerifiedProductRuntimeHeadV1, replayProductRuntimeEvents, stableJson } from "../product/runtime-core";
 import { TTRPG_SHA256, applyTtrpgTabletopOperationV1, assertTtrpgCampaignMemoryV2, assertTtrpgRuleActionResult, longCampaignKey, longCampaignText, parseTtrpgIntentReceiptV2, parseTtrpgModelEvidenceV1, parseTtrpgTabletopOperationV1, ttrpgDegreeSucceededV2, type TtrpgTabletopOperationV1 } from "./runtime-state";
 import {
   createTtrpgVerifiedContentViewV1,
@@ -475,9 +475,18 @@ async function appendFormalTtrpgCommand(
     return previewPrior;
   }
   const previewHead = await readVerifiedProductRuntimeHeadV1(previewSession);
-  const previewState = previewHead.state;
-  if (open) await verifyTtrpgOpenEntityStateV1(previewState, requireTtrpgOpenContent(frozen.ttrpgContent));
-  assertTtrpgOpenSituationWindowEventV1(previewState.ttrpg?.sessionKey ? parseTtrpgRuntimeStateV2(previewState.ttrpg) : null, input.type);
+  const continuationRuntime = open
+    ? await readVerifiedTtrpgOpenEntityRuntimeV1(previewHead.state, requireTtrpgOpenContent(frozen.ttrpgContent))
+    : null;
+  // Keep the parser's deeply frozen campaign views for this command only.
+  // A normalized legacy representation must never replace different head bytes.
+  const previewState = continuationRuntime && JSON.stringify(continuationRuntime) === JSON.stringify(previewHead.state.ttrpg)
+    ? { ...previewHead.state, ttrpg: continuationRuntime }
+    : previewHead.state;
+  assertTtrpgOpenSituationWindowEventV1(
+    previewState.ttrpg?.sessionKey ? continuationRuntime ?? parseTtrpgRuntimeStateV2(previewState.ttrpg) : null,
+    input.type,
+  );
   const previewParticipants = await db.ttrpgSessionParticipants
     .where("sessionId")
     .equals(input.sessionId)
@@ -503,7 +512,6 @@ async function appendFormalTtrpgCommand(
   ) {
     throw new SfProjectCopyError("/source_d4f4e9ba0827f3fc14e95121", "[ttrpg] 战役已由安全工具暂停；恢复后才能继续规则、场景或 AI 主持。");
   }
-  const continuationRuntime = open ? parseTtrpgRuntimeStateV2(previewState.ttrpg) : null;
   if (continuationRuntime?.openRun?.releaseContinuation) await verifyTtrpgOpenReleaseContinuationRuntimeV1({ runtime: continuationRuntime,
     runtimeSourceHash: previewSession.runtimeSourceHash, seed: previewSession.seed, initialState: JSON.parse(previewSession.initialStateJson) });
   // Preflight command-specific validation before opening the write transaction.
@@ -533,10 +541,9 @@ async function appendFormalTtrpgCommand(
     }),
     createdAt: Date.now(),
   };
-  const preparedState = applyProductRuntimeEvent(
-    cloneState(previewState),
-    preparedEvent,
-  );
+  // Single-event application validates and clones its input independently on
+  // both passes. Cloning first would strip the frozen views before validation.
+  const preparedState = applyProductRuntimeEvent(previewState, preparedEvent);
   const preparedStateJson = JSON.stringify(preparedState);
   const preparedStateHash = await hashStateJson(preparedStateJson);
   return db.transaction(
@@ -628,7 +635,7 @@ async function appendFormalTtrpgCommand(
         session.runtimeHeadStateJson === previewHead.stateJson &&
         session.runtimeHeadStateHash === previewHead.stateHash
       ) {
-        state = cloneState(previewState);
+        state = previewState;
       } else {
         const events = await readSessionEvents(session);
         state = replayProductRuntimeEvents(

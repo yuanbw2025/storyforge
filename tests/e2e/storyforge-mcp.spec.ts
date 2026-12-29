@@ -43668,9 +43668,19 @@ test('MCP grants, continues and stops only the original native tabletop hosting 
     await expect(dialog).toContainText('gpt-4o')
     expect(sends).toBe(0)
     await confirm()
-    // Observe each authorized dispatch before checking the final handoff.
-    // This also catches a stall before the first or between subsequent calls.
-    for (const count of [1, 2, 3]) await expect.poll(() => sends).toBeGreaterThanOrEqual(count)
+    for (const count of [1, 2]) await expect.poll(() => sends).toBeGreaterThanOrEqual(count)
+    // The second response is a proposal. Its native permission must commit
+    // under this delegation before the narrator can act on the result.
+    await expect.poll(() => page.evaluate(async sessionId => {
+      const corePath = '/storyforge/src/lib/product/runtime-core.ts'
+      const contractPath = '/storyforge/src/lib/ttrpg/open-runtime-contract.ts'
+      const core = await import(corePath) as typeof import('../../src/lib/product/runtime-core')
+      const contract = await import(contractPath) as typeof import('../../src/lib/ttrpg/open-runtime-contract')
+      const state = await core.readProductRuntimeState(sessionId)
+      const companion = contract.parseTtrpgRuntimeStateV2(state.ttrpg)?.openRun?.operations[1]
+      return companion?.preauthorization?.hostingDelegationRef?.sequence
+    }, fixture.sessionId)).toBe(delegationSequence)
+    await expect.poll(() => sends).toBeGreaterThanOrEqual(3)
     const resumed = await waitForOperation(client, continuation.operationId!, 'completed')
     const succeeded = Array.from({ length: 3 }, () => ({ status: 'succeeded' }))
     expect(resumed.result).toMatchObject({ epochKey: fixture.epochKey, calls: succeeded, remainingCalls: 0, handoff: { status: 'handoff' } })
