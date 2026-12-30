@@ -1,4 +1,7 @@
 import { changeLanguage, getLang } from '../../src/i18n'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { preserveProjectUiMessage, projectUiMessageText } from '../../src/i18n/project-message-state'
+import { fetchOpenAIModels } from '../../src/lib/ai/model-list'
 import { projectCopyTranslator } from '../../src/i18n/project-copy'
 import { describe, expect, it, vi } from 'vitest'
 import { createAndroidFetch } from '../../src/lib/platform/android-fetch'
@@ -14,6 +17,38 @@ function fixture() {
   return { native, browser, fetch: createAndroidFetch(native, browser, 'https://localhost') }
 }
 describe('Android native streaming boundary', () => {
+  it('preserves the address rejection when listing models or testing a connection without sending', async () => {
+    const original = getLang(), f = fixture()
+    try {
+      const base = 'http://127.0.0.1:1234/v1'
+      const failure: unknown = await fetchOpenAIModels({ baseUrl: base, fetchImpl: f.fetch }).catch(error => error)
+      if (!(failure instanceof Error)) throw new Error('Expected an address rejection')
+      const feedback = preserveProjectUiMessage(failure, failure.message)
+      for (const locale of SUPPORTED_LOCALES) {
+        await changeLanguage(locale)
+        const expected = projectCopyTranslator(locale).text('/source_c0f27a99310ed2d12e320a71', {
+          p0: 'Android', p1: locale === 'zh-CN' ? ' HTTPS' : 'HTTPS',
+        })
+        expect(projectUiMessageText(feedback, locale)).toBe(expected)
+        for (const baseUrl of [base, 'https://user@example.invalid/v1']) {
+          for (const provider of ['custom', 'ollama'] as const) {
+            await expect(fetchOpenAIModels({ baseUrl, provider, fetchImpl: f.fetch })).rejects.toThrow(expected)
+          }
+          await expect(f.fetch(baseUrl + '/chat/completions', { method: 'POST' })).rejects.toThrow(expected)
+        }
+      }
+      expect(f.native.open).not.toHaveBeenCalled()
+      expect(f.browser).not.toHaveBeenCalled()
+    } finally { await changeLanguage(original) }
+  }, 20_000)
+  it('keeps the connectivity hint for transport failures after a valid address check', async () => {
+    const f = fixture()
+    f.native.open.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await expect(fetchOpenAIModels({ baseUrl: 'https://example.invalid/v1', fetchImpl: f.fetch }))
+      .rejects.toThrow(/CORS/)
+    expect(f.native.open).toHaveBeenCalledTimes(1)
+    expect(f.browser).not.toHaveBeenCalled()
+  })
   it('uses the active language for local rejections and for an interrupted stream without resending', async () => {
     const original = getLang(), f = fixture()
     try {

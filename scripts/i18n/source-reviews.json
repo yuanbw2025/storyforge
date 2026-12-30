@@ -117279,7 +117279,7 @@
     },
     {
       "file": "src/lib/platform/android-fetch.ts",
-      "contentHash": "119f5d275c92c7e4a9dee1dbae5d8d904ba6eab86117ed674788e094719608f1",
+      "contentHash": "77ab27790f159f19cffa9242d1964294d3fc545ec6908eec3ea9e977ee84a66c",
       "literalHash": "6d612a86bee4b0a659b8b3affd6f1fbcad15c4cbbbbdc4996c6c01c786711a21",
       "count": 1,
       "category": "machine-contract",
@@ -117292,6 +117292,10 @@
         {
           "path": "tests/fixtures/i18n/opencode-go-transport-20261224.json",
           "sha256": "da50fbfcf98cdf82bc88015086ee923c59997a6fa728282d5d636b5ea5a56f39"
+        },
+        {
+          "path": "tests/fixtures/i18n/native-model-address-20261230.json",
+          "sha256": "b0e6946e92a4a1fabe1ddcae219d10273bfcf25ce616039232976ed7d7af7dba"
         }
       ]
     },
