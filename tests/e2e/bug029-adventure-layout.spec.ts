@@ -20,8 +20,13 @@ async function snapshot(page: Page) {
     return { worlds: await db.worldReleases.toArray(), builds: await db.productBuilds.toArray(), sessions: await db.productRuntimeSessions.toArray(), events: await db.productRuntimeEvents.count() }
   })
 }
-for (const width of [1728, 1366, 390]) {
-  test(`BUG029 adventure library and complete private route shell at ${width}px`, async ({ page }, info) => {
+// Recreate the same isolated baseline per route group. Keep the entire
+// player/history chain together and compare all persisted records in both.
+const playerStart = routes.indexOf('play')
+for (const width of [1728, 1366, 390]) for (const [name, links] of [
+  ['author', routes.slice(0, playerStart)], ['player', routes.slice(playerStart)],
+] as const) {
+  test(`BUG029 adventure library and complete private route shell at ${width}px (${name})`, async ({ page }, info) => {
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
     await page.setViewportSize({ width, height: 900 }); await page.goto('./adventure/library')
     const workspace = page.getByRole('combobox', { name: '创作工作区', exact: true })
@@ -55,7 +60,7 @@ for (const width of [1728, 1366, 390]) {
     await shot(page, info, `after-library-${width}`)
     const before = await snapshot(page), geometry = []
     const query = `project=${scope.projectId}&work=${scope.workId}`
-    for (const route of routes) {
+    for (const route of links) {
       if (primary[route]) {
         const nav = page.getByRole('navigation', { name: '文字冒险制作导航', exact: true })
         if (!await nav.isVisible()) await page.getByRole('button', { name: '页面目录', exact: true }).click()

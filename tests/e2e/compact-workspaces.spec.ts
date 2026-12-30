@@ -2,12 +2,23 @@ import { expect, test } from '@playwright/test'
 
 const routes = ['world/settings', 'short/intent', 'script/editor', 'comic/script', 'motion/series', 'chat/vision', 'town/vision', 'ttrpg/vision', 'avg/vision', 'community/market']
 
-for (const width of [1440, 1920, 768, 390]) {
-  test(`product workspaces reserve content space and keep navigation usable at ${width}px`, async ({ page }) => {
+// Each URL is an independent deep link. Preserve all four viewports and
+// exercise the two game surfaces together, including the style transition.
+for (const width of [1440, 1920, 768, 390]) for (const [group, links] of [
+  routes.slice(0, 5), routes.slice(5), ['adventure/vision', 'openworld/vision'],
+].entries()) {
+  test(`product workspaces reserve content space and keep navigation usable at ${width}px (group ${group + 1})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    for (const route of routes) {
+    for (const route of links) {
       await page.goto(`./${route}`)
       const main = page.locator('.lf-main').first()
+      await expect(main).toBeVisible()
+      if (route === 'adventure/vision' || route === 'openworld/vision') {
+        const heading = route === 'adventure/vision' ? '文字冒险 · 可验证预览' : '文字开放世界 · 展示作品与创作'
+        await expect(page.getByText(heading, { exact: true })).toBeVisible()
+        expect((await main.boundingBox())!.width).toBeGreaterThan(width - (width > 650 ? 155 : 2))
+        continue
+      }
       const heading = page.locator('.lf-heading').first()
       await expect(heading).toBeVisible()
       const bounds = (await main.boundingBox())!
@@ -24,17 +35,6 @@ for (const width of [1440, 1920, 768, 390]) {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), `${route} page overflow`).toBe(true)
     }
-    await page.goto('./adventure/vision')
-    await expect(page.getByText('文字冒险 · 可验证预览', { exact: true })).toBeVisible()
-    const adventureMain = page.locator('.lf-main').first()
-    await expect(adventureMain).toBeVisible()
-    expect((await adventureMain.boundingBox())!.width).toBeGreaterThan(width - (width > 650 ? 155 : 2))
-
-    await page.goto('./openworld/vision')
-    await expect(page.getByText('文字开放世界 · 展示作品与创作', { exact: true })).toBeVisible()
-    const openWorldMain = page.locator('.lf-main').first()
-    await expect(openWorldMain).toBeVisible()
-    expect((await openWorldMain.boundingBox())!.width).toBeGreaterThan(width - (width > 650 ? 155 : 2))
   })
 }
 

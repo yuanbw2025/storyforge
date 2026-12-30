@@ -20,8 +20,13 @@ async function snapshot(page: Page) {
     return { worlds: await db.worldReleases.toArray(), releases: await db.productReleases.toArray(), builds: await db.productBuilds.count(), sessions: await db.productRuntimeSessions.count(), events: await db.productRuntimeEvents.count() }
   })
 }
-for (const width of [1728, 1366, 390]) {
-  test(`BUG030 private open-world routes, sources and immutable saves at ${width}px`, async ({ page }, info) => {
+// Recreate the same isolated baseline per route group. Keep the entire
+// player/history chain together and compare all persisted records in both.
+const playerStart = routes.indexOf('play')
+for (const width of [1728, 1366, 390]) for (const [name, links] of [
+  ['author', routes.slice(0, playerStart)], ['player', routes.slice(playerStart)],
+] as const) {
+  test(`BUG030 private open-world routes, sources and immutable saves at ${width}px (${name})`, async ({ page }, info) => {
     // The case loads every private route and captures full-page evidence.
     // Keep each individual assertion bounded while allowing the full route tour.
     test.setTimeout(180_000)
@@ -58,7 +63,7 @@ for (const width of [1728, 1366, 390]) {
     expect(await snapshot(page)).toEqual(before)
     await shot(page, info, `after-library-${width}`)
     const geometry = []
-    for (const route of routes) {
+    for (const route of links) {
       const scope = playerRoutes.includes(route) ? seed.scope : seed.creatorScope
       await page.goto(`./openworld/${route}?project=${scope.projectId}&work=${scope.workId}`)
       await expect(workspace).toHaveValue(String(scope.projectId))
@@ -72,6 +77,10 @@ for (const width of [1728, 1366, 390]) {
     }
     await info.attach(`route-geometry-${width}`, { body: JSON.stringify(geometry), contentType: 'application/json' })
     expect(await snapshot(page)).toEqual(before)
+    if (name === 'author') {
+      expect(errors).toEqual([])
+      return
+    }
     // Restore the exact existing formal save. No new start, action or production.
     await page.goto(`./openworld/runtime?project=${seed.scope.projectId}&work=${seed.scope.workId}&session=${seed.sessionId}`)
     const shell = page.getByTestId('text-open-world-shell')

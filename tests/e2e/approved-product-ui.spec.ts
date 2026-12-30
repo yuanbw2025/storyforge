@@ -3,10 +3,16 @@ import { reuseFrozenModules } from './helpers/frozen-modules'
 import { products } from '../../ui-preview/src/catalog'
 
 const catalog = products.filter(product => product.id !== 'community')
-// Overlap the middle transition so every adjacent product and every reload stays covered.
-const midpoint = Math.ceil(catalog.length / 2)
-const journeys = [catalog.slice(0, midpoint + 1), catalog.slice(midpoint - 1)]
-for (const [index, journey] of journeys.entries()) test(`approved home, every product and live longform share complete navigation (journey ${index + 1})`, async ({ page }, info) => {
+// Overlap each boundary to exercise every adjacent click and every real reload.
+function journeys<T>(items: readonly T[]) {
+  const result: T[][] = []
+  for (let start = 0; start < items.length; start += 4) {
+    result.push(items.slice(start, start + 5))
+    if (start + 5 >= items.length) break
+  }
+  return result
+}
+for (const [index, journey] of journeys(catalog).entries()) test(`approved home, every product and live longform share complete navigation (journey ${index + 1})`, async ({ page }, info) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('./')
@@ -37,6 +43,10 @@ for (const [index, journey] of journeys.entries()) test(`approved home, every pr
     const url = page.url()
     await page.reload()
     await expect(page).toHaveURL(url)
+    if (process.env.PLAYWRIGHT_FROZEN_WORKSPACE === '1') {
+      expect(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL))
+        .toBe(new URL('/storyforge/frozen-fixture-modules.js', url).href)
+    }
     await expect(page.getByRole('navigation', { name: '产品导航' })).toBeVisible()
   }
   await page.getByRole('navigation', { name: '产品导航' }).getByText('长篇', { exact: true }).click()
@@ -46,11 +56,13 @@ for (const [index, journey] of journeys.entries()) test(`approved home, every pr
   expect(errors).toEqual([])
 })
 
-test('shortform pages remain browsable without creating a work', async ({ page }) => {
+const short = products.find(product => product.id === 'short')!
+const shortPages = [...short.pages.map(item => ({ ...item, label: item.id === 'library' ? '作品库' : item.label })),
+  { id: 'community', label: '社区与发行' }, { id: 'settings', label: '通用设置' }]
+for (const [index, journey] of journeys(shortPages).entries()) test(`shortform pages remain browsable without creating a work (journey ${index + 1})`, async ({ page }, info) => {
   await page.goto('./short')
   await reuseFrozenModules(page)
-  const short = products.find(product => product.id === 'short')!
-  for (const item of [...short.pages.map(item=>({...item,label:item.id==='library'?'作品库':item.label})),{id:'community',label:'社区与发行'},{id:'settings',label:'通用设置'}]) {
+  for (const item of journey) {
     await page.getByRole('navigation', {name:'短篇页面导航'}).getByRole('button', { name: item.label, exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`/short/${item.id}$`))
     await expect(page.locator('.lf-heading')).toContainText(item.label)
@@ -75,7 +87,7 @@ test('shortform pages remain browsable without creating a work', async ({ page }
   expect(count).toBe(0)
   await page.goto('./short/intent')
   await expect(page.getByRole('button', {name:'选择或创建短篇'})).toBeVisible()
-  await page.screenshot({ path: test.info().outputPath('storyforge-restored-short.png') })
+  await page.screenshot({ path: info.outputPath('storyforge-restored-short.png') })
 })
 
 test('mobile navigation reaches shortform and home without horizontal page overflow', async ({ page }) => {

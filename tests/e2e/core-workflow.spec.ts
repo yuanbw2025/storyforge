@@ -1,5 +1,6 @@
 import { enterMarkdownSourceEditorV1, expectMarkdownSourceValueV1, enterRuleSourceEditorV1, expectRuleSourceValueV1 } from './helpers/markdown-source'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
+import { reuseFrozenModules } from './helpers/frozen-modules'
 import { createLongform } from './helpers/product-entry'
 import { createWorld } from './helpers/product-entry'
 import { fillShortFields } from './helpers/shortform-navigation'
@@ -3872,6 +3873,7 @@ test('影响人工修正后可恢复章纲与年表生成式候选并经确认�
   )
   const projectId = Number(page.url().match(/workspace\/(\d+)/)?.[1])
   expect(projectId).toBeGreaterThan(0)
+  await reuseFrozenModules(page)
   const fixture = await page.evaluate(async currentProjectId => {
     const request = <T>(value: IDBRequest<T>) => new Promise<T>((resolve, reject) => {
       value.onsuccess = () => resolve(value.result)

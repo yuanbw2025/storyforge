@@ -1,10 +1,12 @@
 import {test, expect} from '@playwright/test'
+import { reuseFrozenModules } from './helpers/frozen-modules'
 
 test('author grants, reviews and revokes world-fact discovery without losing unrelated classifications or exposing the truth to the role', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'e2e'))
   let calls = 0
   await page.route('**/chat/completions', async route => {calls++; await route.abort()})
   await page.goto('./chat/library')
+  await reuseFrozenModules(page)
   const f = await page.evaluate(async () => {
     const load = new Function('p', 'return import(p)')
     const f = await (await load('/storyforge/tests/helpers/chat-narrative-production-fixture.ts')).seedChatNarrativeProductionFixture({worldDiscovery: true})
