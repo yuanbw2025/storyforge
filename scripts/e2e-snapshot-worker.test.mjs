@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { keepFrozenWorker } from './e2e-snapshot-worker.mjs'
+import { keepFrozenWorker } from '../tests/helpers/e2e-snapshot-worker.mjs'
 
 const original = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 const root = 'http://127.0.0.1:4178/storyforge/'

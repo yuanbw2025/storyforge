@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
-import { keepFrozenWorker } from './e2e-snapshot-worker.mjs'
+import { keepFrozenWorker } from '../tests/helpers/e2e-snapshot-worker.mjs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 
