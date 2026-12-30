@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-voice-1280-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-tar-1287-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-voice-1280-v1.json",
+        "sha256": "4c14f5d578edee8b61f0daacb31fa721dc0ca2f7ba72739d7e8366bdb62fc26a",
+        "note": "Retain the measurement from #1281. The tar update in #1287 changes package.json and package-lock.json."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-inputs-1278-v1.json",
         "sha256": "061434c5551c6f891f59537984cb4a008c5bdc39a08e1deab3004da01a9fe386",
