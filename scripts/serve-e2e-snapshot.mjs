@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
-import { cp, mkdir, mkdtemp, rm, symlink } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { keepFrozenWorker } from '../tests/helpers/e2e-snapshot-worker.mjs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 
@@ -81,6 +82,8 @@ for (const entry of snapshotEntries) {
 // The navigation fixture needs a script at the base path to control its
 // reloads. Only expose it inside this disposable Vite snapshot.
 await cp(join(snapshotRoot, 'tests/helpers/history-fixture-modules.js'), join(snapshotRoot, 'frozen-fixture-modules.js'))
+const html = join(snapshotRoot, 'index.html')
+await writeFile(html, keepFrozenWorker(await readFile(html, 'utf8')))
 await symlink(join(workspaceRoot, 'node_modules'), join(snapshotRoot, 'node_modules'), 'dir')
 
 const viteEntry = join(workspaceRoot, 'node_modules', 'vite', 'bin', 'vite.js')
