@@ -122,7 +122,7 @@ else {
     }
     mainWindow.webContents.on('will-prevent-unload', cancelManualExit)
     mainWindow.on('close', event => {
-      if (exitApproved || backgroundSmoke) return
+      if (exitApproved || backgroundSmoke || restartReadiness.consumeCrashedClose()) return
       event.preventDefault()
       if (confirmingExit) return
       confirmingExit = true
@@ -130,7 +130,7 @@ else {
         type: 'question', buttons: [text('keepUsing'), text('exit')], defaultId: 0, cancelId: 0,
         message: text('exitTitle'), detail: text('exitDetail'),
       }).then(async ({ response }) => {
-        if (response !== 1) return
+        if (response !== 1 || restartReadiness.closeAfterRendererExit()) return
         const prepared = await restartReadiness.prepare(undefined)
         if (!prepared?.isCurrent()) {
           prepared?.resume()

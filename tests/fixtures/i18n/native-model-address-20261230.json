@@ -1,0 +1,29 @@
+{
+  "scope": "Only the Android host label in the unchanged HTTPS policy. Model list and connection diagnostics use the existing localized address message.",
+  "files": [
+    {
+      "file": "src/lib/platform/android-fetch.ts",
+      "previousSha256": "119f5d275c92c7e4a9dee1dbae5d8d904ba6eab86117ed674788e094719608f1",
+      "sha256": "77ab27790f159f19cffa9242d1964294d3fc545ec6908eec3ea9e977ee84a66c",
+      "matches": [
+        {
+          "literalHash": "6d612a86bee4b0a659b8b3affd6f1fbcad15c4cbbbbdc4996c6c01c786711a21",
+          "before": [
+            {
+              "line": 97,
+              "start": 4913,
+              "end": 4922
+            }
+          ],
+          "after": [
+            {
+              "line": 106,
+              "start": 5289,
+              "end": 5298
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

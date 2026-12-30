@@ -14,7 +14,7 @@ const tar = require('tar')
 test('all three native build consumers resolve patched tar and retain real file extraction/archive behavior', async t => {
   for (const name of ['@capacitor/cli', 'app-builder-lib', 'node-gyp']) {
     const consumer = createRequire(require.resolve(`${name}/package.json`))
-    assert.equal(consumer('tar/package.json').version, '8.1.3')
+    assert.equal(consumer('tar/package.json').version, '8.2.3')
   }
   assert.equal(require('node-gyp/package.json').version, '13.2.0')
   const root = await mkdtemp(join(tmpdir(), 'sf-tar-consumers-'))

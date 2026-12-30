@@ -2,6 +2,8 @@ import { isOpenCodeGoChatUrl, storyForgeAgent } from '../ai/proxy-endpoints'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { getLang } from '../../i18n'
+import type { LangCode } from '../../i18n/catalog'
+import { LocalizedDomainError } from '../../i18n/domain-error'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 
 /**
@@ -87,6 +89,13 @@ export interface NativeHttp {
   cancel(options: { id: string }): Promise<void>
 }
 
+// Address policy is checked locally. The model list treats TypeError as a connection failure.
+class NativeAddressError extends LocalizedDomainError {
+  constructor(readonly formatNative: (locale: LangCode) => string) {
+    super(formatNative(getLang()))
+  }
+}
+
 /** Pull-based native transport: real SSE chunks, cancellation, verified HTTPS,
  * no hidden retries and no buffering the whole generation into a bridge event. */
 export function createAndroidFetch(native: NativeHttp, browserFetch: typeof fetch, origin: string): typeof fetch {
@@ -100,8 +109,8 @@ export function createNativeFetch(native: NativeHttp, browserFetch: typeof fetch
     if (url.origin === origin || !['http:', 'https:'].includes(url.protocol)) return browserFetch(input, init)
     if ((!policy.allowHttp && url.protocol !== 'https:') || url.username || url.password) {
       const protocol = policy.allowHttp ? 'HTTP(S)' : 'HTTPS'
-      throw new TypeError(getProjectCopy().text('/source_c0f27a99310ed2d12e320a71', {
-        p0: policy.label, p1: getLang() === 'zh-CN' ? ' ' + protocol : protocol,
+      throw new NativeAddressError(locale => getProjectCopy(locale).text('/source_c0f27a99310ed2d12e320a71', {
+        p0: policy.label, p1: locale === 'zh-CN' ? ' ' + protocol : protocol,
       }))
     }
     const request = new Request(url, input instanceof Request ? input : undefined)
