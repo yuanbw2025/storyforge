@@ -1,3 +1,4 @@
+import { bindManuscriptBoundary } from './android-manuscript-boundary'
 import { ChapterSlot, AndroidHistory, androidBuild, useAndroidManuscript } from './AndroidManuscript'
 
 import { editorUiTextV1 } from '../../i18n/editor-ui'
@@ -281,11 +282,13 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
         || inputType === 'deleteCompositionText' || inputType === 'deleteByComposition') return
       end()
     }
+    const detachBoundary = androidBody ? bindManuscriptBoundary(editor, () => composingFrom.current !== null) : undefined
     if (androidBody) dom.addEventListener('beforeinput', paragraph, true)
     dom.addEventListener('compositionstart', start, true)
     dom.addEventListener('compositionend', end, true)
     dom.addEventListener('input', resume, true)
     return () => {
+      detachBoundary?.()
       dom.removeEventListener('beforeinput', paragraph, true)
       dom.removeEventListener('compositionstart', start, true)
       dom.removeEventListener('compositionend', end, true)

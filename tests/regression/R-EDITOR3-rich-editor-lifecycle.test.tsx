@@ -43,6 +43,62 @@ afterEach(async () => {
 })
 
 describe('R-EDITOR3 · 富文本编辑器严格模式生命周期', () => {
+  it('announces only settled UTF-16 paragraph ends to Android and revokes stale positions', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    const ref = createRef<RichEditorHandle>()
+    const postMessage = vi.fn()
+    const api = window as Window & { StoryForgeParagraph?: { postMessage: typeof postMessage } }
+    api.StoryForgeParagraph = { postMessage }
+    try {
+      await act(async () => {
+        root.render(<StrictMode><AndroidManuscript scope="ime-cursor" title="A" directory={null} tools={null}>
+          <RichEditor ref={ref} className="sf-manuscript-editor" value="<p>开🌙</p><p></p><p>江</p>"
+            onChange={() => {}} showToolbar={false} />
+        </AndroidManuscript></StrictMode>)
+      })
+      const editor = ref.current!.getEditor()!
+      const dom = editor.view.dom
+      const resync = () => document.dispatchEvent(new Event('selectionchange'))
+      const last = () => postMessage.mock.calls.at(-1)?.[0]
+      await act(async () => {
+        editor.view.focus()
+        editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+        resync()
+        expect(last()).toBe('8')
+        editor.commands.setTextSelection(2)
+        expect(last()).toBe('')
+        editor.commands.setTextSelection({ from: 1, to: 4 })
+        expect(last()).toBe('')
+        editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+        dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+        resync()
+        expect(last()).toBe('')
+        dom.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+        for (const html of ['<p>字<br>字</p>', '<h2>标题</h2><p>正文</p>', '<p>@人</p>', '<ul><li><p>列表</p></li></ul>']) {
+          editor.commands.setContent(html)
+          editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+          resync()
+          expect(last()).toBe('')
+        }
+        editor.commands.setContent('<p>原文</p>')
+        editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+        resync()
+        expect(last()).toBe('2')
+      })
+      expect(postMessage.mock.calls.every(([value]) => /^\d*$/.test(value))).toBe(true)
+    } finally {
+      await act(async () => root.unmount())
+      delete api.StoryForgeParagraph
+      host.remove()
+    }
+    expect(postMessage).toHaveBeenLastCalledWith('')
+    postMessage.mockClear()
+    document.dispatchEvent(new Event('selectionchange'))
+    expect(postMessage).not.toHaveBeenCalled()
+  })
+
   it('splits an Android manuscript paragraph once, with marks, blank lines and undo intact', async () => {
     const host = document.createElement('div')
     document.body.append(host)
