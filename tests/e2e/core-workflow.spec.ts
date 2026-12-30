@@ -1,13 +1,24 @@
 import { enterMarkdownSourceEditorV1, expectMarkdownSourceValueV1, enterRuleSourceEditorV1, expectRuleSourceValueV1 } from './helpers/markdown-source'
 import { installBrowserServiceCapacityFixtureV1 } from './helpers/browser-ai-config'
 import { reuseFrozenModules } from './helpers/frozen-modules'
-import { createLongform } from './helpers/product-entry'
+import { createLongform, createLongformInLibrary } from './helpers/product-entry'
 import { createWorld } from './helpers/product-entry'
 import { fillShortFields } from './helpers/shortform-navigation'
 import { openLongformLeaf } from './helpers/longform-navigation'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { currentWorldReleasePanel, publishCurrentWorldRelease, openWorldSection } from './helpers/world-release'
+
+// Prepare the two real stylesheet modules once on a cold, disposable Vite
+// server. The HTML probe can succeed before the first Tailwind transform.
+test.beforeAll(async ({ request }) => {
+  if (process.env.PLAYWRIGHT_FROZEN_WORKSPACE !== '1' || process.env.PLAYWRIGHT_PRODUCTION_PREVIEW === '1') return
+  for (const path of ['./src/index.css', './src/styles/themes.css']) {
+    const response = await request.get(path)
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-type']).toContain('javascript')
+  }
+})
 
 async function openCleanHome(page: Page) {
   await page.addInitScript(() => {
@@ -417,6 +428,10 @@ async function expectInputValue(page: Page, value: string) {
 async function createBookWithSavedChapter(page: Page, projectName: string, chapterText: string) {
   await openCleanHome(page)
   await createProject(page, projectName)
+  await addSavedChapter(page, chapterText)
+}
+
+async function addSavedChapter(page: Page, chapterText: string) {
   await openWorkspaceLeaf(page, '大纲')
   await page.getByRole('button', { name: '添加卷', exact: true }).click()
   await expectInputValue(page, '第1卷')
@@ -3866,11 +3881,13 @@ test('影响人工修正后可恢复章纲与年表生成式候选并经确认�
     })
   })
 
-  await createBookWithSavedChapter(
-    page,
-    'E2E 影响章纲重建闭环',
-    '潮门只开启一半，钟声穿过旧港。',
-  )
+  const title = 'E2E 影响章纲重建闭环'
+  const libraryLink = page.getByRole('navigation', { name: '产品导航' }).getByRole('link', { name: '长篇', exact: true })
+  await openCleanHome(page)
+  await libraryLink.click()
+  await createLongformInLibrary(page, title)
+  await expect(page.getByTitle(title)).toBeVisible()
+  await addSavedChapter(page, '潮门只开启一半，钟声穿过旧港。')
   const projectId = Number(page.url().match(/workspace\/(\d+)/)?.[1])
   expect(projectId).toBeGreaterThan(0)
   await reuseFrozenModules(page)
@@ -3970,7 +3987,13 @@ test('影响人工修正后可恢复章纲与年表生成式候选并经确认�
     }
   }, projectId)
 
-  await page.reload()
+  // Reopen the seeded book through the library. The four candidate and
+  // receipt checks below still require fresh documents via page.reload().
+  await page.getByRole('button', { name: '返回首页', exact: true }).click()
+  await libraryLink.click()
+  const book = page.locator('.lf-library-books article').filter({ hasText: title })
+  await book.getByRole('button', { name: '进入长篇工作台', exact: true }).click()
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/workspace/' + projectId))
   await openWorkspaceLeaf(page, '章节')
   await page.getByRole('group', { name: '编辑模式', exact: true }).getByRole('button', { name: '富文本', exact: true }).click()
   await expect(page.locator('.tiptap-editor')).toContainText('潮门只开启一半')
