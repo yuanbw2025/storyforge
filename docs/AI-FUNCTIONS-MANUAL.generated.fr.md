@@ -447,9 +447,9 @@ Appels non classés : 1. Appels avec une catégorie dynamique : 52.
 | `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:558` |
 | `chapter.content` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
 | `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:46`<br/>`src/lib/generation/chapter-generation-node.ts:49` |
-| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:2008` |
-| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1984` |
-| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1973` |
+| `chapter.deai` | `src/components/editor/ChapterEditor.tsx:2045` |
+| `chapter.expand` | `src/components/editor/ChapterEditor.tsx:2021` |
+| `chapter.polish` | `src/components/editor/ChapterEditor.tsx:2010` |
 | `detail.scene` | `src/components/outline/useDetailedOutlineGenerationController.ts:181` |
 | `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:666` |
 | `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:272`<br/>`src/lib/outline/generation-node.ts:64` |
@@ -637,4 +637,4 @@ L’état des trois volets ne consulte que les preuves formelles de l’ordonnan
 
 ---
 
-Généré à partir du commit `29e3129b9`
+Généré à partir du commit `a79b714cd`
