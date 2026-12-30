@@ -43,6 +43,77 @@ afterEach(async () => {
 })
 
 describe('R-EDITOR3 · 富文本编辑器严格模式生命周期', () => {
+  it('splits an Android manuscript paragraph once, with marks, blank lines and undo intact', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    mounted.push({ host, root })
+    const ref = createRef<RichEditorHandle>()
+    const onChange = vi.fn()
+    const original = '<p><strong>正文</strong></p><p>下一段</p>'
+    const draw = (body: boolean) => <StrictMode>
+      <AndroidManuscript scope="ime-enter" title="A" directory={null} tools={null}>
+        <RichEditor ref={ref} className={body ? 'sf-manuscript-editor' : ''} value={original}
+          onChange={onChange} showToolbar={false} />
+      </AndroidManuscript>
+    </StrictMode>
+    await act(async () => { root.render(draw(true)) })
+    const editor = ref.current!.getEditor()!
+    const dom = editor.view.dom
+    editor.view.setProps({ handleScrollToSelection: () => true })
+    const press = (init: InputEventInit = {}) => {
+      const event = new InputEvent('beforeinput', { inputType: 'insertParagraph', cancelable: true, bubbles: true, ...init })
+      dom.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    await act(async () => {
+      editor.view.focus()
+      editor.commands.setTextSelection(3)
+      expect(press()).toBe(true)
+      expect(press()).toBe(true)
+    })
+    expect(onChange).toHaveBeenCalledTimes(2)
+    expect(editor.getHTML()).toBe('<p><strong>正文</strong></p><p></p><p></p><p>下一段</p>')
+    await act(async () => {
+      editor.commands.undo()
+      if (editor.getHTML() !== original) editor.commands.undo()
+    })
+    expect(editor.getHTML()).toBe(original)
+    await act(async () => {
+      editor.commands.setTextSelection(3)
+      expect(press({ cancelable: false })).toBe(false)
+      expect(press({ inputType: 'insertLineBreak' })).toBe(false)
+      expect(press({ isComposing: true })).toBe(false)
+      dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+      expect(press()).toBe(false)
+      dom.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+      editor.commands.setTextSelection(2)
+      expect(press()).toBe(false)
+      editor.commands.setTextSelection({ from: 1, to: 3 })
+      expect(press()).toBe(false)
+      editor.commands.setTextSelection(3)
+      const text = dom.querySelector('strong')!.firstChild!
+      const stale = new InputEvent('beforeinput', { inputType: 'insertParagraph', cancelable: true, bubbles: true })
+      Object.defineProperty(stale, 'getTargetRanges', {
+        value: () => [{ collapsed: true, startContainer: text, startOffset: 0 }],
+      })
+      dom.dispatchEvent(stale)
+      expect(stale.defaultPrevented).toBe(false)
+      const native = vi.spyOn(dom.ownerDocument, 'getSelection')
+      try {
+        native.mockReturnValueOnce({ isCollapsed: true, focusNode: text, focusOffset: 0 } as Selection)
+        expect(press()).toBe(false)
+      } finally { native.mockRestore() }
+    })
+    await act(async () => { root.render(draw(false)) })
+    await act(async () => {
+      editor.view.focus()
+      editor.commands.setTextSelection('end')
+      expect(press()).toBe(false)
+    })
+    expect(editor.getHTML()).toBe(original)
+  })
+
   it('keeps inline pinyin out of the manuscript draft until the IME commits, including cancellation', async () => {
     const host = document.createElement('div')
     document.body.append(host)
