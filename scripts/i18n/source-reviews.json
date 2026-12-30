@@ -74835,12 +74835,16 @@
     },
     {
       "file": "src/components/editor/RichEditor.tsx",
-      "contentHash": "a8a2ae60bdc8800d799960ddb27c0422632463004f30975bd0b1cd88a5d42b29",
+      "contentHash": "2009c46a2dc108fb5009c37cc25d462d988e767ee6dfbae41a02fdd55ceaaa0f",
       "literalHash": "2ede326050d87794997ebd115be5daa44c5ea5da57b45b38210ab9128d468be1",
       "count": 1,
       "category": "machine-contract",
       "reason": "CSS utility classes select colors, layout and editor decoration. The stylesheet and editor depend on these exact selectors.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-keyboard-operand-review-20261230.json",
+          "sha256": "d5118a04204f8d9ed5cb243e482bca58ff00dfe3475d1f03b68b3c130bf46cf2"
+        },
         {
           "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
           "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
@@ -74853,12 +74857,16 @@
     },
     {
       "file": "src/components/editor/RichEditor.tsx",
-      "contentHash": "a8a2ae60bdc8800d799960ddb27c0422632463004f30975bd0b1cd88a5d42b29",
+      "contentHash": "2009c46a2dc108fb5009c37cc25d462d988e767ee6dfbae41a02fdd55ceaaa0f",
       "literalHash": "cbaea95f67b43683811d642557a6d987c29f277bde06cbcfb7bb657e11fe0b10",
       "count": 1,
       "category": "machine-contract",
       "reason": "CSS utility classes select colors, layout and editor decoration. The stylesheet and editor depend on these exact selectors.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-keyboard-operand-review-20261230.json",
+          "sha256": "d5118a04204f8d9ed5cb243e482bca58ff00dfe3475d1f03b68b3c130bf46cf2"
+        },
         {
           "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
           "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
@@ -134169,7 +134177,7 @@
         },
         {
           "path": "android/app/build.gradle",
-          "sha256": "786d7500072c32d83c065ff1c4b67f729a17dc9827a212fdde1e1d464e1d630a"
+          "sha256": "d4e149badcca20c6de018ce2afe29f00556c656e3fd3960aefb2325c0ec222fd"
         }
       ]
     },
