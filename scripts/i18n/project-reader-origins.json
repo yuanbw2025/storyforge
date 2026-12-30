@@ -347,7 +347,7 @@
     },
     {
       "path": "src/lib/agent/orchestrator.ts",
-      "sha256": "e4fa289f533380c2068055b2a6f028aa993bf8b5d8390ad7394ced7dae970705"
+      "sha256": "93c1ddcefd68ce0bd3a2b30799a12bb9c9f9cb141025f22927ddc21cff6c15ba"
     },
     {
       "path": "src/lib/agent/run/harness-failure.ts",
@@ -4330,15 +4330,15 @@
       "file": "src/lib/agent/orchestrator.ts",
       "reader": "src/i18n/master-message-presentation.ts",
       "key": "/source_314f3cb1618743f70ee69baf",
-      "start": 161703,
-      "end": 161710
+      "start": 162049,
+      "end": 162056
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
       "reader": "src/i18n/master-message-presentation.ts",
       "key": "/source_594b66ce55e4c99bba30563b",
-      "start": 161713,
-      "end": 161720
+      "start": 162059,
+      "end": 162066
     },
     {
       "file": "src/lib/agent/run/harness-failure.ts",
