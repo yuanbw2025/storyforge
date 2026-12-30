@@ -77,7 +77,7 @@ export const REVIEWED_BUILTIN_PROMPT_CONSUMERS={
   "src/i18n/builtin-prompts.ts": "47383ff529032f126e040a59ec7da7639d37e4bd7d15a6ff4e46ff1e3054f520",
   "src/stores/prompt.ts": "253f872d5d79725fbcd26c030dd4219c98f83326ebe7e9049bd52986d8e73428",
   "src/lib/ai/prompt-seeds.ts": "4ed897b40258f7c9297678c245e54f5cb7d7785be2ad14d72247ba00b92723c3",
-  "src/components/settings/prompt/PromptTemplateEditor.tsx": "80cc67037e143c93046174416a5810e6138b1d2f586b7401fc309490a2f314ec",
+  "src/components/settings/prompt/PromptTemplateEditor.tsx": "dc5ce57d138808c250a21e79480ec1f692de4a45251b486d9190f4e5c5ca37e1",
  "src/lib/agent/run/worldview-field-v2-durable.ts": "3ebdae9ef7aefb06ec73bcc56996e1adbc9cdfee86d50ef84baa5355c7298968",
  "src/lib/agent/story-core-copilot.ts": "5839ede080e1b471b9c73747d7c2e3bd3275e5b69389168b8dfda67222bb59b0",
  "src/lib/agent/worldview-field-copilot.ts": "75d5138d716fb47b89c2369e784864d777ef83cc27755b0a944d76632889a20c",
@@ -87,7 +87,7 @@ export const REVIEWED_BUILTIN_PROMPT_CONSUMERS={
   "src/lib/agent/world-field-template.ts": "472985ab90a1c3c3d47766384d635da07491c1273c54ed7ebb4e7b17194a2b0a",
   "src/lib/ai/prompt-engine.ts": "02d3502716857b56bc6ac0c799205e4c2be29c3e3a59516ff1840124bfe80c95",
   "src/lib/ai/prompt-parameter-labels.ts": "275d855d42b86126e7173022deafdfa854d729bfc651c250324a1dab87dbc6a0",
-  "src/components/settings/prompt/PromptManagerPanel.tsx": "8240e9f33efa0fd6dbb4d5b6e032cbb3fc6befc559728bba3643fae0cb61d05a"
+  "src/components/settings/prompt/PromptManagerPanel.tsx": "83728b96e625e9b11371ee55093f742bd81153962d2e5c861c8e18e4fd031b2c"
 }
 
 /** @param {ReadonlyMap<string, string>} sources */

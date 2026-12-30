@@ -313,6 +313,25 @@ export class AuthoringDocumentAdapterV1 {
   }
 
   getSource(): string { return this.state.doc.toString() }
+  /** Read-only navigation hint for an empty chapter reopened as rich text.
+   * Never map Markdown syntax, pending IME text or ambiguous offsets to a caret. */
+  plainCaretForReopen(pos: number): { cursor: number; size: number } | undefined {
+    if (this.compositionStarted || this.composing || this.pendingChanges || this.gaps.length ||
+      !Number.isSafeInteger(pos) || pos < 0 || pos > this.state.doc.length) return
+    let size = 0
+    let cursor: number | undefined
+    for (const row of this.rows) {
+      if (row.from <= pos && pos <= row.to) {
+        const block = row.pmDoc.firstChild
+        if (row.protected || row.pendingSyntax || row.pmDoc.childCount !== 1 || !block?.isTextblock ||
+          block.content.size !== row.to - row.from || block.textContent !== this.state.doc.sliceString(row.from, row.to) ||
+          !utf16Boundary(block.textContent, pos - row.from)) return
+        cursor = size + 1 + pos - row.from
+      }
+      size += row.pmDoc.content.size
+    }
+    return cursor == null ? undefined : { cursor, size }
+  }
   getHtml(): string { this.materialize(); return this.lastHtml }
   getPlainText(): string { this.getHtml(); return this.readPlainText() }
   getWordCount(): number { return countWords(this.getPlainText()) }

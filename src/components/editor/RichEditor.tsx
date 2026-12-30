@@ -1,3 +1,4 @@
+import { ChapterSlot, AndroidHistory, androidBuild, useAndroidManuscript } from './AndroidManuscript'
 
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 
@@ -31,7 +32,7 @@ export interface RichEditorHandle {
   /** 替换当前选区为 HTML 内容 */
   replaceSelection: (html: string) => void
   /** 冻结当前选区、纯文本和完整 HTML，供 durable 局部编辑绑定。 */
-  getSelectionSnapshot: () => { from: number; to: number; text: string; sourceHtml: string } | null
+  getSelectionSnapshot: (includeParagraph?: boolean) => { from: number; to: number; text: string; sourceHtml: string } | null
   /** 在不修改当前编辑器的前提下预演精确范围替换后的完整 HTML。 */
   previewRangeReplacement: (from: number, to: number, text: string) => string | null
   /** 获取选中文字（纯文本） */
@@ -130,6 +131,8 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
   // 避免 onChange 引起 editor 重建
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
+  const inManuscript = useAndroidManuscript()
+  const composingFrom = useRef<EditorState['doc'] | null>(null)
   const savedSelectionRef = useRef<{ from: number; to: number } | null>(null)
   const pendingTextStyleRef = useRef<PendingTextStyle>({})
   const [pendingTextStyle, setPendingTextStyle] = useState<PendingTextStyle>({})
@@ -216,6 +219,9 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       },
     },
     onUpdate: ({ editor }) => {
+      // Inline pinyin is already present in ProseMirror, sometimes for seconds.
+      // The chapter draft must only see the result of the candidate choice.
+      if (composingFrom.current) return
       const html = editor.getHTML()
       const plain = editor.getText()
       onChangeRef.current(html, plain)
@@ -227,6 +233,41 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       updateEntityMenu(editor)
     },
   })
+  useEffect(() => {
+    if (!inManuscript || !editor || editor.isDestroyed) return
+    const dom = editor.view.dom
+    const start = () => { composingFrom.current ??= editor.state.doc }
+    const end = () => {
+      const before = composingFrom.current
+      const last = editor.state.doc
+      composingFrom.current = null
+      // If a final transaction follows compositionend, onUpdate handles it.
+      // Some WebViews deliver the final transaction before compositionend.
+      queueMicrotask(() => {
+        if (!before || editor.isDestroyed || composingFrom.current || editor.state.doc !== last || last.eq(before)) return
+        onChangeRef.current(editor.getHTML(), editor.getText())
+      })
+    }
+    // A native dialog can interrupt Android WebView without compositionend.
+    // Wait for a committed edit. Blur and a pause in typing can both happen
+    // while the author is still choosing a candidate.
+    const resume = (event: Event) => {
+      if (!composingFrom.current) return
+      const { inputType, isComposing } = event as InputEvent
+      if (isComposing !== false || !inputType || inputType === 'insertCompositionText'
+        || inputType === 'deleteCompositionText' || inputType === 'deleteByComposition') return
+      end()
+    }
+    dom.addEventListener('compositionstart', start, true)
+    dom.addEventListener('compositionend', end, true)
+    dom.addEventListener('input', resume, true)
+    return () => {
+      dom.removeEventListener('compositionstart', start, true)
+      dom.removeEventListener('compositionend', end, true)
+      dom.removeEventListener('input', resume, true)
+      composingFrom.current = null
+    }
+  }, [editor, inManuscript])
   useEffect(() => {
     if (!editor || editor.isDestroyed) return
     editor.view.dispatch(editor.state.tr.setMeta('i18n-placeholder', true).setMeta('addToHistory', false))
@@ -346,7 +387,7 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
   useEffect(() => {
     // React 严格模式会重连 passive effect；此时 useEditor 的旧实例可能已经销毁，
     // 但引用尚未被下一次 render 清空。访问其 schema 会在 getHTML 内崩溃。
-    if (!editor || editor.isDestroyed) return
+    if (!editor || editor.isDestroyed || composingFrom.current) return
     const current = editor.getHTML()
     const incoming = value
     if (incoming !== current) {
@@ -394,10 +435,13 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
             .run()
         }
       },
-      getSelectionSnapshot: () => {
+      getSelectionSnapshot: (includeParagraph = false) => {
         if (!editor || editor.isDestroyed) return null
-        const { from, to, empty } = editor.state.selection
-        if (empty) return null
+        const range = editor.state.selection
+        if (range.empty && (!includeParagraph || !range.$from.parent.isTextblock)) return null
+        const from = range.empty ? range.$from.start() : range.from
+        const to = range.empty ? range.$from.end() : range.to
+        if (from === to) return null
         return {
           from,
           to,
@@ -553,40 +597,42 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
     >
       {/* 工具栏 */}
       {showToolbar && (
-        <RichEditorToolbar
-          typography={typography}
-          colorInputValue={colorInputValue}
-          backgroundColorInputValue={backgroundColorInputValue}
-          wordCount={countWords(editor.getText())}
-          active={{
-            bold: editor.isActive('bold'),
-            italic: editor.isActive('italic'),
-            strike: editor.isActive('strike'),
-            heading2: editor.isActive('heading', { level: 2 }),
-            heading3: editor.isActive('heading', { level: 3 }),
-            bulletList: editor.isActive('bulletList'),
-            orderedList: editor.isActive('orderedList'),
-            blockquote: editor.isActive('blockquote'),
-          }}
-          canUndo={editor.can().undo()}
-          canRedo={editor.can().redo()}
-          onMouseDownCapture={rememberSelection}
-          onTypographyChange={setTypo}
-          onTextColorChange={applyTextColor}
-          onClearTextColor={clearTextColor}
-          onBackgroundColorChange={setTextBackgroundColor}
-          onBold={() => addRichEditorFormat(startInlineCommand(), { kind: 'bold' }).run()}
-          onItalic={() => addRichEditorFormat(startInlineCommand(), { kind: 'italic' }).run()}
-          onStrike={() => addRichEditorFormat(startInlineCommand(), { kind: 'strike' }).run()}
-          onHeading2={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 2 }).run()}
-          onHeading3={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 3 }).run()}
-          onBulletList={() => addRichEditorFormat(startInlineCommand(), { kind: 'bullet-list' }).run()}
-          onOrderedList={() => addRichEditorFormat(startInlineCommand(), { kind: 'ordered-list' }).run()}
-          onBlockquote={() => addRichEditorFormat(startInlineCommand(), { kind: 'blockquote' }).run()}
-          onHorizontalRule={() => addRichEditorFormat(startInlineCommand(), { kind: 'horizontal-rule' }).run()}
-          onUndo={() => editor.chain().focus().undo().run()}
-          onRedo={() => editor.chain().focus().redo().run()}
-        />
+        <ChapterSlot place="tools" inline={!className.includes('sf-manuscript-editor')}>
+          <RichEditorToolbar
+            typography={typography}
+            colorInputValue={colorInputValue}
+            backgroundColorInputValue={backgroundColorInputValue}
+            wordCount={countWords(editor.getText())}
+            active={{
+              bold: editor.isActive('bold'),
+              italic: editor.isActive('italic'),
+              strike: editor.isActive('strike'),
+              heading2: editor.isActive('heading', { level: 2 }),
+              heading3: editor.isActive('heading', { level: 3 }),
+              bulletList: editor.isActive('bulletList'),
+              orderedList: editor.isActive('orderedList'),
+              blockquote: editor.isActive('blockquote'),
+            }}
+            canUndo={editor.can().undo()}
+            canRedo={editor.can().redo()}
+            onMouseDownCapture={rememberSelection}
+            onTypographyChange={setTypo}
+            onTextColorChange={applyTextColor}
+            onClearTextColor={clearTextColor}
+            onBackgroundColorChange={setTextBackgroundColor}
+            onBold={() => addRichEditorFormat(startInlineCommand(), { kind: 'bold' }).run()}
+            onItalic={() => addRichEditorFormat(startInlineCommand(), { kind: 'italic' }).run()}
+            onStrike={() => addRichEditorFormat(startInlineCommand(), { kind: 'strike' }).run()}
+            onHeading2={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 2 }).run()}
+            onHeading3={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 3 }).run()}
+            onBulletList={() => addRichEditorFormat(startInlineCommand(), { kind: 'bullet-list' }).run()}
+            onOrderedList={() => addRichEditorFormat(startInlineCommand(), { kind: 'ordered-list' }).run()}
+            onBlockquote={() => addRichEditorFormat(startInlineCommand(), { kind: 'blockquote' }).run()}
+            onHorizontalRule={() => addRichEditorFormat(startInlineCommand(), { kind: 'horizontal-rule' }).run()}
+            onUndo={() => editor.chain().focus().undo().run()}
+            onRedo={() => editor.chain().focus().redo().run()}
+          />
+        </ChapterSlot>
       )}
 
       {contentHeader}
@@ -599,6 +645,8 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       >
         <EditorContent editor={editor} />
       </div>
+      {/* EditorContent mounts the editable DOM before Android can bind its scroll container. */}
+      {androidBuild && className.includes('sf-manuscript-editor') && <AndroidHistory editor={editor} />}
       <RichEditorEntityOverlays
         menu={entityMenu}
         candidates={entityCandidates}

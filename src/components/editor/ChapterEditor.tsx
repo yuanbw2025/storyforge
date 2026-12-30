@@ -1,3 +1,6 @@
+import AndroidChapterOutline from './AndroidChapterOutline'
+import type { AndroidSelectionRequest } from './FloatingToolbar'
+import { AndroidAfterWriting, AndroidMarkdownHistory, useAndroidManuscript, ChapterLengthOptions, ChapterSlot, CompactSave, useShowManuscriptResult } from './AndroidManuscript'
 import { presentProseLengthMessageV1 } from '../../lib/prose/length-observation'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { shortNovelDefaultTitleV1 } from '../../lib/short-novel/defaults'
@@ -164,11 +167,12 @@ interface PendingChapterGeneration {
 interface Props {
   project: Project
   outlineNodeId?: number | null
+  onOpenDetailedOutline?: (id: number) => void
 }
 
 const emptyStateCards: StateCard[] = []
 
-export default function ChapterEditor({ project, outlineNodeId }: Props) {
+export default function ChapterEditor({ project, outlineNodeId, onOpenDetailedOutline }: Props) {
   const { lang } = useTranslation()
   const previewText = (key: ContextPreviewKey, params?: import('../../i18n/types').MessageParams) => displayContextPreview(lang, key, params)
   const navigate = useNavigate()
@@ -275,12 +279,31 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     && stateCardScope.worldId === stateCardTarget.worldId && stateCardScope.workId === stateCardTarget.workId
   const stateCards = stateCardsReady ? loadedStateCards : emptyStateCards
   const [showContext, setShowContext] = useState(false)
+  const androidNovel = useAndroidManuscript()
+  const [androidSession, setAndroidSession] = useState<LongformMarkdownSessionV1 | null>(null)
+  useEffect(() => {
+    if (!androidNovel) return
+    const save = () => {
+      if (chapterDrafts.hasPending()) void flushChapterDrafts().catch(() => undefined)
+    }
+    const onVisibility = () => { if (document.hidden) save() }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', save)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', save)
+    }
+  }, [androidNovel, chapterDrafts, flushChapterDrafts])
+  const outlinePanel = useRef<HTMLDetailsElement>(null)
+  const [request, setRequest] = useState<AndroidSelectionRequest | null>(null)
+  useEffect(() => { setRequest(null) }, [currentChapter?.id, androidNovel])
   const [customInstruction, setCustomInstruction] = useState('')
   const [authorLength, setAuthorLength] = useState<AuthorLengthControlValueV1>(AUTOMATIC_AUTHOR_LENGTH_V1)
   const [activeLengthPlan, setActiveLengthPlan] = useState<TaskLengthPlanV1 | null>(null)
   const [autoReviseLength, setAutoReviseLength] = useState(false)
   useEffect(() => { setAutoReviseLength(false) }, [project.activeWorkId, currentChapter?.id])
   const [proseTaskBusy, setProseTaskBusy] = useState(false)
+  const dismissedTask = useRef<number | null>(null)
   const [proseTaskRecord, setProseTaskRecord] = useState<ProseLengthTaskResultV2 | null>(null)
   const [proseTaskProgress, setProseTaskProgress] = useState<{ scope: WorkspaceScope; runId: number; rounds: number; words: number; status: string } | null>(null)
   const proseTaskRef = useRef<{ controller: AbortController; chapterId: number } | null>(null)
@@ -705,6 +728,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         try {
           const stored = await readProseLengthTaskV2(scope, taskRunId)
           if (!active || !matchesProseView(scope, chapterId) || stored.snapshot.projection.state === 'completed') return
+          if (androidNovel && (stored.snapshot.projection.state === 'cancelled' || dismissedTask.current === taskRunId)) return
           setActiveLengthPlan(stored.root.lengthPlan)
           const last = stored.history[stored.history.length - 1]
           setProseTaskProgress({ scope, runId: taskRunId, rounds: stored.history.length, words: last?.round.observation.measuredWords ?? 0, status: 'stored' })
@@ -729,7 +753,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       if (active) console.warn(editorUiTextV1('en', 'ChapterEditor_ce0868fb'), error)
     })
     return () => { active = false }
-  }, [currentChapter?.id, project.id, project.activeWorldId, project.activeWorkId, restoreAI, displayProseTaskResult, matchesProseView, ai.isStreaming, ai.operation])
+  }, [currentChapter?.id, project.id, project.activeWorldId, project.activeWorkId, restoreAI, displayProseTaskResult, matchesProseView, ai.isStreaming, ai.operation, androidNovel])
 
   // 字数（基于纯文本）
   const wordCount = useMemo(() => countWords(plainText), [plainText])
@@ -931,10 +955,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       const plain = session.getPlainText()
       return { html, plain, wordCount: session.getWordCount() }
     }
+    if (androidNovel && editorRef.current?.getEditor()?.view.composing) {
+      throw new EditorUiErrorV1('androidNovelComposing')
+    }
     const html = editorRef.current?.getHTML() ?? content
     const plain = editorRef.current?.getPlainText() ?? htmlToPlainText(html)
     return { html, plain, wordCount: countWords(plain) }
-  }, [content])
+  }, [androidNovel, content])
 
   const persistCurrentEditorContent = useCallback(async (): Promise<{ html: string; plain: string; wordCount: number } | null> => {
     const chapter = currentChapter as ChapterEditorRecordV1 | null, owner = proseViewOwnerRef.current
@@ -1137,15 +1164,17 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     }
     markdownSessionRef.current = session
     markdownMountKeyRef.current = mountKey
+    if (androidNovel) setAndroidSession(session)
     setMarkdownError('')
     return () => {
+      if (androidNovel) setAndroidSession(null)
       session.destroy()
       if (markdownSessionRef.current === session) markdownSessionRef.current = null
       if (markdownMountKeyRef.current === mountKey) markdownMountKeyRef.current = ''
     }
     // 重建只由换章/准入/CM 边界触发，绝不随显示模式或每键 content 重建。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [markdownCmActive, currentChapter?.id, currentChapter?.ragDocumentId, editorWorkspaceScope, switchMarkdownMode])
+  }, [androidNovel, markdownCmActive, currentChapter?.id, currentChapter?.ragDocumentId, editorWorkspaceScope, switchMarkdownMode])
 
   // 源码↔实时预览：同一个 CM 会话/EditorState/history 只切显示，不重建、不写库。
   useEffect(() => {
@@ -1170,6 +1199,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (!session || chapterId == null || !markdownCmActive) return
     const incoming = currentChapter?.content ?? ''
     if (!incoming) return
+    // A previous save can arrive between IME commits. Its receipt updates the
+    // saved baseline, never the newer source being typed in the same chapter.
+    const revision = session.getSourceRevision()
+    const locallyEdited = () => androidNovel && (chapterDrafts.read(chapterId) != null ||
+      markdownSessionRef.current !== session || session.getSourceRevision() !== revision ||
+      session.view.view.compositionStarted || session.view.view.composing)
+    if (locallyEdited()) return
     const storeUpdatedAt = currentChapter?.updatedAt
     let sessionHtml: string
     try {
@@ -1189,6 +1225,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         if (!committed || committed.projectId !== project.id) return
         // 章行必须仍是本次观测到的已提交版本；否则等下一轮，避免拿旧值覆盖。
         if (committed.content !== incoming || committed.updatedAt !== storeUpdatedAt) return
+        if (locallyEdited()) return
         session.commitExternalHtml({
           identity: session.adapter.identity,
           sourceRevision: session.getSourceRevision(),
@@ -1212,7 +1249,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     })()
     return () => { cancelled = true }
     // 只在章行的已提交内容/版本变化时评估同步；会话自身编辑不回灌。
-  }, [currentChapter?.content, currentChapter?.updatedAt, currentChapter?.id, markdownCmActive, project.id])
+  }, [androidNovel, chapterDrafts, currentChapter?.content, currentChapter?.updatedAt, currentChapter?.id, markdownCmActive, project.id])
 
 
   // 未决粘贴不得跨章或跨会话残留：换章/销毁时取消，内容仍在剪贴板。
@@ -3147,8 +3184,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       let fullHtml = html
       let fullText = normalizeProseForEditorV1(text)
       if (aiAction === 'continue') {
-        if (proseSession) {
-          // CM 的外部采纳在 CAS 写库后由回执同步 effect 刷新，不提前改动作者草稿。
+        if (proseSession || androidNovel) {
+          // On Android, inserting into the live rich editor would also queue
+          // an autosave before the durable run has checked the source revision.
+          // Compose the payload offline and apply only the committed result.
           fullHtml = beforeHtml + html
           fullText = htmlToPlainText(fullHtml)
         } else {
@@ -3173,12 +3212,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           wordCount: fullWordCount,
         })
         proseSnapshotRef.current = verification.snapshot
+        if (androidNovel) setProseGenerationError('')
         await refreshChapter(acceptedChapterId)
         setProseCandidate(null)
         proseCandidateRef.current = null
         ai.reset()
-        if (aiAction === 'generate' && !proseSession) {
-          editorRef.current!.setContent(fullHtml)
+        if (!proseSession && (aiAction === 'generate' || androidNovel)) {
+          editorRef.current?.setContent(fullHtml)
         }
         setContent(fullHtml)
         setPlainText(fullText)
@@ -3197,6 +3237,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           setTransitionError(error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChapterEditor_180f6f12'))
         })
       } catch (error) {
+        if (androidNovel) {
+          setProseGenerationError({ cause: error })
+          return
+        }
         if (aiAction === 'continue' && !proseSession) {
           editorRef.current!.setContent(beforeHtml)
           setContent(beforeHtml)
@@ -3231,8 +3275,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   }
 
   const handleDismissAI = async () => {
-
-
+    if (androidNovel && proseTaskRecord && ['cancelled', 'failed'].includes(proseTaskRecord.snapshot.projection.state)) {
+      dismissedTask.current = proseTaskRecord.runId
+    }
     const candidate = proseCandidateRef.current
     if (candidate) {
       try {
@@ -3257,6 +3302,35 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     ai.reset()
   }
 
+  useShowManuscriptResult(androidNovel && proseTaskBusy)
+  useShowManuscriptResult(Boolean(androidNovel && proseGenerationFailure))
+  useShowManuscriptResult(Boolean(pendingGeneration || proseGenerationError || ai.output || ai.isStreaming || ai.error ||
+    showOutlinePreview || showSettingsLookup || showReviewPanel || showNotePanel || compareSourceHtml != null))
+
+  const chooseRange = (action: AndroidSelectionRequest['action']) => {
+    if (!currentChapter?.id || !editorWorkspaceScope) return
+    // Never turn an empty selection into an arbitrary tail of the chapter.
+    const snapshot = markdownCmActive ? markdownSessionRef.current?.getToolbarSelectionV1().snapshot
+      : editorRef.current?.getSelectionSnapshot(true)
+    setRequest({ chapterId: currentChapter.id, action, snapshot: snapshot ?? null,
+      instruction: customInstruction.trim(), markdown: markdownCmActive })
+  }
+  const hasDetail = detailedOutlines.some(detail => detail.outlineNodeId === outlineNode?.id)
+  const startProse = async (action: () => Promise<void>) => {
+    const panel = outlinePanel.current
+    if (panel && !outlineNode?.summary.trim() && !panel.querySelector('textarea')?.value.trim()) {
+      panel.open = true
+      panel.querySelector('textarea')?.focus()
+      panel.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    if (panel && !hasDetail && onOpenDetailedOutline) {
+      panel.open = true
+      panel.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    await action()
+  }
   // 没有选中章节
   if (!currentChapter) {
     if (outlineNodeId) {
@@ -3291,24 +3365,29 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   return (
     <div className="min-h-full bg-bg-base/40">
+      <ChapterSlot place="save">
+        <CompactSave words={wordCount} saved={content === savedContent && !hasPendingChapterDrafts} saving={manualSaving}
+          error={manualSaveError} disabled={compareSourceHtml != null} onSave={() => void handleManualSave()} />
+      </ChapterSlot>
       {/* 窄屏工具栏随正文滚动，避免高度超过可视区时遮住候选操作；桌面仍固定。 */}
       <div className="border-b border-border bg-bg-base md:sticky md:top-0 md:z-20">
-        <ChapterEditorHeader
-          title={activeWork?.novelProfile === 'short' && outlineNode ? shortNovelDefaultTitleV1(getLang(), activeWork, outlineNode, chapterDisplay?.ordinal ?? outlineNode.order + 1, Boolean(plainText.trim())) : chapterDisplay?.title ?? currentChapter.title}
-          wordCount={wordCount}
-          status={currentChapter.status}
-          showContext={showContext}
-          canCompare={!!plainText && compareSourceHtml == null}
-          saveDisabled={compareSourceHtml != null}
-          saving={manualSaving}
-          saveError={manualSaveError}
-          isSaved={content === savedContent && !hasPendingChapterDrafts}
-          onStatusChange={status => { void handleStatusChange(status) }}
-          onToggleContext={() => setShowContext(!showContext)}
-          onOpenCompare={() => { void handleOpenComparePolish() }}
-          onSave={() => { void handleManualSave() }}
-        />
-
+        <ChapterSlot place="tools">
+          <ChapterEditorHeader
+            title={activeWork?.novelProfile === 'short' && outlineNode ? shortNovelDefaultTitleV1(getLang(), activeWork, outlineNode, chapterDisplay?.ordinal ?? outlineNode.order + 1, Boolean(plainText.trim())) : chapterDisplay?.title ?? currentChapter.title}
+            wordCount={wordCount}
+            status={currentChapter.status}
+            showContext={showContext}
+            canCompare={!!plainText && compareSourceHtml == null}
+            saveDisabled={compareSourceHtml != null}
+            saving={manualSaving}
+            saveError={manualSaveError}
+            isSaved={content === savedContent && !hasPendingChapterDrafts}
+            onStatusChange={status => { void handleStatusChange(status) }}
+            onToggleContext={() => setShowContext(!showContext)}
+            onOpenCompare={() => { void handleOpenComparePolish() }}
+            onSave={() => { void handleManualSave() }}
+          />
+        </ChapterSlot>
       {stateCardIssue && <div data-testid="state-card-data-warning" role="alert" className="m-3 rounded-lg border border-warning/50 bg-bg-surface p-3 text-sm">
         <p>{previewText('stateWarning', { detail: stateCardIssue })}</p>
         <button type="button" className="mt-2 text-accent" onClick={() => {
@@ -3322,156 +3401,167 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         {typeof manualSaveFailure !== 'string' && contextPreviewOriginalDiagnostic(manualSaveFailure.cause) && <details><summary>{translate(lang, 'startup.diagnostics')}</summary><pre className="whitespace-pre-wrap break-words" data-i18n-origin="original-diagnostic">{contextPreviewOriginalDiagnostic(manualSaveFailure.cause)}</pre></details>}
       </div>}
 
-      {showContext && (
-        <ChapterContextPreview
-          operation={contextPreviewOperation}
-          assembly={currentContextPreview?.assembly}
-          error={currentContextPreview?.error}
-          onOperationChange={setContextPreviewOperation}
-          onRefresh={() => { setContextPreviewResult(null); setContextPreviewRefresh(value => value + 1) }}
-          stateCards={stateCards}
-          matchedIds={selectiveState.matchedIds}
-          extraIds={extraStateIds}
-          stateListExpanded={showStatePreview}
-          onToggleStateList={() => setShowStatePreview(!showStatePreview)}
-          onToggleStateCard={cardId => setOrganizationFocus(cardId, !extraStateIds.includes(cardId))}
-        />
-      )}
-
-      {compareSourceHtml == null && currentChapter?.id && <div className="rounded-lg border border-border bg-bg-surface p-3">
-        <AuthorLengthControl value={authorLength} onChange={setAuthorLength} disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)}
-          basis={activeLengthPlan?.basis ?? 'final-text'} plan={activeLengthPlan} chapterCounting />
-        <p className="mt-1 text-xs text-text-muted">{editorUiTextV1(lang, 'editorLengthAdoptionNotice')}</p>
-        <label className="mt-2 flex items-center gap-2 text-xs text-text-secondary">
-          <input type="checkbox" checked={autoReviseLength} onChange={event => setAutoReviseLength(event.target.checked)}
-            disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)} />
-          {editorUiTextV1(lang, 'editorAllowLengthRevision', { p0: PROSE_MAX_EXTRA_CALLS_V2 })}
-        </label>
-      </div>}
-      {/* AI 工具栏 */}
-      {compareSourceHtml == null && (
-        <ChapterEditorToolbar
-          chapterTitle={outlineNode?.title}
-          isStreaming={ai.isStreaming || proseTaskBusy}
-          hasText={!!plainText}
-          organizingChapter={organizingChapter}
-          hasOrganizationCandidate={Boolean(
-            organizationRun
-            && Object.values(organizationRun.candidate.domainStatus).some(
-              status => status === 'pending' || status === 'failed',
-            ),
-          )}
-          analyzingImpact={analyzingImpact}
-          impactInfo={impactInfo}
-          impactRemediationPlan={impactRemediationPlan}
-          futureEvolutionPlan={futureEvolutionPlan}
-          impactDownstreamSchedule={impactDownstreamSchedule}
-          impactRemediationBusy={impactRemediationBusy}
-          impactRemediationReceipt={impactRemediationReceipt}
-          impactRemediationError={impactRemediationError || null}
-          impactReviewItemId={impactReviewItemId}
-          impactReviewDecision={impactReviewDecision}
-          impactReviewNote={impactReviewNote}
-          impactReviewBusy={impactReviewBusy}
-          impactReviewReceipt={impactReviewReceipt}
-          impactReviewError={impactReviewError || null}
-          impactReviewRecords={impactReviewRecords}
-          impactPatchTargets={impactPatchTargets}
-          impactPatchTargetId={impactPatchTargetId}
-          impactPatchSummary={impactPatchSummary}
-          impactPatchReason={impactPatchReason}
-          impactPatchCandidate={impactPatchCandidate}
-          impactPatchBusy={impactPatchBusy}
-          impactPatchError={impactPatchError || null}
-          impactOutlineRegenerationTargets={impactOutlineRegenerationTargets}
-          impactOutlineRegenerationItemId={impactOutlineRegenerationItemId}
-          impactOutlineRegenerationCandidate={impactOutlineRegenerationCandidate}
-          impactOutlineRegenerationRecovering={impactOutlineRegenerationRecovering}
-          impactOutlineRegenerationBusy={impactOutlineRegenerationBusy}
-          impactOutlineRegenerationReceipt={impactOutlineRegenerationReceipt}
-          impactOutlineRegenerationError={impactOutlineRegenerationError || null}
-          impactStoryTimelineRegenerationTargets={impactStoryTimelineRegenerationTargets}
-          impactStoryTimelineRegenerationItemId={impactStoryTimelineRegenerationItemId}
-          impactStoryTimelineRegenerationCandidate={impactStoryTimelineRegenerationCandidate}
-          impactStoryTimelineRegenerationRecovering={impactStoryTimelineRegenerationRecovering}
-          impactStoryTimelineRegenerationBusy={impactStoryTimelineRegenerationBusy}
-          impactStoryTimelineRegenerationReceipt={impactStoryTimelineRegenerationReceipt}
-          impactStoryTimelineRegenerationError={impactStoryTimelineRegenerationError || null}
-          hasOutline={!!outlineNodeId}
-          showOutlinePreview={showOutlinePreview}
-          showReviewPanel={showReviewPanel}
-          consistencyAlertCount={consistencyCurrent ? consistencyRun?.candidate.findings.length ?? 0 : 0}
-          showNotePanel={showNotePanel}
-          showSettingsLookup={showSettingsLookup}
-          customInstruction={customInstruction}
-          perspectiveCharacterId={perspectiveCharacterId}
-          perspectiveCharacters={perspectiveCharacters}
-          onGenerate={() => { void handleGenerate() }}
-          onContinue={() => { void handleContinue() }}
-          onExpand={handleExpand}
-          onPolish={handlePolish}
-          onDeAI={() => { void handleDeAI() }}
-          onOrganizeChapter={() => { void handleRunChapterOrganization() }}
-          onAnalyzeImpact={() => { void handleEditImpact() }}
-          onDismissImpact={handleDismissImpact}
-          onImpactPatchTargetChange={setImpactPatchTargetId}
-          onImpactPatchSummaryChange={setImpactPatchSummary}
-          onImpactPatchReasonChange={setImpactPatchReason}
-          onCreateImpactPatch={() => { void handleCreateImpactPatch() }}
-          onRunImpactRemediation={() => { void handleRunImpactRemediation() }}
-          onReplanImpactRemediation={() => { void handleReplanImpactRemediation() }}
-          onImpactReviewItemChange={handleImpactReviewItemChange}
-          onImpactReviewDecisionChange={setImpactReviewDecision}
-          onImpactReviewNoteChange={setImpactReviewNote}
-          onExecuteImpactReview={() => { void handleExecuteImpactReview() }}
-          onOpenImpactManualEntry={handleOpenImpactManualEntry}
-          onConfirmImpactPatch={() => { void handleConfirmImpactPatch() }}
-          onRejectImpactPatch={() => { void handleRejectImpactPatch() }}
-          onImpactOutlineRegenerationItemChange={setImpactOutlineRegenerationItemId}
-          onGenerateImpactOutlineRegeneration={() => { void handleGenerateImpactOutlineRegeneration() }}
-          onConfirmImpactOutlineRegeneration={() => { void handleConfirmImpactOutlineRegeneration() }}
-          onRejectImpactOutlineRegeneration={() => { void handleRejectImpactOutlineRegeneration() }}
-          onImpactStoryTimelineRegenerationItemChange={setImpactStoryTimelineRegenerationItemId}
-          onGenerateImpactStoryTimelineRegeneration={() => { void handleGenerateImpactStoryTimelineRegeneration() }}
-          onConfirmImpactStoryTimelineRegeneration={() => { void handleConfirmImpactStoryTimelineRegeneration() }}
-          onRejectImpactStoryTimelineRegeneration={() => { void handleRejectImpactStoryTimelineRegeneration() }}
-          onToggleOutlinePreview={() => {
-            if (!showOutlinePreview) { setShowOutlinePreview(true); return }
-            void flushPendingEditsV1().then(() => setShowOutlinePreview(false))
-              .catch(cause => setManualSaveError({ cause: new EditorUiNoticeErrorV1(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('ChapterEditor_11711280')) }))
-          }}
-          onToggleReviewPanel={() => setShowReviewPanel(!showReviewPanel)}
-          onToggleNotePanel={() => {
-            if (!showNotePanel) { setShowNotePanel(true); return }
-            void flushPendingEditsV1().then(() => setShowNotePanel(false))
-              .catch(cause => setManualSaveError({ cause: new EditorUiNoticeErrorV1(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('ChapterEditor_8c3f1208')) }))
-          }}
-          onToggleSettingsLookup={() => setShowSettingsLookup(!showSettingsLookup)}
-          onCustomInstructionChange={setCustomInstruction}
-          onPerspectiveCharacterChange={characterId => {
-            if (currentChapter.id) void updateChapter(currentChapter.id, {
-              perspectiveCharacterId: characterId,
-            }).catch(error => { if (editorChapterIdRef.current === currentChapter.id) setManualSaveError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorFailureNoticeV1(error)) }) })
-          }}
-        />
-      )}
+      <ChapterSlot place="tools">
+        {showContext && (
+          <ChapterContextPreview
+            operation={contextPreviewOperation}
+            assembly={currentContextPreview?.assembly}
+            error={currentContextPreview?.error}
+            onOperationChange={setContextPreviewOperation}
+            onRefresh={() => { setContextPreviewResult(null); setContextPreviewRefresh(value => value + 1) }}
+            stateCards={stateCards}
+            matchedIds={selectiveState.matchedIds}
+            extraIds={extraStateIds}
+            stateListExpanded={showStatePreview}
+            onToggleStateList={() => setShowStatePreview(!showStatePreview)}
+            onToggleStateCard={cardId => setOrganizationFocus(cardId, !extraStateIds.includes(cardId))}
+          />
+        )}
+      </ChapterSlot>
+      <ChapterSlot place="ai">
+        {androidNovel && activeWork?.novelProfile !== 'short' && stateCardTarget && outlineNode?.id != null && compareSourceHtml == null &&
+          <AndroidChapterOutline key={outlineNode.id} node={outlineNode} scope={stateCardTarget} panel={outlinePanel}
+            onDetail={onOpenDetailedOutline} hasDetail={hasDetail} />}
+        {compareSourceHtml == null && currentChapter?.id && <ChapterLengthOptions automatic={authorLength.mode === 'automatic' && !autoReviseLength}>
+          <div className="rounded-lg border border-border bg-bg-surface p-3">
+          <AuthorLengthControl value={authorLength} onChange={setAuthorLength} disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)}
+            basis={activeLengthPlan?.basis ?? 'final-text'} plan={activeLengthPlan} chapterCounting />
+          <p className="mt-1 text-xs text-text-muted">{editorUiTextV1(lang, 'editorLengthAdoptionNotice')}</p>
+          <label className="mt-2 flex items-center gap-2 text-xs text-text-secondary">
+            <input type="checkbox" checked={autoReviseLength} onChange={event => setAutoReviseLength(event.target.checked)}
+              disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)} />
+            {editorUiTextV1(lang, 'editorAllowLengthRevision', { p0: PROSE_MAX_EXTRA_CALLS_V2 })}
+          </label>
+          </div>
+        </ChapterLengthOptions>}
+        {/* AI 工具栏 */}
+        {compareSourceHtml == null && (
+          <ChapterEditorToolbar
+            omitContinue={androidNovel && activeWork?.novelProfile === 'short' && !hasDetail}
+            omitGenerate={androidNovel && activeWork?.novelProfile === 'short'}
+            chapterTitle={outlineNode?.title}
+            isStreaming={ai.isStreaming || proseTaskBusy}
+            hasText={!!plainText}
+            organizingChapter={organizingChapter}
+            hasOrganizationCandidate={Boolean(
+              organizationRun
+              && Object.values(organizationRun.candidate.domainStatus).some(
+                status => status === 'pending' || status === 'failed',
+              ),
+            )}
+            analyzingImpact={analyzingImpact}
+            impactInfo={impactInfo}
+            impactRemediationPlan={impactRemediationPlan}
+            futureEvolutionPlan={futureEvolutionPlan}
+            impactDownstreamSchedule={impactDownstreamSchedule}
+            impactRemediationBusy={impactRemediationBusy}
+            impactRemediationReceipt={impactRemediationReceipt}
+            impactRemediationError={impactRemediationError || null}
+            impactReviewItemId={impactReviewItemId}
+            impactReviewDecision={impactReviewDecision}
+            impactReviewNote={impactReviewNote}
+            impactReviewBusy={impactReviewBusy}
+            impactReviewReceipt={impactReviewReceipt}
+            impactReviewError={impactReviewError || null}
+            impactReviewRecords={impactReviewRecords}
+            impactPatchTargets={impactPatchTargets}
+            impactPatchTargetId={impactPatchTargetId}
+            impactPatchSummary={impactPatchSummary}
+            impactPatchReason={impactPatchReason}
+            impactPatchCandidate={impactPatchCandidate}
+            impactPatchBusy={impactPatchBusy}
+            impactPatchError={impactPatchError || null}
+            impactOutlineRegenerationTargets={impactOutlineRegenerationTargets}
+            impactOutlineRegenerationItemId={impactOutlineRegenerationItemId}
+            impactOutlineRegenerationCandidate={impactOutlineRegenerationCandidate}
+            impactOutlineRegenerationRecovering={impactOutlineRegenerationRecovering}
+            impactOutlineRegenerationBusy={impactOutlineRegenerationBusy}
+            impactOutlineRegenerationReceipt={impactOutlineRegenerationReceipt}
+            impactOutlineRegenerationError={impactOutlineRegenerationError || null}
+            impactStoryTimelineRegenerationTargets={impactStoryTimelineRegenerationTargets}
+            impactStoryTimelineRegenerationItemId={impactStoryTimelineRegenerationItemId}
+            impactStoryTimelineRegenerationCandidate={impactStoryTimelineRegenerationCandidate}
+            impactStoryTimelineRegenerationRecovering={impactStoryTimelineRegenerationRecovering}
+            impactStoryTimelineRegenerationBusy={impactStoryTimelineRegenerationBusy}
+            impactStoryTimelineRegenerationReceipt={impactStoryTimelineRegenerationReceipt}
+            impactStoryTimelineRegenerationError={impactStoryTimelineRegenerationError || null}
+            hasOutline={!!outlineNodeId}
+            showOutlinePreview={showOutlinePreview}
+            showReviewPanel={showReviewPanel}
+            consistencyAlertCount={consistencyCurrent ? consistencyRun?.candidate.findings.length ?? 0 : 0}
+            showNotePanel={showNotePanel}
+            showSettingsLookup={showSettingsLookup}
+            customInstruction={customInstruction}
+            perspectiveCharacterId={perspectiveCharacterId}
+            perspectiveCharacters={perspectiveCharacters}
+            onGenerate={() => { void startProse(handleGenerate) }}
+            onContinue={() => { void startProse(handleContinue) }}
+            onExpand={androidNovel ? () => chooseRange('expand') : handleExpand}
+            onPolish={androidNovel ? () => chooseRange('polish') : handlePolish}
+            onDeAI={() => { void handleDeAI() }}
+            onOrganizeChapter={() => { void handleRunChapterOrganization() }}
+            onAnalyzeImpact={() => { void handleEditImpact() }}
+            onDismissImpact={handleDismissImpact}
+            onImpactPatchTargetChange={setImpactPatchTargetId}
+            onImpactPatchSummaryChange={setImpactPatchSummary}
+            onImpactPatchReasonChange={setImpactPatchReason}
+            onCreateImpactPatch={() => { void handleCreateImpactPatch() }}
+            onRunImpactRemediation={() => { void handleRunImpactRemediation() }}
+            onReplanImpactRemediation={() => { void handleReplanImpactRemediation() }}
+            onImpactReviewItemChange={handleImpactReviewItemChange}
+            onImpactReviewDecisionChange={setImpactReviewDecision}
+            onImpactReviewNoteChange={setImpactReviewNote}
+            onExecuteImpactReview={() => { void handleExecuteImpactReview() }}
+            onOpenImpactManualEntry={handleOpenImpactManualEntry}
+            onConfirmImpactPatch={() => { void handleConfirmImpactPatch() }}
+            onRejectImpactPatch={() => { void handleRejectImpactPatch() }}
+            onImpactOutlineRegenerationItemChange={setImpactOutlineRegenerationItemId}
+            onGenerateImpactOutlineRegeneration={() => { void handleGenerateImpactOutlineRegeneration() }}
+            onConfirmImpactOutlineRegeneration={() => { void handleConfirmImpactOutlineRegeneration() }}
+            onRejectImpactOutlineRegeneration={() => { void handleRejectImpactOutlineRegeneration() }}
+            onImpactStoryTimelineRegenerationItemChange={setImpactStoryTimelineRegenerationItemId}
+            onGenerateImpactStoryTimelineRegeneration={() => { void handleGenerateImpactStoryTimelineRegeneration() }}
+            onConfirmImpactStoryTimelineRegeneration={() => { void handleConfirmImpactStoryTimelineRegeneration() }}
+            onRejectImpactStoryTimelineRegeneration={() => { void handleRejectImpactStoryTimelineRegeneration() }}
+            onToggleOutlinePreview={() => {
+              if (!showOutlinePreview) { setShowOutlinePreview(true); return }
+              void flushPendingEditsV1().then(() => setShowOutlinePreview(false))
+                .catch(cause => setManualSaveError({ cause: new EditorUiNoticeErrorV1(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('ChapterEditor_11711280')) }))
+            }}
+            onToggleReviewPanel={() => setShowReviewPanel(!showReviewPanel)}
+            onToggleNotePanel={() => {
+              if (!showNotePanel) { setShowNotePanel(true); return }
+              void flushPendingEditsV1().then(() => setShowNotePanel(false))
+                .catch(cause => setManualSaveError({ cause: new EditorUiNoticeErrorV1(cause instanceof Error ? editorFailureNoticeV1(cause) : editorNoticeV1('ChapterEditor_8c3f1208')) }))
+            }}
+            onToggleSettingsLookup={() => setShowSettingsLookup(!showSettingsLookup)}
+            onCustomInstructionChange={setCustomInstruction}
+            onPerspectiveCharacterChange={characterId => {
+              if (currentChapter.id) void updateChapter(currentChapter.id, {
+                perspectiveCharacterId: characterId,
+              }).catch(error => { if (editorChapterIdRef.current === currentChapter.id) setManualSaveError({ cause: new EditorUiNoticeErrorV1(error instanceof Error ? editorFailureNoticeV1(error) : editorFailureNoticeV1(error)) }) })
+            }}
+          />
+        )}
+      </ChapterSlot>
       </div>
 
       <div className="mx-auto max-w-6xl space-y-4 px-6 py-6">
-      {outlineNode && (
-        <div className="rounded-xl border border-border bg-bg-surface/70 px-5 py-4 shadow-theme-sm">
-          <div className="flex items-start gap-3">
-            <span className="mt-1 text-accent">☰</span>
-            <div>
-              <p className="text-xs font-semibold text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_b69e95e9')} {outlineNode.title}</p>
-              <p className="mt-1 text-sm leading-7 text-text-secondary">
-                {(activeWork?.novelProfile === 'short' ? shortNovelCardForLocaleV1(getLang(), outlineNode.summary) : outlineNode.summary) || editorUiTextV1(getLang(), 'ChapterEditor_3c1d2932')}
-              </p>
+      <ChapterSlot place="tools">
+        {outlineNode && (
+          <div className="rounded-xl border border-border bg-bg-surface/70 px-5 py-4 shadow-theme-sm">
+            <div className="flex items-start gap-3">
+              <span className="mt-1 text-accent">☰</span>
+              <div>
+                <p className="text-xs font-semibold text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_b69e95e9')} {outlineNode.title}</p>
+                <p className="mt-1 text-sm leading-7 text-text-secondary">
+                  {(activeWork?.novelProfile === 'short' ? shortNovelCardForLocaleV1(getLang(), outlineNode.summary) : outlineNode.summary) || editorUiTextV1(getLang(), 'ChapterEditor_3c1d2932')}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-
+        )}
+      </ChapterSlot>
       {/* D3: 大纲预览 */}
       {showOutlinePreview && outlineNodeId && (
         <div className="mb-3">
@@ -3545,84 +3635,85 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       )}
 
       {/* AI 输出 */}
-      {/* A3: 情感节拍卡 */}
-      {outlineNode && currentChapter?.id && (
-        <EmotionBeatCard
-          projectId={project.id!}
-          chapterId={currentChapter.id}
-          chapterTitle={outlineNode.title || currentChapter.title}
-          worldGroupId={chapterWorldGroupId ?? null}
-        />
-      )}
-
-      {/* A4: 三层协调视图 */}
-      {outlineNode && currentChapter?.id && (() => {
-        // 计算当前章节索引（用于 5 轨叙事引擎）
-        const sortedChapters = [...chapters].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-        const chapterIndex = sortedChapters.findIndex(c => c.id === currentChapter.id) + 1
-
-        // 获取当前章节的场景细纲
-        const currentDetailedOutline = detailedOutlines.find(
-          d => d.outlineNodeId === outlineNode.id
-        )
-
-        // 获取当前章节的情感节拍
-        const currentEmotionCard = emotionBeatCards.find(
-          c => c.chapterId === currentChapter.id
-        )
-
-        return (
-          <CoordinationView
+      <ChapterSlot place="tools">
+        {/* A3: 情感节拍卡 */}
+        {outlineNode && currentChapter?.id && (
+          <EmotionBeatCard
+            projectId={project.id!}
+            chapterId={currentChapter.id}
             chapterTitle={outlineNode.title || currentChapter.title}
-            chapterIndex={chapterIndex}
-            totalChapters={sortedChapters.length}
-            detailedOutline={currentDetailedOutline}
-            emotionBeatCard={currentEmotionCard}
-            onApplyOutline={async (newOutline) => {
-              if (currentDetailedOutline?.id != null) {
-                await import('../../stores/detailed-outline').then(({ useDetailedOutlineStore }) => {
-                  return useDetailedOutlineStore.getState().save(currentDetailedOutline.id!, {
-                    scenes: newOutline.scenes,
-                  })
-                })
-              }
-            }}
-            onApplyBeats={async (newBeats) => {
-              if (currentEmotionCard?.id != null) {
-                await import('../../stores/emotion-beat').then(({ useEmotionBeatStore }) => {
-                  return useEmotionBeatStore.getState().updateCard(currentEmotionCard.id!, {
-                    beats: newBeats,
-                  })
-                })
-              }
-            }}
+            worldGroupId={chapterWorldGroupId ?? null}
           />
-        )
-      })()}
+        )}
 
-      {/* Phase 21.3: 上下文预算条 */}
-      <details className="mb-2 rounded-lg border border-border bg-bg-surface/60 px-3 py-2 text-xs">
-        <summary className="cursor-pointer text-text-secondary hover:text-text-primary">
-          {editorUiTextV1(getLang(), 'ChapterEditor_238382a0')}{transparentMode && <span className="ml-2 text-accent">{editorUiTextV1(getLang(), 'ChapterEditor_7a2eae00')}</span>}
-        </summary>
-        <label className="mt-2 flex cursor-pointer items-start gap-2 border-t border-border pt-2">
-          <input
-            type="checkbox"
-            checked={transparentMode}
-            onChange={event => {
-              setTransparentMode(event.target.checked)
-              setPendingGeneration(null)
-            }}
-            className="mt-0.5 accent-accent"
-          />
-          <span>
-            <span className="font-medium text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_8db06dc7')}</span>
-            <span className="ml-2 text-[10px] text-text-muted">
-              {editorUiTextV1(getLang(), 'ChapterEditor_1aef2d76')}</span>
-          </span>
-        </label>
-      </details>
+        {/* A4: 三层协调视图 */}
+        {outlineNode && currentChapter?.id && (() => {
+          // 计算当前章节索引（用于 5 轨叙事引擎）
+          const sortedChapters = [...chapters].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+          const chapterIndex = sortedChapters.findIndex(c => c.id === currentChapter.id) + 1
 
+          // 获取当前章节的场景细纲
+          const currentDetailedOutline = detailedOutlines.find(
+            d => d.outlineNodeId === outlineNode.id
+          )
+
+          // 获取当前章节的情感节拍
+          const currentEmotionCard = emotionBeatCards.find(
+            c => c.chapterId === currentChapter.id
+          )
+
+          return (
+            <CoordinationView
+              chapterTitle={outlineNode.title || currentChapter.title}
+              chapterIndex={chapterIndex}
+              totalChapters={sortedChapters.length}
+              detailedOutline={currentDetailedOutline}
+              emotionBeatCard={currentEmotionCard}
+              onApplyOutline={async (newOutline) => {
+                if (currentDetailedOutline?.id != null) {
+                  await import('../../stores/detailed-outline').then(({ useDetailedOutlineStore }) => {
+                    return useDetailedOutlineStore.getState().save(currentDetailedOutline.id!, {
+                      scenes: newOutline.scenes,
+                    })
+                  })
+                }
+              }}
+              onApplyBeats={async (newBeats) => {
+                if (currentEmotionCard?.id != null) {
+                  await import('../../stores/emotion-beat').then(({ useEmotionBeatStore }) => {
+                    return useEmotionBeatStore.getState().updateCard(currentEmotionCard.id!, {
+                      beats: newBeats,
+                    })
+                  })
+                }
+              }}
+            />
+          )
+        })()}
+
+        {/* Phase 21.3: 上下文预算条 */}
+        <details className="mb-2 rounded-lg border border-border bg-bg-surface/60 px-3 py-2 text-xs">
+          <summary className="cursor-pointer text-text-secondary hover:text-text-primary">
+            {editorUiTextV1(getLang(), 'ChapterEditor_238382a0')}{transparentMode && <span className="ml-2 text-accent">{editorUiTextV1(getLang(), 'ChapterEditor_7a2eae00')}</span>}
+          </summary>
+          <label className="mt-2 flex cursor-pointer items-start gap-2 border-t border-border pt-2">
+            <input
+              type="checkbox"
+              checked={transparentMode}
+              onChange={event => {
+                setTransparentMode(event.target.checked)
+                setPendingGeneration(null)
+              }}
+              className="mt-0.5 accent-accent"
+            />
+            <span>
+              <span className="font-medium text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_8db06dc7')}</span>
+              <span className="ml-2 text-[10px] text-text-muted">
+                {editorUiTextV1(getLang(), 'ChapterEditor_1aef2d76')}</span>
+            </span>
+          </label>
+        </details>
+      </ChapterSlot>
       {pendingGeneration && (
         <div className="mb-3 rounded-lg border border-accent/30 bg-accent/5 p-3">
           <PromptPreviewGate
@@ -3665,7 +3756,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           && <button type="button" className="mt-2 text-accent" onClick={() => { void endStoredProseTask() }}>{editorUiTextV1(getLang(), 'ChapterEditor_dd4e36c2')}</button>}
       </div>}
       {proseGenerationError && (
-        <div className="mb-3 rounded-lg border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
+        <div role={androidNovel ? 'alert' : undefined} className="mb-3 rounded-lg border border-error/30 bg-error/5 px-3 py-2 text-xs text-error">
           {previewText('candidateUnfinished', { detail: proseGenerationError })}
         </div>
       )}
@@ -3696,6 +3787,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           </p>}
           {proseCandidate?.lengthObservation?.message && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs text-text-secondary">{editorUiTextV1(getLang(), 'ChapterEditor_d81107fd')}{presentProseLengthMessageV1(proseCandidate.lengthObservation, getLang())}</p>}
           <AIStreamOutput key={proseCandidate?.durable.runId ?? 'active-prose-output'} output={ai.output} isStreaming={ai.isStreaming} error={ai.error} tokenUsage={ai.tokenUsage}
+            countOutput={androidNovel ? countWords : undefined}
             editable={!!proseCandidate && !proseCandidate.semanticReview}
             onSaveDraft={proseCandidate && !proseCandidate.semanticReview ? handleSaveProseCandidateDraft : undefined}
             onStop={stopCurrentProseTask}
@@ -3715,13 +3807,14 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         </div>
       )}
 
-      {postAdoptionSettings && (
-        <ChapterPostAdoptionSettingsPanel
-          settings={postAdoptionSettings}
-          onPersist={persistPostAdoptionSettings}
-        />
-      )}
-
+      <ChapterSlot place="tools">
+        {postAdoptionSettings && (
+          <ChapterPostAdoptionSettingsPanel
+            settings={postAdoptionSettings}
+            onPersist={persistPostAdoptionSettings}
+          />
+        )}
+      </ChapterSlot>
       {/* Phase A1/A3: 自动后处理状态指示 */}
       {autoProcessing !== 'idle' && (
         <div className="mb-3 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
@@ -3733,7 +3826,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         </div>
       )}
       {(postAdoptionRunId != null || transitionRunId != null || transitionError) && (
-        <div className={`mb-3 p-3 rounded-lg border text-xs ${transitionError
+        <AndroidAfterWriting state={transitionError ? null : postAdoptionChainState}>
+        <div data-an-post={androidNovel || undefined} className={`mb-3 p-3 rounded-lg border text-xs ${transitionError
           ? 'bg-amber-500/10 border-amber-500/20 text-amber-300'
           : 'bg-sky-500/10 border-sky-500/20 text-sky-300'}`}>
           <div>
@@ -3813,24 +3907,26 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
               {editorUiTextV1(getLang(), 'ChapterEditor_f95a0baf')}</button>
           )}
         </div>
+        </AndroidAfterWriting>
       )}
 
-      <ChapterMemoryPanel
-        summary={currentChapter.summary}
-        hasText={!!plainText}
-        memoryBusy={autoProcessing === 'memory'}
-        chapterTitle={chapterDisplay?.title ?? currentChapter.title}
-        nextChapterTitle={(() => {
-          const next = findNextCanonicalChapter(nodes, chapters, currentChapter)
-          return next?.title
-        })()}
-        reconciliation={currentChapter.planReconciliation}
-        reconciliationCurrent={planReconciliationCurrent}
-        onGenerateMemory={() => { void handleManualMemory() }}
-        onSaveReconciliation={handleSaveReconciliation}
-        onForeshadowReconciliation={handleForeshadowReconciliation}
-      />
-
+      <ChapterSlot place="tools">
+        <ChapterMemoryPanel
+          summary={currentChapter.summary}
+          hasText={!!plainText}
+          memoryBusy={autoProcessing === 'memory'}
+          chapterTitle={chapterDisplay?.title ?? currentChapter.title}
+          nextChapterTitle={(() => {
+            const next = findNextCanonicalChapter(nodes, chapters, currentChapter)
+            return next?.title
+          })()}
+          reconciliation={currentChapter.planReconciliation}
+          reconciliationCurrent={planReconciliationCurrent}
+          onGenerateMemory={() => { void handleManualMemory() }}
+          onSaveReconciliation={handleSaveReconciliation}
+          onForeshadowReconciliation={handleForeshadowReconciliation}
+        />
+      </ChapterSlot>
       {/* TipTap 富文本编辑器 / 对照润色模式 */}
       {compareSourceHtml != null ? (
         <Suspense fallback={<LazyPanelFallback />}>
@@ -3852,24 +3948,26 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         </Suspense>
       ) : (
         <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-bg-elevated px-3 sm:px-8 py-8 shadow-theme-md">
-          {markdownAdmitted && (
-            <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label={editorUiTextV1(getLang(), 'ChapterEditor_20fe85fc')}>
-              {(['richtext', 'preview', 'source'] as const).map(mode => (
-                <button
-                  key={mode}
-                  type="button"
-                  disabled={markdownSwitching || manualSaving || pendingPaste !== null}
-                  aria-pressed={markdownMode === mode}
-                  onClick={() => { void switchMarkdownMode(mode) }}
-                  className={markdownMode === mode ? 'rounded px-2.5 py-1 text-xs bg-accent text-white' : 'rounded px-2.5 py-1 text-xs border border-border text-text-secondary hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-45'}
-                >
-                  {mode === 'richtext' ? editorUiTextV1(getLang(), 'ChapterEditor_a23fcd0b') : mode === 'preview' ? editorUiTextV1(getLang(), 'ChapterEditor_a76fdaad') : editorUiTextV1(getLang(), 'ChapterEditor_9380ef6f')}
-                </button>
-              ))}
-              {markdownMode !== 'richtext' && <span className="text-[10px] text-text-muted">{editorUiTextV1(getLang(), 'ChapterEditor_b4cc840b')}</span>}
-              {markdownError && <span role="alert" className="text-[10px] text-error">{markdownError}</span>}
-            </div>
-          )}
+          <ChapterSlot place="tools">
+            {markdownAdmitted && (
+              <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label={editorUiTextV1(getLang(), 'ChapterEditor_20fe85fc')}>
+                {(['richtext', 'preview', 'source'] as const).map(mode => (
+                  <button
+                    key={mode}
+                    type="button"
+                    disabled={markdownSwitching || manualSaving || pendingPaste !== null}
+                    aria-pressed={markdownMode === mode}
+                    onClick={() => { void switchMarkdownMode(mode) }}
+                    className={markdownMode === mode ? 'rounded px-2.5 py-1 text-xs bg-accent text-white' : 'rounded px-2.5 py-1 text-xs border border-border text-text-secondary hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-45'}
+                  >
+                    {mode === 'richtext' ? editorUiTextV1(getLang(), 'ChapterEditor_a23fcd0b') : mode === 'preview' ? editorUiTextV1(getLang(), 'ChapterEditor_a76fdaad') : editorUiTextV1(getLang(), 'ChapterEditor_9380ef6f')}
+                  </button>
+                ))}
+                {markdownMode !== 'richtext' && <span className="text-[10px] text-text-muted">{editorUiTextV1(getLang(), 'ChapterEditor_b4cc840b')}</span>}
+                {markdownError && <span role="alert" className="text-[10px] text-error">{markdownError}</span>}
+              </div>
+            )}
+          </ChapterSlot>
           {markdownAdmitted && markdownMode !== 'richtext' && pendingPaste && (
             <div role="status" aria-label={editorUiTextV1(getLang(), 'ChapterEditor_f858cbca')} className="mb-2 flex flex-wrap items-center gap-2 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900">
               <span>{editorUiTextV1(getLang(), 'ChapterEditor_9cb54e25')}{pendingPaste.text.length.toLocaleString(getLang())} {editorUiTextV1(getLang(), 'ChapterEditor_211adbac')}</span>
@@ -3877,6 +3975,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
               <button type="button" disabled={pasteBusy} onClick={cancelLargePaste} className="rounded border border-amber-400 px-2 py-0.5 disabled:opacity-45">{editorUiTextV1(getLang(), 'ChapterEditor_6ae71f9b')}</button>
             </div>
           )}
+          {androidSession && markdownCmActive && androidSession.adapter.identity.chapterId === currentChapter.id &&
+            <AndroidMarkdownHistory session={androidSession} />}
           {markdownAdmitted && markdownMode !== 'richtext'
             ? <div ref={markdownHostRef} className="sf-manuscript-editor sf-md-session border-0 bg-transparent" aria-label={editorUiTextV1(getLang(), 'ChapterEditor_6d8ff577')} />
             : <RichEditor
@@ -3907,6 +4007,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       {/* Phase 24.3: 选中文本浮动工具栏 */}
       {compareSourceHtml == null && editorWorkspaceScope && currentChapter.id && <FloatingToolbar
         key={`selection-edit-${currentChapter.id}`}
+        request={androidNovel ? request : null}
+        onCloseRequest={androidNovel ? () => setRequest(null) : undefined}
         scope={editorWorkspaceScope}
         projectId={project.id!}
         chapterId={currentChapter.id}
@@ -3991,9 +4093,11 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       />}
 
       {/* 作者笔记 */}
-      <ChapterAuthorNotes key={currentChapter.id} chapter={currentChapter}
-        sourceScope={editorWorkspaceScope && currentChapter.id != null && matchesProseView(editorWorkspaceScope, currentChapter.id)
-          ? editorWorkspaceScope : null} />
+      <ChapterSlot place="tools">
+        <ChapterAuthorNotes key={currentChapter.id} chapter={currentChapter}
+          sourceScope={editorWorkspaceScope && currentChapter.id != null && matchesProseView(editorWorkspaceScope, currentChapter.id)
+            ? editorWorkspaceScope : null} />
+      </ChapterSlot>
 
       </div>
 

@@ -35,14 +35,14 @@
     },
     {
       "path": "src/components/short-novel/ShortNovelFields.tsx",
-      "sha256": "a236c927441e539ae2fedd2ebe2e05ae3023ff5fa01b45c2d291cfabda71ddfc"
+      "sha256": "90f70777a476385e4ca6bdfca066bb9229d00b241ec01d37da70780d33becc80"
     }
   ],
   "runtime": {
     "path": "src/i18n/message-contract.mjs",
     "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
   },
-  "generatorHash": "5af6117740cb72872223595c0a3ff582066f81e62d551ba9d8d1da21fbe4e457",
+  "generatorHash": "13be5f845cefe7d358ea5f4ed55ce9ad35eb79b6f98d81801b66ca9e11752f5d",
   "locales": [
     "zh-CN",
     "en",
@@ -7902,9 +7902,9 @@
         "/premise"
       ],
       "origin": {
-        "start": 331,
-        "end": 337,
-        "line": 6,
+        "start": 469,
+        "end": 475,
+        "line": 8,
         "textHash": "05372cb299fdf00f1aed373088ddcc4119a318263860dafd480b5644768a33b4"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -7922,9 +7922,9 @@
         "/coreChange"
       ],
       "origin": {
-        "start": 360,
-        "end": 366,
-        "line": 6,
+        "start": 498,
+        "end": 504,
+        "line": 8,
         "textHash": "bc7c6cc10f881d8e01bbaa75bc3af1c51368822dafda1f7331ecfaba53c2809f"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -7942,9 +7942,9 @@
         "/dominantEmotion"
       ],
       "origin": {
-        "start": 394,
-        "end": 400,
-        "line": 6,
+        "start": 532,
+        "end": 538,
+        "line": 8,
         "textHash": "7a2e121d02ccc61e72b6fe46082c750089fc85e11a59b2142f5c363b70832dda"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -7962,9 +7962,9 @@
         "/pointOfView"
       ],
       "origin": {
-        "start": 424,
-        "end": 430,
-        "line": 6,
+        "start": 562,
+        "end": 568,
+        "line": 8,
         "textHash": "49d70e0c85a05a29abe3a5680e15b5812c20367e2d386ae580d478e8ba5559e3"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -7982,9 +7982,9 @@
         "/tense"
       ],
       "origin": {
-        "start": 447,
-        "end": 453,
-        "line": 6,
+        "start": 585,
+        "end": 591,
+        "line": 8,
         "textHash": "73811969e76afcedfe104837342d00b6de25e8a42c3e16b217a4c2ac6f3bd680"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8002,9 +8002,9 @@
         "/audience"
       ],
       "origin": {
-        "start": 475,
-        "end": 481,
-        "line": 6,
+        "start": 613,
+        "end": 619,
+        "line": 8,
         "textHash": "37ef33fff6b822948370474446a478d930d4a7fd69a26a43ffa795b37229bcc7"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8022,9 +8022,9 @@
         "/storyPromise"
       ],
       "origin": {
-        "start": 506,
-        "end": 512,
-        "line": 6,
+        "start": 644,
+        "end": 650,
+        "line": 8,
         "textHash": "584d4a2864ff2b57e8572bae0327bff95a59f7aa75c784f46094efd558bf8b90"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8042,9 +8042,9 @@
         "/mustKeep"
       ],
       "origin": {
-        "start": 533,
-        "end": 545,
-        "line": 6,
+        "start": 671,
+        "end": 683,
+        "line": 8,
         "textHash": "b4418dd0184f68b16d07d1c4e935f6f92638390fd801fb187cbebb762ee2f675"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8062,9 +8062,9 @@
         "/forbidden"
       ],
       "origin": {
-        "start": 567,
-        "end": 579,
-        "line": 6,
+        "start": 705,
+        "end": 717,
+        "line": 8,
         "textHash": "f392416f53f0e900f65bd38cf0b618be6a580938d4597d52198fc82a4b7ac15d"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8082,9 +8082,9 @@
         "/pageTargetLength"
       ],
       "origin": {
-        "start": 607,
-        "end": 613,
-        "line": 6,
+        "start": 745,
+        "end": 751,
+        "line": 8,
         "textHash": "090d73ec728509dfebc01f04d3fa30711337ac4882229f9eaee66634cbfdfda1"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8102,9 +8102,9 @@
         "/chapterCount"
       ],
       "origin": {
-        "start": 640,
-        "end": 646,
-        "line": 6,
+        "start": 778,
+        "end": 784,
+        "line": 8,
         "textHash": "c04e421a13445ef2f0cdff38aa1d1e299f69cbdbb2aaa4b43d518ceac3f99a2d"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8122,9 +8122,9 @@
         "/protagonist"
       ],
       "origin": {
-        "start": 698,
-        "end": 703,
-        "line": 7,
+        "start": 836,
+        "end": 841,
+        "line": 9,
         "textHash": "16140def874dc433f8481577e677a80f14e200691bcc69da25a97083647720c2"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8142,9 +8142,9 @@
         "/desire"
       ],
       "origin": {
-        "start": 722,
-        "end": 730,
-        "line": 7,
+        "start": 860,
+        "end": 868,
+        "line": 9,
         "textHash": "25560592543987e392f7674581c7ddb094a8b067c14add10b597ad37b214173f"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8162,9 +8162,9 @@
         "/openingPressure"
       ],
       "origin": {
-        "start": 751,
-        "end": 757,
-        "line": 7,
+        "start": 889,
+        "end": 895,
+        "line": 9,
         "textHash": "723cb5d887b48842fb2226e05cbf7e80bbdf6701cbb6112dca5df1207c3e1f42"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8182,9 +8182,9 @@
         "/escalation"
       ],
       "origin": {
-        "start": 780,
-        "end": 792,
-        "line": 7,
+        "start": 918,
+        "end": 930,
+        "line": 9,
         "textHash": "f0c19430e659d1583f5a71dde05155dc84dd1f1f16d44bb13f72345f5b11edf9"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8202,9 +8202,9 @@
         "/irreversibleTurn"
       ],
       "origin": {
-        "start": 821,
-        "end": 828,
-        "line": 7,
+        "start": 959,
+        "end": 966,
+        "line": 9,
         "textHash": "b507e50e1298b776423f29d15f854f74de21c9b2728ade9c5da2bf15d33ed88e"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8222,9 +8222,9 @@
         "/climaxChoice"
       ],
       "origin": {
-        "start": 853,
-        "end": 859,
-        "line": 7,
+        "start": 991,
+        "end": 997,
+        "line": 9,
         "textHash": "9eb276dd9d69fe29100ea368694330d38fe44b85023fcb3148c0ceb194fd9582"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8242,9 +8242,9 @@
         "/endingImage"
       ],
       "origin": {
-        "start": 883,
-        "end": 889,
-        "line": 7,
+        "start": 1021,
+        "end": 1027,
+        "line": 9,
         "textHash": "52abb4560a47cb6e8b9cd6327d56ea11c8a5285e5125485cede9bc02e883b699"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8262,9 +8262,9 @@
         "/aftertaste"
       ],
       "origin": {
-        "start": 912,
-        "end": 916,
-        "line": 7,
+        "start": 1050,
+        "end": 1054,
+        "line": 9,
         "textHash": "a9289ecc2c89b872fa53ab1ac464e6ae477329db08d124df517565b169a86c2c"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8282,9 +8282,9 @@
         "/question"
       ],
       "origin": {
-        "start": 945,
-        "end": 951,
-        "line": 7,
+        "start": 1083,
+        "end": 1089,
+        "line": 9,
         "textHash": "416673698ad8e521dd70c85d11dca1f09bc388fdf42f5af93689384f8d395098"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8302,9 +8302,9 @@
         "/chapterTitle"
       ],
       "origin": {
-        "start": 993,
-        "end": 999,
-        "line": 8,
+        "start": 1131,
+        "end": 1137,
+        "line": 10,
         "textHash": "b260439872218651f3e76b6d8d2cb3f31d2f02a6b03dc9195fcebcfd87183730"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8322,9 +8322,9 @@
         "/purpose"
       ],
       "origin": {
-        "start": 1019,
-        "end": 1025,
-        "line": 8,
+        "start": 1157,
+        "end": 1163,
+        "line": 10,
         "textHash": "a2e95dc2be575060aef1aec2e78d0e53f16a6fea8408871ca058c20cd28d2b45"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8342,9 +8342,9 @@
         "/chapterViewpoint"
       ],
       "origin": {
-        "start": 1047,
-        "end": 1053,
-        "line": 8,
+        "start": 1185,
+        "end": 1191,
+        "line": 10,
         "textHash": "e7eba6e51383cbf13fe7ff69f579be14bc53767d8a8fc3c11f8555d047e425a1"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8362,9 +8362,9 @@
         "/openingPressure"
       ],
       "origin": {
-        "start": 1081,
-        "end": 1087,
-        "line": 8,
+        "start": 1219,
+        "end": 1225,
+        "line": 10,
         "textHash": "723cb5d887b48842fb2226e05cbf7e80bbdf6701cbb6112dca5df1207c3e1f42"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8382,9 +8382,9 @@
         "/conflict"
       ],
       "origin": {
-        "start": 1108,
-        "end": 1114,
-        "line": 8,
+        "start": 1246,
+        "end": 1252,
+        "line": 10,
         "textHash": "11213a4e76d103ae3127cf3d2772e97a7f723c5cc5fec1b56f95764ba8ec8738"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8402,9 +8402,9 @@
         "/turn"
       ],
       "origin": {
-        "start": 1131,
-        "end": 1137,
-        "line": 8,
+        "start": 1269,
+        "end": 1275,
+        "line": 10,
         "textHash": "5b3c875194bd605881e193e5edad033087b67c181439c722b1dcb8864391038e"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8422,9 +8422,9 @@
         "/exitState"
       ],
       "origin": {
-        "start": 1159,
-        "end": 1165,
-        "line": 8,
+        "start": 1297,
+        "end": 1303,
+        "line": 10,
         "textHash": "70d9536acbb4f538e750f6c0ce424703532403601a434a427b016ff42544277b"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8442,9 +8442,9 @@
         "/lengthBudget"
       ],
       "origin": {
-        "start": 1193,
-        "end": 1199,
-        "line": 8,
+        "start": 1331,
+        "end": 1337,
+        "line": 10,
         "textHash": "dc5dd989ea8d42f750fc6616352b3e5097a35e71c36d88b7818619b4a7e414a0"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8462,9 +8462,9 @@
         "/povFirst"
       ],
       "origin": {
-        "start": 1919,
-        "end": 1925,
-        "line": 12,
+        "start": 4257,
+        "end": 4263,
+        "line": 55,
         "textHash": "32339cfe97fc725467be037a7054a5bebd0e5f6ec0f4aa7ed15dd2f5296ed488"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8482,9 +8482,9 @@
         "/povLimited"
       ],
       "origin": {
-        "start": 1944,
-        "end": 1952,
-        "line": 12,
+        "start": 4282,
+        "end": 4290,
+        "line": 55,
         "textHash": "cb283e2e1216798cc1d3b4cdd1604dfa474ea05217d3dfa9a1f6b10c528e1904"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8502,9 +8502,9 @@
         "/povOmniscient"
       ],
       "origin": {
-        "start": 1974,
-        "end": 1982,
-        "line": 12,
+        "start": 4312,
+        "end": 4320,
+        "line": 55,
         "textHash": "ecd366df7461a79beb46fa6c01fcdf00346c0cc0efebffcbc80037f91d92a760"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8522,9 +8522,9 @@
         "/past"
       ],
       "origin": {
-        "start": 1996,
-        "end": 2001,
-        "line": 12,
+        "start": 4334,
+        "end": 4339,
+        "line": 55,
         "textHash": "eb58ad9c09ed1fe24241e21ff4062a7c88df7663f94536f266d7b7912e897797"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8542,9 +8542,9 @@
         "/present"
       ],
       "origin": {
-        "start": 2014,
-        "end": 2019,
-        "line": 12,
+        "start": 4352,
+        "end": 4357,
+        "line": 55,
         "textHash": "cb8ee7abb842b6f99baae796300419ad70c7683c5be694fc925d8fb1b0517110"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8562,9 +8562,9 @@
         "/candidateTitle"
       ],
       "origin": {
-        "start": 4666,
-        "end": 4674,
-        "line": 24,
+        "start": 9239,
+        "end": 9247,
+        "line": 107,
         "textHash": "3b5c006519a240e0ac21ce800c7c9e5e4131e35ecb72b0c9976332c17d1d8ba8"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8582,9 +8582,9 @@
         "/candidateProse"
       ],
       "origin": {
-        "start": 4694,
-        "end": 4700,
-        "line": 24,
+        "start": 9267,
+        "end": 9273,
+        "line": 107,
         "textHash": "f69293a64b1b06e7e7fbbc4fbba9eefb9f4f50afe31cfcf2c3747985546a50b7"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8602,9 +8602,9 @@
         "/reviewConclusion"
       ],
       "origin": {
-        "start": 4785,
-        "end": 4791,
-        "line": 25,
+        "start": 9372,
+        "end": 9378,
+        "line": 108,
         "textHash": "719e6c841a1d9531cad96b91bb5ce5f2df82c36ce111323972e7117916965bdd"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8622,9 +8622,9 @@
         "/strengths"
       ],
       "origin": {
-        "start": 4813,
-        "end": 4823,
-        "line": 25,
+        "start": 9400,
+        "end": 9410,
+        "line": 108,
         "textHash": "230ac08239f5d1cc822398add7960c678638014f40f17386b11333a6eed63cb7"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8642,9 +8642,9 @@
         "/critical"
       ],
       "origin": {
-        "start": 5320,
-        "end": 5324,
-        "line": 25,
+        "start": 9907,
+        "end": 9911,
+        "line": 108,
         "textHash": "9059acb4981f1474ec9ddc95bf412cace29e20edc572dd5ce30a36d00061b7e2"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8662,9 +8662,9 @@
         "/major"
       ],
       "origin": {
-        "start": 5335,
-        "end": 5339,
-        "line": 25,
+        "start": 9922,
+        "end": 9926,
+        "line": 108,
         "textHash": "a8cd9642aa48cd9f9b9a577aad43561b97ebbed185d85f332a4fa6cb9e517ad4"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8682,9 +8682,9 @@
         "/minor"
       ],
       "origin": {
-        "start": 5350,
-        "end": 5354,
-        "line": 25,
+        "start": 9937,
+        "end": 9941,
+        "line": 108,
         "textHash": "91e25f4ddc6f6cd81cfe6ad1fd6c7980bb23e8e64c7bd04499e40bc0c166342c"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8702,9 +8702,9 @@
         "/chapterKeys"
       ],
       "origin": {
-        "start": 5500,
-        "end": 5524,
-        "line": 25,
+        "start": 10087,
+        "end": 10111,
+        "line": 108,
         "textHash": "05d5e3210a3981048c02afe86ce34b7f822d6bea26b903eb19fd1e54991fbb13"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8722,9 +8722,9 @@
         "/evidence"
       ],
       "origin": {
-        "start": 5545,
-        "end": 5561,
-        "line": 25,
+        "start": 10132,
+        "end": 10148,
+        "line": 108,
         "textHash": "1c5c7c649f69078f27a72a118c32e62f6afc6fbd03f05f892d3074ce89b6e2d2"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8742,9 +8742,9 @@
         "/problem"
       ],
       "origin": {
-        "start": 5581,
-        "end": 5587,
-        "line": 25,
+        "start": 10168,
+        "end": 10174,
+        "line": 108,
         "textHash": "6a11331de9003411d52b81dfd42fccc9f0a20177389f54775ced4835fc6a0c4b"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8762,9 +8762,9 @@
         "/suggestion"
       ],
       "origin": {
-        "start": 5610,
-        "end": 5616,
-        "line": 25,
+        "start": 10197,
+        "end": 10203,
+        "line": 108,
         "textHash": "0b947d730eba31d74671a4f3d30025bffc5c0f72abc72f7fbc5b3f42b0b4729d"
       },
       "reader": "src/i18n/short-novel.ts",
@@ -8810,7 +8810,7 @@
     },
     {
       "path": "src/components/short-novel/ShortNovelFields.tsx",
-      "sha256": "a236c927441e539ae2fedd2ebe2e05ae3023ff5fa01b45c2d291cfabda71ddfc"
+      "sha256": "90f70777a476385e4ca6bdfca066bb9229d00b241ec01d37da70780d33becc80"
     },
     {
       "path": "src/lib/storyforge-mcp/project-sections.ts",
@@ -8830,15 +8830,15 @@
     },
     {
       "path": "src/components/longform/LongformLayout.tsx",
-      "sha256": "d5496bfe98bad8c70024eda336c4adc8af274b8d5d3a4f205d168a4eacc4cecb"
+      "sha256": "6c9ff14d72bc3162503837bafb16ba3fefcfedb2c819c029a3902dfcf3b92bf7"
     },
     {
       "path": "src/pages/WorkspacePage.tsx",
-      "sha256": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676"
+      "sha256": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba"
     },
     {
       "path": "src/pages/LongformLibraryPage.tsx",
-      "sha256": "4c084b13f1e2272d2f42c0ba10bb19e3f21968ae52de73e82fe06db641d88504"
+      "sha256": "23c49333c9f0d7e8fc238e5ee5f781321993bd851acf990289c02771dec526c9"
     },
     {
       "path": "src/i18n/comic-ui.ts",
@@ -8928,15 +8928,15 @@
     },
     {
       "path": "src/components/longform/LongformLayout.tsx",
-      "sha256": "d5496bfe98bad8c70024eda336c4adc8af274b8d5d3a4f205d168a4eacc4cecb"
+      "sha256": "6c9ff14d72bc3162503837bafb16ba3fefcfedb2c819c029a3902dfcf3b92bf7"
     },
     {
       "path": "src/pages/WorkspacePage.tsx",
-      "sha256": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676"
+      "sha256": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba"
     },
     {
       "path": "src/pages/LongformLibraryPage.tsx",
-      "sha256": "4c084b13f1e2272d2f42c0ba10bb19e3f21968ae52de73e82fe06db641d88504"
+      "sha256": "23c49333c9f0d7e8fc238e5ee5f781321993bd851acf990289c02771dec526c9"
     },
     {
       "path": "src/components/comic/navigation.ts",
@@ -8992,7 +8992,7 @@
     },
     {
       "path": "src/components/short-novel/ShortNovelFields.tsx",
-      "sha256": "a236c927441e539ae2fedd2ebe2e05ae3023ff5fa01b45c2d291cfabda71ddfc"
+      "sha256": "90f70777a476385e4ca6bdfca066bb9229d00b241ec01d37da70780d33becc80"
     },
     {
       "path": "src/i18n/project-copy-browser.ts",

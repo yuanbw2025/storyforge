@@ -49,6 +49,7 @@ interface Props {
   project: Project
   worldGroupId: number | null
   worldName: string
+  unsent?: { current: { scope: string; text: string } | null }
   embedded?: boolean
   initialDiscussionMode?: 'plan' | 'free'
   onClose: () => void
@@ -66,13 +67,14 @@ export default function ChatCopilotPanel({
   worldGroupId,
   worldName,
   onClose,
+  unsent,
   embedded = false,
   initialDiscussionMode = 'plan',
   onOpenModule,
 }: Props) {
   const { lang } = useTranslation(), t = masterUITranslator(lang)
   const activeWork = useActiveWork(project)
-  const copilot = useMasterCopilot({ project, worldGroupId })
+  const copilot = useMasterCopilot({ project, worldGroupId, unsent })
   const creativeQualityMode = useAIConfigStore((state) => state.creativeQualityMode)
   const [showDetails, setShowDetails] = useState(false)
   const [discussionMode, setDiscussionMode] = useState<'plan' | 'free'>(initialDiscussionMode)
@@ -397,6 +399,7 @@ export default function ChatCopilotPanel({
             )}
             {longformDraftTarget && (
               <LongformDraftPanel
+                androidCompact={Boolean(unsent)}
                 key={longformDraftTarget.conversationId}
                 target={longformDraftTarget}
                 instruction={copilot.authorRequest}
@@ -466,7 +469,7 @@ export default function ChatCopilotPanel({
               onChange={(event) => copilot.setAuthorRequest(event.target.value)}
               onKeyDown={(event) => {
                 if (
-                  event.key === 'Enter' &&
+                  event.key === 'Enter' && (!unsent || event.ctrlKey || event.metaKey) &&
                   !event.shiftKey &&
                   !event.nativeEvent.isComposing &&
                   event.nativeEvent.keyCode !== 229
@@ -487,7 +490,7 @@ export default function ChatCopilotPanel({
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <button ref={microphoneRef} type="button" className="companion-mic" disabled={copilot.loading || copilot.busy || (recording && voice.state.phase !== 'listening')} onClick={voice.state.phase === 'listening' ? voice.finish : voice.listen} aria-label={voice.state.phase === 'listening' ? t('voiceFinishAria') : t('voiceInputAria')}><Mic size={15} />{voice.state.phase === 'listening' ? t('voiceDone') : t('voiceStart')}</button>
-                <span className="agent-keyboard-hint text-[10px] text-text-muted">{t('enterSend')}</span>
+                {!unsent && <span className="agent-keyboard-hint text-[10px] text-text-muted">{t('enterSend')}</span>}
               </div>
               {copilot.busy ? (
                 <button
@@ -511,7 +514,7 @@ export default function ChatCopilotPanel({
           </form>
         </section>
         <section className="agent-drafts" aria-label={t('draftWorkspace')}>
-          {extractSource !== null && <div className="mb-3 rounded border border-border p-2"><div className="flex items-center justify-between text-sm"><p>{t('extractionTitle')}</p><button type="button" onClick={() => setExtractSource(null)}>{t('closeExtraction')}</button></div><p className="my-2 text-xs text-text-muted">{t('extractionHelp')}</p><CodexPanel project={project} embedded compact extractionSourceText={extractSource} /></div>}
+          {extractSource !== null && <div className="mb-3 rounded border border-border p-2"><div className="flex items-center justify-between text-sm"><p>{t('extractionTitle')}</p><button type="button" onClick={() => setExtractSource(null)}>{t('closeExtraction')}</button></div><p className="my-2 text-xs text-text-muted">{t('extractionHelp')}</p><CodexPanel project={project} embedded compact androidReview={Boolean(unsent)} extractionSourceText={extractSource} /></div>}
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">
               {t('draftWorkspace')}{copilot.pendingCandidates.length > 0 && t('pendingCount', { count: copilot.pendingCandidates.length })}

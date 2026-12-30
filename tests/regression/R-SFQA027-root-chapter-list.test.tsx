@@ -1,3 +1,4 @@
+import { registerPendingDraftFlusherV1 } from '../../src/lib/authoring/pending-edit-coordinator'
 import { act, createElement, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -31,14 +32,14 @@ async function workspace(profile: 'long' | 'short' = 'long') {
   })
 }
 
-async function mount(project: Project, initialNodeId?: number) {
+async function mount(project: Project, initialNodeId?: number, onAndroidSelect?: (id: number) => void) {
   // Real public loads; only heavy child views/layout are stubbed, not grouping,
   // stores, DB or the selected-node control flow under review.
   await useOutlineStore.getState().loadAll(project.id!)
   await useChapterStore.getState().loadAll(project.id!)
   const host = document.createElement('div'); document.body.append(host)
   const root = createRoot(host); mounted.push({ host, root })
-  await act(async () => root.render(createElement(ToastProvider, null, createElement(ChaptersListPanel, { project, initialNodeId }))))
+  await act(async () => root.render(createElement(ToastProvider, null, createElement(ChaptersListPanel, { project, initialNodeId, onAndroidSelect }))))
   return host
 }
 
@@ -135,6 +136,45 @@ describe('SFQA-027 · every canonical chapter remains reachable in the existing 
     expect(host.querySelector('[data-editor-id]')?.getAttribute('data-editor-id')).toBe(String(chapterB))
     expect(host.querySelector('[data-editor-id]')?.getAttribute('data-editor-id')).not.toBe(String(firstA))
     expect(Array.from(host.querySelectorAll('aside button p')).map(label => label.textContent)).toEqual(['B私域章'])
+  })
+
+  it('keeps the Android writing and generation targets together only after a successful flush', async () => {
+    const created = await workspace()
+    const first = (await db.outlineNodes.where('projectId').equals(created.scope.projectId).first())!.id!
+    const next = await useOutlineStore.getState().addNode({
+      projectId: created.scope.projectId, parentId: null, type: 'chapter', title: '下一章', summary: '', order: 1,
+    }, created.scope)
+    const onSelect = vi.fn()
+    const host = await mount(created.project, first, onSelect)
+    if (import.meta.env.MODE !== 'android') {
+      expect(host.querySelector('.an-manuscript')).toBeNull()
+      expect(host.querySelector('aside')).toBeTruthy()
+      return
+    }
+    const title = host.querySelector<HTMLButtonElement>('.an-title')!
+    const active = () => host.querySelector('[data-editor-id]')?.getAttribute('data-editor-id')
+    await act(async () => title.click())
+    const button = Array.from(host.querySelectorAll<HTMLButtonElement>('.an-directory button'))
+      .find(item => item.textContent?.includes('下一章'))!
+    const dispose = registerPendingDraftFlusherV1(async () => { throw new Error('simulated offline write failure') })
+    try {
+      await act(async () => button.click())
+      expect(active()).toBe(String(first))
+      expect(onSelect).not.toHaveBeenCalled()
+    } finally {
+      dispose()
+    }
+    await act(async () => button.click())
+    expect(onSelect).toHaveBeenCalledWith(next)
+    expect(active()).toBe(String(next))
+    expect(title.textContent).toContain('下一章')
+    expect(host.querySelector('.an-manuscript')?.getAttribute('data-panel')).toBe('write')
+    await act(async () => host.querySelector<HTMLButtonElement>('.an-ai')!.click())
+    const event = new Event('storyforge-novel-back', { cancelable: true })
+    await act(async () => { window.dispatchEvent(event) })
+    expect(event.defaultPrevented).toBe(true)
+    expect(host.querySelector('.an-manuscript')?.getAttribute('data-panel')).toBe('write')
+    expect(active()).toBe(String(next))
   })
 
   it('ordinary short-novel real volume title and first chapter selection remain unchanged', async () => {

@@ -90,6 +90,8 @@ interface Props {
   customInstruction: string
   perspectiveCharacterId: number | null
   perspectiveCharacters: Array<{ id: number; name: string }>
+  omitContinue?: boolean
+  omitGenerate?: boolean
   onGenerate: () => void
   onContinue: () => void
   onExpand: () => void
@@ -178,6 +180,8 @@ export default function ChapterEditorToolbar({
   customInstruction,
   perspectiveCharacterId,
   perspectiveCharacters,
+  omitContinue,
+  omitGenerate,
   onGenerate,
   onContinue,
   onExpand,
@@ -230,9 +234,9 @@ export default function ChapterEditorToolbar({
     ?? impactDownstreamSchedule?.items.find(item => item.status === 'blocked')
   return (
     <div className="flex flex-wrap gap-2 border-t border-border/60 bg-bg-surface/35 px-6 py-3">
-      <button ref={generateButtonRef} onClick={() => setGenerationPromptOpen(true)} disabled={isStreaming}
+      {!omitGenerate && <button ref={generateButtonRef} onClick={() => setGenerationPromptOpen(true)} disabled={isStreaming}
         className="rounded-md border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent/20 disabled:opacity-50 transition-colors">
-        {editorUiTextV1(getLang(), 'ChapterEditorToolbar_d3638872')}</button>
+        {editorUiTextV1(getLang(), 'ChapterEditorToolbar_d3638872')}</button>}
       {generationPromptOpen && (
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/55 p-4">
           <div role="dialog" aria-modal="true" aria-labelledby="chapter-generation-prompt-title"
@@ -265,9 +269,9 @@ export default function ChapterEditorToolbar({
           </div>
         </div>
       )}
-      <button onClick={onContinue} disabled={isStreaming || !hasText}
+      {!omitContinue && <button onClick={onContinue} disabled={isStreaming || !hasText}
         className="rounded-md border border-border bg-bg-elevated px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary disabled:opacity-50 transition-colors">
-        {editorUiTextV1(getLang(), 'ChapterEditorToolbar_602a65c8')}</button>
+        {editorUiTextV1(getLang(), 'ChapterEditorToolbar_602a65c8')}</button>}
       <button onClick={onExpand} disabled={isStreaming}
         className="rounded-md border border-border bg-bg-elevated px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary disabled:opacity-50 transition-colors">
         {editorUiTextV1(getLang(), 'ChapterEditorToolbar_e06aa356')}</button>

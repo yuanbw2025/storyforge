@@ -21,9 +21,19 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-native-1290-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261230-android-novels-r7-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-native-1290-v1.json",
+        "sha256": "f164405c82dcc461f4c183457df7f768ae2b6e060144cbff2e0abc02e4e5a727",
+        "note": "Keep the native transport and desktop review measurement from #1292 before combining it with the Android novel inputs."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261229-android-novels-r5-v1.json",
+        "sha256": "041046fe1fb655356624d16ec953d11f84e305a013026481683ba25f7f7f5051",
+        "note": "Retain the earlier Android novel measurement for the branch based on #1281."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-tar-1287-v1.json",
         "sha256": "61e309775af9cfaa924de86b690c602dd6912fea09b5cddf64c2dcd1071f4baf",

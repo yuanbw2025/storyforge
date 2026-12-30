@@ -43,15 +43,15 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/components/longform/LongformLayout.tsx",
-    "sha256": "d5496bfe98bad8c70024eda336c4adc8af274b8d5d3a4f205d168a4eacc4cecb"
+    "sha256": "6c9ff14d72bc3162503837bafb16ba3fefcfedb2c819c029a3902dfcf3b92bf7"
   },
   {
     "path": "src/pages/WorkspacePage.tsx",
-    "sha256": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676"
+    "sha256": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba"
   },
   {
     "path": "src/pages/LongformLibraryPage.tsx",
-    "sha256": "4c084b13f1e2272d2f42c0ba10bb19e3f21968ae52de73e82fe06db641d88504"
+    "sha256": "23c49333c9f0d7e8fc238e5ee5f781321993bd851acf990289c02771dec526c9"
   },
   {
     "path": "src/components/comic/navigation.ts",
@@ -107,7 +107,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/components/short-novel/ShortNovelFields.tsx",
-    "sha256": "a236c927441e539ae2fedd2ebe2e05ae3023ff5fa01b45c2d291cfabda71ddfc"
+    "sha256": "90f70777a476385e4ca6bdfca066bb9229d00b241ec01d37da70780d33becc80"
   },
   {
     "path": "src/i18n/project-copy-browser.ts",

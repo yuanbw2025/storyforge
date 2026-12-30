@@ -160,7 +160,7 @@ export default function ClientAccountGate({ children, mcpLogin = false, mcpRemot
     <LoginForm onDone={done} recover={windowState.canOpenExistingWork ? () => { void accountWindow.openExistingWork() } : undefined}
       connection={loginConnection} />
   </main>
-  const workbench = <>{children}{!account && !showLogin && <aside className="fixed bottom-4 right-4 z-50 max-w-xs rounded-xl border border-border bg-bg-surface p-3 text-xs text-text-secondary shadow-lg" role="status">
+  const workbench = <>{children}{!account && !showLogin && <aside data-client-notice="" className="fixed bottom-4 right-4 z-50 max-w-xs rounded-xl border border-border bg-bg-surface p-3 text-xs text-text-secondary shadow-lg" role="status">
     {text("localBanner")}
     <button className="ml-2 text-accent underline" onClick={requestClientLogin}>{text("signIn")}</button>
   </aside>}{showLogin && <div className="fixed inset-0 z-[100] overflow-y-auto bg-black/50 p-4 text-text-primary flex items-start justify-center" role="dialog" aria-modal="true" aria-label={text('loginDialog')}><LoginForm onDone={done} onClose={() => setShowLogin(false)} /></div>}</>

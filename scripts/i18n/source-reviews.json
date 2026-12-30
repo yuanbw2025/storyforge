@@ -134022,6 +134022,38 @@
           "sha256": "82a79c382895c1d6a618927c639696365d9edeb7fcaa89c46643fbb1703a7319"
         }
       ]
+    },
+    {
+      "file": "android/app/src/debug/res/values/strings.xml",
+      "contentHash": "5880637019d0d1a3d41262057e1d5e66ed02f6c94f54052534d2a21d543d1a06",
+      "literalHash": "485a2c7950dc2d82a36bce296b7a90f8522fff05800456fe4c9a39592c2e651f",
+      "count": 2,
+      "category": "author-original",
+      "reason": "The debug launcher and activity use the same fixed product name StoryForge Test to distinguish the .dev installation from StoryForge in every locale.",
+      "evidence": [
+        {
+          "path": "android/app/src/main/AndroidManifest.xml",
+          "sha256": "c1d529feaf0990c2bf62b1191b15cee15579d2026ac397fcc3f5aa563c400bae"
+        },
+        {
+          "path": "android/app/build.gradle",
+          "sha256": "786d7500072c32d83c065ff1c4b67f729a17dc9827a212fdde1e1d464e1d630a"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/MainActivity.java",
+      "contentHash": "5f8e71130ae29cca7c1f50ca69c0f2299d41acc03fc2c9a8ccafc9d083c9e872",
+      "literalHash": "613af0d0778ea5d30e0c353b1fb8af07d8fa1d1c3fe1b5b829f67ea5b5d68790",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The native WebView dispatches the cancelable storyforge-novel-back event. Editing its JavaScript identifier would disconnect the novel back handler.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-SFQA027-root-chapter-list.test.tsx",
+          "sha256": "6c1a579b871df3d145e79184e460e89fc60de37df1fe01254d9f767d4a83d286"
+        }
+      ]
     }
   ]
 }

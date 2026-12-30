@@ -1,3 +1,7 @@
+import { AndroidSavedCount } from '../components/editor/AndroidSavedCount'
+import { AndroidNovelChrome, AndroidShelfBar } from '../components/editor/AndroidNovelChrome'
+import { rememberPage, resumePath, writingOwner } from '../lib/workspace/android-writing-place'
+import { androidBuild, useNovelViewport, useNovelBack } from '../components/editor/AndroidManuscript'
 import { getProjectCopy as getSfPanelCopy } from "../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage } from "../i18n/project-copy-react"
 import { useTranslation } from '../i18n'
@@ -12,7 +16,7 @@ import { useGistAutoBackup } from '../hooks/useGistAutoBackup'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { liveQuery } from 'dexie'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, MoreHorizontal } from 'lucide-react'
 import { db } from '../lib/db/schema'
 import type { Project, Work } from '../lib/types'
 import { createWorkspace } from '../lib/workspace/create-workspace'
@@ -71,6 +75,8 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
   const [metadataRevision,setMetadataRevision] = useState(0)
   const [choosing,setChoosing] = useState(false)
   const [menu,setMenu] = useState(false)
+  useNovelViewport()
+  useNovelBack(menu, () => setMenu(false))
   const [title,setTitle] = useState('')
   const [target,setTarget] = useState(8000)
   const [count,setCount] = useState(4)
@@ -82,6 +88,10 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
   useGistAutoBackup(row?.project.id ?? null)
   const selectedWorkId = row?.work.id
   const selectedWorldId = row?.work.worldId
+  const writingKey = writingOwner(row?.work)
+  useEffect(() => {
+    if (writingKey && !loading && selectedWorkId === readyWorkId && current !== 'editor') rememberPage(writingKey, current)
+  }, [writingKey, loading, current, selectedWorkId, readyWorkId])
   const scope = useMemo(()=>projectId && selectedWorkId && selectedWorldId ? {projectId,workId:selectedWorkId,worldId:selectedWorldId} : null,[projectId,selectedWorkId,selectedWorldId])
   useMountedProjectSection(!loading && readyWorkId === selectedWorkId ? scope : null, current === 'library' ? null : current)
   useEffect(()=>{
@@ -152,16 +162,46 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
       navigate(`/workspace/${row.project.id}?module=info`)
     }catch(cause){setError(cause)}finally{setBusy(false)}
   }
-  return <div className={`longform-app shortform-app ${menu?'lf-navigation-open':''}`}>
+  return <div data-android-novel={androidBuild ? 'short' : undefined} className={`longform-app shortform-app ${menu?'lf-navigation-open':''}`}>
     <header className="lf-top"><button className="lf-brand" aria-label={navigationText('nav.returnHome')} onClick={()=>void go('/')}><BrandIcon/><span><strong>StoryForge</strong><small>{navigationText('nav.brandTagline')}</small></span></button><nav aria-label={navigationText('nav.productNavigation')}>{productNavigation.map(item=><Link key={item.id} to={item.path} aria-current={item.id==='short'?'page':undefined} onClick={event=>{event.preventDefault();void go(item.path)}}>{item.label}</Link>)}</nav></header>
     <aside className="lf-sidebar"><small><SfProjectMessage id="/source_22e61a19a38e103ce4dc9b8b" /></small><h1>{t("shortWriting")}</h1><p>{t("shortTagline")}</p>{row&&<button className="lf-current" onClick={()=>setChoosing(true)}><BookOpen/><span>{row.work.title}</span></button>}<nav aria-label={t("pageNavigation")}>{pages.map(([id,label])=><button key={id} aria-current={id===current?'page':undefined} onClick={()=>void go(pagePath(id))}>{label}</button>)}</nav></aside>
-    <section className="lf-main"><header className="lf-heading"><h2>{pages.find(([id])=>id===current)?.[1]}</h2>{row&&<div className="short-work-tools" aria-label={t("currentWork")}><span title={row.work.description||row.work.title}>{row.work.title}</span><button className="lf-action" onClick={()=>void rename(row.project,row.work)}>{t("changeWorkName")}</button><button className="lf-action" onClick={()=>void describe(row.project,row.work)}>{t("editWorkDescription")}</button></div>}<div className="lf-mobile-controls"><button onClick={()=>setMenu(!menu)}>{t("shortNavigation")}</button></div></header><div className="lf-body"><div className="lf-content">
+    <section className="lf-main">
+      {androidBuild && current === 'library' && <AndroidShelfBar product="short" title={t("myShortStories")} go={go}
+        sections={pages.map(([id, label]) => <button key={id} aria-current={id === current ? 'page' : undefined}
+          onClick={() => void go(pagePath(id))}>{label}</button>)} />}
+      {androidBuild && row && current !== 'library' && <AndroidNovelChrome
+        title={row.work.title} current={pages.find(([id]) => id === current)?.[1] ?? ''}
+        homeLabel={navigationText('nav.returnHome')} onHome={() => void go('/')}
+        shelfLabel={pages[0][1]} onShelf={() => void go('/short/library')}
+        onWrite={current === 'editor' ? undefined : () => void go(pagePath('editor'))}
+        trail={pages.filter(([id]) => stages[id] && id !== 'editor').map(([id, label]) =>
+          <button key={id} type="button" aria-current={id === current ? 'page' : undefined}
+            onClick={() => void go(pagePath(id))}>{label}</button>)}
+        steps={pages.filter(([id]) => stages[id] && id !== 'versions').map(([id,label]) =>
+          <button key={id} aria-current={id === current ? 'page' : undefined} onClick={() => void go(pagePath(id))}>{label}</button>)}
+        management={<>
+          <button onClick={() => void rename(row.project, row.work)}>{t('changeWorkName')}</button>
+          <button onClick={() => void describe(row.project, row.work)}>{t('editWorkDescription')}</button>
+          {pages.filter(([id]) => id !== 'library' && (!stages[id] || id === 'versions')).map(([id,label]) =>
+            <button key={id} aria-current={id === current ? 'page' : undefined} onClick={() => void go(pagePath(id))}>{label}</button>)}
+        </>} />}
+      <header className="lf-heading"><h2>{pages.find(([id])=>id===current)?.[1]}</h2>{row&&<div className="short-work-tools" aria-label={t("currentWork")}><span title={row.work.description||row.work.title}>{row.work.title}</span><button className="lf-action" onClick={()=>void rename(row.project,row.work)}>{t("changeWorkName")}</button><button className="lf-action" onClick={()=>void describe(row.project,row.work)}>{t("editWorkDescription")}</button></div>}<div className="lf-mobile-controls"><button onClick={()=>setMenu(!menu)}>{t("shortNavigation")}</button></div></header><div className="lf-body"><div className="lf-content">
       {errorText&&<p className="short-error" role="alert">{errorText}</p>}
-      {choosing&&<section className="lf-paper" aria-label={t("chooseOrCreate")}><h3>{t("needsWork")}</h3>{rows.length>0&&<div className="short-choose"><select aria-label={t("chooseWork")} value={selected} onChange={event=>setSelected(event.target.value)}><option value="">{t("selectWork")}</option>{rows.map(item=><option key={item.project.id} value={item.project.id}>{item.work.title}</option>)}</select><button className="lf-action" disabled={!rows.some(item=>String(item.project.id)===selected)} onClick={()=>void go(pagePath(current==='library'?'intent':current,Number(selected)))}>{t("useWork")}</button></div>}<form onSubmit={event=>{event.preventDefault();void create()}}><div className="short-fields"><label>{t("workName")}<input aria-label={t("newWorkName")} value={title} onChange={event=>setTitle(event.target.value)} maxLength={200}/></label><label>{t("pageTargetLength")}<input aria-label={t("newTargetLength")} type="number" value={target} onChange={event=>setTarget(Number(event.target.value))}/></label><label>{t("pageChapterCount")}<input aria-label={t("newChapterCount")} type="number" value={count} onChange={event=>setCount(Number(event.target.value))}/></label></div><button className="lf-action lf-action-primary" disabled={busy||!title.trim()}>{busy?t("creating"):t("createAndOpen")}</button><button type="button" className="lf-action" onClick={()=>setChoosing(false)}>{t("keepBrowsing")}</button></form></section>}
-      {(loading||(current!=='library'&&row&&readyWorkId!==row.work.id))?<p role="status">{t("loadingWorks")}</p>:current==='library'?<><section className="lf-paper"><div className="short-between"><h3>{t("myShortStories")}</h3><button className="lf-action lf-action-primary" onClick={()=>setChoosing(true)}>{t("newShortStory")}</button></div><input aria-label={t("searchShortStories")} placeholder={t("searchTitleDescription")} value={search} onChange={event=>setSearch(event.target.value)}/></section><div className="lf-library-grid">{rows.filter(item=>`${item.work.title} ${item.work.description}`.includes(search)).map(item=><article className="lf-paper" key={item.work.id}><h3>{item.work.title}</h3><p>{item.work.description||t("descriptionMissing")}</p><p>{item.work.currentWordCount} {t("charactersSeparator")}{item.work.status==='completed'?t("completed"):t("writing")}</p><button className="lf-action lf-action-primary" onClick={()=>void go(pagePath('intent',item.project.id!))}>{t("continueWriting")}</button><div className="short-row-actions"><button onClick={()=>void rename(item.project,item.work)}>{t("rename")}</button><button onClick={()=>void go(pagePath('versions',item.project.id!))}>{t("versionsBackup")}</button><button onClick={()=>void remove(item.project,item.work)}>{t("deleteWork")}</button></div></article>)}</div>{rows.length===0&&<section className="lf-paper"><h3>{t("beginWithIdea")}</h3><p>{t("browseBeforeCreate")}</p></section>}<ExampleLibrary kind="short"/></>:current==='settings'?<Suspense fallback={<p>{t("loadingSettings")}</p>}><div className="short-settings"><Settings project={row?.project}/></div></Suspense>:!row||!scope?<section className="lf-paper" aria-label={t("unselectedPage")}><h3>{pages.find(([id])=>id===current)?.[1]}</h3><p>{descriptions[current]}</p><p>{projectId?t("workNotFound"):t("browseWithoutWork")}</p><button className="lf-action lf-action-primary" onClick={()=>setChoosing(true)}>{t("chooseOrCreate")}</button></section>:<Suspense fallback={<p role="status">{t("openingFeature")}</p>}>
+      {choosing&&<section className="lf-paper" aria-label={t("chooseOrCreate")}><h3>{androidBuild && current === 'library' ? t("newShortStory") : t("needsWork")}</h3>{(!androidBuild || current !== 'library') && rows.length>0&&<div className="short-choose"><select aria-label={t("chooseWork")} value={selected} onChange={event=>setSelected(event.target.value)}><option value="">{t("selectWork")}</option>{rows.map(item=><option key={item.project.id} value={item.project.id}>{item.work.title}</option>)}</select><button className="lf-action" disabled={!rows.some(item=>String(item.project.id)===selected)} onClick={()=>void go(pagePath(current==='library'?'intent':current,Number(selected)))}>{t("useWork")}</button></div>}<form onSubmit={event=>{event.preventDefault();void create()}}><div className="short-fields"><label>{t("workName")}<input aria-label={t("newWorkName")} value={title} onChange={event=>setTitle(event.target.value)} maxLength={200}/></label><label>{t("pageTargetLength")}<input aria-label={t("newTargetLength")} type="number" value={target} onChange={event=>setTarget(Number(event.target.value))}/></label><label>{t("pageChapterCount")}<input aria-label={t("newChapterCount")} type="number" value={count} onChange={event=>setCount(Number(event.target.value))}/></label></div><button className="lf-action lf-action-primary" disabled={busy||!title.trim()}>{busy?t("creating"):t("createAndOpen")}</button><button type="button" className="lf-action" onClick={()=>setChoosing(false)}>{t("keepBrowsing")}</button></form></section>}
+      {(loading||(current!=='library'&&row&&readyWorkId!==row.work.id))?<p role="status">{t("loadingWorks")}</p>:current==='library'?<><section className="lf-paper"><div className="short-between"><h3>{t("myShortStories")}</h3><button className="lf-action lf-action-primary" onClick={() => {
+          setChoosing(true)
+          if (androidBuild) requestAnimationFrame(() => document.querySelector<HTMLElement>('.shortform-app .lf-content')?.scrollTo(0, 0))
+        }}>{t("newShortStory")}</button></div><input aria-label={t("searchShortStories")} placeholder={t("searchTitleDescription")} value={search} onChange={event=>setSearch(event.target.value)}/></section><div className="lf-library-grid">{rows.filter(item=>`${item.work.title} ${item.work.description}`.includes(search)).map(item=><article className="lf-paper" key={item.work.id}><h3>{item.work.title}</h3><p>{item.work.description||t("descriptionMissing")}</p><p>{androidBuild ? <AndroidSavedCount work={item.work}/> : item.work.currentWordCount} {t("charactersSeparator")}{item.work.status==='completed'?t("completed"):t("writing")}</p><button className="lf-action lf-action-primary" onClick={()=>void go(resumePath(item.work, pagePath('intent',item.project.id!)))}>{t("continueWriting")}</button>{androidBuild ? <details className="an-more">
+        <summary><SfProjectMessage id="/source_7afd030678a407d5dde37278" params={{p0: (<MoreHorizontal size={17} aria-hidden="true"/>)}} /></summary>
+        <div className="short-row-actions" onClick={e => { if (e.target instanceof Element && e.target.closest('button')) e.currentTarget.closest('details')!.open = false }}>
+          <button onClick={()=>void rename(item.project,item.work)}>{t("rename")}</button>
+          <button onClick={()=>void go(pagePath('versions',item.project.id!))}>{t("versionsBackup")}</button>
+          <button onClick={()=>void remove(item.project,item.work)}>{t("deleteWork")}</button>
+        </div>
+      </details> : <div className="short-row-actions"><button onClick={()=>void rename(item.project,item.work)}>{t("rename")}</button><button onClick={()=>void go(pagePath('versions',item.project.id!))}>{t("versionsBackup")}</button><button onClick={()=>void remove(item.project,item.work)}>{t("deleteWork")}</button></div>}</article>)}</div>{rows.length===0&&<section className="lf-paper"><h3>{t("beginWithIdea")}</h3><p>{t("browseBeforeCreate")}</p></section>}<ExampleLibrary kind="short"/></>:current==='settings'?<Suspense fallback={<p>{t("loadingSettings")}</p>}><div className="short-settings"><Settings project={row?.project}/></div></Suspense>:!row||!scope?<section className="lf-paper" aria-label={t("unselectedPage")}><h3>{pages.find(([id])=>id===current)?.[1]}</h3><p>{descriptions[current]}</p><p>{projectId?t("workNotFound"):t("browseWithoutWork")}</p><button className="lf-action lf-action-primary" onClick={()=>setChoosing(true)}>{t("chooseOrCreate")}</button></section>:<Suspense fallback={<p role="status">{t("openingFeature")}</p>}>
 
         {stages[current]&&<Studio key={`${scope.workId}:${metadataRevision}:${initialOutlineNodeId??''}`} project={row.project} scope={scope} activeStage={stages[current]} onStageChange={onStageChange} initialOutlineNodeId={initialOutlineNodeId} structured/>}
-        {current==='versions'&&<details className="lf-paper"><summary>{t("fullBackupRestore")}</summary><DataManagement project={row.project} onImported={async id=>{const imported=await db.projects.get(id);const work=imported?.activeWorkId?await db.works.get(imported.activeWorkId):null;navigate(work&&effectiveWorkKind(work)==='novel'&&effectiveNovelProfile(work)==='short'?`/short/intent?project=${id}`:`/workspace/${id}`)}} onOpenStorageSettings={()=>void go(pagePath('settings'))}/></details>}
+        {current==='versions'&&<details className="lf-paper"><summary>{t("fullBackupRestore")}</summary><DataManagement androidNovel={androidBuild} project={row.project} onImported={async id=>{const imported=await db.projects.get(id);const work=imported?.activeWorkId?await db.works.get(imported.activeWorkId):null;navigate(work&&effectiveWorkKind(work)==='novel'&&effectiveNovelProfile(work)==='short'?`/short/intent?project=${id}`:`/workspace/${id}`)}} onOpenStorageSettings={()=>void go(pagePath('settings'))}/></details>}
         {(current==='derive'||current==='community')&&<>{current==='derive'&&<section className="lf-paper"><h3>{t("expandToNovel")}</h3><p>{t("expandHelp")}</p><button className="lf-action lf-action-primary" disabled={busy} onClick={()=>void expand()}>{t("expandToNovel")}</button></section>}<Worlds project={row.project} community={current==='community'} onOpen={id=>navigate(`/workspace/${id}`)}/></>}
       </Suspense>}
     </div></div></section>

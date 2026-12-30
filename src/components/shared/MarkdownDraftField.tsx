@@ -8,7 +8,7 @@ import MarkdownReadView from './MarkdownReadView'
 
 /** Presentation around an existing editor. Original handlers own every change;
  * only their committed flush can end editing. */
-export default function MarkdownDraftField({ value, disabled, onCommit, children, label, labelKey, sourceScope, editRequest, onEditorReady }: {
+export default function MarkdownDraftField({ emptyEditLabel, value, disabled, onCommit, children, label, labelKey, sourceScope, editRequest, onEditorReady }: {
   value: string
   disabled: boolean
   onCommit: () => Promise<void>
@@ -17,6 +17,7 @@ export default function MarkdownDraftField({ value, disabled, onCommit, children
   labelKey?: MarkdownLabelKey
   sourceScope?: WorkspaceScope | null
   editRequest?: number
+  emptyEditLabel?: string
   onEditorReady?: (editor: HTMLTextAreaElement) => void
 }) {
   const { lang, t: core } = useTranslation()
@@ -72,6 +73,9 @@ export default function MarkdownDraftField({ value, disabled, onCommit, children
     if (editor) { editor.focus({ preventScroll: true }); editorReady.current?.(editor) }
   }, [editing])
   const finish = () => { void commit().catch(() => undefined) }
+  if (!editing && emptyEditLabel && !value && !disabled) {
+    return <button type="button" className="an-empty-field" onClick={begin}>{emptyEditLabel}</button>
+  }
   if (!editing) return <MarkdownReadView value={value} label={label} sourceScope={sourceScope} readOnly={disabled}
     onRequestEdit={begin} readEditor={() => editorRoot.current?.querySelector('textarea') ?? null} />
   return <div ref={editorRoot} className="min-w-0" onInputCapture={() => { revision.current++ }}

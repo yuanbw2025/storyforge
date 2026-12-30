@@ -1,3 +1,8 @@
+import { getLongformNavigation } from '../../i18n/longform-navigation'
+import { useNovelLabels } from './AndroidNovelChrome'
+import { lastPlace, rememberChapter, writingOwner } from '../../lib/workspace/android-writing-place'
+import { androidBuild, AndroidManuscript } from './AndroidManuscript'
+import type { ReactNode } from 'react'
 import { shortNovelDefaultTitleV1 } from '../../lib/short-novel/defaults'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { shortNovelCardForLocaleV1 } from '../../i18n/short-novel'
@@ -29,6 +34,10 @@ import { useToast } from '../shared/Toast'
 import { INITIAL_RECORD_TARGET_CLASS, initialRecordTargetAttributes, useInitialRecordTarget } from '../shared/initial-record-target'
 
 interface Props {
+  onStartOutline?: () => void
+  androidAssist?: ReactNode
+  androidShortTask?: ReactNode
+  onAndroidSelect?: (nodeId: number) => void
   project: Project
   /** 外部指定要打开的 outlineNodeId（从大纲跳转过来） */
   initialNodeId?: number | null
@@ -51,15 +60,21 @@ const STATUS_DOT: Record<ChapterStatus, string> = {
   final:    'bg-success',
 }
 
-export default function ChaptersListPanel({ project, initialNodeId, onOpenDetailedOutline }: Props) {
+export default function ChaptersListPanel({ project, initialNodeId, onOpenDetailedOutline, onStartOutline, androidAssist, androidShortTask, onAndroidSelect }: Props) {
   const activeWork = useActiveWork(project)
   useTranslation()
 
-  const { nodes, loadAll: loadOutline } = useOutlineStore()
+  const { nodes, loadedScope, loadAll: loadOutline } = useOutlineStore()
   const { chapters, loadAll: loadChapters } = useChapterStore()
   const activeGroupId = useWorldGroupStore(state => state.activeGroupId)
   const loadCharacters = useCharacterStore(state => state.loadAll)
+  const mobile = androidBuild && (androidAssist != null || !!onAndroidSelect)
+  const owner = mobile && activeWork?.id === project.activeWorkId ? writingOwner(activeWork) : ''
+  const ready = !mobile || (activeWork?.id === project.activeWorkId && activeWork?.projectId === project.id
+    && loadedScope?.projectId === project.id && loadedScope?.workId === project.activeWorkId)
   const [selectedNodeId, setSelectedNodeId] = useState<number | null>(initialNodeId ?? null)
+  const labels = useNovelLabels()
+  const [query, setQuery] = useState('')
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set())
   const [showFindReplace, setShowFindReplace] = useState(false)
   const selectionRevision = useRef(0)
@@ -74,7 +89,11 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
     const sourceProjectId = project.id
     try {
       await flushPendingEditsV1()
-      if (revision === selectionRevision.current && currentProjectId.current === sourceProjectId) setSelectedNodeId(nodeId)
+      if (revision === selectionRevision.current && currentProjectId.current === sourceProjectId) {
+        setQuery('')
+        setSelectedNodeId(nodeId)
+        if (mobile) onAndroidSelect?.(nodeId)
+      }
     } catch (error) {
       toast.error(editorToastNoticeV1(editorNoticeV1('ChaptersListPanel_370f39d5', { p0: error instanceof Error ? editorFailureNoticeV1(error) : editorNoticeV1('ChaptersListPanel_54b064da') }), getLang))
     }
@@ -123,14 +142,21 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
 
   // 自动选中第一个章节
   useEffect(() => {
-    if (selectedNodeId != null) return
+    if (!ready || selectedNodeId != null) return
+    const recent = lastPlace(owner)
+    if (recent.node && chapterGroups.length) {
+      if (chapterGroups.some(g => g.chapters.some(c => c.id === recent.node && c.createdAt === recent.nodeCreated))) {
+        setSelectedNodeId(recent.node)
+      }
+      return
+    }
     for (const grp of chapterGroups) {
       if (grp.chapters.length > 0) {
         setSelectedNodeId(grp.chapters[0].id!)
         return
       }
     }
-  }, [chapterGroups, selectedNodeId])
+  }, [chapterGroups, selectedNodeId, owner, mobile, ready])
 
   const toggleGroup = (groupKey: string) => {
     setExpandedGroups(prev => {
@@ -143,27 +169,38 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
 
   // 选中章节的信息
   const selectedNode = nodes.find(n => n.id === selectedNodeId)
+  useEffect(() => {
+    if (ready && owner && selectedNode?.id) rememberChapter(owner, selectedNode.id, selectedNode.createdAt)
+  }, [owner, ready, selectedNode?.id, selectedNode?.createdAt])
   useInitialRecordTarget(initialNodeId, selectedNode?.id === initialNodeId)
   const totalChapters = chapterGroups.reduce((sum, g) => sum + g.chapters.length, 0)
   const totalWords = chapters.reduce((sum, c) => sum + (c.wordCount || 0), 0)
 
   // ── 侧栏 ──
 
+  const search = mobile && totalChapters >= 5 ? query.trim().toLowerCase() : ''
+  const visibleGroups = !search ? chapterGroups : chapterGroups.filter(group =>
+    group.volume?.title.toLowerCase().includes(search) || group.chapters.some(ch =>
+      ch.title.toLowerCase().includes(search) || String(chapterOrdinals.get(ch.id)) === search))
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* 统计 */}
       <div className="px-3 py-2 text-[10px] text-text-muted border-b border-border">
-        {editorUiTextV1(getLang(), 'editorChapterCount', { count: totalChapters })}{' · '}{editorUiTextV1(getLang(), 'editorCharacterCount', { count: totalWords })}<p className="mt-1">{editorUiTextV1(getLang(), 'ChaptersListPanel_5875fae7')}</p>
+        {editorUiTextV1(getLang(), 'editorChapterCount', { count: totalChapters })}{' · '}{editorUiTextV1(getLang(), 'editorCharacterCount', { count: totalWords })}
+        {!onAndroidSelect && <p className="mt-1">{editorUiTextV1(getLang(), 'ChaptersListPanel_5875fae7')}</p>}
       </div>
 
+      {mobile && totalChapters >= 5 && <input type="search" className="an-search"
+        aria-label={labels.find} placeholder={labels.find} value={query} onChange={e => setQuery(e.currentTarget.value)} />}
       {/* 按卷或未分卷区段展示章节 */}
       <div className="flex-1 overflow-y-auto">
         {chapterGroups.length === 0 ? (
           <div className="text-center py-8 text-text-muted text-xs px-3">
             {editorUiTextV1(getLang(), 'ChaptersListPanel_9ad10dea')}</div>
         ) : (
-          chapterGroups.map(grp => {
-            const groupExpanded = expandedGroups.has(grp.key)
+          visibleGroups.length === 0 ? <p className="p-4 text-sm" role="status">{labels.empty}</p> :
+          visibleGroups.map(grp => {
+            const groupExpanded = !!search || expandedGroups.has(grp.key)
             const groupHasContent = grp.chapters.some(chapter => {
               const record = chapter.id == null ? undefined : chapterByOutline.get(chapter.id)
               return Boolean(chapter.summary.trim()) || Boolean(record && chapterContentWordCount(record) > 0)
@@ -175,6 +212,7 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
               <div key={grp.key}>
                 {/* 卷标题 */}
                 <button
+                  aria-expanded={mobile ? groupExpanded : undefined} disabled={!!search}
                   onClick={() => toggleGroup(grp.key)}
                   className="w-full flex items-center gap-1.5 px-2 py-1.5 text-left text-xs font-medium text-text-secondary hover:bg-bg-hover border-b border-border/50"
                 >
@@ -185,6 +223,8 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
 
                 {/* 章节列表 */}
                 {groupExpanded && grp.chapters.map((ch, idx) => {
+                  if (search && !groupTitle.toLowerCase().includes(search) && !ch.title.toLowerCase().includes(search)
+                    && String(chapterOrdinals.get(ch.id)) !== search) return null
                   const active = selectedNodeId === ch.id
                   const chRec = ch.id != null ? chapterByOutline.get(ch.id) : undefined
                   const status = chRec?.status || 'outline'
@@ -192,13 +232,14 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
                   return (
                     <button
                       key={ch.id}
+                      aria-current={mobile && active ? 'page' : undefined}
                       {...initialRecordTargetAttributes(ch.id === initialNodeId, ch.id)}
                       onClick={() => void selectNode(ch.id!)}
                       className={`w-full flex items-center gap-2 px-3 py-1.5 text-left transition-all ${
                         active
                           ? 'bg-accent/10 border-l-2 border-accent'
                           : 'hover:bg-bg-hover border-l-2 border-transparent'
-                      } ${ch.id === initialNodeId ? INITIAL_RECORD_TARGET_CLASS : ''}`}
+                      } ${!mobile && ch.id === initialNodeId ? INITIAL_RECORD_TARGET_CLASS : ''}`}
                     >
                       <span className="text-[10px] text-text-muted w-4 shrink-0 text-right">{idx + 1}</span>
                       <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_DOT[status]}`}
@@ -229,6 +270,76 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
 
   // ── 右侧编辑区 ──
 
+  const chapterTools = selectedNode && (
+    <>
+      <div className="px-4 pt-4">
+        <div className="mb-2 flex justify-end">
+          <button
+            onClick={() => setShowFindReplace(value => !value)}
+            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors ${
+              showFindReplace
+                ? 'border-accent bg-accent/10 text-accent'
+                : 'border-border bg-bg-elevated text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            <Search className="h-3.5 w-3.5" />
+            {editorUiTextV1(getLang(), 'ChaptersListPanel_d688f871')}</button>
+        </div>
+        {showFindReplace && (
+          <FindReplacePanel
+            key={`${project.id}:${project.activeWorkId}:${project.activeWorldId}:${activeGroupId}`}
+            projectId={project.id!}
+            worldGroupId={project.enableMultiWorld ? activeGroupId : null}
+            chapters={chapters}
+            outlineNodes={nodes}
+            selectedOutlineNodeId={selectedNodeId}
+            onSelectOutlineNode={mobile ? id => void selectNode(id) : setSelectedNodeId}
+            onClose={() => setShowFindReplace(false)}
+          />
+        )}
+      </div>
+      {/* 场景细纲（可折叠） */}
+      <div className="px-4 pt-2 pb-2">
+        {onOpenDetailedOutline && <button type="button" className="mb-2 text-xs text-accent" onClick={() => onOpenDetailedOutline(selectedNode.id!)}>{editorUiTextV1(getLang(), 'ChaptersListPanel_cb97f531')}</button>}
+        <ScenePanel
+          key={`${project.id}:${project.activeWorkId}:${selectedNode.id}`}
+          project={project}
+          outlineNodeId={selectedNode.id!}
+          chapterTitle={selectedNode.title}
+          chapterSummary={activeWork?.novelProfile === 'short' ? shortNovelCardForLocaleV1(getLang(), selectedNode.summary) : selectedNode.summary}
+        />
+      </div>
+    </>
+  )
+
+  if (!ready) return null
+  if (mobile && !totalChapters && onStartOutline) {
+    return <div className="an-missing an-empty-chapters">
+      <p>{editorUiTextV1(getLang(), 'ChaptersListPanel_9e0bbfaf')}</p>
+      <button type="button" onClick={onStartOutline}>
+        {getLongformNavigation().steps.find(step => step.modules[0][0] === 'outline')?.label}
+      </button>
+    </div>
+  }
+  if (mobile && !selectedNode && totalChapters > 0 && (initialNodeId != null || lastPlace(owner).node)) {
+    return <div className="an-missing">
+      <p role="status">{editorUiTextV1(getLang(), 'androidNovelMissingChapter')}</p>
+      <div className="an-directory">{sidebarContent}</div>
+    </div>
+  }
+  if (mobile && selectedNode?.id != null) {
+    const record = chapterByOutline.get(selectedNode.id)
+    const title = activeWork?.novelProfile === 'short'
+      ? shortNovelDefaultTitleV1(getLang(), activeWork, selectedNode, chapterOrdinals.get(selectedNode.id) ?? 1, Boolean(record && chapterContentWordCount(record)))
+      : selectedNode.title
+    return (
+      <AndroidManuscript scope={owner ? `${owner}.${selectedNode.id}.${selectedNode.createdAt}` : ''} title={title} workTitle={activeWork?.title}
+        directory={sidebarContent} tools={chapterTools} assist={androidAssist} shortTask={androidShortTask}>
+        <ChapterEditor onOpenDetailedOutline={onOpenDetailedOutline} key={selectedNode.id} project={project} outlineNodeId={selectedNode.id} />
+      </AndroidManuscript>
+    )
+  }
+
   return (
     <PanelLayout
       project={project}
@@ -243,43 +354,7 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
     >
       {selectedNode ? (
         <div className="h-full flex flex-col">
-          <div className="px-4 pt-4">
-            <div className="mb-2 flex justify-end">
-              <button
-                onClick={() => setShowFindReplace(value => !value)}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors ${
-                  showFindReplace
-                    ? 'border-accent bg-accent/10 text-accent'
-                    : 'border-border bg-bg-elevated text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                <Search className="h-3.5 w-3.5" />
-                {editorUiTextV1(getLang(), 'ChaptersListPanel_d688f871')}</button>
-            </div>
-            {showFindReplace && (
-              <FindReplacePanel
-                key={`${project.id}:${project.activeWorkId}:${project.activeWorldId}:${activeGroupId}`}
-                projectId={project.id!}
-                worldGroupId={project.enableMultiWorld ? activeGroupId : null}
-                chapters={chapters}
-                outlineNodes={nodes}
-                selectedOutlineNodeId={selectedNodeId}
-                onSelectOutlineNode={setSelectedNodeId}
-                onClose={() => setShowFindReplace(false)}
-              />
-            )}
-          </div>
-          {/* 场景细纲（可折叠） */}
-          <div className="px-4 pt-2 pb-2">
-            {onOpenDetailedOutline && <button type="button" className="mb-2 text-xs text-accent" onClick={() => onOpenDetailedOutline(selectedNode.id!)}>{editorUiTextV1(getLang(), 'ChaptersListPanel_cb97f531')}</button>}
-            <ScenePanel
-              key={`${project.id}:${project.activeWorkId}:${selectedNode.id}`}
-              project={project}
-              outlineNodeId={selectedNode.id!}
-              chapterTitle={selectedNode.title}
-              chapterSummary={activeWork?.novelProfile === 'short' ? shortNovelCardForLocaleV1(getLang(), selectedNode.summary) : selectedNode.summary}
-            />
-          </div>
+          {chapterTools}
 
           {/* 正文编辑器 — key 按章节隔离：切章强制重挂载，AI 生成态/草稿不跨章串台（bug G5） */}
           <div className="flex-1 min-h-0">

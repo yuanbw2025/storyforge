@@ -177,10 +177,13 @@ export function useMasterCopilot(input: {
   project: Project
   worldGroupId: number | null
   historyAuthoring?: boolean
+  discussionOnly?: boolean
+  unsent?: { current: { scope: string; text: string } | null }
 }) {
-  const { project, worldGroupId } = input
+  const { project, worldGroupId, unsent, discussionOnly } = input
   const [conversationId, setConversationId] = useState<number | null>(null)
   const [events, setEvents] = useState<AgentEvent[]>([])
+  const requestOwner = useRef<string | null>(null)
   const [authorRequest, setAuthorRequest] = useState('')
   const [activeTaskLengthPlan, setActiveTaskLengthPlan] = useState<TaskLengthPlanV1 | null>(null)
   const [activeLengthProgress, setActiveLengthProgress] = useState<{rounds:number;words:number;status:string}|null>(null)
@@ -273,6 +276,7 @@ export function useMasterCopilot(input: {
     localCandidateDrafts.current.clear()
     candidateSaveStates.current.clear()
     reloadSequence.current++
+    requestOwner.current = null
     setConversationId(null)
     setEvents([])
     setAuthorRequest('')
@@ -293,7 +297,16 @@ export function useMasterCopilot(input: {
         scope: workspaceScope,
       })
       if (!active) return
+      requestOwner.current = `${scopeKey}:${conversation.id}`
       setConversationId(conversation.id!)
+      if (unsent?.current?.scope === `${scopeKey}:${conversation.id}`) setAuthorRequest(unsent.current.text)
+      // Short fiction shares the registered conversation, without entering
+      // planning, run recovery or adoption for a long-form work.
+      if (discussionOnly) {
+        const rows = await readAgentEvents(conversation.id!, workspaceScope)
+        if (active) { setEvents(rows); setLoading(false) }
+        return
+      }
       if (workspaceScope) {
         const recovered = await recoverPendingMasterAgentAdoptionsV1(workspaceScope)
         for (const runId of recovered.recoveredRunIds) {
@@ -336,7 +349,17 @@ export function useMasterCopilot(input: {
       abortRef.current?.abort()
       abortRef.current = null
     }
-  }, [overlayLocalCandidateDrafts, project.id, scopeKey, workspaceScope, worldGroupId])
+  }, [overlayLocalCandidateDrafts, project.id, scopeKey, workspaceScope, worldGroupId, unsent, discussionOnly])
+
+  // Retain an unsent instruction only for this mounted novel workspace and
+  // conversation. Never read the previous conversation during a scope change.
+  useEffect(() => {
+    if (!unsent || loading || conversationId == null) return
+    const scope = `${scopeKey}:${conversationId}`
+    if (scope !== requestOwner.current) return
+    if (authorRequest) unsent.current = { scope, text: authorRequest }
+    else if (unsent.current?.scope === scope) unsent.current = null
+  }, [authorRequest, conversationId, loading, unsent, scopeKey])
 
   const candidateDraftPrefix = conversationId == null
     ? null
@@ -416,6 +439,8 @@ export function useMasterCopilot(input: {
     const instructionLocale = options?.instructionLocale === undefined ? getLang() : options.instructionLocale
     const request = (requestOverride ?? authorRequest).trim()
     if (!request || busy || conversationId == null) return
+    if (discussionOnly && (!options?.planningOnly || !options.freeDiscussion || options.discussionSource !== 'none'
+      || options.pinnedTask || options.confirmedPlan)) return
     if (pendingCandidates.length && !options?.planningOnly) return
     const scopeOwner = claimMasterCopilotScope(scopeKey)
     if (!scopeOwner) return
@@ -433,7 +458,10 @@ export function useMasterCopilot(input: {
     setActiveTaskLengthPlan(null)
     setActiveLengthProgress(null)
     setError(null)
-    if (requestOverride === undefined) setAuthorRequest('')
+    if (requestOverride === undefined) {
+      setAuthorRequest('')
+      if (unsent?.current?.scope === `${scopeKey}:${conversationId}`) unsent.current = null
+    }
     try {
       await flushPendingEditsV1()
       if (candidateDraftPrefix) await flushCandidateDraftsV1(candidateDraftPrefix)
@@ -539,6 +567,8 @@ export function useMasterCopilot(input: {
     }
   }, [
     candidateDraftPrefix,
+    unsent,
+    discussionOnly,
     authorRequest,
     busy,
     conversationId,

@@ -36405,7 +36405,7 @@
     },
     {
       "path": "src/components/settings/prompt/PromptTemplateEditor.tsx",
-      "sha256": "80cc67037e143c93046174416a5810e6138b1d2f586b7401fc309490a2f314ec"
+      "sha256": "dc5ce57d138808c250a21e79480ec1f692de4a45251b486d9190f4e5c5ca37e1"
     },
     {
       "path": "src/lib/agent/run/worldview-field-v2-durable.ts",
@@ -36441,7 +36441,7 @@
     },
     {
       "path": "src/components/settings/prompt/PromptManagerPanel.tsx",
-      "sha256": "8240e9f33efa0fd6dbb4d5b6e032cbb3fc6befc559728bba3643fae0cb61d05a"
+      "sha256": "83728b96e625e9b11371ee55093f742bd81153962d2e5c861c8e18e4fd031b2c"
     },
     {
       "path": "scripts/i18n/project-crafted-prompt-origins.mjs",
@@ -36489,8 +36489,8 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "36a20e9d4b0da89e6526d63814682fa8e111a5bbc3ad730a6bd7174f52c2433c"
+      "sha256": "9f9650b1a4406eb0153e7ef0200257c154ee740731a97e63aef92d487c28999b"
     }
   ],
-  "generatorHash": "c33e7b61286b2f5815959697c26ad69fd03942c66b072e2b59451bfe3b74fd92"
+  "generatorHash": "b11772f4d2e29ff91fd329b7132b4e9c95a88fa905195f19746d1e39dc4bc16f"
 }

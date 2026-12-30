@@ -1,3 +1,6 @@
+import { isFSASupported } from '../lib/storage/folder-backup'
+import { useNovelLabels } from '../components/editor/AndroidNovelChrome'
+import { resumePath } from '../lib/workspace/android-writing-place'
 import { ProjectCopyText as SfFeedbackText } from "../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback, projectUiMessageParameter as sfFeedbackParameter } from "../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage5 } from "../i18n/project-copy-react"
@@ -36,6 +39,7 @@ import '../components/longform/longform-library.css'
 
 export default function LongformLibraryPage() {
   const { lang } = useTranslation()
+  const labels = useNovelLabels()
   const sfProjectCopy3 = useSfProjectCopy3()
 
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -152,7 +156,7 @@ export default function LongformLibraryPage() {
     {section !== 'library' && choosing && <section ref={chooserRef} className="lf-paper" aria-label={sfProjectCopy.text("/source_4b468c92efa4080f5ebc1148")}>
       <h3><SfProjectMessage id="/source_7129f8f7c888a902b63fd499" /></h3><p role="status"><SfProjectMessage id="/source_0b8b426300b54c4ec3ca393f" /></p>
       {rows.length > 0 && <div className="flex flex-wrap gap-3 mb-4"><select aria-label={sfProjectCopy.text("/source_fa9d89d84d8e3e3a5757bb13")} value={selectedProjectId} onChange={event => setSelectedProjectId(event.target.value)}><option value=""><SfProjectMessage3 id="/source_1d528a195b4dfcc3e43adbf9" /></option>{rows.map(row => <option key={row.work.id} value={row.work.id}>{row.work.title}</option>)}</select><button className="lf-action lf-action-primary" disabled={!selectedProjectId || !rows.some(row => String(row.work.id) === selectedProjectId)} onClick={() => { const row = rows.find(item => String(item.work.id) === selectedProjectId); if (row) void open(row.project, row.work) }}><SfProjectMessage id="/source_644037f3db73dbbe158333ce" /></button></div>}
-      <form onSubmit={event => { event.preventDefault(); void create() }} className="flex flex-wrap gap-3"><ProjectStorageFolderField value={projectFolder} onChange={setProjectFolder} disabled={busy}/><input aria-label={sfProjectCopy.text("/source_16d066e68d926b44e9cbf755")} value={title} onChange={event => setTitle(event.target.value)} placeholder={sfProjectCopy.text("/source_16d066e68d926b44e9cbf755")} maxLength={200}/><button className="lf-action lf-action-primary" disabled={busy || loading || !title.trim()}>{busy ? <SfProjectMessage3 id="/source_5e5ebdbbff2a1c619cde3730" /> : <SfProjectMessage3 id="/source_83ef3d49f8ed407c38b6f19a" />}</button><button className="lf-action" type="button" onClick={() => setChoosing(false)}><SfProjectMessage4 id="/source_3438e7ab3b8eb54da51baffe" /></button></form>
+      <form onSubmit={event => { event.preventDefault(); void create() }} className="flex flex-wrap gap-3">{import.meta.env.MODE === 'android' && !isFSASupported() ? <p className="an-storage">{labels.local}</p> : <ProjectStorageFolderField value={projectFolder} onChange={setProjectFolder} disabled={busy}/>}<input aria-label={sfProjectCopy.text("/source_16d066e68d926b44e9cbf755")} value={title} onChange={event => setTitle(event.target.value)} placeholder={sfProjectCopy.text("/source_16d066e68d926b44e9cbf755")} maxLength={200}/><button className="lf-action lf-action-primary" disabled={busy || loading || !title.trim()}>{busy ? <SfProjectMessage3 id="/source_5e5ebdbbff2a1c619cde3730" /> : <SfProjectMessage3 id="/source_83ef3d49f8ed407c38b6f19a" />}</button><button className="lf-action" type="button" onClick={() => setChoosing(false)}><SfProjectMessage4 id="/source_3438e7ab3b8eb54da51baffe" /></button></form>
       {error && <p role="alert">{error}</p>}
     </section>}
     {section !== 'library' ? <LongformBrowsePage section={section} mode={mode} module={module} onModule={next => browse(section, next, mode)} onRequireWork={requireWork}/> : <div className="lf-library">
@@ -165,7 +169,7 @@ export default function LongformLibraryPage() {
       {creating && <form className="lf-library-create" onSubmit={event => { event.preventDefault(); void create() }}>
         <h3><SfProjectMessage id="/source_6c8262a05f98ce2a3aabc82f" /></h3>
         <input aria-label={sfProjectCopy.text("/source_16d066e68d926b44e9cbf755")} autoFocus value={title} onChange={event => setTitle(event.target.value)} placeholder={sfProjectCopy.text("/source_0496ac543169e3777066321a")} maxLength={200}/>
-        <ProjectStorageFolderField value={projectFolder} onChange={setProjectFolder} disabled={busy}/>
+        {import.meta.env.MODE === 'android' && !isFSASupported() ? <p className="an-storage">{labels.local}</p> : <ProjectStorageFolderField value={projectFolder} onChange={setProjectFolder} disabled={busy}/>}
         <div className="lf-library-create-actions"><button type="button" className="lf-action" disabled={busy} onClick={() => setCreating(false)}><SfProjectMessage3 id="/source_215e853d69bb5f2b982b1335" /></button><button className="lf-action lf-action-primary" disabled={busy || !title.trim()}>{busy ? <SfProjectMessage3 id="/source_5e5ebdbbff2a1c619cde3730" /> : <SfProjectMessage2 id="/source_62f7e52b190211ee00d391e9" />}</button></div>
       </form>}
       {error && <p role="alert">{error}</p>}
@@ -175,7 +179,7 @@ export default function LongformLibraryPage() {
         <div className="lf-library-book-info"><h3>{work.title}</h3><p className="lf-library-description">{work.description || <SfProjectMessage2 id="/source_e509b1d4e5bf269c673d962a" />}</p><div className="lf-library-meta"><span><SfProjectMessage5 id="/source_7dc3fb221de0ea16dbfbc59d" params={{p0: (work.currentWordCount.toLocaleString(lang))}} /></span><span><SfProjectMessage id="/source_af97034e747b7399f71a7df6" params={{p0: (<time dateTime={new Date(work.updatedAt).toJSON() ?? undefined}>{new Date(work.updatedAt).toLocaleDateString(getLang())}</time>)}} /></span></div></div>
       </WorkCoverCard>
       <div className="lf-library-card-actions">
-        <button className="lf-action lf-action-primary" onClick={() => void open(project, work, `/workspace/${project.id}?module=info`)}><SfProjectMessage id="/source_75e6dc84aabb58d9388fa187" params={{p0: (<ArrowRight size={16} aria-hidden="true"/>)}} /></button>
+        <button className="lf-action lf-action-primary" onClick={() => void open(project, work, resumePath(work, `/workspace/${project.id}?module=info`))}>{resumePath(work, '') ? <>{labels.resume}<ArrowRight size={16} aria-hidden="true"/></> : <SfProjectMessage id="/source_75e6dc84aabb58d9388fa187" params={{p0: (<ArrowRight size={16} aria-hidden="true"/>)}} />}</button>
         <details className="lf-library-more" onKeyDown={event => { if (event.key === 'Escape') { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus() } }}>
           <summary className="lf-action" aria-label={sfProjectCopy2.text("/source_c3fa4a8c4e857a5288bdf2bb", {p0: (`${(work.title)}`)})}><SfProjectMessage id="/source_7afd030678a407d5dde37278" params={{p0: (<MoreHorizontal size={17} aria-hidden="true"/>)}} /></summary>
           <div className="lf-library-menu">

@@ -12,7 +12,7 @@ import { downloadAndCommitLongformCompletionV1, readLongformCompletionV1 } from 
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useProjectStore } from '../../stores/project'
 
-export default function LongformCompletion({ project }: { project: Project }) {
+export default function LongformCompletion({ project, compact }: { project: Project; compact?: boolean }) {
   const { lang } = useTranslation()
   const [report, setReport] = useState<Awaited<ReturnType<typeof readLongformCompletionV1>> | null>(null)
   const [accepted, setAccepted] = useState(false)
@@ -36,5 +36,5 @@ export default function LongformCompletion({ project }: { project: Project }) {
     finally { setBusy(false) }
   }
   if (!report) return null
-  return <details className="lf-paper" open><summary className="cursor-pointer text-lg"><SfProjectMessage id="/source_21d73e9c1a8ddee28c2aaaba" /></summary><p><SfProjectMessage id="/source_5919b8f39558f2fc3b589003" params={{p0: (report.chapterCount), p1: (formatNumber(lang, report.words)), p2: (formatNumber(lang, report.work.targetWordCount))}} /></p>{report.problems.length ? <ul className="my-3 max-h-40 overflow-auto text-sm">{report.notices.map((notice, index) => <li key={index}>{notice.formatNative(lang)}</li>)}</ul> : <p><SfProjectMessage id="/source_7d99ff7aedc271d7cd314c40" /></p>}<label className="flex gap-2 items-start my-4"><input type="checkbox" checked={accepted} disabled={!report.ready || busy} onChange={event => setAccepted(event.target.checked)}/><span><SfProjectMessage id="/source_c54e0a5670832fe7bca3baec" /></span></label><button className="lf-action lf-action-primary" disabled={!accepted || !report.ready || busy} onClick={() => void complete()}>{busy ? <SfProjectMessage2 id="/source_315addcfa0de2c493397b273" /> : <SfProjectMessage2 id="/source_51ddf0d8d8c605e57a798c11" />}</button>{message && <p role="status">{message}</p>}</details>
+  return <details className="lf-paper" open={!compact}><summary className="cursor-pointer text-lg"><SfProjectMessage id="/source_21d73e9c1a8ddee28c2aaaba" /></summary><p><SfProjectMessage id="/source_5919b8f39558f2fc3b589003" params={{p0: (report.chapterCount), p1: (formatNumber(lang, report.words)), p2: (formatNumber(lang, report.work.targetWordCount))}} /></p>{report.problems.length ? <ul className="my-3 max-h-40 overflow-auto text-sm">{report.notices.map((notice, index) => <li key={index}>{notice.formatNative(lang)}</li>)}</ul> : <p><SfProjectMessage id="/source_7d99ff7aedc271d7cd314c40" /></p>}<label className="flex gap-2 items-start my-4"><input type="checkbox" checked={accepted} disabled={!report.ready || busy} onChange={event => setAccepted(event.target.checked)}/><span><SfProjectMessage id="/source_c54e0a5670832fe7bca3baec" /></span></label><button className="lf-action lf-action-primary" disabled={!accepted || !report.ready || busy} onClick={() => void complete()}>{busy ? <SfProjectMessage2 id="/source_315addcfa0de2c493397b273" /> : <SfProjectMessage2 id="/source_51ddf0d8d8c605e57a798c11" />}</button>{message && <p role="status">{message}</p>}</details>
 }

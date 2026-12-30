@@ -93,7 +93,7 @@ export function projectPreviewCatalog(root, inputs = {}) {
     if (!node || !ts.isStringLiteralLike(node)) throw Error('I18N_PREVIEW_CATALOG_SOURCE_UNBOUND:' + line)
     const selected = vocabulary.get(node.text)
     const key = selected ? registered.get(selected.join('\0'))?.key
-      : ['创作模式', '主要角色'].includes(node.text) ? '/source_' + sha(node.text).slice(0, 24)
+      : ['创作模式', '主要角色', '作品管理'].includes(node.text) ? '/source_' + sha(node.text).slice(0, 24)
         : occurrence.lookupKey || (occurrence.references?.length === 1 && occurrence.references[0][0] === 'domain:project-source' ? occurrence.references[0][1] : undefined)
     if (!key) throw Error('I18N_PREVIEW_CATALOG_SOURCE_UNBOUND:' + line)
     const row = master.get(key)

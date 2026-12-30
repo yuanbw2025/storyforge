@@ -1,3 +1,4 @@
+import { editorUiTextV1 } from '../../i18n/editor-ui'
 /**
  * Phase 35-a — 通用词条面板
  *
@@ -64,14 +65,23 @@ interface Props {
   /** 当前方面上方的整段全貌，作为 AI 拆分词条的默认来源。 */
   extractionSourceText?: string
   compact?: boolean
+  androidReview?: boolean
   /** Compatibility view: maintain existing legacy records without new production. */
   existingOnly?: boolean
   initialCategoryKey?: string
 }
 
+import { AndroidReview } from '../editor/AndroidReview'
+
+function ExtractionSurface({ android, title, onBack, children }: {
+  android: boolean; title: string; onBack: () => void; children: React.ReactNode
+}) {
+  return android ? <AndroidReview title={title} onBack={onBack}>{children}</AndroidReview> : <>{children}</>
+}
+
 const DOMAINS: CodexDomain[] = ['natural', 'humanity']
 
-export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, embedded, extractionSourceText = '', compact = false, existingOnly = false, initialCategoryKey }: Props) {
+export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, embedded, extractionSourceText = '', compact = false, androidReview = false, existingOnly = false, initialCategoryKey }: Props) {
   const { lang } = useTranslation()
   const t = codexUiTranslator(lang)
   const dialog = useDialog()
@@ -376,7 +386,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
         setCandidates(pending.draft?.entries ?? pending.candidate.entries)
         setAuthorEdited(new Set((pending.draft?.editPaths ?? []).map(path => Number(path.split('.')[1]))))
         setExtractText(pending.materials.source.rawText); setSupplementTags(pending.materials.root.supplementTags)
-        setSelectedCandidates(new Set(pending.intent?.review.selectedIndexes ?? pending.candidate.entries.map((_, index) => index)))
+        setSelectedCandidates(new Set(pending.intent?.review.selectedIndexes ?? (androidReview ? [] : pending.candidate.entries.map((_, index) => index))))
         setSelectionFrozen(pending.selectionFrozen); setV2Prefix(pending.snapshot.projection.lastSequence); setDraftDirty(false)
         return
       }
@@ -404,7 +414,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
       setCandidateVersion(1); setExtractRunId(pending.snapshot.run.id); setRecoverable(null); setCandidates(pending.candidate.entries)
       setExtractText((pending.candidate.plan.request.operation ?? 'extract') === 'extract' ? pending.candidate.plan.request.sourceText : pending.candidate.plan.request.authorRequest)
       setSupplementTags(pending.candidate.plan.request.supplementTags)
-      setSelectedCandidates(new Set(pending.selectedIndexes ?? pending.candidate.entries.map((_, index) => index)))
+      setSelectedCandidates(new Set(pending.selectedIndexes ?? (androidReview ? [] : pending.candidate.entries.map((_, index) => index))))
       setSelectionFrozen(pending.selectedIndexes != null)
       return
     }
@@ -418,7 +428,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
       setExtractText((recovery.request.operation ?? 'extract') === 'extract' ? recovery.request.sourceText : recovery.request.authorRequest ?? '')
       setSupplementTags(recovery.request.supplementTags)
     }
-  }, [reconciliationCategoryId, candidateOperation, extractionScope, scopeReady, scopedWorldGroupId])
+  }, [reconciliationCategoryId, candidateOperation, extractionScope, scopeReady, scopedWorldGroupId, androidReview])
   useEffect(() => {
     if (!extractOpen || !reconciliationCategoryId || !scopeReady) return
     const epoch = extractionEpoch.current
@@ -472,7 +482,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
           request: { categoryId: activeCat.id!, worldGroupId: scopedWorldGroupId ?? null, sourceText: extractText, supplementTags }, signal: controller.signal })
         if (epoch !== extractionEpoch.current) return
         setCandidateVersion(2); setExtractRunId(generated.snapshot.run.id); setRecoverable(null); setCandidates(generated.candidate.entries)
-        setSelectedCandidates(new Set(generated.candidate.entries.map((_, index) => index))); setSelectionFrozen(false)
+        setSelectedCandidates(new Set<number>(androidReview ? [] : generated.candidate.entries.map((_, index) => index))); setSelectionFrozen(false)
         setV2Prefix(generated.snapshot.projection.lastSequence); setDraftDirty(false)
         return
       }
@@ -487,7 +497,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
       setExtractRunId(generated.snapshot.run.id)
       setRecoverable(null)
       setCandidates(generated.candidate.entries)
-      setSelectedCandidates(new Set(generated.candidate.entries.map((_, index) => index)))
+      setSelectedCandidates(new Set<number>(androidReview ? [] : generated.candidate.entries.map((_, index) => index)))
       setSelectionFrozen(false)
       if (!generated.candidate.entries.length) toast.info({ render: codexPanelMessage('enrichEmpty') })
     } catch (error) {
@@ -522,7 +532,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
       setExtractRunId(resumed.snapshot.run.id)
       setRecoverable(null)
       setCandidates(resumed.candidate.entries)
-      setSelectedCandidates(new Set(resumed.candidate.entries.map((_, index) => index)))
+      setSelectedCandidates(new Set<number>(androidReview ? [] : resumed.candidate.entries.map((_, index) => index)))
       setSelectionFrozen(false)
     } catch (error) {
       if (epoch !== extractionEpoch.current) return
@@ -615,8 +625,15 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
       if (epoch !== extractionEpoch.current) return
       setCandidates(saved.draft.entries); setV2Prefix(saved.snapshot.projection.lastSequence); setDraftDirty(false)
       setAuthorEdited(new Set(saved.draft.editPaths.map(path => Number(path.split('.')[1]))))
+      return true
     } catch (error) { if (epoch === extractionEpoch.current) setExtractError({ key: 'extractDraftSaveFailed', cause: error }) }
     finally { setExtracting(false) }
+  }
+
+  const leaveReview = async () => {
+    if (extracting || composing || admitting) return
+    if (draftDirty && candidateVersion === 2 && !selectionFrozen && !await handleSaveCandidateDraft()) return
+    setExtractOpen(false)
   }
 
   const candidateFieldDisplay = (category: CodexCategory, key: string) => {
@@ -821,7 +838,8 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
         />
       )}
       {extractOpen && activeCat && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+        <ExtractionSurface android={androidReview} title={codexCategoryDisplayName(lang, activeCat)} onBack={() => void leaveReview()}>
+        <div data-an-extraction={androidReview ? (candidates.length ? 'results' : 'source') : undefined} className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
           <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-bg-surface border border-border rounded-xl p-4 space-y-3" onCompositionStartCapture={() => setComposing(true)} onCompositionEndCapture={() => setComposing(false)} onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <div>
@@ -836,6 +854,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
                 </p>
               </div>
               <button aria-label={t('extractClose')} disabled={extracting} className="disabled:opacity-40" onClick={() => {
+                if (androidReview && !admitting) { void leaveReview(); return }
                 if (admitting) {
                   extractionEpoch.current++
                   pendingAdmission.current = null
@@ -911,6 +930,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
                     {t('extractSelectionFrozen')}
                   </p>
                 )}
+                {androidReview && candidates.length > 0 && !selectionFrozen && <p className="text-sm text-text-secondary">{editorUiTextV1(lang, 'androidNovelSelectionHelp')}</p>}
                 {candidates.map((item, index) => (
                   <div key={index}><label className="flex gap-3 p-3 border border-border rounded-lg bg-bg-base">
                     <input type="checkbox" checked={selectedCandidates.has(index)} disabled={selectionFrozen} onChange={() => {
@@ -992,7 +1012,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
                   </div>
                 ))}
                 {candidateVersion === 2 && draftDirty && <p className="text-xs text-amber-400">{t('candidateUnsavedHelp')}</p>}
-                <div className="flex justify-end gap-2">
+                <div data-an-decision={androidReview || undefined} className="flex justify-end gap-2">
                   {candidateVersion === 2 && !selectionFrozen && <button onClick={() => void handleSaveCandidateDraft()} disabled={extracting || composing || !draftDirty}
                     className="rounded border border-border px-3 py-1.5 text-xs disabled:opacity-40">{t('candidateSave')}</button>}
                   {!selectionFrozen && (
@@ -1011,6 +1031,7 @@ export default function CodexPanel({ project, fixedDomain, fixedCategoryKeys, em
             )}
           </div>
         </div>
+        </ExtractionSurface>
       )}
       </div>
     </div>

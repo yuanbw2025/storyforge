@@ -1,3 +1,4 @@
+import { saveFile } from '../../../lib/platform/save-file'
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { STORY_CORE_CONTENT_METHODS, STORY_CORE_MODE_METHODS, storyCoreMethodFlags } from '../../../lib/creation/story-core-content-skill'
 import { useState, useEffect, useMemo, useRef } from 'react'
@@ -19,12 +20,13 @@ import { promptUiFailure, promptUiNotice, promptUiText, usePromptLibraryTranslat
 
 
 interface Props {
+  androidNovel?: boolean
   template: PromptTemplate | null
   onChanged: () => void
   onDeleted: () => void
 }
 
-export default function PromptTemplateEditor({ template, onChanged, onDeleted }: Props) {
+export default function PromptTemplateEditor({ androidNovel, template, onChanged, onDeleted }: Props) {
   const dialog = useDialog()
   const toast = useToast()
   const { lang, pt } = usePromptLibraryTranslation()
@@ -141,9 +143,13 @@ export default function PromptTemplateEditor({ template, onChanged, onDeleted }:
     } catch (cause) { toast.error(promptUiFailure('deleteFailed', cause)) }
   }
 
-  const handleExport = () => {
+  const handleExport = async () => {
     try {
       const blob = new Blob([encodePromptTemplateExchange([draft])], { type: 'application/json' })
+      if (androidNovel) {
+        await saveFile(blob, draft.name.replace(/[\\/:*?"<>|\s]+/g, '_') + '.json')
+        return
+      }
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
