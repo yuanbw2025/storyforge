@@ -1,0 +1,24 @@
+{
+  "schema": "storyforge.i18n.android-keyboard-operands.v1",
+  "previous": "a310cae791aab05f807dcd3e872f59d8cafe802b",
+  "file": "src/components/editor/RichEditor.tsx",
+  "previousSha256": "a8a2ae60bdc8800d799960ddb27c0422632463004f30975bd0b1cd88a5d42b29",
+  "sha256": "2009c46a2dc108fb5009c37cc25d462d988e767ee6dfbae41a02fdd55ceaaa0f",
+  "use": "The Android paragraph boundary handler only moves the editor style and entity decoration positions. Both class expressions, interpolation and consumers are identical.",
+  "matches": [
+    {
+      "line": 207,
+      "start": 9169,
+      "end": 9285,
+      "context": "editor.editorProps.attributes.class",
+      "rawSha256": "83e60cf5577ab0590bf015bb880e277648c06493f5d746e8f8baa63a6f2ffdcc"
+    },
+    {
+      "line": 345,
+      "start": 16036,
+      "end": 16083,
+      "context": "plugin.props.class",
+      "rawSha256": "303132d6a9acef3edcd95b699594d9185d31e277050cd7a7ad50a29a83e3ed3a"
+    }
+  ]
+}

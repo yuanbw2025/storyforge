@@ -11939,13 +11939,17 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
       "literalHash": "e9a9e5caa538b3b959094beec0b96e1e04dd91191d74fd7ea201c12975bf866c",
       "count": 2,
       "category": "machine-contract",
       "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
         },
@@ -11973,13 +11977,17 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
       "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
       "count": 2,
       "category": "machine-contract",
       "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
         },
@@ -12007,13 +12015,17 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
       "literalHash": "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
         },
@@ -12041,13 +12053,17 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
       "literalHash": "4e4c146acf05ecb21cd9c10532a128d89c0a5eb68881ef74fb1c6ca746c8f2ff",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
         },
@@ -12075,12 +12091,16 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
@@ -12109,12 +12129,16 @@
     },
     {
       "file": "src/pages/LongformLibraryPage.tsx",
-      "contentHash": "4c084b13f1e2272d2f42c0ba10bb19e3f21968ae52de73e82fe06db641d88504",
+      "contentHash": "23c49333c9f0d7e8fc238e5ee5f781321993bd851acf990289c02771dec526c9",
       "literalHash": "c3a8ea3c4220284ecae97f6de93dc16d0292c930033b578191f80c89465ff791",
       "count": 2,
       "category": "machine-contract",
       "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
@@ -12143,12 +12167,16 @@
     },
     {
       "file": "src/pages/ShortformPage.tsx",
-      "contentHash": "1e5f231add741a1ee80542b3524e2444c22804cd107efc85c99a74e65e8a0a28",
+      "contentHash": "71c8384ca2c5bab861ac678a5edb2e24f564e3a19ace63d5f6c608dd9253b76b",
       "literalHash": "a87118d0c7bf47a98fa03ae1a3ac5ce794682efbc6ad72107a5bdc5105ba35e8",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing router destinations, query parameter names, percent-encoded return locations, deployment assertions and relay HTTP endpoints. These are executable navigation/protocol syntax, not fixed human text. Their labels, errors, guidance and documentation prose remain translatable. No route, argument expression, author data, authorization or source file changes.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/navigation-protocol-source-review-v1.json",
           "sha256": "bf4f5e1049b7b4d21ff9953a37c9c2ec6bf08c97f6d66ffde01351d1abb6d0de"
@@ -13623,13 +13651,17 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "f2dc9a8a0073917fa70de1ade86ad922a5260542bd002d352596c5be55286a79",
+      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
       "literalHash": "4fb62348858c2f6fbd6db27fa4c11edd8559119869d1034e2bd3390fd92b1a04",
       "count": 1,
       "category": "machine-contract",
       "reason": "Closed ExportStatus idle value assigned by the original setter and tested to hide the status bar. Not display copy.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
           "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
         }
@@ -13637,13 +13669,17 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "f2dc9a8a0073917fa70de1ade86ad922a5260542bd002d352596c5be55286a79",
+      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
       "literalHash": "9326092c835f2e4811e4875a73387f1a7e8cce8d19e1c856295e40bcd64d450f",
       "count": 1,
       "category": "machine-contract",
       "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
           "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
         }
@@ -13651,13 +13687,17 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "f2dc9a8a0073917fa70de1ade86ad922a5260542bd002d352596c5be55286a79",
+      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
       "literalHash": "6f56e31a90df60fb77def4b377f92d812fe4a8279538c8ba3b37af329cc808f2",
       "count": 1,
       "category": "machine-contract",
       "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
           "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
         }
@@ -13665,26 +13705,16 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "f2dc9a8a0073917fa70de1ade86ad922a5260542bd002d352596c5be55286a79",
+      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
       "literalHash": "d30acac2474d549e485144d1c722427f77aa2188eaab9e935c48f5b662bce76f",
       "count": 1,
       "category": "machine-contract",
       "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
-          "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
-        }
-      ]
-    },
-    {
-      "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "f2dc9a8a0073917fa70de1ade86ad922a5260542bd002d352596c5be55286a79",
-      "literalHash": "a69eba6473095d79e84da5284ca3c357632219fa35571c5af0b941418bfff2d5",
-      "count": 1,
-      "category": "machine-contract",
-      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
-      "evidence": [
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
           "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
@@ -13693,12 +13723,34 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "f2dc9a8a0073917fa70de1ade86ad922a5260542bd002d352596c5be55286a79",
+      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
+      "literalHash": "a69eba6473095d79e84da5284ca3c357632219fa35571c5af0b941418bfff2d5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
+          "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
+        }
+      ]
+    },
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
       "literalHash": "e72833b0dd9a37c669d6f3ffed68f5dc82e64965c0fedd4a4a28ee1a6eec8189",
       "count": 1,
       "category": "machine-contract",
       "reason": "CSS utility token list in VARIANT_CLASS, consumed only by ActionButton className. Not human-facing text.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/source-token-revalidation-20261210-feedback.json",
           "sha256": "1348c7961897ee09134abac37190a763eb015ee0d7d97a4bd0efeff4f55a599a"
@@ -22319,13 +22371,17 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
       "literalHash": "cefd8a1f49c92c7a00e1d5ed6c67d82cd016fb2ef31ec3c134cccaf75c630cfd",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
@@ -22333,13 +22389,17 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
       "literalHash": "4bcef3de76eaf574c6bac3fc98f364793a73aa3e31fe45a7d1dcc0239ed2a5c4",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
@@ -22347,13 +22407,17 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
       "literalHash": "318678825324247b8176d59f83c30bd94d23d2e3ac5cd4a743b0683ee58b88cd",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
@@ -22361,13 +22425,17 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
       "literalHash": "667b9327cc0b3ab64f0bea63ff617f1a7e3d085854965f76f502a02ebc62f075",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
@@ -22375,13 +22443,17 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
       "literalHash": "1dc6a5021e62a78d5c0775d702a80fc8f492939d3d098850c7c3de55513d87b4",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
@@ -22389,13 +22461,17 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
       "literalHash": "bf8e5ca0b2d5abd3393eb6d13e8bdfc8934628e0110dfb67071d2fb819928f0c",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
@@ -22403,13 +22479,17 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
       "literalHash": "259aa8ef98a8b91de574cd904138ef643240c23080cf24da4793a6f10a43fa9d",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
         }
@@ -22417,26 +22497,16 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
       "literalHash": "52367a6622b19f08825e915fad80c542ad4f4c34dbcebad9f5007994b3e39208",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
-          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
-        }
-      ]
-    },
-    {
-      "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
-      "literalHash": "e6eaea18e885e1078829b56df34896be5ab51439e8f0ba00cb1624b2c572c10e",
-      "count": 1,
-      "category": "machine-contract",
-      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
-      "evidence": [
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
@@ -22445,12 +22515,34 @@
     },
     {
       "file": "src/pages/WorkspacePage.tsx",
-      "contentHash": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
+      "literalHash": "e6eaea18e885e1078829b56df34896be5ab51439e8f0ba00cb1624b2c572c10e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
+          "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
+          "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "contentHash": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
       "literalHash": "8e35f8a5be32f314b4b73bc838f7b82859b5a55d0dd5f9114bf4fbc4efc52424",
       "count": 1,
       "category": "machine-contract",
       "reason": "Exact existing selector, keyboard key, loader/filter identity, navigation path or computed preference property. Old and current AST signatures/counts are equal; fixed UI prose and user values are not exempted.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/remaining-product-copy-source-witness-20261213.json",
           "sha256": "ae03f96a87d8e9e0928e618e02925c5eabd34c0b84615a507bd4535f92ae054a"
@@ -29227,12 +29319,16 @@
     },
     {
       "file": "src/components/short-novel/ShortNovelStudio.tsx",
-      "contentHash": "825bdf2182bf9ceec58c31498ff8ad4d9fb145752cef54bf62a9f350c49654c6",
+      "contentHash": "987da76a810285b4f658c530e88c7b01c4e7cb28492042bc09411629ddb7afab",
       "literalHash": "a14935f9aa9fc64a2f55ff2eb020067a11a05ceff42f02128146aa2669aab67c",
       "count": 1,
       "category": "locale-rule",
       "reason": "Recognizes earlier system-produced labels, statuses and delimiters in existing records. Display and generation remain independently checked.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
           "sha256": "50fa461c966fa6bfa50d0cff27fe34bc510d2d4810d7bb12f567af6ab9e0e907"
@@ -74739,12 +74835,20 @@
     },
     {
       "file": "src/components/editor/RichEditor.tsx",
-      "contentHash": "12b16da12d6f04bbd191d1c3a3dfda44fa46034139fc9ff5e0ec15d7c6396273",
+      "contentHash": "2009c46a2dc108fb5009c37cc25d462d988e767ee6dfbae41a02fdd55ceaaa0f",
       "literalHash": "2ede326050d87794997ebd115be5daa44c5ea5da57b45b38210ab9128d468be1",
       "count": 1,
       "category": "machine-contract",
       "reason": "CSS utility classes select colors, layout and editor decoration. The stylesheet and editor depend on these exact selectors.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-keyboard-operand-review-20261230.json",
+          "sha256": "d5118a04204f8d9ed5cb243e482bca58ff00dfe3475d1f03b68b3c130bf46cf2"
+        },
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/operands-20261221.json",
           "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
@@ -74753,12 +74857,20 @@
     },
     {
       "file": "src/components/editor/RichEditor.tsx",
-      "contentHash": "12b16da12d6f04bbd191d1c3a3dfda44fa46034139fc9ff5e0ec15d7c6396273",
+      "contentHash": "2009c46a2dc108fb5009c37cc25d462d988e767ee6dfbae41a02fdd55ceaaa0f",
       "literalHash": "cbaea95f67b43683811d642557a6d987c29f277bde06cbcfb7bb657e11fe0b10",
       "count": 1,
       "category": "machine-contract",
       "reason": "CSS utility classes select colors, layout and editor decoration. The stylesheet and editor depend on these exact selectors.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-keyboard-operand-review-20261230.json",
+          "sha256": "d5118a04204f8d9ed5cb243e482bca58ff00dfe3475d1f03b68b3c130bf46cf2"
+        },
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/operands-20261221.json",
           "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
@@ -103611,12 +103723,16 @@
     },
     {
       "file": "src/components/short-novel/ShortNovelStudio.tsx",
-      "contentHash": "825bdf2182bf9ceec58c31498ff8ad4d9fb145752cef54bf62a9f350c49654c6",
+      "contentHash": "987da76a810285b4f658c530e88c7b01c4e7cb28492042bc09411629ddb7afab",
       "literalHash": "af9a17dca2fc0f4ede7b6eed652c9441d1dc48d7831d751aa712c828dc411bf2",
       "count": 1,
       "category": "machine-contract",
       "reason": "Length of the exact marker used to parse the word count in old chapter summaries. The adjacent startsWith predicate is independently reviewed. This literal only computes a numeric slice offset.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/ui-identity-20261221.json",
           "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
@@ -103793,12 +103909,16 @@
     },
     {
       "file": "src/main.tsx",
-      "contentHash": "2accfbbd22401111e68f3f4a24e2d93e9346f07e77cf172ea1777ec4786933e1",
+      "contentHash": "aafbc6d5640b450022582ee16c010e00337e084eaef19c7080c90b4545b2bf93",
       "literalHash": "333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954",
       "count": 1,
       "category": "machine-contract",
       "reason": "Stable phase argument of the diagnostic recorder, independent of the displayed startup failure.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/ui-identity-20261221.json",
           "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
@@ -103811,13 +103931,17 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
       "literalHash": "9ae8694ffbd7d587d51834b53a8272e8afc6d9811c8dda18e05e75a13b25daa0",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/ui-identity-20261221.json",
           "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
         }
@@ -103825,13 +103949,17 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
       "literalHash": "69cf88f686f9a2aca984e1430ecd602180d63b75f70a6999c88535ff5c3f330c",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
       "evidence": [
         {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
           "path": "tests/fixtures/i18n/ui-identity-20261221.json",
           "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
         }
@@ -103839,26 +103967,16 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
       "literalHash": "0f83503407ff90dbb87a3f080c65690cae7b3830fd6d6f02425623ff780d8ed1",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
-          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
-        }
-      ]
-    },
-    {
-      "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
-      "literalHash": "8447fb0532d16687bebe7947f907803697130be1fd667f3d938626dbae1d2250",
-      "count": 1,
-      "category": "machine-contract",
-      "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
-      "evidence": [
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/ui-identity-20261221.json",
           "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
@@ -103867,12 +103985,34 @@
     },
     {
       "file": "src/pages/HomePage.tsx",
-      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
+      "literalHash": "8447fb0532d16687bebe7947f907803697130be1fd667f3d938626dbae1d2250",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
       "literalHash": "d12372882d9edf2e674b1144f99900ea5acad68827c2ba2af8eacf732c390328",
       "count": 1,
       "category": "machine-contract",
       "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
       "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
+        },
         {
           "path": "tests/fixtures/i18n/ui-identity-20261221.json",
           "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
@@ -134037,7 +134177,7 @@
         },
         {
           "path": "android/app/build.gradle",
-          "sha256": "786d7500072c32d83c065ff1c4b67f729a17dc9827a212fdde1e1d464e1d630a"
+          "sha256": "d4e149badcca20c6de018ce2afe29f00556c656e3fd3960aefb2325c0ec222fd"
         }
       ]
     },
@@ -134052,6 +134192,20 @@
         {
           "path": "tests/regression/R-SFQA027-root-chapter-list.test.tsx",
           "sha256": "6c1a579b871df3d145e79184e460e89fc60de37df1fe01254d9f767d4a83d286"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/MainActivity.java",
+      "contentHash": "5f8e71130ae29cca7c1f50ca69c0f2299d41acc03fc2c9a8ccafc9d083c9e872",
+      "literalHash": "18d10c7d2b4b04aaf04254d1ae5d655a5dc0407cbcdd5a8c3986e985370f36ee",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "WebView returns a serialized boolean. Only a novel surface that cancels storyforge-novel-back returns true. Otherwise a live Activity delegates back navigation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-novel-operand-review-20261230.json",
+          "sha256": "fe73c87417233d25adecd11a3be2a2f969d6ddbb3974cf79e999304b0776b58d"
         }
       ]
     }

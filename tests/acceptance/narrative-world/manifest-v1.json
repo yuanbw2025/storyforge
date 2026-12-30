@@ -21,9 +21,19 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261230-android-novels-r7-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-android-1297-v2.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-android-1297-v1.json",
+        "sha256": "4869bd5323bd5bd5f406779514e15cdf336bbb40ca514e53f2b4d1651890f0a3",
+        "note": "Preserve the first measurement for #1297. Integrating #1299 moves two editor style expressions and adds a Gradle dependency used in the debug label evidence."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261230-android-novels-r7-v1.json",
+        "sha256": "54d404625bbf5d82693e63c7385c6e9027f63e8570da84737532003640d79314",
+        "note": "Retain the Android novel measurement from #1293. Reviewing the existing operands and the WebView back result in #1297 changes source-reviews.json."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-native-1290-v1.json",
         "sha256": "f164405c82dcc461f4c183457df7f768ae2b6e060144cbff2e0abc02e4e5a727",

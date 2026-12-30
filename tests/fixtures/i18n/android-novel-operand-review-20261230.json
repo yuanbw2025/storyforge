@@ -1,0 +1,338 @@
+{
+  "schema": "storyforge.i18n.android-novel-operands.v1",
+  "previous": "5df5acd3c0731758260353b4606df0e95ad8338d",
+  "positions": "Each match contains current line, UTF-16 start and exclusive end, category, and the SHA-256 of its exact source. Existing operands have identical source bytes, usage context and counts in both revisions.",
+  "files": [
+    {
+      "file": "src/components/data/DataManagementPanel.tsx",
+      "previousSha256": "f2dc9a8a0073917fa70de1ade86ad922a5260542bd002d352596c5be55286a79",
+      "sha256": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
+      "use": "ExportStatus returns to idle on success. The five CSS class sets map ActionButton variants to styles.",
+      "matches": [
+        [
+          192,
+          9010,
+          9016,
+          "machine-contract",
+          "a1fa3f865f3334a62c88898f2001c9d74970190cc017ca4b60f31b10fc1a9825"
+        ],
+        [
+          891,
+          49367,
+          49411,
+          "machine-contract",
+          "ef76ab2dc50fd36b10ed718dd3b64f9cdbf6a6e210d958ccee47ab3fe80107a1"
+        ],
+        [
+          892,
+          49424,
+          49502,
+          "machine-contract",
+          "57329643ff9ef55d3275a01deb01bcc893aa1c4df962da7056d61bc3c5c6e1aa"
+        ],
+        [
+          893,
+          49515,
+          49566,
+          "machine-contract",
+          "ab1478a3610063c8f8a844867a9b5d0e2d3fec67e7856a3a6b731c27482f49d5"
+        ],
+        [
+          894,
+          49579,
+          49636,
+          "machine-contract",
+          "3723ea860c84d9b0acb07488d09d239fde72a4286da09d317dc8611e59671946"
+        ],
+        [
+          895,
+          49649,
+          49706,
+          "machine-contract",
+          "23b107451aa4e13565e9acee27d3f27a4a17c31281d9c941bec77cde1e5b79e9"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/editor/RichEditor.tsx",
+      "previousSha256": "12b16da12d6f04bbd191d1c3a3dfda44fa46034139fc9ff5e0ec15d7c6396273",
+      "sha256": "a8a2ae60bdc8800d799960ddb27c0422632463004f30975bd0b1cd88a5d42b29",
+      "use": "Tiptap editor styles and entity-reference decorations use CSS classes. The kind selects a class suffix.",
+      "matches": [
+        [
+          205,
+          9017,
+          9133,
+          "machine-contract",
+          "83e60cf5577ab0590bf015bb880e277648c06493f5d746e8f8baa63a6f2ffdcc"
+        ],
+        [
+          317,
+          14158,
+          14205,
+          "machine-contract",
+          "303132d6a9acef3edcd95b699594d9185d31e277050cd7a7ad50a29a83e3ed3a"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/short-novel/ShortNovelStudio.tsx",
+      "previousSha256": "825bdf2182bf9ceec58c31498ff8ad4d9fb145752cef54bf62a9f350c49654c6",
+      "sha256": "987da76a810285b4f658c530e88c7b01c4e7cb28492042bc09411629ddb7afab",
+      "use": "Parse a legacy summary line using startsWith and slice off the same prefix by its length. Display text is separate.",
+      "matches": [
+        [
+          346,
+          22210,
+          22217,
+          "locale-rule",
+          "a14935f9aa9fc64a2f55ff2eb020067a11a05ceff42f02128146aa2669aab67c"
+        ],
+        [
+          346,
+          22227,
+          22234,
+          "machine-contract",
+          "a14935f9aa9fc64a2f55ff2eb020067a11a05ceff42f02128146aa2669aab67c"
+        ]
+      ]
+    },
+    {
+      "file": "src/main.tsx",
+      "previousSha256": "2accfbbd22401111e68f3f4a24e2d93e9346f07e77cf172ea1777ec4786933e1",
+      "sha256": "aafbc6d5640b450022582ee16c010e00337e084eaef19c7080c90b4545b2bf93",
+      "use": "The bootstrap phase key identifies startup diagnostics independently of the user-visible error.",
+      "matches": [
+        [
+          137,
+          6145,
+          6156,
+          "machine-contract",
+          "ad8ce2fb9fd464730904b2ca90d6d436873787d767198e0324cebd36c5944cd6"
+        ]
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "previousSha256": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "sha256": "adfc947ce3208d1bab35fd656a857104ce4d3662b1aba962d402e4bfb2d710dc",
+      "use": "Navigation targets retain their query keys. The five work kinds are option identities and select labels through workKindLabels.",
+      "matches": [
+        [
+          54,
+          6950,
+          6984,
+          "machine-contract",
+          "e0a269ba288ad69648d0e6729e62b2dde294c5e582c70dfecc004e33fa70d5ce"
+        ],
+        [
+          61,
+          9538,
+          9577,
+          "machine-contract",
+          "76af6be6ada22747700850ff4823b3a92f325bd0142f8fac62930df0b62ff1a3"
+        ],
+        [
+          61,
+          9727,
+          9765,
+          "machine-contract",
+          "2615578a2fd58b4f58335548967e6f905f31f76b12a3f407d2bf856e11b507d6"
+        ],
+        [
+          77,
+          13569,
+          13596,
+          "machine-contract",
+          "2fce0edbd52e44bc2ed609c758f12eef695a1933aaee11db15e4cd73b8a1d6a0"
+        ],
+        [
+          78,
+          14810,
+          14848,
+          "machine-contract",
+          "09ca9be6b6b20686255fbb86675ae8a14559d5e64cc08771ee4b44b60ea3f50f"
+        ],
+        [
+          82,
+          18097,
+          18101,
+          "machine-contract",
+          "43fc8fae4db6ef4b5c161ef2d70df4ff9ba0325a19b105ec5c8d61bc15cfc34f"
+        ],
+        [
+          82,
+          18102,
+          18106,
+          "machine-contract",
+          "33bcd041081905ff1bc5c345c4b9c1b9e7521b903f0286eff1e8ac8f8d4281bd"
+        ],
+        [
+          82,
+          18107,
+          18111,
+          "machine-contract",
+          "8665ae837befdd2a7d5a673a6bdf6c9c2a75450ef90030c37af288956dffb716"
+        ],
+        [
+          82,
+          18112,
+          18116,
+          "machine-contract",
+          "979b7a6c90bca5dd47441e2829c3e8763e2d4bf343603e959814cfa175b94a5b"
+        ],
+        [
+          82,
+          18117,
+          18123,
+          "machine-contract",
+          "cfb82ffec41c362a2848b695c4f64e39db2bd896567af59ac7f2fed0751b3c24"
+        ],
+        [
+          82,
+          20515,
+          20553,
+          "machine-contract",
+          "2615578a2fd58b4f58335548967e6f905f31f76b12a3f407d2bf856e11b507d6"
+        ],
+        [
+          82,
+          20835,
+          20878,
+          "machine-contract",
+          "b9adcdae0c3597425952105276933099a45942025d2a1f408d2f6a971b2e51eb"
+        ]
+      ]
+    },
+    {
+      "file": "src/pages/LongformLibraryPage.tsx",
+      "previousSha256": "4c084b13f1e2272d2f42c0ba10bb19e3f21968ae52de73e82fe06db641d88504",
+      "sha256": "23c49333c9f0d7e8fc238e5ee5f781321993bd851acf990289c02771dec526c9",
+      "use": "Two cover actions navigate with the selected work id.",
+      "matches": [
+        [
+          178,
+          17412,
+          17441,
+          "machine-contract",
+          "69a4bea1b7dc93c4263e0bd60344fdec6b0d2a305d8075459c81769745e9da36"
+        ],
+        [
+          187,
+          19237,
+          19266,
+          "machine-contract",
+          "69a4bea1b7dc93c4263e0bd60344fdec6b0d2a305d8075459c81769745e9da36"
+        ]
+      ]
+    },
+    {
+      "file": "src/pages/ShortformPage.tsx",
+      "previousSha256": "1e5f231add741a1ee80542b3524e2444c22804cd107efc85c99a74e65e8a0a28",
+      "sha256": "71c8384ca2c5bab861ac678a5edb2e24f564e3a19ace63d5f6c608dd9253b76b",
+      "use": "The intent route passes the current project id.",
+      "matches": [
+        [
+          204,
+          20562,
+          20591,
+          "machine-contract",
+          "d4630efb508f6bf07e95bb36b9eaf40b70637e94df5d84c06c681d11727f8679"
+        ]
+      ]
+    },
+    {
+      "file": "src/pages/WorkspacePage.tsx",
+      "previousSha256": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676",
+      "sha256": "f3a792a092259fc2ce139baafa6bb52150fddc314273cb9254f16c6c1adce3ba",
+      "use": "Nine loader keys select workspace modules. The product library route carries the selected project and work ids.",
+      "matches": [
+        [
+          319,
+          18260,
+          18271,
+          "machine-contract",
+          "f04a56c7524b38b21701c056d5f66cd002fe7a71d6223db01a2e38765a70609f"
+        ],
+        [
+          320,
+          18347,
+          18358,
+          "machine-contract",
+          "efcb056424a3f741709c9ae3fcec38d0329e6188fb7063277016de4a148f3730"
+        ],
+        [
+          321,
+          18434,
+          18443,
+          "machine-contract",
+          "3e69a0dab8d4e1cbb8f0399edf3f34fd1f44fb9ef7bdb620473d7b67f01aa9f9"
+        ],
+        [
+          322,
+          18517,
+          18526,
+          "machine-contract",
+          "448e2161fb0920de9660ecc08f662e943dc8a25b6913408480bef10d7a4a8b78"
+        ],
+        [
+          323,
+          18600,
+          18612,
+          "machine-contract",
+          "270bd4690d6be8baebda06ce0b573f665e38e27b6245ea2af86d782e677a168b"
+        ],
+        [
+          324,
+          18689,
+          18700,
+          "machine-contract",
+          "f536ef598ad74c3fc64d63e5644368ce70ae7880066e454837c131c49f26bbfa"
+        ],
+        [
+          325,
+          18776,
+          18785,
+          "machine-contract",
+          "ea526ffd78a200e0074a25ff557b725f3bdbbbe769ae7faa6a4260682c5a746f"
+        ],
+        [
+          328,
+          19057,
+          19068,
+          "machine-contract",
+          "c560e678afd9d7ffd10a20e0c8e025a5db5f1e53a2f02ae4431fb345b73dd5a5"
+        ],
+        [
+          330,
+          19233,
+          19243,
+          "machine-contract",
+          "febf9f05ae0504532bc632b2339cec28329ff58cb2898eb11696decbece5e3cb"
+        ],
+        [
+          674,
+          37841,
+          37907,
+          "machine-contract",
+          "df1274b09d35e3526bab2e72d148cc8eae20a45491f91348bde5e1ecbdf6948d"
+        ]
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/MainActivity.java",
+      "previousSha256": "7bc186654b25529ef018d1cd83d03a3d387ffffd5b8238bee43f2a45226c9f91",
+      "sha256": "5f8e71130ae29cca7c1f50ca69c0f2299d41acc03fc2c9a8ccafc9d083c9e872",
+      "use": "WebView returns a serialized boolean. Only a novel surface that cancels storyforge-novel-back returns true. Otherwise a live Activity delegates back navigation.",
+      "matches": [
+        [
+          23,
+          1125,
+          1131,
+          "locale-rule",
+          "18d10c7d2b4b04aaf04254d1ae5d655a5dc0407cbcdd5a8c3986e985370f36ee"
+        ]
+      ]
+    }
+  ]
+}
