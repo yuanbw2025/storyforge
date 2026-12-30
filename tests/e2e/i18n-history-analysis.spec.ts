@@ -171,7 +171,7 @@ for (const locale of locales) for (const owner of ['world', 'work'] as const) te
       const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>, hash = await load<typeof import('../../src/lib/agent/run/hash')>('/storyforge/src/lib/agent/run/hash.ts'), state = await load<typeof import('../../src/lib/agent/run/checkpoint')>('/storyforge/src/lib/agent/run/checkpoint.ts'), f = Reflect.get(window, '__nativeHistory')
       const run = (await f.db.agentRuns.toArray()).at(-1), checkpoint = await state.readLatestVerifiedAgentRunCheckpointV1(scope, run.id)
       const candidate = checkpoint!.resumePayload as import('../../src/lib/agent/run/history-agent-durable').HistoryAgentCandidateV1
-      return { locale: candidate.request.instructionLocale, promptHash: candidate.promptHash, actualHash: await hash.hashCanonicalValue(messages), result: candidate.result }
+      return { runId: run.id as number, locale: candidate.request.instructionLocale, promptHash: candidate.promptHash, actualHash: await hash.hashCanonicalValue(messages), result: candidate.result }
     }, { scope: metadata.scope, messages: packet.messages })
     expect(evidence.locale).toBe(locale === 'zh-CN' ? undefined : locale); expect(evidence.promptHash).toBe(evidence.actualHash); expect(evidence.result).toBe(results[mode])
     await audit(kind + '-' + mode + '-pending')
@@ -193,6 +193,12 @@ for (const locale of locales) for (const owner of ['world', 'work'] as const) te
     await audit(kind + '-' + mode + '-restored')
     await page.getByRole('button', { name: n.confirmResultWrite, exact: true }).click()
     await expect(page.getByRole('button', { name: n.confirmResultWrite, exact: true })).toHaveCount(0)
+    // The button changes its name as soon as adoption starts. Wait for this
+    // candidate's verified run before reading the saved result or reloading.
+    await expect.poll(() => page.evaluate(async runId => {
+      const { db } = Reflect.get(window, '__nativeHistory')
+      return (await db.agentRuns.get(runId))?.status
+    }, evidence.runId)).toBe('completed')
     expect(packets).toHaveLength(count + 1)
     await audit(kind + '-' + mode + '-adopted')
     // The next step deliberately opens the target from its collapsed state.
