@@ -1,3 +1,4 @@
+import { bindManuscriptBoundary } from './android-manuscript-boundary'
 import { ChapterSlot, AndroidHistory, androidBuild, useAndroidManuscript } from './AndroidManuscript'
 
 import { editorUiTextV1 } from '../../i18n/editor-ui'
@@ -132,6 +133,7 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
   const inManuscript = useAndroidManuscript()
+  const androidBody = inManuscript && className.includes('sf-manuscript-editor')
   const composingFrom = useRef<EditorState['doc'] | null>(null)
   const savedSelectionRef = useRef<{ from: number; to: number } | null>(null)
   const pendingTextStyleRef = useRef<PendingTextStyle>({})
@@ -237,6 +239,28 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
     if (!inManuscript || !editor || editor.isDestroyed) return
     const dom = editor.view.dom
     const start = () => { composingFrom.current ??= editor.state.doc }
+    // WebView otherwise splits the DOM first, then ProseMirror rolls that back
+    // and splits again. A late cursor update can clear the IME's next syllable.
+    const paragraph = (event: InputEvent) => {
+      if (event.inputType !== 'insertParagraph' || !event.cancelable || event.defaultPrevented
+        || event.isComposing || composingFrom.current || editor.isDestroyed) return
+      const view = editor.view
+      if (view.composing || !view.editable || !view.hasFocus() || event.target !== dom) return
+      const { empty, $from, from } = view.state.selection
+      if (!empty || $from.depth !== 1 || $from.parent.type.name !== 'paragraph'
+        || $from.parentOffset !== $from.parent.content.size) return
+
+      // A tap or replacement can move the native caret before the editor sees
+      // selectionchange. Only take over when all available positions agree.
+      const caret = dom.ownerDocument.getSelection()
+      if (!caret?.isCollapsed || !caret.focusNode || !dom.contains(caret.focusNode)
+        || view.posAtDOM(caret.focusNode, caret.focusOffset) !== from) return
+      const targets = event.getTargetRanges?.()
+      if (targets?.length && (targets.length !== 1 || !targets[0].collapsed
+        || !dom.contains(targets[0].startContainer)
+        || view.posAtDOM(targets[0].startContainer, targets[0].startOffset) !== from)) return
+      if (editor.commands.splitBlock()) event.preventDefault()
+    }
     const end = () => {
       const before = composingFrom.current
       const last = editor.state.doc
@@ -258,16 +282,20 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
         || inputType === 'deleteCompositionText' || inputType === 'deleteByComposition') return
       end()
     }
+    const detachBoundary = androidBody ? bindManuscriptBoundary(editor, () => composingFrom.current !== null) : undefined
+    if (androidBody) dom.addEventListener('beforeinput', paragraph, true)
     dom.addEventListener('compositionstart', start, true)
     dom.addEventListener('compositionend', end, true)
     dom.addEventListener('input', resume, true)
     return () => {
+      detachBoundary?.()
+      dom.removeEventListener('beforeinput', paragraph, true)
       dom.removeEventListener('compositionstart', start, true)
       dom.removeEventListener('compositionend', end, true)
       dom.removeEventListener('input', resume, true)
       composingFrom.current = null
     }
-  }, [editor, inManuscript])
+  }, [editor, inManuscript, androidBody])
   useEffect(() => {
     if (!editor || editor.isDestroyed) return
     editor.view.dispatch(editor.state.tr.setMeta('i18n-placeholder', true).setMeta('addToHistory', false))
