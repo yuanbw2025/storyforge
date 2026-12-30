@@ -67,6 +67,46 @@ describe('R-EDITOR3 · 富文本编辑器严格模式生命周期', () => {
     expect(onChange).toHaveBeenCalledTimes(1)
   })
 
+  it('resumes saving after a native window interrupts the Android IME without compositionend', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    mounted.push({ host, root })
+    const ref = createRef<RichEditorHandle>()
+    const onChange = vi.fn()
+    await act(async () => {
+      root.render(<AndroidManuscript scope="ime-resume" title="A" directory={null} tools={null}>
+        <RichEditor ref={ref} className="sf-manuscript-editor" value="<p>A</p>" onChange={onChange} showToolbar={false} />
+      </AndroidManuscript>)
+    })
+    const editor = ref.current!.getEditor()!
+    const dom = editor.view.dom
+    const input = (inputType: string, isComposing = false) =>
+      dom.dispatchEvent(new InputEvent('input', { bubbles: true, inputType, isComposing }))
+    const edit = (tail: string) => editor.commands.setContent('<p>A</p><p></p><p>' + tail + '</p>')
+    await act(async () => {
+      dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+      edit('ni')
+      input('insertCompositionText', true)
+      input('insertCompositionText')
+      input('insertText', true)
+      dom.dispatchEvent(new FocusEvent('blur'))
+    })
+    expect(onChange).not.toHaveBeenCalled()
+    await act(async () => {
+      edit('你。')
+      input('insertText')
+    })
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange.mock.calls[0][0]).toBe('<p>A</p><p></p><p>你。</p>')
+    await act(async () => {
+      dom.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+      edit('你。文')
+    })
+    expect(onChange).toHaveBeenCalledTimes(2)
+    expect(onChange.mock.calls[1][0]).toBe('<p>A</p><p></p><p>你。文</p>')
+  })
+
   it('初始化、载入正文和只读切换不产生作者编辑；作者主动清空正文仍通知保存', async () => {
     const host = document.createElement('div')
     document.body.append(host)

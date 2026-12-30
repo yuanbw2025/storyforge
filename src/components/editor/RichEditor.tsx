@@ -248,11 +248,23 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
         onChangeRef.current(editor.getHTML(), editor.getText())
       })
     }
+    // A native dialog can interrupt Android WebView without compositionend.
+    // Wait for a committed edit. Blur and a pause in typing can both happen
+    // while the author is still choosing a candidate.
+    const resume = (event: Event) => {
+      if (!composingFrom.current) return
+      const { inputType, isComposing } = event as InputEvent
+      if (isComposing !== false || !inputType || inputType === 'insertCompositionText'
+        || inputType === 'deleteCompositionText' || inputType === 'deleteByComposition') return
+      end()
+    }
     dom.addEventListener('compositionstart', start, true)
     dom.addEventListener('compositionend', end, true)
+    dom.addEventListener('input', resume, true)
     return () => {
       dom.removeEventListener('compositionstart', start, true)
       dom.removeEventListener('compositionend', end, true)
+      dom.removeEventListener('input', resume, true)
       composingFrom.current = null
     }
   }, [editor, inManuscript])
