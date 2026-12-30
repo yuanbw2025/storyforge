@@ -134054,6 +134054,1112 @@
           "sha256": "6c1a579b871df3d145e79184e460e89fc60de37df1fe01254d9f767d4a83d286"
         }
       ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "b6d071862c1bcd86330c24c8b1d2e30b8b33d4226d4bcde5d50292f17ae24045",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "232d3ce0fcff53ec58e0a4b5b6ee2aeb59b9bf2890b40c7dc11edeee09caa38b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "a9b4e3268c89c01d4cdd4a442e5676568d7896dfcb221775259024f25a83baa7",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "e78e227a1b9699fdad04dc1aaf306b60358ac357689802e9733fd024f8dcadd0",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "11d6047e01398d8d0fb9e0fbedd1978bbe884e9080829693e9847c380a728e44",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "435a3c2ae6a3d633c68f8360aee4e53ff8b112baee60e4dcd6715c493d1fd6cd",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "4a99bdaee316485e972971ce36cb5a4e5d654a1e4978a757cbaf116045eba4da",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "d5c0d2009cfe2d5100a057b55ff666d6989fdc6db4f75041983c52ffe07d41a9",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "fa9e3327c1a6879bf78843be8d039d5ffe1a285126f9120a9434e3f9bb086c25",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "b5c55bc91182f13442bdb6c47e5921315be9cf492ef542bc5bdda5767068730f",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "24b9e3be398da10291c178d1e2fac4c253a513f08eeba36f3293855da93e3ec2",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "0e8ae715e6af84f330a101fb66150cfc940b20b1334d9e3b3fe2d6df13d8e555",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "ecb0eb7dd45b3f00792a51b555665f08408df4777dfab5f631ecac20502adca2",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "97ef6f39297d94e2e2889886ec37e901763f2f953aa6bc6953cf4138d6767dab",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "364fcb428c8cddd2f81e142c46e02faff69e743c885c7fa0ca94078fe78afe83",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "dad0b3da5bd967396d0710c41b81cc2300f6f803de8c28f687977a71cf59148d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "a3dfae387494b4e4e8c2380b1cae6a211398ca5f6ecda3b23db72acd1834147f",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "8f1f33bccbf140c179e85b5394e50867c376115f3a8b8fbc910a923b70b8d233",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "308caa8845596361879aecd610e0d9e1ba8f06a1c7005acb66ef9c2c6ee7fb42",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "b0453fe54c63b5f4e9cccc483d6e2ee51ffbb4a40f648e98b2e5c0dbd2324ab6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "00c885c9386c893d295567f3e7a6d5875318e15fa92c447406cbd2fe7cd10e6e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "e20b0d93029345c54f725f4ca98b5e01a0839a7cbb9526161dbbc1f655db56c3",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "3131cc0bc0c4b14b934e94790ba69930cf85e0b68581bc6a8483ad6f12079fa6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-core.ts",
+      "contentHash": "31caf8e4fb36c433ea71385bcb54ac6f777831cbf6b3081c510e3bd0de1d4ccc",
+      "literalHash": "9062485c0dca439965ba8867d9fcc3da80b3dc12a18274cf09a578efd7614507",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-craft.ts",
+      "contentHash": "270b5fc1ffe9959d6289633afaab3749ed3cd41e468c4b7607d533bdf38730d4",
+      "literalHash": "826e5cc889821224eea9f350c8d2579762fd99ce18330ff9cbf1b10c0e9a6781",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "615b9f0a6972e2bc4e54ccc053eaf7b8a82f7d252a5774c46d73c97579924000",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "fb983cf10c3d4cbab6a691449bf577a16898303162b8e6baa4f2575d3a46ab35",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "c4560056cc6e5116a4123156a6fcdeee29b8119e57492800b8bc7d456649091d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "76232e423bc3b0ff5a595b871ec396358c6b0ff0e8598e968747583359cec5cb",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "8e36293d80366ab890b693200a1f0587d3fb2efd91bc3199219f042fdfef78b6",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "982d0739da2fe572ec6cf2f7b3d6423219aea6324d31a657417635b535e1f135",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "6da707a6b2727298db010211e18191a802733efe6c2726cb5d2e1d827c15e655",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "8682403a984936e321652d54e43d62fa05c9c959cd98d9fa0ca578efb797c94d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "c08a339693aeada8df0dea6d33f05d77eff51edc25a79e457470b680f2e8b961",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "4ee2e00c32ca7edd3a419e692c16f6d75aa848d5ca475dea9ec6874825420249",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "b9680be31e9f2575d22da45af6677125864db27cb6277d0a4d6fb0be5edf5687",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "6f7fb61b9bc7ee781ddb9aabf202501ed68253c761665fe1a222bb23954c913f",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "9bc612cde285fc091bc8a9543fe7c2529d10d56fc202b52acc13b01b686d7531",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "acd3f8144be90f41ba0a04fe21a4c787926a93c6737a88a694d44283cce4c3a0",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "e66b95fe4a6014ada4b1c1ac13dd62fda83d6521a9f4a0183b512556b796d2de",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "6cbbed8dcc9e7c94b0d743b72575465a0a26768b974ee47a68e9c680b607d6dc",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "09ed675e9f345851ed4443cb2a54455530920b992f55bb46661e0c81ba03dac2",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "f6d402b38c0adc88b2de661eb67aa6d9da20e3261c0c31f17a190e7c9725ca5b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "ad8a6a79aa9a34d12591070d9b691e4df735797c91ac3e32d69d2a5b9c33de01",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
+      "contentHash": "dd00bfa449bae23bf0ba8cc4ca1dab47fa95757623f953731b1c018f6b27f288",
+      "literalHash": "7ffc48f872870fc7b633d77d961e59b9c298c37dedc24b079d50d98d623f5f1f",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "19fe679069699eae7e3f3715c5c6d491c3adcd0eacea896daf2ebd290765ca8b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "a5f12c5c525cfa4442073d8fa9d13010184ceea8f10bee2bda111fb3d3e5a73e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "fb983cf10c3d4cbab6a691449bf577a16898303162b8e6baa4f2575d3a46ab35",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "aa1906740478c7f74d77ab798075034b9fd7e80f25cb89c7c5ff049bf2aaec51",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "fdc114b2025f46ad64e499bc9d8de97f9519db52447cb365a47251d57887bddf",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "12c724dc1538a01c7914d1d68c60ab7dfbb9e934e159d1d76117c0ff8c1b079d",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "39fda3064cc3f9020c01c7ab156d7b7ad7cd1a4941c86a19cf653ced2bc279b7",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "93fd4ac7d334a8c25645dd6ac9fcd68b8332ce60f258671fbde0102aadfdba58",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "c16f804f34d545876dc2d071bab85b559225937d0e312f321b0b09797eeb471a",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "88839eab04461604fb89ea077fbf80652f016b47c0f443dafcaa305fd6d088fc",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "d3cb69880c92ed91499bac61f759bb9f662f53b75690acd78707d87d6bececc4",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "747b1e07e973e20f4ad02efd2dafc08164015cfa566d8f04d9198fc8b1a996ff",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "5f465e3f9da1da8a50875a938456c77ad22f6102a25e8d64d228e27e215d877e",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "ee95d0d48d9d1cafd33699037d490ec4861223f9a546fd3709b698229a7dc584",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "5488eaf2c780df61333dad148a844707a98861cc81fab01fb7c2ff314f4504ba",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "1224f4ed692536f5fdf8b656868bad9382868959042d0bfadc9258fb8b80d397",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "e86729a100fb36b24906d37015854f37bccb916be2f775e3b2a3e497530ecfda",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "380957e817bd1f6d4035546cf082ee34affc1657925ebb311442f4066e80d7ef",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "4d6dc1362d682c5b0f0920a05d8c2b3facd0ac4d62e6f23315115f2c8ba72afc",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "284c610f8b71af141b69a1792ca279c920f224fedcd1e7d7e12c00c87fca76d1",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "6da707a6b2727298db010211e18191a802733efe6c2726cb5d2e1d827c15e655",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "61db905ed0195f9cdf0a6ad712e4c324a26c4fffacd22ac41bb33e94c56a73e8",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "6997d7b7038fe35486ab8b827fc0b57204d5aae82d5910dc50e4eec9978c1cf0",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "7aebd026f5e3e77539feec705ef94c41ace59b4f8b6bd8fcdc50244ef125f70c",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "28b55035d282f5ad487823aa577dcb314b2e3c62b0c1a39f785479fe877345e2",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "0ae8cda2cfdc46682d2f3c4d95e45eccce2092428c934017bed2f7b06d18aacb",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "d6c0e568f4ba1afa0e47f4856bd01ace9fdb97e6119791fa09eea345b048a0a1",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-genre-packs.ts",
+      "contentHash": "51a6d16e960f6cff74cb3e042124d8fbffc07bf3571d646aa2cf571f565f685d",
+      "literalHash": "1673e04db615a2ca53a143a52f692640f1d4257722153f21f4f3b147a85de345",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-tools.ts",
+      "contentHash": "c50b80ccf0987cb66de233e64b5ab73e9cda1e5a431255f298f1d1f81f0f4857",
+      "literalHash": "2fe839e6231c1e253a2b42fd1a59a5d975ff24604ca37ad941f2a0e721e6c1db",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-tools.ts",
+      "contentHash": "c50b80ccf0987cb66de233e64b5ab73e9cda1e5a431255f298f1d1f81f0f4857",
+      "literalHash": "13990d8f9854956f7a4ce286845fbd8c62c7ec2fe5669df42ef2917588c26095",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-tools.ts",
+      "contentHash": "c50b80ccf0987cb66de233e64b5ab73e9cda1e5a431255f298f1d1f81f0f4857",
+      "literalHash": "a3911deb61b3ee16b3b3a4cdccd0d5c25c783697dc61becf2c5e7089ef08d922",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-tools.ts",
+      "contentHash": "c50b80ccf0987cb66de233e64b5ab73e9cda1e5a431255f298f1d1f81f0f4857",
+      "literalHash": "018b760dfd0055713934425cb245a1cbcb5eb8db05e54bb396f03845f4c94859",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-tools.ts",
+      "contentHash": "c50b80ccf0987cb66de233e64b5ab73e9cda1e5a431255f298f1d1f81f0f4857",
+      "literalHash": "8c2614692e25fd9f51b1fb50471dfda5f87d8e54393e3907e9715601b5c692ff",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/prompt-seeds-tools.ts",
+      "contentHash": "c50b80ccf0987cb66de233e64b5ab73e9cda1e5a431255f298f1d1f81f0f4857",
+      "literalHash": "d0cc658047267ec7c9dc24aeba91cb2d9f87af342d8e816e731860e1d1ef95f4",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Editable Simplified Chinese original in the registered prompt library. The compiled asset and the five corresponding localized templates are verified by project-builtin-prompt-projection and the prompt contract. Runtime selects the native template by asset identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/longform-prompt-revision-v1.json",
+          "sha256": "2e5f3c9af56d61bd9104c5cb15e0ea715eacd7581f378d597340b740c15f2705"
+        }
+      ]
     }
   ]
 }

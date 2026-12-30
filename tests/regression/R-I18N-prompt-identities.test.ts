@@ -1,5 +1,6 @@
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { createHash } from 'node:crypto'
+import longform from '../fixtures/i18n/longform-prompt-revision-v1.json'
 import historyExtension from '../fixtures/i18n/builtin-history-identity-extension-v1.json'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -34,7 +35,17 @@ describe('stable built-in prompt identities and legacy evidence', () => {
     expect(CRAFT_PROMPT_SEEDS[0]!.assetId).toBe('CRAFT-IDEA')
     const prior = identities.identities.filter(row => !historyExtension.newHistoryIds.includes(row.assetId))
     expect(prior).toHaveLength(historyExtension.originalIdentities)
-    expect(createHash('sha256').update(JSON.stringify(prior)).digest('hex')).toBe(historyExtension.originalIdentityArraySHA256)
+    // Reconstruct the previous array by peeling off only the reviewed additions.
+    const revisions = new Map(Object.entries(longform.revisions))
+    const previous = prior.map(row => {
+      const appended = revisions.get(row.assetId)
+      if (!appended) return row
+      expect(row.knownSourceHashes.at(-1)).toBe(appended)
+      revisions.delete(row.assetId)
+      return { ...row, knownSourceHashes: row.knownSourceHashes.slice(0, -1) }
+    })
+    expect(revisions.size).toBe(0)
+    expect(createHash('sha256').update(JSON.stringify(previous)).digest('hex')).toBe(historyExtension.originalIdentityArraySHA256)
     expect(identities.identities.filter(row => historyExtension.newHistoryIds.includes(row.assetId)).map(row => row.assetId)).toEqual(historyExtension.newHistoryIds)
     BUILTIN_PROMPT_REGISTRY.assertSeeds(seeds)
     for (const seed of seeds) {
