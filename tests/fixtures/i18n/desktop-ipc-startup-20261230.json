@@ -1,0 +1,77 @@
+{
+  "schema": "storyforge.i18n.desktop-ipc-startup.v1",
+  "roles": {
+    "ipc": "Both sides of Electron IPC must use the same channel identifier. Only the first argument is the channel. Payloads and native messages are separate.",
+    "bootstrap": "Background test stderr or startup server exception in main. The startup dialog reads the native startupTitle and startupDetail resources."
+  },
+  "files": [
+    {
+      "file": "scripts/desktop/main.mjs",
+      "sha256": "84d994eadd89230e834b7d745507443f05a99c5561f5922119a702b7572d4437",
+      "matches": [
+        [
+          68,
+          3536,
+          3571,
+          "bootstrap",
+          "Error",
+          "0daa6de9a82d096cfd2bb41e5438d06b5660b6bc3a6ad54bceb6b374892274eb"
+        ],
+        [
+          89,
+          4746,
+          4771,
+          "ipc",
+          "ipcMain.handle",
+          "2160a43c474687ee9b37e94ce3fadb3ca0b4c0f1557d60f2c168bfa52e24c921"
+        ],
+        [
+          93,
+          5083,
+          5111,
+          "ipc",
+          "ipcMain.handle",
+          "ce6b8a1cad6eaa87ee66b13518b2c0f9880772f99fb18169eff62828dc95497e"
+        ],
+        [
+          97,
+          5443,
+          5471,
+          "ipc",
+          "ipcMain.handle",
+          "f42b0a259423a2b545ed17226ab3cd93c3b8b59aee5c35010c71f53309e6eba0"
+        ],
+        [
+          162,
+          8942,
+          9002,
+          "bootstrap",
+          "process.stderr.write",
+          "133bd4cc6ac90ae29a9f5cf70cf534c1c83db4fb007229c771ff87d7f620fdd4"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/desktop/restart-readiness.mjs",
+      "sha256": "062567dbd948fa7af3cbee5c5a050a43689521bb3ff839203b611a5a286d758c",
+      "matches": [
+        [
+          42,
+          2354,
+          2377,
+          "ipc",
+          "owner.send",
+          "013c5b8f495b160653bade156bcb865e8fc572a72ae25ec113d2ee40b880b679"
+        ],
+        [
+          86,
+          4053,
+          4077,
+          "ipc",
+          "owner.send",
+          "4172e2016e564408e6a165c9213ae2154de6267da2fea6246f68d942f5b34906"
+        ]
+      ]
+    }
+  ]
+}

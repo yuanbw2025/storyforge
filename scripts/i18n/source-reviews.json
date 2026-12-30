@@ -74333,43 +74333,43 @@
     },
     {
       "file": "scripts/desktop/main.mjs",
-      "contentHash": "21e19e7fdb1169b30ed6b02f0c75c575cae132e17677a8fc01f8ed78d39f9909",
+      "contentHash": "84d994eadd89230e834b7d745507443f05a99c5561f5922119a702b7572d4437",
       "literalHash": "2160a43c474687ee9b37e94ce3fadb3ca0b4c0f1557d60f2c168bfa52e24c921",
       "count": 1,
       "category": "machine-contract",
       "reason": "Both sides of Electron IPC must use the same channel identifier. Only the first argument is the channel. Payloads and native messages are separate.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/operands-20261221.json",
-          "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+          "path": "tests/fixtures/i18n/desktop-ipc-startup-20261230.json",
+          "sha256": "76808e2a8aa7119c404366b7963d6c841299039e23666f65c210c4425437f004"
         }
       ]
     },
     {
       "file": "scripts/desktop/main.mjs",
-      "contentHash": "21e19e7fdb1169b30ed6b02f0c75c575cae132e17677a8fc01f8ed78d39f9909",
+      "contentHash": "84d994eadd89230e834b7d745507443f05a99c5561f5922119a702b7572d4437",
       "literalHash": "ce6b8a1cad6eaa87ee66b13518b2c0f9880772f99fb18169eff62828dc95497e",
       "count": 1,
       "category": "machine-contract",
       "reason": "Both sides of Electron IPC must use the same channel identifier. Only the first argument is the channel. Payloads and native messages are separate.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/operands-20261221.json",
-          "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+          "path": "tests/fixtures/i18n/desktop-ipc-startup-20261230.json",
+          "sha256": "76808e2a8aa7119c404366b7963d6c841299039e23666f65c210c4425437f004"
         }
       ]
     },
     {
       "file": "scripts/desktop/main.mjs",
-      "contentHash": "21e19e7fdb1169b30ed6b02f0c75c575cae132e17677a8fc01f8ed78d39f9909",
+      "contentHash": "84d994eadd89230e834b7d745507443f05a99c5561f5922119a702b7572d4437",
       "literalHash": "f42b0a259423a2b545ed17226ab3cd93c3b8b59aee5c35010c71f53309e6eba0",
       "count": 1,
       "category": "machine-contract",
       "reason": "Both sides of Electron IPC must use the same channel identifier. Only the first argument is the channel. Payloads and native messages are separate.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/operands-20261221.json",
-          "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+          "path": "tests/fixtures/i18n/desktop-ipc-startup-20261230.json",
+          "sha256": "76808e2a8aa7119c404366b7963d6c841299039e23666f65c210c4425437f004"
         }
       ]
     },
@@ -74599,29 +74599,29 @@
     },
     {
       "file": "scripts/desktop/restart-readiness.mjs",
-      "contentHash": "a0849c6726d51dc814578bc5044f8c57177a13b1c7f1fb68097ae08ed1613429",
+      "contentHash": "062567dbd948fa7af3cbee5c5a050a43689521bb3ff839203b611a5a286d758c",
       "literalHash": "013c5b8f495b160653bade156bcb865e8fc572a72ae25ec113d2ee40b880b679",
       "count": 1,
       "category": "machine-contract",
       "reason": "Both sides of Electron IPC must use the same channel identifier. Only the first argument is the channel. Payloads and native messages are separate.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/operands-20261221.json",
-          "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+          "path": "tests/fixtures/i18n/desktop-ipc-startup-20261230.json",
+          "sha256": "76808e2a8aa7119c404366b7963d6c841299039e23666f65c210c4425437f004"
         }
       ]
     },
     {
       "file": "scripts/desktop/restart-readiness.mjs",
-      "contentHash": "a0849c6726d51dc814578bc5044f8c57177a13b1c7f1fb68097ae08ed1613429",
+      "contentHash": "062567dbd948fa7af3cbee5c5a050a43689521bb3ff839203b611a5a286d758c",
       "literalHash": "4172e2016e564408e6a165c9213ae2154de6267da2fea6246f68d942f5b34906",
       "count": 1,
       "category": "machine-contract",
       "reason": "Both sides of Electron IPC must use the same channel identifier. Only the first argument is the channel. Payloads and native messages are separate.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/operands-20261221.json",
-          "sha256": "01cc22d0f99ea797e05bde0f7bcdadce1d2e14b61c195cc6b534d7633cb70cd7"
+          "path": "tests/fixtures/i18n/desktop-ipc-startup-20261230.json",
+          "sha256": "76808e2a8aa7119c404366b7963d6c841299039e23666f65c210c4425437f004"
         }
       ]
     },
@@ -81857,29 +81857,29 @@
     },
     {
       "file": "scripts/desktop/main.mjs",
-      "contentHash": "21e19e7fdb1169b30ed6b02f0c75c575cae132e17677a8fc01f8ed78d39f9909",
+      "contentHash": "84d994eadd89230e834b7d745507443f05a99c5561f5922119a702b7572d4437",
       "literalHash": "0daa6de9a82d096cfd2bb41e5438d06b5660b6bc3a6ad54bceb6b374892274eb",
       "count": 1,
       "category": "machine-contract",
       "reason": "Background test stderr or startup server exception in main. The startup dialog reads the native startupTitle and startupDetail resources.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/bridges-20261221.json",
-          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+          "path": "tests/fixtures/i18n/desktop-ipc-startup-20261230.json",
+          "sha256": "76808e2a8aa7119c404366b7963d6c841299039e23666f65c210c4425437f004"
         }
       ]
     },
     {
       "file": "scripts/desktop/main.mjs",
-      "contentHash": "21e19e7fdb1169b30ed6b02f0c75c575cae132e17677a8fc01f8ed78d39f9909",
+      "contentHash": "84d994eadd89230e834b7d745507443f05a99c5561f5922119a702b7572d4437",
       "literalHash": "b437d163a5265a5434f809537c48d233eac7a7e24b06dcb755184e6116f16459",
       "count": 1,
       "category": "machine-contract",
       "reason": "Background test stderr or startup server exception in main. The startup dialog reads the native startupTitle and startupDetail resources.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/bridges-20261221.json",
-          "sha256": "696d65f975f2f406662c6bcb107a8037424a72a22e92447c03a06ec23431188a"
+          "path": "tests/fixtures/i18n/desktop-ipc-startup-20261230.json",
+          "sha256": "76808e2a8aa7119c404366b7963d6c841299039e23666f65c210c4425437f004"
         }
       ]
     },
