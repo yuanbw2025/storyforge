@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-tar-1287-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-native-1290-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-tar-1287-v1.json",
+        "sha256": "61e309775af9cfaa924de86b690c602dd6912fea09b5cddf64c2dcd1071f4baf",
+        "note": "Retain the measurement from #1288. The native transport and desktop operand reviews in #1290 and #1291 change source-reviews.json."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261229-release4014-voice-1280-v1.json",
         "sha256": "4c14f5d578edee8b61f0daacb31fa721dc0ca2f7ba72739d7e8366bdb62fc26a",
