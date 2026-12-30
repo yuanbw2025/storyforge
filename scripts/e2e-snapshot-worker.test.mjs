@@ -8,15 +8,23 @@ const original = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 const root = 'http://127.0.0.1:4178/storyforge/'
 const fixture = root + 'frozen-fixture-modules.js'
 
+/** @param {string} html */
 async function startup(html, overrides = {}) {
-  const cleanup = html.split('<script>').find(script => script.includes('getRegistrations()')).split('</script>')[0]
+  const script = html.split('<script>').find(part => part.includes('getRegistrations()'))
+  assert.ok(script, 'Expected the loopback worker cleanup script')
+  const cleanup = script.split('</script>')[0]
   const controller = { scriptURL: fixture }
+  /** @type {string[]} */
   const calls = []
   const registrations = [
     { scope: root, active: controller, unregister: () => calls.push('unregister'), ...overrides },
     { scope: root + 'other/', active: { scriptURL: root + 'old.js' }, unregister: () => calls.push('other') },
   ]
-  const caches = { keys: async () => ['old-cache'], delete: key => calls.push(key) }
+  const caches = {
+    keys: async () => ['old-cache'],
+    /** @param {string} key */
+    delete: key => calls.push(key),
+  }
   runInNewContext(cleanup, {
     location: { hostname: '127.0.0.1', origin: new URL(root).origin, reload: () => calls.push('reload') },
     navigator: { serviceWorker: { controller, getRegistrations: async () => registrations } },

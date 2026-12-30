@@ -155,16 +155,24 @@ describe('R-EDITOR3 · 富文本编辑器严格模式生命周期', () => {
       })
       dom.dispatchEvent(stale)
       expect(stale.defaultPrevented).toBe(false)
-      const native = vi.spyOn(dom.ownerDocument, 'getSelection')
+      // Simulate a moved caret before selectionchange, which happy-dom fires synchronously.
+      const caret = dom.ownerDocument.getSelection()!
+      expect(caret.isCollapsed).toBe(true)
+      expect(caret.focusNode).toBe(text)
+      expect(caret.focusOffset).toBe(2)
+      expect(editor.state.selection.from).toBe(3)
+      const offset = vi.spyOn(caret, 'focusOffset', 'get').mockReturnValueOnce(0)
       try {
-        native.mockReturnValueOnce({ isCollapsed: true, focusNode: text, focusOffset: 0 } as Selection)
         expect(press()).toBe(false)
-      } finally { native.mockRestore() }
+        expect(offset).toHaveBeenCalled()
+      } finally { offset.mockRestore() }
     })
     await act(async () => { root.render(draw(false)) })
     await act(async () => {
       editor.view.focus()
-      editor.commands.setTextSelection('end')
+      const end = editor.state.doc.content.size - 1
+      editor.commands.setTextSelection(end)
+      expect(editor.state.selection.from).toBe(end)
       expect(press()).toBe(false)
     })
     expect(editor.getHTML()).toBe(original)
