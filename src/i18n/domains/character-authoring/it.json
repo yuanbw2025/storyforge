@@ -76,7 +76,7 @@
   "generation_supplementLabel": "Completa {count} campi di «{name}»",
   "generation_lifecycleIntro": "Sei lo Skill di StoryForge Character Agent per l’evoluzione dello stato dei personaggi.",
   "generation_lifecycleScope": "Questa richiesta produce solo una proposta modificabile. Non modificare relazioni, oggetti, archi narrativi, scalette, testo o altri personaggi.",
-  "generation_lifecycleGrounding": "L’autore ha fissato lo stato desiderato: non cambiarlo. Il cambiamento deve essere sostenuto dalle prove del capitolo o dell’arco narrativo associato.",
+  "generation_lifecycleGrounding": "L’autore ha fissato lo stato desiderato: non cambiarlo. Il cambiamento deve essere sostenuto dalle prove del capitolo o dell’arco narrativo associato.\nCollega condotta passata, causa e nuovo gesto. Chi subentra e chi risente dell’uscita? Distingui scomparsa e morte, progetto e fatto.",
   "generation_lifecycleJson": "Restituisci solo JSON rigoroso, senza Markdown né spiegazioni.",
   "generation_lifecycleGoal": "[Obiettivo dell’autore] {request}",
   "generation_lifecycleCharacter": "[Personaggio selezionato] {name}",

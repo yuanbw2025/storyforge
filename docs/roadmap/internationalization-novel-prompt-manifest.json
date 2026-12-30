@@ -26609,31 +26609,31 @@
     },
     {
       "path": "src/i18n/prompts/catalog.json",
-      "sha256": "f107e906371694d453810ce2f06554a6c9e350487b1a34dfededbdefa5954b5c"
+      "sha256": "197c75ce8fa64bb4d65bfca86ea6345567493a6115eb9c966ce3a2bbd2e8ffb5"
     },
     {
       "path": "src/i18n/prompts/en.json",
-      "sha256": "c9acda49b62e28564807c2a32a80009b2cba32e3e8f27a78b9aa8d6575bc490f"
+      "sha256": "df9daf200f30aa1ecd703b2b3623572fc98637e473c0ab0bda1aae7fc673ba77"
     },
     {
       "path": "src/i18n/prompts/fr.json",
-      "sha256": "d002829c656aaf7a9f5276e612e0dafb6070a3f54e8f5757dae5c3066f46325b"
+      "sha256": "0a4897d756f1bbbfe51e2b806362830039d3bd6d7fea5ab10a7d1b982d060506"
     },
     {
       "path": "src/i18n/prompts/de.json",
-      "sha256": "1a7169919d43b1b7f001fcf050125bb802178ee11e273c197a51763bc9e79900"
+      "sha256": "18171d5f462d183930171cd7ec32c655f6cf4b21d38bd8bc165c9a98ad8265f0"
     },
     {
       "path": "src/i18n/prompts/it.json",
-      "sha256": "f2ee338c504a3a82b58537cbeb51c5620e49bdbf07bd8a22cb752b743c7e60d9"
+      "sha256": "05e3cc720d13563c89c9216d05c7b224d0a879f5177f2479bc41d3ff1ce5274e"
     },
     {
       "path": "src/i18n/prompts/es.json",
-      "sha256": "0d8ff8716b3dbc15f026ee1eb51c3916f5614b112275dd3ab4b1efb4b40e2f61"
+      "sha256": "551f4cc6c898b1760a679e225c0769f31372daeddc37846d6532d9922cadcf8b"
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "9f9650b1a4406eb0153e7ef0200257c154ee740731a97e63aef92d487c28999b"
+      "sha256": "242e22851a9dc17460232ce284a1a616220f3a518f5b85ce8492b2918ecadeb3"
     }
   ],
   "generatorHash": "d1a7ff6953c18dc9de76ea289b2791e7287eca8fc13e7e3ddd7b74db69258710"

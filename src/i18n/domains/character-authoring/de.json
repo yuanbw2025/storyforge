@@ -76,7 +76,7 @@
   "generation_supplementLabel": "{count} Felder für „{name}“ ergänzen",
   "generation_lifecycleIntro": "Du bist der Skill des StoryForge Character Agent für die Entwicklung des Figurenstatus.",
   "generation_lifecycleScope": "Erstelle für diese Anfrage nur einen bearbeitbaren Vorschlag. Ändere keine Figurenbeziehungen, Gegenstände, Handlungsbögen, Gliederungen, Texte oder anderen Figuren.",
-  "generation_lifecycleGrounding": "Der Autor hat den Zielstatus festgelegt; ändere ihn nicht. Die Statusänderung muss durch die gebundenen Kapitel- oder Handlungsbogenbelege gestützt sein.",
+  "generation_lifecycleGrounding": "Der Autor hat den Zielstatus festgelegt; ändere ihn nicht. Die Statusänderung muss durch die gebundenen Kapitel- oder Handlungsbogenbelege gestützt sein.\nVerbinde Gewohnheit, Auslöser und neues Verhalten. Wer übernimmt nach einem Abgang und wer spürt ihn? Trenne vermisst von tot und Plan von Tatsache.",
   "generation_lifecycleJson": "Gib nur strikt gültiges JSON aus, ohne Markdown oder Erklärungen.",
   "generation_lifecycleGoal": "[Ziel des Autors] {request}",
   "generation_lifecycleCharacter": "[Zielfigur] {name}",

@@ -16,6 +16,7 @@ import { SCENE_EXECUTION_GUIDANCE_V1 } from '../../src/lib/prose/scene-craft'
 import { usePromptStore } from '../../src/stores/prompt'
 import type { PromptTemplate } from '../../src/lib/types/prompt'
 import manifest from '../../src/i18n/catalog-source-hashes.json'
+import legacySeeds from '../fixtures/i18n/longform-legacy-seeds-9710b6eba.json'
 import baseline from '../fixtures/i18n/chapter-request-legacy-v2.json'
 
 const original=usePromptStore.getState()
@@ -25,7 +26,7 @@ const sourceManifest=()=>({version:1,catalogs:{'domain:prose-generation':structu
 function prepareCase(sample:typeof baseline.cases[number],legacy=false){
  const operation=sample.input.operation
  if(operation!=='generate'&&operation!=='continue')throw new Error('Invalid recorded operation')
- const source=seeds.find(seed=>seed.moduleKey===(operation==='continue'?'chapter.continue':'chapter.content'))!
+ const source=(legacy ? legacySeeds as typeof seeds : seeds).find(seed=>seed.moduleKey===(operation==='continue'?'chapter.continue':'chapter.content'))!
  const template:PromptTemplate=sample.template?{...structuredClone(source),scope:'user',name:sample.template.name,systemPrompt:sample.template.systemPrompt,userPromptTemplate:sample.template.userPromptTemplate,createdAt:1,updatedAt:1}
   :{...structuredClone(source),createdAt:1,updatedAt:1,...(legacy?{modelOverride:{temperature:0,maxTokens:123}}:{})}
  usePromptStore.setState({templates:[template],loaded:true,initializationIssue:null})

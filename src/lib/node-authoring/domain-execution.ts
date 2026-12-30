@@ -372,6 +372,7 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
   const authorize = input.authorizeFieldDispatch
   let variantIndex = 0
   const prepared = await prepareCharacterSupplementCopilotV1({
+    useActiveTemplate: true,
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,

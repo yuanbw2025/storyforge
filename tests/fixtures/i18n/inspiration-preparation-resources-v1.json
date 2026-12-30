@@ -148,7 +148,7 @@
         "SF-TOOLS-inspiration.reverse.multiworld"
       ],
       "count": 51,
-      "sha256": "1f9b65f0662f0c1bebe6e35bc1c907ff886bf48a728e35c3d409540c9e21a176"
+      "sha256": "c3f78a836df3aa79624d79c8ef74e120f4d4a5d5e3181f553438854fbeeb0d6d"
     },
     "en": {
       "assetIds": [
@@ -205,7 +205,7 @@
         "SF-TOOLS-inspiration.reverse.multiworld"
       ],
       "count": 51,
-      "sha256": "e7bb57f03378aee7329ebadfbe5d45266794821d50524c5e852433d865a0aacf"
+      "sha256": "8ca435c584b46b704ec1fa59b01fe7fe17a8684052da16fcb5a6c4e3290d696c"
     },
     "fr": {
       "assetIds": [
@@ -262,7 +262,7 @@
         "SF-TOOLS-inspiration.reverse.multiworld"
       ],
       "count": 51,
-      "sha256": "ee8e3532223fea2a0243d389477d16e45857cd5e75f614aefd495ed37f90aca0"
+      "sha256": "34a0e405fe5bc41646a6f6832632334ed5bb00217d16833989a17f3fa12fe263"
     },
     "de": {
       "assetIds": [
@@ -319,7 +319,7 @@
         "SF-TOOLS-inspiration.reverse.multiworld"
       ],
       "count": 51,
-      "sha256": "e1b26628a36b01971ca393d076433641df564f7fbe11cf59d0c231af49097319"
+      "sha256": "82e1715350e363f5b7ab2daa73d9c4830d208f96785d32e35ec129a10ad26223"
     },
     "it": {
       "assetIds": [
@@ -376,7 +376,7 @@
         "SF-TOOLS-inspiration.reverse.multiworld"
       ],
       "count": 51,
-      "sha256": "6d04f8b25c990a61ab20156544f161aa4b52fba5a9bb36a25a2da19173381d9a"
+      "sha256": "7ad5635092cff491c24fe628f73c51c26ddeb7d009be5205f3db08c5375a4638"
     },
     "es": {
       "assetIds": [
@@ -433,7 +433,20 @@
         "SF-TOOLS-inspiration.reverse.multiworld"
       ],
       "count": 51,
-      "sha256": "ee843f9e5573ad30b98a6b129c547b9c1f6ab6c4f1141c4996a347a45a954275"
+      "sha256": "f9e5619a1a051dda868e99a364585f79f6ba9d079d26db97e2ea191f65f3ee3f"
     }
+  },
+  "longformRevision": {
+    "base": "9710b6eba0d1dd4253a3b2bd0fbd7126dd371c3e",
+    "updated": [
+      "CRAFT-BLURB",
+      "SF-CORE-chapter.polish",
+      "SF-CORE-chapter.expand",
+      "SF-CORE-chapter.condense",
+      "SF-CORE-chapter.rewrite",
+      "SF-CORE-chapter.content",
+      "SF-CORE-chapter.continue",
+      "SF-CORE-character.generate"
+    ]
   }
 }

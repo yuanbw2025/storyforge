@@ -26,6 +26,8 @@ import { AgentTeamBudgetTracker } from '../../src/lib/agent/team-budget'
 import { db } from '../../src/lib/db/schema'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
+import { captureCharacterInstructionLanguageV1 } from '../../src/i18n/character-authoring'
+import { usePromptStore } from '../../src/stores/prompt'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 
 const now = 1_910_000_000_000
@@ -125,6 +127,31 @@ describe('R-HARNESS38 · 已有角色补全领域契约', () => {
       patch: { personality: '谨慎', goals: '守门' },
       relationships: '越权关系',
     }), request(7))).toThrow('不允许的字段')
+  })
+
+  it('freezes the selected node template while retaining mandatory evidence even without a context slot', async () => {
+    const seeded = await seedWorkspace()
+    const store = usePromptStore.getState()
+    const custom = { ...store.getActive('character.dimension', 'zh-CN'), scope: 'user' as const,
+      assetId: undefined, isActive: true, systemPrompt: 'Author voice rule', userPromptTemplate: '{{characterName}} / {{dimension}}' }
+    usePromptStore.setState({ loaded: true, templates: [custom] })
+    try {
+      const pending = prepareCharacterSupplementCopilotV1({
+        projectId: seeded.projectId, scope: seeded.scope, worldGroupId: null, useActiveTemplate: true,
+        request: { ...request(seeded.characterId), instructionLanguage: await captureCharacterInstructionLanguageV1('zh-CN') },
+        authorRequest: 'Only the selected fields', configOverride: useAIConfigStore.getState().config,
+      })
+      usePromptStore.setState({ templates: [] })
+      const prepared = await pending
+      const text = prepared.prepared.messages.map(message => message.content).join('\n')
+      expect(text).toContain('Author voice rule')
+      expect(text).toContain('青禾 / ')
+      expect(text).toContain(prepared.input.assembled.text)
+      expect(text).not.toContain('同一习惯')
+      expect(prepared.promptExecutionEvidence?.templateScope).toBe('user')
+    } finally {
+      usePromptStore.setState(store, true)
+    }
   })
 
   it('剧情证据开关精确控制事实与正文来源，模型完成后仍不写正式角色', async () => {
@@ -244,6 +271,9 @@ describe('R-HARNESS38 · 已有角色补全领域契约', () => {
       request: '补全角色青禾的性格与目标',
       pinnedTask,
     })
+    const frozen = parseMasterAgentPlanV1(plan).tasks[0].promptExecution!
+    expect(frozen.moduleKey).toBe('character.dimension')
+    expect(frozen.template.systemPrompt).toContain('同一习惯')
     expect(parseMasterAgentPlanV1(plan).tasks[0].characterSupplementRequest).toEqual({ ...supplementRequest, instructionLanguage: { version: 1, locale: 'zh-CN', resourceVersion: expect.stringMatching(/^[a-f0-9]{64}$/) } })
     await expect(createMasterAgentPlan({
       projectId: seeded.projectId,
@@ -268,6 +298,8 @@ describe('R-HARNESS38 · 已有角色补全领域契约', () => {
       const body = JSON.parse(String(init?.body)) as { messages?: Array<{ content?: string }> }
       const prompt = body.messages?.map(message => message.content ?? '').join('\n') ?? ''
       expect(prompt).toContain('只允许补全的字段')
+      expect(prompt).toContain('同一习惯')
+      expect(prompt).not.toContain('{{dimension}}')
       expect(prompt).toContain('personality（性格）')
       expect(prompt).toContain('goals（目标(短/长期)）')
       expect(prompt).toContain('未启用反向哺喂')
@@ -286,6 +318,7 @@ describe('R-HARNESS38 · 已有角色补全领域契约', () => {
     })
     expect(first.candidates).toHaveLength(1)
     expect(first.candidates[0].payload.skillId).toBe('character.supplement')
+    expect(first.candidates[0].payload.promptExecutionEvidence?.templateHash).toBe(frozen.templateHash)
     expect(first.candidates[0].payload.characterSupplementRequest).toEqual({ ...supplementRequest, instructionLanguage: plan.tasks[0].characterSupplementRequest!.instructionLanguage })
     expect((await db.characters.get(seeded.characterId))?.personality).toBe('')
 

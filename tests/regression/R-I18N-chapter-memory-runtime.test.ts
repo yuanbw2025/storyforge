@@ -1,5 +1,6 @@
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 import gold from '../fixtures/i18n/chapter-memory-runtime-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
@@ -45,7 +46,7 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('MEMORY_REAL_NETWORK_FORBIDDEN') }))
   await db.delete(); await db.open()
   for (const [name, rows] of Object.entries(gold.tables)) await db.table(name).bulkAdd(structuredClone(rows))
-  usePromptStore.setState({ templates: [structuredClone(gold.template) as PromptTemplate], loaded: true, initializationIssue: null })
+  usePromptStore.setState({ templates: [{ ...structuredClone(gold.template), ...structuredClone(SYSTEM_PROMPT_SEEDS.find(row => row.moduleKey === 'chapter.memory')!) } as PromptTemplate], loaded: true, initializationIssue: null })
 })
 afterEach(() => { db.close(); setLang('zh-CN'); window.history.replaceState(null, '', '/'); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 it('preserves all original prepared requests, source checksums and no-language run contracts', async () => {

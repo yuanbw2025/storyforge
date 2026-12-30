@@ -1,6 +1,8 @@
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/outline-request-legacy-v1.json'
+import legacySeeds from '../fixtures/i18n/longform-legacy-seeds-9710b6eba.json'
+import type { PromptTemplate } from '../../src/lib/types/prompt'
 import memoryFixture from '../fixtures/i18n/chapter-memory-runtime-legacy-v1.json'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { setLang } from '../../src/i18n'
@@ -62,6 +64,10 @@ beforeEach(() => {
 afterEach(() => { setLang('zh-CN'); window.history.replaceState(null, '', '/'); usePromptStore.setState(usePromptStore.getInitialState()); useAIConfigStore.setState(useAIConfigStore.getInitialState()); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
 it('retains all twelve independently captured original requests byte for byte without a language channel', () => {
+  const templates = legacySeeds.filter(row => row.moduleKey.startsWith('outline.')).map(seed => ({
+    ...structuredClone(seed), createdAt: gold.clock, updatedAt: gold.clock,
+  })) as PromptTemplate[]
+  usePromptStore.setState({ templates, loaded: true })
   for (const row of gold.captures) expect(build(row)).toEqual(row.messages)
   expect(fetch).not.toHaveBeenCalled()
 })

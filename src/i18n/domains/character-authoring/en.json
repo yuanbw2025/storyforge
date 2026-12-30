@@ -76,7 +76,7 @@
   "generation_supplementLabel": "Complete {count} fields for “{name}”",
   "generation_lifecycleIntro": "You are StoryForge Character Agent’s character status evolution Skill.",
   "generation_lifecycleScope": "This request produces one editable candidate only. Do not modify character relationships, items, story arcs, outlines, prose or other characters.",
-  "generation_lifecycleGrounding": "The author has frozen the target status; do not change it. The status change must be supported by the bound chapter or story arc evidence.",
+  "generation_lifecycleGrounding": "The author has frozen the target status; do not change it. The status change must be supported by the bound chapter or story arc evidence.\nConnect earlier conduct, trigger and changed behaviour. When someone leaves, show who takes over and who still feels it. Distinguish missing from dead and plans from actual outcomes.",
   "generation_lifecycleJson": "Output strict JSON only, without Markdown or explanations.",
   "generation_lifecycleGoal": "[Author goal] {request}",
   "generation_lifecycleCharacter": "[Target character] {name}",

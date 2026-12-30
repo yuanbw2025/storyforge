@@ -504,6 +504,7 @@ function governedPromptModuleForTaskV1(
   if (skill.executionMode === 'character-revision') return 'plot.character-revision'
   if (skill.executionMode === 'creative-rules') return 'rules.generate'
   if (task.agentId === 'character' && skill.executionMode === 'create') return 'character.generate'
+  if (task.agentId === 'character' && skill.executionMode === 'supplement') return 'character.dimension'
   if (task.agentId === 'outline' && skill.executionMode === 'volumes') return 'outline.volume'
   if (task.agentId === 'outline' && skill.executionMode === 'chapters') return 'outline.chapter'
   if (task.agentId === 'outline' && skill.executionMode === 'auto' && (task.promptExecution?.moduleKey === 'outline.volume' || task.promptExecution?.moduleKey === 'outline.chapter')) return task.promptExecution.moduleKey
@@ -540,6 +541,15 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
       const volumes = nodes.filter(node => node.type === 'volume' && node.parentId === null && (node.worldGroupId ?? null) === worldGroupId)
       expectedModuleKey = resolveOutlineCopilotModeV1(task.instruction, volumes, 'auto', instructionLocale) === 'volumes' ? 'outline.volume' : 'outline.chapter'
     }
+    // Freeze character instructions independently of the author's active template.
+    for (const key of ['characterSupplementRequest', 'characterLifecycleRequest'] as const) {
+      const request = task[key]
+      if (!request) continue
+      const original = request.instructionLanguage
+      if (original && original.locale !== instructionLocale) throw new Error('I18N_CHARACTER_FROZEN_LOCALE_MISMATCH')
+      if (original) await assertCurrentCharacterInstructionLanguageV1(original)
+      task = { ...task, [key]: { ...request, instructionLanguage: original ?? await captureCharacterInstructionLanguageV1(instructionLocale) } }
+    }
     if (!expectedModuleKey) {
       if (task.agentId === 'prose' && ['prose.write', 'prose.generate', 'prose.continue'].includes(resolveAgentSkillV1(task.agentId, task.skillId).id)) {
         const original = task.proseInstructionLanguage === undefined ? undefined : parseProseInstructionLanguageV1(task.proseInstructionLanguage)
@@ -572,14 +582,6 @@ async function freezeMasterAgentPlanPromptsV1(plan: MasterAgentPlan, projectId: 
         if (original) await assertCurrentPowerInstructionLanguageV1(original)
         task = { ...task, powerAuthoringRequest: { ...task.powerAuthoringRequest,
           instructionLanguage: original ?? await capturePowerInstructionLanguageV1(instructionLocale) } }
-      }
-      for (const key of ['characterSupplementRequest', 'characterLifecycleRequest'] as const) {
-        const request = task[key]
-        if (!request) continue
-        const original = request.instructionLanguage
-        if (original && original.locale !== instructionLocale) throw new Error('I18N_CHARACTER_FROZEN_LOCALE_MISMATCH')
-        if (original) await assertCurrentCharacterInstructionLanguageV1(original)
-        task = { ...task, [key]: { ...request, instructionLanguage: original ?? await captureCharacterInstructionLanguageV1(instructionLocale) } }
       }
       if (task.promptExecution !== undefined) {
         throw ((sfErrorP014) => new SfProjectCopyError("/source_db3a40f69893be481ab80057", `主 Agent 任务 ${sfErrorP014} 的 Skill 不允许携带 Prompt 执行选项。`, {p0: sfErrorP014}))(`${(task.id)}`)
@@ -1769,6 +1771,7 @@ async function executeSequentialMasterAgentPlan(
           if (!task.characterSupplementRequest) throw new SfProjectCopyError("/source_e0ba1bb7a72979c23eb164fe", '角色补全任务缺少固定目标与字段。')
           const request = task.characterSupplementRequest
           const prepared = await prepareCharacterSupplementCopilotV1({
+            promptExecution: task.promptExecution,
             projectId: input.projectId,
             scope,
             worldGroupId: input.worldGroupId,
@@ -1814,6 +1817,7 @@ async function executeSequentialMasterAgentPlan(
               baseSnapshot: prepared.snapshot,
               workspaceScope: scope,
               characterSupplementRequest: task.characterSupplementRequest,
+              ...(prepared.promptExecutionEvidence ? { promptExecutionEvidence: prepared.promptExecutionEvidence } : {}),
               dependsOnTaskIds: task.dependsOn,
               generator: prepared.modelIdentity,
               structuredOutputEvidence: result.structuredOutputEvidence,
