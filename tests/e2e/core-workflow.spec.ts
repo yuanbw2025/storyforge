@@ -2131,7 +2131,7 @@ test('主 Agent 调度大纲领域任务，确认可见整批候选后同步到�
       generationCalls += 1
       expect(combined).toContain('E2E 大纲副驾确认闭环')
       expect(combined).toContain('规划全书两卷卷纲')
-      expect(combined).toContain('请严格输出 JSON')
+      expect(combined).toMatch(/只输出\s*JSON\s*数组[^。\n]*\btitle\b[^。\n]*\bsummary\b/u)
     }
     await route.fulfill({
       status: 200,
