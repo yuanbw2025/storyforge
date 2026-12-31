@@ -45,8 +45,8 @@ describe('LFQ6 · 作者明确篇幅与实际模板一致', () => {
     const request = buildChapterContentRequestV1('收店', '签收后停笔', '完整资料', '', '', '', '写600至900字。签收后停笔。')
     expect(wire(request)).toContain('字数约600～900字/章')
     expect(wire(request)).not.toContain('字数约2500字/章')
-    expect(wire(request)).toContain('严肃风格')
-    expect(wire(request)).toContain('节奏中')
+    expect(wire(request)).toContain('本章语气和风格为严肃。')
+    expect(wire(request)).toContain('叙事节奏为中。')
     expect(template.parameters!.find(item => item.key === 'chapterLength')!.default).toBe(2500)
   })
 
@@ -56,9 +56,19 @@ describe('LFQ6 · 作者明确篇幅与实际模板一致', () => {
     const parameterValues = { tone: '轻松', chapterLength: '' }
     const request = buildChapterContentRequestV1('收店', '关灯', '', '', '', '', '写600至900字。', { parameterValues })
     expect(wire(request)).not.toContain('字数约')
-    expect(wire(request)).toContain('轻松风格')
-    expect(wire(request)).not.toContain('节奏中')
+    expect(wire(request)).toContain('本章语气和风格为轻松。')
+    expect(wire(request)).not.toContain('叙事节奏为')
     expect(parameterValues).toEqual({ tone: '轻松', chapterLength: '' })
+  })
+
+  it('omits disabled tone and pace without leaving an unfinished clause', () => {
+    const template = seed('chapter.content')
+    usePromptStore.setState({ getActive: () => template })
+    const request = buildChapterContentRequestV1('收店', '关灯', '', '', '', '', '', {
+      parameterValues: { tone: '', pace: '' },
+    })
+    expect(wire(request)).toContain('你是一位长篇连载作者。你的写作风格')
+    expect(wire(request)).not.toMatch(/本章语气和风格为|叙事节奏为|作者的章节/)
   })
 
   it('上下限保留单边语义，自有模板的字面内容和模型参数保留', () => {
