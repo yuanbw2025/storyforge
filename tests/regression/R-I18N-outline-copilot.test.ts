@@ -1,4 +1,4 @@
-import { useCapturedLongformTemplates } from '../helpers/longform-legacy-library'
+import { installCapturedLongformTemplates } from '../helpers/longform-legacy-library'
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/outline-copilot-legacy-v1.json'
@@ -216,7 +216,7 @@ it.each(SUPPORTED_LOCALES)('%s preserves an unknown authored genre verbatim in t
 afterEach(() => { db.close(); setLang('zh-CN'); window.history.replaceState(null, '', '/'); usePromptStore.setState(usePromptStore.getInitialState()); useAIConfigStore.setState(useAIConfigStore.getInitialState()); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
 it('retains the three original full requests, snapshots, labels and three original narrative briefs', async () => {
-  useCapturedLongformTemplates('outline.chapter', 'outline.volume')
+  installCapturedLongformTemplates('outline.chapter', 'outline.volume')
   for (const value of gold.briefs) {
     const brief = buildNarrativeBriefV1({ ...value.input, assembled: value.input.assembled as AssembleContextResult })
     expect(brief).toEqual(value.brief); expect(formatNarrativeBriefForPromptV1(brief)).toBe(value.formatted)

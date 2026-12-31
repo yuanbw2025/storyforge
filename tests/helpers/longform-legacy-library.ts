@@ -8,7 +8,7 @@ import legacyInstructions from '../fixtures/i18n/longform-legacy-instructions-97
 // Recreate only the library inputs for historical request captures. No adapter,
 // generated messages, token counts, candidate hashes or write checks are mocked.
 // The pre-locale polish capture used the English body and Chinese wrappers.
-export function useCapturedLongformTemplates(...keys: PromptTemplate['moduleKey'][]) {
+export function installCapturedLongformTemplates(...keys: PromptTemplate['moduleKey'][]) {
   const previous = usePromptStore.getState().templates
   const templates = legacyTemplates.filter(row => keys.some(key => key === row.moduleKey))
     .map(row => ({ ...structuredClone(row), createdAt: Date.now(), updatedAt: Date.now() })) as PromptTemplate[]

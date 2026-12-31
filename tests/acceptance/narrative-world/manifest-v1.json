@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20270101-java-inventory-1331-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20270101-template-evidence-1332-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20270101-java-inventory-1331-v1.json",
+        "sha256": "99a6cf1139f75127a22554620620d273fcad8ba637d47d53fb4aa34f389379d9",
+        "note": "Retain the #1331 measurement. Recheck three longform fixture callers and five references to the renamed longform template fixture tests for #1332."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20270101-source-reviews-1329-v1.json",
         "sha256": "ab0d747b4dcb9d1e8fb7ae6879f0b4ffd8e617e032d76211c806df8fd2bc1169",

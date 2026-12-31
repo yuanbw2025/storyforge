@@ -9333,7 +9333,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-rules-runtime.test.ts",
-          "sha256": "841b087f98d8560d9d6fe61f5e81a960604168f5db382b8a810eeb6d5d553541"
+          "sha256": "001544a1474d620136b7e3226775de37702cf6a712ecf67851187b2512abc3a4"
         },
         {
           "path": "tests/regression/R-I18N-prompt-parameter-labels.test.ts",
@@ -9367,7 +9367,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-rules-runtime.test.ts",
-          "sha256": "841b087f98d8560d9d6fe61f5e81a960604168f5db382b8a810eeb6d5d553541"
+          "sha256": "001544a1474d620136b7e3226775de37702cf6a712ecf67851187b2512abc3a4"
         },
         {
           "path": "tests/regression/R-I18N-prompt-parameter-labels.test.ts",
@@ -9401,7 +9401,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-rules-runtime.test.ts",
-          "sha256": "841b087f98d8560d9d6fe61f5e81a960604168f5db382b8a810eeb6d5d553541"
+          "sha256": "001544a1474d620136b7e3226775de37702cf6a712ecf67851187b2512abc3a4"
         },
         {
           "path": "tests/regression/R-I18N-prompt-parameter-labels.test.ts",
@@ -9555,7 +9555,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-copilot.test.ts",
-          "sha256": "17f4300853a8b8291cdf20595f31891d2cf7a55af6e611e6cc22ded89cd15c23"
+          "sha256": "e5622d46048c026b75aa57bbeb67861be256c91c66c8a8111852b9a19fd23746"
         }
       ]
     },
@@ -9595,7 +9595,7 @@
         },
         {
           "path": "tests/regression/R-I18N-outline-copilot.test.ts",
-          "sha256": "17f4300853a8b8291cdf20595f31891d2cf7a55af6e611e6cc22ded89cd15c23"
+          "sha256": "e5622d46048c026b75aa57bbeb67861be256c91c66c8a8111852b9a19fd23746"
         }
       ]
     },
