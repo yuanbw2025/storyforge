@@ -43,6 +43,9 @@ def main() -> None:
                 rows[(row["snapshot_date"], row["asset_id"])] = row
 
     for rel in releases:
+        # The archive job has push access and can also see unpublished drafts.
+        if rel.get("draft") is not False or not rel.get("published_at"):
+            continue
         for asset in rel.get("assets", []):
             rows[(snapshot_date, str(asset["id"]))] = {
                 "snapshot_date": snapshot_date,
