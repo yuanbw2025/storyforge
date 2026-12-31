@@ -134,6 +134,10 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-crafted-prompt-origins.test.mjs')
     nodeTests.add('scripts/i18n/project-builtin-assembled-origins.test.mjs')
   }
+  // The native text inventory enumerates this directory, including additions and deletions.
+  if (paths.some(path => /^android\/app\/src\/main\/java\/com\/storyforge\/client\/[^/]+\.java$/.test(path))) {
+    nodeTests.add('scripts/i18n/collect-native-text.test.mjs')
+  }
   const nativeLanguage = paths.some(path => path === 'scripts/distribution/arch/storyforge.desktop' || /^scripts\/desktop\/(?:language|application-menu|locales|updater|file-system-permissions|http-transport|main|preload)\./.test(path)
     || /^android\/app\/src\/main\/(?:java\/com\/storyforge\/client\/(?:ClientLanguage|ClientUpdatePlugin|StoryForgeFilesPlugin|StoryForgeHttpPlugin)\.java|assets\/storyforge-native-locales\.json)$/.test(path)
     || /^src\/(?:i18n\/(?:native-client\.|domains\/native-client\/)|lib\/platform\/client-(?:updates|language)\.|components\/settings\/ClientUpdatePanel\.)/.test(path)
@@ -195,7 +199,7 @@ export function plan(paths, exists = existsSync) {
   if (source.some(path => !exists(path)) || paths.some(path => ['package.json', 'package-lock.json'].includes(path))) typeConfigs.push('tsconfig.json')
   // Resource key changes can invalidate typed callers even when no TS file changed.
   if (paths.some(path => /^src\/i18n\/.*\.json$/.test(path))) typeConfigs.push('tsconfig.json')
-  if (paths.some(path => ['scripts/i18n/collect-source-text.mjs', 'scripts/i18n/check-changed-source.mjs', 'scripts/i18n/source-coverage.mjs', 'scripts/i18n/source-reviews.json'].includes(path))) {
+  if (paths.some(path => ['scripts/i18n/collect-source-text.mjs', 'scripts/i18n/check-changed-source.mjs', 'scripts/i18n/merge-discoveries.mjs', 'scripts/i18n/source-coverage.mjs', 'scripts/i18n/source-reviews.json'].includes(path))) {
     for (const check of ['scripts/i18n/collect-source-text.test.mjs', 'scripts/i18n/check-changed-source.test.mjs', 'scripts/i18n/source-coverage.test.mjs']) nodeTests.add(check)
   }
   const registryCaptionSource = paths.some(path => /^src\/lib\/registry\/.*\.ts$/.test(path) || ['src/i18n/registered-field-captions.ts', 'scripts/i18n/project-registry-field-captions.mjs', 'scripts/i18n/project-registry-field-captions.test.mjs', 'docs/roadmap/internationalization-registry-field-captions-manifest.json', 'src/components/editor/RegisteredTextReplacePanel.tsx', 'src/lib/editor/registered-text-replacement.ts', 'src/components/world-engine/WorldResourceBrowser.tsx', 'src/components/agent/LongformDraftPanel.tsx', 'src/lib/home/search.ts'].includes(path))

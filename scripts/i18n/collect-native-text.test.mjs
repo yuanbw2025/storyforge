@@ -91,7 +91,24 @@ test('surfaces unsupported native syntax and lexical failures without treating t
 test('inventories actual production Java English failures without executing application source', () => {
   const directory = new URL('../../android/app/src/main/java/com/storyforge/client/', import.meta.url)
   const results = fs.readdirSync(directory).filter(file => file.endsWith('.java')).map(file => ({ file, ...collectNativeText('android/app/src/main/java/com/storyforge/client/' + file, fs.readFileSync(new URL(file, directory), 'utf8'), { includeEnglish: true }) }))
-  assert.equal(results.length, 7)
+  assert.deepEqual(results.map(result => result.file).sort(), [
+    'ClientDiagnosticsPlugin.java', 'ClientLanguage.java', 'ClientUpdatePlugin.java', 'MainActivity.java',
+    'ManuscriptBoundary.java', 'ManuscriptWebView.java', 'ReleasePolicy.java', 'StoryForgeFilesPlugin.java',
+    'StoryForgeHttpPlugin.java',
+  ])
+  for (const name of ['ManuscriptBoundary.java', 'ManuscriptWebView.java']) {
+    const result = results.find(entry => entry.file === name)
+    assert.ok(result)
+    assert.deepEqual(result.records, [])
+    assert.deepEqual(result.bindings, [])
+    const source = fs.readFileSync(new URL(name, directory), 'utf8')
+    const identities = result.retained.filter(row => row.kind !== 'engineering-comment')
+      .map(row => [row.kind, source.slice(row.start, row.end)])
+    assert.deepEqual(identities, name === 'ManuscriptBoundary.java' ? [] : [
+      ['native-symbolic-identity', '"StoryForgeParagraph"'],
+      ['native-resource-or-protocol-path', '"https://localhost"'],
+    ])
+  }
   assert.ok(results.every(result => result.parseErrors === 0))
   const messages = results.flatMap(result => result.records.map(row => row.text))
   for (const expected of ['Unsupported client locale', 'Client language resources unavailable', 'Invalid stable version']) assert.ok(messages.includes(expected), expected)

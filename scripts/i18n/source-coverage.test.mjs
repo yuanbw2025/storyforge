@@ -218,3 +218,68 @@ test('only identical pending discoveries from the merge base carry over, never r
   assert.ok(check([file([{...original}],'src/Other.tsx')]).errors.length)
   assert.ok(check([file([{...original}])]).summary.unresolvedOccurrences)
 })
+
+test('merge discovery cannot inherit a literal that had a valid review in the base tree', async t => {
+  const {execFileSync} = await import('node:child_process')
+  const {mkdirSync, mkdtempSync, rmSync, writeFileSync} = await import('node:fs')
+  const {tmpdir} = await import('node:os')
+  const {join} = await import('node:path')
+  const {collectRepositorySource} = await import('./collect-source-text.mjs')
+  const {inheritedDiscoveries} = await import('./merge-discoveries.mjs')
+  const {findHan} = await import('./inventory.mjs')
+  const root = mkdtempSync(join(tmpdir(), 'sf-discovery-'))
+  t.after(() => rmSync(root, {recursive:true, force:true}))
+  /** @param {...string} args */
+  const git = (...args) => execFileSync('git', args, {cwd:root, encoding:'utf8'}).trim()
+  /** @param {string} value */
+  const digest = value => createHash('sha256').update(value).digest('hex')
+  git('init', '-q')
+  mkdirSync(join(root, 'src'))
+  mkdirSync(join(root, 'scripts/i18n'), {recursive:true})
+  const path = 'src/Card.ts', evidence = 'src/proof.ts', proof = 'export const schema = 1\n'
+  const reason = "export const reason = '不可翻译的协议标记'\n"
+  const pending = "export const pending = '早已存在的待处理文案'\n"
+  const rule = 'export const match = /第一章/\n'
+  const original = reason + pending + rule
+  const identity = 'src/legacy.json', json = '[\n  "旧模板名称"\n]\n'
+  writeFileSync(join(root, identity), json)
+  writeFileSync(join(root, path), original)
+  writeFileSync(join(root, evidence), proof)
+  const review = {file:path, contentHash:digest(original), literalHash:digest('不可翻译的协议标记'),
+    count:1, category:'machine-contract', reason:'A stable technical token verified by the schema fixture.',
+    evidence:[{path:evidence, sha256:digest(proof)}]}
+  writeFileSync(join(root, 'scripts/i18n/source-reviews.json'),
+    JSON.stringify({schema:'storyforge-i18n-source-reviews.v1', entries:[review,
+      {...review, category:'locale-rule', literalHash:digest('/第一章/')},
+      {...review, file:identity, contentHash:digest(json), literalHash:digest('"旧模板名称"')}]}))
+  git('add', '.')
+  const base = git('write-tree')
+  // The current tree loses its review through either a source edit or a proof-only change.
+  writeFileSync(join(root, evidence), 'export const schema = 2\n')
+  git('add', '.')
+  const stale = git('write-tree')
+  /** @param {string} text @param {TranslationTable} [catalog] */
+  const scan = (text, catalog = table()) => collectRepositorySource({table:catalog, includeEnglish:true,
+    readFile:() => text, files:[{path, status:'text-scanned', area:'product-source', sha256:digest(text), han:findHan(text)}]}).indexed
+  const registered = table()
+  registered.rows.push(['domain:project-source','/source_' + review.literalHash.slice(0,24),
+    '不可翻译的协议标记',...LOCALES.slice(1).map(() => 'Technical marker')])
+  for (const text of [original, '// moved\n' + original]) {
+    const files = scan(text)
+    assert.equal(files[0].occurrences?.length, 2)
+    assert.equal(inheritedDiscoveries(root, stale, table(), files).size, 2)
+    assert.throws(() => inheritedDiscoveries(root, base, table(), files), /I18N_SOURCE_REVIEW_LOST/)
+  }
+  // Registered text and recognition rules also need review, even if no new key is proposed.
+  assert.throws(() => inheritedDiscoveries(root, base, registered, scan(reason, registered)), /I18N_SOURCE_REVIEW_LOST/)
+  assert.throws(() => inheritedDiscoveries(root, base, table(), scan(rule)), /I18N_SOURCE_REVIEW_LOST/)
+  assert.equal(inheritedDiscoveries(root, stale, table(), scan(rule)).size, 0)
+  // A reviewed JSON identity is bound to its full quoted line, not the parsed string.
+  const names = collectRepositorySource({table:table(), includeEnglish:true, readFile:() => json,
+    files:[{path:identity, status:'text-scanned', area:'product-source', sha256:digest(json), han:findHan(json)}]}).indexed
+  assert.equal(names[0].occurrences?.length, 1)
+  assert.equal(inheritedDiscoveries(root, stale, table(), names).size, 1)
+  assert.throws(() => inheritedDiscoveries(root, base, table(), names), /I18N_SOURCE_REVIEW_LOST/)
+  const inherited = inheritedDiscoveries(root, base, table(), scan(pending))
+  assert.deepEqual([...inherited].map(item => item.textHash), [digest('早已存在的待处理文案')])
+})

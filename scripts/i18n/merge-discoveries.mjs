@@ -1,13 +1,14 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { collectRepositorySource } from './collect-source-text.mjs'
+import { collectRepositorySource, verifiedSourceReviews } from './collect-source-text.mjs'
 import { decodeText, findHan } from './inventory.mjs'
 
 /** @typedef {import('./source-coverage.mjs').CoverageOccurrence & {
  * kind?: string; purpose?: string; textHash?: string; sourceTranslationHashes?: Record<string, string>;
  * reusedExistingTranslation?: boolean}} Discovery */
 /** @template {Discovery} T
- * @typedef {{path: string; area?: string; disposition?: string; parseErrors?: number; occurrences?: T[]}} DiscoveryFile */
+ * @typedef {{path: string; area?: string; disposition?: string; parseErrors?: number; occurrences?: T[];
+ * retainedTokens?: import('./source-coverage.mjs').CoverageToken[]}} DiscoveryFile */
 /** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
 /** @param {Buffer} bytes */
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -35,6 +36,17 @@ export function matchPendingDiscoveries(before, after, known) {
   for (const file of after) {
     const previous = originals.get(file.path)
     if (!previous || previous.parseErrors || file.parseErrors) continue
+    // A registered translation can still be an unbound occurrence. The same
+    // holds for a recognition rule with no translation key at all.
+    const retained = new Set((previous.retainedTokens ?? [])
+      .filter(token => token.kind.startsWith('reviewed-') && token.literalHash).map(token => token.literalHash))
+    const fullReview = previous.disposition === 'verified-machine-contract-retained'
+      || previous.disposition === 'reviewed-author-original-retained'
+    const lostText = file.occurrences?.find(item => /^requires-/.test(item.binding ?? '')
+      && (fullReview || item.textHash && retained.has(item.textHash)))
+    const lostRule = file.retainedTokens?.find(token => token.literalHash && /matching-rule|requires-locale-review/.test(token.kind)
+      && (fullReview || retained.has(token.literalHash)))
+    if (lostText || lostRule) throw Error('I18N_SOURCE_REVIEW_LOST: ' + file.path + ':' + (lostText?.line ?? lostRule?.start ?? 'asset'))
     /** @type {Map<string, number>} */
     const counts = new Map()
     for (const item of previous.occurrences ?? []) {
@@ -81,7 +93,9 @@ export function inheritedDiscoveries(root, base, table, files) {
   const inputs = []
   for (const file of files) {
     const id = tree.get(file.path)
-    if (!id || file.disposition !== 'project-source' || !file.occurrences?.some(item => proposal(item, known))) continue
+    if (!id || file.disposition !== 'project-source') continue
+    if (!file.occurrences?.some(item => /^requires-/.test(item.binding ?? ''))
+      && !file.retainedTokens?.some(token => /matching-rule|requires-locale-review/.test(token.kind))) continue
     const bytes = git('cat-file', 'blob', id)
     const decoded = decodeText(bytes)
     if (!decoded) continue
@@ -89,6 +103,19 @@ export function inheritedDiscoveries(root, base, table, files) {
     inputs.push({ path: file.path, area: file.area, status: 'text-scanned', sha256: sha(bytes), han: findHan(decoded.text) })
   }
   if (!inputs.length) return /** @type {Set<T>} */ (new Set())
-  const before = collectRepositorySource({ table, files: inputs, readFile: file => originals.get(file), includeEnglish: true })
+  // Reviewed literals were not pending at the base. Never use the current
+  // checkout to decide whether a baseline review was valid.
+  const reviewId = tree.get('scripts/i18n/source-reviews.json')
+  const sourceHashes = new Map(inputs.map(input => [input.path, input.sha256]))
+  /** @type {Map<string, string>} */
+  const proofHashes = new Map()
+  const reviews = reviewId ? verifiedSourceReviews(git('cat-file', 'blob', reviewId).toString('utf8'),
+    file => sourceHashes.get(file), path => {
+      const id = tree.get(path)
+      if (!id) return undefined
+      if (!proofHashes.has(id)) proofHashes.set(id, sha(git('cat-file', 'blob', id)))
+      return proofHashes.get(id)
+    }) : undefined
+  const before = collectRepositorySource({ table, files: inputs, reviews, readFile: file => originals.get(file), includeEnglish: true })
   return matchPendingDiscoveries(before.indexed, files, known)
 }

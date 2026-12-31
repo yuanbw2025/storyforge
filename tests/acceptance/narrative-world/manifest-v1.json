@@ -21,9 +21,19 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261231-merge-inputs-1317-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20270101-java-inventory-1331-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20270101-source-reviews-1329-v1.json",
+        "sha256": "ab0d747b4dcb9d1e8fb7ae6879f0b4ffd8e617e032d76211c806df8fd2bc1169",
+        "note": "Retain the #1329 measurement. Include the Android source inventory checks in the merge selection for #1331."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261231-merge-inputs-1317-v1.json",
+        "sha256": "905883a63547b460f9939b5bb5797268b4f6c504f7f87ccd8ad5ccc132305bd6",
+        "note": "Preserve the #1317 measurement. Recheck outline and workshop references and PR discovery selection for #1329."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261231-longform-1300-v3.json",
         "sha256": "b40e55ef0bfd86128a962b5ffce28dd0c1dc3385e2f8ff1690e9bdc3390b8e63",
