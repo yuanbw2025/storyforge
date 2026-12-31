@@ -2285,7 +2285,7 @@ test('tabletop instruction readers select the affected English request and exist
 })
 
 test('source rule reviews select coupled collection, display-copy and evidence-coverage guards', () => {
-  for (const file of ['scripts/i18n/collect-source-text.mjs','scripts/i18n/check-changed-source.mjs','scripts/i18n/source-coverage.mjs','scripts/i18n/source-reviews.json']) {
+  for (const file of ['scripts/i18n/collect-source-text.mjs','scripts/i18n/check-changed-source.mjs','scripts/i18n/merge-discoveries.mjs','scripts/i18n/source-coverage.mjs','scripts/i18n/source-reviews.json']) {
     const selected = plan([file], present)
     for (const check of ['scripts/i18n/collect-source-text.test.mjs','scripts/i18n/check-changed-source.test.mjs','scripts/i18n/source-coverage.test.mjs']) assert.ok(selected.nodeTests.includes(check), file)
   }

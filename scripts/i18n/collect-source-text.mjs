@@ -1380,6 +1380,23 @@ export function applyLocaleRuleReviews(source, tokens, reviews, contentHash) {
   })
 }
 
+// The source and every proof must come from the same snapshot. Resolve proofs
+// lazily so a comparison with a Git tree only reads the relevant blobs.
+/** @param {string} json @param {(file: string) => string | undefined} sourceHash
+ * @param {(path: string) => string | undefined} evidenceHash */
+export function verifiedSourceReviews(json, sourceHash, evidenceHash = sourceHash) {
+  /** @type {Map<string, Review[]>} */
+  const reviews = new Map()
+  for (const review of parseReviews(JSON.parse(json))) {
+    if (sourceHash(review.file) !== review.contentHash
+      || !review.evidence.every(proof => evidenceHash(proof.path) === proof.sha256)) continue
+    const matches = reviews.get(review.file) ?? []
+    matches.push(review)
+    reviews.set(review.file, matches)
+  }
+  return reviews
+}
+
 /** @param {{table: SourceTable; files: SourceInventoryItem[]; readFile: (file: string) => string | undefined;
  * reviews?: ReadonlyMap<string, SourceReview[]>; includeEnglish?: boolean}} input */
 export function collectRepositorySource({ table, files, readFile, reviews = new Map(), includeEnglish = false }) {
@@ -1573,6 +1590,10 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       covered.add(binding.line)
     }
     const retained = applyLocaleRuleReviews(source, result.retained ?? [], previousReviews, entry.sha256)
+      // Index pending rule text for merge comparison without classifying it as reviewed.
+      .map(token => /matching-rule|requires-locale-review/.test(token.kind)
+        && token.start !== undefined && token.end !== undefined
+        ? {...token, literalHash: sha(source.slice(token.start, token.end))} : token)
     file.retainedTokens = retained
     for (const token of retained) if (token.start !== undefined) {
       ranges.push([token.start, token.end])
@@ -1772,15 +1793,9 @@ function main() {
     }
   }
   const sourceEntries = new Map(files.map(file => [file.path, file]))
-  /** @type {Map<string, Review[]>} */
-  const validatedReviews = new Map()
-  for (const review of parseReviews(JSON.parse(fs.readFileSync(path.join(root, 'scripts/i18n/source-reviews.json'), 'utf8')))) {
-    if (sourceEntries.get(review.file)?.sha256 !== review.contentHash
-      || !review.evidence.every(proof => sourceEntries.get(proof.path)?.sha256 === proof.sha256)) continue
-    const matches = validatedReviews.get(review.file) ?? []
-    matches.push(review)
-    validatedReviews.set(review.file, matches)
-  }
+  const validatedReviews = verifiedSourceReviews(
+    fs.readFileSync(path.join(root, 'scripts/i18n/source-reviews.json'), 'utf8'),
+    file => sourceEntries.get(file)?.sha256)
   const result = collectRepositorySource({ table, files, reviews: validatedReviews, includeEnglish: true, /** @param {string} file */ readFile: file => {
     const archived = archiveSources.get(file)
     if (archived !== undefined) return archived
