@@ -22,9 +22,9 @@ Valeurs moduleKey distinctes : 78. Définitions de modèles intégrés : 223.
 | `history.keyword-refine` | 1 | Intégré — Affiner un mot-clé historique adopté | Générer des candidats uniquement pour les champs choisis du mot-clé adopté d’origine. Mettre à jour cette entrée après confirmation de chaque champ. | `userHint` `worldContext` |
 | `history.keyword-suggestions` | 1 | Intégré — Suggérer des mots-clés historiques | Suggérer des mots-clés historiques selon différentes dimensions. Les choix de l’auteur deviennent des brouillons distincts sans modifier directement les éléments adoptés. | `userHint` `worldContext` |
 | `character.generate` | 6 | Intégré · Création complète d’un personnage | Concevoir la fiche complète d’un nouveau personnage à partir de l’univers et des personnages existants. | `projectName` `genres` `worldContext` `existingCharacters` `userHint` |
-| `character.dimension` | 1 | Intégré - Complément de dimension de personnage | Ajouter environ 200 à 400 caractères de détails pour une dimension spécifique (passé/personnalité/capacités, etc.) d'un personnage désigné. | `characterName` `characterInfo` `worldContext` `dimension` |
+| `character.dimension` | 1 | Intégré - Complément de dimension de personnage | Développe les traits choisis selon le personnage et l’œuvre fournis. | `characterName` `characterInfo` `worldContext` `dimension` |
 | `outline.volume` | 8 | Intégré · Plan par volume | Générer le plan des volumes du livre à partir du monde et du noyau narratif. | `projectName` `genres` `targetWordCount` `worldContext` `storyCore` `characterContext` `worldRulesContext` `existingVolumesContext` `userHint` |
-| `outline.chapter` | 1 | Intégré · Développement du plan par chapitre | Développer un volume en un plan de 15-25 chapitres. | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
+| `outline.chapter` | 1 | Intégré · Développement du plan par chapitre | Découpe le tome selon ses tournants. | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
 | `chapter.content` | 22 | Intégré \| Fiction longue en feuilleton (par défaut) | Rédaction de chapitres dans un style général de fiction web visant un lectorat masculin, avec réglage du ton, du rythme et de la longueur. | `chapterTitle` `chapterSummary` `worldContext` `characters` `previousChapterEnding` `worldRulesContext` `userHint` |
 | `chapter.continue` | 6 | Intégré \| Poursuivre un chapitre | Poursuivez à la fin du texte existant, selon la longueur et le point d’arrêt demandés par l’auteur. | `chapterSummary` `worldContext` `existingContent` `userHint` |
 | `chapter.memory` | 1 | Intégré · Mémoire de continuité du chapitre | Extraire en un appel le résumé, la transmission au chapitre suivant et la confrontation du plan au texte. Le système retrouve les positions des citations sans se fier à celles du modèle. | `chapterTitle` `chapterPlan` `nextChapterPlan` `chapterText` |
@@ -34,7 +34,7 @@ Valeurs moduleKey distinctes : 78. Définitions de modèles intégrés : 223.
 | `chapter.rewrite` | 1 | Intégré · Réécriture fidèle | Réécrivez un passage autrement tout en préservant les faits du récit et les limites de l’information. | `text` |
 | `chapter.check` | 1 | Intégré · Vérifier un passage | Relevez les problèmes vérifiables d’un passage. Fournissez uniquement un rapport, sans texte de remplacement. | `text` |
 | `chapter.de-ai` | 1 | Intégré - Réécriture sans odeur d'IA | Réécrire le texte fortement marqué par l'IA pour le faire ressembler davantage à un écrit humain. | `text` |
-| `foreshadow.generate` | 2 | Intégré · Suggestions de préparation narrative | Proposer 3-5 nouveaux éléments annonciateurs à partir du monde, des personnages et des éléments déjà préparés. | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
+| `foreshadow.generate` | 2 | Intégré · Suggestions de préparation narrative | Prépare indices et résolution. | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
 | `geography.concept-map` | 1 | Intégré - Carte conceptuelle SVG | Générer une carte conceptuelle SVG au style fantastique à partir d'une liste de lieux. | `overview` `locationList` |
 | `geography.image-map-prompt` | 1 | Intégré - Prompt pour l'image de la carte | Génère un prompt pour le dessin de la carte du monde avec Midjourney/DALL-E/SD. | `imageStyle` `projectName` `locationNames` `locationTypes` |
 | `worldview.generate` | 0 | — | — | — |
@@ -439,8 +439,8 @@ Appels non classés : 1. Appels avec une catégorie dynamique : 52.
 
 | catégorie | Fichier déclencheur |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1076` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1196` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1078` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1198` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:125` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
@@ -472,8 +472,8 @@ Appels non classés : 1. Appels avec une catégorie dynamique : 52.
 - `src/lib/agent/character-copilot.ts:529 · chat`
 - `src/lib/agent/character-copilot.ts:531 · chat`
 - `src/lib/agent/character-driven-copilot.ts:519 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:622 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:624 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:677 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:679 · chat`
 - `src/lib/agent/context-compression.ts:388 · chat`
 - `src/lib/agent/inspiration-copilot.ts:413 · chat`
 - `src/lib/agent/master-candidate-semantic-review.ts:613 · chat`
@@ -505,10 +505,10 @@ Appels non classés : 1. Appels avec une catégorie dynamique : 52.
 - `src/lib/evals/creative-reliability/browser.ts:91 · chat`
 - `src/lib/generation/workflow-generation-node.ts:25 · ai.start`
 - `src/lib/motion-drama/durable-production.ts:426 · chat`
-- `src/lib/node-authoring/domain-execution.ts:785 · chat`
-- `src/lib/node-authoring/domain-execution.ts:934 · chat`
+- `src/lib/node-authoring/domain-execution.ts:786 · chat`
 - `src/lib/node-authoring/domain-execution.ts:935 · chat`
-- `src/lib/node-authoring/domain-execution.ts:935 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
 - `src/lib/node-authoring/executor.ts:394 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
@@ -637,4 +637,4 @@ L’état des trois volets ne consulte que les preuves formelles de l’ordonnan
 
 ---
 
-Généré à partir du commit `a79b714cd`
+Généré à partir du commit `e9e9c0f2b`

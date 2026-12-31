@@ -22,9 +22,9 @@ Eindeutige moduleKey-Werte: 78. Integrierte Vorlagendefinitionen: 223.
 | `history.keyword-refine` | 1 | Integriert — Übernommenes historisches Stichwort verfeinern | Kandidaten nur für ausgewählte Felder des ursprünglichen übernommenen Stichworts erzeugen. Den Eintrag nach Bestätigung jedes Feldes aktualisieren. | `userHint` `worldContext` |
 | `history.keyword-suggestions` | 1 | Integriert — Historische Stichwörter vorschlagen | Historische Stichwörter aus verschiedenen Bereichen vorschlagen. Die Auswahl des Autors wird zu eigenen Entwürfen und ändert die verbindlichen Festlegungen nicht direkt. | `userHint` `worldContext` |
 | `character.generate` | 6 | Integriert · Vollständiger Figurenentwurf | Ein vollständiges Profil einer neuen Figur auf Grundlage der Welt und der vorhandenen Figuren entwerfen. | `projectName` `genres` `worldContext` `existingCharacters` `userHint` |
-| `character.dimension` | 1 | Eingebaut – Charakterdimensionsergänzung | Ergänzt die Details einer bestimmten Dimension (Hintergrund/Charakter/Eigenschaften usw.) eines angegebenen Charakters mit etwa 200-400 Zeichen. | `characterName` `characterInfo` `worldContext` `dimension` |
+| `character.dimension` | 1 | Eingebaut – Charakterdimensionsergänzung | Ergänze gewählte Merkmale anhand der Figur und des Werks. | `characterName` `characterInfo` `worldContext` `dimension` |
 | `outline.volume` | 8 | Integriert · Bandgliederung | Eine Bandgliederung für das ganze Buch aus Welt und Handlungskern erstellen. | `projectName` `genres` `targetWordCount` `worldContext` `storyCore` `characterContext` `worldRulesContext` `existingVolumesContext` `userHint` |
-| `outline.chapter` | 1 | Integriert · Kapitelgliederung | Einen Band zu einer Gliederung mit 15-25 Kapiteln ausarbeiten. | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
+| `outline.chapter` | 1 | Integriert · Kapitelgliederung | Gliedere Kapitel nach Wendepunkten. | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
 | `chapter.content` | 22 | Integriert \| Langer Fortsetzungsroman (Standard) | Kapitelgenerierung im allgemeinen Webroman-Stil für eine männliche Leserschaft, mit einstellbarem Grundton, Erzähltempo und Umfang. | `chapterTitle` `chapterSummary` `worldContext` `characters` `previousChapterEnding` `worldRulesContext` `userHint` |
 | `chapter.continue` | 6 | Integriert \| Kapitel fortsetzen | Schreibe am Ende des vorhandenen Textes weiter und beachte die vom Autor gewünschte Länge und Endstelle. | `chapterSummary` `worldContext` `existingContent` `userHint` |
 | `chapter.memory` | 1 | Integriert · Kontinuitätsgedächtnis des Kapitels | In einem Aufruf Zusammenfassung, Übergabe an das nächste Kapitel und Plan-Text-Abgleich extrahieren. Zitatpositionen ermittelt das System; Modellpositionen werden nicht übernommen. | `chapterTitle` `chapterPlan` `nextChapterPlan` `chapterText` |
@@ -34,7 +34,7 @@ Eindeutige moduleKey-Werte: 78. Integrierte Vorlagendefinitionen: 223.
 | `chapter.rewrite` | 1 | Integriert · Inhaltstreu umformulieren | Formuliere einen Abschnitt anders und bewahre dabei die Fakten der Geschichte und die Informationsgrenzen. | `text` |
 | `chapter.check` | 1 | Integriert · Abschnitt prüfen | Prüfe einen Abschnitt auf belegbare Probleme. Gib ausschließlich einen Bericht und keinen Ersatztext aus. | `text` |
 | `chapter.de-ai` | 1 | Eingebaut – KI-ähnliches Text umformulieren | Formuliert den stark KI-ähnlichen Text so um, dass er sich mehr nach einem echten Menschen liest. | `text` |
-| `foreshadow.generate` | 2 | Integriert · Vorausdeutungen | 3-5 neue Vorausdeutungen aus Welt, Figuren und vorhandenen Vorbereitungen vorschlagen. | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
+| `foreshadow.generate` | 2 | Integriert · Vorausdeutungen | Plane faire Hinweise und Auflösung. | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
 | `geography.concept-map` | 1 | Eingebaut – Konzepte SVG-Karte | Erstellt eine SVG-Karte im Fantasy-Stil auf Basis der Ortsliste. | `overview` `locationList` |
 | `geography.image-map-prompt` | 1 | Eingebauter – Kartenbild-Prompt | Generiert einen Prompt für die Erstellung einer Weltkarte mit Midjourney/DALL-E/SD. | `imageStyle` `projectName` `locationNames` `locationTypes` |
 | `worldview.generate` | 0 | — | — | — |
@@ -439,8 +439,8 @@ Nicht kategorisierte Aufrufe: 1. Aufrufe mit dynamischer Kategorie: 52.
 
 | Kategorie | Auslösende Datei |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1076` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1196` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1078` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1198` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:125` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
@@ -472,8 +472,8 @@ Nicht kategorisierte Aufrufe: 1. Aufrufe mit dynamischer Kategorie: 52.
 - `src/lib/agent/character-copilot.ts:529 · chat`
 - `src/lib/agent/character-copilot.ts:531 · chat`
 - `src/lib/agent/character-driven-copilot.ts:519 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:622 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:624 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:677 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:679 · chat`
 - `src/lib/agent/context-compression.ts:388 · chat`
 - `src/lib/agent/inspiration-copilot.ts:413 · chat`
 - `src/lib/agent/master-candidate-semantic-review.ts:613 · chat`
@@ -505,10 +505,10 @@ Nicht kategorisierte Aufrufe: 1. Aufrufe mit dynamischer Kategorie: 52.
 - `src/lib/evals/creative-reliability/browser.ts:91 · chat`
 - `src/lib/generation/workflow-generation-node.ts:25 · ai.start`
 - `src/lib/motion-drama/durable-production.ts:426 · chat`
-- `src/lib/node-authoring/domain-execution.ts:785 · chat`
-- `src/lib/node-authoring/domain-execution.ts:934 · chat`
+- `src/lib/node-authoring/domain-execution.ts:786 · chat`
 - `src/lib/node-authoring/domain-execution.ts:935 · chat`
-- `src/lib/node-authoring/domain-execution.ts:935 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
 - `src/lib/node-authoring/executor.ts:394 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
@@ -637,4 +637,4 @@ Der Status der drei Stränge liest ausschließlich formale Nachweise aus dem Sch
 
 ---
 
-Erstellt aus Commit `a79b714cd`
+Erstellt aus Commit `e9e9c0f2b`

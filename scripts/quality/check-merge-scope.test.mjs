@@ -8,6 +8,42 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('manual drift is checked for edits and deletions within the AI call scan', () => {
+  for (const file of [
+    'src/lib/ai/prompt-seeds-core.ts', 'src/lib/agent/orchestrator.ts', 'src/lib/node-authoring/domain-execution.ts',
+    'src/hooks/use-chat.ts', 'src/components/longform/Draft.tsx', 'src/lib/registry/context-sources.ts',
+    'scripts/ai-call-meta.mjs', 'scripts/ai-manual-context-sources.mjs', 'scripts/generate-ai-manual.mjs',
+    'docs/AI-FUNCTIONS-MANUAL.generated.md',
+  ]) {
+    assert.ok(plan([file], present).scripts.includes('check:ai-manual'), file)
+  }
+  assert.ok(plan(['src/hooks/old.ts'], () => false).scripts.includes('check:ai-manual'))
+  assert.ok(!plan(['website-docs/intro.md'], present).scripts.includes('check:ai-manual'))
+})
+
+test('prompt seed revisions check both ordered content and registered identities', () => {
+  for (const path of ['src/lib/ai/prompt-seeds.ts', 'src/lib/ai/prompt-seeds-core.ts', 'src/lib/ai/prompt-seeds-genre-packs-extended.ts',
+    'src/lib/ai/prompt-seed-params.ts', 'src/lib/ai/builtin-prompt-identities.json', 'tests/fixtures/i18n/longform-prompt-revision-v1.json']) {
+    const { units } = plan([path], present)
+    assert.ok(units.includes('tests/regression/R-AUDIT6-prompt-seed-integrity.test.ts'), path)
+    assert.ok(units.includes('tests/regression/R-I18N-prompt-identities.test.ts'), path)
+  }
+  assert.ok(!plan(['src/lib/ai/client.ts'], present).units.includes('tests/regression/R-AUDIT6-prompt-seed-integrity.test.ts'))
+})
+
+test('registered narrative evidence inputs run the strict receipt even without a history edit', () => {
+  const evidence = 'tests/regression/R-NW-0B-evidence.test.ts'
+  for (const file of [
+    'scripts/i18n/source-reviews.json', 'package-lock.json', 'scripts/quality/check-merge-scope.mjs',
+    'tests/acceptance/narrative-world/manifest-v1.json', 'tests/acceptance/narrative-world/corpus-v1.json',
+  ]) {
+    assert.ok(plan([file], present).units.includes(evidence), file)
+  }
+  const both = plan(['scripts/i18n/source-reviews.json', 'src/i18n/catalog-source-hashes.json'], present)
+  assert.deepEqual(both.units.filter(file => file === evidence), [evidence])
+  assert.ok(!plan(['website-docs/intro.md'], present).units.includes(evidence))
+})
+
 test('fact caption, prompt, export and display changes retain source and language checks', () => {
   for (const file of ['src/i18n/fact-predicate-copy.ts', 'src/lib/registry/fact-predicate-registry.ts', 'src/lib/ai/adapters/fact-extract-adapter.ts', 'src/lib/node-authoring/chapter-source.ts', 'src/lib/fact-ledger/human-readable-io.ts', 'src/components/facts/FactLibraryPanel.tsx', 'src/components/facts/WorldConstitutionPanel.tsx']) {
     const checks = plan([file], present)
@@ -827,9 +863,9 @@ test('built-in identity JSON and indirect seed/binding changes always verify sou
 test('changed tests, deleted modules and schema changes have scoped checks', () => {
   const deleted = 'src/lib/old.ts'
   const checks = plan([deleted, 'src/lib/db/schema.ts', 'tests/db/schema.test.ts'], path => path !== deleted)
-  assert.deepEqual(checks.units, ['tests/db/schema.test.ts', 'tests/registry/project-tables.test.ts'])
+  assert.deepEqual(checks.units, ['tests/db/schema.test.ts', 'tests/registry/project-tables.test.ts', 'tests/regression/R-NW-0B-evidence.test.ts'])
   assert.ok(checks.typeConfigs.includes('tsconfig.json'))
-  assert.deepEqual(checks.scripts, ['check:required-tables', 'check:i18n:novel-projection', 'check:i18n:builtin-projection', 'check:i18n:shared-captions', 'check:i18n:chat-action-instructions'])
+  assert.deepEqual(checks.scripts, ['check:required-tables', 'check:ai-manual', 'check:i18n:novel-projection', 'check:i18n:builtin-projection', 'check:i18n:shared-captions', 'check:i18n:chat-action-instructions'])
   assert.equal(checks.npm, true)
 })
 

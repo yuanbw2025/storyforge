@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261231-longform-1300-v3.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261231-merge-inputs-1317-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261231-longform-1300-v3.json",
+        "sha256": "b40e55ef0bfd86128a962b5ffce28dd0c1dc3385e2f8ff1690e9bdc3390b8e63",
+        "note": "Retain the reviewed observations from #1300. This measurement includes the documentation review input from #1315 and the PR checks for #1316 and #1317."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261231-longform-1300-v2.json",
         "sha256": "e6e2bc245d7f1ccf5cc788f6416c30edc32371015e140d353fb81e832c5f4e2a",
