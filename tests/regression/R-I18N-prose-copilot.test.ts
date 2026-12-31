@@ -1,4 +1,4 @@
-import { useCapturedLongformTemplates } from '../helpers/longform-legacy-library'
+import { installCapturedLongformTemplates } from '../helpers/longform-legacy-library'
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -44,7 +44,7 @@ afterEach(() => {
 })
 
 it.each(gold.captures)('replays the independently captured legacy $operation initial request and bounded repair exactly', async capture => {
-  useCapturedLongformTemplates('chapter.content', 'chapter.continue')
+  installCapturedLongformTemplates('chapter.content', 'chapter.continue')
   const operation = capture.operation as 'generate' | 'continue', packets: ChatMessage[][] = []
   const prepared = await prepareProseCopilot({ projectId: 1, scope: gold.scope, worldGroupId: null, authorRequest: capture.authorRequest,
     skillId: operation === 'generate' ? 'prose.generate' : 'prose.continue', configOverride: config,

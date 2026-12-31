@@ -1,5 +1,5 @@
 import currentChinese from '../../src/i18n/domains/detail-generation/zh-CN.json'
-import { useCapturedLongformInstructions, useCapturedLongformTemplates } from '../helpers/longform-legacy-library'
+import { useCapturedLongformInstructions, installCapturedLongformTemplates } from '../helpers/longform-legacy-library'
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -49,7 +49,7 @@ afterEach(async () => {
 
 it('keeps the independently captured old full request, snapshot and label when language metadata is omitted, even after UI switching', async () => {
   useCapturedLongformInstructions('detail-generation', currentChinese)
-  useCapturedLongformTemplates('detail.scene')
+  installCapturedLongformTemplates('detail.scene')
   setLang('es'); const before = await snapshot(), p = await prepareDetailedOutlineAuthoringV1(args)
   expect(p.prepared.messages).toEqual(legacy.messages); expect(p.snapshot).toEqual(legacy.snapshot); expect(p.label).toBe(legacy.label)
   expect(await snapshot()).toBe(before); expect(fetch).not.toHaveBeenCalled()
