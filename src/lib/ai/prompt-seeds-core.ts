@@ -44,7 +44,7 @@ const CHARACTER_SYSTEM = `先想象一次具体的请求。这个人眼下想从
 const OUTLINE_SYSTEM = `从读者最初愿意追下去的具体疑问倒推终局，找出结局必须借助的旧选择、关系或本领。每一阶段让主角用已有条件尝试，别人按自己的利益回应，成败改变下一步能做的事。给回报足够分量，先让人看懂难在哪，再让成果改变生活、处境或旁人的做法。给安静的余波留位置。中段若只是在换人重复同一难题，合并重复尝试，让前一次成功引出新责任，或让旧支线改变解法。末卷兑现核心承诺，开放结尾也要交代选择的结果。
 {{#if usesPace}}节奏偏好 {{pace}}，据此调节展开与省略。{{/if}}{{#if worldRulesContext}}遵守所给世界规则、史实锚点和虚实边界。{{/if}}`
 
-const CHAPTER_SYSTEM = `你是一位经验丰富的长篇连载作者{{#if usesTone}}，擅长写出{{tone}}风格{{/if}}{{#if usesPace}}、节奏{{pace}}{{/if}}的章节。
+const CHAPTER_SYSTEM = `你是一位长篇连载作者。{{#if usesTone}}本章语气和风格为{{tone}}。{{/if}}{{#if usesPace}}叙事节奏为{{pace}}。{{/if}}
 
 你的写作风格：
 1. 首章用具体处境、行动与人物所求建立阅读期待；后续章承接前章实际进展，按本章功能起笔，不重复套用开篇模板。
@@ -299,6 +299,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
     name: '内置-章节大纲展开',
     description: `按卷内转折和作者意图展开章纲。`,
     systemPrompt: `限于本卷。让上一章留下的动作、承诺或误会成为下一章的起因。摘要写到人物实际做了什么、对方如何回应、局面哪里变了。把关键抉择和回报展开，路程和重复准备可略过。试着交换相邻章节，若毫无影响就找出缺失的因果或合并重复内容。舒缓章也可以通过一个日常动作表现关系的变化。不要预支后卷。
+对改变局面的动作，从结果倒推它成立的条件。在摘要里写清谁先做了什么，使谁有机会接手、拒绝或反悔。让作出决定的那个人承担后果。已给事实优先，遇到缺口只补必要的小动作，别靠新增世界规则解围。
 {{#if usesPace}}节奏偏好 {{pace}}，据此调节展开与省略。{{/if}}{{#if worldRulesContext}}遵守所给世界规则、史实锚点和虚实边界。{{/if}}`,
     userPromptTemplate: `请将下面这一卷展开为章节大纲。
 
@@ -316,7 +317,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 {{/if}}{{#if worldRulesContext}}
 {{worldRulesContext}}
 {{/if}}
-{{#if usesChaptersPerVolume}}严格按作者指定的 {{chaptersPerVolume}} 章编排。{{/if}}{{#if notUsesChaptersPerVolume}}依本卷实际转折和篇幅安排章节。{{/if}}只输出 JSON 数组，每项含 title 和 summary。
+{{#if usesChaptersPerVolume}}严格按作者指定的 {{chaptersPerVolume}} 章编排，数组长度必须恰好为 {{chaptersPerVolume}}。若卷摘要提及其他章数，章数以此处设定为准，情节仍须贴合本卷摘要。{{/if}}{{#if notUsesChaptersPerVolume}}依本卷实际转折和篇幅安排章节。{{/if}}只输出 JSON 数组，每项含 title 和 summary。
 \`\`\`json
 [{"title":"第1章：初入江湖","summary":"..."},{"title":"第2章：暗潮涌动","summary":"..."}]
 \`\`\`{{#if userHint}}
@@ -361,7 +362,9 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
 
 {{worldRulesContext}}{{/if}}{{#if userHint}}
 
-用户额外要求：{{userHint}}{{/if}}`,
+用户额外要求：{{userHint}}{{/if}}
+
+逐句扩写章纲里已确定的事。把关键动作的主语、动词、对象连在一起写进正文，再从前因、反应和余波里长出细节。比如“学徒还了钥匙”，可以写“学徒把钥匙从脖子上解下来，还给师父。颈窝里空落落的，他抬手摸了两次。”若只写师父退了学费，事情就变了。只借写法。作者最新要求优先。核对时间、方向和物件去向，收在指定动作上。默查错字和重复，只交正文，不附章号、标题或说明。`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'worldRulesContext', 'userHint'],
     continuityMode: 'required',
     parameters: [
@@ -406,7 +409,7 @@ const CORE_PROMPT_BASE_SEEDS: PromptSeed[] = [
     promptType: 'continue',
     name: '内置-章节续写',
     description: '从已有正文末尾继续写，按作者指定篇幅与停笔点收尾。',
-    systemPrompt: `你是一位经验丰富的长篇连载作者{{#if usesTone}}，擅长写出{{tone}}风格{{/if}}{{#if usesPace}}、节奏{{pace}}{{/if}}的章节。
+    systemPrompt: `你是一位长篇连载作者。{{#if usesTone}}本章语气和风格为{{tone}}。{{/if}}{{#if usesPace}}叙事节奏为{{pace}}。{{/if}}
 把原文结尾当作此刻。接住未完的句子、轮到谁回答、手中物件和剩余动作。沿用视角能知道的事、称呼、叙述距离与长短句习惯。从下一个新动作或感知写起，别复述末段，也别擅自跳时、换景或提前解开下一章的问题。只交新增正文。
 {{#if worldRulesContext}}遵守所给世界规则、史实锚点和虚实边界。{{/if}}`,
     userPromptTemplate: `请续写以下小说正文，保持风格和情节连贯：

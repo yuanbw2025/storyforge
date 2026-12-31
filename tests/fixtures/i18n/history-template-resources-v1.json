@@ -172,27 +172,27 @@
   "previousEntryArrays": {
     "catalog": {
       "count": 37,
-      "sha256": "3a99549907797aca05dc4495e36a7fe30065a9fe865013dbd64357dad57e623e"
+      "sha256": "f49de320da035f0ce9cbf6313a31eecfe2f2c10a0e3a08cf3419849b35847da8"
     },
     "en": {
       "count": 37,
-      "sha256": "9c3a25f3ea9219e865cd6e016810e085c476539b9d0ef8886475cf51d44556ab"
+      "sha256": "f040905760a73ae402a4f11081740c0362ed501b53c29ee999089ee87d3bd72f"
     },
     "fr": {
       "count": 37,
-      "sha256": "a352a27239a09021952c816c124279cfefe5a5dca17c756aedb615be9b279d2b"
+      "sha256": "09cafc673e10e766e7b8d2b64ac12788fe321b2a06671e691a0059429be63e23"
     },
     "de": {
       "count": 37,
-      "sha256": "e1d4cad00e4099c91ff3189fafaecb9fed70423a2857c8097340926bebcb5f58"
+      "sha256": "7f8dd564aa9df80e532547e98d608bfae3533937980cb0edabbd41da382364be"
     },
     "it": {
       "count": 37,
-      "sha256": "f48a4065ed4c8759ae34bcd1a22724b19c1fb250d455c60c3fe02f06a3b7b137"
+      "sha256": "36b315ef4ae92ff63d79f72f2dc092af6d2114b650863ec23bf24650a877eb30"
     },
     "es": {
       "count": 37,
-      "sha256": "1c4641b87f6e39432608c3dc0552d2d6bf9f3bf6cb467da076837d5b2a9c0acb"
+      "sha256": "bd795f9baa1f08548be44e64983f70dd971ce6d353ce8a4cecbc432c0e470faa"
     }
   },
   "previousAssetIds": [

@@ -61,8 +61,8 @@
         "promptType": "generate",
         "name": "内置-章节大纲展开",
         "description": "按卷内转折和作者意图展开章纲。",
-        "systemPrompt": "限于本卷。让上一章留下的动作、承诺或误会成为下一章的起因。摘要写到人物实际做了什么、对方如何回应、局面哪里变了。把关键抉择和回报展开，路程和重复准备可略过。试着交换相邻章节，若毫无影响就找出缺失的因果或合并重复内容。舒缓章也可以通过一个日常动作表现关系的变化。不要预支后卷。\n{{#if usesPace}}节奏偏好 {{pace}}，据此调节展开与省略。{{/if}}{{#if worldRulesContext}}遵守所给世界规则、史实锚点和虚实边界。{{/if}}",
-        "userPromptTemplate": "请将下面这一卷展开为章节大纲。\n\n卷标题：{{volumeTitle}}\n卷情节摘要：{{volumeSummary}}\n\n世界观摘要：\n{{worldContext}}\n\n前一卷摘要（衔接用）：\n{{prevVolumeSummary}}\n{{#if characterContext}}\n已创建的角色：\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n{{worldRulesContext}}\n{{/if}}\n{{#if usesChaptersPerVolume}}严格按作者指定的 {{chaptersPerVolume}} 章编排。{{/if}}{{#if notUsesChaptersPerVolume}}依本卷实际转折和篇幅安排章节。{{/if}}只输出 JSON 数组，每项含 title 和 summary。\n```json\n[{\"title\":\"第1章：初入江湖\",\"summary\":\"...\"},{\"title\":\"第2章：暗潮涌动\",\"summary\":\"...\"}]\n```{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}",
+        "systemPrompt": "限于本卷。让上一章留下的动作、承诺或误会成为下一章的起因。摘要写到人物实际做了什么、对方如何回应、局面哪里变了。把关键抉择和回报展开，路程和重复准备可略过。试着交换相邻章节，若毫无影响就找出缺失的因果或合并重复内容。舒缓章也可以通过一个日常动作表现关系的变化。不要预支后卷。\n对改变局面的动作，从结果倒推它成立的条件。在摘要里写清谁先做了什么，使谁有机会接手、拒绝或反悔。让作出决定的那个人承担后果。已给事实优先，遇到缺口只补必要的小动作，别靠新增世界规则解围。\n{{#if usesPace}}节奏偏好 {{pace}}，据此调节展开与省略。{{/if}}{{#if worldRulesContext}}遵守所给世界规则、史实锚点和虚实边界。{{/if}}",
+        "userPromptTemplate": "请将下面这一卷展开为章节大纲。\n\n卷标题：{{volumeTitle}}\n卷情节摘要：{{volumeSummary}}\n\n世界观摘要：\n{{worldContext}}\n\n前一卷摘要（衔接用）：\n{{prevVolumeSummary}}\n{{#if characterContext}}\n已创建的角色：\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n{{worldRulesContext}}\n{{/if}}\n{{#if usesChaptersPerVolume}}严格按作者指定的 {{chaptersPerVolume}} 章编排，数组长度必须恰好为 {{chaptersPerVolume}}。若卷摘要提及其他章数，章数以此处设定为准，情节仍须贴合本卷摘要。{{/if}}{{#if notUsesChaptersPerVolume}}依本卷实际转折和篇幅安排章节。{{/if}}只输出 JSON 数组，每项含 title 和 summary。\n```json\n[{\"title\":\"第1章：初入江湖\",\"summary\":\"...\"},{\"title\":\"第2章：暗潮涌动\",\"summary\":\"...\"}]\n```{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}",
         "variables": [
           "volumeTitle",
           "volumeSummary",
@@ -110,7 +110,7 @@
         ],
         "isActive": true
       },
-      "sourceHash": "8b76d87752612fc58e3641afa84fe6ab027ed1b0227259f874d1b7c8415501a6"
+      "sourceHash": "2cb66a4c12d69ba2f8ff9e5baa54596f75d5d3f5a6025714d766c6a85058d8cd"
     },
     {
       "seed": {
@@ -120,7 +120,7 @@
         "promptType": "generate",
         "name": "内置-细纲场景生成",
         "description": "把单章大纲展开为若干场景（每个场景含人物 / 地点 / 冲突 / 节奏）。",
-        "systemPrompt": "按处境变化划分场景。进入时谁在等一个答复，打算怎么办？写出行动引起的可见反馈，人物怎样顺势或改招，离开时手里多了什么选择或少了什么退路。地点和视角决定谁能看到或听到关键细节。关键交锋展开，重复交代可省。日常场景允许没有对抗。\n在需要情感落点的地方，找出人物原先认定的事、打破预期的小动作和此后他肯做或不肯做的事。用原本不敢开的口、终于交出的钥匙这类可观察变化衡量关系远近，按本书另选细节。允许喜悦中有迟疑，避免用情绪标签代替场面。\n只输出符合下列结构的 JSON。\n{\n  \"scenes\": [\n    {\n      \"title\": \"场景标题\",\n      \"summary\": \"一句话场景概要\",\n      \"location\": \"发生地点\",\n      \"conflict\": \"核心冲突\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords 为整数。",
+        "systemPrompt": "按处境变化划分场景。进入时谁在等一个答复，打算怎么办？写出行动引起的可见反馈，人物怎样顺势或改招，离开时手里多了什么选择或少了什么退路。地点和视角决定谁能看到或听到关键细节。关键交锋展开，重复交代可省。日常场景允许没有对抗。\n对改变局面的动作，从结果倒推它成立的条件。在摘要里写清谁先做了什么，使谁有机会接手、拒绝或反悔。让作出决定的那个人承担后果。已给事实优先，遇到缺口只补必要的小动作，别靠新增世界规则解围。\n在需要情感落点的地方，找出人物原先认定的事、打破预期的小动作和此后他肯做或不肯做的事。用原本不敢开的口、终于交出的钥匙这类可观察变化衡量关系远近，按本书另选细节。允许喜悦中有迟疑，避免用情绪标签代替场面。\n只输出符合下列结构的 JSON。\n{\n  \"scenes\": [\n    {\n      \"title\": \"场景标题\",\n      \"summary\": \"一句话场景概要\",\n      \"location\": \"发生地点\",\n      \"conflict\": \"核心冲突\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords 为整数。",
         "userPromptTemplate": "章节标题：{{chapterTitle}}\n章节大纲：{{chapterSummary}}{{#if worldContext}}\n\n世界观摘要：\n{{worldContext}}{{/if}}{{#if characters}}\n\n涉及角色：\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\n前一章结尾（衔接用）：\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}\n{{#if usesSceneCount}}场景数 {{sceneCount}}{{/if}}{{#if notUsesSceneCount}}按所需场景安排。{{/if}}",
         "variables": [
           "chapterTitle",
@@ -145,7 +145,7 @@
         ],
         "isActive": true
       },
-      "sourceHash": "c7c13c7a0abb379d16851ebc1b87cf8feb431c93faa74974f2b0d5ce63c3a944"
+      "sourceHash": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b"
     },
     {
       "seed": {
@@ -289,7 +289,7 @@
         "SF-TOOLS-plot.character-revision",
         "SF-CORE-rules.generate"
       ],
-      "sha256": "1475e3a49c46b9fc720ab9a0f77b0a550befa9569ab894ce4a7018bc8e05cd9b"
+      "sha256": "73b1853fdbba987c04dcddd04a2c2b6af33ce0b6ee8200bd7c4dd8812bab31a5"
     },
     "en": {
       "count": 67,
@@ -362,7 +362,7 @@
         "SF-TOOLS-plot.character-revision",
         "SF-CORE-rules.generate"
       ],
-      "sha256": "66c7a44cfe3bcb04fcb20f44f35c1e53cdb3df31a2ac04f0f900095a6976fb81"
+      "sha256": "8395965b103db60691db070419f95b64ed30e1794a5e0883f25de5240033825f"
     },
     "fr": {
       "count": 67,
@@ -435,7 +435,7 @@
         "SF-TOOLS-plot.character-revision",
         "SF-CORE-rules.generate"
       ],
-      "sha256": "a5d4ebb17118c5a374efeb0737eecfdc02eff19352f4bc458d9d1c40ff0a0567"
+      "sha256": "59c6137cd1b1cb71a7d211b4e601e23a5ec41ef977ca80c112911eb67221f0b7"
     },
     "de": {
       "count": 67,
@@ -508,7 +508,7 @@
         "SF-TOOLS-plot.character-revision",
         "SF-CORE-rules.generate"
       ],
-      "sha256": "0c0012e60fab104e91eceb2d4408f4b045f1327a71661c8e3646dbf242876891"
+      "sha256": "3bc46a8b0efd19f6f128dcce0d377a602f48f9a1d4a64d5297c41e28ca158558"
     },
     "it": {
       "count": 67,
@@ -581,7 +581,7 @@
         "SF-TOOLS-plot.character-revision",
         "SF-CORE-rules.generate"
       ],
-      "sha256": "3b0b238fe32b7b60ed1efae7f78f325c0089321d4bdbdc23ee899ffbe2f315e0"
+      "sha256": "4cee2874d757b8f22807516df4da0add8063e21dab099623cf96f358f37f0a3d"
     },
     "es": {
       "count": 67,
@@ -654,7 +654,7 @@
         "SF-TOOLS-plot.character-revision",
         "SF-CORE-rules.generate"
       ],
-      "sha256": "28bb7190a82c84ccad2c54f611227d08647b41b630d2bc01e842882fb127ec51"
+      "sha256": "52035f38202b7cc62b039f4b2706c01fbb9a027803d7f528ea7da461d8404e65"
     }
   },
   "leaves": [
@@ -751,13 +751,13 @@
     {
       "assetId": "SF-CORE-outline.chapter",
       "path": "systemPrompt",
-      "value": "限于本卷。让上一章留下的动作、承诺或误会成为下一章的起因。摘要写到人物实际做了什么、对方如何回应、局面哪里变了。把关键抉择和回报展开，路程和重复准备可略过。试着交换相邻章节，若毫无影响就找出缺失的因果或合并重复内容。舒缓章也可以通过一个日常动作表现关系的变化。不要预支后卷。\n{{#if usesPace}}节奏偏好 {{pace}}，据此调节展开与省略。{{/if}}{{#if worldRulesContext}}遵守所给世界规则、史实锚点和虚实边界。{{/if}}",
+      "value": "限于本卷。让上一章留下的动作、承诺或误会成为下一章的起因。摘要写到人物实际做了什么、对方如何回应、局面哪里变了。把关键抉择和回报展开，路程和重复准备可略过。试着交换相邻章节，若毫无影响就找出缺失的因果或合并重复内容。舒缓章也可以通过一个日常动作表现关系的变化。不要预支后卷。\n对改变局面的动作，从结果倒推它成立的条件。在摘要里写清谁先做了什么，使谁有机会接手、拒绝或反悔。让作出决定的那个人承担后果。已给事实优先，遇到缺口只补必要的小动作，别靠新增世界规则解围。\n{{#if usesPace}}节奏偏好 {{pace}}，据此调节展开与省略。{{/if}}{{#if worldRulesContext}}遵守所给世界规则、史实锚点和虚实边界。{{/if}}",
       "handling": "complete-native-template-text"
     },
     {
       "assetId": "SF-CORE-outline.chapter",
       "path": "userPromptTemplate",
-      "value": "请将下面这一卷展开为章节大纲。\n\n卷标题：{{volumeTitle}}\n卷情节摘要：{{volumeSummary}}\n\n世界观摘要：\n{{worldContext}}\n\n前一卷摘要（衔接用）：\n{{prevVolumeSummary}}\n{{#if characterContext}}\n已创建的角色：\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n{{worldRulesContext}}\n{{/if}}\n{{#if usesChaptersPerVolume}}严格按作者指定的 {{chaptersPerVolume}} 章编排。{{/if}}{{#if notUsesChaptersPerVolume}}依本卷实际转折和篇幅安排章节。{{/if}}只输出 JSON 数组，每项含 title 和 summary。\n```json\n[{\"title\":\"第1章：初入江湖\",\"summary\":\"...\"},{\"title\":\"第2章：暗潮涌动\",\"summary\":\"...\"}]\n```{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}",
+      "value": "请将下面这一卷展开为章节大纲。\n\n卷标题：{{volumeTitle}}\n卷情节摘要：{{volumeSummary}}\n\n世界观摘要：\n{{worldContext}}\n\n前一卷摘要（衔接用）：\n{{prevVolumeSummary}}\n{{#if characterContext}}\n已创建的角色：\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n{{worldRulesContext}}\n{{/if}}\n{{#if usesChaptersPerVolume}}严格按作者指定的 {{chaptersPerVolume}} 章编排，数组长度必须恰好为 {{chaptersPerVolume}}。若卷摘要提及其他章数，章数以此处设定为准，情节仍须贴合本卷摘要。{{/if}}{{#if notUsesChaptersPerVolume}}依本卷实际转折和篇幅安排章节。{{/if}}只输出 JSON 数组，每项含 title 和 summary。\n```json\n[{\"title\":\"第1章：初入江湖\",\"summary\":\"...\"},{\"title\":\"第2章：暗潮涌动\",\"summary\":\"...\"}]\n```{{#if userHint}}\n\n用户补充要求：{{userHint}}{{/if}}",
       "handling": "complete-native-template-text"
     },
     {
@@ -835,7 +835,7 @@
     {
       "assetId": "SF-TOOLS-detail.scene",
       "path": "systemPrompt",
-      "value": "按处境变化划分场景。进入时谁在等一个答复，打算怎么办？写出行动引起的可见反馈，人物怎样顺势或改招，离开时手里多了什么选择或少了什么退路。地点和视角决定谁能看到或听到关键细节。关键交锋展开，重复交代可省。日常场景允许没有对抗。\n在需要情感落点的地方，找出人物原先认定的事、打破预期的小动作和此后他肯做或不肯做的事。用原本不敢开的口、终于交出的钥匙这类可观察变化衡量关系远近，按本书另选细节。允许喜悦中有迟疑，避免用情绪标签代替场面。\n只输出符合下列结构的 JSON。\n{\n  \"scenes\": [\n    {\n      \"title\": \"场景标题\",\n      \"summary\": \"一句话场景概要\",\n      \"location\": \"发生地点\",\n      \"conflict\": \"核心冲突\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords 为整数。",
+      "value": "按处境变化划分场景。进入时谁在等一个答复，打算怎么办？写出行动引起的可见反馈，人物怎样顺势或改招，离开时手里多了什么选择或少了什么退路。地点和视角决定谁能看到或听到关键细节。关键交锋展开，重复交代可省。日常场景允许没有对抗。\n对改变局面的动作，从结果倒推它成立的条件。在摘要里写清谁先做了什么，使谁有机会接手、拒绝或反悔。让作出决定的那个人承担后果。已给事实优先，遇到缺口只补必要的小动作，别靠新增世界规则解围。\n在需要情感落点的地方，找出人物原先认定的事、打破预期的小动作和此后他肯做或不肯做的事。用原本不敢开的口、终于交出的钥匙这类可观察变化衡量关系远近，按本书另选细节。允许喜悦中有迟疑，避免用情绪标签代替场面。\n只输出符合下列结构的 JSON。\n{\n  \"scenes\": [\n    {\n      \"title\": \"场景标题\",\n      \"summary\": \"一句话场景概要\",\n      \"location\": \"发生地点\",\n      \"conflict\": \"核心冲突\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords 为整数。",
       "handling": "complete-native-template-text"
     },
     {

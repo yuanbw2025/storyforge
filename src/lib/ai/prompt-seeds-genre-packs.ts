@@ -53,7 +53,9 @@ const XIANXIA: PromptSeed[] = [
 前一章结尾（衔接用）：
 {{previousChapterEnding}}{{#if userHint}}
 
-用户额外要求：{{userHint}}{{/if}}`,
+用户额外要求：{{userHint}}{{/if}}
+
+逐句扩写章纲里已确定的事。把关键动作的主语、动词、对象连在一起写进正文，再从前因、反应和余波里长出细节。比如“学徒还了钥匙”，可以写“学徒把钥匙从脖子上解下来，还给师父。颈窝里空落落的，他抬手摸了两次。”若只写师父退了学费，事情就变了。只借写法。作者最新要求优先。核对时间、方向和物件去向，收在指定动作上。默查错字和重复，只交正文，不附章号、标题或说明。`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
@@ -227,7 +229,9 @@ const YANQING: PromptSeed[] = [
 前一章结尾：
 {{previousChapterEnding}}{{#if userHint}}
 
-用户额外要求：{{userHint}}{{/if}}`,
+用户额外要求：{{userHint}}{{/if}}
+
+逐句扩写章纲里已确定的事。把关键动作的主语、动词、对象连在一起写进正文，再从前因、反应和余波里长出细节。比如“学徒还了钥匙”，可以写“学徒把钥匙从脖子上解下来，还给师父。颈窝里空落落的，他抬手摸了两次。”若只写师父退了学费，事情就变了。只借写法。作者最新要求优先。核对时间、方向和物件去向，收在指定动作上。默查错字和重复，只交正文，不附章号、标题或说明。`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
@@ -398,7 +402,9 @@ const REALISM: PromptSeed[] = [
 上一章结尾：
 {{previousChapterEnding}}{{#if userHint}}
 
-用户额外要求：{{userHint}}{{/if}}`,
+用户额外要求：{{userHint}}{{/if}}
+
+逐句扩写章纲里已确定的事。把关键动作的主语、动词、对象连在一起写进正文，再从前因、反应和余波里长出细节。比如“学徒还了钥匙”，可以写“学徒把钥匙从脖子上解下来，还给师父。颈窝里空落落的，他抬手摸了两次。”若只写师父退了学费，事情就变了。只借写法。作者最新要求优先。核对时间、方向和物件去向，收在指定动作上。默查错字和重复，只交正文，不附章号、标题或说明。`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
@@ -572,7 +578,9 @@ const SUSPENSE: PromptSeed[] = [
 上一章结尾：
 {{previousChapterEnding}}{{#if userHint}}
 
-用户额外要求：{{userHint}}{{/if}}`,
+用户额外要求：{{userHint}}{{/if}}
+
+逐句扩写章纲里已确定的事。把关键动作的主语、动词、对象连在一起写进正文，再从前因、反应和余波里长出细节。比如“学徒还了钥匙”，可以写“学徒把钥匙从脖子上解下来，还给师父。颈窝里空落落的，他抬手摸了两次。”若只写师父退了学费，事情就变了。只借写法。作者最新要求优先。核对时间、方向和物件去向，收在指定动作上。默查错字和重复，只交正文，不附章号、标题或说明。`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',
@@ -773,7 +781,9 @@ const HISTORICAL: PromptSeed[] = [
 前一章结尾（衔接用）：
 {{previousChapterEnding}}{{#if userHint}}
 
-用户额外要求：{{userHint}}{{/if}}`,
+用户额外要求：{{userHint}}{{/if}}
+
+逐句扩写章纲里已确定的事。把关键动作的主语、动词、对象连在一起写进正文，再从前因、反应和余波里长出细节。比如“学徒还了钥匙”，可以写“学徒把钥匙从脖子上解下来，还给师父。颈窝里空落落的，他抬手摸了两次。”若只写师父退了学费，事情就变了。只借写法。作者最新要求优先。核对时间、方向和物件去向，收在指定动作上。默查错字和重复，只交正文，不附章号、标题或说明。`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
       { key: 'tone', label: '基调', type: 'select',

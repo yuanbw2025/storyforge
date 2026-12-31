@@ -47,27 +47,27 @@
   "previousEntryArrays": {
     "catalog": {
       "count": 45,
-      "sha256": "082ff03477fafa26652cfe14cf4e8885131f97dbd00b4c1fe16eadb439862924"
+      "sha256": "31801b326279901438015fdf2e0bddfce0b0c284f2ded2e38ab8e42ea7adf7b4"
     },
     "en": {
       "count": 45,
-      "sha256": "f78dc6289370f24383cb4ddb4d7b73708b4ba5f96e5956bb71d76f43657bf960"
+      "sha256": "39e315ebbb9bbfcb4a71f8b27d3ef4ccc6b597dcb9c6b6d57afd3f041ae93a47"
     },
     "fr": {
       "count": 45,
-      "sha256": "13cf32caf6c91002ced5b176a33711eada6fe9635be983bddda316823fcf6ed7"
+      "sha256": "6fb2ef69d034f0786ffb0c680d6f41424f834d79a74c5b23f21ad5de617e727a"
     },
     "de": {
       "count": 45,
-      "sha256": "5811172eb5b1e058f17839a37a67286c62222e5109a172dbfadb8e1431567869"
+      "sha256": "c562ddf20a9f42a93ae7aadb166722a839d3fa2196927e79ffbdad37b5f145ce"
     },
     "it": {
       "count": 45,
-      "sha256": "103ab2159d6569334a41c41b1e6255c3be979033f55a0157d007f65f169e523d"
+      "sha256": "0a48a66d843bc2c60bf37579e40c1ac2df9b68dd7c65c087d821660b869a9ad3"
     },
     "es": {
       "count": 45,
-      "sha256": "e2635d7db17dba98a1e31e8ac81514e754f603b82ffcabfa7b886fde4a35a6f2"
+      "sha256": "15904281589eb4c951e158e9613530c1f3953121449d5adaf9599cfa569ad5a7"
     }
   },
   "rows": [
@@ -1977,5 +1977,17 @@
   },
   "historyId": 1,
   "eventId": 1,
-  "keywordId": 1
+  "keywordId": 1,
+  "longformRevision": {
+    "base": "9710b6eba0d1dd4253a3b2bd0fbd7126dd371c3e",
+    "updated": [
+      "CRAFT-BLURB",
+      "SF-CORE-chapter.polish",
+      "SF-CORE-chapter.expand",
+      "SF-CORE-chapter.condense",
+      "SF-CORE-chapter.rewrite",
+      "SF-CORE-chapter.content",
+      "SF-CORE-chapter.continue"
+    ]
+  }
 }

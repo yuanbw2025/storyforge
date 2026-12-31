@@ -134,11 +134,11 @@
       "moduleKey": "chapter.check"
     },
     "SF-CORE-chapter.content": {
-      "sourceHash": "93b26128bc31d9ff929137b72f5b1f6a69d1407000abe785a2582da49770b26c",
+      "sourceHash": "a64d0210e90fc173c1862c2808f813d3e44c0afd0f2cd88b76873440307bf32d",
       "moduleKey": "chapter.content"
     },
     "SF-CORE-chapter.continue": {
-      "sourceHash": "82c9886a6ee804f51372abf32bb437312494fb6643ce45781c78ba4c2510f3ac",
+      "sourceHash": "cc24d963e9e6a6adcfdb6f0dc8dd01afdc93b5d804d3d868920ada31702cca05",
       "moduleKey": "chapter.continue"
     },
     "SF-TOOLS-world-group.suggest": {
@@ -274,11 +274,11 @@
       "moduleKey": "outline.volume"
     },
     "SF-CORE-outline.chapter": {
-      "sourceHash": "8b76d87752612fc58e3641afa84fe6ab027ed1b0227259f874d1b7c8415501a6",
+      "sourceHash": "2cb66a4c12d69ba2f8ff9e5baa54596f75d5d3f5a6025714d766c6a85058d8cd",
       "moduleKey": "outline.chapter"
     },
     "SF-TOOLS-detail.scene": {
-      "sourceHash": "c7c13c7a0abb379d16851ebc1b87cf8feb431c93faa74974f2b0d5ce63c3a944",
+      "sourceHash": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b",
       "moduleKey": "detail.scene"
     },
     "SF-CORE-chapter.memory": {
@@ -358,7 +358,7 @@
       "moduleKey": "style.calibrate"
     },
     "SF-GENRE-lishi-chapter.content": {
-      "sourceHash": "5198855d1bd5bd899e1dbf734bed1e32051281ec86a3642108ebca18dbf62e7a",
+      "sourceHash": "c18eebc6ed3829c4807782061cc08e20f586d177cf98f2d20f164b5e668376f1",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-lishi-outline.volume": {
@@ -374,7 +374,7 @@
       "moduleKey": "story.generate"
     },
     "SF-GENRE-xianxia-chapter.content": {
-      "sourceHash": "02aee8946380f6be12ed1fb67432535ddc701ca982327cf68643e9f69ac3196a",
+      "sourceHash": "35908447ae5dfb9ff0a85051ad8770e0692c283ffd61fd5dfc52b5f373962d53",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-xianxia-outline.volume": {
@@ -390,7 +390,7 @@
       "moduleKey": "story.generate"
     },
     "SF-GENRE-yanqing-chapter.content": {
-      "sourceHash": "813bb923f069979aea52b2777897254ebdb02237c6169195ee4e3280f5f48016",
+      "sourceHash": "927598ebf0c62860f97e6bd9b05de29797317e47150495c77c957fb5ba964f63",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-yanqing-outline.volume": {
@@ -406,7 +406,7 @@
       "moduleKey": "story.generate"
     },
     "SF-GENRE-realism-chapter.content": {
-      "sourceHash": "535f2db5b7ec0ad7b78567dc544803cc3aa2bf6b3320f4a14b68d02492a6479f",
+      "sourceHash": "a908664b11c3eaed932a256139e890b39d674b03d51af11517cded44b656ac22",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-realism-outline.volume": {
@@ -422,7 +422,7 @@
       "moduleKey": "story.generate"
     },
     "SF-GENRE-suspense-chapter.content": {
-      "sourceHash": "881494b035751f30ea6de266ebf63fe6c40ee731a0d4f0f0a6d6dbebb35a53fd",
+      "sourceHash": "88e0d06f75d4c443893a35c5552f74ae36088269a03130c87fe05c0590f9175a",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-suspense-outline.volume": {
@@ -462,7 +462,7 @@
       "moduleKey": "chapter.continue"
     },
     "SF-GENRE-EXTENDED-xuanhuan-chapter.content": {
-      "sourceHash": "94333f354ffebf355729c34685d2fee33f0931f5971e5f2a48ccf9d3c65c9b3a",
+      "sourceHash": "43d244d26182b69cb2cf10e04703193765278fcb474c36421dd576fc673a53aa",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-xuanhuan-outline.volume": {
@@ -470,15 +470,15 @@
       "moduleKey": "outline.volume"
     },
     "SF-GENRE-EXTENDED-wuxia-chapter.content": {
-      "sourceHash": "073be61d7b93620279d60e3a48334df06dc34702529102d8e0e1fe2aa50d35ba",
+      "sourceHash": "e37cc2426a7afcba335ec1c5adcf2d66b6792f16c91d91f4c8831c7f79126ed3",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-dushi-chapter.content": {
-      "sourceHash": "8f79bb57eac319651f2891e154689dad57535c4ea1d70c6894f0a7dbf3ca7e90",
+      "sourceHash": "5f7abc212ed5b9650e662cf65b1b7cedfee9fdc141ac7e65ec656424ef1be01c",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-lishi-chapter.content": {
-      "sourceHash": "a0bd58f486e17fc0a4c9487759c77491bb7fb32cc95db0018e72f92aa092eec5",
+      "sourceHash": "257e8f8395f15d58fb1851bfde032a4821ddd663cedd22edb4128b4299098597",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-lishi-outline.volume": {
@@ -486,51 +486,51 @@
       "moduleKey": "outline.volume"
     },
     "SF-GENRE-EXTENDED-scifi-chapter.content": {
-      "sourceHash": "ba0ab5ce477175bd5b9ff3cc96dfb8c5ba1bdb686d69e0b3dd469c1632e712cd",
+      "sourceHash": "637bf10ec52f580ffa2d41bc5ab7f8574f5aae50e9cb8a5f2a5c1d54cde4b1db",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-moshi-chapter.content": {
-      "sourceHash": "af0d2301473e7fa2ff90bacbcba6ac0da0278e15a3ac2273a6afb657159efbb8",
+      "sourceHash": "82ad2593a1aca135c20922259477956eebc73d4e1df208235115510e757a0170",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-chuanyue-chapter.content": {
-      "sourceHash": "f9e256c42e57fcf531a757c59c493f1790365c00e4ab8f7cbc5974d0170154db",
+      "sourceHash": "1f47e28c1ffbb8190902c46c84c58f7c2ba043160c0bc80023369b012da99816",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-chongsheng-chapter.content": {
-      "sourceHash": "bfc70de61488a36db7f6d6fe3b73a5a10323a2ccf18d541feb303dfd9daae34c",
+      "sourceHash": "bcb3380d4c87d1c88ad88c343bec71cbeffed0b33bcaa636cb6b33078157e032",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-xitong-chapter.content": {
-      "sourceHash": "77b0023eea92847155aff6f3a83b918616997fc8bcd17a08b3ef4777b7b2533e",
+      "sourceHash": "c05c5452963ce08865ef8eef433e8920d84c615f2d5b2f02cae3cbd7397d999a",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-wuxian-chapter.content": {
-      "sourceHash": "a8c6ce65c096799e81c65ac8424b0570cd8059d564865a93c46ed9d8f60c6113",
+      "sourceHash": "3b39657a48691811d268a2bf7f56f0d549f319a81cb65057d95179018223514d",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-cyberpunk-chapter.content": {
-      "sourceHash": "837cad64f6b4d38374cd2bf506c21e3ac10afd1f250e78b4c0d6453e8a17529a",
+      "sourceHash": "4e1a9e74694860f6bfd06f147bed59179825ba5d466bb1d8a81b5a0faa94ded3",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-cthulhu-chapter.content": {
-      "sourceHash": "6e37a92b2c98e207bca6dbaf26cc3c058b0df6b5934274c492b2d25dd15bb75f",
+      "sourceHash": "f788a20e6c17fc459d6a17a35db8f45dd855ed0fa495f1b73c573abf6eeb1299",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-zhongtian-chapter.content": {
-      "sourceHash": "99b1cf99c95dc8b51e6effee529067b4f152ec6e29cdcda60859f2a78ca885ce",
+      "sourceHash": "c12d1fe7e7d89d567d1e3ccc306e1c4b52adb46fe9cbc8356ccc9f0e6641641e",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-zhengba-chapter.content": {
-      "sourceHash": "199d9ac17a44af5d6d3d3efbd998065ecd8f9dcd6502bb9cf6b1ca3c243de74a",
+      "sourceHash": "a006339b7cd1d28ecb5979f394e45a2bc960b5401130b1f0a8f6a791e2c02d98",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-xifan-chapter.content": {
-      "sourceHash": "e455454f892ac8f3e5f4a37daf295705f9d3575eae3b604dd648a07be0517201",
+      "sourceHash": "25c36d8e3dd177466ebf05aebadd89f200571bc61475e5aabebac51708af753a",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-youxi-chapter.content": {
-      "sourceHash": "14ea7632f263e84d27bf98b95158b709ed3bfb0437a2b464ebe6ac4e7517fd81",
+      "sourceHash": "8df8a4b6c07144ee8f67a37ea61c882372eb33d66690ff3acbec231cd2a23390",
       "moduleKey": "chapter.content"
     },
     "P00-A": {

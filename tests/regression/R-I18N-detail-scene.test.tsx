@@ -1,3 +1,5 @@
+import currentChinese from '../../src/i18n/domains/detail-generation/zh-CN.json'
+import { useCapturedLongformInstructions, useCapturedLongformTemplates } from '../helpers/longform-legacy-library'
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -86,6 +88,8 @@ afterEach(async () => {
 })
 
 it('preserves all original request bytes, merge protocols and omitted-language defaults', () => {
+  useCapturedLongformInstructions('detail-generation', currentChinese)
+  useCapturedLongformTemplates('detail.scene')
   expect(fullRequest()).toEqual(gold.captures)
   expect(buildDetailedOutlineSceneMergeGuidanceV1([])).toBe(gold.merge[0])
   expect(buildDetailedOutlineSceneMergeGuidanceV1([gold.scene as DetailedScene])).toBe(gold.merge[1])

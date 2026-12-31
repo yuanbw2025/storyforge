@@ -9,7 +9,7 @@
  * 模板也没有「只展开本卷、严格围绕卷情节摘要」的约束 → AI 随意发挥跑完整本书。
  *
  * 修复:① 接通 {{chaptersPerVolume}}(带 uses/notUses 守卫防空串);
- *       ② 加铁律「只展开本卷 / 不许把整本书讲完 / 严格贴合卷情节摘要 / 均匀拆分」。
+ *       ② 加铁律「只展开本卷 / 不许把整本书讲完 / 严格贴合卷情节摘要 / 按转折安排详略」。
  */
 import { describe, it, expect } from 'vitest'
 import { buildChapterOutlinePrompt } from '../../src/lib/ai/adapters/outline-adapter'
@@ -23,12 +23,12 @@ describe('R-FB12: 章节大纲展开锁定本卷 + 遵守章节数', () => {
     const full = messages.map(m => m.content).join('\n\n')
 
     // 章节数被接通(默认 20),不再是写死的「约 15-25 章」放任发挥
-    expect(full).toContain('恰好 20 章')
+    expect(full).toContain('严格按作者指定的 20 章编排')
     expect(full).toContain('数组长度必须恰好为 20')
 
     // 只展开本卷 + 不许讲完整本书 的硬约束存在
-    expect(full).toContain('只展开【本卷】')
-    expect(full).toContain('整本书')
+    expect(full).toContain('限于本卷')
+    expect(full).toContain('不要预支后卷')
 
     // 卷信息确实进了 prompt
     expect(full).toContain(VOL_TITLE)
@@ -42,12 +42,12 @@ describe('R-FB12: 章节大纲展开锁定本卷 + 遵守章节数', () => {
     )
     const full = messages.map(m => m.content).join('\n\n')
 
-    expect(full).toContain('恰好 30 章')
+    expect(full).toContain('严格按作者指定的 30 章编排')
     expect(full).toContain('数组长度必须恰好为 30')
-    expect(full).not.toContain('恰好 20 章')
+    expect(full).not.toContain('指定的 20 章')
 
     // 卷摘要与滑块冲突时,显式裁决以滑块设定为准(社区追问:摘要写100、滑块80按哪个)
-    expect(full).toContain('以此处设定的 30 章为准')
+    expect(full).toContain('章数以此处设定为准，情节仍须贴合本卷摘要')
   })
 
   it('启用了其它参数但未设章节数时，不会渲染出空的 {{chaptersPerVolume}}', () => {
@@ -61,8 +61,8 @@ describe('R-FB12: 章节大纲展开锁定本卷 + 遵守章节数', () => {
     // 不能出现「恰好  章」这种空串渲染事故
     expect(full).not.toMatch(/恰好\s+章/)
     expect(full).not.toContain('恰好  章')
-    // 兜底到约 15-25 章，且本卷约束仍在
-    expect(full).toContain('约 15-25 章')
-    expect(full).toContain('只展开【本卷】')
+    expect(full).not.toMatch(/作者指定的|chaptersPerVolume|约 15-25 章/)
+    expect(full).toContain('依本卷实际转折和篇幅安排章节')
+    expect(full).toContain('限于本卷')
   })
 })

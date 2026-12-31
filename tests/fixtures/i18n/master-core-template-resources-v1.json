@@ -162,7 +162,7 @@
   "previousEntryArrays": {
     "catalog": {
       "count": 47,
-      "sha256": "4897435fb706098e8e4857992a9ff8ee00a8328366ed1d08b26742bd99e47223",
+      "sha256": "91785b194cad08c4de19f8ac0d69598526216729de050a6b83548eb84a6e016f",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -215,7 +215,7 @@
     },
     "en": {
       "count": 47,
-      "sha256": "3cc9007d64ce64dc1e1dae9546064441a8e2121e01fa1e612df13eb2221f9589",
+      "sha256": "209d8416cc0d1ee60582c8bd26c6f319decdc609f8f38c580b1c5d08d8b5f584",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -268,7 +268,7 @@
     },
     "fr": {
       "count": 47,
-      "sha256": "2a515e1dd3ecd24136387601f4204c199ef5384fbf5965b1262523613128ed92",
+      "sha256": "e9de7b621df9596f3945ed48de629bc4845f8f412a125eefa703bd09e563ee39",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -321,7 +321,7 @@
     },
     "de": {
       "count": 47,
-      "sha256": "0746ea31bf92e3797555d9f13cafd575926ec4ce9f46cca9823c31ee7ab96e1f",
+      "sha256": "d3a24d39c59e4088ee67315cb5cc57bec917a8f94e7ba968dc2d835305b96696",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -374,7 +374,7 @@
     },
     "it": {
       "count": 47,
-      "sha256": "83a81842bb9baea02b5eb3e495f270d03d65e09f1d2f1fade0384b3f41b76657",
+      "sha256": "a62ca76410738046afd9bb1d83716edc092ff492726d9714d8800af68b2711ba",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -427,7 +427,7 @@
     },
     "es": {
       "count": 47,
-      "sha256": "d5bf93bc510ae3a5245cd472f5920ed3f84c366e4a824da6a092c9fb00c5150d",
+      "sha256": "ce281d59be34228cc6f483bca220aa0d0825c4a8fde9d41aaabba3a25385b189",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",

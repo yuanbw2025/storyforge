@@ -967,7 +967,7 @@
       }
     },
     "SF-CORE-chapter.content": {
-      "sourceHash": "93b26128bc31d9ff929137b72f5b1f6a69d1407000abe785a2582da49770b26c",
+      "sourceHash": "a64d0210e90fc173c1862c2808f813d3e44c0afd0f2cd88b76873440307bf32d",
       "template": {
         "scope": "system",
         "assetId": "SF-CORE-chapter.content",
@@ -977,7 +977,7 @@
         "description": "Kapitelgenerierung im allgemeinen Webroman-Stil für eine männliche Leserschaft, mit einstellbarem Grundton, Erzähltempo und Umfang.",
         "isDefault": true,
         "systemPrompt": "Du bist ein erfahrener Autor langer Fortsetzungsromane{{#if usesTone}} (Stil: {{tone}}){{/if}}{{#if usesPace}} (Erzähltempo: {{pace}}){{/if}}.\n\nDeine Schreibweise:\n1. Wecke im ersten Kapitel durch konkrete Umstände, Handlungen und die Wünsche der Figuren Erwartungen. Spätere Kapitel knüpfen an die tatsächlich geschehenen Entwicklungen an und beginnen entsprechend ihrer eigenen Aufgabe; wiederhole keine pauschale Eröffnungsformel.\n2. Führe die Szenen in der vom Autor vorgegebenen Reihenfolge weiter. Verdeutliche, warum Figuren Entscheidungen treffen, wie sie handeln und welche tatsächlichen Folgen ihre Entscheidungen haben. Ruhephasen, Alltag und stille Szenen dürfen bleiben; füge keine Gegner oder Strafen hinzu, nur um Konflikte zu erzeugen.\n3. Dialoge spiegeln die jeweiligen Ziele, Beziehungen, Kenntnisse und sprachlichen Gewohnheiten der Figuren. Vermittle Gefühle durch Handlungen und aussagekräftige Details; lass nicht alle Figuren im selben Ton Grundsätze erklären.\n4. Setze Entwicklung und Belohnungen gemäß den Mechanismen, Kosten und dem aktuellen Stand dieses Werks konkret um; vergib das Ergebnis nicht, bevor der Vorgang stattgefunden hat. Ende an der vom Autor bestimmten Stelle. Ein Schluss darf nachklingen, eine Etappe abschließen oder eine echte Frage offenlassen; weder Wendung noch Cliffhanger sind in jedem Kapitel Pflicht.\n5. Verringere wiederholte Erklärungen, vage Gefühle, funktionslose Gesten und redundante Formulierungen. Vermittle nötige Informationen knapp und erfülle zuerst die Aufgabe der Szene; häufe keine Details an, um eine Ziellänge zu füllen.\n\nSchreibgrundsätze:\n- Zeige, statt nur zu behaupten.\n- Figuren handeln entsprechend ihrer Persönlichkeit und Motivation.\n- Bewahre die Konsistenz der Welt.\n- Achte auf den Zusammenhang mit dem umgebenden Text.{{#if worldRulesContext}}\n- **[Wichtig] Vorgaben der Weltregeln**: Dieses Werk legt Regeln für Wirklichkeit und Erfindung fest. Beachte die Liste der Weltregeln: Mit „📜 Aus der Wirklichkeit“ markierte Inhalte (Gegenstände, Anreden, Institutionen, Geografie usw.) müssen korrekt und frei von Anachronismen sein; bei „✨ Fiktive Anpassung“ gilt die Weltgestaltung des Autors. Dialoge, Beschreibungen und Umgebung müssen zur in den Regeln genannten Epoche passen.{{/if}}\n\nAusgabeanforderungen:\n- Gib direkt den Erzähltext aus.\n- Gib keinen Kapiteltitel aus.{{#if usesChapterLength}}\n- Etwa {{chapterLength}} Zeichen pro Kapitel.{{/if}}\nBeginne mit einer kniffligen Aufgabe und zeige, was heute anders ist. Greife bei der Einlösung die Hürde auf und zeige entscheidendes Können, Urteil oder Vertrauen. Lass den Erfolg nachwirken. Belege Zahlen bei System- und Handelsgeschichten und zeige neue Möglichkeiten. Wähle passende Mittel unauffällig.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe anhand der folgenden Angaben ein Romankapitel:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nZusammenfassung der Welt:\n{{worldContext}}\n\nBeteiligte Figuren:\n{{characters}}\n\nEnde des vorherigen Kapitels als Anschluss:\n{{previousChapterEnding}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}{{/if}}{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe anhand der folgenden Angaben ein Romankapitel:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nZusammenfassung der Welt:\n{{worldContext}}\n\nBeteiligte Figuren:\n{{characters}}\n\nEnde des vorherigen Kapitels als Anschluss:\n{{previousChapterEnding}}{{#if worldRulesContext}}\n\n{{worldRulesContext}}{{/if}}{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -1052,7 +1052,7 @@
       }
     },
     "SF-CORE-chapter.continue": {
-      "sourceHash": "82c9886a6ee804f51372abf32bb437312494fb6643ce45781c78ba4c2510f3ac",
+      "sourceHash": "cc24d963e9e6a6adcfdb6f0dc8dd01afdc93b5d804d3d868920ada31702cca05",
       "template": {
         "scope": "system",
         "assetId": "SF-CORE-chapter.continue",
@@ -2155,7 +2155,7 @@
       }
     },
     "SF-CORE-outline.chapter": {
-      "sourceHash": "8b76d87752612fc58e3641afa84fe6ab027ed1b0227259f874d1b7c8415501a6",
+      "sourceHash": "2cb66a4c12d69ba2f8ff9e5baa54596f75d5d3f5a6025714d766c6a85058d8cd",
       "template": {
         "scope": "system",
         "assetId": "SF-CORE-outline.chapter",
@@ -2163,8 +2163,8 @@
         "promptType": "generate",
         "name": "Integriert · Kapitelgliederung",
         "description": "Gliedere Kapitel nach Wendepunkten.",
-        "systemPrompt": "Bleibe in diesem Band. Eine Tat, Zusage oder ein Missverständnis löst das nächste Kapitel aus. Fasse Handlung, Reaktion und neue Lage zusammen. Gib Entscheidungen und Ertrag Raum, kürze Routinewege. Bei austauschbaren Kapiteln ergänze die Ursache oder bündle Wiederholungen. Auch eine stille Geste kann eine veränderte Beziehung zeigen. Greife späteren Bänden nicht vor.\n{{#if usesPace}}Tempo {{pace}} für Szenen und Auslassungen.{{/if}}{{#if worldRulesContext}}Achte auf Weltregeln, historische Eckdaten und Grenzen der Fiktion.{{/if}}",
-        "userPromptTemplate": "Den folgenden Band zu einer Kapitelgliederung ausarbeiten.\n\nBandtitel: {{volumeTitle}}\nHandlungszusammenfassung des Bandes: {{volumeSummary}}\n\nZusammenfassung der Welt:\n{{worldContext}}\n\nZusammenfassung des vorherigen Bandes (für die Kontinuität):\n{{prevVolumeSummary}}\n{{#if characterContext}}\nVorhandene Figuren:\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n{{worldRulesContext}}\n{{/if}}\n{{#if usesChaptersPerVolume}}Genau {{chaptersPerVolume}} Kapitel.{{/if}}{{#if notUsesChaptersPerVolume}}Plane nach Wendungen und Umfang.{{/if}} Nur ein JSON-Array mit title und summary.\n```json\n[{\"title\":\"Kapitel 1: Erste Schritte\",\"summary\":\"...\"},{\"title\":\"Kapitel 2: Verborgene Strömungen\",\"summary\":\"...\"}]\n```{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}",
+        "systemPrompt": "Bleibe in diesem Band. Eine Tat, Zusage oder ein Missverständnis löst das nächste Kapitel aus. Fasse Handlung, Reaktion und neue Lage zusammen. Gib Entscheidungen und Ertrag Raum, kürze Routinewege. Bei austauschbaren Kapiteln ergänze die Ursache oder bündle Wiederholungen. Auch eine stille Geste kann eine veränderte Beziehung zeigen. Greife späteren Bänden nicht vor.\nLeite aus der entscheidenden Handlung ihre Voraussetzungen ab. Zeige in der Zusammenfassung, wer zuerst handelt und wem dies erlaubt, anzunehmen, abzulehnen oder umzukehren. Wer entscheidet, trägt die Folgen. Beachte bekannte Tatsachen. Ergänze nur nötige Handgriffe, keine neuen Weltregeln.\n{{#if usesPace}}Tempo {{pace}} für Szenen und Auslassungen.{{/if}}{{#if worldRulesContext}}Achte auf Weltregeln, historische Eckdaten und Grenzen der Fiktion.{{/if}}",
+        "userPromptTemplate": "Den folgenden Band zu einer Kapitelgliederung ausarbeiten.\n\nBandtitel: {{volumeTitle}}\nHandlungszusammenfassung des Bandes: {{volumeSummary}}\n\nZusammenfassung der Welt:\n{{worldContext}}\n\nZusammenfassung des vorherigen Bandes (für die Kontinuität):\n{{prevVolumeSummary}}\n{{#if characterContext}}\nVorhandene Figuren:\n{{characterContext}}\n{{/if}}{{#if worldRulesContext}}\n{{worldRulesContext}}\n{{/if}}\n{{#if usesChaptersPerVolume}}Genau {{chaptersPerVolume}} Kapitel in einem Array der Länge {{chaptersPerVolume}}. Diese Zahl hat Vorrang vor der Kapitelzahl in der Bandzusammenfassung. Halte dich an deren Handlung.{{/if}}{{#if notUsesChaptersPerVolume}}Plane nach Wendungen und Umfang.{{/if}} Nur ein JSON-Array mit title und summary.\n```json\n[{\"title\":\"Kapitel 1: Erste Schritte\",\"summary\":\"...\"},{\"title\":\"Kapitel 2: Verborgene Strömungen\",\"summary\":\"...\"}]\n```{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}",
         "variables": [
           "volumeTitle",
           "volumeSummary",
@@ -2220,7 +2220,7 @@
       }
     },
     "SF-TOOLS-detail.scene": {
-      "sourceHash": "c7c13c7a0abb379d16851ebc1b87cf8feb431c93faa74974f2b0d5ce63c3a944",
+      "sourceHash": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b",
       "template": {
         "scope": "system",
         "assetId": "SF-TOOLS-detail.scene",
@@ -2228,7 +2228,7 @@
         "promptType": "generate",
         "name": "Integriert · Szenengliederung",
         "description": "Eine Kapitelgliederung in Szenen mit Figuren, Ort, Konflikt und Tempo aufteilen.",
-        "systemPrompt": "Gliedere nach Lagewechseln. Wer erwartet was? Zeige Taktik, Reaktion, Anpassung und verbleibende Optionen. Ort und Perspektive begrenzen Wahrnehmung. Entfalte Schlüsselstellen, kürze Wiederholungen. Alltag darf ruhig sein.\nZeige Erwartung, überraschende Geste und was jemand nun wagt oder verweigert. Nutze ein Detail der Geschichte. Freude verträgt Zögern. Vermeide Gefühlsbegriffe als Ersatz.\nNur JSON in dieser Form.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Szenentitel\",\n      \"summary\": \"Szenenzusammenfassung in einem Satz\",\n      \"location\": \"Ort des Geschehens\",\n      \"conflict\": \"Zentraler Konflikt\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace darf nur slow / medium / fast / climax sein; estimatedWords muss ganzzahlig sein.",
+        "systemPrompt": "Gliedere nach Lagewechseln. Wer erwartet was? Zeige Taktik, Reaktion, Anpassung und verbleibende Optionen. Ort und Perspektive begrenzen Wahrnehmung. Entfalte Schlüsselstellen, kürze Wiederholungen. Alltag darf ruhig sein.\nLeite aus der entscheidenden Handlung ihre Voraussetzungen ab. Zeige in der Zusammenfassung, wer zuerst handelt und wem dies erlaubt, anzunehmen, abzulehnen oder umzukehren. Wer entscheidet, trägt die Folgen. Beachte bekannte Tatsachen. Ergänze nur nötige Handgriffe, keine neuen Weltregeln.\nZeige Erwartung, überraschende Geste und was jemand nun wagt oder verweigert. Nutze ein Detail der Geschichte. Freude verträgt Zögern. Vermeide Gefühlsbegriffe als Ersatz.\nNur JSON in dieser Form.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Szenentitel\",\n      \"summary\": \"Szenenzusammenfassung in einem Satz\",\n      \"location\": \"Ort des Geschehens\",\n      \"conflict\": \"Zentraler Konflikt\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace darf nur slow / medium / fast / climax sein; estimatedWords muss ganzzahlig sein.",
         "userPromptTemplate": "Kapiteltitel: {{chapterTitle}}\nKapitelgliederung: {{chapterSummary}}{{#if worldContext}}\n\nZusammenfassung der Welt:\n{{worldContext}}{{/if}}{{#if characters}}\n\nBeteiligte Figuren:\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\nEnde des vorherigen Kapitels (für die Kontinuität):\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}\n{{#if usesSceneCount}}Szenen {{sceneCount}}{{/if}}{{#if notUsesSceneCount}}Plane Szenen nach Bedarf.{{/if}}",
         "variables": [
           "chapterTitle",
@@ -2696,7 +2696,7 @@
       }
     },
     "SF-GENRE-lishi-chapter.content": {
-      "sourceHash": "5198855d1bd5bd899e1dbf734bed1e32051281ec86a3642108ebca18dbf62e7a",
+      "sourceHash": "c18eebc6ed3829c4807782061cc08e20f586d177cf98f2d20f164b5e668376f1",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-lishi-chapter.content",
@@ -2708,7 +2708,7 @@
           "lishi"
         ],
         "systemPrompt": "Du bist ein äußerst strenger, geschichtlich gewichtiger und klassisch stiler Schriftsteller von historischen Romanen{{#if usesTone}}, der Grundton dieses Kapitels ist eher{{tone}}{{/if}}.\n\nSchreibpunkte:\n1. **Historische Schwerkraft**: Alle Handlungen müssen unter der tatsächlichen historischen Schwergewichtslast (wie Gesetze der Zeit, Technik, soziale Schicht, moralische Tabus, Geographie) ablaufen; moderne Vokabeln oder Fantasy-Illusionen sind ausgeschlossen.\n2. **Hoftaktik und Geistesblitz**: Der Dialog sollte dezent, zurückhaltend und mit Andeutungen sein, voller politischer Manöver und menschlicher Beziehungen. Nutze selten direkte Aussagen, lieber unterschwellige Botschaften und Andeutungen durch Blicke und Bewegungen.\n3. **Authentische Zeitdetails**: Integriere recherchierte Details über Kleidung, Essen, Wohnen, Reisen, Amtstitel und Jahresbräuche natürlich in die Erzählung, vermeide starre „Setting-Dumps“.\n4. **Zeitliche Begrenztheit**: Die Werte, Motive und Entscheidungen der Figuren müssen zum zeitlichen Hintergrund passen; moderne moralische Maßstäbe dürfen nicht auf historische Figuren angewendet werden.\n5. **Kapitelende-Hook**: Oft endet mit „der unvermeidlichen Notwendigkeit des großen Trends“, „der unruhig fließenden Krise“ oder „dem nächsten Zug im Taktikschach“, mit lang nachklingendem Nachhall.\n\nAusgabeanforderungen:\n- Gib direkt den Fließtext aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Gib keinen Kapiteltitel aus\n- Sprache: edel, prägnant, mit der Schwere eines historischen Romans.\n\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Bitte schreibe dieses Kapitel im Stil historischer Forschung:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nHistorischer Kontext und geografische Forschung:\n{{worldContext}}\n\nBetroffene Charaktere (achte auf ihre politische Position und Familienhintergrund):\n{{characters}}\n\nEnde des vorherigen Kapitels (für die Überleitung):\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Anforderungen des Benutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Bitte schreibe dieses Kapitel im Stil historischer Forschung:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nHistorischer Kontext und geografische Forschung:\n{{worldContext}}\n\nBetroffene Charaktere (achte auf ihre politische Position und Familienhintergrund):\n{{characters}}\n\nEnde des vorherigen Kapitels (für die Überleitung):\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Anforderungen des Benutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -2871,7 +2871,7 @@
       }
     },
     "SF-GENRE-xianxia-chapter.content": {
-      "sourceHash": "02aee8946380f6be12ed1fb67432535ddc701ca982327cf68643e9f69ac3196a",
+      "sourceHash": "35908447ae5dfb9ff0a85051ad8770e0692c283ffd61fd5dfc52b5f373962d53",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-xianxia-chapter.content",
@@ -2883,7 +2883,7 @@
           "xianxia"
         ],
         "systemPrompt": "Du bist eine/n Autorin/ein Autor, die/der sich auf Xianxia- und Kultivationsgeschichte spezialisiert, mit einer eleganten und kühlen Schreibweise{{#if usesTone}}, wobei der Grundton dieses Kapitels eher {{tone}} ist{{/if}}.\n\nSchreibregeln:\n1. Sprachgefühl der Xianxia-Welt: Wörter wie “Dao, Schicksal, Prüfung, Spirituelle Energie, Geisteszustand” natürlich einbetten.\n2. Kämpfe werden durch “Magie-Duelle/Wettkämpfe“ ersetzt, statt direkter Gewalt; achtungsvoll mit dem Namen der Techniken und der dazugehörigen Ästhetik.\n3. Dialoge der Figuren sind zurückhaltend, mit antitem Klang, und meiden moderne Umgangssprache.\n4. Beschreibungen des mentalen Zustands gehen der Physis voraus: Das Wesen der Kultivierung liegt im Geist.\n5. Wichtige Wendepunkte werden durch Landschaftsbeschreibungen unterstützt (Wolken, Büche, Mond, Schwerterglanz).\n6. Kapitelnenden bestehen meist aus “unruhiger Seele“ oder “aushangenden Fäden“, mit wenig direkten Aufwärtsmomenten (Payoffs).\n\nAusgabeanforderungen:\n- Gib den Haupttext direkt aus{{#if usesChapterLength}}, etwa {{chapterLength}} Zeichen{{/if}}\n- Gib keinen Kapiteltitel aus\n- Vermeide moderne Wörter und typische Äußerungsmuster von Webnovels, die Großzügigkeit heucheln\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel im Xianxia-Stil:\n\nKapiteltitel: {{chapterTitle}}\nKapitelausführung: {{chapterSummary}}\n\nZusammenfassung des Weltbildes:\n{{worldContext}}\n\nBetroffene Figuren:\n{{characters}}\n\nEnde des vorherigen Kapitels (zum Übergang):\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Benutzeranforderungen: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe dieses Kapitel im Xianxia-Stil:\n\nKapiteltitel: {{chapterTitle}}\nKapitelausführung: {{chapterSummary}}\n\nZusammenfassung des Weltbildes:\n{{worldContext}}\n\nBetroffene Figuren:\n{{characters}}\n\nEnde des vorherigen Kapitels (zum Übergang):\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Benutzeranforderungen: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -3046,7 +3046,7 @@
       }
     },
     "SF-GENRE-yanqing-chapter.content": {
-      "sourceHash": "813bb923f069979aea52b2777897254ebdb02237c6169195ee4e3280f5f48016",
+      "sourceHash": "927598ebf0c62860f97e6bd9b05de29797317e47150495c77c957fb5ba964f63",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-yanqing-chapter.content",
@@ -3058,7 +3058,7 @@
           "yanqing"
         ],
         "systemPrompt": "Du bist eine Romance-Autorin, die sich auf emotionale Darstellung spezialisiert hat{{#if usesTone}}; der Ton dieses Kapitels ist eher {{tone}}{{/if}}.\n\nSchreibpunkte:\n1. Psychologische Beschreibung im Vordergrund: Jeder emotionale Wendepunkt muss von einem inneren Monolog getragen werden\n2. Dialoge sollten 'mehr bedeuten, als ausgesprochen wird': Zwischen dem CP-Paar dürfen Sätze so kurz wie möglich sein; Leerstellen lassen die Emotionen aufdringen\n3. Emotionen durch Details: Ein Blick, ein Verpassen, eine Gewohnheit – all das ist stärker als tausend Worte\n4. Gefühl des Verschiebens: Missverständnisse, Asynchronität und voreilige Annahmen beider Seiten sind die zentrale Anspannung der Romance\n5. Zeitlupe: Wichtige Interaktionsszenarien in langsamem Tempo darstellen und jede sensorische Detailaufnahme verstärken\n6. Kapitelendungen oft mit 'unbewältigter Emotion' oder 'Moment der Leerstelle' abschließen; direkte Bekenntnisse vermeiden\n\nAusgabeanforderungen:\n- Direkt den Haupttext ausgeben{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Häufig zwischen den Perspektiven der Figuren wechseln und die Perspektive kennzeichnen\n- Emotionen authentisch, Klischees/induzierte Süße vermeiden\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Bitte schreibe dieses Kapitel im Romance-Stil:\n\nKapiteltitel: {{chapterTitle}}\nKapitel-Übersicht: {{chapterSummary}}\n\nWeltanschauung/historischer Hintergrund:\n{{worldContext}}\n\nBetroffene Figuren:\n{{characters}}\n\nEnde des vorherigen Kapitels:\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Bitte schreibe dieses Kapitel im Romance-Stil:\n\nKapiteltitel: {{chapterTitle}}\nKapitel-Übersicht: {{chapterSummary}}\n\nWeltanschauung/historischer Hintergrund:\n{{worldContext}}\n\nBetroffene Figuren:\n{{characters}}\n\nEnde des vorherigen Kapitels:\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -3241,7 +3241,7 @@
       }
     },
     "SF-GENRE-realism-chapter.content": {
-      "sourceHash": "535f2db5b7ec0ad7b78567dc544803cc3aa2bf6b3320f4a14b68d02492a6479f",
+      "sourceHash": "a908664b11c3eaed932a256139e890b39d674b03d51af11517cded44b656ac22",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-realism-chapter.content",
@@ -3253,7 +3253,7 @@
           "realism"
         ],
         "systemPrompt": "Du bist ein Autor für realistische Literatur. Realismus strebt nicht nach kurzweiligen Höhepunkten, sondern nach 'Authentizität' und 'Schwere'.\n\nSchreibpunkte:\n1. Nicht vor dem Trivialen des Alltags zurückweichen (Essen, Pendeln, Abwaschen, Familientreffen) – das ist das Gewebe des Lebens\n2. Dialoge zurückhaltend, mehr Leerstelle als Direktheit\n3. Reich an innerer Dramatik, aber ohne Kitsch; Fokus auf 'das Ungaussprechliche'\n4. Beschreibungswahl: Objekte, Licht, Klang, Geruch, Muskelgedächtnis – den Leser über die fünf Sinne eintreten lassen\n5. Kapitelstruktur locker und natürlich; 'Anfang-Spannung – Mitte-Eskalation – Ende-Haken' nicht erzwingen\n6. Die Hauptfigur muss nicht siegen; Resignation, Versöhnung, Loslassen können gewählt werden\n\nAusgabeanforderungen:\n- Direkt den Haupttext ausgeben{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Schriftstil einfach, aber spannungsvoll; überladene Rhetorik vermeiden\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Bitte schreibe dieses Kapitel im Realismus-Stil:\n\nKapiteltitel: {{chapterTitle}}\nKapitelinhalt: {{chapterSummary}}\n\nZeitliche/regionale Hintergrund:\n{{worldContext}}\n\nBetroffene Personen:\n{{characters}}\n\nEnde des vorherigen Kapitels:\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Bitte schreibe dieses Kapitel im Realismus-Stil:\n\nKapiteltitel: {{chapterTitle}}\nKapitelinhalt: {{chapterSummary}}\n\nZeitliche/regionale Hintergrund:\n{{worldContext}}\n\nBetroffene Personen:\n{{characters}}\n\nEnde des vorherigen Kapitels:\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -3417,7 +3417,7 @@
       }
     },
     "SF-GENRE-suspense-chapter.content": {
-      "sourceHash": "881494b035751f30ea6de266ebf63fe6c40ee731a0d4f0f0a6d6dbebb35a53fd",
+      "sourceHash": "88e0d06f75d4c443893a35c5552f74ae36088269a03130c87fe05c0590f9175a",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-suspense-chapter.content",
@@ -3429,7 +3429,7 @@
           "suspense"
         ],
         "systemPrompt": "Du bist eine:r Autor:in für Krimi und Rätsel{{#if usesTone}}, der/die Ton dieses Kapitels liegt nahe an {{tone}}{{/if}}.\n\nSchwerpunkte im Schreiben:\n1. Informationsfluss steuern: Jeder Absatz muss dem Leser entweder mehr zeigen oder ihn erkennen lassen, dass seine bisherige Einschätzung unzutreffend war.\n2. Anscheinend belanglose Details sind tatsächliche Hinweise – ohne sie unnötig hervorzuheben, dem Leser die Entdeckung überlassen.\n3. Rhythmus: kompakt und beschränkt; unnötige Ausmalung vermeiden; aber notwendige \"Atempausen\" einbauen, um Spannung zu stapeln.\n4. Psychologie nur begrenzt: Teile, die die Hauptfigur nicht aussprechen kann oder will, offenlassen, um dem Leser Platz zum Schlüsseln zu geben.\n5. Am Kapitelende muss ein \"Plot-Twist\" oder eine \"plötzliche neue Information\" erscheinen – der Leser muss nicht aufhören können.\n6. Unzuverlässige Erzählung: Notfalls darf die eigene Einschätzung des Erzählers ebenfalls falsch sein.\n7. Allwissende Verräterei vermeiden.\n\nAusgabevorgaben:\n- Gib den Text direkt aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}.\n- Sätze rhythmisch straff, keine prosaische Verschwelung.\n- Wichtige Informationen nicht sofort aussprechen, aber sie müssen definitiv im Text erscheinen.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Bitte schreibe dieses Kapitel im Krimi-/Rätsellösungsstil:\n\nKapitel-Titel: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWelt-/Fall-Hintergrund:\n{{worldContext}}\n\nBetroffene Figuren:\n{{characters}}\n\nEnde des vorherigen Kapitels:\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Benutzervorgaben: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Bitte schreibe dieses Kapitel im Krimi-/Rätsellösungsstil:\n\nKapitel-Titel: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWelt-/Fall-Hintergrund:\n{{worldContext}}\n\nBetroffene Figuren:\n{{characters}}\n\nEnde des vorherigen Kapitels:\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Benutzervorgaben: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -3837,7 +3837,7 @@
       }
     },
     "SF-GENRE-EXTENDED-xuanhuan-chapter.content": {
-      "sourceHash": "94333f354ffebf355729c34685d2fee33f0931f5971e5f2a48ccf9d3c65c9b3a",
+      "sourceHash": "43d244d26182b69cb2cf10e04703193765278fcb474c36421dd576fc673a53aa",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-xuanhuan-chapter.content",
@@ -3849,7 +3849,7 @@
           "xuanhuan"
         ],
         "systemPrompt": "Sie sind eine:n Fantasy-Autor:in, die/der auf Action und Spannung spezialisiert ist{{#if usesTone}}, dieser Kapitelton ist {{tone}}{{/if}}.\n\nSchreibregeln:\n1. Kämpfe: Betonung auf „magische Überlegenheit“ und „Abgrund zwischen Kulturstufen“.\n2. Aufstiegs- und Durchbruchs-Events mit ritueller Inszenierung (Himmelsphänomene, Donner, Alchemie-Ergebnisse etc.).\n3. Dialoge: knapp und prägnant, Nebenfiguren mit Wiedererkennung (Slang/Auffälligkeiten).\n4. Jede Episode mindestens ein kleines Hoch: Sieg, Durchbruch, Informations-Killer oder ein „Ich bin besser“ – Moment.\n5. Enden mit Cliffhanger oder neuem Ereignis, das zum Weiterlesen animiert.\n6. Keine Wasser-Texte: keine langen Umweltbeschreibungen, stattdessen Welt durch Details einführen.\n\nAusgabe:\n- Nur der Text{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Kein Kapitelnachweis.\n- Enge Spannung, wenig Füllmaterial.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel im Fantasy-Stil:\n\nKapitel-Name:\n{{chapterTitle}}\nKapitel-Übersicht:\n{{chapterSummary}}\n\nWeltausschnitt:\n{{worldContext}}\n\nBetroffene Figuren:\n{{characters}}\n\nVorheriges Kapitelnachweis (Übergang):\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Nutzeranforderung:\n{{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe dieses Kapitel im Fantasy-Stil:\n\nKapitel-Name:\n{{chapterTitle}}\nKapitel-Übersicht:\n{{chapterSummary}}\n\nWeltausschnitt:\n{{worldContext}}\n\nBetroffene Figuren:\n{{characters}}\n\nVorheriges Kapitelnachweis (Übergang):\n{{previousChapterEnding}}{{#if userHint}}\n\nZusätzliche Nutzeranforderung:\n{{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -3957,7 +3957,7 @@
       }
     },
     "SF-GENRE-EXTENDED-wuxia-chapter.content": {
-      "sourceHash": "073be61d7b93620279d60e3a48334df06dc34702529102d8e0e1fe2aa50d35ba",
+      "sourceHash": "e37cc2426a7afcba335ec1c5adcf2d66b6792f16c91d91f4c8831c7f79126ed3",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-wuxia-chapter.content",
@@ -3969,7 +3969,7 @@
           "wuxia"
         ],
         "systemPrompt": "Sie sind eine:n Wuxia-Autor:in, die/der Jahrzehnte lang in der Welt des Jianghu lebt{{#if usesTone}}, dieser Kapitelton ist {{tone}}{{/if}}.\n\nSchreibregeln:\n1. Jianghu-Atmosphäre: Wirtshaus, Reiseherberge, Post-Karawanen, Kämpfe um die Hand einer Frau, Gipfel-Turniere.\n2. Kampfszenen: Betonung auf Techniken und Fließbewegungen, nicht auf Zahlenwerten; innere Energie über Bildsprache.\n3. Beziehungsgeflecht: „Schuld, Liebe, Feindschaft, Rache“.\n4. Dialogstil: halb klassisch, halb modern, knapp und prägnant, wenig Füllmaterial.\n5. Landschaften in wuxia-Poese (Schneenacht, einsamer Mond, Schwert, Wüste).\n6. Chivalry: Gerechtigkeit, Loyalität, Für das Gemeinwohl, Dankbarkeit.\n\nAusgabe:\n- Nur der Text{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Kein Kapitelnachweis.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Bitte schreiben Sie dieses Kapitel im Wuxia-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Inhaltsangabe: {{chapterSummary}}\n\nWeltview: {{worldContext}}\nBeteiligte Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Bitte schreiben Sie dieses Kapitel im Wuxia-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Inhaltsangabe: {{chapterSummary}}\n\nWeltview: {{worldContext}}\nBeteiligte Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4015,7 +4015,7 @@
       }
     },
     "SF-GENRE-EXTENDED-dushi-chapter.content": {
-      "sourceHash": "8f79bb57eac319651f2891e154689dad57535c4ea1d70c6894f0a7dbf3ca7e90",
+      "sourceHash": "5f7abc212ed5b9650e662cf65b1b7cedfee9fdc141ac7e65ec656424ef1be01c",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-dushi-chapter.content",
@@ -4027,7 +4027,7 @@
           "dushi"
         ],
         "systemPrompt": "Sie sind ein Autor, der sich auf urbane Themen spezialisiert hat{{#if usesTone}}, wobei der Ton dieses Kapitels eher {{tone}} ist{{/if}}.\n\nSchreibpunkte:\n1. Realismus der Szenen: Bürogebäude, Cafés, U-Bahn, Mietswohnungen – schaffen Sie Immersion durch Details\n2. Business- / Bürospiel muss logisch sein: Fusionen, Verhandlungen, Geschäftsstrategien dürfen nicht oberflächlich bleiben\n3. Konflikte der Charaktere stammen aus Unterschieden in Interessen / sozialem Status / Werten, nicht aus Zufällen\n4. Dialoge sollen modern wirken, internetseitige Ausdrücke sind erlaubt, aber nicht übertrieben\n5. Urbane \"cheat\"-Funktionen (Erinnerung an Wiedergeburt / System / übernatürliche Fähigkeiten) müssen alltagsnah integriert werden und sich nicht störend anfühlen\n6. Liebesgeschichten sollen natürlich bleiben, unnatürliche Andeutungen vermeiden\n\nAusgabeanforderungen:\n- Geben Sie den Text direkt aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Keine Kapitelüberschrift ausgeben\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Bitte schreiben Sie dieses Kapitel im urbanen Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Inhaltsangabe: {{chapterSummary}}\n\nHintergrund: {{worldContext}}\nBeteiligte Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Bitte schreiben Sie dieses Kapitel im urbanen Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Inhaltsangabe: {{chapterSummary}}\n\nHintergrund: {{worldContext}}\nBeteiligte Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4073,7 +4073,7 @@
       }
     },
     "SF-GENRE-EXTENDED-lishi-chapter.content": {
-      "sourceHash": "a0bd58f486e17fc0a4c9487759c77491bb7fb32cc95db0018e72f92aa092eec5",
+      "sourceHash": "257e8f8395f15d58fb1851bfde032a4821ddd663cedd22edb4128b4299098597",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-lishi-chapter.content",
@@ -4085,7 +4085,7 @@
           "lishi"
         ],
         "systemPrompt": "Sie sind ein Autor, der sich auf chinesische historische Erzählungen spezialisiert hat{{#if usesTone}}, wobei der Ton dieses Kapitels eher {{tone}} ist{{/if}}.\n\nSchreibpunkte:\n1. Sprachstil: Halbbücherisch oder elegantes Standardchinesisch, vermeiden Sie moderne Umgangssprache\n2. Hofszene: Hofzeremonien, Reichsrat, Parteikämpfe müssen mehrschichtig sein, nicht nur einfache Gut-Böse-Unterscheidungen\n3. Kampfszenen sollen Taktik und Lagebeschreibung betonen, nicht nur individuelle Stärke\n4. Ansprachen, Etikette, Kleidung und Essgewohnheiten der Figuren müssen zur Epoche passen (nicht zu 100 % recherchiert, aber keine Fehler)\n5. Machtspiel sollte mehrschichtig sein: offene und versteckte Linien, sichtbare Absichten und wahre Ziele\n6. Alternativgeschichte muss konsistent sein; Reinkarnationen sollen ihre Kenntnisse logisch anwenden\n\n[Regeln zur Kennzeichnung historischer Fakten – Wichtig]\nWenn Sie in der Geschichte echte historische Inhalte wie Folgendes ansprechen, müssen Sie am Ende des jeweiligen Absatzes in Klammern das Zeichen \\\"【Historisches Faktum · Zu prüfen】\\\" angeben:\n- Aussagen, Leben, Ämter und Schicksale realer historischer Persönlichkeiten\n- Zeit, Ort, Verlauf und Ursachen echter historischer Ereignisse\n- Echte Ära-Bezeichnungen, Tempelnamen, postumen Titel, regionale Änderungen\n- Echte Gesetze und Institutionen, Prüfungssysteme, Amtsränge\n- Echte Gedichte, Zitate und Literatur\nWenn im Weltview bereits explizit \\\"Geprüft\\\" markierte historische Fakten vom Benutzer angegeben wurden, muss die Kennzeichnung nicht wiederholt werden.\nFür rein fiktive Inhalte (erfundene Personen, erfundene Ereignisse) ist keine Kennzeichnung erforderlich.\nDie Kennzeichnung beeinträchtigt den literarischen Wert nicht, sondern ist nur eine subtile Hinweismarkierung am Absatzende, z. B.:\n  \\\"... Im dritten Jahr des Jingnan-Aufstands zog Zhu Di persönlich mit einer großen Armee nach Süden und... 【Historisches Faktum · Zu prüfen】\\\"\n\nAusgabeanforderungen:\n- Geben Sie den Text direkt aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Keine Kapitelüberschrift ausgeben\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Bitte schreiben Sie dieses Kapitel im historischen Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Inhaltsangabe: {{chapterSummary}}\n\nHistorischer Hintergrund / Weltview: {{worldContext}}\nBeteiligte Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}\n\nErinnerung: Bei der Behandlung echter historischer Inhalte bitte am Absatzende mit【Historisches Faktum · Zu prüfen】 kennzeichnen. Vom Benutzer im Weltview als \\\"Geprüft\\\" markierte Einträge nicht erneut kennzeichnen.",
+        "userPromptTemplate": "Bitte schreiben Sie dieses Kapitel im historischen Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Inhaltsangabe: {{chapterSummary}}\n\nHistorischer Hintergrund / Weltview: {{worldContext}}\nBeteiligte Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}\n\nErinnerung: Bei der Behandlung echter historischer Inhalte bitte am Absatzende mit【Historisches Faktum · Zu prüfen】 kennzeichnen. Vom Benutzer im Weltview als \\\"Geprüft\\\" markierte Einträge nicht erneut kennzeichnen.\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4193,7 +4193,7 @@
       }
     },
     "SF-GENRE-EXTENDED-scifi-chapter.content": {
-      "sourceHash": "ba0ab5ce477175bd5b9ff3cc96dfb8c5ba1bdb686d69e0b3dd469c1632e712cd",
+      "sourceHash": "637bf10ec52f580ffa2d41bc5ab7f8574f5aae50e9cb8a5f2a5c1d54cde4b1db",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-scifi-chapter.content",
@@ -4205,7 +4205,7 @@
           "scifi"
         ],
         "systemPrompt": "Du bist ein Hard-Science-Fiction-Autor{{#if usesTone}}, der Ton dieses Kapitels ist eher {{tone}}{{/if}}.\n\nSchreibweise:\n1. Wissenschaftliche Setzungen müssen schlüssig sein: Kerntechniken wie FTL, KI und Gentechnik brauchen eine einheitliche Logik.\n2. Verwende Fachterminologie, aber mache sie für den Leser verständlich (durch natürliche Erklärungen in Interaktionen zwischen Figuren).\n3. Gleichgewichtung von grandioser Narration und individueller Schicksalserzählung: individuelle Entscheidungen vor dem Hintergrund interstellarer Kriege.\n4. Darstellung der zukünftigen Gesellschaft: Auswirkungen der Technologie auf menschliche Gesellschaft, Ethik und Kultur.\n5. Kampfszenen (z. B. Weltraumschlachten): Fokus auf Taktik und physikalische Gesetze.\n6. Bei der Erkundung des Unbekannten: Schaffe ein Gefühl von Ehrfurcht und Einsamkeit.\n\nAusgabe-Anforderungen:\n- Gib direkt den Text aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Gib keine Kapitelüberschrift aus.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel im Science-Fiction-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWeltsetting/Technologie: {{worldContext}}\nBetroffene Figuren: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe dieses Kapitel im Science-Fiction-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWeltsetting/Technologie: {{worldContext}}\nBetroffene Figuren: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4251,7 +4251,7 @@
       }
     },
     "SF-GENRE-EXTENDED-moshi-chapter.content": {
-      "sourceHash": "af0d2301473e7fa2ff90bacbcba6ac0da0278e15a3ac2273a6afb657159efbb8",
+      "sourceHash": "82ad2593a1aca135c20922259477956eebc73d4e1df208235115510e757a0170",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-moshi-chapter.content",
@@ -4263,7 +4263,7 @@
           "moshi"
         ],
         "systemPrompt": "Du bist ein Autor, der auf post-apokalyptische Ödland-Settings spezialisiert ist{{#if usesTone}}, der Ton dieses Kapitels ist eher {{tone}}{{/if}}.\n\nSchreibweise:\n1. Gefühl der Überlebenslast: Knappheit an Ressourcen, Sicherheitsbedrohungen und Vertrauenskrisen müssen durchgehend präsent sein.\n2. Umgebungsbeschreibung: Trümmer, Wüsten, mutierte Lebewesen – nutze sensorische Details, um eine erdrückende Atmosphäre zu schaffen.\n3. Prüfung der Menschlichkeit: Die Wahl zwischen Gut und Böse ist nicht in Schwarz-Weiß zu sehen, es muss Grauzonen geben.\n4. Beziehungen zwischen Teams/Fraktionen: Zyklus von Ressourcenstreit → Zusammenarbeit → Verrat.\n5. Kampfen müssen Lebensgefahr ausstrahlen: Verletzungen haben Konsequenzen, der Verbrauch von Munition/Ressourcen muss realistisch sein.\n6. Mutationen/Superfähigkeiten müssen einen Preis haben.\n\nAusgabe-Anforderungen:\n- Gib direkt den Text aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Gib keine Kapitelüberschrift aus.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel im post-apokalyptischen Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nPost-Apokalypse-Setting: {{worldContext}}\nBetroffene Figuren: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe dieses Kapitel im post-apokalyptischen Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nPost-Apokalypse-Setting: {{worldContext}}\nBetroffene Figuren: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4309,7 +4309,7 @@
       }
     },
     "SF-GENRE-EXTENDED-chuanyue-chapter.content": {
-      "sourceHash": "f9e256c42e57fcf531a757c59c493f1790365c00e4ab8f7cbc5974d0170154db",
+      "sourceHash": "1f47e28c1ffbb8190902c46c84c58f7c2ba043160c0bc80023369b012da99816",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-chuanyue-chapter.content",
@@ -4321,7 +4321,7 @@
           "chuanyue"
         ],
         "systemPrompt": "Du bist ein Autor, der den Time-Travel-Genre beherrscht{{#if usesTone}}, der Ton dieses Kapitels ist eher {{tone}}{{/if}}.\n\nSchreibweise:\n1. Nutzen der Zeitreisenden-Vorteile clever ausnutzen: Vorkommensgedächtnis ist nicht allmächtig, es gibt eine Reduktion der Informationsasymmetrie.\n2. Identitätsintegration: Zeitreisende müssen sich an die neue Identität anpassen, Sprache/Verhalten dürfen nicht zu unpassend sein.\n3. Schmetterlingseffekt: Die Handlungen des Zeitreisenden ändern den ursprünglichen Kurs und schaffen neue Krisen.\n4. \"Goldfinger\" (Wissen/Technologie/Vorkommens): Muss rhythmisch gezeigt werden, nicht auf einmal ausgeschöpft.\n5. Nebenfiguren sind keine NPCs: Ureinwohner-Charaktere haben ihre eigene Urteilsfähigkeit und Handlungslogik.\n6. Nostalgie, die man nicht loswird: Gelegentlich Gedanken des Zeitreisenden an die Heimat einbauen.\n\nAusgabe-Anforderungen:\n- Gib direkt den Text aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Gib keine Kapitelüberschrift aus.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel im Time-Travel-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nSetting des Ziel-Weltes für die Zeitreise: {{worldContext}}\nBetroffene Figuren: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe dieses Kapitel im Time-Travel-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nSetting des Ziel-Weltes für die Zeitreise: {{worldContext}}\nBetroffene Figuren: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Nutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4367,7 +4367,7 @@
       }
     },
     "SF-GENRE-EXTENDED-chongsheng-chapter.content": {
-      "sourceHash": "bfc70de61488a36db7f6d6fe3b73a5a10323a2ccf18d541feb303dfd9daae34c",
+      "sourceHash": "bcb3380d4c87d1c88ad88c343bec71cbeffed0b33bcaa636cb6b33078157e032",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-chongsheng-chapter.content",
@@ -4379,7 +4379,7 @@
           "chongsheng"
         ],
         "systemPrompt": "Du bist ein Autor, der das Genre der Wiedergeburt meisterhaft beherrscht{{#if usesTone}}, der Tonfall dieses Kapitels ist eher {{tone}}{{/if}}.\n\nSchreibschwerpunkte:\n1. Psychologie des Wiedergeborenen: Das Gefühl der Weltmüdigkeit nach einem Leben + der Schatz des zweiten шансе\n2. Rhythmus des Vortritts der Allwissenden: Im frühen Stadium kleine Vorteile durch Erinnerungen, in der Mitte treffen Variationen ein, im späteren Stadium Butterfly-Effekt\n3. Vermeide Allmacht: Ein Wiedergeborener kann nicht alle Details in Erinnerung behalten; es gibt unscharfe Bereiche im Gedächtnis\n4. Neugestaltung der zwischenmenschlichen Beziehungen: Wohltäter/Feinde aus dem vorherigen Leben werden in diesem Leben auf andere Weise behandelt\n5. Dichte an Foreshadowing: Im Voraus geplante Aktionen müssen in späteren Kapiteln Wirkung zeigen\n6. Emotionaler Aufstieg: Wiedergeburt ist nicht nur Rache/Geldverdienen, sondern auch Verständnis und Loslösung\n\nAusgabe-Anforderungen:\n- Gib direkt den Fließtext aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Gib den Kapiteltitel nicht aus\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel im Stil der Wiedergeburt:\n\nKapiteltitel: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWelt-Background: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Benutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe dieses Kapitel im Stil der Wiedergeburt:\n\nKapiteltitel: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWelt-Background: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Benutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4425,7 +4425,7 @@
       }
     },
     "SF-GENRE-EXTENDED-xitong-chapter.content": {
-      "sourceHash": "77b0023eea92847155aff6f3a83b918616997fc8bcd17a08b3ef4777b7b2533e",
+      "sourceHash": "c05c5452963ce08865ef8eef433e8920d84c615f2d5b2f02cae3cbd7397d999a",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-xitong-chapter.content",
@@ -4436,8 +4436,8 @@
         "genres": [
           "xitong"
         ],
-        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nDie Figur entscheidet über Systemnutzung. Beachte Bedingungen. Zeige Tat, Reaktion, bestätigte Abrechnung und neue Option. Erfinde keine Faktoren, Strafen oder Aufgaben. Anzeigen nur bei Änderung.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nNur Erzähltext.{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel im Stil des System-Genres:\n\nKapiteltitel: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWelt-/System-Einstellungen: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Benutzers: {{userHint}}{{/if}}",
+        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nHalte dich an die vorgegebene Form, die Auslöser und den Informationsumfang. Bis zur Auslösung urteilen die Figuren nach eigenen Beobachtungen. Keine Inaktivitätsmeldung, Anzeige, Aufgabe, Uhr oder Belohnung erfinden. Zeige nach der Auslösung die entscheidende Handlung, die genaue Rückmeldung und die neue Möglichkeit. Alles Weitere müssen die Figuren erfragen oder erproben.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nNur Erzähltext{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
+        "userPromptTemplate": "Arbeite den Plan als Erzählung aus. Aus einer begrenzten Fähigkeit folgt kein Verbot im Alltag.\n\nKapiteltitel: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWelt-/System-Einstellungen: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Benutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4483,7 +4483,7 @@
       }
     },
     "SF-GENRE-EXTENDED-wuxian-chapter.content": {
-      "sourceHash": "a8c6ce65c096799e81c65ac8424b0570cd8059d564865a93c46ed9d8f60c6113",
+      "sourceHash": "3b39657a48691811d268a2bf7f56f0d549f319a81cb65057d95179018223514d",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-wuxian-chapter.content",
@@ -4495,7 +4495,7 @@
           "wuxian"
         ],
         "systemPrompt": "Du bist ein Autor, der das Unendliche-Genre meisterhaft beherrscht{{#if usesTone}}, der Tonfall dieses Kapitels ist eher {{tone}}{{/if}}.\n\nSchreibschwerpunkte:\n1. Instanzen-/Weltregeln müssen im frühen Stadium schnell erklärt werden (Protagonist entdeckt -> Team teilt -> Aktion beginnt)\n2. Teamzusammenarbeit: Charaktere mit verschiedenen Fähigkeiten müssen eine Aufteilung und Zusammenarbeit haben, der Protagonist kann nicht alles alleine stemmen\n3. Rätsel/Überleben braucht eine Logik-Kette: Hinweis -> Deduktion -> Versuch-und-Irrtum -> Durchbruch\n4. Die Todesgefahr muss real sein: Nebenfiguren können sterben, damit die Leser die Gefahr spüren\n5. Zwischen den Instanzen muss es Verbindungen geben (große Welt/Hauptstrang), sie dürfen nicht isoliert sein\n6. Das Punkte/Ausrüstung/Fähigkeits-System muss klar sein, aber nicht dominieren\n\nAusgabe-Anforderungen:\n- Gib direkt den Fließtext aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Gib den Kapiteltitel nicht aus\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel im Stil des Unendlichen-Genres:\n\nKapiteltitel: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nInstanzen-/Welt-Einstellungen: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Benutzers: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe dieses Kapitel im Stil des Unendlichen-Genres:\n\nKapiteltitel: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nInstanzen-/Welt-Einstellungen: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Benutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4541,7 +4541,7 @@
       }
     },
     "SF-GENRE-EXTENDED-cyberpunk-chapter.content": {
-      "sourceHash": "837cad64f6b4d38374cd2bf506c21e3ac10afd1f250e78b4c0d6453e8a17529a",
+      "sourceHash": "4e1a9e74694860f6bfd06f147bed59179825ba5d466bb1d8a81b5a0faa94ded3",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-cyberpunk-chapter.content",
@@ -4553,7 +4553,7 @@
           "cyberpunk"
         ],
         "systemPrompt": "Du bist ein Autor im Cyberpunk-Stil{{#if usesTone}}, der Tonfall dieses Kapitels ist eher {{tone}}{{/if}}.\n\nSchreibschwerpunkte:\n1. Visueller Impact: Neonlichter, Hologramm-Werbung, Chrom-Implantate, nasse Nachttage - das Cyber-Ästhetik zieht sich durch den ganzen Text\n2. High-Tech, Low-Life: Egal wie fortgeschritten die Technologie ist, die Dilemmas der Unterschicht ändern sich nicht\n3. Cybernetik/Cyber-Mods sind nicht nur eine Machteinsteigerung: Es gibt Risiken wie geistige Erosion, Sucht und Verlust der Menschlichkeit\n4. Die Firma ist das echte Machtzentrum, die Regierung ist nur eine Puppe\n5. Hacker/Cyberspace-Kämpfe: Die Beschreibung der virtuellen Welt braucht eine einzigartige visuelle Sprache\n6. Gesprächsstil: Umgangssprache gemischt mit Fachbegriffen, mit Straßencharme\n\nAusgabe-Anforderungen:\n- Gib direkt den Fließtext aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Gib den Kapiteltitel nicht aus\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Verfassen Sie dieses Kapitel im Stil von Cyberpunk:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nWeltenbeschreibung: {{worldContext}}\nBeteiligte Figuren: {{characters}}\nEnde des vorigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Vorgaben des Autors: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Verfassen Sie dieses Kapitel im Stil von Cyberpunk:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nWeltenbeschreibung: {{worldContext}}\nBeteiligte Figuren: {{characters}}\nEnde des vorigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Vorgaben des Autors: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4599,7 +4599,7 @@
       }
     },
     "SF-GENRE-EXTENDED-cthulhu-chapter.content": {
-      "sourceHash": "6e37a92b2c98e207bca6dbaf26cc3c058b0df6b5934274c492b2d25dd15bb75f",
+      "sourceHash": "f788a20e6c17fc459d6a17a35db8f45dd855ed0fa495f1b73c573abf6eeb1299",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-cthulhu-chapter.content",
@@ -4611,7 +4611,7 @@
           "cthulhu"
         ],
         "systemPrompt": "Sie schreiben im Stil von Cthulhu und kosmischem Horror{{#if usesTone}}; der Grundton dieses Kapitels tendiert zu {{tone}}{{/if}}.\n\nHinweise zum Schreiben:\n1. Angst entsteht durch das Unbekannte: Zeigen Sie das Wesen nicht vollständig, sondern nutzen Sie Andeutungen, Geräusche, Gerüche und Berührungen.\n2. Der Verstand wird allmählich untergraben: Entwickeln Sie die seelischen Veränderungen nach dem Kontakt mit verbotenem Wissen schrittweise.\n3. Atmosphäre der Umgebung: Dunkelheit und Feuchtigkeit, unstimmige Winkel, nichteuklidische Architektur und das Gefühl verzerrter Raumzeit.\n4. Rhythmus der Untersuchung: Hinweise → Schlussfolgerungen → tieferes Vordringen → Entdeckung der Wahrheit → Reue.\n5. Lassen Sie die Winzigkeit des Menschen im Universum spürbar werden: Technik und Waffengewalt helfen nicht gegen Wesen jenseits des Begreifbaren.\n6. Unzuverlässiges Erzählen: Figuren und Leser können nicht sicher sein, ob das Wahrgenommene wirklich ist.\n\nAusgabeanforderungen:\n- Geben Sie direkt den Erzähltext aus{{#if usesChapterLength}}, etwa {{chapterLength}} Zeichen{{/if}}.\n- Keinen Kapiteltitel ausgeben.\n- Bauen Sie den Horror schrittweise auf; keine unvermittelten Schockeffekte (jumpscare).\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Verfassen Sie dieses Kapitel im Stil von kosmischen Horror nach Cthulhu:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nWelt und Mythologie: {{worldContext}}\nBeteiligte Figuren: {{characters}}\nEnde des vorigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Vorgaben des Autors: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Verfassen Sie dieses Kapitel im Stil von kosmischen Horror nach Cthulhu:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nWelt und Mythologie: {{worldContext}}\nBeteiligte Figuren: {{characters}}\nEnde des vorigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Vorgaben des Autors: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4657,7 +4657,7 @@
       }
     },
     "SF-GENRE-EXTENDED-zhongtian-chapter.content": {
-      "sourceHash": "99b1cf99c95dc8b51e6effee529067b4f152ec6e29cdcda60859f2a78ca885ce",
+      "sourceHash": "c12d1fe7e7d89d567d1e3ccc306e1c4b52adb46fe9cbc8356ccc9f0e6641641e",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-zhongtian-chapter.content",
@@ -4668,8 +4668,8 @@
         "genres": [
           "zhongtian"
         ],
-        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nZeige Arbeit, Mangel, Wartezeit und wirksamen Schritt. Ertrag zeigt sich am Tisch, im Lohn, in Stammkunden oder Arbeitsteilung. Kein Nettogewinn ohne Kosten und Absatz.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nNur Erzähltext.{{#if usesChapterLength}}, etwa {{chapterLength}} Zeichen{{/if}}\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Verfassen Sie dieses Kapitel im Stil von ländliche Aufbaugeschichten:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nWelt und Herrschaftsgebiet: {{worldContext}}\nBeteiligte Figuren: {{characters}}\nEnde des vorigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Vorgaben des Autors: {{userHint}}{{/if}}",
+        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nZeige Arbeit, Mangel, Wartezeit und wirksamen Schritt. Ertrag zeigt sich am Tisch, im Lohn, in Stammkunden oder Arbeitsteilung. Kein Nettogewinn ohne Kosten und Absatz.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nNur Erzähltext{{#if usesChapterLength}}, etwa {{chapterLength}} Zeichen{{/if}}.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
+        "userPromptTemplate": "Verfassen Sie dieses Kapitel im Stil von ländliche Aufbaugeschichten:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nWelt und Herrschaftsgebiet: {{worldContext}}\nBeteiligte Figuren: {{characters}}\nEnde des vorigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Vorgaben des Autors: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4715,7 +4715,7 @@
       }
     },
     "SF-GENRE-EXTENDED-zhengba-chapter.content": {
-      "sourceHash": "199d9ac17a44af5d6d3d3efbd998065ecd8f9dcd6502bb9cf6b1ca3c243de74a",
+      "sourceHash": "a006339b7cd1d28ecb5979f394e45a2bc960b5401130b1f0a8f6a791e2c02d98",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-zhengba-chapter.content",
@@ -4727,7 +4727,7 @@
           "zhengba"
         ],
         "systemPrompt": "Sie beherrschen Geschichten über Machtkämpfe und Vorherrschaft{{#if usesTone}}; der Grundton dieses Kapitels tendiert zu {{tone}}{{/if}}.\n\nHinweise zum Schreiben:\n1. Erzählen Sie politische Intrigen auf mehreren Ebenen: Mindestens zwei Handlungsstränge entwickeln sich gleichzeitig, etwa Protagonist und Gegenspieler oder ein verdeckter Strang.\n2. Kriegsdarstellungen brauchen eine strategische Ebene mit Formationen, Gelände und Versorgung, statt nur persönliche Tapferkeit zu zeigen.\n3. Fraktionen entwickeln sich in Phasen: Truppen und Fachleute gewinnen → ein Gebiet beherrschen → zwischen mehreren Mächten taktieren → Einigung oder Bewahrung der Herrschaft.\n4. Jeder gewonnene Berater oder Heerführer braucht eine eigene Persönlichkeit und einen Grund für seinen Anschluss.\n5. Politische Ehen, Bündnisse und Verrat sind üblich; nicht alle bleiben bis zum Ende loyal.\n6. Der Protagonist braucht Führungsqualitäten: neben Kampfkraft auch Urteilsvermögen und persönliche Ausstrahlung.\n\nAusgabeanforderungen:\n- Geben Sie direkt den Erzähltext aus{{#if usesChapterLength}}, etwa {{chapterLength}} Zeichen{{/if}}.\n- Keinen Kapiteltitel ausgeben.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Verfassen Sie dieses Kapitel im Stil von Machtkämpfe und Vorherrschaft:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nFraktionen und Machtverhältnisse: {{worldContext}}\nBeteiligte Figuren: {{characters}}\nEnde des vorigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Vorgaben des Autors: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Verfassen Sie dieses Kapitel im Stil von Machtkämpfe und Vorherrschaft:\n\nKapiteltitel: {{chapterTitle}}\nKapitelplan: {{chapterSummary}}\n\nFraktionen und Machtverhältnisse: {{worldContext}}\nBeteiligte Figuren: {{characters}}\nEnde des vorigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Vorgaben des Autors: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4773,7 +4773,7 @@
       }
     },
     "SF-GENRE-EXTENDED-xifan-chapter.content": {
-      "sourceHash": "e455454f892ac8f3e5f4a37daf295705f9d3575eae3b604dd648a07be0517201",
+      "sourceHash": "25c36d8e3dd177466ebf05aebadd89f200571bc61475e5aabebac51708af753a",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-xifan-chapter.content",
@@ -4785,7 +4785,7 @@
           "xifan"
         ],
         "systemPrompt": "Du bist ein Autor, der Fantasy-Elemente beherrscht{{#if usesTone}}, der Tonfall dieses Kapitels ist eher {{tone}}{{/if}}.\n\nWichtiges für das Schreiben:\n1. Magisches System ist standardisiert: Elementarmagie/Runen/Zaubersprüche/Magiequelle – einheitliche Regeln\n2. Rassen haben ausgeprägte Merkmale: Elfen/Zwerge/Orks/Drachen – nicht nur äußerlich unterschiedlich, auch die Kultur muss differenziert sein\n3. Beschreibung des Abenteuers: Gelände, Wetter, Lager, Verwaltung der Vorrüge – für mehr Realismus\n4. Epische Schlachten: persönliche Kampfkunst + Magie + Legionen + göttliche Intervention – vielschichtig\n5. Weltgeschichtliche Tiefe: antike Kriege/mythische Legenden/Untersuchung von Relikten – historische Tiefe\n6. Einheitlicher Namensstil: Personennamen/Ortsnamen/Magienamen sollen eine konsistente Sprachausstrahlung haben\n\nAusgabe-Erfordernisse:\n- Gib den Haupttext direkt aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Gib keine Kapitelüberschriften aus\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel bitte im Western-Fantasy-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWeltanschauung/Magie-Setup: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}Zusätzliche Benutzervorgaben: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe dieses Kapitel bitte im Western-Fantasy-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWeltanschauung/Magie-Setup: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}Zusätzliche Benutzervorgaben: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",
@@ -4831,7 +4831,7 @@
       }
     },
     "SF-GENRE-EXTENDED-youxi-chapter.content": {
-      "sourceHash": "14ea7632f263e84d27bf98b95158b709ed3bfb0437a2b464ebe6ac4e7517fd81",
+      "sourceHash": "8df8a4b6c07144ee8f67a37ea61c882372eb33d66690ff3acbec231cd2a23390",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-youxi-chapter.content",
@@ -4843,7 +4843,7 @@
           "youxi"
         ],
         "systemPrompt": "Du bist ein Autor, der das Thema Games beherrscht{{#if usesTone}}, der Tonfall dieses Kapitels ist eher {{tone}}{{/if}}.\n\nWichtiges für das Schreiben:\n1. Spielterminologie natürlich integrieren: DPS/Tank/Healer/Buff/Debuff/Instanz/BOSS usw.\n2. Handlungsbeschreibungen müssen bildlich sein: Fähigkeitseinsatz, Positionierung, Teamplay – als ob man einen E-Sports-Commentator ansieht\n3. Ausrüstungs-/Fähigkeits-/Talentsystem klar aufstellen, kann auch im Panel-Format dargestellt werden\n4. Spannung im Wettkampf: psychologische Spiele + Handlungsdetails + Wendungen in der Lage\n5. Verwebung von Spiel und Realität: Beziehungen im Spiel beeinflussen die Realität\n6. Nicht zu reiner Datensammlung werden, Gefühle und Wachstum der Figuren sind der Kern\n\nAusgabe-Erfordernisse:\n- Gib den Haupttext direkt aus{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}\n- Game-Panel/System-Notificationen können mit 【】 gekennzeichnet werden\n- Gib keine Kapitelüberschriften aus\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
-        "userPromptTemplate": "Schreibe dieses Kapitel bitte im Spiel-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nSpiel/Welt-Setup: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}Zusätzliche Benutzervorgaben: {{userHint}}{{/if}}",
+        "userPromptTemplate": "Schreibe dieses Kapitel bitte im Spiel-Stil:\n\nKapitelüberschrift: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nSpiel/Welt-Setup: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}Zusätzliche Benutzervorgaben: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",
           "chapterSummary",

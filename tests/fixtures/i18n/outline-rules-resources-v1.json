@@ -150,7 +150,7 @@
         "SF-TOOLS-codex.extract",
         "SF-TOOLS-codex.enrich"
       ],
-      "sha256": "733381ed658fc5fd13edf2babfc7d8e39197c9360248ad0acf4d27a7410dd426"
+      "sha256": "115e2992ccb3dda25618951176d41234a62d4116c64831f1585f852570a03502"
     },
     "en": {
       "count": 64,
@@ -220,7 +220,7 @@
         "SF-TOOLS-codex.extract",
         "SF-TOOLS-codex.enrich"
       ],
-      "sha256": "2183d4189aa3afd85abd38a3901a658114791b508173813e5b295739e53af35a"
+      "sha256": "5e26095edaae25512d730ac67960f9709cfa33ca2f1269a4c4d020dcb42202a0"
     },
     "fr": {
       "count": 64,
@@ -290,7 +290,7 @@
         "SF-TOOLS-codex.extract",
         "SF-TOOLS-codex.enrich"
       ],
-      "sha256": "c211d5a84457a84eced06f587f5bd5078b3258dc8975629f1cad213bfc34c6bc"
+      "sha256": "b8e0fc849da716f7b5040c34c58673e15ca86af574baa2c3159f5947838000ed"
     },
     "de": {
       "count": 64,
@@ -360,7 +360,7 @@
         "SF-TOOLS-codex.extract",
         "SF-TOOLS-codex.enrich"
       ],
-      "sha256": "0f9deb99a887ff2714d11df282c4f1698b8ecbb6594f9621d70047ee9f1f05fb"
+      "sha256": "ace395ba3e403a5e75b3eca9375b9c457e879b4668ccf90904a99a0996c88cff"
     },
     "it": {
       "count": 64,
@@ -430,7 +430,7 @@
         "SF-TOOLS-codex.extract",
         "SF-TOOLS-codex.enrich"
       ],
-      "sha256": "eef352bfdb76ac972bddab3fc910d16332e9f1243d7165ef865e417d366c20f9"
+      "sha256": "e187c0784f4dbd2fa8a48de49aa0c221d9e731c3875011c2fc27503cf34276e6"
     },
     "es": {
       "count": 64,
@@ -500,7 +500,7 @@
         "SF-TOOLS-codex.extract",
         "SF-TOOLS-codex.enrich"
       ],
-      "sha256": "a4a4f961e5f0c7e41ba99520a0d4905ed1d75c3b243c1eb4680685406e886d66"
+      "sha256": "544d51f2fba65dedb02835ca4b2ffda630b7df2b7a68d9acb2b192d0acf0b9d6"
     }
   },
   "longformRevision": {

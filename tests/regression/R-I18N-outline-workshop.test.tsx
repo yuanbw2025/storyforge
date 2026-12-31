@@ -1,3 +1,5 @@
+import currentChinese from '../../src/i18n/domains/outline-workshop/zh-CN.json'
+import { useCapturedLongformInstructions } from '../helpers/longform-legacy-library'
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { WorkshopUiErrorV1, workshopUiTranslatorV1, type WorkshopUiKeyV1 } from '../../src/i18n/outline-workshop-ui-source'
 import { act, createElement } from 'react'
@@ -193,6 +195,7 @@ function protocolShape(value: unknown, key = ''): unknown {
 
 describe('I18N · full five-stage chapter workshop requests', () => {
   it('retains all ten independently captured original requests byte for byte', async () => {
+    useCapturedLongformInstructions('outline-workshop', currentChinese)
     const instructions = await captureOutlineWorkshopInstructionsV1('zh-CN')
     for (const row of legacy.messages) {
       const stage = row.stage as typeof OUTLINE_WORKSHOP_STAGES[number]

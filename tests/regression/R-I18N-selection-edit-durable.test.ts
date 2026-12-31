@@ -1,3 +1,4 @@
+import { useCapturedLongformTemplates } from '../helpers/longform-legacy-library'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Table } from 'dexie'
 import { readFileSync } from 'node:fs'
@@ -108,6 +109,7 @@ it.each(SUPPORTED_LOCALES)('keeps a %s check report read-only and can close it a
 })
 
 it.each([legacy,foreignLegacy])('recovers and adopts the genuine pre-locale checkpoint ($provenance) without adding fields or changing original checkpoint hashes',async legacy=>{
+ useCapturedLongformTemplates(legacy.candidate.action === 'rewrite' ? 'chapter.rewrite' : 'chapter.polish')
  const registered=new Map(PROJECT_TABLES.map(row=>[row.name,row.table]))
  for(const [name,rows] of Object.entries(legacy.tables)){const table=registered.get(name) as Table|undefined;expect(table,name).toBeDefined();await table!.bulkPut(structuredClone(rows))}
  const checkpoints=await db.agentRunCheckpoints.toArray();expect('promptLocale' in legacy.candidate).toBe(false)
