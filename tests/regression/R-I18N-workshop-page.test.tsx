@@ -1,6 +1,6 @@
 import {act} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
-import {MemoryRouter, Route, Routes} from 'react-router'
+import {BrowserRouter, MemoryRouter, Route, Routes} from 'react-router'
 import {afterEach, beforeAll, beforeEach, expect, it, vi} from 'vitest'
 import WorkshopPage from '../../src/pages/WorkshopPage'
 import {DialogProvider} from '../../src/components/shared/Dialog'
@@ -53,6 +53,66 @@ beforeEach(async () => {
   await act(async () => {await changeLanguage('en')})
 })
 afterEach(async () => {if(root)await act(async () => root.unmount());host?.remove();localStorage.removeItem('storyforge.plugins.preview')})
+
+async function mountBrowserWorkshop(search: string) {
+  window.history.replaceState(null, '', '/storyforge/workshop/discover?' + search)
+  host = document.createElement('div')
+  document.body.append(host)
+  root = createRoot(host)
+  await act(async () => root.render(
+    <BrowserRouter basename="/storyforge/">
+      <DialogProvider><Routes><Route path="/workshop/:pageId" element={<WorkshopPage />} /></Routes></DialogProvider>
+    </BrowserRouter>,
+  ))
+  return host.querySelectorAll<HTMLSelectElement>('.sf-workshop-filters select')
+}
+
+function choose(select: HTMLSelectElement, value: string) {
+  select.value = value
+  expect(select.value).toBe(value)
+  select.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+it('keeps Installed and the latest filters when selecting a workspace before navigation commits', async () => {
+  const previous = location.href
+  try {
+    fixture.packages = [pkg]
+    const [project, owner] = await mountBrowserWorkshop('owner=work&work=9&safe-plugins=1')
+    await act(async () => {
+      host.querySelector<HTMLAnchorElement>('a[href*="/workshop/installed"]')!.click()
+      expect(location.pathname).toBe('/storyforge/workshop/installed')
+      choose(project, '7')
+      choose(owner, 'world')
+    })
+    expect(location.pathname).toBe('/storyforge/workshop/installed')
+    expect(Object.fromEntries(new URLSearchParams(location.search))).toEqual({ project: '7', owner: 'world', 'safe-plugins': '1' })
+    expect(host.querySelector('.sf-workshop-card h3')?.textContent).toBe(pkg.manifest.name)
+    expect(fixture.confirmEnable).not.toHaveBeenCalled()
+  } finally {
+    window.history.replaceState(null, '', previous)
+  }
+})
+
+it('does not reuse the previous workspace’s work selection or navigate back from another page', async () => {
+  const previous = location.href
+  try {
+    const [project, owner, work] = await mountBrowserWorkshop('project=7&work=9&owner=work')
+    await act(async () => {
+      choose(project, '')
+      choose(work, '9')
+    })
+    expect(new URLSearchParams(location.search).get('project')).toBe('')
+    expect(new URLSearchParams(location.search).has('work')).toBe(false)
+    await act(async () => {
+      window.history.pushState(null, '', '/storyforge/')
+      choose(owner, 'world')
+    })
+    expect(location.pathname + location.search).toBe('/storyforge/')
+    expect(fixture.confirmEnable).not.toHaveBeenCalled()
+  } finally {
+    window.history.replaceState(null, '', previous)
+  }
+})
 
 it('all six languages render native frame labels and an open example confirmation follows the current language', async () => {
   await mount('/workshop/discover?project=7')
