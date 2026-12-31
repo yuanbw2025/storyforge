@@ -500,6 +500,62 @@ it('restores source choices when the live query loads the new world before selec
   } finally { release(); observer.mockRestore(); router.dispose() }
 })
 
+it('keeps queued source choices when a settings save acknowledges in the same React batch', async () => {
+  const { seedCurrentProductWorld } = await import('../helpers/current-product-world')
+  const service = await import('../../src/lib/product-production/service')
+  const world = await seedCurrentProductWorld('112 source during settings save', { minimumCharacters: 4 })
+  const owner = await createAiTownDraft('112 batched settings')
+  await townService.selectAiTownWorld(owner.scope, 0, world.release.id!)
+  const frozen = await db.worldReleases.get(world.release.id!)
+  const nativeConsult = service.consultProductProductionStartV1
+  const nativeSave = townService.saveAiTownDraft
+  let showSources!: () => void, acknowledge!: () => void
+  const sourceGate = new Promise<void>(resolve => { showSources = resolve })
+  const saveGate = new Promise<void>(resolve => { acknowledge = resolve })
+  let sourceReady = false, saveReady = false
+  const consult = vi.spyOn(service, 'consultProductProductionStartV1').mockImplementation(async (...args) => {
+    const result = await nativeConsult(...args)
+    sourceReady = true
+    await sourceGate
+    return result
+  })
+  const save = vi.spyOn(townService, 'saveAiTownDraft').mockImplementation(async (...args) => {
+    const saved = await nativeSave(...args)
+    saveReady = true
+    await saveGate
+    return saved
+  })
+  let router: Awaited<ReturnType<typeof mountTown>> | undefined
+  try {
+    router = await mountTown(owner.scope, '112 batched settings')
+    await edit(field('住所构想'), '112 edited home')
+    await click('保存制作方案')
+    await waitForUi(() => { expect(sourceReady && saveReady).toBe(true) })
+    await act(async () => {
+      showSources()
+      await Promise.resolve()
+      acknowledge()
+      await new Promise<void>(resolve => setTimeout(resolve, 0))
+    })
+    await click('世界引擎')
+    await waitForUi(() => { expect(router?.state.location.pathname).toBe('/town/source') })
+    expect(consult).toHaveBeenCalledTimes(1)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(sourceCheckbox()).not.toBeNull()
+    await act(async () => { sourceCheckbox().click() })
+    await click('保存出口范围')
+    await waitForUi(async () => { expect((await readAiTownDraft(owner.scope)).revision).toBe(3) })
+    const saved = await readAiTownDraft(owner.scope)
+    expect(settingsFromAiTownDraft(saved).town.homeConcept).toBe('112 edited home')
+    expect(saved.selectionJson).not.toBeNull()
+    expect(await db.worldReleases.get(world.release.id!)).toEqual(frozen)
+    expect(await db.productBuilds.count()).toBe(0)
+  } finally {
+    showSources(); acknowledge()
+    consult.mockRestore(); save.mockRestore(); router?.dispose()
+  }
+})
+
 it('keeps loaded source choices when native draft hydration finishes in the same React batch', async () => {
   const { default: Dexie } = await import('dexie')
   const { seedCurrentProductWorld } = await import('../helpers/current-product-world')

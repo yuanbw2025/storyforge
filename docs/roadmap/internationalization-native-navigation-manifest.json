@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
   },
-  "generatorHash": "13be5f845cefe7d358ea5f4ed55ce9ad35eb79b6f98d81801b66ca9e11752f5d",
+  "generatorHash": "81295117ad7fce7123849486f551025f59db093b139058e4409bcfd7c3d811ad",
   "locales": [
     "zh-CN",
     "en",
@@ -8870,7 +8870,7 @@
     },
     {
       "path": "src/pages/AiTownPage.tsx",
-      "sha256": "2cc4b073b795b6654efead79ffcf6de69865037c4be287bb890b19a7b72e2013"
+      "sha256": "e145689955c3921e28b8d008ce68b109708154ad05f71527cecafb46b695cb33"
     },
     {
       "path": "src/i18n/module-content-type.ts",
@@ -8976,7 +8976,7 @@
     },
     {
       "path": "src/pages/AiTownPage.tsx",
-      "sha256": "2cc4b073b795b6654efead79ffcf6de69865037c4be287bb890b19a7b72e2013"
+      "sha256": "e145689955c3921e28b8d008ce68b109708154ad05f71527cecafb46b695cb33"
     },
     {
       "path": "src/i18n/module-content-type.ts",
