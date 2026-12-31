@@ -3,6 +3,10 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { join, posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { sourceArea } from '../i18n/check-changed-source.mjs'
+import { corpusPath, manifestPath, readJson } from '../narrative-world-baseline-contract.mjs'
+
+const narrativeEvidenceInputs = new Set([corpusPath, manifestPath, ...readJson(manifestPath).sourceFingerprintPaths])
+const narrativeEvidence = 'tests/regression/R-NW-0B-evidence.test.ts'
 
 const unit = /^(?:src|tests)\/.*\.test\.tsx?$/
 const app = /^src\/.*\.(?:tsx?|jsx?|mjs|cjs)$/
@@ -65,8 +69,11 @@ export function plan(paths, exists = existsSync) {
   const scripts = new Set()
   if (paths.some(path => /^tools\/plugin-sdk\/(?:kit-localization|build-developer-kit)\.mjs$/.test(path))) scripts.add('plugins:check-kit')
   if (paths.some(path => /^(?:src\/lib\/db(?:\/|\.ts$)|src\/lib\/registry\/project-tables\.ts$)/.test(path))) scripts.add('check:required-tables')
-  if (paths.some(path => /^src\/lib\/registry\/(?:context-sources|field-registry|adoption-schema)\.ts$/.test(path))) scripts.add('check:ai-manual')
-  if (paths.includes('tests/acceptance/narrative-world/manifest-v1.json')) scripts.add('check:narrative-world')
+  // The manual records call-site line numbers. A move or deletion also changes its output.
+  if (paths.some(path => /^src\/(?:components|hooks|lib)\/.*\.tsx?$/.test(path)
+    || /^scripts\/(?:generate-ai-manual|ai-call-meta|ai-manual-context-sources)\.mjs$/.test(path)
+    || path === 'docs/AI-FUNCTIONS-MANUAL.generated.md')) scripts.add('check:ai-manual')
+  if (paths.includes(manifestPath)) scripts.add('check:narrative-world')
   const nodeTests = new Set(present.filter(path => nodeTest.test(path)))
   if (paths.some(path => /^(?:docs\/assets\/readme\/|website-docs\/public\/assets\/current\/|website-docs\/public\/images\/tutorials\/)/.test(path)
     || path === 'docs/roadmap/internationalization-public-media-manifest.json' || /^scripts\/i18n\/public-document-media(?:\.test)?\.mjs$/.test(path))) {
@@ -278,6 +285,12 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
   const units = present.filter(path => unit.test(path) && !manualMedia.has(path))
+  if (paths.some(path => /^src\/lib\/ai\/prompt-seeds?(?:-[^/]+)?\.ts$/.test(path)
+    || /^src\/lib\/creation\/(?:preparation|story-core|world-entry|worldview)-content-skill\.ts$/.test(path)
+    || ['src/lib/inspiration/preparation-contract.ts', 'src/lib/ai/builtin-prompt-identities.json',
+      'tests/fixtures/i18n/longform-prompt-revision-v1.json'].includes(path))) {
+    units.push('tests/regression/R-AUDIT6-prompt-seed-integrity.test.ts', 'tests/regression/R-I18N-prompt-identities.test.ts')
+  }
   if (mcpRoutes || paths.some(path => path === 'src/components/settings/StoryForgeMcp.tsx' ||
     path.startsWith('src/components/settings/mcp-approval/'))) {
     units.push('tests/regression/R-MCP-command-routes.test.ts')
@@ -1490,7 +1503,7 @@ export function plan(paths, exists = existsSync) {
     || /^src\/lib\/agent\/history-(?:authoring-context|input-guidance|(?:text|events|keyword-(?:suggestions|content|refine))-copilot)\.ts$/.test(path)
     || path === 'src/i18n/catalog-source-hashes.json' || path === 'tests/fixtures/i18n/history-generation-legacy-v1.json')) {
     units.push('tests/regression/R-I18N-history-generation-requests.test.ts')
-    units.push('tests/regression/R-NW-0B-evidence.test.ts')
+    units.push(narrativeEvidence)
     units.push('tests/regression/R-I18N-history-template-resources.test.ts')
     units.push('tests/regression/R-I18N-frozen-prompt-envelope.test.ts')
     units.push('tests/regression/R-I18N-gateway-language.test.ts')
@@ -1559,6 +1572,7 @@ export function plan(paths, exists = existsSync) {
   }
   if (paths.some(path => ['vitest.config.ts', 'tests/setup.ts'].includes(path))) units.push('tests/registry/project-tables.test.ts')
   if (paths.some(path => ['vite.config.ts', 'vite.adventure-player.config.ts'].includes(path))) scripts.add('build')
+  if (!units.includes(narrativeEvidence) && paths.some(path => narrativeEvidenceInputs.has(path))) units.push(narrativeEvidence)
   const governance = paths.some(path => ['AGENTS.md', 'CLAUDE.md', 'docs/CONTEXT-ROUTING.md', 'scripts/check-agent-context.mjs'].includes(path))
   const sharedTestInputs = paths.filter(path => /^tests\/(?:helpers|fixtures)\//.test(path))
   const related = [...source, ...sharedTestInputs]

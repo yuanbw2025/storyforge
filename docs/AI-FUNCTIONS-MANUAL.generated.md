@@ -22,9 +22,9 @@
 | `history.keyword-refine` | 1 | 内置-完善正式历史关键词 | 仅为原正式关键词所选字段生成候选，作者逐字段确认后更新原条目。 | `userHint` `worldContext` |
 | `history.keyword-suggestions` | 1 | 内置-历史关键词推荐 | 建议不同维度的历史关键词，作者选择后转入独立草稿，不直接写正式设定。 | `userHint` `worldContext` |
 | `character.generate` | 6 | 内置-角色完整设计 | 基于世界观和已有角色，设计一个新角色的完整资料。 | `projectName` `genres` `worldContext` `existingCharacters` `userHint` |
-| `character.dimension` | 1 | 内置-角色维度补全 | 为指定角色的某个维度（背景/性格/能力等）补充约 200-400 字的细节。 | `characterName` `characterInfo` `worldContext` `dimension` |
+| `character.dimension` | 1 | 内置-角色维度补全 | 依据已有角色和作品资料，补全作者选中的维度。 | `characterName` `characterInfo` `worldContext` `dimension` |
 | `outline.volume` | 8 | 内置-卷级大纲生成 | 基于世界观与故事核心生成全书的卷级大纲。 | `projectName` `genres` `targetWordCount` `worldContext` `storyCore` `characterContext` `worldRulesContext` `existingVolumesContext` `userHint` |
-| `outline.chapter` | 1 | 内置-章节大纲展开 | 将单卷展开为 15-25 章的章节大纲。 | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
+| `outline.chapter` | 1 | 内置-章节大纲展开 | 按卷内转折和作者意图展开章纲。 | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
 | `chapter.content` | 22 | 内置-长篇连载（默认） | 通用男频网文风格的章节正文生成，支持基调/节奏/字数三个可调参数。 | `chapterTitle` `chapterSummary` `worldContext` `characters` `previousChapterEnding` `worldRulesContext` `userHint` |
 | `chapter.continue` | 6 | 内置-章节续写 | 从已有正文末尾继续写，按作者指定篇幅与停笔点收尾。 | `chapterSummary` `worldContext` `existingContent` `userHint` |
 | `chapter.memory` | 1 | 内置-章节连续性记忆 | 一次调用同时提取章节摘要、下一章承接 handoff 与计划正文对账；引文 offset 由系统回查，不信任模型位置。 | `chapterTitle` `chapterPlan` `nextChapterPlan` `chapterText` |
@@ -34,7 +34,7 @@
 | `chapter.rewrite` | 1 | 内置-保真改写 | 以不同表达重写局部正文，同时保持故事事实和信息边界。 | `text` |
 | `chapter.check` | 1 | 内置-局部正文查漏 | 检查局部正文中的可核对问题，只给报告，不生成替换稿。 | `text` |
 | `chapter.de-ai` | 1 | 内置-去 AI 味改写 | 把 AI 味重的文本改写得更像真人写的。 | `text` |
-| `foreshadow.generate` | 2 | 内置-伏笔建议 | 基于世界观、角色和已有伏笔，建议 3-5 个新伏笔。 | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
+| `foreshadow.generate` | 2 | 内置-伏笔建议 | 设计有铺垫、可推断和能兑现的伏笔。 | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
 | `geography.concept-map` | 1 | 内置-概念地图 SVG | 基于地点列表生成奇幻风格的 SVG 概念地图。 | `overview` `locationList` |
 | `geography.image-map-prompt` | 1 | 内置-地图图像 Prompt | 生成 Midjourney/DALL-E/SD 的世界地图绘图 prompt。 | `imageStyle` `projectName` `locationNames` `locationTypes` |
 | `worldview.generate` | 0 | — | — | — |
@@ -439,8 +439,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 | category | 触发文件 |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1076` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1196` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1078` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1198` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:125` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
@@ -472,8 +472,8 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/character-copilot.ts:529 · chat`
 - `src/lib/agent/character-copilot.ts:531 · chat`
 - `src/lib/agent/character-driven-copilot.ts:519 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:622 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:624 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:677 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:679 · chat`
 - `src/lib/agent/context-compression.ts:388 · chat`
 - `src/lib/agent/inspiration-copilot.ts:413 · chat`
 - `src/lib/agent/master-candidate-semantic-review.ts:613 · chat`
@@ -505,10 +505,10 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/evals/creative-reliability/browser.ts:91 · chat`
 - `src/lib/generation/workflow-generation-node.ts:25 · ai.start`
 - `src/lib/motion-drama/durable-production.ts:426 · chat`
-- `src/lib/node-authoring/domain-execution.ts:785 · chat`
-- `src/lib/node-authoring/domain-execution.ts:934 · chat`
+- `src/lib/node-authoring/domain-execution.ts:786 · chat`
 - `src/lib/node-authoring/domain-execution.ts:935 · chat`
-- `src/lib/node-authoring/domain-execution.ts:935 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
 - `src/lib/node-authoring/executor.ts:394 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
@@ -637,4 +637,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `a79b714cd`
+生成时间基准:commit `e9e9c0f2b`

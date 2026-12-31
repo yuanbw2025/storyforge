@@ -22,9 +22,9 @@ Valori moduleKey univoci: 78. Definizioni dei modelli integrati: 223.
 | `history.keyword-refine` | 1 | Integrato — Perfezionare una parola chiave storica adottata | Generare candidati solo per i campi selezionati della parola chiave adottata originale. Aggiornare quella voce dopo la conferma di ogni campo. | `userHint` `worldContext` |
 | `history.keyword-suggestions` | 1 | Integrato — Suggerire parole chiave storiche | Suggerire parole chiave storiche in diverse dimensioni. Le selezioni dell’autore diventano bozze separate e non modificano direttamente l’ambientazione confermata. | `userHint` `worldContext` |
 | `character.generate` | 6 | Integrato · Progettazione completa di un personaggio | Progettare il profilo completo di un nuovo personaggio a partire dal mondo e dai personaggi esistenti. | `projectName` `genres` `worldContext` `existingCharacters` `userHint` |
-| `character.dimension` | 1 | Integrato - Integrazione di dimensioni del personaggio | Aggiunge circa 200-400 caratteri di dettagli a una dimensione specifica (background / personalità/abilità, ecc.) di un dato personaggio. | `characterName` `characterInfo` `worldContext` `dimension` |
+| `character.dimension` | 1 | Integrato - Integrazione di dimensioni del personaggio | Sviluppa i tratti scelti in base al personaggio e all’opera. | `characterName` `characterInfo` `worldContext` `dimension` |
 | `outline.volume` | 8 | Integrato · Scaletta dei volumi | Generare la scaletta dei volumi dell’intero libro dal mondo e dal nucleo narrativo. | `projectName` `genres` `targetWordCount` `worldContext` `storyCore` `characterContext` `worldRulesContext` `existingVolumesContext` `userHint` |
-| `outline.chapter` | 1 | Integrato · Scaletta dei capitoli | Sviluppare un volume in una scaletta di 15-25 capitoli. | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
+| `outline.chapter` | 1 | Integrato · Scaletta dei capitoli | Dividi il volume secondo le svolte. | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
 | `chapter.content` | 22 | Integrato \| Narrativa lunga a puntate (predefinito) | Generazione di capitoli nello stile generale della narrativa web rivolta a un pubblico maschile, con tono, ritmo e lunghezza regolabili. | `chapterTitle` `chapterSummary` `worldContext` `characters` `previousChapterEnding` `worldRulesContext` `userHint` |
 | `chapter.continue` | 6 | Integrato \| Prosegui un capitolo | Prosegui dalla fine del testo esistente, rispettando la lunghezza e il punto d’arresto richiesti dall’autore. | `chapterSummary` `worldContext` `existingContent` `userHint` |
 | `chapter.memory` | 1 | Integrato · Memoria di continuità del capitolo | Estrarre in una chiamata sintesi, passaggio al capitolo successivo e confronto tra piano e testo. Il sistema individua le posizioni delle citazioni senza fidarsi di quelle del modello. | `chapterTitle` `chapterPlan` `nextChapterPlan` `chapterText` |
@@ -34,7 +34,7 @@ Valori moduleKey univoci: 78. Definizioni dei modelli integrati: 223.
 | `chapter.rewrite` | 1 | Integrato · Riscrittura fedele | Riscrivi un passaggio con espressioni diverse, conservando i fatti della storia e i limiti informativi. | `text` |
 | `chapter.check` | 1 | Integrato · Controllare un passaggio | Controlla un passaggio alla ricerca di problemi verificabili. Fornisci solo un rapporto, senza un testo sostitutivo. | `text` |
 | `chapter.de-ai` | 1 | Integrato - Scrittura naturale (rimozione del tono AI) | Riscrive il testo dall'aspetto troppo sintentico per farlo sembrare più umano. | `text` |
-| `foreshadow.generate` | 2 | Integrato · Suggerimenti di anticipazione | Suggerire 3-5 nuovi elementi di preparazione dal mondo, dai personaggi e dalle anticipazioni esistenti. | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
+| `foreshadow.generate` | 2 | Integrato · Suggerimenti di anticipazione | Prepara indizi e risoluzione. | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
 | `geography.concept-map` | 1 | Integrato - Mappa concettuale SVG | Genera una mappa concettuale SVG in stile fantasy a partire dall'elenco dei luoghi. | `overview` `locationList` |
 | `geography.image-map-prompt` | 1 | Integrato - Prompt per immagine di mappa | Generare un prompt di disegno della mappa del mondo per Midjourney/DALL-E/SD. | `imageStyle` `projectName` `locationNames` `locationTypes` |
 | `worldview.generate` | 0 | — | — | — |
@@ -439,8 +439,8 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 
 | categoria | File di attivazione |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1076` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1196` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1078` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1198` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:125` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
@@ -472,8 +472,8 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 - `src/lib/agent/character-copilot.ts:529 · chat`
 - `src/lib/agent/character-copilot.ts:531 · chat`
 - `src/lib/agent/character-driven-copilot.ts:519 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:622 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:624 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:677 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:679 · chat`
 - `src/lib/agent/context-compression.ts:388 · chat`
 - `src/lib/agent/inspiration-copilot.ts:413 · chat`
 - `src/lib/agent/master-candidate-semantic-review.ts:613 · chat`
@@ -505,10 +505,10 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 - `src/lib/evals/creative-reliability/browser.ts:91 · chat`
 - `src/lib/generation/workflow-generation-node.ts:25 · ai.start`
 - `src/lib/motion-drama/durable-production.ts:426 · chat`
-- `src/lib/node-authoring/domain-execution.ts:785 · chat`
-- `src/lib/node-authoring/domain-execution.ts:934 · chat`
+- `src/lib/node-authoring/domain-execution.ts:786 · chat`
 - `src/lib/node-authoring/domain-execution.ts:935 · chat`
-- `src/lib/node-authoring/domain-execution.ts:935 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
 - `src/lib/node-authoring/executor.ts:394 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
@@ -637,4 +637,4 @@ Lo stato dei tre filoni legge soltanto le evidenze formali dello scheduler e deg
 
 ---
 
-Generato dal commit `a79b714cd`
+Generato dal commit `e9e9c0f2b`

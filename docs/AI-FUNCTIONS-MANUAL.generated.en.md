@@ -22,9 +22,9 @@ Unique moduleKey values: 78. Built-in template definitions: 223.
 | `history.keyword-refine` | 1 | Built-in — Refine an adopted historical keyword | Generate candidates only for the selected fields of the original adopted keyword. Update that entry after confirmation of each field. | `userHint` `worldContext` |
 | `history.keyword-suggestions` | 1 | Built-in — Suggest historical keywords | Suggest historical keywords across different dimensions. Author selections become separate drafts and do not directly change the adopted setting. | `userHint` `worldContext` |
 | `character.generate` | 6 | Built-in · Complete character design | Design a new character’s complete profile using the world and existing characters. | `projectName` `genres` `worldContext` `existingCharacters` `userHint` |
-| `character.dimension` | 1 | Built-in - Character Dimension Augmentation | Supplement a specific dimension (background / personality / abilities, etc.) for a designated character with approximately 200-400 characters of detail. | `characterName` `characterInfo` `worldContext` `dimension` |
+| `character.dimension` | 1 | Built-in - Character Dimension Augmentation | Develop the selected traits from the character and work provided. | `characterName` `characterInfo` `worldContext` `dimension` |
 | `outline.volume` | 8 | Built-in · Volume outline generation | Generate a whole-book volume outline from the world and story core. | `projectName` `genres` `targetWordCount` `worldContext` `storyCore` `characterContext` `worldRulesContext` `existingVolumesContext` `userHint` |
-| `outline.chapter` | 1 | Built-in · Chapter outline expansion | Expand one volume into a chapter outline of 15-25 chapters. | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
+| `outline.chapter` | 1 | Built-in · Chapter outline expansion | Plan chapters around turns within a volume. | `volumeTitle` `volumeSummary` `worldContext` `prevVolumeSummary` `characterContext` `worldRulesContext` `userHint` |
 | `chapter.content` | 22 | Built-in \| Long serial fiction (default) | General web-fiction chapter generation aimed at a male readership, with adjustable tone, pace and length. | `chapterTitle` `chapterSummary` `worldContext` `characters` `previousChapterEnding` `worldRulesContext` `userHint` |
 | `chapter.continue` | 6 | Built-in \| Continue a chapter | Continue from the end of existing prose, following the author’s requested length and stopping point. | `chapterSummary` `worldContext` `existingContent` `userHint` |
 | `chapter.memory` | 1 | Built-in · Chapter continuity memory | Extract the chapter summary, next-chapter handoff and plan-to-prose reconciliation in one call. The system resolves quotation offsets; model positions are not trusted. | `chapterTitle` `chapterPlan` `nextChapterPlan` `chapterText` |
@@ -34,7 +34,7 @@ Unique moduleKey values: 78. Built-in template definitions: 223.
 | `chapter.rewrite` | 1 | Built-in · Faithful rewrite | Rewrite a passage using different expression while preserving story facts and information boundaries. | `text` |
 | `chapter.check` | 1 | Built-in · Check a passage | Check a passage for verifiable issues. Return only a report, without a replacement draft. | `text` |
 | `chapter.de-ai` | 1 | Built-in - De-AI Rewrite | Rewrite text with strong AI characteristics to sound more like it was written by a human. | `text` |
-| `foreshadow.generate` | 2 | Built-in · Foreshadowing suggestions | Suggest 3-5 new setups based on the world, characters and existing foreshadowing. | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
+| `foreshadow.generate` | 2 | Built-in · Foreshadowing suggestions | Design fair clues and payoffs. | `projectName` `genres` `worldContext` `characters` `existingForeshadows` `hasNoForeshadows` |
 | `geography.concept-map` | 1 | Built-in - Concept Map SVG | Generate a fantasy-style SVG concept map based on a list of locations. | `overview` `locationList` |
 | `geography.image-map-prompt` | 1 | Built-in - Map Image Prompt | Generate a world map drawing prompt for Midjourney/DALL-E/SD. | `imageStyle` `projectName` `locationNames` `locationTypes` |
 | `worldview.generate` | 0 | — | — | — |
@@ -439,8 +439,8 @@ Uncategorized calls: 1. Calls with a dynamic category: 52.
 
 | category | Trigger file |
 |---|---|
-| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1076` |
-| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1196` |
+| `agent.orchestrator` | `src/lib/agent/orchestrator.ts:1078` |
+| `agent.orchestrator.replan` | `src/lib/agent/orchestrator.ts:1198` |
 | `agent.readonly` | `src/lib/agent/client-adapter.ts:125` |
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
@@ -472,8 +472,8 @@ Uncategorized calls: 1. Calls with a dynamic category: 52.
 - `src/lib/agent/character-copilot.ts:529 · chat`
 - `src/lib/agent/character-copilot.ts:531 · chat`
 - `src/lib/agent/character-driven-copilot.ts:519 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:622 · chat`
-- `src/lib/agent/character-supplement-copilot.ts:624 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:677 · chat`
+- `src/lib/agent/character-supplement-copilot.ts:679 · chat`
 - `src/lib/agent/context-compression.ts:388 · chat`
 - `src/lib/agent/inspiration-copilot.ts:413 · chat`
 - `src/lib/agent/master-candidate-semantic-review.ts:613 · chat`
@@ -505,10 +505,10 @@ Uncategorized calls: 1. Calls with a dynamic category: 52.
 - `src/lib/evals/creative-reliability/browser.ts:91 · chat`
 - `src/lib/generation/workflow-generation-node.ts:25 · ai.start`
 - `src/lib/motion-drama/durable-production.ts:426 · chat`
-- `src/lib/node-authoring/domain-execution.ts:785 · chat`
-- `src/lib/node-authoring/domain-execution.ts:934 · chat`
+- `src/lib/node-authoring/domain-execution.ts:786 · chat`
 - `src/lib/node-authoring/domain-execution.ts:935 · chat`
-- `src/lib/node-authoring/domain-execution.ts:935 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
+- `src/lib/node-authoring/domain-execution.ts:936 · chat`
 - `src/lib/node-authoring/executor.ts:394 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
 - `src/lib/node-authoring/executor.ts:395 · chat`
@@ -637,4 +637,4 @@ Status across the three tracks reads only formal evidence from the scheduler and
 
 ---
 
-Generated from commit `a79b714cd`
+Generated from commit `e9e9c0f2b`
