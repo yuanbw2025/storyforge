@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import process from 'node:process'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {projectResourceRows} from './registered-project-copy.mjs'
@@ -49,6 +50,7 @@ const proofs=[
   ['reference-plugin-main-991-20261215.json','8fcd058083ffaf6feaee5ad11a5c975fb1f96aef197c3fb437372db693d67cbe'],
   ['reference-plugin-loading-error-20261220.json','5d2ad87ea833331cd56d25d75fa078d977e4c9ddf8ed2999e64e9350c828e415'],
   ['reference-plugin-receipts-20261222.json','15a4967f94273c384ab7877f66390240495f4bb0edf6fcccee36aeb685f209b0'],
+  ['reference-workshop-navigation-20261231.json','cae48dddf26c9fe664a0d3aef23bca2dc3e5d2b9e2e3637013eab004b5260ba5'],
 ]
 
 /** @param {string} root @param {(file: string) => Buffer} read */

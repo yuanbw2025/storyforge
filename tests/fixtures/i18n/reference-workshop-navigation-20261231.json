@@ -1,0 +1,20 @@
+{
+  "scope": "Workshop workspace, owner and work filters in the browser.",
+  "baseCommit": "4342c55b7a50b737dd223bc942a941f368563474",
+  "change": "Merge filters with the current workshop URL during tab transitions. The reference manifest, catalog, confirmation and author strings keep their existing bindings and parameter values. No changes to the shipped plugin packages or localized resources.",
+  "checks": [
+    "tests/regression/R-I18N-workshop-page.test.tsx",
+    "tests/regression/R-I18N-workshop-ui.test.tsx",
+    "tests/extensions/reference-manifests-language.test.tsx",
+    "tests/extensions/language.test.tsx",
+    "tests/extensions/reference-defaults-language.test.tsx",
+    "tests/extensions/reference-rules-language.test.tsx",
+    "tests/extensions/reference-views-language.test.tsx"
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/pages/WorkshopPage.tsx",
+      "sha256": "c68a2591f2e57a7dc74dae34b7daccc8652586ca71f32643fbd601f181683b1b"
+    }
+  ]
+}
