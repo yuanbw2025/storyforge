@@ -1,6 +1,19 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="lange-erzahlung-grobgliederung-feingliederung-und-haupttext" class="project-doc-anchor" aria-hidden="true"></span>Lange Erzählung: Grobgliederung, Feingliederung und Haupttext {#长篇-大纲、细纲与正文}
 
+## <span id="vom-kapitelplan-zur-letzten-handlung" class="project-doc-anchor" aria-hidden="true"></span>Vom Kapitelplan zur letzten Handlung {#从章纲写到最后一个动作}
+
+1. Halten Sie im Kapitelplan beide Möglichkeiten der Figur, ihre Entscheidung und die Folgen fest. Beispiel „Sie verzichtet auf die Flucht und reicht ihrem Bruder den einzigen Schlüssel. Das Kapitel endet, als er ihn nimmt.“
+2. Öffnen Sie für dieses Kapitel die „Szenenplanung“. Ohne feste Szenenzahl kann ein Gespräch das ganze Kapitel tragen. Für zwei Szenen trennen Sie die Entscheidung zu bleiben von der Übergabe. Prüfen Sie, dass der Plan vor dem Öffnen der Tür endet.
+3. Erstellen Sie im Kapiteleditor einen Entwurf. Wer reicht den Schlüssel, wer nimmt ihn und wer hat ihn am Ende? Ergänzen Sie fehlende Handlungen vor der Übernahme. Im nächsten Kapitel entscheidet der Bruder, ob er öffnet.
+
+## <span id="auf-android-kapitel-wechseln-bearbeiten-und-weiterschreiben" class="project-doc-anchor" aria-hidden="true"></span>Auf Android Kapitel wechseln, bearbeiten und weiterschreiben {#android-上怎样换章、修改和续写}
+
+1. Öffnen Sie den Text und tippen Sie oben auf den Kapiteltitel. Wählen Sie aus der Liste oder nutzen Sie ab fünf Kapiteln „Kapitel suchen“ und prüfen Sie Werk und Kapitel. „Werkzeuge und Formatierung“ öffnet die Formatierung, „KI“ die Schreibhilfen.
+2. Markieren Sie die Textstelle. Prüfen Sie in der Vorschau Anfang und Ende, bevor Sie die Aktion auslösen. Brechen Sie bei Bedarf ab und markieren Sie neu. Lesen Sie den Vorschlag vor dem Ersetzen.
+3. Bestätigen Sie bei Pinyin-Eingabe die Zeichen vor dem Speichern. Prüfen Sie nach einem Zeilenumbruch das erste Zeichen und bei der Rückkehr in die App den letzten Satz und den Speicherstatus. Schließen Sie bei einer Warnung die Eingabe ab und speichern Sie erneut.
+4. Öffnen Sie das Werk auf demselben Gerät und prüfen Sie das Kapitel. Tippen Sie auf „Weiter“, falls angezeigt. Ist das Kapitel nicht verfügbar, wählen Sie eines aus der Liste. Bewahren Sie eine separate [Sicherung](/de/guides/backup-restore) auf.
+
 ## <span id="einen-kurzeren-entwurf-behandeln" class="project-doc-anchor" aria-hidden="true"></span>Einen kürzeren Entwurf behandeln {#正文篇幅不足时怎样处理}
 
 Erzeugung und Fortsetzung senden standardmäßig jeweils eine Anfrage. Vollständige, gültige Prosa bleibt auch bei geringer Länge ein prüfbarer Kandidat. Vergleichen Sie tatsächliche Länge, Ziel und erzählerische Vollständigkeit; bearbeiten, übernehmen oder ergänzen Sie anschließend den Text. Bei Fortsetzungen zählt nur der neue Text, nicht das vorhandene Kapitel erneut. Ein Längenhinweis ändert weder das Werkziel noch ergänzt er automatisch Text.

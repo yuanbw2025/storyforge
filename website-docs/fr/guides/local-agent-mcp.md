@@ -73,6 +73,10 @@ Exemple
 
 > Prépare deux propositions de motivation pour le personnage actuel avec le modèle et les ressources déjà disponibles dans StoryForge. Montre-les-moi et attends que je les modifie et les confirme. N’adopte rien directement. À la fin, note l’ID de l’opération et relis les champs de la fiche du personnage que j’ai finalement adoptés.
 
+## <span id="verifier-l-annulation-de-l-enregistrement-ou-de-la-lecture-a-voix-haute" class="project-doc-anchor" aria-hidden="true"></span>Vérifier l’annulation de l’enregistrement ou de la lecture à voix haute {#怎样确认录音或朗读已经取消}
+
+Demandez à l’agent de conserver l’identifiant de l’opération. Pour arrêter l’enregistrement du dialogue ou la lecture du roman, annulez la demande d’origine avec cet identifiant, même pendant le démarrage de l’appareil. Vérifiez que le reçu indique `cancelled`. Si l’espace ou les droits ont changé, contrôlez l’enregistrement ou la lecture dans la fenêtre initiale avant une nouvelle demande.
+
 ## <span id="verifier-une-demande-en-attente-apres-un-changement-de-langue" class="project-doc-anchor" aria-hidden="true"></span>Vérifier une demande en attente après un changement de langue {#切换语言后-怎样核对待确认的请求}
 
 Les messages d’appairage, de déconnexion et de copie de la configuration suivent la langue de l’interface. Les données d’appairage saisies et votre manuscrit restent intacts. Retrouvez la demande dans la même fenêtre en vérifiant l’œuvre, l’action et le texte proposé. Inutile de demander à l’agent de la renvoyer pour traduire le message.

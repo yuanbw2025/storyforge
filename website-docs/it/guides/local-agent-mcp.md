@@ -73,6 +73,10 @@ Esempio
 
 > Prepara due proposte per la motivazione del personaggio attuale usando il modello e i materiali già disponibili in StoryForge. Mostrami le proposte e aspetta che le modifichi e le confermi, senza adottarle direttamente. Alla fine annota l’ID dell’operazione e rileggi i campi della scheda del personaggio di cui ho adottato i valori.
 
+## <span id="verificare-l-annullamento-della-registrazione-o-della-lettura-ad-alta-voce" class="project-doc-anchor" aria-hidden="true"></span>Verificare l’annullamento della registrazione o della lettura ad alta voce {#怎样确认录音或朗读已经取消}
+
+Chiedi all’agente di conservare l’ID dell’operazione. Per interrompere la registrazione nella chat o la lettura del romanzo, annulla la richiesta originale con quell’ID anche mentre il dispositivo si avvia. Verifica che la ricevuta riporti `cancelled`. Se sono cambiati i permessi o l’area di lavoro, controlla la registrazione o la riproduzione nella finestra originale prima di inviare altre richieste.
+
 ## <span id="verificare-una-richiesta-in-sospeso-dopo-il-cambio-di-lingua" class="project-doc-anchor" aria-hidden="true"></span>Verificare una richiesta in sospeso dopo il cambio di lingua {#切换语言后-怎样核对待确认的请求}
 
 I messaggi di abbinamento, disconnessione e copia della configurazione seguono la lingua dell’interfaccia. I dati di abbinamento inseriti e il manoscritto restano invariati. Nella stessa finestra verifica l’opera, l’azione e il testo proposto per riconoscere la richiesta. Evita di farla inviare di nuovo all’agente solo per tradurre il messaggio.

@@ -1,7 +1,7 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-12-25
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span><span id="epilog-die-ki-kleinstadt" class="project-doc-anchor" aria-hidden="true"></span>Epilog: Die KI-Kleinstadt {#后日谈-ai-小镇}
@@ -18,6 +18,10 @@ Formuliere das „Lebensziel“ zunächst als beobachtbare Veränderung. Zum Bei
 
 Eine Änderung der Produktionsrichtung wirkt sich nicht automatisch auf veröffentlichte Versionen oder Spielstände aus. Änderungen im privaten Bereich der Kleinstadt werden ebenfalls nicht automatisch zu gemeinsamen Weltfakten. Wenn du die Welt ändern musst, kehre zur Welt-Engine zurück, nimm die Änderungen dort separat vor und versiegle die Welt erneut.
 
+
+## <span id="wahrend-des-speicherns-geanderte-quellen-prufen" class="project-doc-anchor" aria-hidden="true"></span>Während des Speicherns geänderte Quellen prüfen {#保存小镇设置时又改了资料-怎样确认}
+
+Sie speichern die Wohneinstellungen und wählen dann einen Fähranleger. Die Auswahl sollte nach dem Speichern erhalten bleiben. Prüfen Sie in der Welt-Engine Startpunkt und Anleger und klicken Sie auf „Ausgangsbereich speichern“. Warten Sie auf „Datenumfang gespeichert“ und öffnen Sie denselben Entwurf erneut. Fehlt der Anleger, prüfen Sie Weltversion und Startpunkt. Eine erneute Versionsauswahl setzt den Umfang zurück.
 
 ## <span id="quellen-fur-die-stadt-nach-der-wahl-einer-weltversion-speichern" class="project-doc-anchor" aria-hidden="true"></span>Quellen für die Stadt nach der Wahl einer Weltversion speichern {#选好世界版本后-怎样保存小镇要用的资料}
 

@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-settings-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-lunga-ambientazione-personaggi-e-progettazione-della-storia" class="project-doc-anchor" aria-hidden="true"></span>Narrativa lunga: ambientazione, personaggi e progettazione della storia {#长篇-设定、人物与故事设计}
 
+## <span id="completare-un-solo-aspetto-del-personaggio" class="project-doc-anchor" aria-hidden="true"></span>Completare un solo aspetto del personaggio {#只补人物的一个维度}
+
+1. Apri un personaggio esistente nella sezione dedicata ai personaggi e alle relazioni. Rileggi la sua storia. Se ha perso una lettera e vuoi aggiungere solo il suo obiettivo immediato, seleziona soltanto il campo dell’obiettivo.
+2. Per cambiare lo stile, verifica nella libreria dei prompt il modello attivo per il completamento del personaggio prima di avviare il lavoro. In modalità nodo verifica il modello del nodo. Le modifiche successive non incidono sul lavoro in corso.
+3. Confronta la proposta con la scheda. «Ritrovare la lettera» è un obiettivo. «Ha ritrovato la lettera» cambia i fatti. Correggi, adotta e verifica entrambi i campi. Se le fonti sono cambiate nel frattempo, rileggile prima di decidere se generare di nuovo.
+
 ## <span id="scaletta-dettagliata-riprendere-dopo-una-conferma-fallita" class="project-doc-anchor" aria-hidden="true"></span>Scaletta dettagliata: riprendere dopo una conferma fallita {#精细生成章纲-确认失败后继续}
 
 Seleziona il volume in Scaletta e capitoli, apri Genera tutti i capitoli del volume → Generazione dettagliata, verifica le impostazioni e conferma. Se durante la lettura cambiano riassunto del volume, opera, lingua o revisione delle fonti, l’avvio si ferma mantenendo pannello e diagnostica. Salva e rileggi il materiale attuale, ricontrolla volume e impostazioni, poi conferma esplicitamente. La vecchia conferma non viene reinviata. Annullare, cambiare volume o lasciare la pagina impedisce l’avvio da risultati tardivi.

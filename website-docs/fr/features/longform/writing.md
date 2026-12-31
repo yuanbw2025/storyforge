@@ -1,6 +1,19 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="fiction-longue-plan-plan-detaille-et-texte-principal" class="project-doc-anchor" aria-hidden="true"></span>Fiction longue : plan, plan détaillé et texte principal {#长篇-大纲、细纲与正文}
 
+## <span id="du-plan-du-chapitre-au-dernier-geste" class="project-doc-anchor" aria-hidden="true"></span>Du plan du chapitre au dernier geste {#从章纲写到最后一个动作}
+
+1. Dans le plan du chapitre, notez les deux options du personnage, son choix et qui en subit les conséquences. Par exemple, « Elle renonce à fuir et tend la seule clé à son frère. Le chapitre finit quand il la prend. »
+2. Ouvrez « Planification des scènes » pour ce chapitre. Sans nombre imposé, une seule conversation peut suffire. Pour deux scènes, séparez la décision de rester de la remise de la clé. Vérifiez que le plan s’arrête avant l’ouverture de la porte.
+3. Générez une proposition dans l’éditeur du chapitre. Vérifiez qui tend la clé, qui la prend et qui la détient à la fin. Corrigez les gestes manquants avant l’adoption. Au chapitre suivant, laissez le frère décider s’il ouvre la porte.
+
+## <span id="changer-de-chapitre-modifier-et-reprendre-sur-android" class="project-doc-anchor" aria-hidden="true"></span>Changer de chapitre, modifier et reprendre sur Android {#android-上怎样换章、修改和续写}
+
+1. Ouvrez le texte et touchez le titre du chapitre en haut. Choisissez le chapitre dans la liste ou, à partir de cinq chapitres, utilisez « Chercher un chapitre » puis vérifiez le titre de l’œuvre et du chapitre. Touchez « Outils et formatage » pour la mise en forme ou « IA » pour les outils de rédaction.
+2. Sélectionnez le passage. Dans l’aperçu de la sélection, vérifiez les deux extrémités avant de lancer l’action. Annulez et recommencez si nécessaire. Relisez la proposition avant tout remplacement.
+3. Avec un clavier pinyin, validez les caractères avant d’enregistrer. Vérifiez le premier caractère après un saut de ligne. En revenant dans l’application, contrôlez la dernière phrase et l’état de l’enregistrement. Si nécessaire, terminez la saisie et enregistrez à nouveau.
+4. Rouvrez l’œuvre sur le même appareil et vérifiez le chapitre. Si « Reprendre » apparaît, touchez ce bouton pour retrouver votre position. Si le chapitre est indisponible, choisissez-en un dans la liste. Conservez une [sauvegarde](/fr/guides/backup-restore) distincte.
+
 ## <span id="traiter-un-brouillon-plus-court-que-prevu" class="project-doc-anchor" aria-hidden="true"></span>Traiter un brouillon plus court que prévu {#正文篇幅不足时怎样处理}
 
 La génération et la continuation effectuent désormais une seule requête par défaut. Un texte complet et valide reste un candidat révisable même s’il est court. Comparez longueur réelle, objectif et cohérence narrative, puis modifiez, adoptez ou poursuivez. La continuation compte uniquement le texte ajouté, sans recompter le chapitre existant. Un avertissement de longueur ne change pas votre objectif et ne complète pas automatiquement le texte.

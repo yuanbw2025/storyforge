@@ -1,10 +1,16 @@
 ---
 productId: independent.shortform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span>Short fiction {#短篇小说}
+
+## <span id="try-an-idea-on-android-before-adopting-it" class="project-doc-anchor" aria-hidden="true"></span>Try an idea on Android before adopting it {#android-上先试写-再决定是否采用}
+
+1. Open a short story and tap “Discuss / Try a draft” in a writing step. Only this conversation provides context. Paste a few lines and ask a focused question, such as “Keep the ending and try two openings.”
+2. To use a reply for the next generation, tap “Add to instructions” below it. The reply is appended to your existing instructions. Remove the unwanted alternative before generating. Finish any pending task, candidate review or edit of a completed step first.
+3. Tap “Later” to set a candidate aside. Return to that step and tap “Review draft”. Compare it with the original before adoption, then check the actual text. The bookshelf count reflects saved prose.
 
 ## <span id="confirm-chapter-lengths-and-recover-an-old-budget" class="project-doc-anchor" aria-hidden="true"></span>Confirm chapter lengths and recover an old budget {#确认章节字数与恢复旧预算}
 

@@ -1,6 +1,11 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="troubleshooting" class="project-doc-anchor" aria-hidden="true"></span><span id="fehlerbehebung" class="project-doc-anchor" aria-hidden="true"></span>Fehlerbehebung {#故障排查}
 
+## <span id="abgelehnte-modelladresse-oder-blockiertes-desktopfenster" class="project-doc-anchor" aria-hidden="true"></span>Abgelehnte Modelladresse oder blockiertes Desktopfenster {#刷新模型列表时地址被拒-或桌面窗口崩溃后关不掉}
+
+- **Adresse beim Aktualisieren abgelehnt**. Prüfen Sie Protokoll und Domain in den [Modelleinstellungen](/de/getting-started/model-config). Nutzen Sie HTTPS auf Android. Entfernen Sie Benutzernamen und Passwörter aus der URL und tragen Sie den Schlüssel im eigenen Feld ein. Korrigieren Sie die Adresse vor dem Aktualisieren. Bei lokaler Ablehnung erreicht die Anfrage den Anbieter nicht.
+- **Desktopfenster abgestürzt**. Speichern Sie nach Möglichkeit. Ist der Seitenprozess beendet, schließen Sie das Fenster und bestätigen Sie das Beenden. Prüfen Sie nach dem Neustart die letzte Passage. Das Schließen bestätigt keine Speicherung. Installieren Sie Updates separat.
+
 ## <span id="desktop-folder-selection-does-not-create-a-binding" class="project-doc-anchor" aria-hidden="true"></span><span id="der-ausgewahlte-ordner-wird-in-der-desktop-app-nicht-verknupft" class="project-doc-anchor" aria-hidden="true"></span>Der ausgewählte Ordner wird in der Desktop-App nicht verknüpft {#桌面版选择文件夹后没有绑定}
 
 Notiere zuerst die Version, das Betriebssystem, den ausgewählten Speicherort und die Fehlermeldung. Behalte die ursprüngliche Verknüpfung und eine vollständige Sicherung. Lösche keine App-Daten und verschiebe keine Werke automatisch. Mit der Korrektur der Ordnerberechtigungen im Hauptzweig [#462](https://github.com/yuanbw2025/storyforge/pull/462) wird bei gültigen Ordneranfragen aus dem aktuellen vertrauenswürdigen Desktopfenster „Projektordnerberechtigungen“ angezeigt. Prüfe den Ordner und wähle „Zulassen“ oder brich ab, wenn du keinen Zugriff gewähren möchtest. Bei geschützten Speicherorten kannst du nur über „Erneut auswählen“ einen gewöhnlichen Projektunterordner wählen oder abbrechen; der Systemschutz wird nicht umgangen. Nach der Freigabe musst du den ersten Schreibvorgang weiterhin in der Datenverwaltung überprüfen.

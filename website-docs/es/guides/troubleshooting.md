@@ -1,6 +1,11 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="troubleshooting" class="project-doc-anchor" aria-hidden="true"></span><span id="solucion-de-problemas" class="project-doc-anchor" aria-hidden="true"></span>Solución de problemas {#故障排查}
 
+## <span id="direccion-del-modelo-rechazada-o-ventana-bloqueada" class="project-doc-anchor" aria-hidden="true"></span>Dirección del modelo rechazada o ventana bloqueada {#刷新模型列表时地址被拒-或桌面窗口崩溃后关不掉}
+
+- **Dirección rechazada al actualizar la lista**. Revisa el protocolo y el dominio en la [configuración del modelo](/es/getting-started/model-config). Usa HTTPS en Android. Quita las credenciales de la URL y pon la clave en su campo. Corrige la dirección antes de actualizar. El rechazo local ocurre antes de enviar la petición al proveedor.
+- **Ventana de escritorio bloqueada**. Guarda si puedes. Si el proceso de la página se ha cerrado, cierra la ventana y confirma la salida. Al reiniciar, revisa el último pasaje. Cerrar no garantiza que se hayan guardado los cambios. Instala las actualizaciones por separado.
+
 ## <span id="desktop-folder-selection-does-not-create-a-binding" class="project-doc-anchor" aria-hidden="true"></span><span id="la-carpeta-no-se-vincula-tras-seleccionarla-en-la-aplicacion-de-escritorio" class="project-doc-anchor" aria-hidden="true"></span>La carpeta no se vincula tras seleccionarla en la aplicación de escritorio {#桌面版选择文件夹后没有绑定}
 
 Primero anota la versión, el sistema operativo, la ubicación seleccionada y el mensaje de error, y conserva la vinculación original y una copia de seguridad completa. No borres los datos de la aplicación ni muevas las obras automáticamente. Con la corrección de permisos de carpetas de la rama principal [#462](https://github.com/yuanbw2025/storyforge/pull/462), las solicitudes de acceso válidas de la ventana de escritorio de confianza actual muestran «Permisos de la carpeta del proyecto». Comprueba la carpeta y selecciona «Permitir» o cancela si no quieres conceder el acceso. En ubicaciones protegidas solo puedes usar «Volver a seleccionar» para elegir una subcarpeta normal del proyecto, o cancelar; no se eluden las protecciones del sistema. Tras conceder el acceso, aún debes comprobar la primera escritura en Gestión de datos.

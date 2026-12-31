@@ -1,10 +1,16 @@
 ---
 productId: independent.shortform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span><span id="kurze-erzahlung" class="project-doc-anchor" aria-hidden="true"></span>Kurze Erzählung {#短篇小说}
+
+## <span id="auf-android-eine-idee-vor-der-ubernahme-ausprobieren" class="project-doc-anchor" aria-hidden="true"></span>Auf Android eine Idee vor der Übernahme ausprobieren {#android-上先试写-再决定是否采用}
+
+1. Öffnen Sie eine Kurzgeschichte und tippen Sie in einem Schreibschritt auf „Besprechen / Testen“. Nur dieses Gespräch liefert Kontext. Fügen Sie einige Zeilen ein und bitten Sie etwa um „Zwei verschiedene Einstiege mit demselben Schluss“.
+2. Tippen Sie unter der Antwort auf „Zu den Vorgaben“. Der Text wird an Ihre bisherigen Vorgaben angehängt. Entfernen Sie die unerwünschte Variante vor der Generierung. Schließen Sie laufende Aufgaben, die Prüfung eines Vorschlags oder die Bearbeitung eines abgeschlossenen Schritts zuerst ab.
+3. Mit „Später“ legen Sie den Vorschlag zurück. Öffnen Sie im selben Schritt „Entwurf prüfen“. Vergleichen Sie den Text vor der Übernahme mit dem Original und prüfen Sie danach die eingefügten Absätze. Die Zählung im Bücherregal beruht auf dem gespeicherten Text.
 
 ## <span id="kapitellangen-bestatigen-und-altes-budget-wiederaufnehmen" class="project-doc-anchor" aria-hidden="true"></span>Kapitellängen bestätigen und altes Budget wiederaufnehmen {#确认章节字数与恢复旧预算}
 

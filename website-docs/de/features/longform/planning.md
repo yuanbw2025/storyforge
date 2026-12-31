@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-settings-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span><span id="lange-erzahlung-schauplatz-figuren-und-handlungsentwurf" class="project-doc-anchor" aria-hidden="true"></span>Lange Erzählung: Schauplatz, Figuren und Handlungsentwurf {#长篇-设定、人物与故事设计}
 
+## <span id="nur-einen-aspekt-einer-figur-erganzen" class="project-doc-anchor" aria-hidden="true"></span>Nur einen Aspekt einer Figur ergänzen {#只补人物的一个维度}
+
+1. Öffnen Sie unter Figuren und Beziehungen eine vorhandene Figur. Lesen Sie ihre Vorgeschichte. Hat sie einen Brief verloren und fehlt nur ihr nächstes Ziel, wählen Sie ausschließlich das Zielfeld.
+2. Prüfen Sie vor dem Start die aktive Vorlage für die Ergänzung von Figuren in der Prompt-Bibliothek. Im Knotenmodus prüfen Sie die Vorlage des Knotens. Spätere Änderungen haben keinen Einfluss auf eine laufende Aufgabe.
+3. Vergleichen Sie den Vorschlag mit der Figurenkarte. „Den Brief finden“ ist ein Ziel. „Hat den Brief gefunden“ ändert die Fakten. Korrigieren Sie den Vorschlag, übernehmen Sie ihn und prüfen Sie beide Felder. Haben sich die Quellen inzwischen geändert, laden Sie diese zuerst neu.
+
 ## <span id="detaillierte-kapitelplane-nach-fehlgeschlagener-bestatigung-fortsetzen" class="project-doc-anchor" aria-hidden="true"></span>Detaillierte Kapitelpläne nach fehlgeschlagener Bestätigung fortsetzen {#精细生成章纲-确认失败后继续}
 
 Wählen Sie unter Gliederung und Kapitelpläne den Band und öffnen Sie Alle Kapitel dieses Bands erzeugen → Detaillierte Erzeugung. Prüfen und bestätigen Sie die Einstellungen. Ändern sich Bandzusammenfassung, Werk, Sprache oder Quellenrevision beim Lesen, stoppt der Start; Einstellungsfenster und Diagnose bleiben erhalten. Speichern und lesen Sie die aktuellen Quellen erneut, prüfen Sie Band und Einstellungen und bestätigen Sie ausdrücklich. Die alte Bestätigung wird nicht automatisch erneut gesendet. Abbrechen, Bandwechsel oder Verlassen der Seite verhindert einen verspäteten Start.

@@ -1,10 +1,16 @@
 ---
 productId: independent.shortform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-breve" class="project-doc-anchor" aria-hidden="true"></span>Narrativa breve {#短篇小说}
+
+## <span id="probar-una-idea-en-android-antes-de-adoptarla" class="project-doc-anchor" aria-hidden="true"></span>Probar una idea en Android antes de adoptarla {#android-上先试写-再决定是否采用}
+
+1. Abre un relato y toca «Conversar / Probar» en un paso de escritura. Solo se usa esta conversación como contexto. Pega unas frases y pide, por ejemplo, «Conserva el final y prueba dos comienzos diferentes».
+2. Toca «Añadir a las instrucciones» debajo de la respuesta para agregarla al final de las instrucciones actuales. Elimina la opción que no quieras antes de generar. Termina antes cualquier tarea, revisión de propuesta o edición de una fase completada.
+3. Toca «Más tarde» para aplazar la revisión. Vuelve al mismo paso y toca «Ver propuesta». Compárala con el original antes de adoptarla y comprueba el texto insertado. El recuento de la biblioteca se basa en el texto guardado.
 
 ## <span id="confirmar-extensiones-y-recuperar-un-presupuesto-antiguo" class="project-doc-anchor" aria-hidden="true"></span>Confirmar extensiones y recuperar un presupuesto antiguo {#确认章节字数与恢复旧预算}
 

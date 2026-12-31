@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-di-sviluppo-in-attesa-di-merge-e-verifica-dei-branch" class="project-doc-anchor" aria-hidden="true"></span>Registro di sviluppo in attesa di merge e verifica dei branch {#待合并开发记录与分支核对}
 
+## <span id="_31-dicembre-08-07-utc-·-scrittura-su-android-analisi-del-libro-e-luniang" class="project-doc-anchor" aria-hidden="true"></span>31 dicembre, 08:07 UTC · Scrittura su Android, analisi del libro e Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
+
+Il ramo principale a `ea326564` include il gioco di ruolo #1274 e la scrittura Android #1293 e #1299. Sono presenti tutte e sette le patch della quarta serie Android. Le sovrapposizioni con le precedenti si contano una volta sola. Vedi le [novità](/it/updates/changelog).
+
+- **Commit locali non inviati**. L’analisi del libro `f38230ca` include `2fc04570` e altri due commit che distinguono le prove mancanti sui personaggi dalla lettura incompleta e raggruppano le riletture per brano e domanda. Luniang `320d158f` riguarda la continuazione di una bozza dalla conversazione, le revisioni mirate e la consegna dopo la verifica. In `e19d18e7` il motore del mondo e l’editor del romanzo condividono i suggerimenti delle schede.
+- **Senza commit, ambito da verificare**. Le modifiche riguardano il contesto della chat, la verifica delle fonti e le istruzioni per le azioni, la grafica e la navigazione della città IA, la modifica del testo e le deleghe di Luniang. La mappa [#915](https://github.com/yuanbw2025/storyforge/pull/915) resta una bozza con altre modifiche locali.
+
 ## <span id="_29-dicembre-08-43-utc-·-revisione-del-libro-copie-del-mondo-e-gioco-delegato" class="project-doc-anchor" aria-hidden="true"></span>29 dicembre, 08:43 UTC · Revisione del libro, copie del mondo e gioco delegato {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
 
 Le modifiche seguenti non erano ancora integrate nel ramo principale al commit `605ae4a1`.

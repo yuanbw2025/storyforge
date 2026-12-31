@@ -1,6 +1,11 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="troubleshooting" class="project-doc-anchor" aria-hidden="true"></span><span id="risoluzione-dei-problemi" class="project-doc-anchor" aria-hidden="true"></span>Risoluzione dei problemi {#故障排查}
 
+## <span id="indirizzo-del-modello-rifiutato-o-finestra-bloccata" class="project-doc-anchor" aria-hidden="true"></span>Indirizzo del modello rifiutato o finestra bloccata {#刷新模型列表时地址被拒-或桌面窗口崩溃后关不掉}
+
+- **Indirizzo rifiutato durante l’aggiornamento**. Verifica il protocollo e il dominio nelle [impostazioni del modello](/it/getting-started/model-config). Usa HTTPS su Android. Rimuovi nome utente e password dall’URL e inserisci la chiave nel suo campo. Correggi l’indirizzo prima di aggiornare. Il rifiuto locale avviene prima dell’invio al fornitore.
+- **Finestra desktop bloccata**. Salva se possibile. Se il processo della pagina è terminato, chiudi la finestra e conferma l’uscita. Al riavvio controlla l’ultimo brano. La chiusura non garantisce il salvataggio. Installa gli aggiornamenti separatamente.
+
 ## <span id="desktop-folder-selection-does-not-create-a-binding" class="project-doc-anchor" aria-hidden="true"></span><span id="la-cartella-non-viene-collegata-dopo-averla-selezionata-nell-app-desktop" class="project-doc-anchor" aria-hidden="true"></span>La cartella non viene collegata dopo averla selezionata nell’app desktop {#桌面版选择文件夹后没有绑定}
 
 Per prima cosa annota la versione, il sistema operativo, la posizione selezionata e il messaggio di errore, e conserva l’associazione originale e un backup completo. Non cancellare i dati dell’app e non spostare automaticamente le opere. Con la correzione dei permessi delle cartelle nel ramo principale [#462](https://github.com/yuanbw2025/storyforge/pull/462), per le richieste di accesso valide provenienti dalla finestra desktop attendibile corrente compare «Permessi della cartella di progetto». Verifica la cartella e seleziona «Consenti», oppure annulla se non vuoi concedere l’accesso. Per le posizioni protette puoi solo usare «Seleziona di nuovo» per scegliere una normale sottocartella di progetto oppure annullare: le protezioni di sistema non vengono aggirate. Dopo aver concesso l’accesso devi comunque verificare la prima scrittura in Gestione dati.

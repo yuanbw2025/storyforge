@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-settings-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span><span id="fiction-longue-univers-personnages-et-conception-de-l-histoire" class="project-doc-anchor" aria-hidden="true"></span>Fiction longue : univers, personnages et conception de l’histoire {#长篇-设定、人物与故事设计}
 
+## <span id="completer-un-seul-aspect-du-personnage" class="project-doc-anchor" aria-hidden="true"></span>Compléter un seul aspect du personnage {#只补人物的一个维度}
+
+1. Ouvrez un personnage dans la rubrique des personnages et relations. Relisez son passé. S’il a perdu une lettre et que vous souhaitez préciser son objectif immédiat, sélectionnez uniquement le champ de l’objectif.
+2. Pour changer le style, vérifiez le modèle actif de complément de personnage dans la bibliothèque de prompts avant de lancer la tâche. En mode nœud, vérifiez le modèle du nœud. Une modification ultérieure ne change pas la tâche en cours.
+3. Comparez la proposition à la fiche. « Retrouver la lettre » est un objectif. « A retrouvé la lettre » modifie les faits. Corrigez, adoptez puis vérifiez les deux champs sur la fiche. Si la source a changé entre-temps, rechargez-la avant de décider de relancer la génération.
+
 ## <span id="plans-detailles-reprendre-apres-un-echec-de-confirmation" class="project-doc-anchor" aria-hidden="true"></span>Plans détaillés : reprendre après un échec de confirmation {#精细生成章纲-确认失败后继续}
 
 Dans les plans de volumes et chapitres, sélectionnez le volume puis Générer tous les chapitres du volume → Génération détaillée. Vérifiez les réglages et confirmez. Si résumé, œuvre, langue ou révision des sources changent pendant la lecture, le démarrage s’arrête et conserve panneau et diagnostic. Enregistrez, relisez les sources actuelles, vérifiez volume et réglages, puis confirmez explicitement. L’ancienne confirmation n’est pas relancée. Annuler, changer de volume ou quitter la page empêche un résultat tardif de démarrer la tâche.

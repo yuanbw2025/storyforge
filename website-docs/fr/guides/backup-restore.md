@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="enregistrement-sauvegarde-et-restauration" class="project-doc-anchor" aria-hidden="true"></span>Enregistrement, sauvegarde et restauration {#保存、备份与恢复}
 
+## <span id="lire-l-heure-de-la-sauvegarde-automatique-avant-l-export" class="project-doc-anchor" aria-hidden="true"></span>Lire l’heure de la sauvegarde automatique avant l’export {#导出前怎样读自动备份时间}
+
+Ouvrez la gestion des données de l’espace de travail et consultez l’heure du dernier instantané automatique valide. Un export manuel l’après-midi peut laisser affichée l’heure du matin. Pour emporter les modifications de l’après-midi, vérifiez l’enregistrement du texte, exportez une sauvegarde complète et contrôlez l’heure du fichier. En cas d’échec, gardez l’original et réessayez comme indiqué. Conservez les anciens instantanés.
+
 ## <span id="restaurer-une-sauvegarde-via-mcp" class="project-doc-anchor" aria-hidden="true"></span>Restaurer une sauvegarde via MCP {#通过mcp恢复备份}
 
 Choisissez « Autoriser l’importation dans un nouvel espace de travail » et demandez à l’agent de lancer une demande de restauration des sauvegardes JSON complètes d’un dossier. Dans StoryForge, sélectionnez le dossier, cochez les fichiers voulus et vérifiez l’aperçu avant de restaurer une copie indépendante. En cas d’interruption, conservez l’identifiant de restauration fourni et sélectionnez de nouveau les fichiers restants, dont le contenu doit être identique. Les paquets natifs d’espace de travail et les dossiers déjà associés disposent chacun de leur propre commande de restauration. Vérifiez ensuite l’identité de l’espace de travail et le dossier associé. Consultez les [étapes MCP](/fr/guides/local-agent-mcp).

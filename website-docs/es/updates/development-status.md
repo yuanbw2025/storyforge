@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-desarrollo-pendiente-de-fusion-y-verificacion-de-ramas" class="project-doc-anchor" aria-hidden="true"></span>Registro de desarrollo pendiente de fusión y verificación de ramas {#待合并开发记录与分支核对}
 
+## <span id="_31-de-diciembre-08-07-utc-·-escritura-en-android-analisis-de-libros-y-luniang" class="project-doc-anchor" aria-hidden="true"></span>31 de diciembre, 08:07 UTC · Escritura en Android, análisis de libros y Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
+
+La rama principal en `ea326564` incluye el rol #1274 y la escritura en Android #1293 y #1299. Contiene los siete parches de la cuarta ronda de Android. Las coincidencias con rondas anteriores se cuentan una sola vez. Consulta el [registro de cambios](/es/updates/changelog).
+
+- **Commits locales sin enviar**. El análisis del libro `f38230ca` incluye `2fc04570` y dos commits que distinguen la falta de pruebas sobre personajes de una lectura incompleta y agrupan las relecturas por pasaje y pregunta. Luniang `320d158f` abarca la continuación del texto desde una conversación, las revisiones específicas y la entrega tras la comprobación. El motor del mundo y el editor de novelas comparten las indicaciones de pestañas en `e19d18e7`.
+- **Sin commit, alcance por revisar**. Hay cambios en el contexto del chat, la inspección de fuentes y las instrucciones de acción, los gráficos y la navegación de la ciudad IA, la edición del manuscrito y la delegación en Luniang. El mapa [#915](https://github.com/yuanbw2025/storyforge/pull/915) sigue en borrador con cambios locales.
+
 ## <span id="_29-de-diciembre-08-43-utc-·-revision-de-libros-copias-del-mundo-y-juego-delegado" class="project-doc-anchor" aria-hidden="true"></span>29 de diciembre, 08:43 UTC · Revisión de libros, copias del mundo y juego delegado {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
 
 Estos cambios aún no se habían integrado en la rama principal en `605ae4a1`.

@@ -73,6 +73,10 @@ Ejemplo
 
 > Prepara dos propuestas de motivación para el personaje actual con el modelo y los materiales que ya hay en StoryForge. Muéstrame las propuestas y espera a que las modifique y confirme. No las adoptes directamente. Al terminar, anota el ID de la operación y vuelve a leer los campos de la ficha del personaje cuyos valores adopté.
 
+## <span id="confirmar-la-cancelacion-de-una-grabacion-o-lectura-en-voz-alta" class="project-doc-anchor" aria-hidden="true"></span>Confirmar la cancelación de una grabación o lectura en voz alta {#怎样确认录音或朗读已经取消}
+
+Pide al agente que conserve el ID de la operación. Para detener la grabación en el chat de personajes o la lectura de la novela, cancela la petición original con ese ID, incluso durante el inicio del dispositivo. Comprueba que el recibo indique `cancelled`. Si cambiaste de espacio o perdiste el permiso, comprueba la grabación o la reproducción en la ventana original antes de enviar otra tarea.
+
 ## <span id="revisar-una-solicitud-pendiente-tras-cambiar-de-idioma" class="project-doc-anchor" aria-hidden="true"></span>Revisar una solicitud pendiente tras cambiar de idioma {#切换语言后-怎样核对待确认的请求}
 
 Los avisos de vinculación, desconexión y copia de la configuración siguen el idioma de la interfaz. Los datos de vinculación que escribiste y el manuscrito se conservan. Vuelve al mismo cuadro de diálogo e identifica la solicitud por la obra, la acción y el texto propuesto. Evita que el agente la reenvíe solo para traducir el aviso.

@@ -1,10 +1,16 @@
 ---
 productId: independent.shortform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-breve" class="project-doc-anchor" aria-hidden="true"></span>Narrativa breve {#短篇小说}
+
+## <span id="provare-un-idea-su-android-prima-di-adottarla" class="project-doc-anchor" aria-hidden="true"></span>Provare un’idea su Android prima di adottarla {#android-上先试写-再决定是否采用}
+
+1. Apri un racconto e tocca «Discuti / Prova» in una fase di scrittura. Il contesto è limitato a questa conversazione. Incolla alcune frasi e chiedi, per esempio, «Mantieni il finale e prova due inizi diversi».
+2. Tocca «Aggiungi alle istruzioni» sotto la risposta per accodarla alle istruzioni esistenti. Elimina la variante che non vuoi usare prima di generare. Concludi prima eventuali attività, revisioni di proposte o modifiche di fasi già completate.
+3. Tocca «Più tardi» per mettere da parte la proposta. Torna alla stessa fase e tocca «Vedi proposta». Confrontala con l’originale prima di adottarla e verifica il testo inserito. Il conteggio nella libreria si basa sul testo salvato.
 
 ## <span id="confermare-le-lunghezze-e-recuperare-un-vecchio-piano" class="project-doc-anchor" aria-hidden="true"></span>Confermare le lunghezze e recuperare un vecchio piano {#确认章节字数与恢复旧预算}
 

@@ -1,7 +1,7 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-12-25
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span>Epilogue AI Town {#后日谈-ai-小镇}
@@ -18,6 +18,10 @@ First, phrase the “life goal” as an observable change. For example, “rebui
 
 Changing the production direction does not automatically change published versions or saves. Changes in the town’s private domain do not automatically become shared world facts either. If you need to modify the world, return to the world engine to make the changes separately and seal the world again.
 
+
+## <span id="check-source-changes-made-while-town-settings-were-saving" class="project-doc-anchor" aria-hidden="true"></span>Check source changes made while town settings were saving {#保存小镇设置时又改了资料-怎样确认}
+
+Suppose you save the housing settings and then select a ferry landing. The new selection should remain when the settings finish saving. Return to the world engine, check the starting point and landing, then click “Save exit scope”. Wait for “Data scope saved” and reopen the same draft to verify. If the landing is missing, check the world version and starting point before changing anything. Selecting the version again resets the scope.
 
 ## <span id="save-the-sources-your-town-needs-after-choosing-a-world-version" class="project-doc-anchor" aria-hidden="true"></span>Save the sources your town needs after choosing a world version {#选好世界版本后-怎样保存小镇要用的资料}
 

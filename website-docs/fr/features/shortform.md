@@ -1,10 +1,16 @@
 ---
 productId: independent.shortform
 status: released
-lastVerified: 2026-12-02
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="short-fiction" class="project-doc-anchor" aria-hidden="true"></span><span id="fiction-courte" class="project-doc-anchor" aria-hidden="true"></span>Fiction courte {#短篇小说}
+
+## <span id="essayer-une-idee-sur-android-avant-de-l-adopter" class="project-doc-anchor" aria-hidden="true"></span>Essayer une idée sur Android avant de l’adopter {#android-上先试写-再决定是否采用}
+
+1. Ouvrez une nouvelle et touchez « Discuter / Essayer » pendant la rédaction. Seule cette conversation sert de contexte. Collez quelques lignes et posez une question précise, par exemple « Garde la fin et propose deux débuts ».
+2. Pour réutiliser la réponse, touchez « Ajouter aux consignes » sous celle-ci. Le texte est ajouté à la fin des consignes existantes. Supprimez la variante inutile avant de lancer la génération. Terminez d’abord toute tâche, relecture de proposition ou modification d’une étape terminée en cours.
+3. Touchez « Plus tard » pour mettre la proposition de côté. Revenez à l’étape et touchez « Voir la proposition ». Comparez avec l’original avant d’adopter, puis vérifiez le texte obtenu. Le décompte de la bibliothèque correspond au texte enregistré.
 
 ## <span id="confirmer-les-longueurs-et-recuperer-un-ancien-budget" class="project-doc-anchor" aria-hidden="true"></span>Confirmer les longueurs et récupérer un ancien budget {#确认章节字数与恢复旧预算}
 
