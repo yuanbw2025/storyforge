@@ -110,7 +110,7 @@ it.each(SUPPORTED_LOCALES)('%s renders all eleven pace/density choices and expli
       expect(renderPrompt(native, material, { locale }).messages)
         .toEqual(renderPrompt(native, material, { locale, parameterValues: { sceneCount: '' } }).messages)
       const single = renderPrompt(native, material, { locale, parameterValues: { sceneCount: 1 } })
-      expect(single.messages.at(-1)?.content).toContain('1')
+      expect(single.messages[single.messages.length - 1].content).toContain('1')
       expect(native.parameters?.find(p => p.key === 'sceneCount')?.max).toBeUndefined()
     }
     if (original.moduleKey === 'foreshadow.generate') expect(explicit).toContain('8')

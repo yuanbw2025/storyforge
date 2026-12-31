@@ -40,7 +40,7 @@ describe('stable built-in prompt identities and legacy evidence', () => {
     const previous = prior.map(row => {
       const appended = revisions.get(row.assetId)
       if (!appended) return row
-      expect(row.knownSourceHashes.at(-1)).toBe(appended)
+      expect(row.knownSourceHashes[row.knownSourceHashes.length - 1]).toBe(appended)
       revisions.delete(row.assetId)
       return { ...row, knownSourceHashes: row.knownSourceHashes.slice(0, -1) }
     })

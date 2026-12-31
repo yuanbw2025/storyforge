@@ -19,8 +19,8 @@ export function useCapturedLongformTemplates(...keys: PromptTemplate['moduleKey'
 
 // Isolate old byte-for-byte cases from the current six-locale runs. Confirm
 // the exact reviewed changes before loading the original Chinese strings.
-export function useCapturedLongformInstructions(domain: keyof typeof legacyInstructions, catalog: Record<string, string>) {
-  const saved: Record<string, string> = {}
+export function useCapturedLongformInstructions(domain: keyof typeof legacyInstructions, catalog: Record<string, unknown>) {
+  const saved: Record<string, unknown> = {}
   onTestFinished(() => { Object.assign(catalog, saved) })
   for (const [key, value] of Object.entries(legacyInstructions[domain])) {
     saved[key] = catalog[key]

@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261231-longform-1300-v2.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261231-longform-1300-v3.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261231-longform-1300-v2.json",
+        "sha256": "e6e2bc245d7f1ccf5cc788f6416c30edc32371015e140d353fb81e832c5f4e2a",
+        "note": "Retain the #1300 scene measurement. The last fixture change uses ES2020 accessors and only the ten changed instruction leaves."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261231-longform-1300-v1.json",
         "sha256": "095cab0d998236d0c6c91487593a81aec0ff43cf84b24cfa8ff29c0e0951eb53",
