@@ -13,9 +13,17 @@ test('author grants, reviews and revokes world-fact discovery without losing unr
     return {scope: f.scope, worldReleaseId: f.confirmed.worldReleaseId, sourceHash: f.source.source.knowledge.find((s: {discovery?: unknown}) => s.discovery).source.sourceHash}
   })
   const query = `project=${f.scope.projectId}&work=${f.scope.workId}`
+  const read = () => page.getByRole('button', {name: '读取并检查完整资料', exact: true}).click()
   const open = async () => {
     await page.goto(`./chat/cast?${query}`)
-    await page.getByRole('button', {name: '读取并检查完整资料', exact: true}).click()
+    await read()
+  }
+  const switchStep = async (step: 'vision' | 'cast') => {
+    await page.getByRole('navigation', {name: '角色聊天页内目录'})
+      .getByRole('button', {name: step === 'vision' ? '互动目标' : '角色与场景', exact: true}).click()
+    await expect(page).toHaveURL(url => url.pathname.endsWith('/chat/' + step)
+      && url.searchParams.get('project') === String(f.scope.projectId)
+      && url.searchParams.get('work') === String(f.scope.workId))
   }
   const secret = page.getByTestId('chat-source-fragment').filter({has: page.locator('pre').filter({hasText: '红铜钥匙藏在修钟台下的木匣里。'})})
   const save = async () => {
@@ -69,7 +77,7 @@ test('author grants, reviews and revokes world-fact discovery without losing unr
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
   await save()
   await page.reload()
-  await open()
+  await read()
   await expect(secret.getByRole('textbox', {name: /发现条件$/})).toHaveValue('店主实际打开并查看修钟台下木匣的内部；仅查看外观不足以发现。')
   await expect(secret.getByRole('checkbox', {name: /修钟台下有一只获准由店主检查的木匣/})).toBeChecked()
   const compiled = await page.evaluate(async f => {
@@ -93,10 +101,11 @@ test('author grants, reviews and revokes world-fact discovery without losing unr
   expect(compiled.source.knowledge.find((s: {discovery?: unknown}) => s.discovery)).toMatchObject({audienceKeys: [], source: {sourceHash: f.sourceHash}})
   expect(JSON.stringify(compiled.role)).not.toContain('红铜钥匙')
   expect(JSON.stringify(compiled.player)).not.toContain('红铜钥匙')
-  await page.goto(`./chat/vision?${query}`)
+  await switchStep('vision')
   await expect(page.getByLabel('允许角色依据未完成事项发展新局面', {exact: true})).toBeDisabled()
   expect(await page.getByLabel('每次调查最多揭示', {exact: true}).locator('option[value="0"]').evaluate((e: HTMLOptionElement) => e.disabled)).toBe(true)
-  await open()
+  await switchStep('cast')
+  await read()
   // Author explicitly cancels the grant; the public prerequisite is retained.
   await secret.getByRole('combobox', {name: /可见范围$/}).selectOption('participants')
   const holders = secret.getByTestId('chat-initial-audience')
@@ -117,7 +126,7 @@ test('author grants, reviews and revokes world-fact discovery without losing unr
   }, f)
   expect(revoked.some((row: {discovery?: unknown}) => row.discovery)).toBe(false)
   expect(revoked.find((row: {fragmentKey: string}) => row.fragmentKey.endsWith('#/shortDescription'))).toMatchObject({visibility: 'public', purpose: 'knowledge'})
-  await page.goto(`./chat/vision?${query}`)
+  await switchStep('vision')
   await page.getByLabel('每次调查最多揭示', {exact: true}).selectOption('0')
   await page.getByRole('button', {name: '保存方案', exact: true}).click()
   await expect(page.getByText('方案已保存', {exact: true})).toBeVisible()

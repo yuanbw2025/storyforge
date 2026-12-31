@@ -1,5 +1,6 @@
 // Only the disposable loopback snapshot serves this worker. Keep the normal
 // stale-worker and Cache Storage cleanup for every other registration.
+/** @param {string} html */
 export function keepFrozenWorker(html) {
   const unregister = 'rs.forEach(function (r) { r.unregister(); });'
   const reload = 'if (navigator.serviceWorker.controller && !sessionStorage.getItem('

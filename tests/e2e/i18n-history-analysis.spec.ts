@@ -2,6 +2,15 @@ import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 const locales = Object.keys(JSON.parse(readFileSync(new URL('../../src/i18n/catalog.json', import.meta.url), 'utf8')))
 
+// Wait for the isolated server's first stylesheet transform before the
+// reload scenarios. Do not pre-load the history instruction catalog.
+test.beforeAll(async ({ request }) => {
+  if (process.env.PLAYWRIGHT_FROZEN_WORKSPACE !== '1' || process.env.PLAYWRIGHT_PRODUCTION_PREVIEW === '1') return
+  const response = await request.get('./src/index.css')
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toContain('javascript')
+})
+
 // Real UI + registered durable analysis and native IndexedDB; only the local
 // HTTP model response is synthetic. No real-model or author-data access.
 for (const locale of locales) for (const owner of ['world', 'work'] as const) test(`${locale}/${owner} history analysis freezes native full requests through reload and adoption`, async ({ page }, info) => {
@@ -155,8 +164,7 @@ for (const locale of locales) for (const owner of ['world', 'work'] as const) te
     await targetButton(kind).click()
     await expect(page.getByRole('button', { name: l.aiHistoryResearch, exact: true })).toBeVisible()
   }
-  for (const kind of ['event', 'keyword'] as const) for (const mode of ['consult', 'storm'] as const) {
-    await page.evaluate(async locale => { await Reflect.get(window, '__nativeHistory').language.changeLanguage(locale) }, locale)
+  async function generate(kind: 'event' | 'keyword', mode: 'consult' | 'storm') {
     await openTarget(kind)
     const l = await labels(), count = packets.length
     expected = { mode, kind }
@@ -171,32 +179,63 @@ for (const locale of locales) for (const owner of ['world', 'work'] as const) te
       const load = new Function('path', 'return import(path)') as <T>(path: string) => Promise<T>, hash = await load<typeof import('../../src/lib/agent/run/hash')>('/storyforge/src/lib/agent/run/hash.ts'), state = await load<typeof import('../../src/lib/agent/run/checkpoint')>('/storyforge/src/lib/agent/run/checkpoint.ts'), f = Reflect.get(window, '__nativeHistory')
       const run = (await f.db.agentRuns.toArray()).at(-1), checkpoint = await state.readLatestVerifiedAgentRunCheckpointV1(scope, run.id)
       const candidate = checkpoint!.resumePayload as import('../../src/lib/agent/run/history-agent-durable').HistoryAgentCandidateV1
-      return { locale: candidate.request.instructionLocale, promptHash: candidate.promptHash, actualHash: await hash.hashCanonicalValue(messages), result: candidate.result }
+      return { runId: run.id as number, kind: candidate.request.targetKind, mode: candidate.request.mode, targetId: candidate.request.targetId, locale: candidate.request.instructionLocale, promptHash: candidate.promptHash, actualHash: await hash.hashCanonicalValue(messages), result: candidate.result }
     }, { scope: metadata.scope, messages: packet.messages })
     expect(evidence.locale).toBe(locale === 'zh-CN' ? undefined : locale); expect(evidence.promptHash).toBe(evidence.actualHash); expect(evidence.result).toBe(results[mode])
     await audit(kind + '-' + mode + '-pending')
+    expect(evidence).toMatchObject({ kind, mode, targetId: kind === 'event' ? metadata.eventIds[0] : metadata.keywordId })
+    await targetButton(kind).click()
+    return { kind, mode, runId: evidence.runId }
+  }
+  async function adopt({ kind, mode, runId }: Awaited<ReturnType<typeof generate>>, count: number) {
+    await openTarget(kind)
+    const n = await labels()
+    await expect(page.getByText(n.laneRecovered, { exact: true })).toBeVisible()
+    await expect(page.locator('[data-i18n-original-text="history-agent-candidate"]')).toHaveText(results[mode])
+    expect(packets).toHaveLength(count)
+    await audit(kind + '-' + mode + '-restored')
+    await page.getByRole('button', { name: n.confirmResultWrite, exact: true }).click()
+    await expect(page.getByRole('button', { name: n.confirmResultWrite, exact: true })).toHaveCount(0)
+    // The button changes its name as soon as adoption starts. Wait for this
+    // candidate's verified run before reading the saved result or reloading.
+    await expect.poll(() => page.evaluate(async runId => {
+      const { db } = Reflect.get(window, '__nativeHistory')
+      return (await db.agentRuns.get(runId))?.status
+    }, runId)).toBe('completed')
+    expect(packets).toHaveLength(count)
+    await audit(kind + '-' + mode + '-adopted')
+    // The next step deliberately opens the target from its collapsed state.
+    await targetButton(kind).click()
+  }
+  // History recovers one pending candidate per lane. Use separate targets
+  // so each confirmation is unambiguous and neither can write its sibling.
+  // All four runs cross a real reload before individual author confirmation.
+  for (const eventMode of ['consult', 'storm'] as const) {
+    await page.evaluate(async locale => { await Reflect.get(window, '__nativeHistory').language.changeLanguage(locale) }, locale)
+    const event = await generate('event', eventMode)
+    const keyword = await generate('keyword', eventMode === 'consult' ? 'storm' : 'consult')
+    const count = packets.length
     const next = locale === 'es' ? 'fr' : 'es'
-    if (locale !== 'zh-CN' && kind === 'event' && mode === 'consult') {
+    if (locale !== 'zh-CN' && eventMode === 'consult') {
       const saved = await page.evaluate(async () => { const f = Reflect.get(window, '__nativeHistory'); return JSON.stringify(await Promise.all(f.db.tables.map(async (table: { name: string; toArray: () => Promise<unknown[]> }) => [table.name, await table.toArray()]))) })
       let resourceFailures = 0
       await page.route('**/history-analysis-catalogs.ts*', async route => { resourceFailures++; await route.abort('failed') })
       await restore(next)
       const failed = await labels()
       await expect(page.getByText(failed.instructionUnavailable, { exact: true }).first()).toBeVisible()
-      expect(resourceFailures).toBeGreaterThan(0); expect(packets).toHaveLength(count + 1)
+      expect(resourceFailures).toBeGreaterThan(0); expect(packets).toHaveLength(count)
       expect(await page.evaluate(async () => { const f = Reflect.get(window, '__nativeHistory'); return JSON.stringify(await Promise.all(f.db.tables.map(async (table: { name: string; toArray: () => Promise<unknown[]> }) => [table.name, await table.toArray()]))) })).toBe(saved)
       await audit('event-consult-resource-unavailable')
       await page.unroute('**/history-analysis-catalogs.ts*')
     }
-    await restore(next); await openTarget(kind)
-    const n = await labels(); await expect(page.getByText(n.laneRecovered, { exact: true })).toBeVisible(); expect(packets).toHaveLength(count + 1)
-    await audit(kind + '-' + mode + '-restored')
-    await page.getByRole('button', { name: n.confirmResultWrite, exact: true }).click()
-    await expect(page.getByRole('button', { name: n.confirmResultWrite, exact: true })).toHaveCount(0)
-    expect(packets).toHaveLength(count + 1)
-    await audit(kind + '-' + mode + '-adopted')
-    // The next step deliberately opens the target from its collapsed state.
-    await targetButton(kind).click()
+    await restore(next)
+    await adopt(event, count)
+    const sibling = await page.evaluate(async runId => {
+      const { db } = Reflect.get(window, '__nativeHistory')
+      return (await db.agentRuns.get(runId))?.status
+    }, keyword.runId)
+    expect(sibling).toBe('awaiting_confirmation')
+    await adopt(keyword, count)
   }
   const after = await page.evaluate(async () => { const f = Reflect.get(window, '__nativeHistory'); return { histories: await f.db.histories.toArray(), events: await f.db.historicalTimelineEvents.toArray(), keywords: await f.db.historicalKeywords.toArray(), works: await f.db.works.count(), runs: (await f.db.agentRuns.toArray()).map((row: { status: string; workId?: number | null }) => ({ status: row.status, workId: row.workId })) } })
   expect(after.histories).toEqual(originalRows.histories)

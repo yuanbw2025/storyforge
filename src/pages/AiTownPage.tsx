@@ -425,7 +425,9 @@ export default function AiTownPage() {
         ? next.suggestionKey ?? "" : current.suggestionKey,
       dirty: savedEdits !== undefined && editVersion.current === savedEdits ? false : current.dirty,
       sourceDirty: savedSource !== undefined && sourceVersion.current === savedSource ? false : current.sourceDirty };
-    applyFrame(updated);
+    // A source read or edit can be queued in this same React batch. Only an
+    // acknowledgement of that exact source version owns the selection.
+    applyFrame(updated, savedSource === undefined || sourceVersion.current !== savedSource);
     setCommitted({ ...updated, settings: settingsFromAiTownDraft(next), title: nextTitle,
       dirty: false, sourceDirty: false,
       selection: next.selectionJson ? JSON.parse(next.selectionJson) : null,
