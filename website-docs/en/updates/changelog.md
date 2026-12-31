@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2026-12-31-·-novel-planning-android-writing-and-recovery" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Novel planning, Android writing and recovery {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
+
+- **Novels**. [Character completion](/en/features/longform/planning) uses the selected template and fields. [Scene planning and prose](/en/features/longform/writing) focus on choices, actions and consequences. Use one scene or specify a count. Check the final action against the chapter outline (#1300).
+- **Android**. Tap the chapter title to switch chapters and check a selection before editing. Saving after interrupted Chinese input and typing the first Pinyin syllable after a quick line break have been improved. In [short stories](/en/features/shortform), try an idea in chat, add a reply to your instructions and review drafts later (#1293, #1299).
+- **[AI Town](/en/features/interactive/ai-town)**. New source selections survive a settings save. Save the source scope separately (#1311).
+- **[Backups](/en/guides/backup-restore) and [troubleshooting](/en/guides/troubleshooting)**. The export page stops reading once it finds the latest valid automatic snapshot. Confirm closure if the desktop page process has exited. Refreshing models keeps the reason for a rejected address visible (#1284, #1286, #1292).
+- **[Local agents](/en/guides/local-agent-mcp)**. Cancelling during startup now prevents recording or narration from starting later (#1281). [Tabletop play](/en/features/interactive/ttrpg) checks available actions against the same state within a single read (#1274).
+
 ## <span id="_2026-12-29-·-comic-panels-and-feedback-updates" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Comic panels and feedback updates {#_2026-12-29-·-漫画出图与反馈进展}
 
 - [Novel to comic](/en/features/comic) now fills in an image model for the official OpenAI endpoint. Switching services preserves your edits, even an empty field. Check the model and try one panel first (#1265).

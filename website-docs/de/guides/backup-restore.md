@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="speichern-datensicherung-und-wiederherstellung" class="project-doc-anchor" aria-hidden="true"></span>Speichern, Datensicherung und Wiederherstellung {#保存、备份与恢复}
 
+## <span id="zeitpunkt-der-automatischen-sicherung-vor-dem-export-prufen" class="project-doc-anchor" aria-hidden="true"></span>Zeitpunkt der automatischen Sicherung vor dem Export prüfen {#导出前怎样读自动备份时间}
+
+Öffnen Sie die Datenverwaltung des aktuellen Arbeitsbereichs. Der Status zeigt den letzten gültigen automatischen Sicherungsstand. Auch nach einem manuellen Export am Nachmittag kann dort die Uhrzeit vom Morgen stehen. Speichern Sie die neuen Änderungen, exportieren Sie eine vollständige Sicherung und prüfen Sie die Dateizeit. Bei Fehlern behalten Sie das Original und folgen dem Hinweis zum erneuten Versuch. Lassen Sie ältere Sicherungen bestehen.
+
 ## <span id="eine-sicherung-uber-mcp-wiederherstellen" class="project-doc-anchor" aria-hidden="true"></span>Eine Sicherung über MCP wiederherstellen {#通过mcp恢复备份}
 
 Wählen Sie „Import in einen neuen Arbeitsbereich erlauben“ und lassen Sie den Agenten die Wiederherstellung vollständiger JSON-Sicherungen aus einem Ordner anfordern. Wählen Sie in StoryForge den Ordner aus, markieren Sie die gewünschten Dateien und prüfen Sie die Vorschau, bevor Sie eine eigenständige Kopie wiederherstellen. Bewahren Sie bei einer Unterbrechung die zurückgegebene Vorgangs-ID auf und wählen Sie die verbleibenden Dateien mit unverändertem Inhalt erneut aus. Nutzen Sie für native Arbeitsbereichspakete und bereits verknüpfte Ordner die jeweils eigene Wiederherstellungsfunktion. Prüfen Sie danach die Identität des Arbeitsbereichs und die Ordnerverknüpfung. Siehe [MCP-Schritte](/de/guides/local-agent-mcp).

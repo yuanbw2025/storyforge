@@ -1,6 +1,19 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-lunga-scaletta-scaletta-dettagliata-e-testo-principale" class="project-doc-anchor" aria-hidden="true"></span>Narrativa lunga: scaletta, scaletta dettagliata e testo principale {#长篇-大纲、细纲与正文}
 
+## <span id="dalla-scaletta-del-capitolo-all-ultima-azione" class="project-doc-anchor" aria-hidden="true"></span>Dalla scaletta del capitolo all’ultima azione {#从章纲写到最后一个动作}
+
+1. Nella scaletta del capitolo indica le due possibilità, la scelta e chi ne subisce le conseguenze. Per esempio, «Rinuncia a fuggire e porge al fratello l’unica chiave. Il capitolo finisce quando lui la prende».
+2. Apri «Pianificazione delle scene» per lo stesso capitolo. Senza un numero prestabilito di scene, può bastare una conversazione. Per due scene separa la decisione di restare dalla consegna della chiave. Controlla che la scaletta si fermi prima dell’apertura della porta.
+3. Genera una bozza nell’editor del capitolo. Verifica chi porge la chiave, chi la prende e chi la possiede alla fine. Correggi i passaggi mancanti prima di adottare il testo. Nel capitolo successivo il fratello deciderà se aprire la porta.
+
+## <span id="cambiare-capitolo-modificare-e-riprendere-su-android" class="project-doc-anchor" aria-hidden="true"></span>Cambiare capitolo, modificare e riprendere su Android {#android-上怎样换章、修改和续写}
+
+1. Apri il testo e tocca il titolo del capitolo in alto. Scegli dalla lista o, con almeno cinque capitoli, usa «Cerca capitoli» e controlla opera e capitolo. Tocca «Strumenti e formato» per formattare il testo o «IA» per gli strumenti di scrittura.
+2. Seleziona il brano. Nell’anteprima verifica l’inizio e la fine prima di scegliere l’azione. Se serve, annulla e ripeti la selezione. Leggi la proposta prima di sostituire il testo.
+3. Con una tastiera pinyin, conferma i caratteri prima di salvare. Controlla il primo carattere dopo un a capo. Al rientro nell’app verifica l’ultima frase e lo stato del salvataggio. Se richiesto, termina la composizione e salva di nuovo.
+4. Riapri l’opera sullo stesso dispositivo e controlla il capitolo. Tocca «Riprendi» se appare per tornare alla posizione registrata. Se il capitolo non è disponibile, scegline uno dall’elenco. Conserva un [backup](/it/guides/backup-restore) separato.
+
 ## <span id="gestire-una-bozza-piu-breve-del-previsto" class="project-doc-anchor" aria-hidden="true"></span>Gestire una bozza più breve del previsto {#正文篇幅不足时怎样处理}
 
 Generazione e continuazione inviano ora una sola richiesta per impostazione predefinita. Una prosa completa e valida resta una candidata revisionabile anche se breve. Confronta lunghezza effettiva, obiettivo e completezza narrativa, poi modifica, adotta o continua. La continuazione conta solo il testo aggiunto, senza ricontare il capitolo esistente. Un avviso sulla lunghezza non modifica l’obiettivo né aggiunge testo automaticamente.

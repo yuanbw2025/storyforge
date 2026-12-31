@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="guardado-copias-de-seguridad-y-restauracion" class="project-doc-anchor" aria-hidden="true"></span>Guardado, copias de seguridad y restauración {#保存、备份与恢复}
 
+## <span id="consultar-la-hora-de-la-copia-automatica-antes-de-exportar" class="project-doc-anchor" aria-hidden="true"></span>Consultar la hora de la copia automática antes de exportar {#导出前怎样读自动备份时间}
+
+Abre la gestión de datos del espacio actual y consulta la hora de la última instantánea automática válida. Una exportación manual por la tarde puede dejar visible la hora de la mañana. Para trasladar los cambios de la tarde, comprueba que el texto se haya guardado, exporta una copia completa y revisa la hora del archivo. Si falla la copia, conserva el original y vuelve a intentarlo según el aviso. Mantén las instantáneas anteriores.
+
 ## <span id="restaurar-una-copia-de-seguridad-mediante-mcp" class="project-doc-anchor" aria-hidden="true"></span>Restaurar una copia de seguridad mediante MCP {#通过mcp恢复备份}
 
 Selecciona «Autorizar la importación en un espacio de trabajo nuevo» y pide al agente que solicite restaurar las copias de seguridad JSON completas de una carpeta. En StoryForge, elige la carpeta, marca los archivos concretos y revisa la vista previa antes de restaurar una copia independiente. Si se interrumpe el proceso, conserva el identificador de restauración devuelto y vuelve a seleccionar los archivos restantes con el contenido intacto. Los paquetes nativos de espacios de trabajo y las carpetas ya vinculadas tienen sus propias opciones de restauración. Comprueba después la identidad del espacio de trabajo y el vínculo con la carpeta. Consulta los [pasos de MCP](/es/guides/local-agent-mcp).

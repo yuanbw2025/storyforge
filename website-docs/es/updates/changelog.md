@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-cambios" class="project-doc-anchor" aria-hidden="true"></span>Registro de cambios {#更新日志}
 
+## <span id="_2026-12-31-·-planificacion-de-novelas-escritura-en-android-y-recuperacion" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Planificación de novelas, escritura en Android y recuperación {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
+
+- **Novelas**. Al [completar personajes](/es/features/longform/planning) se usan la plantilla y los campos elegidos. El [plan de escenas y el texto](/es/features/longform/writing) destacan las decisiones, acciones y consecuencias. Usa una escena o indica cuántas quieres. Compara la última acción con el esquema del capítulo (#1300).
+- **Android**. Toca el título para cambiar de capítulo y comprueba la selección antes de editar. Se han mejorado el guardado tras interrumpir la escritura en chino y la primera sílaba pinyin tras un salto de línea rápido. En los [relatos](/es/features/shortform) puedes probar una idea, añadir la respuesta a las instrucciones y revisar la propuesta más tarde (#1293, #1299).
+- **[Ciudad IA](/es/features/interactive/ai-town)**. Las fuentes recién seleccionadas se conservan al guardar los ajustes. Guarda el alcance por separado (#1311).
+- **[Copias](/es/guides/backup-restore) y [solución de problemas](/es/guides/troubleshooting)**. La página de exportación deja de leer al encontrar la instantánea automática válida más reciente. Si el proceso de la página termina, puedes confirmar el cierre de la ventana de escritorio. Al actualizar la lista de modelos se conserva el motivo del rechazo de la dirección (#1284, #1286, #1292).
+- **[Agente local](/es/guides/local-agent-mcp)**. Cancelar durante la preparación evita que la grabación o la lectura en voz alta se inicien más tarde (#1281). El [juego de rol](/es/features/interactive/ttrpg) comprueba las acciones disponibles con el mismo estado dentro de una lectura (#1274).
+
 ## <span id="_2026-12-29-·-imagenes-de-comic-y-seguimiento-de-avisos" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Imágenes de cómic y seguimiento de avisos {#_2026-12-29-·-漫画出图与反馈进展}
 
 - [De novela a cómic](/es/features/comic) propone un modelo de imágenes al usar la API oficial de OpenAI. Al cambiar de servicio se conservan tus cambios, aunque hayas vaciado el campo. Comprueba el modelo y prueba con una sola viñeta (#1265).

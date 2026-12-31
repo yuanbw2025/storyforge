@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="notes-de-developpement-en-attente-de-fusion-et-verification-des-branches" class="project-doc-anchor" aria-hidden="true"></span>Notes de développement en attente de fusion et vérification des branches {#待合并开发记录与分支核对}
 
+## <span id="_31-decembre-a-08-07-utc-·-redaction-sur-android-analyse-du-livre-et-luniang" class="project-doc-anchor" aria-hidden="true"></span>31 décembre à 08:07 UTC · Rédaction sur Android, analyse du livre et Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
+
+La branche principale à `ea326564` inclut le jeu de rôle #1274 et la rédaction Android #1293 et #1299. Les sept correctifs de la quatrième série Android sont inclus. Les doublons des séries précédentes comptent une seule fois. Voir le [journal](/fr/updates/changelog).
+
+- **Commits locaux non poussés**. L’analyse du livre `f38230ca` inclut `2fc04570` et deux commits qui distinguent les preuves manquantes sur un personnage d’une lecture inachevée et regroupent les relectures par passage et question. Luniang `320d158f` concerne la suite du texte depuis une conversation, les révisions ciblées et la transmission après vérification. Le moteur de monde et l’éditeur de roman partagent les indications par onglet dans `e19d18e7`.
+- **Sans commit, portée à vérifier**. Les modifications concernent le périmètre du dialogue, la vérification des sources et les consignes d’action, les décors et la navigation de la ville IA, ainsi que la rédaction et la délégation avec Luniang. La carte [#915](https://github.com/yuanbw2025/storyforge/pull/915) reste un brouillon avec des modifications locales.
+
 ## <span id="_29-decembre-a-08-43-utc-·-relecture-du-livre-copies-de-monde-et-jeu-delegue" class="project-doc-anchor" aria-hidden="true"></span>29 décembre à 08:43 UTC · Relecture du livre, copies de monde et jeu délégué {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
 
 Les changements suivants restaient à intégrer à la branche principale au commit `605ae4a1`.

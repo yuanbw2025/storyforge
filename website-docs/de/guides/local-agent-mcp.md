@@ -73,6 +73,10 @@ Beispiel
 
 > Erarbeite zwei Vorschläge für die Motivation der aktuellen Figur. Verwende das vorhandene Modell und die Materialien in StoryForge. Zeige mir zuerst die Vorschläge und warte, bis ich sie bearbeitet und bestätigt habe. Übernimm nichts direkt. Notiere zum Schluss die Vorgangs-ID und rufe die Felder des Figurenprofils erneut ab, deren Werte ich übernommen habe.
 
+## <span id="abbruch-von-aufnahme-oder-vorlesen-prufen" class="project-doc-anchor" aria-hidden="true"></span>Abbruch von Aufnahme oder Vorlesen prüfen {#怎样确认录音或朗读已经取消}
+
+Lassen Sie den Agenten die Vorgangs-ID aufbewahren. Brechen Sie damit die ursprüngliche Anfrage für eine Aufnahme im Figurenchat oder das Vorlesen des Romans ab. Das geht bereits beim Start des Geräts. Prüfen Sie, ob der Beleg für diese ID `cancelled` anzeigt. Haben sich Arbeitsbereich oder Berechtigung geändert, prüfen Sie die Wiedergabe oder Aufnahme im ursprünglichen Fenster, bevor Sie einen neuen Auftrag senden.
+
 ## <span id="offene-anfragen-nach-einem-sprachwechsel-prufen" class="project-doc-anchor" aria-hidden="true"></span>Offene Anfragen nach einem Sprachwechsel prüfen {#切换语言后-怎样核对待确认的请求}
 
 Hinweise zu Kopplung, Trennung und Kopieren der Konfiguration folgen der Sprache der Oberfläche. Eingegebene Kopplungsdaten und Manuskript bleiben unverändert. Prüfe im selben Dialog das Werk, die Aktion und den vorgeschlagenen Text. Lass den Agenten die Anfrage nicht noch einmal senden, nur um den Hinweis zu übersetzen.

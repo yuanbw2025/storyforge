@@ -73,6 +73,10 @@ Example
 
 > Prepare two motivation candidates for this character using StoryForge’s existing model and sources. Show them for my revision and approval; do not adopt automatically. Keep the operation ID and read back the fields I ultimately adopt.
 
+## <span id="confirm-that-recording-or-reading-aloud-was-cancelled" class="project-doc-anchor" aria-hidden="true"></span>Confirm that recording or reading aloud was cancelled {#怎样确认录音或朗读已经取消}
+
+Ask the agent to keep the operation ID. To stop a character chat recording or long-form narration, cancel the original request by ID, even while the device is starting up. Check the receipt for that ID for `cancelled`. If the workspace or authorization changed, check recording or playback in the original window before sending another task.
+
 ## <span id="check-a-pending-request-after-switching-languages" class="project-doc-anchor" aria-hidden="true"></span>Check a pending request after switching languages {#切换语言后-怎样核对待确认的请求}
 
 Pairing, disconnection and configuration copy messages follow the interface language. The pairing details you entered and your manuscript keep their original text. Return to the same dialog and identify the request by the work, action and proposed text. Do not have the agent resubmit just to translate the message.

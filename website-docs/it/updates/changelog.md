@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-delle-modifiche" class="project-doc-anchor" aria-hidden="true"></span>Registro delle modifiche {#更新日志}
 
+## <span id="_2026-12-31-·-pianificazione-del-romanzo-scrittura-su-android-e-recupero" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Pianificazione del romanzo, scrittura su Android e recupero {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
+
+- **Romanzi**. Il [completamento del personaggio](/it/features/longform/planning) usa il modello e i campi selezionati. [Scaletta delle scene e testo](/it/features/longform/writing) danno rilievo alle scelte, alle azioni e alle conseguenze. Usa una sola scena o indicane il numero. Verifica l’ultima azione rispetto alla scaletta del capitolo (#1300).
+- **Android**. Tocca il titolo per cambiare capitolo e controlla la selezione prima di modificarla. Migliorati il salvataggio dopo l’interruzione della composizione cinese e la prima sillaba pinyin dopo un rapido a capo. Nei [racconti](/it/features/shortform) puoi discutere un’idea, aggiungere la risposta alle istruzioni e rivedere la bozza in seguito (#1293, #1299).
+- **[Città IA](/it/features/interactive/ai-town)**. Le nuove fonti selezionate restano attive quando salvi le impostazioni. Salva l’ambito separatamente (#1311).
+- **[Backup](/it/guides/backup-restore) e [risoluzione dei problemi](/it/guides/troubleshooting)**. La pagina di esportazione interrompe la ricerca all’ultima istantanea automatica valida. Se il processo della pagina termina, puoi confermare la chiusura della finestra desktop. Aggiornando i modelli rimane visibile il motivo del rifiuto dell’indirizzo (#1284, #1286, #1292).
+- **[Agente locale](/it/guides/local-agent-mcp)**. L’annullamento durante la preparazione impedisce l’avvio tardivo di registrazione o lettura ad alta voce (#1281). Il [gioco di ruolo](/it/features/interactive/ttrpg) verifica le azioni disponibili sullo stesso stato durante una singola lettura (#1274).
+
 ## <span id="_2026-12-29-·-immagini-dei-fumetti-e-aggiornamenti-sulle-segnalazioni" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Immagini dei fumetti e aggiornamenti sulle segnalazioni {#_2026-12-29-·-漫画出图与反馈进展}
 
 - [Dal romanzo al fumetto](/it/features/comic) propone un modello di immagini per l’API ufficiale di OpenAI. Cambiando servizio si mantengono le modifiche, anche se hai svuotato il campo. Controlla il modello e prova una sola vignetta (#1265).

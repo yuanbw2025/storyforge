@@ -1,7 +1,7 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-12-25
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span><span id="epilogo-la-cittadina-ia" class="project-doc-anchor" aria-hidden="true"></span>Epilogo: la cittadina IA {#后日谈-ai-小镇}
@@ -18,6 +18,10 @@ Per prima cosa, formula l’«obiettivo di vita» come un cambiamento osservabil
 
 Modificare la direzione della produzione non aggiorna automaticamente le versioni pubblicate né i salvataggi. Anche i cambiamenti nella sfera privata della cittadina non diventano automaticamente fatti condivisi del mondo. Se devi modificare il mondo, torna al motore del mondo, apporta le modifiche separatamente e sigillalo di nuovo.
 
+
+## <span id="controllare-le-fonti-cambiate-durante-il-salvataggio-delle-impostazioni" class="project-doc-anchor" aria-hidden="true"></span>Controllare le fonti cambiate durante il salvataggio delle impostazioni {#保存小镇设置时又改了资料-怎样确认}
+
+Se salvi le impostazioni delle abitazioni e poi scegli un approdo, il luogo dovrebbe rimanere selezionato al termine del salvataggio. Torna al motore del mondo, verifica il punto di partenza e l’approdo e fai clic su «Salva l’ambito di uscita». Attendi «Ambito dei dati salvato» e riapri la stessa bozza. Se manca l’approdo, controlla la versione e il punto di partenza. Selezionare di nuovo la versione azzera l’ambito.
 
 ## <span id="salvare-le-fonti-della-citta-dopo-aver-scelto-la-versione-del-mondo" class="project-doc-anchor" aria-hidden="true"></span>Salvare le fonti della città dopo aver scelto la versione del mondo {#选好世界版本后-怎样保存小镇要用的资料}
 

@@ -1,7 +1,7 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-12-25
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span><span id="epilogo-el-pueblo-de-ia" class="project-doc-anchor" aria-hidden="true"></span>Epílogo: el pueblo de IA {#后日谈-ai-小镇}
@@ -18,6 +18,10 @@ Primero, formula el «objetivo vital» como un cambio observable. Por ejemplo, �
 
 Cambiar la dirección de producción no modifica automáticamente las versiones publicadas ni las partidas guardadas. Los cambios en el ámbito privado del pueblo tampoco se convierten automáticamente en hechos compartidos del mundo. Si necesitas modificar el mundo, vuelve al motor del mundo para hacerlo por separado y vuelve a sellarlo.
 
+
+## <span id="comprobar-las-fuentes-cambiadas-mientras-se-guardaban-los-ajustes" class="project-doc-anchor" aria-hidden="true"></span>Comprobar las fuentes cambiadas mientras se guardaban los ajustes {#保存小镇设置时又改了资料-怎样确认}
+
+Si guardas los ajustes de vivienda y luego seleccionas un embarcadero, el lugar debe seguir marcado al terminar el guardado. Vuelve al motor del mundo, comprueba el punto de partida y el embarcadero y pulsa «Guardar el alcance de la salida». Espera a ver «Alcance de los datos guardado» y abre de nuevo el mismo borrador. Si falta el lugar, revisa la versión y el punto de partida. Volver a seleccionar la versión restablece el alcance.
 
 ## <span id="guardar-las-fuentes-de-la-ciudad-tras-elegir-la-version-del-mundo" class="project-doc-anchor" aria-hidden="true"></span>Guardar las fuentes de la ciudad tras elegir la versión del mundo {#选好世界版本后-怎样保存小镇要用的资料}
 

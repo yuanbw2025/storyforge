@@ -1,6 +1,19 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-larga-esquema-esquema-detallado-y-texto-principal" class="project-doc-anchor" aria-hidden="true"></span>Narrativa larga: esquema, esquema detallado y texto principal {#长篇-大纲、细纲与正文}
 
+## <span id="del-esquema-del-capitulo-a-la-ultima-accion" class="project-doc-anchor" aria-hidden="true"></span>Del esquema del capítulo a la última acción {#从章纲写到最后一个动作}
+
+1. En el esquema del capítulo indica las dos opciones del personaje, su elección y quién asume las consecuencias. Por ejemplo, «Renuncia a huir y le ofrece a su hermano la única llave. El capítulo termina cuando él la acepta».
+2. Abre «Planificación de escenas» para el mismo capítulo. Si no fijas el número de escenas, puede bastar una conversación. Para dos escenas, separa la decisión de quedarse de la entrega de la llave. Comprueba que el esquema termine antes de que él abra la puerta.
+3. Genera un borrador en el editor del capítulo. Comprueba quién ofrece la llave, quién la toma y quién la tiene al final. Corrige los pasos omitidos antes de adoptar el texto. En el siguiente capítulo el hermano decidirá si abre la puerta.
+
+## <span id="cambiar-de-capitulo-editar-y-continuar-en-android" class="project-doc-anchor" aria-hidden="true"></span>Cambiar de capítulo, editar y continuar en Android {#android-上怎样换章、修改和续写}
+
+1. Abre el texto y toca el título del capítulo arriba. Elige un capítulo de la lista o, si hay cinco o más, usa «Buscar capítulos» y comprueba la obra y el capítulo. Toca «Herramientas y formato» para dar formato al texto o «IA» para abrir las herramientas de escritura.
+2. Selecciona el pasaje. En la vista previa comprueba ambos extremos antes de elegir la acción. Si hace falta, cancela y vuelve a seleccionar. Lee la propuesta antes de sustituir el texto.
+3. Con un teclado pinyin, confirma los caracteres antes de guardar. Revisa el primer carácter tras un salto de línea. Al volver a la aplicación, comprueba la última frase y el estado del guardado. Si se solicita, termina de escribir y vuelve a guardar.
+4. Abre la obra en el mismo dispositivo y comprueba el capítulo. Si aparece «Retomar», tócalo para volver a la posición guardada. Si el capítulo ya no está disponible, elige otro en la lista. Conserva una [copia de seguridad](/es/guides/backup-restore) aparte.
+
 ## <span id="que-hacer-con-un-borrador-mas-corto-de-lo-previsto" class="project-doc-anchor" aria-hidden="true"></span>Qué hacer con un borrador más corto de lo previsto {#正文篇幅不足时怎样处理}
 
 La generación y la continuación hacen una sola solicitud por defecto. Un texto completo y válido sigue siendo un candidato revisable aunque sea corto. Compara extensión real, objetivo e integridad narrativa y después edita, adopta o continúa. La continuación cuenta solo el texto añadido, sin volver a contar el capítulo existente. El aviso no cambia el objetivo ni añade texto automáticamente.

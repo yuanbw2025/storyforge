@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="saving-backups-and-restoration" class="project-doc-anchor" aria-hidden="true"></span>Saving, backups, and restoration {#保存、备份与恢复}
 
+## <span id="read-the-automatic-backup-time-before-exporting" class="project-doc-anchor" aria-hidden="true"></span>Read the automatic backup time before exporting {#导出前怎样读自动备份时间}
+
+Open data management for the current workspace and check the automatic backup status. It shows the latest valid automatic snapshot. A manual export in the afternoon can leave the morning timestamp unchanged. To take the afternoon edits with you, confirm the manuscript is saved, export a full backup and check the file time. If backup fails, keep the original and retry as prompted. Leave older snapshots intact.
+
 ## <span id="restore-through-mcp" class="project-doc-anchor" aria-hidden="true"></span>Restore through MCP {#通过mcp恢复备份}
 
 Authorize a new workspace import and have the Agent request the native full-JSON folder restore. Select the folder and exact files in StoryForge, review the preview, then restore independent copies. Preserve the returned recovery operation after interruption and reselect identical remaining files. Native workspace packages and bound folders use their own recovery entries; read back workspace identity and folder binding. Follow the [MCP steps](/en/guides/local-agent-mcp).

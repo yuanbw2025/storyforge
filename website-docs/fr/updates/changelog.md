@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="journal-des-modifications" class="project-doc-anchor" aria-hidden="true"></span>Journal des modifications {#更新日志}
 
+## <span id="_2026-12-31-·-preparation-du-roman-redaction-sur-android-et-recuperation" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Préparation du roman, rédaction sur Android et récupération {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
+
+- **Romans**. Le [complément de personnage](/fr/features/longform/planning) utilise le modèle et les champs choisis. Le [plan des scènes et le texte](/fr/features/longform/writing) mettent l’accent sur les choix, les actes et leurs conséquences. Gardez une seule scène ou précisez le nombre souhaité. Comparez le dernier geste au plan du chapitre (#1300).
+- **Android**. Touchez le titre pour changer de chapitre et vérifiez la sélection avant de la modifier. La sauvegarde après une interruption de la saisie chinoise et la première syllabe pinyin après un retour à la ligne rapide ont été améliorées. Dans les [nouvelles](/fr/features/shortform), essayez une idée, ajoutez une réponse aux consignes et relisez la proposition plus tard (#1293, #1299).
+- **[Ville IA](/fr/features/interactive/ai-town)**. Les nouvelles sources cochées sont conservées lors de l’enregistrement des réglages. Enregistrez le périmètre séparément (#1311).
+- **[Sauvegardes](/fr/guides/backup-restore) et [dépannage](/fr/guides/troubleshooting)**. La page d’export arrête la lecture dès le dernier instantané automatique valide. Si le processus de la page s’arrête, confirmez la fermeture de la fenêtre. L’actualisation des modèles conserve le motif du refus de l’adresse (#1284, #1286, #1292).
+- **[Agent local](/fr/guides/local-agent-mcp)**. L’annulation pendant la préparation empêche un démarrage tardif de l’enregistrement ou de la lecture à voix haute (#1281). Le [jeu de rôle](/fr/features/interactive/ttrpg) évalue les actions possibles sur le même état au cours d’une lecture (#1274).
+
 ## <span id="_2026-12-29-·-images-de-bd-et-suivi-des-retours" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Images de BD et suivi des retours {#_2026-12-29-·-漫画出图与反馈进展}
 
 - [Du roman à la BD](/fr/features/comic) propose un modèle d’image pour l’API officielle d’OpenAI. Changer de service conserve votre saisie, même si vous avez vidé le champ. Vérifiez le modèle et faites un essai sur une case (#1265).

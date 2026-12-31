@@ -1,6 +1,10 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="salvataggio-backup-e-ripristino" class="project-doc-anchor" aria-hidden="true"></span>Salvataggio, backup e ripristino {#保存、备份与恢复}
 
+## <span id="controllare-l-ora-del-backup-automatico-prima-di-esportare" class="project-doc-anchor" aria-hidden="true"></span>Controllare l’ora del backup automatico prima di esportare {#导出前怎样读自动备份时间}
+
+Apri la gestione dati dell’area di lavoro e controlla l’ora dell’ultima istantanea automatica valida. Un’esportazione manuale nel pomeriggio può lasciare invariata l’ora del mattino. Per trasferire le modifiche pomeridiane verifica il salvataggio del testo, esporta un backup completo e controlla l’ora del file. In caso di errore conserva l’originale e riprova come indicato. Mantieni le istantanee precedenti.
+
 ## <span id="ripristinare-un-backup-tramite-mcp" class="project-doc-anchor" aria-hidden="true"></span>Ripristinare un backup tramite MCP {#通过mcp恢复备份}
 
 Scegli «Autorizza l’importazione in una nuova area di lavoro» e chiedi all’agente di richiedere il ripristino dei backup JSON completi da una cartella. In StoryForge seleziona la cartella, spunta i file interessati e controlla l’anteprima prima di ripristinare una copia indipendente. In caso di interruzione, conserva l’identificativo restituito per l’operazione di ripristino e seleziona di nuovo i file rimanenti, con contenuto invariato. Per i pacchetti nativi dell’area di lavoro e le cartelle già associate, usa le rispettive funzioni di ripristino. Al termine, verifica l’identità dell’area di lavoro e l’associazione alla cartella. Consulta i [passaggi per MCP](/it/guides/local-agent-mcp).

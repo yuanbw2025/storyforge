@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2026-12-31-·-romanplanung-schreiben-auf-android-und-wiederherstellung" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Romanplanung, Schreiben auf Android und Wiederherstellung {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
+
+- **Romane**. Die [Figurenergänzung](/de/features/longform/planning) verwendet die gewählte Vorlage und die ausgewählten Felder. [Szenenplan und Text](/de/features/longform/writing) betonen Entscheidungen, Handlungen und Folgen. Nutzen Sie eine Szene oder geben Sie die Anzahl vor. Vergleichen Sie die letzte Handlung mit dem Kapitelplan (#1300).
+- **Android**. Tippen Sie zum Wechseln auf den Kapiteltitel und prüfen Sie den markierten Bereich vor der Bearbeitung. Verbessert wurden das Speichern nach unterbrochener chinesischer Eingabe und die erste Pinyin-Silbe nach schnellem Zeilenwechsel. In [Kurzgeschichten](/de/features/shortform) können Sie Ideen besprechen, Antworten zu den Vorgaben hinzufügen und Entwürfe später prüfen (#1293, #1299).
+- **[KI-Stadt](/de/features/interactive/ai-town)**. Beim Speichern der Einstellungen bleibt die neue Quellenauswahl erhalten. Speichern Sie den Umfang separat (#1311).
+- **[Sicherungen](/de/guides/backup-restore) und [Fehlerbehebung](/de/guides/troubleshooting)**. Die Exportseite beendet die Suche beim neuesten gültigen automatischen Sicherungsstand. Nach dem Ende des Seitenprozesses können Sie das Schließen des Desktopfensters bestätigen. Beim Aktualisieren der Modelle bleibt der Ablehnungsgrund für eine Adresse sichtbar (#1284, #1286, #1292).
+- **[Lokaler Agent](/de/guides/local-agent-mcp)**. Ein Abbruch während der Vorbereitung verhindert einen verspäteten Start von Aufnahme oder Vorlesen (#1281). Im [Rollenspiel](/de/features/interactive/ttrpg) werden die verfügbaren Aktionen pro Lesevorgang anhand desselben Zustands geprüft (#1274).
+
 ## <span id="_2026-12-29-·-comicbilder-und-ruckmeldungen" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Comicbilder und Rückmeldungen {#_2026-12-29-·-漫画出图与反馈进展}
 
 - [Vom Roman zum Comic](/de/features/comic) trägt für die offizielle OpenAI-API ein Bildmodell ein. Beim Dienstwechsel bleibt Ihre Eingabe erhalten, auch wenn Sie das Feld geleert haben. Prüfen Sie das Modell und testen Sie ein einzelnes Panel (#1265).

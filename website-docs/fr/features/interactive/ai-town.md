@@ -1,7 +1,7 @@
 ---
 productId: upper.ai-town
 status: preview
-lastVerified: 2026-12-25
+lastVerified: 2026-12-31
 ---
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="epilogue-ai-town" class="project-doc-anchor" aria-hidden="true"></span><span id="epilogue-la-petite-ville-ia" class="project-doc-anchor" aria-hidden="true"></span>Épilogue : la petite ville IA {#后日谈-ai-小镇}
@@ -18,6 +18,10 @@ Formulez d’abord l’« objectif de vie » comme un changement observable. Par
 
 Modifier l’orientation de la production ne change pas automatiquement les versions publiées ni les sauvegardes. Les changements dans le domaine privé de la petite ville ne deviennent pas non plus automatiquement des faits partagés du monde. Si vous devez modifier le monde, revenez au moteur de monde pour effectuer les modifications séparément, puis scellez de nouveau le monde.
 
+
+## <span id="verifier-les-sources-modifiees-pendant-l-enregistrement-des-reglages" class="project-doc-anchor" aria-hidden="true"></span>Vérifier les sources modifiées pendant l’enregistrement des réglages {#保存小镇设置时又改了资料-怎样确认}
+
+Vous enregistrez les logements puis cochez un embarcadère. Ce choix doit rester coché une fois les réglages enregistrés. Revenez au moteur de monde, vérifiez le point de départ et l’embarcadère puis cliquez sur « Enregistrer le périmètre de sortie ». Attendez « Périmètre des données enregistré » et rouvrez le même brouillon. Si le lieu manque, vérifiez la version et le point de départ. Resélectionner la version réinitialise le périmètre.
 
 ## <span id="enregistrer-les-ressources-de-la-ville-apres-avoir-choisi-la-version-du-monde" class="project-doc-anchor" aria-hidden="true"></span>Enregistrer les ressources de la ville après avoir choisi la version du monde {#选好世界版本后-怎样保存小镇要用的资料}
 

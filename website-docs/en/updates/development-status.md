@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="development-log-pending-merge-and-branch-verification" class="project-doc-anchor" aria-hidden="true"></span>Development log pending merge and branch verification {#待合并开发记录与分支核对}
 
+## <span id="_31-december-08-07-utc-·-android-writing-book-analysis-and-luniang" class="project-doc-anchor" aria-hidden="true"></span>31 December, 08:07 UTC · Android writing, book analysis and Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
+
+Main at `ea326564` includes tabletop #1274 and Android writing #1293 and #1299. All seven patches from Android round four are included. Overlaps with earlier rounds count once. See the [change log](/en/updates/changelog).
+
+- **Committed locally, not pushed**. Book analysis `f38230ca` includes `2fc04570` plus two commits distinguishing missing character evidence from unfinished reading and grouping follow-ups by passage and question. Luniang `320d158f` covers continuing a novel or story from a conversation, targeted revisions and handoff after review. The world engine and novel editor share tab hints in `e19d18e7`.
+- **Uncommitted, scope under review**. Edits touch conversation scope, source inspection and action instructions in character chat, scene art and navigation in AI Town, and manuscript editing and delegation in Luniang. Map [#915](https://github.com/yuanbw2025/storyforge/pull/915) remains a draft with additional local edits.
+
 ## <span id="_29-december-08-43-utc-·-book-review-world-copies-and-delegated-play" class="project-doc-anchor" aria-hidden="true"></span>29 December, 08:43 UTC · Book review, world copies and delegated play {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
 
 The following changes had not yet been merged into main at `605ae4a1`.

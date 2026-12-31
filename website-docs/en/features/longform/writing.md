@@ -1,6 +1,19 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-outlines-scene-beats-and-prose" class="project-doc-anchor" aria-hidden="true"></span><span id="long-fiction-outline-detailed-outline-and-main-text" class="project-doc-anchor" aria-hidden="true"></span>Long fiction: Outline, detailed outline, and main text {#长篇-大纲、细纲与正文}
 
+## <span id="from-chapter-outline-to-final-action" class="project-doc-anchor" aria-hidden="true"></span>From chapter outline to final action {#从章纲写到最后一个动作}
+
+1. In the chapter outline, give the character two options, record the choice and who bears the consequences. For example, “She gives up her chance to escape and hands her brother the only key. End when he takes it.”
+2. Open “Scene planning” for the same chapter. With the scene count unset, one conversation can fill the chapter. For two scenes, separate the decision to stay from the handover. Check that the outline stops before he opens the door.
+3. Generate a draft in the chapter editor. Check who offered the key, who took it and who now has it. Fix missing actions before adoption. Let the brother decide whether to open the door in the next chapter.
+
+## <span id="switch-chapters-edit-and-resume-on-android" class="project-doc-anchor" aria-hidden="true"></span>Switch chapters, edit and resume on Android {#android-上怎样换章、修改和续写}
+
+1. Open the manuscript and tap the chapter title at the top. Select a chapter from the list or, with at least five chapters, use “Find chapters” and check the work and chapter names. Tap “Tools and formatting” to format text or “AI” for writing tools.
+2. Select the passage first. When the range preview opens, check both ends before choosing the action. Cancel and reselect if needed. Review the proposal before replacing text.
+3. With a Pinyin keyboard, confirm the characters before saving. Check the first character after a line break. On returning to the app, check the last sentence and save status. If prompted, finish composing and save again.
+4. Reopen the work on the same device and check the chapter. Tap “Resume” if shown to return to the recorded position. If the chapter is unavailable, choose one from the list. Keep a separate [backup](/en/guides/backup-restore).
+
 ## <span id="handling-a-draft-below-the-requested-length" class="project-doc-anchor" aria-hidden="true"></span>Handling a draft below the requested length {#正文篇幅不足时怎样处理}
 
 Generation and continuation now make one request by default. Complete, valid prose remains a reviewable candidate even when short. Compare its actual length, target and narrative completeness, then edit, adopt or continue. Continuation counts only the appended text, not the existing chapter again. A length warning does not change your work target or automatically add prose.

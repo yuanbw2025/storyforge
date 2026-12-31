@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="entwicklungsprotokoll-zur-ausstehenden-zusammenfuhrung-und-branch-abgleich" class="project-doc-anchor" aria-hidden="true"></span>Entwicklungsprotokoll zur ausstehenden Zusammenführung und Branch-Abgleich {#待合并开发记录与分支核对}
 
+## <span id="_31-dezember-08-07-utc-·-android-buchanalyse-und-luniang" class="project-doc-anchor" aria-hidden="true"></span>31. Dezember, 08:07 UTC · Android, Buchanalyse und Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
+
+Der Hauptzweig bei `ea326564` enthält Rollenspiel #1274 sowie Android #1293 und #1299. Alle sieben Patches der vierten Android-Runde sind enthalten. Überschneidungen mit früheren Runden zählen nur einmal. Siehe [Änderungsprotokoll](/de/updates/changelog).
+
+- **Lokale Commits, noch nicht hochgeladen**. Die Buchanalyse `f38230ca` enthält `2fc04570` und zwei weitere Commits. Sie unterscheiden fehlende Figurenbelege von ungelesenem Text und bündeln Nachprüfungen nach Passage und Frage. Luniang `320d158f` betrifft das Weiterschreiben aus dem Gespräch, gezielte Überarbeitungen und die Übergabe nach Prüfung. Die Welt-Engine und der Romaneditor teilen in `e19d18e7` Hinweise je Registerkarte.
+- **Ohne Commit, Umfang noch zu prüfen**. Geändert wurden Gesprächsumfang, Quellenprüfung und Aktionsanweisungen im Figurenchat, Szenengrafik und Navigation in der KI-Stadt sowie Textbearbeitung und Aufträge in Luniang. Die Karte [#915](https://github.com/yuanbw2025/storyforge/pull/915) bleibt ein Entwurf mit weiteren lokalen Änderungen.
+
 ## <span id="_29-dezember-08-43-utc-·-buchprufung-weltkopien-und-delegiertes-spielen" class="project-doc-anchor" aria-hidden="true"></span>29. Dezember, 08:43 UTC · Buchprüfung, Weltkopien und delegiertes Spielen {#_12月29日-08-43-utc-·-整书审阅、世界副本与跑团托管}
 
 Die folgenden Änderungen waren beim Stand `605ae4a1` noch nicht in den Hauptzweig integriert.

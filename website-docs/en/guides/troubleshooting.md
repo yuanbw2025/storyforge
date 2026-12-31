@@ -1,6 +1,11 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="troubleshooting" class="project-doc-anchor" aria-hidden="true"></span>Troubleshooting {#故障排查}
 
+## <span id="rejected-model-addresses-and-a-desktop-window-that-will-not-close" class="project-doc-anchor" aria-hidden="true"></span>Rejected model addresses and a desktop window that will not close {#刷新模型列表时地址被拒-或桌面窗口崩溃后关不掉}
+
+- **Address rejected on refresh**. Check the protocol and host in [model settings](/en/getting-started/model-config). Use HTTPS on Android. Keep usernames and passwords out of URLs and put the key in its own field. Fix the address before refreshing. A local rejection happens before the provider receives the request.
+- **Desktop window crashed**. Save first if possible. If the page process has exited, close the window and confirm exit. Reopen and check the last passage. Closing cannot confirm unsaved edits. Install updates separately.
+
 ## <span id="desktop-folder-selection-does-not-create-a-binding" class="project-doc-anchor" aria-hidden="true"></span><span id="the-folder-isn-t-linked-after-selection-in-the-desktop-app" class="project-doc-anchor" aria-hidden="true"></span>The folder isn’t linked after selection in the desktop app {#桌面版选择文件夹后没有绑定}
 
 First, note the version, operating system, selected location, and error message, and keep the original binding and a full backup. Do not clear the app’s data or automatically move works. With the folder permissions fix on the main branch [#462](https://github.com/yuanbw2025/storyforge/pull/462), valid folder requests from the current trusted desktop window show “Project folder permissions.” Check the folder and select “Allow,” or cancel if you do not want to grant access. For protected locations, you can only use “Choose again” to select a regular project subfolder or cancel; system protections are not bypassed. After granting access, you still need to verify the first write in Data Management.

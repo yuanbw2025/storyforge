@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="longform-settings-characters-and-story-design" class="project-doc-anchor" aria-hidden="true"></span><span id="narrativa-larga-ambientacion-personajes-y-diseno-de-la-historia" class="project-doc-anchor" aria-hidden="true"></span>Narrativa larga: ambientación, personajes y diseño de la historia {#长篇-设定、人物与故事设计}
 
+## <span id="completar-un-solo-aspecto-del-personaje" class="project-doc-anchor" aria-hidden="true"></span>Completar un solo aspecto del personaje {#只补人物的一个维度}
+
+1. Abre un personaje en la sección de personajes y relaciones. Lee sus antecedentes guardados. Si perdió una carta y solo quieres añadir su objetivo inmediato, selecciona únicamente el campo del objetivo.
+2. Para cambiar el estilo, comprueba en la biblioteca de instrucciones la plantilla activa para completar personajes antes de empezar. En el modo de nodos comprueba la plantilla del nodo. Los cambios posteriores no afectan a la tarea en curso.
+3. Compara la propuesta con la ficha. «Recuperar la carta» es un objetivo. «Recuperó la carta» cambia los hechos. Corrige, adopta y comprueba ambos campos. Si los datos cambiaron mientras esperabas, vuelve a leerlos antes de decidir si generas otra propuesta.
+
 ## <span id="esquemas-detallados-continuar-tras-un-fallo-de-confirmacion" class="project-doc-anchor" aria-hidden="true"></span>Esquemas detallados: continuar tras un fallo de confirmación {#精细生成章纲-确认失败后继续}
 
 Selecciona el volumen en Esquema y capítulos, abre Generar todos los capítulos del volumen → Generación detallada, revisa la configuración y confirma. Si cambian el resumen, la obra, el idioma o la revisión de fuentes durante la lectura, el inicio se detiene y conserva el panel y el diagnóstico. Guarda y relee el material actual, comprueba volumen y ajustes y confirma expresamente. La confirmación antigua no se reenvía automáticamente. Cancelar, cambiar de volumen o salir de la página impide iniciar la tarea con resultados tardíos.
