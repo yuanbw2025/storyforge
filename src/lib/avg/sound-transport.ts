@@ -30,7 +30,11 @@ export function avgSoundFromBase64V1(value: unknown): ArrayBuffer {
   if (typeof value !== 'string' || value.length > 12 * 1024 * 1024 || value.length % 4 || /[^A-Za-z0-9+/=]/.test(value)) throw new SfProjectCopyError("/source_0270f2976349bfee53a9cabb", '[avg-sound] 原始音频编码无效或越界')
   const decoded = atob(value)
   if (btoa(decoded) !== value) throw new SfProjectCopyError("/source_0c6c7a311633a19277fa8177", '[avg-sound] 原始音频编码不是准确规范字节')
-  return Uint8Array.from(decoded, c => c.charCodeAt(0)).buffer
+  // atob yields one code unit per byte. Avoid an iterable and callback per
+  // byte when checking the original audio again during assembly and restore.
+  const bytes = new Uint8Array(decoded.length)
+  for (let i = 0; i < decoded.length; i++) bytes[i] = decoded.charCodeAt(i)
+  return bytes.buffer
 }
 function interrupted<T>(pending: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {

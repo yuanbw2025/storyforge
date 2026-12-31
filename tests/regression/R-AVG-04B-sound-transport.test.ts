@@ -92,3 +92,22 @@ describe('AVG original local sound transport with controlled protocol responses'
     expect(observed).toEqual([s.capability]); expect(s.fetcher).toHaveBeenCalledOnce(); expect(s.call.onResponse).not.toHaveBeenCalled()
   })
 })
+
+it('preserves every audio byte across a multi-megabyte decode and returns independent buffers', () => {
+  const source = Buffer.alloc(48_000 * 12 * 2 * 2 + 44)
+  for (let i = 0; i < source.length; i++) source[i] = i % 256
+  const encoded = source.toString('base64')
+  const first = new Uint8Array(avgSoundFromBase64V1(encoded))
+  expect(source.equals(first)).toBe(true)
+  first[0] = 42
+  expect(Buffer.from(avgSoundFromBase64V1(encoded)).equals(source)).toBe(true)
+})
+
+it('keeps exact base64 validation before audio bytes are returned', () => {
+  for (const value of ['AA==', '/w==', '//8=', 'AAEC']) {
+    expect(Buffer.from(avgSoundFromBase64V1(value)).toString('base64')).toBe(value)
+  }
+  for (const value of ['/x==', '//9=', 'a===', 'AA =', 'AA', 'AA__', null, 'A'.repeat(12 * 1024 * 1024 + 4)]) {
+    expect(() => avgSoundFromBase64V1(value)).toThrow()
+  }
+})
