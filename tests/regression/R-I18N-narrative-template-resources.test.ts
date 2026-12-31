@@ -104,7 +104,15 @@ it.each(SUPPORTED_LOCALES)('%s renders all eleven pace/density choices and expli
     const explicit = renderPrompt(native, Object.fromEntries(original.variables.map(key => [key, 'AUTHOR_VALUE'])), { locale, parameterValues: fullParameters }).messages.map(row => row.content).join('\n')
     if (original.moduleKey === 'outline.volume') expect(explicit).toContain('4')
     if (original.moduleKey === 'outline.chapter') expect(explicit).toContain('17')
-    if (original.moduleKey === 'detail.scene') expect(explicit).toContain('7')
+    if (original.moduleKey === 'detail.scene') {
+      expect(explicit).toContain('7')
+      const material = Object.fromEntries(original.variables.map(key => [key, 'AUTHOR_VALUE']))
+      expect(renderPrompt(native, material, { locale }).messages)
+        .toEqual(renderPrompt(native, material, { locale, parameterValues: { sceneCount: '' } }).messages)
+      const single = renderPrompt(native, material, { locale, parameterValues: { sceneCount: 1 } })
+      expect(single.messages.at(-1)?.content).toContain('1')
+      expect(native.parameters?.find(p => p.key === 'sceneCount')?.max).toBeUndefined()
+    }
     if (original.moduleKey === 'foreshadow.generate') expect(explicit).toContain('8')
   }
   expect(options).toBe(11); expect(await db.promptTemplates.toArray()).toEqual(originals)

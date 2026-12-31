@@ -2220,7 +2220,7 @@
       }
     },
     "SF-TOOLS-detail.scene": {
-      "sourceHash": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b",
+      "sourceHash": "309231550ede817429851d8e507667cc0b6ea7829791caaf6a154f55e95daee2",
       "template": {
         "scope": "system",
         "assetId": "SF-TOOLS-detail.scene",
@@ -2228,7 +2228,7 @@
         "promptType": "generate",
         "name": "Integriert · Szenengliederung",
         "description": "Eine Kapitelgliederung in Szenen mit Figuren, Ort, Konflikt und Tempo aufteilen.",
-        "systemPrompt": "Gliedere nach Lagewechseln. Wer erwartet was? Zeige Taktik, Reaktion, Anpassung und verbleibende Optionen. Ort und Perspektive begrenzen Wahrnehmung. Entfalte Schlüsselstellen, kürze Wiederholungen. Alltag darf ruhig sein.\nLeite aus der entscheidenden Handlung ihre Voraussetzungen ab. Zeige in der Zusammenfassung, wer zuerst handelt und wem dies erlaubt, anzunehmen, abzulehnen oder umzukehren. Wer entscheidet, trägt die Folgen. Beachte bekannte Tatsachen. Ergänze nur nötige Handgriffe, keine neuen Weltregeln.\nZeige Erwartung, überraschende Geste und was jemand nun wagt oder verweigert. Nutze ein Detail der Geschichte. Freude verträgt Zögern. Vermeide Gefühlsbegriffe als Ersatz.\nNur JSON in dieser Form.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Szenentitel\",\n      \"summary\": \"Szenenzusammenfassung in einem Satz\",\n      \"location\": \"Ort des Geschehens\",\n      \"conflict\": \"Zentraler Konflikt\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace darf nur slow / medium / fast / climax sein; estimatedWords muss ganzzahlig sein.",
+        "systemPrompt": "Gliedere nach Lagewechseln. Wer erwartet was? Zeige Taktik, Reaktion, Anpassung und verbleibende Optionen. Ort und Perspektive begrenzen Wahrnehmung. Entfalte Schlüsselstellen, kürze Wiederholungen. Alltag darf ruhig sein.\nLeite aus der entscheidenden Handlung ihre Voraussetzungen ab. Zeige in der Zusammenfassung, wer zuerst handelt und wem dies erlaubt, anzunehmen, abzulehnen oder umzukehren. Wer entscheidet, trägt die Folgen. Beachte bekannte Tatsachen. Ergänze nur nötige Handgriffe, keine neuen Weltregeln.\nZeige Erwartung, überraschende Geste und was jemand nun wagt oder verweigert. Nutze ein Detail der Geschichte. Freude verträgt Zögern. Vermeide Gefühlsbegriffe als Ersatz.\nBestimme die letzte gewünschte Handlung und beende die letzte Szene genau dort. Absicht, Versuch und Erfolg sind verschieden. Nimm das Ergebnis nicht vorweg. Trenne nur bei einem echten Wechsel von Ziel, Ort, Perspektive oder Lage. Ein Gespräch darf zusammenbleiben. Zeige in summary, wer vor und nach einer Entscheidung was übergibt, annimmt oder zurückgibt. Eine Szene kann genügen. Teile bei fester Anzahl nur das Geschehen dieses Kapitels auf. Beispielzahlen dienen der Anschauung. Passe die Summe der estimatedWords an die gewünschte Kapitellänge an.\nNur JSON in dieser Form.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Szenentitel\",\n      \"summary\": \"Ursprüngliche Absicht. Was die Handlung ermöglicht. Wer wem was tut und wie der andere reagiert. Was am Ende geschehen und was offen ist.\",\n      \"location\": \"Ort des Geschehens\",\n      \"conflict\": \"Zentraler Konflikt\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace darf nur slow / medium / fast / climax sein; estimatedWords muss ganzzahlig sein.",
         "userPromptTemplate": "Kapiteltitel: {{chapterTitle}}\nKapitelgliederung: {{chapterSummary}}{{#if worldContext}}\n\nZusammenfassung der Welt:\n{{worldContext}}{{/if}}{{#if characters}}\n\nBeteiligte Figuren:\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\nEnde des vorherigen Kapitels (für die Kontinuität):\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\nZusätzliche Anforderungen des Autors: {{userHint}}{{/if}}\n{{#if usesSceneCount}}Szenen {{sceneCount}}{{/if}}{{#if notUsesSceneCount}}Plane Szenen nach Bedarf.{{/if}}",
         "variables": [
           "chapterTitle",
@@ -2242,11 +2242,8 @@
           {
             "key": "sceneCount",
             "label": "Szenenzahl",
-            "type": "slider",
-            "min": 2,
-            "max": 10,
-            "step": 1,
-            "default": 4,
+            "type": "text",
+            "default": "",
             "description": "Anzahl der Szenen pro Kapitel",
             "optional": true
           }
@@ -4425,7 +4422,7 @@
       }
     },
     "SF-GENRE-EXTENDED-xitong-chapter.content": {
-      "sourceHash": "c05c5452963ce08865ef8eef433e8920d84c615f2d5b2f02cae3cbd7397d999a",
+      "sourceHash": "a20a1e0e5b8175b066340ada76878f0dc9af7ae91dbd4b190bac47c6a86ddf0a",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-xitong-chapter.content",
@@ -4436,7 +4433,7 @@
         "genres": [
           "xitong"
         ],
-        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nHalte dich an die vorgegebene Form, die Auslöser und den Informationsumfang. Bis zur Auslösung urteilen die Figuren nach eigenen Beobachtungen. Keine Inaktivitätsmeldung, Anzeige, Aufgabe, Uhr oder Belohnung erfinden. Zeige nach der Auslösung die entscheidende Handlung, die genaue Rückmeldung und die neue Möglichkeit. Alles Weitere müssen die Figuren erfragen oder erproben.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nNur Erzähltext{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
+        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nHalte dich an die vorgegebene Form, die Auslöser und den Informationsumfang. Bis zur Auslösung urteilen die Figuren nach eigenen Beobachtungen. Keine Inaktivitätsmeldung, Anzeige, Aufgabe, Uhr oder Belohnung erfinden. Zeige nach der Auslösung die entscheidende Handlung, die genaue Rückmeldung und die neue Möglichkeit. Alles Weitere müssen die Figuren erfragen oder erproben.\nIst eine Fähigkeit an einen Gegenstand gebunden, zeige zuerst alle Auslöser in der Szene. Bis dahin bleibt er unverändert, stumm und ohne neue Anzeige.\nNutze Konventionen nur passend zu Absicht und Szene. Führe offene Handlungen fort und zeige Folgen für die nächste Wahl.\nNur Erzähltext{{#if usesChapterLength}}, ca. {{chapterLength}} Zeichen{{/if}}.\nZeige bei Aktion Abstand, Mittel und Folge jedes Zuges. Im Dialog verraten Absichten und Ausweichen die Sorgen. Im Krimi helfen sichtbare Spuren und fehlbare Schlüsse. Variiere Routinen für Nähe. Lass für Komik ernst gemeinte Logiken aufeinanderprallen und ende dort. Wähle je nach Szene.",
         "userPromptTemplate": "Arbeite den Plan als Erzählung aus. Aus einer begrenzten Fähigkeit folgt kein Verbot im Alltag.\n\nKapiteltitel: {{chapterTitle}}\nKapitel-Outline: {{chapterSummary}}\n\nWelt-/System-Einstellungen: {{worldContext}}\nBetroffene Charaktere: {{characters}}\nEnde des vorherigen Kapitels: {{previousChapterEnding}}{{#if userHint}}\nZusätzliche Anforderungen des Benutzers: {{userHint}}{{/if}}\n\nGestalte die festgelegten Ereignisse der Reihe nach aus. Schreibe, wer wem was tut, und entwickle daraus Ursachen und Reaktionen. Für „Der Lehrling gab den Schlüssel zurück“ etwa „Er streifte den Schlüssel vom Hals und gab ihn dem Meister zurück. Zweimal griff er an die leere Stelle am Hals.“ Eine Rückzahlung des Lehrgelds würde das Ereignis ändern. Übernimm nur die Technik. Beachte die jüngsten Vorgaben, prüfe Zeiten, Richtungen und Gegenstände. Ende am gewünschten Punkt. Fehler und Wiederholungen still korrigieren. Nur Erzähltext ohne Kapitelnummer, Titel oder Anmerkungen.",
         "variables": [
           "chapterTitle",

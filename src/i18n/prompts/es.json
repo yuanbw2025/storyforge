@@ -2220,7 +2220,7 @@
       }
     },
     "SF-TOOLS-detail.scene": {
-      "sourceHash": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b",
+      "sourceHash": "309231550ede817429851d8e507667cc0b6ea7829791caaf6a154f55e95daee2",
       "template": {
         "scope": "system",
         "assetId": "SF-TOOLS-detail.scene",
@@ -2228,7 +2228,7 @@
         "promptType": "generate",
         "name": "Integrado · Esquema de escenas",
         "description": "Desarrollar el esquema de un capítulo en escenas con personajes, lugar, conflicto y ritmo.",
-        "systemPrompt": "Divide por cambios de situación. ¿Quién espera qué? Muestra táctica, respuesta, ajuste y opciones al salir. Lugar y perspectiva limitan la percepción. Desarrolla intercambios clave, omite repeticiones. Lo cotidiano puede ser tranquilo.\nParte de la acción decisiva y deduce sus condiciones. En el resumen indica quién actúa primero y a quién permite aceptar, rechazar o cambiar de idea. Quien decide asume las consecuencias. Respeta los hechos y llena los huecos con gestos mínimos, sin inventar reglas.\nMuestra una expectativa, el gesto que la rompe y lo que ahora se atreve a hacer o rechaza. Usa un detalle del relato. Alegría y duda pueden convivir. Evita etiquetas emocionales.\nSolo JSON con esta estructura.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Título de la escena\",\n      \"summary\": \"Resumen de la escena en una frase\",\n      \"location\": \"Lugar de la acción\",\n      \"conflict\": \"Conflicto central\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace solo puede ser slow / medium / fast / climax; estimatedWords debe ser un entero.",
+        "systemPrompt": "Divide por cambios de situación. ¿Quién espera qué? Muestra táctica, respuesta, ajuste y opciones al salir. Lugar y perspectiva limitan la percepción. Desarrolla intercambios clave, omite repeticiones. Lo cotidiano puede ser tranquilo.\nParte de la acción decisiva y deduce sus condiciones. En el resumen indica quién actúa primero y a quién permite aceptar, rechazar o cambiar de idea. Quien decide asume las consecuencias. Respeta los hechos y llena los huecos con gestos mínimos, sin inventar reglas.\nMuestra una expectativa, el gesto que la rompe y lo que ahora se atreve a hacer o rechaza. Usa un detalle del relato. Alegría y duda pueden convivir. Evita etiquetas emocionales.\nIdentifica la última acción solicitada y termina ahí la última escena. Querer, intentar y conseguir son cosas distintas. No adelantes el desenlace. Separa solo si cambia el objetivo, el lugar, el punto de vista o la situación. Una conversación puede mantenerse entera. En summary indica quién entrega, recibe o devuelve qué antes y después de decidir. Puede bastar una escena. Si hay un número indicado, divide solo los hechos del capítulo. Las cifras del ejemplo son ilustrativas. Ajusta la suma de estimatedWords a la extensión solicitada.\nSolo JSON con esta estructura.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Título de la escena\",\n      \"summary\": \"Intención inicial. Qué hace posible la acción. Quién hace qué a quién y cómo reacciona el otro. Qué ha ocurrido y qué queda pendiente al final.\",\n      \"location\": \"Lugar de la acción\",\n      \"conflict\": \"Conflicto central\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace solo puede ser slow / medium / fast / climax; estimatedWords debe ser un entero.",
         "userPromptTemplate": "Título del capítulo: {{chapterTitle}}\nEsquema del capítulo: {{chapterSummary}}{{#if worldContext}}\n\nResumen del mundo:\n{{worldContext}}{{/if}}{{#if characters}}\n\nPersonajes implicados:\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\nFinal del capítulo anterior (para la continuidad):\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\nRequisitos adicionales del autor: {{userHint}}{{/if}}\n{{#if usesSceneCount}}Escenas {{sceneCount}}{{/if}}{{#if notUsesSceneCount}}Usa las escenas necesarias.{{/if}}",
         "variables": [
           "chapterTitle",
@@ -2242,11 +2242,8 @@
           {
             "key": "sceneCount",
             "label": "Número de escenas",
-            "type": "slider",
-            "min": 2,
-            "max": 10,
-            "step": 1,
-            "default": 4,
+            "type": "text",
+            "default": "",
             "description": "Cantidad de escenas en que se divide cada capítulo",
             "optional": true
           }
@@ -4425,7 +4422,7 @@
       }
     },
     "SF-GENRE-EXTENDED-xitong-chapter.content": {
-      "sourceHash": "c05c5452963ce08865ef8eef433e8920d84c615f2d5b2f02cae3cbd7397d999a",
+      "sourceHash": "a20a1e0e5b8175b066340ada76878f0dc9af7ae91dbd4b190bac47c6a86ddf0a",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-xitong-chapter.content",
@@ -4436,7 +4433,7 @@
         "genres": [
           "xitong"
         ],
-        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nRespeta el medio, las condiciones y la información previstos. Hasta que se active el sistema, los personajes se guían por lo que ven y oyen. Sin avisos de inactividad, paneles, misiones, cuentas atrás ni premios inventados. Después muestra la acción decisiva, la respuesta exacta y la opción que abre. Lo demás tendrán que averiguarlo preguntando o probando.\nAdapta convenciones a la intención y la escena. Retoma la acción pendiente y cambia las opciones siguientes.\nSolo prosa{{#if usesChapterLength}}, unos {{chapterLength}} caracteres{{/if}}.\nEn acción sigue distancia, objetos y efecto de cada paso. En diálogo, intenciones y evasivas revelan temores. En misterio muestra indicios y deducciones falibles. Varía rutinas para mostrar cercanía. En comedia enfrenta dos lógicas sinceras y detente. Elige según la escena.",
+        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nRespeta el medio, las condiciones y la información previstos. Hasta que se active el sistema, los personajes se guían por lo que ven y oyen. Sin avisos de inactividad, paneles, misiones, cuentas atrás ni premios inventados. Después muestra la acción decisiva, la respuesta exacta y la opción que abre. Lo demás tendrán que averiguarlo preguntando o probando.\nSi un poder depende de un objeto, muestra primero todas las condiciones en la escena. Hasta entonces queda sin cambios, en silencio y sin información nueva.\nAdapta convenciones a la intención y la escena. Retoma la acción pendiente y cambia las opciones siguientes.\nSolo prosa{{#if usesChapterLength}}, unos {{chapterLength}} caracteres{{/if}}.\nEn acción sigue distancia, objetos y efecto de cada paso. En diálogo, intenciones y evasivas revelan temores. En misterio muestra indicios y deducciones falibles. Varía rutinas para mostrar cercanía. En comedia enfrenta dos lógicas sinceras y detente. Elige según la escena.",
         "userPromptTemplate": "Desarrolla el esquema en prosa. El límite de un poder no impone prohibiciones en la vida cotidiana.\n\nTítulo del capítulo: {{chapterTitle}}\nEsqueleto del capítulo: {{chapterSummary}}\n\nConfiguración del mundo/sistema: {{worldContext}}\nPersonajes involucrados: {{characters}}\nFinal del capítulo anterior: {{previousChapterEnding}}{{#if userHint}}\nRequisitos adicionales del usuario: {{userHint}}{{/if}}\n\nDesarrolla en orden los hechos fijados. Escribe quién hace qué a quién y amplía causas y reacciones. Para «el aprendiz devolvió la llave», por ejemplo, «Se quitó la llave del cuello y se la devolvió al maestro. Dos veces se tocó el hueco de la garganta». Un reembolso de la matrícula cambiaría el hecho. Usa solo la técnica. Sigue las últimas indicaciones, verifica horarios, direcciones y objetos. Acaba en la acción indicada. Corrige en silencio erratas y repeticiones. Solo prosa, sin número, título ni comentarios.",
         "variables": [
           "chapterTitle",

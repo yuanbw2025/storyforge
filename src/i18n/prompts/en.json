@@ -2220,7 +2220,7 @@
       }
     },
     "SF-TOOLS-detail.scene": {
-      "sourceHash": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b",
+      "sourceHash": "309231550ede817429851d8e507667cc0b6ea7829791caaf6a154f55e95daee2",
       "template": {
         "scope": "system",
         "assetId": "SF-TOOLS-detail.scene",
@@ -2228,7 +2228,7 @@
         "promptType": "generate",
         "name": "Built-in · Scene outline generation",
         "description": "Expand one chapter outline into scenes with characters, location, conflict and pace.",
-        "systemPrompt": "Divide scenes by changes of situation. Who wants what on entry? Show tactic, feedback, adjustment and options on exit. Place and viewpoint limit perception. Slow down for key exchanges, elide repetition. Everyday scenes can be peaceful.\nWork backwards from a decisive act to its preconditions. In the summary show who acts first, enabling whom to accept, refuse or reconsider. Let the decision maker bear the consequences. Preserve established facts. Bridge gaps with minimal actions, never new world rules.\nShow an expectation, a small gesture that upsets it and what someone now dares or refuses to do. Choose a telling detail from this story. Joy can coexist with hesitation. Avoid emotion labels.\nReturn only JSON in this shape.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Scene title\",\n      \"summary\": \"One-sentence scene summary\",\n      \"location\": \"Location of the action\",\n      \"conflict\": \"Central conflict\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace must be one of slow / medium / fast / climax; estimatedWords must be an integer.",
+        "systemPrompt": "Divide scenes by changes of situation. Who wants what on entry? Show tactic, feedback, adjustment and options on exit. Place and viewpoint limit perception. Slow down for key exchanges, elide repetition. Everyday scenes can be peaceful.\nWork backwards from a decisive act to its preconditions. In the summary show who acts first, enabling whom to accept, refuse or reconsider. Let the decision maker bear the consequences. Preserve established facts. Bridge gaps with minimal actions, never new world rules.\nShow an expectation, a small gesture that upsets it and what someone now dares or refuses to do. Choose a telling detail from this story. Joy can coexist with hesitation. Avoid emotion labels.\nIdentify the exact final act the author requests and end the last scene there. Intending, attempting and succeeding are different. Never stage the next outcome. Split only for a real change in objective, place, viewpoint or situation. Keep a conversation whole when appropriate. In summary show the actions around each choice, including who offers, accepts or returns what. One scene can suffice. If a count is requested, divide only the events of this chapter. Example word counts are illustrative. The estimatedWords total should match the requested chapter length.\nReturn only JSON in this shape.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Scene title\",\n      \"summary\": \"Initial intent. What makes the act possible. Who does what to whom and how the other reacts. What has and has not happened at the exit.\",\n      \"location\": \"Location of the action\",\n      \"conflict\": \"Central conflict\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace must be one of slow / medium / fast / climax; estimatedWords must be an integer.",
         "userPromptTemplate": "Chapter title: {{chapterTitle}}\nChapter outline: {{chapterSummary}}{{#if worldContext}}\n\nWorld summary:\n{{worldContext}}{{/if}}{{#if characters}}\n\nCharacters involved:\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\nPrevious chapter ending (for continuity):\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\nAdditional author requirements: {{userHint}}{{/if}}\n{{#if usesSceneCount}}Scenes {{sceneCount}}{{/if}}{{#if notUsesSceneCount}}Use as many scenes as needed.{{/if}}",
         "variables": [
           "chapterTitle",
@@ -2242,11 +2242,8 @@
           {
             "key": "sceneCount",
             "label": "Scene count",
-            "type": "slider",
-            "min": 2,
-            "max": 10,
-            "step": 1,
-            "default": 4,
+            "type": "text",
+            "default": "",
             "description": "Number of scenes into which each chapter is divided",
             "optional": true
           }
@@ -4425,7 +4422,7 @@
       }
     },
     "SF-GENRE-EXTENDED-xitong-chapter.content": {
-      "sourceHash": "c05c5452963ce08865ef8eef433e8920d84c615f2d5b2f02cae3cbd7397d999a",
+      "sourceHash": "a20a1e0e5b8175b066340ada76878f0dc9af7ae91dbd4b190bac47c6a86ddf0a",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-xitong-chapter.content",
@@ -4436,7 +4433,7 @@
         "genres": [
           "xitong"
         ],
-        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nUse only the specified medium, triggers and information. Until the trigger occurs, let people act on what they see and hear. Show no inactive notice, panel, quest, timer or reward. Once earned, show which action worked, the exact feedback and what it enables. What the system cannot tell them, they must ask or try for themselves.\nUse conventions only where the author’s intent and scene allow. Resume unfinished action and let change affect the next choice.\nProse only{{#if usesChapterLength}}, approx. {{chapterLength}} characters{{/if}}.\nIn action track distance, tools and how each move changes the next. In dialogue let agendas and evasions reveal concerns. Give mystery readers visible evidence and fallible deductions. Vary a routine to show closeness. In comedy let earnest but incompatible assumptions collide, then stop. Choose by scene.",
+        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nUse only the specified medium, triggers and information. Until the trigger occurs, let people act on what they see and hear. Show no inactive notice, panel, quest, timer or reward. Once earned, show which action worked, the exact feedback and what it enables. What the system cannot tell them, they must ask or try for themselves.\nIf a power is tied to an object, establish all triggers on the page. Until then the object stays unchanged, silent and shows no new information.\nUse conventions only where the author’s intent and scene allow. Resume unfinished action and let change affect the next choice.\nProse only{{#if usesChapterLength}}, approx. {{chapterLength}} characters{{/if}}.\nIn action track distance, tools and how each move changes the next. In dialogue let agendas and evasions reveal concerns. Give mystery readers visible evidence and fallible deductions. Vary a routine to show closeness. In comedy let earnest but incompatible assumptions collide, then stop. Choose by scene.",
         "userPromptTemplate": "Expand the outline into prose. A limit on an ability creates no rule in the ordinary world.\n\nChapter Title: {{chapterTitle}}\nChapter Outline: {{chapterSummary}}\n\nWorld/System Settings: {{worldContext}}\nCharacters Involved: {{characters}}\nPrevious Chapter Ending: {{previousChapterEnding}}{{#if userHint}}\nUser Additional Requirements: {{userHint}}{{/if}}\n\nExpand the established outline beats in order. Put the actor, verb and object of each decisive act on the page, then build detail from causes and reactions. For “the apprentice returned the key”, try “He slipped the key off his neck and handed it back to his teacher. Twice his fingers went to the hollow of his throat.” A tuition refund would change the event. Use the technique only. Follow the latest author directions, check times, routes and objects, and end at the requested beat. Silently remove errors and repetition. Prose only, no chapter number, title or notes.",
         "variables": [
           "chapterTitle",

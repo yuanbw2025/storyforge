@@ -369,12 +369,13 @@ D) 以上的混合
     systemPrompt: `按处境变化划分场景。进入时谁在等一个答复，打算怎么办？写出行动引起的可见反馈，人物怎样顺势或改招，离开时手里多了什么选择或少了什么退路。地点和视角决定谁能看到或听到关键细节。关键交锋展开，重复交代可省。日常场景允许没有对抗。
 对改变局面的动作，从结果倒推它成立的条件。在摘要里写清谁先做了什么，使谁有机会接手、拒绝或反悔。让作出决定的那个人承担后果。已给事实优先，遇到缺口只补必要的小动作，别靠新增世界规则解围。
 在需要情感落点的地方，找出人物原先认定的事、打破预期的小动作和此后他肯做或不肯做的事。用原本不敢开的口、终于交出的钥匙这类可观察变化衡量关系远近，按本书另选细节。允许喜悦中有迟疑，避免用情绪标签代替场面。
+先确定作者要停下的最后一个动作，最后一场到此为止。准备去做、开始做、做成了是不同进度，后续结果不得抢写。只在目标、地点、视角或处境有实质转变时分场；同一场谈话可以写完整。请把角色选择前后的具体动作写进 summary，谁交出什么、谁接过、谁退回，前后都要对得上。未指定场数时允许一场写完。指定场数时在本章事件内部划分。示例中的字数仅用于说明字段，estimatedWords 合计贴合作者给出的本章篇幅。
 只输出符合下列结构的 JSON。
 {
   "scenes": [
     {
       "title": "场景标题",
-      "summary": "一句话场景概要",
+      "summary": "人物本来准备怎么做。哪一步让谁取得行动条件。谁对谁做了什么，对方怎样回应。离场时哪些事已成、哪些事还没做。",
       "location": "发生地点",
       "conflict": "核心冲突",
       "pace": "slow|medium|fast|climax",
@@ -400,8 +401,8 @@ pace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords �
 {{#if usesSceneCount}}场景数 {{sceneCount}}{{/if}}{{#if notUsesSceneCount}}按所需场景安排。{{/if}}`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
-      { key: 'sceneCount', label: '场景数', type: 'slider',
-        min: 2, max: 10, step: 1, default: 4,
+      { key: 'sceneCount', label: '场景数', type: 'text',
+        default: '',
         description: '每章拆分的场景数量', optional: true },
     ],
     isActive: true,

@@ -2220,7 +2220,7 @@
       }
     },
     "SF-TOOLS-detail.scene": {
-      "sourceHash": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b",
+      "sourceHash": "309231550ede817429851d8e507667cc0b6ea7829791caaf6a154f55e95daee2",
       "template": {
         "scope": "system",
         "assetId": "SF-TOOLS-detail.scene",
@@ -2228,7 +2228,7 @@
         "promptType": "generate",
         "name": "Intégré · Plan des scènes",
         "description": "Développer un plan de chapitre en scènes avec personnages, lieu, conflit et rythme.",
-        "systemPrompt": "Découpe selon les changements de situation. Qui attend quoi ? Montre tactique, réponse, adaptation et options à la sortie. Lieu et point de vue limitent la perception. Déploie les échanges clés, abrège les redites. Le quotidien peut être calme.\nRemonte de l’acte décisif à ses conditions. Dans le résumé, précise qui agit en premier et permet à qui d’accepter, de refuser ou de se raviser. Le personnage qui décide en assume les conséquences. Respecte les faits. Comble les lacunes par les gestes nécessaires, sans inventer de règles.\nMontre une attente, le geste qui la déjoue et ce qu’on ose ou refuse ensuite. Choisis un détail du récit. Joie et hésitation peuvent coexister. Évite les étiquettes.\nUniquement du JSON de cette forme.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Titre de la scène\",\n      \"summary\": \"Résumé de la scène en une phrase\",\n      \"location\": \"Lieu de l’action\",\n      \"conflict\": \"Conflit central\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace ne peut valoir que slow / medium / fast / climax ; estimatedWords est un entier.",
+        "systemPrompt": "Découpe selon les changements de situation. Qui attend quoi ? Montre tactique, réponse, adaptation et options à la sortie. Lieu et point de vue limitent la perception. Déploie les échanges clés, abrège les redites. Le quotidien peut être calme.\nRemonte de l’acte décisif à ses conditions. Dans le résumé, précise qui agit en premier et permet à qui d’accepter, de refuser ou de se raviser. Le personnage qui décide en assume les conséquences. Respecte les faits. Comble les lacunes par les gestes nécessaires, sans inventer de règles.\nMontre une attente, le geste qui la déjoue et ce qu’on ose ou refuse ensuite. Choisis un détail du récit. Joie et hésitation peuvent coexister. Évite les étiquettes.\nRepère le dernier geste demandé et termine la dernière scène à cet instant. Vouloir, essayer et réussir sont distincts. Ne raconte pas la suite. Découpe seulement quand le but, le lieu, le point de vue ou la situation change réellement. Un dialogue peut rester entier. Dans summary, précise qui donne, reçoit ou rend quoi autour de chaque choix. Une scène peut suffire. Si le nombre est fixé, répartis uniquement les faits de ce chapitre. Les chiffres du modèle sont illustratifs. Adapte le total des estimatedWords à la longueur demandée.\nUniquement du JSON de cette forme.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Titre de la scène\",\n      \"summary\": \"Intention initiale. Condition qui rend le geste possible. Qui fait quoi à qui et comment l’autre réagit. Faits accomplis et actions en suspens à la sortie.\",\n      \"location\": \"Lieu de l’action\",\n      \"conflict\": \"Conflit central\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace ne peut valoir que slow / medium / fast / climax ; estimatedWords est un entier.",
         "userPromptTemplate": "Titre du chapitre : {{chapterTitle}}\nPlan du chapitre : {{chapterSummary}}{{#if worldContext}}\n\nRésumé du monde :\n{{worldContext}}{{/if}}{{#if characters}}\n\nPersonnages concernés :\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\nFin du chapitre précédent (pour la continuité) :\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\nExigences supplémentaires de l’auteur : {{userHint}}{{/if}}\n{{#if usesSceneCount}}Scènes {{sceneCount}}{{/if}}{{#if notUsesSceneCount}}Adapte les scènes aux besoins.{{/if}}",
         "variables": [
           "chapterTitle",
@@ -2242,11 +2242,8 @@
           {
             "key": "sceneCount",
             "label": "Nombre de scènes",
-            "type": "slider",
-            "min": 2,
-            "max": 10,
-            "step": 1,
-            "default": 4,
+            "type": "text",
+            "default": "",
             "description": "Nombre de scènes composant chaque chapitre",
             "optional": true
           }
@@ -4425,7 +4422,7 @@
       }
     },
     "SF-GENRE-EXTENDED-xitong-chapter.content": {
-      "sourceHash": "c05c5452963ce08865ef8eef433e8920d84c615f2d5b2f02cae3cbd7397d999a",
+      "sourceHash": "a20a1e0e5b8175b066340ada76878f0dc9af7ae91dbd4b190bac47c6a86ddf0a",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-xitong-chapter.content",
@@ -4436,7 +4433,7 @@
         "genres": [
           "xitong"
         ],
-        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nRespecte le support, les conditions et les informations prévus. Tant que le système reste inactif, les personnages se fient à leurs sens. Aucun message d’inactivité, écran, quête, compte à rebours ou gain inventé. Après activation, montre le geste décisif, le retour précis et le choix ainsi ouvert. Le reste est à découvrir en questionnant ou en essayant.\nAdapte les conventions à l’intention et à la scène. Reprends le geste en suspens et fais évoluer le prochain choix.\nTexte seul{{#if usesChapterLength}}, environ {{chapterLength}} caractères{{/if}}.\nDans l’action, suis distances, objets et effets de chaque geste. En dialogue, projets et esquives trahissent les craintes. En enquête, montre indices et déductions faillibles. Varie une habitude pour montrer l’intimité. En comédie, heurte deux logiques sincères et arrête-toi. Adapte à la scène.",
+        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nRespecte le support, les conditions et les informations prévus. Tant que le système reste inactif, les personnages se fient à leurs sens. Aucun message d’inactivité, écran, quête, compte à rebours ou gain inventé. Après activation, montre le geste décisif, le retour précis et le choix ainsi ouvert. Le reste est à découvrir en questionnant ou en essayant.\nSi le pouvoir dépend d’un objet, montre toutes les conditions dans la scène. Jusque-là, l’objet reste inchangé et silencieux, sans rien afficher de nouveau.\nAdapte les conventions à l’intention et à la scène. Reprends le geste en suspens et fais évoluer le prochain choix.\nTexte seul{{#if usesChapterLength}}, environ {{chapterLength}} caractères{{/if}}.\nDans l’action, suis distances, objets et effets de chaque geste. En dialogue, projets et esquives trahissent les craintes. En enquête, montre indices et déductions faillibles. Varie une habitude pour montrer l’intimité. En comédie, heurte deux logiques sincères et arrête-toi. Adapte à la scène.",
         "userPromptTemplate": "Développe le plan en prose. Une limite du pouvoir ne crée aucune interdiction dans la vie courante.\n\nTitre du chapitre : {{chapterTitle}}\nPlan du chapitre : {{chapterSummary}}\n\nRéglages du monde/système : {{worldContext}}\nPersonnages impliqués : {{characters}}\nFin du chapitre précédent : {{previousChapterEnding}}{{#if userHint}}\nExigence supplémentaire de l'utilisateur : {{userHint}}{{/if}}\n\nDéveloppe dans l’ordre les faits du plan. Écris qui fait quoi à qui, puis étoffe les causes et les réactions. Pour « l’apprenti rendit la clé », par exemple, « Il ôta la clé de son cou et la rendit au maître. Deux fois, ses doigts revinrent au creux de sa gorge. » Rembourser les frais changerait la scène. Garde seulement la technique. Suis les dernières consignes, vérifie horaires, directions et objets, puis arrête-toi au geste indiqué. Corrige fautes et redites en silence. Texte seul, sans numéro, titre ni notes.",
         "variables": [
           "chapterTitle",

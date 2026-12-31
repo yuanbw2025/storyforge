@@ -278,7 +278,7 @@
       "moduleKey": "outline.chapter"
     },
     "SF-TOOLS-detail.scene": {
-      "sourceHash": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b",
+      "sourceHash": "309231550ede817429851d8e507667cc0b6ea7829791caaf6a154f55e95daee2",
       "moduleKey": "detail.scene"
     },
     "SF-CORE-chapter.memory": {
@@ -502,7 +502,7 @@
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-xitong-chapter.content": {
-      "sourceHash": "c05c5452963ce08865ef8eef433e8920d84c615f2d5b2f02cae3cbd7397d999a",
+      "sourceHash": "a20a1e0e5b8175b066340ada76878f0dc9af7ae91dbd4b190bac47c6a86ddf0a",
       "moduleKey": "chapter.content"
     },
     "SF-GENRE-EXTENDED-wuxian-chapter.content": {

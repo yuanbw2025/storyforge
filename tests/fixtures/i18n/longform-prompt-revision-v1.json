@@ -13,7 +13,7 @@
     "SF-TOOLS-plot.character-revision": "c0090c3b7a4a3dccf822ef08b0a62d00b654c02c08ac734a27a5e9c4efdecb7b",
     "SF-CORE-outline.volume": "84463db4c7caca606acf5c23473a3a70ad4862225610dd1d285e806c803045e3",
     "SF-CORE-outline.chapter": "2cb66a4c12d69ba2f8ff9e5baa54596f75d5d3f5a6025714d766c6a85058d8cd",
-    "SF-TOOLS-detail.scene": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b",
+    "SF-TOOLS-detail.scene": "309231550ede817429851d8e507667cc0b6ea7829791caaf6a154f55e95daee2",
     "SF-CORE-chapter.memory": "cde42b8bafacc43f51f9166ad56298fcbb4a86601c4621577c55ad1a292fe72c",
     "SF-CORE-foreshadow.generate": "38cf28f51a3198c96a6507b0189790437a67e9dd497149e79379e76422c8e737",
     "SF-CORE-character.dimension": "f72a35e8699d08f6095de68b879a989ee3c1627102b0c3c55f62a81a60d19bef",
@@ -54,7 +54,7 @@
     "SF-GENRE-EXTENDED-moshi-chapter.content": "82ad2593a1aca135c20922259477956eebc73d4e1df208235115510e757a0170",
     "SF-GENRE-EXTENDED-chuanyue-chapter.content": "1f47e28c1ffbb8190902c46c84c58f7c2ba043160c0bc80023369b012da99816",
     "SF-GENRE-EXTENDED-chongsheng-chapter.content": "bcb3380d4c87d1c88ad88c343bec71cbeffed0b33bcaa636cb6b33078157e032",
-    "SF-GENRE-EXTENDED-xitong-chapter.content": "c05c5452963ce08865ef8eef433e8920d84c615f2d5b2f02cae3cbd7397d999a",
+    "SF-GENRE-EXTENDED-xitong-chapter.content": "a20a1e0e5b8175b066340ada76878f0dc9af7ae91dbd4b190bac47c6a86ddf0a",
     "SF-GENRE-EXTENDED-wuxian-chapter.content": "3b39657a48691811d268a2bf7f56f0d549f319a81cb65057d95179018223514d",
     "SF-GENRE-EXTENDED-cyberpunk-chapter.content": "4e1a9e74694860f6bfd06f147bed59179825ba5d466bb1d8a81b5a0faa94ded3",
     "SF-GENRE-EXTENDED-cthulhu-chapter.content": "f788a20e6c17fc459d6a17a35db8f45dd855ed0fa495f1b73c573abf6eeb1299",
@@ -65,11 +65,11 @@
   },
   "projection": "docs/roadmap/internationalization-builtin-prompt-manifest.json",
   "resources": {
-    "catalog": "8470c612f7630021a21ef9c5b20d6125bbb8658e7350306f7d5b462a8cb25ff8",
-    "en": "e5117764110be0045133ecef45e9e60f1552a69a55cee6c6fae1c37fc2a5486a",
-    "fr": "7457150c3e90e689d0995197bb3aee507574b3fefa4a8092ea1c2971dd058c9c",
-    "de": "1997be5518a16e185d769907e328cf1a5a0f9d3e3c0168b4eb8348497263bd70",
-    "es": "d8b73967a1c5a9bf9a8a99ab0083cbe09a05088e4cc730a6d92f791e45a61972",
-    "it": "4cd6423fc34fdc6df98753d4c53fd93218ba552b4d23b91faf77c56eb5f7ddef"
+    "catalog": "c96eb3d6c97664a3dc1e3832bf18e579fbc61b4bd12727069dfbd6eddcfefdd4",
+    "en": "515c358769da041e1b0e4c8573c918e46524c1cbd5a23001c1e8cf01856d0377",
+    "fr": "b47ec56cc19567f926e97f989bda02a30980395b98512b42684f37ec09a6c501",
+    "de": "5138f1a8d00af2cf227809837640d2a4de23d6e14cbbb1162dd268fcd6ac663f",
+    "es": "46903f33be7d70f60a0a76f2017ae0943bbcefb7aef1fe4e04ac9fcfe3d1363d",
+    "it": "77ca6a821bab45a0c6edd11fecea0f9363cacf9c18ea32e80db4e21e27753f2c"
   }
 }

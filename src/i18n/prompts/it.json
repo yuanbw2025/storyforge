@@ -2220,7 +2220,7 @@
       }
     },
     "SF-TOOLS-detail.scene": {
-      "sourceHash": "4ad9e0510b90b4368a60939aea56ef7ba7fb4981487e15f897fa3769f7039e3b",
+      "sourceHash": "309231550ede817429851d8e507667cc0b6ea7829791caaf6a154f55e95daee2",
       "template": {
         "scope": "system",
         "assetId": "SF-TOOLS-detail.scene",
@@ -2228,7 +2228,7 @@
         "promptType": "generate",
         "name": "Integrato · Scaletta delle scene",
         "description": "Sviluppare la scaletta di un capitolo in scene con personaggi, luogo, conflitto e ritmo.",
-        "systemPrompt": "Dividi per cambi di situazione. Chi si aspetta cosa? Mostra tattica, risposta, adattamento e opzioni in uscita. Luogo e prospettiva limitano i sensi. Sviluppa gli scambi chiave, taglia le ripetizioni. Il quotidiano può essere sereno.\nRisali dal gesto decisivo alle sue condizioni. Nel riassunto chiarisci chi agisce per primo e permette a chi di accettare, rifiutare o cambiare idea. Chi decide ne affronta le conseguenze. Rispetta i fatti e colma i vuoti con gesti necessari, senza inventare regole.\nMostra un’attesa, il gesto che la smentisce e ciò che ora si osa o rifiuta. Scegli un dettaglio della storia. Gioia ed esitazione convivono. Evita etichette emotive.\nSolo JSON di questa forma.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Titolo della scena\",\n      \"summary\": \"Sintesi della scena in una frase\",\n      \"location\": \"Luogo dell’azione\",\n      \"conflict\": \"Conflitto centrale\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace può assumere solo slow / medium / fast / climax; estimatedWords deve essere un intero.",
+        "systemPrompt": "Dividi per cambi di situazione. Chi si aspetta cosa? Mostra tattica, risposta, adattamento e opzioni in uscita. Luogo e prospettiva limitano i sensi. Sviluppa gli scambi chiave, taglia le ripetizioni. Il quotidiano può essere sereno.\nRisali dal gesto decisivo alle sue condizioni. Nel riassunto chiarisci chi agisce per primo e permette a chi di accettare, rifiutare o cambiare idea. Chi decide ne affronta le conseguenze. Rispetta i fatti e colma i vuoti con gesti necessari, senza inventare regole.\nMostra un’attesa, il gesto che la smentisce e ciò che ora si osa o rifiuta. Scegli un dettaglio della storia. Gioia ed esitazione convivono. Evita etichette emotive.\nIndividua l’ultima azione richiesta e chiudi lì l’ultima scena. Intenzione, tentativo e riuscita sono distinti. Non anticipare il risultato. Dividi solo se obiettivo, luogo, punto di vista o situazione cambiano davvero. Un dialogo può restare intero. In summary indica chi offre, riceve o restituisce cosa prima e dopo una scelta. Può bastare una scena. Se il numero è fissato, suddividi solo i fatti del capitolo. Le cifre del modello sono indicative. Adegua il totale di estimatedWords alla lunghezza richiesta.\nSolo JSON di questa forma.\n{\n  \"scenes\": [\n    {\n      \"title\": \"Titolo della scena\",\n      \"summary\": \"Intenzione iniziale. Cosa rende possibile il gesto. Chi fa cosa a chi e come reagisce l’altra persona. Cosa è avvenuto e cosa resta da fare alla fine.\",\n      \"location\": \"Luogo dell’azione\",\n      \"conflict\": \"Conflitto centrale\",\n      \"pace\": \"slow|medium|fast|climax\",\n      \"estimatedWords\": 2000\n    }\n  ]\n}\n\npace può assumere solo slow / medium / fast / climax; estimatedWords deve essere un intero.",
         "userPromptTemplate": "Titolo del capitolo: {{chapterTitle}}\nScaletta del capitolo: {{chapterSummary}}{{#if worldContext}}\n\nSintesi del mondo:\n{{worldContext}}{{/if}}{{#if characters}}\n\nPersonaggi coinvolti:\n{{characters}}{{/if}}{{#if previousChapterEnding}}\n\nFinale del capitolo precedente (per la continuità):\n{{previousChapterEnding}}{{/if}}{{#if userHint}}\n\nUlteriori requisiti dell’autore: {{userHint}}{{/if}}\n{{#if usesSceneCount}}Scene {{sceneCount}}{{/if}}{{#if notUsesSceneCount}}Usa le scene necessarie.{{/if}}",
         "variables": [
           "chapterTitle",
@@ -2242,11 +2242,8 @@
           {
             "key": "sceneCount",
             "label": "Numero di scene",
-            "type": "slider",
-            "min": 2,
-            "max": 10,
-            "step": 1,
-            "default": 4,
+            "type": "text",
+            "default": "",
             "description": "Numero di scene in cui dividere ogni capitolo",
             "optional": true
           }
@@ -4425,7 +4422,7 @@
       }
     },
     "SF-GENRE-EXTENDED-xitong-chapter.content": {
-      "sourceHash": "c05c5452963ce08865ef8eef433e8920d84c615f2d5b2f02cae3cbd7397d999a",
+      "sourceHash": "a20a1e0e5b8175b066340ada76878f0dc9af7ae91dbd4b190bac47c6a86ddf0a",
       "template": {
         "scope": "system",
         "assetId": "SF-GENRE-EXTENDED-xitong-chapter.content",
@@ -4436,7 +4433,7 @@
         "genres": [
           "xitong"
         ],
-        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nRispetta il mezzo, le condizioni e le informazioni previste. Prima che il sistema si attivi, i personaggi usano i propri sensi. Niente avvisi di inattività, pannelli, missioni, conti alla rovescia o ricompense inventate. Dopo mostra il gesto decisivo, la risposta precisa e la scelta che si apre. Il resto va scoperto facendo domande o prove.\nAdatta le convenzioni all’intento e alla scena. Riprendi l’azione sospesa e cambia le opzioni successive.\nSolo narrativa{{#if usesChapterLength}}, circa {{chapterLength}} caratteri{{/if}}.\nNell’azione segui distanze, oggetti ed effetti di ogni mossa. Nei dialoghi intenzioni ed evasioni rivelano timori. Nel mistero dai indizi visibili e deduzioni fallibili. Varia abitudini per mostrare intimità. Per la comicità scontra due logiche sincere e fermati. Scegli secondo la scena.",
+        "systemPrompt": "{{#if usesTone}}{{tone}}{{/if}}\nRispetta il mezzo, le condizioni e le informazioni previste. Prima che il sistema si attivi, i personaggi usano i propri sensi. Niente avvisi di inattività, pannelli, missioni, conti alla rovescia o ricompense inventate. Dopo mostra il gesto decisivo, la risposta precisa e la scelta che si apre. Il resto va scoperto facendo domande o prove.\nSe il potere dipende da un oggetto, mostra prima tutte le condizioni nella scena. Fino ad allora resta immutato, silenzioso e senza nuove informazioni.\nAdatta le convenzioni all’intento e alla scena. Riprendi l’azione sospesa e cambia le opzioni successive.\nSolo narrativa{{#if usesChapterLength}}, circa {{chapterLength}} caratteri{{/if}}.\nNell’azione segui distanze, oggetti ed effetti di ogni mossa. Nei dialoghi intenzioni ed evasioni rivelano timori. Nel mistero dai indizi visibili e deduzioni fallibili. Varia abitudini per mostrare intimità. Per la comicità scontra due logiche sincere e fermati. Scegli secondo la scena.",
         "userPromptTemplate": "Sviluppa la scaletta in prosa. Il limite di un potere non impone divieti nella vita quotidiana.\n\nTitolo del capitolo: {{chapterTitle}}\nOutline del capitolo: {{chapterSummary}}\n\nImpostazioni del mondo/sistema: {{worldContext}}\nPersonaggi coinvolti: {{characters}}\nFine del capitolo precedente: {{previousChapterEnding}}{{#if userHint}}\nRichieste aggiuntive dell'utente: {{userHint}}{{/if}}\n\nSviluppa in ordine gli eventi stabiliti. Scrivi chi fa cosa a chi e amplia cause e reazioni. Per «l’apprendista restituì la chiave», ad esempio, «Si sfilò la chiave dal collo e la restituì al maestro. Due volte la mano tornò all’incavo vuoto della gola». Un rimborso della retta cambierebbe il fatto. Usa solo la tecnica. Segui le ultime richieste, verifica tempi, direzioni e oggetti. Fermati al gesto indicato. Correggi in silenzio refusi e ripetizioni. Solo narrativa, senza numero, titolo o commenti.",
         "variables": [
           "chapterTitle",

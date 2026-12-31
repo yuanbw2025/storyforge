@@ -7278,7 +7278,7 @@
     },
     {
       "source": "src/lib/ai/prompt-seeds-tools.ts",
-      "sourceHash": "543243fab8517b8ae55a973af9e181867c9a2386cb4d496474009ff07bc0a5df",
+      "sourceHash": "b562fc8f4f4a2d6b945e6723cd8a29383b273191973de4f7e6401219d853f147",
       "bindings": [
         {
           "start": 355,
@@ -7958,8 +7958,8 @@
         },
         {
           "start": 10991,
-          "end": 11592,
-          "textHash": "e0c78fe829b7b5e9f81d5706e63b52b1945e7dc832c920caea3001f4e7426994",
+          "end": 11841,
+          "textHash": "bce70a53324a496a1e669a7c193879c4aac6d6470f350e4423b18ce82e186999",
           "references": [
             [
               "prompts",
@@ -7972,19 +7972,19 @@
               "property": "/systemPrompt",
               "valueRole": "native-field",
               "localeValueHashes": {
-                "zh-CN": "e0c78fe829b7b5e9f81d5706e63b52b1945e7dc832c920caea3001f4e7426994",
-                "en": "abb7304a89e849114334ae4b52ff4fa79e6d4554ad7c19e005593183521687ee",
-                "fr": "9f25bf0e6fac57b39d0f414547beffd0f75db864c417f080e5afc22f61a8020a",
-                "de": "8d74ecdca0ef8244c66955e8d84e91f6d29e882a4adc433e4ca8fcf6be6c1dc2",
-                "it": "5d010766406958b7aafa18f96e29f1ce83afdefd62807791fdcc41a4c5440316",
-                "es": "4af9888a8814cb2f6bd05df3bcbbc0e76aa9b8ad249ef02ba3176be5e639b60b"
+                "zh-CN": "bce70a53324a496a1e669a7c193879c4aac6d6470f350e4423b18ce82e186999",
+                "en": "d7a533f4cafc27e179e3056ad09a232e63e59a23632bfa9060454dc76f48d1d4",
+                "fr": "e1b89606603a5962a722ffd0f826a9682a77d19bf12c88505860cc39422251ab",
+                "de": "2c6b1e75e2c3bd41823e584bacc8e0c8a4e9c7fc4dea5c0efd56571d0858ffd5",
+                "it": "b6db7d4e2e851f966b4d19f9b3031857e621b335e21ba42132cbe96b2a6e0a30",
+                "es": "3e3f406b6e52afcf2109ebc909a37ebde9ce54fb8e6af14f5d6e8bff92179741"
               }
             }
           ]
         },
         {
-          "start": 11618,
-          "end": 11971,
+          "start": 11867,
+          "end": 12220,
           "textHash": "13990d8f9854956f7a4ce286845fbd8c62c7ec2fe5669df42ef2917588c26095",
           "references": [
             [
@@ -8009,8 +8009,8 @@
           ]
         },
         {
-          "start": 12143,
-          "end": 12148,
+          "start": 12392,
+          "end": 12397,
           "textHash": "3504f6b7f471a34b71113b21eaf65eb4869ebf65fc682df310fa1337db1caf5a",
           "references": [
             [
@@ -8035,8 +8035,8 @@
           ]
         },
         {
-          "start": 12233,
-          "end": 12244,
+          "start": 12455,
+          "end": 12466,
           "textHash": "9d2982451c3a61e1eefafb04a438b528ff99f23214814d1b895d365705678fc4",
           "references": [
             [
@@ -8061,8 +8061,8 @@
           ]
         },
         {
-          "start": 12511,
-          "end": 12522,
+          "start": 12733,
+          "end": 12744,
           "textHash": "9b03a706ea54609c165999a948de43ea33e348248fc297c1c32b94cd86db7564",
           "references": [
             [
@@ -8087,8 +8087,8 @@
           ]
         },
         {
-          "start": 12541,
-          "end": 12578,
+          "start": 12763,
+          "end": 12800,
           "textHash": "9ce030e77a7657df11e680036d5598ff00b3da2fea23bf6e4d8598dad2bbf478",
           "references": [
             [
@@ -8113,8 +8113,8 @@
           ]
         },
         {
-          "start": 12598,
-          "end": 12989,
+          "start": 12820,
+          "end": 13211,
           "textHash": "a3911deb61b3ee16b3b3a4cdccd0d5c25c783697dc61becf2c5e7089ef08d922",
           "references": [
             [
@@ -8139,8 +8139,8 @@
           ]
         },
         {
-          "start": 13015,
-          "end": 13379,
+          "start": 13237,
+          "end": 13601,
           "textHash": "3779c5272c405d532c04915de8a4047eaa25be9b2b9953166bf15576f300144a",
           "references": [
             [
@@ -8165,8 +8165,8 @@
           ]
         },
         {
-          "start": 13780,
-          "end": 13793,
+          "start": 14002,
+          "end": 14015,
           "textHash": "5b4ca13ba0cefec94c9047f3500d21e0d69ce8b8e8bdcd86ff8908a62e3dbe5a",
           "references": [
             [
@@ -8191,8 +8191,8 @@
           ]
         },
         {
-          "start": 13812,
-          "end": 13857,
+          "start": 14034,
+          "end": 14079,
           "textHash": "edea1df586c81f709bc819ebb2a136dc9e003594003cd37efe957a879bb4ea8a",
           "references": [
             [
@@ -8217,8 +8217,8 @@
           ]
         },
         {
-          "start": 13877,
-          "end": 15958,
+          "start": 14099,
+          "end": 16180,
           "textHash": "018b760dfd0055713934425cb245a1cbcb5eb8db05e54bb396f03845f4c94859",
           "references": [
             [
@@ -8243,8 +8243,8 @@
           ]
         },
         {
-          "start": 15984,
-          "end": 16095,
+          "start": 16206,
+          "end": 16317,
           "textHash": "6e4fe31895108216b019cfc9604184cfccaff9960128a7303cfc85ca03140eda",
           "references": [
             [
@@ -8269,8 +8269,8 @@
           ]
         },
         {
-          "start": 16369,
-          "end": 16378,
+          "start": 16591,
+          "end": 16600,
           "textHash": "fa3482a5791adc3c2f8f7477665fec2e202c49fe0ebc6f9823415c06b4be30e4",
           "references": [
             [
@@ -8295,8 +8295,8 @@
           ]
         },
         {
-          "start": 16397,
-          "end": 16431,
+          "start": 16619,
+          "end": 16653,
           "textHash": "eba1495eaea03996ceda66279c12dca894c5cd532afcfb02220abf08492e653c",
           "references": [
             [
@@ -8321,8 +8321,8 @@
           ]
         },
         {
-          "start": 18109,
-          "end": 18309,
+          "start": 18331,
+          "end": 18531,
           "textHash": "0280aa2649417d05af812f7e0845a5faa78c19b10e739c4f914c5a2658491678",
           "references": [
             [
@@ -8347,8 +8347,8 @@
           ]
         },
         {
-          "start": 18649,
-          "end": 18661,
+          "start": 18871,
+          "end": 18883,
           "textHash": "aef4033ba17891dfa65008f2f94f752a376ea6b0dffb5e8321467e8588258de2",
           "references": [
             [
@@ -8373,8 +8373,8 @@
           ]
         },
         {
-          "start": 18680,
-          "end": 18730,
+          "start": 18902,
+          "end": 18952,
           "textHash": "fa84e0306d136eac099cfea04bb5adeb4a604a86e327c9aef4b7bd3b8ef4547c",
           "references": [
             [
@@ -8399,8 +8399,8 @@
           ]
         },
         {
-          "start": 20295,
-          "end": 20496,
+          "start": 20517,
+          "end": 20718,
           "textHash": "4cf778fc06918949de094ec5b81775bb4c2e5f1a21a36d2b69d1de4afb0abbe5",
           "references": [
             [
@@ -8425,8 +8425,8 @@
           ]
         },
         {
-          "start": 20802,
-          "end": 20813,
+          "start": 21024,
+          "end": 21035,
           "textHash": "e27682497ce6ef405a86a6e734ac6a271df33c64e7d580b53281c260ab85d055",
           "references": [
             [
@@ -8451,8 +8451,8 @@
           ]
         },
         {
-          "start": 20832,
-          "end": 20867,
+          "start": 21054,
+          "end": 21089,
           "textHash": "e9cd4c4cbb103e9eb9d9ca6abbbeea513b651d011869dff127f0101160b41c89",
           "references": [
             [
@@ -8477,8 +8477,8 @@
           ]
         },
         {
-          "start": 21521,
-          "end": 21750,
+          "start": 21743,
+          "end": 21972,
           "textHash": "3e038ae76ee770f7f2a93ac0e4ea23f0f1808a4c31ac49aa1f63ee68b90a4015",
           "references": [
             [
@@ -8503,8 +8503,8 @@
           ]
         },
         {
-          "start": 22068,
-          "end": 22079,
+          "start": 22290,
+          "end": 22301,
           "textHash": "6a9d7dca995994775190b3f8e043a4c5f4582ba2ad0ab343a890b25a877820dd",
           "references": [
             [
@@ -8529,8 +8529,8 @@
           ]
         },
         {
-          "start": 22098,
-          "end": 22122,
+          "start": 22320,
+          "end": 22344,
           "textHash": "066f20650fad39bb66a3b0a28285b1e7a7125cf95f8b9ec8770fc01fdf4bdecd",
           "references": [
             [
@@ -8555,8 +8555,8 @@
           ]
         },
         {
-          "start": 22892,
-          "end": 23135,
+          "start": 23114,
+          "end": 23357,
           "textHash": "86817509f46f23df36ec9b013a48584ffa45b998979593d0df64cdb3c939737d",
           "references": [
             [
@@ -8581,8 +8581,8 @@
           ]
         },
         {
-          "start": 23453,
-          "end": 23464,
+          "start": 23675,
+          "end": 23686,
           "textHash": "4d210ebe19058dbe14804b714d157cda782f5d2b0020ac959ed9218be2c86511",
           "references": [
             [
@@ -8607,8 +8607,8 @@
           ]
         },
         {
-          "start": 23483,
-          "end": 23512,
+          "start": 23705,
+          "end": 23734,
           "textHash": "15fa42e479076298647f6b42e892c2fb29cc13991cc25c285425dfa6a60c16d4",
           "references": [
             [
@@ -8633,8 +8633,8 @@
           ]
         },
         {
-          "start": 24281,
-          "end": 24435,
+          "start": 24503,
+          "end": 24657,
           "textHash": "603582e10054c2778dbb47a969a5ad55f52a46ceb583d37190cd842caacc688e",
           "references": [
             [
@@ -8659,8 +8659,8 @@
           ]
         },
         {
-          "start": 25037,
-          "end": 25048,
+          "start": 25259,
+          "end": 25270,
           "textHash": "702432a5e50dcb2f7b1355cf01c7d7e54a0b43d64efa15c760c133d72fe8ed1d",
           "references": [
             [
@@ -8685,8 +8685,8 @@
           ]
         },
         {
-          "start": 25067,
-          "end": 25096,
+          "start": 25289,
+          "end": 25318,
           "textHash": "3b745be1bbbfaea6a0e834e9184a46bfb04f1e600276ef1300d86ddf3e30bff3",
           "references": [
             [
@@ -8711,8 +8711,8 @@
           ]
         },
         {
-          "start": 25605,
-          "end": 25752,
+          "start": 25827,
+          "end": 25974,
           "textHash": "13ffa683c6fafc87cb76bfe94caa6d7c33ba801c79c1a00fb483357b583e8300",
           "references": [
             [
@@ -8737,8 +8737,8 @@
           ]
         },
         {
-          "start": 26418,
-          "end": 26429,
+          "start": 26640,
+          "end": 26651,
           "textHash": "172739a74646708ce801c6f485c8d5e6ed690d73f9ec717c36958998807cc2dc",
           "references": [
             [
@@ -8763,8 +8763,8 @@
           ]
         },
         {
-          "start": 26448,
-          "end": 26475,
+          "start": 26670,
+          "end": 26697,
           "textHash": "d32cc030565ae27502ed9ae0bcfc8bd95247ab43344fcc74a533a21243621e86",
           "references": [
             [
@@ -8789,8 +8789,8 @@
           ]
         },
         {
-          "start": 26495,
-          "end": 26888,
+          "start": 26717,
+          "end": 27110,
           "textHash": "8c2614692e25fd9f51b1fb50471dfda5f87d8e54393e3907e9715601b5c692ff",
           "references": [
             [
@@ -8815,8 +8815,8 @@
           ]
         },
         {
-          "start": 26914,
-          "end": 27001,
+          "start": 27136,
+          "end": 27223,
           "textHash": "924f1d9669bcdbca6275d1f2ebfae884ca0576069ed42c53ffd2fc2f78d5dc3d",
           "references": [
             [
@@ -8841,8 +8841,8 @@
           ]
         },
         {
-          "start": 27301,
-          "end": 27311,
+          "start": 27523,
+          "end": 27533,
           "textHash": "0ec4edaf7cafa433369b5d6630062eef41a65bf8ca70ea1b5fc1f70b06d6e741",
           "references": [
             [
@@ -8867,8 +8867,8 @@
           ]
         },
         {
-          "start": 27330,
-          "end": 27365,
+          "start": 27552,
+          "end": 27587,
           "textHash": "cf923560f4115783586c1e8167ce5b8907b2dad0c7fbf7b7923e36a4bbcf9f5d",
           "references": [
             [
@@ -8893,8 +8893,8 @@
           ]
         },
         {
-          "start": 27385,
-          "end": 28201,
+          "start": 27607,
+          "end": 28423,
           "textHash": "d0cc658047267ec7c9dc24aeba91cb2d9f87af342d8e816e731860e1d1ef95f4",
           "references": [
             [
@@ -8919,8 +8919,8 @@
           ]
         },
         {
-          "start": 28227,
-          "end": 28354,
+          "start": 28449,
+          "end": 28576,
           "textHash": "b422d60efa7b378c3031661044291bdf9edffde041304a884591568ae2f1727f",
           "references": [
             [
@@ -8945,8 +8945,8 @@
           ]
         },
         {
-          "start": 28680,
-          "end": 28691,
+          "start": 28902,
+          "end": 28913,
           "textHash": "15647b6bd49340a1c3d29743791e11629fa74236eac6eb5c03bbc2e20ddb932a",
           "references": [
             [
@@ -8971,8 +8971,8 @@
           ]
         },
         {
-          "start": 28710,
-          "end": 28744,
+          "start": 28932,
+          "end": 28966,
           "textHash": "929a54e9169d13c9667c14614a3104cd708fde667a255aeed35b539bccbdd168",
           "references": [
             [
@@ -8997,8 +8997,8 @@
           ]
         },
         {
-          "start": 28764,
-          "end": 29177,
+          "start": 28986,
+          "end": 29399,
           "textHash": "b4f0242315992a56809930aed7f848a0ae4e9e3e825028a6f6aad09ab65dcc5c",
           "references": [
             [
@@ -9023,8 +9023,8 @@
           ]
         },
         {
-          "start": 29203,
-          "end": 29264,
+          "start": 29425,
+          "end": 29486,
           "textHash": "d2b1d56c7fbf8f62034582ceb232b779a8bed398d50a5db2f708d61f7d175e10",
           "references": [
             [
@@ -9049,8 +9049,8 @@
           ]
         },
         {
-          "start": 29537,
-          "end": 29546,
+          "start": 29759,
+          "end": 29768,
           "textHash": "db9de7e31fe359cf0b5ad780c916934dd6bc962b2d42ba17853e3f3704c6ab13",
           "references": [
             [
@@ -9075,8 +9075,8 @@
           ]
         },
         {
-          "start": 29565,
-          "end": 29616,
+          "start": 29787,
+          "end": 29838,
           "textHash": "b961a93d12102086a1828a8c603d3f1489830b0a06cba25bc0dad9aac7978ed2",
           "references": [
             [
@@ -9101,8 +9101,8 @@
           ]
         },
         {
-          "start": 30950,
-          "end": 30959,
+          "start": 31172,
+          "end": 31181,
           "textHash": "391608e804c4d6d98b9dcb2f98353ce6389e80f2dde9b998041447e2ab722d2d",
           "references": [
             [
@@ -9127,8 +9127,8 @@
           ]
         },
         {
-          "start": 30978,
-          "end": 31017,
+          "start": 31200,
+          "end": 31239,
           "textHash": "b5bce1a6cdcfd52a81ad222cdf485acec7b1e7b5c7868c01a6f544ad3979c02e",
           "references": [
             [
@@ -9153,8 +9153,8 @@
           ]
         },
         {
-          "start": 31724,
-          "end": 32142,
+          "start": 31946,
+          "end": 32364,
           "textHash": "64705f446e97aff7f3f91a32c92caf2e760e3ac06cfd5ea8f872e2cd5ffd0ba3",
           "references": [
             [
@@ -9179,8 +9179,8 @@
           ]
         },
         {
-          "start": 32413,
-          "end": 32424,
+          "start": 32635,
+          "end": 32646,
           "textHash": "7bb4fa6a298682affaaf41d9121d3fd9fb80a8f20ab32b4dec4b0335d13c5838",
           "references": [
             [
@@ -9205,8 +9205,8 @@
           ]
         },
         {
-          "start": 32443,
-          "end": 32484,
+          "start": 32665,
+          "end": 32706,
           "textHash": "19424249cb1f90dedd038fdb96adaef81f26df4a2c3aecc9a51f82bbecc36f4d",
           "references": [
             [
@@ -9231,8 +9231,8 @@
           ]
         },
         {
-          "start": 32741,
-          "end": 32955,
+          "start": 32963,
+          "end": 33177,
           "textHash": "8523668662abec57599c49ae0f8eea3b47f5c8b6811bdaed237e29b9f1d14be7",
           "references": [
             [
@@ -9257,8 +9257,8 @@
           ]
         },
         {
-          "start": 33264,
-          "end": 33279,
+          "start": 33486,
+          "end": 33501,
           "textHash": "aab3b6cb4628837d050b59b937fca280cbb1c2c81630bff1f15ddb095a3f115b",
           "references": [
             [
@@ -9283,8 +9283,8 @@
           ]
         },
         {
-          "start": 33298,
-          "end": 33356,
+          "start": 33520,
+          "end": 33578,
           "textHash": "d25b35a627322b751209c7d568cc8b3ff61efe1f1ace98607aaee59cc6e07004",
           "references": [
             [
@@ -9309,8 +9309,8 @@
           ]
         },
         {
-          "start": 34560,
-          "end": 34914,
+          "start": 34782,
+          "end": 35136,
           "textHash": "a8da0a8d536963adc8c620aebe0ef4339ceb46a141c007be8d7f37436b243dbf",
           "references": [
             [
@@ -9335,8 +9335,8 @@
           ]
         },
         {
-          "start": 35227,
-          "end": 35242,
+          "start": 35449,
+          "end": 35464,
           "textHash": "04f5681b6e4c622d4453e28e71ed5e7cbe94f05e7f54e056aa864b61e9edb460",
           "references": [
             [
@@ -9361,8 +9361,8 @@
           ]
         },
         {
-          "start": 35261,
-          "end": 35312,
+          "start": 35483,
+          "end": 35534,
           "textHash": "bc29618c81d1394e067231613650427f8dca53f0ca81b34dfd9a96540f6f73cb",
           "references": [
             [
@@ -9387,8 +9387,8 @@
           ]
         },
         {
-          "start": 35933,
-          "end": 36267,
+          "start": 36155,
+          "end": 36489,
           "textHash": "60841d60f63b06da44f6b50b542280af5273000e03bfa123c54200f3128aeff9",
           "references": [
             [
@@ -9413,8 +9413,8 @@
           ]
         },
         {
-          "start": 16451,
-          "end": 18083,
+          "start": 16673,
+          "end": 18305,
           "textHash": "81e5d07ce46841893910b4940fff94c912d4b4551283f43a9bdc4c3ef81c3076",
           "references": [
             [
@@ -9439,8 +9439,8 @@
           ]
         },
         {
-          "start": 18750,
-          "end": 20269,
+          "start": 18972,
+          "end": 20491,
           "textHash": "9f058cf99429b55427d631990e33d63cedc95e78ed058276ab9732ee962650cd",
           "references": [
             [
@@ -9465,8 +9465,8 @@
           ]
         },
         {
-          "start": 20887,
-          "end": 21495,
+          "start": 21109,
+          "end": 21717,
           "textHash": "086ba62c27e8652061aed8cdd524b7b369d87366f40875a02e33626d9bda3092",
           "references": [
             [
@@ -9491,8 +9491,8 @@
           ]
         },
         {
-          "start": 22142,
-          "end": 22866,
+          "start": 22364,
+          "end": 23088,
           "textHash": "c57ca23027f527d4b61c9711e2d0e31627893e047daef52e4216fe4a6538ffb0",
           "references": [
             [
@@ -9517,8 +9517,8 @@
           ]
         },
         {
-          "start": 23532,
-          "end": 24255,
+          "start": 23754,
+          "end": 24477,
           "textHash": "0089eb6acd2a34f8fa583f988971f72ca379b9deb1ed0e8a5d4b494004037189",
           "references": [
             [
@@ -9543,8 +9543,8 @@
           ]
         },
         {
-          "start": 25116,
-          "end": 25579,
+          "start": 25338,
+          "end": 25801,
           "textHash": "26694bed3f1e81ee2961146f79f16bfc6f844d104186e2415c6357e540d2aaa8",
           "references": [
             [
@@ -9569,8 +9569,8 @@
           ]
         },
         {
-          "start": 31037,
-          "end": 31698,
+          "start": 31259,
+          "end": 31920,
           "textHash": "2e33195bc57f8eb699521986e4362a56143c1aab0cc1fb0736327912b58b5684",
           "references": [
             [
@@ -9595,8 +9595,8 @@
           ]
         },
         {
-          "start": 32504,
-          "end": 32715,
+          "start": 32726,
+          "end": 32937,
           "textHash": "62483615f21d36298990c930b73ed78e60bafdf71444afeacdc854f7b319e887",
           "references": [
             [
@@ -9621,8 +9621,8 @@
           ]
         },
         {
-          "start": 33376,
-          "end": 34534,
+          "start": 33598,
+          "end": 34756,
           "textHash": "64fe82bd1e6558f2fbcf0245fceb9856d61d530c9a8f4252e88c3347c3873fd7",
           "references": [
             [
@@ -9647,8 +9647,8 @@
           ]
         },
         {
-          "start": 35332,
-          "end": 35907,
+          "start": 35554,
+          "end": 36129,
           "textHash": "f8d7d357a99d2978020e3ded584247bee1bd03a857036d0902aa22e8bee129c3",
           "references": [
             [
@@ -9676,8 +9676,8 @@
       "remaining": [],
       "superseded": [
         {
-          "start": 29636,
-          "end": 30152,
+          "start": 29858,
+          "end": 30374,
           "textHash": "f776b2f3abc60fd1bfe84f29c7609d585c3ca3407c4d3dff1e0e396fbbef04c7",
           "references": [
             [
@@ -9699,8 +9699,8 @@
           }
         },
         {
-          "start": 30178,
-          "end": 30479,
+          "start": 30400,
+          "end": 30701,
           "textHash": "dc4a0749029d184c7b196945f6edf5fc8523958b34fe3884d91a832237f51ca8",
           "references": [
             [
@@ -16564,7 +16564,7 @@
     },
     {
       "source": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
-      "sourceHash": "03adf6e4b758a8fe0a63c3f9e907098cf08dcba5a43c3d1ca348b865a7b40762",
+      "sourceHash": "d20cb62b08f123d3a3e3430b4a58dd8a7aacc20c879b4452c738da5d2079cbbc",
       "bindings": [
         {
           "start": 508,
@@ -19756,8 +19756,8 @@
         },
         {
           "start": 16467,
-          "end": 16886,
-          "textHash": "401e8619cb22678a7d54c919c7c9652e6c43d6e3e66bc243dda186cc21c8b6e8",
+          "end": 16927,
+          "textHash": "06fe860bba4292af03b5f23fadfc541c0a5a535f0a6c1d9d3193f94cdd966b35",
           "references": [
             [
               "prompts",
@@ -19770,19 +19770,19 @@
               "property": "/systemPrompt",
               "valueRole": "native-field",
               "localeValueHashes": {
-                "zh-CN": "401e8619cb22678a7d54c919c7c9652e6c43d6e3e66bc243dda186cc21c8b6e8",
-                "en": "5763e1c57bb26090c1dce55c6f273fedbbfee8f3aa7e7824230dc35e45d10890",
-                "fr": "19fc1e0f33b468ab534b217dd6f77a671baf98e57b955f37acd977b989f7377a",
-                "de": "a7cc1238da3943df8862755c135778a6b2e36acfd9cfd5eb24d56e8e288764bb",
-                "it": "2649e3762f86d14a3e4160f3c414f328c62c4706574a067905b285ddba7dd72b",
-                "es": "77fa06c4cbe12b9fefeebbaa0040e5f571ed2f91ddc707285ed776bc5be58110"
+                "zh-CN": "06fe860bba4292af03b5f23fadfc541c0a5a535f0a6c1d9d3193f94cdd966b35",
+                "en": "d849c5cdbfcbe383acb5c45c6b605de9507ef1298ab11d6350c815c388abd6c8",
+                "fr": "b1d398964a61ed32d7bbcbac13457da289c1a75d9d97ef5afa5b7f506b568617",
+                "de": "2420f8e60ca3072877775aa00498cef09a8a556c76140721fa34573c4f56b86b",
+                "it": "c709cdf08ffe0a94b6a1a03ea5f9c02a290a856424b3e3291e40e40925de204b",
+                "es": "52ad9ea574ffbb086402bb9bd86b439f983e7aca5e4c0663dd73b93cef57e42c"
               }
             }
           ]
         },
         {
-          "start": 16912,
-          "end": 17303,
+          "start": 16953,
+          "end": 17344,
           "textHash": "d95bb3bdd5f657a4a81aeba6e23c14851489cf8649f57db04833e3dd731f9fb6",
           "references": [
             [
@@ -19807,8 +19807,8 @@
           ]
         },
         {
-          "start": 17469,
-          "end": 17473,
+          "start": 17510,
+          "end": 17514,
           "textHash": "4cf32c077e30bef4aa661d3be969d8137c90430a557b0343a870390f94b44602",
           "references": [
             [
@@ -19833,8 +19833,8 @@
           ]
         },
         {
-          "start": 17509,
-          "end": 17513,
+          "start": 17550,
+          "end": 17554,
           "textHash": "dd9e4999784447b719878f7e52b7390f7329b401c253ac800679345727e0d333",
           "references": [
             [
@@ -19868,8 +19868,8 @@
           ]
         },
         {
-          "start": 17515,
-          "end": 17519,
+          "start": 17556,
+          "end": 17560,
           "textHash": "9c8eb75c7e58b49786a44f1d105cf346f63caa44382f9463e53c9a53b89b1cb5",
           "references": [
             [
@@ -19903,8 +19903,8 @@
           ]
         },
         {
-          "start": 17521,
-          "end": 17525,
+          "start": 17562,
+          "end": 17566,
           "textHash": "ef1c92582ca9893e9012797245337bb3f7c5c30f92186ce87ddfb7d933c1a0fa",
           "references": [
             [
@@ -19938,8 +19938,8 @@
           ]
         },
         {
-          "start": 17527,
-          "end": 17531,
+          "start": 17568,
+          "end": 17572,
           "textHash": "aee6c42d6e872dc5436709096dd687f5260d488d9d77b2f35136222279c5310c",
           "references": [
             [
@@ -19973,8 +19973,8 @@
           ]
         },
         {
-          "start": 17533,
-          "end": 17537,
+          "start": 17574,
+          "end": 17578,
           "textHash": "73eafb28a695a934a02b5fd7aa8a9c0a727fced9e8c13179f7e8ea99775af87e",
           "references": [
             [
@@ -20008,8 +20008,8 @@
           ]
         },
         {
-          "start": 17549,
-          "end": 17553,
+          "start": 17590,
+          "end": 17594,
           "textHash": "dd9e4999784447b719878f7e52b7390f7329b401c253ac800679345727e0d333",
           "references": [
             [
@@ -20043,8 +20043,8 @@
           ]
         },
         {
-          "start": 17610,
-          "end": 17616,
+          "start": 17651,
+          "end": 17657,
           "textHash": "090d73ec728509dfebc01f04d3fa30711337ac4882229f9eaee66634cbfdfda1",
           "references": [
             [
@@ -20069,8 +20069,8 @@
           ]
         },
         {
-          "start": 17971,
-          "end": 17982,
+          "start": 18012,
+          "end": 18023,
           "textHash": "e4c36271ab806dfc0c85ecaa2aa2587736af6f5bef4ea8dcaddb906ca91374fa",
           "references": [
             [
@@ -20095,8 +20095,8 @@
           ]
         },
         {
-          "start": 17997,
-          "end": 18014,
+          "start": 18038,
+          "end": 18055,
           "textHash": "2b5f04f58bb161ec5117d3aa02c22d6cac42255db90ba98e413b40e037a1cd9f",
           "references": [
             [
@@ -20121,8 +20121,8 @@
           ]
         },
         {
-          "start": 18058,
-          "end": 18557,
+          "start": 18099,
+          "end": 18598,
           "textHash": "acd3f8144be90f41ba0a04fe21a4c787926a93c6737a88a694d44283cce4c3a0",
           "references": [
             [
@@ -20147,8 +20147,8 @@
           ]
         },
         {
-          "start": 18583,
-          "end": 18944,
+          "start": 18624,
+          "end": 18985,
           "textHash": "93a51e811b9fc2613902dfbfb1891703c109ce6f224240ba95775b1b730f6f92",
           "references": [
             [
@@ -20173,8 +20173,8 @@
           ]
         },
         {
-          "start": 19110,
-          "end": 19114,
+          "start": 19151,
+          "end": 19155,
           "textHash": "4cf32c077e30bef4aa661d3be969d8137c90430a557b0343a870390f94b44602",
           "references": [
             [
@@ -20199,8 +20199,8 @@
           ]
         },
         {
-          "start": 19150,
-          "end": 19154,
+          "start": 19191,
+          "end": 19195,
           "textHash": "313c224671ff5c9e74635d86763791a1420ed76985ba37c3c270cd9a1c995a28",
           "references": [
             [
@@ -20234,8 +20234,8 @@
           ]
         },
         {
-          "start": 19156,
-          "end": 19160,
+          "start": 19197,
+          "end": 19201,
           "textHash": "11bc13ebf596dca73af652ec25836a4b547bb5d0bc6c8f32989fede8dd993859",
           "references": [
             [
@@ -20269,8 +20269,8 @@
           ]
         },
         {
-          "start": 19162,
-          "end": 19166,
+          "start": 19203,
+          "end": 19207,
           "textHash": "73eafb28a695a934a02b5fd7aa8a9c0a727fced9e8c13179f7e8ea99775af87e",
           "references": [
             [
@@ -20304,8 +20304,8 @@
           ]
         },
         {
-          "start": 19168,
-          "end": 19172,
+          "start": 19209,
+          "end": 19213,
           "textHash": "7a0a8357e7d7862466dd475541e19b41101a28d8d05086d44c1f1705b72e117a",
           "references": [
             [
@@ -20339,8 +20339,8 @@
           ]
         },
         {
-          "start": 19174,
-          "end": 19178,
+          "start": 19215,
+          "end": 19219,
           "textHash": "ef1c92582ca9893e9012797245337bb3f7c5c30f92186ce87ddfb7d933c1a0fa",
           "references": [
             [
@@ -20374,8 +20374,8 @@
           ]
         },
         {
-          "start": 19190,
-          "end": 19194,
+          "start": 19231,
+          "end": 19235,
           "textHash": "313c224671ff5c9e74635d86763791a1420ed76985ba37c3c270cd9a1c995a28",
           "references": [
             [
@@ -20409,8 +20409,8 @@
           ]
         },
         {
-          "start": 19251,
-          "end": 19257,
+          "start": 19292,
+          "end": 19298,
           "textHash": "090d73ec728509dfebc01f04d3fa30711337ac4882229f9eaee66634cbfdfda1",
           "references": [
             [
@@ -20435,8 +20435,8 @@
           ]
         },
         {
-          "start": 19619,
-          "end": 19631,
+          "start": 19660,
+          "end": 19672,
           "textHash": "b24c14d1b4735c33fd03b9425662f4ed6f84d52b476004e3e450156422096885",
           "references": [
             [
@@ -20461,8 +20461,8 @@
           ]
         },
         {
-          "start": 19646,
-          "end": 19665,
+          "start": 19687,
+          "end": 19706,
           "textHash": "408f6dcbdfb03b718b5ecef053e5ad188864ede3ef891c2a80362780dc3cc79b",
           "references": [
             [
@@ -20487,8 +20487,8 @@
           ]
         },
         {
-          "start": 19712,
-          "end": 20215,
+          "start": 19753,
+          "end": 20256,
           "textHash": "e66b95fe4a6014ada4b1c1ac13dd62fda83d6521a9f4a0183b512556b796d2de",
           "references": [
             [
@@ -20513,8 +20513,8 @@
           ]
         },
         {
-          "start": 20241,
-          "end": 20600,
+          "start": 20282,
+          "end": 20641,
           "textHash": "e8d2a823e5d1587970454e7853d54db326feb7c57972853e0a087fa648d6d796",
           "references": [
             [
@@ -20539,8 +20539,8 @@
           ]
         },
         {
-          "start": 20766,
-          "end": 20770,
+          "start": 20807,
+          "end": 20811,
           "textHash": "4cf32c077e30bef4aa661d3be969d8137c90430a557b0343a870390f94b44602",
           "references": [
             [
@@ -20565,8 +20565,8 @@
           ]
         },
         {
-          "start": 20806,
-          "end": 20812,
+          "start": 20847,
+          "end": 20853,
           "textHash": "6e2c607d7e49f957e9d7bb5f5be86023f05c4cc4816889f43f00b2019d9a6668",
           "references": [
             [
@@ -20600,8 +20600,8 @@
           ]
         },
         {
-          "start": 20814,
-          "end": 20820,
+          "start": 20855,
+          "end": 20861,
           "textHash": "318b5815a876da85903546364237eb0e607a07c3c0b653507632983b9475b7d3",
           "references": [
             [
@@ -20635,8 +20635,8 @@
           ]
         },
         {
-          "start": 20822,
-          "end": 20826,
+          "start": 20863,
+          "end": 20867,
           "textHash": "73eafb28a695a934a02b5fd7aa8a9c0a727fced9e8c13179f7e8ea99775af87e",
           "references": [
             [
@@ -20670,8 +20670,8 @@
           ]
         },
         {
-          "start": 20828,
-          "end": 20832,
+          "start": 20869,
+          "end": 20873,
           "textHash": "d2fa0f03a1d25f9de462576f93b106ff90ea878a5bebfc92e71be01ee67f0389",
           "references": [
             [
@@ -20705,8 +20705,8 @@
           ]
         },
         {
-          "start": 20834,
-          "end": 20838,
+          "start": 20875,
+          "end": 20879,
           "textHash": "084578c86f267135e5f91a17785988b8740818920e20087a51ab27493ec0bd15",
           "references": [
             [
@@ -20740,8 +20740,8 @@
           ]
         },
         {
-          "start": 20850,
-          "end": 20856,
+          "start": 20891,
+          "end": 20897,
           "textHash": "6e2c607d7e49f957e9d7bb5f5be86023f05c4cc4816889f43f00b2019d9a6668",
           "references": [
             [
@@ -20775,8 +20775,8 @@
           ]
         },
         {
-          "start": 20913,
-          "end": 20919,
+          "start": 20954,
+          "end": 20960,
           "textHash": "090d73ec728509dfebc01f04d3fa30711337ac4882229f9eaee66634cbfdfda1",
           "references": [
             [
@@ -20801,8 +20801,8 @@
           ]
         },
         {
-          "start": 21276,
-          "end": 21287,
+          "start": 21317,
+          "end": 21328,
           "textHash": "8c56dd855d92423fdfdfcf806ae95a1bc7a8ef4df341afc63603869b86c37cd1",
           "references": [
             [
@@ -20827,8 +20827,8 @@
           ]
         },
         {
-          "start": 21302,
-          "end": 21321,
+          "start": 21343,
+          "end": 21362,
           "textHash": "56b71c5cbb732a889d06942d8c1fe9a26c5c164f1560dbba0eddc0348236663e",
           "references": [
             [
@@ -20853,8 +20853,8 @@
           ]
         },
         {
-          "start": 21366,
-          "end": 21911,
+          "start": 21407,
+          "end": 21952,
           "textHash": "6cbbed8dcc9e7c94b0d743b72575465a0a26768b974ee47a68e9c680b607d6dc",
           "references": [
             [
@@ -20879,8 +20879,8 @@
           ]
         },
         {
-          "start": 21937,
-          "end": 22300,
+          "start": 21978,
+          "end": 22341,
           "textHash": "cc1f05559f0d40a5d509a8510275da895acfd92da0341542157b0350388e3b27",
           "references": [
             [
@@ -20905,8 +20905,8 @@
           ]
         },
         {
-          "start": 22466,
-          "end": 22470,
+          "start": 22507,
+          "end": 22511,
           "textHash": "4cf32c077e30bef4aa661d3be969d8137c90430a557b0343a870390f94b44602",
           "references": [
             [
@@ -20931,8 +20931,8 @@
           ]
         },
         {
-          "start": 22506,
-          "end": 22510,
+          "start": 22547,
+          "end": 22551,
           "textHash": "ecfa2cef1b700f417ffe34f6d92dd219288e8ece5ba810a3b0ea957195a402de",
           "references": [
             [
@@ -20966,8 +20966,8 @@
           ]
         },
         {
-          "start": 22512,
-          "end": 22516,
+          "start": 22553,
+          "end": 22557,
           "textHash": "0b46887d16645a64af3dfd5ccfcbd15ecb527a5540adcbdf4b2d1dcfe79b9312",
           "references": [
             [
@@ -21001,8 +21001,8 @@
           ]
         },
         {
-          "start": 22518,
-          "end": 22522,
+          "start": 22559,
+          "end": 22563,
           "textHash": "7e5349f7d8069ffe577374c722ca7c46b0a497ea8ac213e42845c7cbe5090959",
           "references": [
             [
@@ -21036,8 +21036,8 @@
           ]
         },
         {
-          "start": 22524,
-          "end": 22528,
+          "start": 22565,
+          "end": 22569,
           "textHash": "b95f82eedf0dc703890942d3dd1c1a109ecb53078d3c07d047ee99ae920d76d3",
           "references": [
             [
@@ -21071,8 +21071,8 @@
           ]
         },
         {
-          "start": 22530,
-          "end": 22534,
+          "start": 22571,
+          "end": 22575,
           "textHash": "49417218cdf0c51bead7fd69a37320222d3724cce259db4f9af6b66b02c75972",
           "references": [
             [
@@ -21106,8 +21106,8 @@
           ]
         },
         {
-          "start": 22546,
-          "end": 22550,
+          "start": 22587,
+          "end": 22591,
           "textHash": "ecfa2cef1b700f417ffe34f6d92dd219288e8ece5ba810a3b0ea957195a402de",
           "references": [
             [
@@ -21141,8 +21141,8 @@
           ]
         },
         {
-          "start": 22607,
-          "end": 22613,
+          "start": 22648,
+          "end": 22654,
           "textHash": "090d73ec728509dfebc01f04d3fa30711337ac4882229f9eaee66634cbfdfda1",
           "references": [
             [
@@ -21167,8 +21167,8 @@
           ]
         },
         {
-          "start": 22973,
-          "end": 22983,
+          "start": 23014,
+          "end": 23024,
           "textHash": "f070bd9db972794b19ea7d046f1a31184dc7b1ae65ff5cde8ff4c97228394af2",
           "references": [
             [
@@ -21193,8 +21193,8 @@
           ]
         },
         {
-          "start": 22998,
-          "end": 23016,
+          "start": 23039,
+          "end": 23057,
           "textHash": "839624f7aa6a5e377a85028641434a8678d441a3f17aecce3e5ac8770a795d3f",
           "references": [
             [
@@ -21219,8 +21219,8 @@
           ]
         },
         {
-          "start": 23063,
-          "end": 23411,
+          "start": 23104,
+          "end": 23452,
           "textHash": "e373b3dd46ada17eff4cd6dff4a7caa7467ac5ccdce2c432482c4d22f42606ff",
           "references": [
             [
@@ -21245,8 +21245,8 @@
           ]
         },
         {
-          "start": 23437,
-          "end": 23797,
+          "start": 23478,
+          "end": 23838,
           "textHash": "f52959bd3d7f353f1ff9b0d801d5c0fd4a4bcec2c6d496c2331c0fc2baa36ff3",
           "references": [
             [
@@ -21271,8 +21271,8 @@
           ]
         },
         {
-          "start": 23963,
-          "end": 23967,
+          "start": 24004,
+          "end": 24008,
           "textHash": "4cf32c077e30bef4aa661d3be969d8137c90430a557b0343a870390f94b44602",
           "references": [
             [
@@ -21297,8 +21297,8 @@
           ]
         },
         {
-          "start": 24003,
-          "end": 24007,
+          "start": 24044,
+          "end": 24048,
           "textHash": "e3f6cfad8748609ccc518ed452551657035fada3c989e2862cb09ec2730b3acc",
           "references": [
             [
@@ -21332,8 +21332,8 @@
           ]
         },
         {
-          "start": 24009,
-          "end": 24013,
+          "start": 24050,
+          "end": 24054,
           "textHash": "e136183fc101bdd4adef8ef57344be4cf51b13f0df0802e4aed414519c30d3b7",
           "references": [
             [
@@ -21367,8 +21367,8 @@
           ]
         },
         {
-          "start": 24015,
-          "end": 24019,
+          "start": 24056,
+          "end": 24060,
           "textHash": "a6a935c94cb185593860629aa3c5b934c78dcecc4a3bf01e15596f92818f1e92",
           "references": [
             [
@@ -21402,8 +21402,8 @@
           ]
         },
         {
-          "start": 24021,
-          "end": 24025,
+          "start": 24062,
+          "end": 24066,
           "textHash": "b1c05328552e878a22c02ab51977aeaf613d5d269bfe5fb5f7b74fffbbecbfe9",
           "references": [
             [
@@ -21437,8 +21437,8 @@
           ]
         },
         {
-          "start": 24027,
-          "end": 24031,
+          "start": 24068,
+          "end": 24072,
           "textHash": "ed9b4d79d0034974adbc99e5be9887b966211fac5521dc4ea7318e71bf6e8057",
           "references": [
             [
@@ -21472,8 +21472,8 @@
           ]
         },
         {
-          "start": 24043,
-          "end": 24047,
+          "start": 24084,
+          "end": 24088,
           "textHash": "e3f6cfad8748609ccc518ed452551657035fada3c989e2862cb09ec2730b3acc",
           "references": [
             [
@@ -21507,8 +21507,8 @@
           ]
         },
         {
-          "start": 24104,
-          "end": 24110,
+          "start": 24145,
+          "end": 24151,
           "textHash": "090d73ec728509dfebc01f04d3fa30711337ac4882229f9eaee66634cbfdfda1",
           "references": [
             [
@@ -21533,8 +21533,8 @@
           ]
         },
         {
-          "start": 24466,
-          "end": 24476,
+          "start": 24507,
+          "end": 24517,
           "textHash": "b44e7f90a48110545c8b9e3a23cf3692b3fbfb5d085e367b7c4808ce14c0397a",
           "references": [
             [
@@ -21559,8 +21559,8 @@
           ]
         },
         {
-          "start": 24491,
-          "end": 24508,
+          "start": 24532,
+          "end": 24549,
           "textHash": "09784ca2a206e13c43622b682cb7b0f8911a02588ed19c13f8d1187a9d9982f0",
           "references": [
             [
@@ -21585,8 +21585,8 @@
           ]
         },
         {
-          "start": 24553,
-          "end": 25064,
+          "start": 24594,
+          "end": 25105,
           "textHash": "f6d402b38c0adc88b2de661eb67aa6d9da20e3261c0c31f17a190e7c9725ca5b",
           "references": [
             [
@@ -21611,8 +21611,8 @@
           ]
         },
         {
-          "start": 25090,
-          "end": 25450,
+          "start": 25131,
+          "end": 25491,
           "textHash": "e886d7a9c633ede3d8fa826f3a28679d541a9dd3a31b50916d5b6be3aefad576",
           "references": [
             [
@@ -21637,8 +21637,8 @@
           ]
         },
         {
-          "start": 25616,
-          "end": 25620,
+          "start": 25657,
+          "end": 25661,
           "textHash": "4cf32c077e30bef4aa661d3be969d8137c90430a557b0343a870390f94b44602",
           "references": [
             [
@@ -21663,8 +21663,8 @@
           ]
         },
         {
-          "start": 25656,
-          "end": 25660,
+          "start": 25697,
+          "end": 25701,
           "textHash": "d82a920fd11bfc0186e5c8a2e5bf0a820a014f4e4e4116ad750ccabac56d4893",
           "references": [
             [
@@ -21698,8 +21698,8 @@
           ]
         },
         {
-          "start": 25662,
-          "end": 25666,
+          "start": 25703,
+          "end": 25707,
           "textHash": "d09c3ac0da0e2b6c9a75cef0c9fd6fdfc6de20b4a2c1a5340ff007889244142e",
           "references": [
             [
@@ -21733,8 +21733,8 @@
           ]
         },
         {
-          "start": 25668,
-          "end": 25672,
+          "start": 25709,
+          "end": 25713,
           "textHash": "73eafb28a695a934a02b5fd7aa8a9c0a727fced9e8c13179f7e8ea99775af87e",
           "references": [
             [
@@ -21768,8 +21768,8 @@
           ]
         },
         {
-          "start": 25674,
-          "end": 25678,
+          "start": 25715,
+          "end": 25719,
           "textHash": "eb62dee8fbe6775b8bda7d7df5feb8428fdef1c214c4734e5ca0868f8b93d164",
           "references": [
             [
@@ -21803,8 +21803,8 @@
           ]
         },
         {
-          "start": 25680,
-          "end": 25684,
+          "start": 25721,
+          "end": 25725,
           "textHash": "bf3d813ce999c3f884c28d731d61fb2c13e1cb8fbdc21c93920ba941c2e59a54",
           "references": [
             [
@@ -21838,8 +21838,8 @@
           ]
         },
         {
-          "start": 25696,
-          "end": 25700,
+          "start": 25737,
+          "end": 25741,
           "textHash": "d82a920fd11bfc0186e5c8a2e5bf0a820a014f4e4e4116ad750ccabac56d4893",
           "references": [
             [
@@ -21873,8 +21873,8 @@
           ]
         },
         {
-          "start": 25757,
-          "end": 25763,
+          "start": 25798,
+          "end": 25804,
           "textHash": "090d73ec728509dfebc01f04d3fa30711337ac4882229f9eaee66634cbfdfda1",
           "references": [
             [
@@ -21899,8 +21899,8 @@
           ]
         },
         {
-          "start": 26118,
-          "end": 26128,
+          "start": 26159,
+          "end": 26169,
           "textHash": "80c5adce488714d107671d0ddc5df534af438545a272b1bb5f05d67d9885fcff",
           "references": [
             [
@@ -21925,8 +21925,8 @@
           ]
         },
         {
-          "start": 26143,
-          "end": 26160,
+          "start": 26184,
+          "end": 26201,
           "textHash": "a5468f1717866171e263715f7e171dadb05c78c71836c790c4c7a2d5fbff5180",
           "references": [
             [
@@ -21951,8 +21951,8 @@
           ]
         },
         {
-          "start": 26203,
-          "end": 26723,
+          "start": 26244,
+          "end": 26764,
           "textHash": "ad8a6a79aa9a34d12591070d9b691e4df735797c91ac3e32d69d2a5b9c33de01",
           "references": [
             [
@@ -21977,8 +21977,8 @@
           ]
         },
         {
-          "start": 26749,
-          "end": 27112,
+          "start": 26790,
+          "end": 27153,
           "textHash": "ea79dd0a288efcac2f9c5e3c43810dc5f100587f512dc85eef7e3f45fe120d44",
           "references": [
             [
@@ -22003,8 +22003,8 @@
           ]
         },
         {
-          "start": 27278,
-          "end": 27282,
+          "start": 27319,
+          "end": 27323,
           "textHash": "4cf32c077e30bef4aa661d3be969d8137c90430a557b0343a870390f94b44602",
           "references": [
             [
@@ -22029,8 +22029,8 @@
           ]
         },
         {
-          "start": 27318,
-          "end": 27322,
+          "start": 27359,
+          "end": 27363,
           "textHash": "a47ff1babcdd02750fcdbee722cbde4e458bfad3fae26caa2eca22d6f9adebe9",
           "references": [
             [
@@ -22064,8 +22064,8 @@
           ]
         },
         {
-          "start": 27324,
-          "end": 27328,
+          "start": 27365,
+          "end": 27369,
           "textHash": "de4967efcedaf123a02a0bdc13027e9c6dac58d9b33a5a054a10b609996ba196",
           "references": [
             [
@@ -22099,8 +22099,8 @@
           ]
         },
         {
-          "start": 27330,
-          "end": 27334,
+          "start": 27371,
+          "end": 27375,
           "textHash": "a6a935c94cb185593860629aa3c5b934c78dcecc4a3bf01e15596f92818f1e92",
           "references": [
             [
@@ -22134,8 +22134,8 @@
           ]
         },
         {
-          "start": 27336,
-          "end": 27340,
+          "start": 27377,
+          "end": 27381,
           "textHash": "d48a83c1e3f91f7f0b79891a5319b7da35cc40bbc1fcc54f83ef1f3cde400669",
           "references": [
             [
@@ -22169,8 +22169,8 @@
           ]
         },
         {
-          "start": 27342,
-          "end": 27346,
+          "start": 27383,
+          "end": 27387,
           "textHash": "3120edb1182e14e5fc9aa356ed7737f4b0c4411fec642de249576e0c5a88ac86",
           "references": [
             [
@@ -22204,8 +22204,8 @@
           ]
         },
         {
-          "start": 27358,
-          "end": 27362,
+          "start": 27399,
+          "end": 27403,
           "textHash": "a47ff1babcdd02750fcdbee722cbde4e458bfad3fae26caa2eca22d6f9adebe9",
           "references": [
             [
@@ -22239,8 +22239,8 @@
           ]
         },
         {
-          "start": 27419,
-          "end": 27425,
+          "start": 27460,
+          "end": 27466,
           "textHash": "090d73ec728509dfebc01f04d3fa30711337ac4882229f9eaee66634cbfdfda1",
           "references": [
             [
@@ -22265,8 +22265,8 @@
           ]
         },
         {
-          "start": 27777,
-          "end": 27787,
+          "start": 27818,
+          "end": 27828,
           "textHash": "3483dd580da2ee4b7159bc135252e854d59871903eabd41e11e128b4ea08cacf",
           "references": [
             [
@@ -22291,8 +22291,8 @@
           ]
         },
         {
-          "start": 27802,
-          "end": 27819,
+          "start": 27843,
+          "end": 27860,
           "textHash": "0db29d424f3b77caea2230b39c268f677d8a75d3b924df1e7799deeb959c0588",
           "references": [
             [
@@ -22317,8 +22317,8 @@
           ]
         },
         {
-          "start": 27862,
-          "end": 28394,
+          "start": 27903,
+          "end": 28435,
           "textHash": "7ffc48f872870fc7b633d77d961e59b9c298c37dedc24b079d50d98d623f5f1f",
           "references": [
             [
@@ -22343,8 +22343,8 @@
           ]
         },
         {
-          "start": 28420,
-          "end": 28780,
+          "start": 28461,
+          "end": 28821,
           "textHash": "88148eccb9de7ce48938a27518c96399a276c4e59bc183d57780eebae93f9fab",
           "references": [
             [
@@ -22369,8 +22369,8 @@
           ]
         },
         {
-          "start": 28946,
-          "end": 28950,
+          "start": 28987,
+          "end": 28991,
           "textHash": "4cf32c077e30bef4aa661d3be969d8137c90430a557b0343a870390f94b44602",
           "references": [
             [
@@ -22395,8 +22395,8 @@
           ]
         },
         {
-          "start": 28986,
-          "end": 28990,
+          "start": 29027,
+          "end": 29031,
           "textHash": "80f638afb4a4418b4655c72104e817d508d52438718b14438046d83832e1991a",
           "references": [
             [
@@ -22430,8 +22430,8 @@
           ]
         },
         {
-          "start": 28992,
-          "end": 28996,
+          "start": 29033,
+          "end": 29037,
           "textHash": "c79e8435b942cd5f0458ba78f4ede83f64770b285e5c960d3754a659b2c30b9b",
           "references": [
             [
@@ -22465,8 +22465,8 @@
           ]
         },
         {
-          "start": 28998,
-          "end": 29002,
+          "start": 29039,
+          "end": 29043,
           "textHash": "ef1c92582ca9893e9012797245337bb3f7c5c30f92186ce87ddfb7d933c1a0fa",
           "references": [
             [
@@ -22500,8 +22500,8 @@
           ]
         },
         {
-          "start": 29004,
-          "end": 29008,
+          "start": 29045,
+          "end": 29049,
           "textHash": "73eafb28a695a934a02b5fd7aa8a9c0a727fced9e8c13179f7e8ea99775af87e",
           "references": [
             [
@@ -22535,8 +22535,8 @@
           ]
         },
         {
-          "start": 29010,
-          "end": 29014,
+          "start": 29051,
+          "end": 29055,
           "textHash": "9c8eb75c7e58b49786a44f1d105cf346f63caa44382f9463e53c9a53b89b1cb5",
           "references": [
             [
@@ -22570,8 +22570,8 @@
           ]
         },
         {
-          "start": 29026,
-          "end": 29030,
+          "start": 29067,
+          "end": 29071,
           "textHash": "80f638afb4a4418b4655c72104e817d508d52438718b14438046d83832e1991a",
           "references": [
             [
@@ -22605,8 +22605,8 @@
           ]
         },
         {
-          "start": 29087,
-          "end": 29093,
+          "start": 29128,
+          "end": 29134,
           "textHash": "090d73ec728509dfebc01f04d3fa30711337ac4882229f9eaee66634cbfdfda1",
           "references": [
             [
@@ -36306,7 +36306,7 @@
     },
     {
       "path": "src/lib/ai/prompt-seeds-genre-packs-extended.ts",
-      "sha256": "03adf6e4b758a8fe0a63c3f9e907098cf08dcba5a43c3d1ca348b865a7b40762"
+      "sha256": "d20cb62b08f123d3a3e3430b4a58dd8a7aacc20c879b4452c738da5d2079cbbc"
     },
     {
       "path": "src/lib/ai/prompt-seeds-genre-packs.ts",
@@ -36322,7 +36322,7 @@
     },
     {
       "path": "src/lib/ai/prompt-seeds-tools.ts",
-      "sha256": "543243fab8517b8ae55a973af9e181867c9a2386cb4d496474009ff07bc0a5df"
+      "sha256": "b562fc8f4f4a2d6b945e6723cd8a29383b273191973de4f7e6401219d853f147"
     },
     {
       "path": "src/lib/ai/prompt-seeds.ts",
@@ -36466,31 +36466,31 @@
     },
     {
       "path": "src/i18n/prompts/catalog.json",
-      "sha256": "8470c612f7630021a21ef9c5b20d6125bbb8658e7350306f7d5b462a8cb25ff8"
+      "sha256": "c96eb3d6c97664a3dc1e3832bf18e579fbc61b4bd12727069dfbd6eddcfefdd4"
     },
     {
       "path": "src/i18n/prompts/en.json",
-      "sha256": "e5117764110be0045133ecef45e9e60f1552a69a55cee6c6fae1c37fc2a5486a"
+      "sha256": "515c358769da041e1b0e4c8573c918e46524c1cbd5a23001c1e8cf01856d0377"
     },
     {
       "path": "src/i18n/prompts/fr.json",
-      "sha256": "7457150c3e90e689d0995197bb3aee507574b3fefa4a8092ea1c2971dd058c9c"
+      "sha256": "b47ec56cc19567f926e97f989bda02a30980395b98512b42684f37ec09a6c501"
     },
     {
       "path": "src/i18n/prompts/de.json",
-      "sha256": "1997be5518a16e185d769907e328cf1a5a0f9d3e3c0168b4eb8348497263bd70"
+      "sha256": "5138f1a8d00af2cf227809837640d2a4de23d6e14cbbb1162dd268fcd6ac663f"
     },
     {
       "path": "src/i18n/prompts/it.json",
-      "sha256": "4cd6423fc34fdc6df98753d4c53fd93218ba552b4d23b91faf77c56eb5f7ddef"
+      "sha256": "77ca6a821bab45a0c6edd11fecea0f9363cacf9c18ea32e80db4e21e27753f2c"
     },
     {
       "path": "src/i18n/prompts/es.json",
-      "sha256": "d8b73967a1c5a9bf9a8a99ab0083cbe09a05088e4cc730a6d92f791e45a61972"
+      "sha256": "46903f33be7d70f60a0a76f2017ae0943bbcefb7aef1fe4e04ac9fcfe3d1363d"
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "f5f80d0534c2b5819d44094c68d6be7ca50ef9abef4fefe92bf93317d027bc6c"
+      "sha256": "c8229958a81cf715f71116214ef1ea477e58dcb38592ac94927e872920aa5d02"
     }
   ],
   "generatorHash": "b11772f4d2e29ff91fd329b7132b4e9c95a88fa905195f19746d1e39dc4bc16f"
