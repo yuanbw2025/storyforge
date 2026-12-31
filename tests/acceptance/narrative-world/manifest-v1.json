@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-android-1297-v2.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261231-town-source-1309-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-android-1297-v2.json",
+        "sha256": "7fc3b86f9764bdbc319fd15e4fddd5db386524b6bfbe370c72d74db383e58262",
+        "note": "Keep the #1297 measurement. The town source selection fix in #1309 changes the reviewed file fingerprint without changing navigation identities, message text or world observations."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261230-release4014-android-1297-v1.json",
         "sha256": "4869bd5323bd5bd5f406779514e15cdf336bbb40ca514e53f2b4d1651890f0a3",
