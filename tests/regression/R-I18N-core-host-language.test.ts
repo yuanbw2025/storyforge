@@ -1,5 +1,6 @@
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 import gold from '../fixtures/i18n/core-runtime-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
@@ -24,7 +25,8 @@ import type { AgentContextInputStateEvidenceV1 } from '../../src/lib/agent/conte
 prepareLanguageSwitches(['es', 'de', 'fr'])
 
 type Row = typeof gold.cases[number]
-const templates = gold.templates as PromptTemplate[]
+const templates = (gold.templates as PromptTemplate[]).map(row => row.moduleKey === 'character.generate'
+  ? { ...row, ...SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === row.assetId)! } : row)
 const coreRows = gold.cases.filter(row => !row.kind.startsWith('inspiration'))
 async function restore(row: Row) {
   await db.delete(); await db.open()
@@ -59,6 +61,7 @@ afterEach(() => {
 it('preserves eight legacy request snapshots after switching, with only the contradictory multiworld root-key instruction corrected', async () => {
   for (const row of gold.cases) {
     await restore(row); setLang('es')
+    usePromptStore.setState({ templates: structuredClone(gold.templates) as PromptTemplate[] })
     const before = await tableSnapshot(), options = row.input.promptExecution ? parsePromptExecutionOptionsV1(row.input.promptExecution) : undefined
     const prepared = await prepareRow(row, options)
     // The old multiworld hard wrapper required an extra key rejected by the

@@ -281,7 +281,7 @@
   "previousResources": {
     "catalog": {
       "count": 56,
-      "sha256": "96291c55b045e710062fdd0b6e7c34cb9d36670eebbb0d7cee4f60e5f3380bd8",
+      "sha256": "b63a069add2fb92760539d2741209b365cde5fa96274d492a82e5e1e7a8afd64",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -343,7 +343,7 @@
     },
     "en": {
       "count": 56,
-      "sha256": "7133170d0b6fc1648761c424322c25fa51f13e55514ca0dc174d947416acc14d",
+      "sha256": "0df3bc477e32f3b900c795489b2570b9aa2ce3984b84613ba122857385c56bb5",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -405,7 +405,7 @@
     },
     "fr": {
       "count": 56,
-      "sha256": "4aa076eceadfc415c2af99071ed73430acd64c3a26ad0738cae765d3e60143e2",
+      "sha256": "82b11c2793238d8504801eb7c84d13e8ebc8b2c4126f2459f54a1ccaf8f22334",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -467,7 +467,7 @@
     },
     "de": {
       "count": 56,
-      "sha256": "fb57d779cb5f58ad4e992f6458464b3b335971a97a2ba8121d907d8592523bc0",
+      "sha256": "cfcf7e30286814a08374597ddda648cfaaf73d2adc6e13a2e86c75bf2b104cb8",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -529,7 +529,7 @@
     },
     "it": {
       "count": 56,
-      "sha256": "b63e0bad3278a93657db744328f6ffebf62a0db755921fb1ae1abb4cdddd247c",
+      "sha256": "4c12b722ffdc020d01567afa1817abd3dcca330163fd5d0d23ead839993ebf95",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -591,7 +591,7 @@
     },
     "es": {
       "count": 56,
-      "sha256": "e667dff3852f613806b70e4422fdcf05018a7543ff0d7e543342565f2def20a3",
+      "sha256": "e28b655b68ffcd21e0e994fd9e530f6f26f53341b006152ef07eeff4ae9c7ad1",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -651,5 +651,18 @@
         "SF-PREP-inspiration.prepare.position-defined"
       ]
     }
+  },
+  "longformRevision": {
+    "base": "9710b6eba0d1dd4253a3b2bd0fbd7126dd371c3e",
+    "updated": [
+      "CRAFT-BLURB",
+      "SF-CORE-chapter.polish",
+      "SF-CORE-chapter.expand",
+      "SF-CORE-chapter.condense",
+      "SF-CORE-chapter.rewrite",
+      "SF-CORE-chapter.content",
+      "SF-CORE-chapter.continue",
+      "SF-CORE-character.generate"
+    ]
   }
 }

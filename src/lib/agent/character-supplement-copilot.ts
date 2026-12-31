@@ -2,6 +2,8 @@ import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Table, Transaction } from 'dexie'
+import { usePromptStore } from '../../stores/prompt'
+import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { chat, resolveRequestConfig, type AICallMeta, type ChatResult } from '../ai/client'
 import { appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
@@ -50,6 +52,10 @@ import {
 } from './context-gateway-input'
 import type { MasterCandidateModelIdentityV1 } from './master-candidate-semantic-review'
 import { hashCanonicalValue } from './run/hash'
+import {
+  freezePromptExecutionOptionsV1, parsePromptExecutionOptionsV1, renderFrozenPromptExecutionV1,
+  type PromptExecutionEvidenceV1, type PromptExecutionOptionsV1,
+} from './prompt-execution'
 import { CANON_RESOURCE_PROVIDER_V1 } from '../context-gateway/canon-provider'
 import { parseStructuredOutputV1 } from './structured-output-pipeline'
 
@@ -92,6 +98,7 @@ interface CharacterSupplementCopilotInputV1 {
   assembled: AssembleContextResult
   snapshot: CharacterSupplementCopilotSnapshotV1
   characterName: string
+  frozenPromptMessages?: ChatMessage[]
   config: AIConfig
   routingCategory: string
   generationOverrides?: { temperature?: number; maxTokens?: number }
@@ -107,6 +114,7 @@ export interface PreparedCharacterSupplementCopilotV1 {
     { characterId: number; fields: CharacterDimensionKey[] }
   >
   prepared: PreparedGenerationNode
+  promptExecutionEvidence?: PromptExecutionEvidenceV1
   input: CharacterSupplementCopilotInputV1
   contextSources: string[]
   contextEvidence: AgentContextEvidence
@@ -358,20 +366,33 @@ export function readCharacterSupplementTargetV1(scope: WorkspaceScope, worldGrou
   return readTargetCharacter(scope.projectId, scope, worldGroupId, characterId)
 }
 
+function supplementContract(input: CharacterSupplementCopilotInputV1) {
+  const { request } = input.snapshot
+  const locale = request.instructionLanguage?.locale ?? 'zh-CN'
+  const t = characterAuthoringTranslator(locale)
+  const fields = request.dimensions.map(key => t('generation_fieldItem', { key, label: characterDimensionLabel(locale, key) })).join('\n')
+  const patch = Object.fromEntries(request.dimensions.map(key => [key, t('generation_fieldExample')]))
+  const packet = input.assembled.text || t('generation_noContext')
+  return {
+    locale, fields, packet,
+    hardSystem: [t('generation_supplementIntro'), t('generation_supplementScope'), t('generation_supplementGrounding'),
+      t(request.useEvidence ? 'generation_evidenceOn' : 'generation_evidenceOff'), t('generation_fieldString'), t('generation_json')].join('\n'),
+    target: t('generation_targetCharacter', { name: input.characterName }),
+    fieldList: t('generation_fields', { fields }),
+    context: t('generation_context', { context: packet }),
+    output: t('generation_output', { example: JSON.stringify({ version: 1, patch }, null, 2) }),
+  }
+}
+
 function buildMessages(input: CharacterSupplementCopilotInputV1): ChatMessage[] {
-  const locale = input.snapshot.request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
-  const requested = input.snapshot.request.dimensions.map(key => t('generation_fieldItem', { key, label: characterDimensionLabel(locale, key) })).join('\n')
-  const jsonShape = Object.fromEntries(input.snapshot.request.dimensions.map(key => [key, t('generation_fieldExample')]))
-  return appendLanguageOutputConstraint([{
-    role: 'system',
-    content: [t('generation_supplementIntro'), t('generation_supplementScope'), t('generation_supplementGrounding'),
-      t(input.snapshot.request.useEvidence ? 'generation_evidenceOn' : 'generation_evidenceOff'), t('generation_fieldString'), t('generation_json')].join('\n'),
-  }, {
-    role: 'user',
-    content: [input.inputGuidance, t('generation_author', { request: input.authorRequest }), t('generation_targetCharacter', { name: input.characterName }),
-      t('generation_fields', { fields: requested }), t('generation_context', { context: input.assembled.text || t('generation_noContext') }),
-      t('generation_output', { example: JSON.stringify({ version: 1, patch: jsonShape }, null, 2) })].join('\n\n'),
-  }], locale, !input.snapshot.request.instructionLanguage)
+  if (input.frozenPromptMessages) return structuredClone(input.frozenPromptMessages)
+  // Historical requests without a template keep the original renderer.
+  const { locale, hardSystem, target, fieldList, context, output } = supplementContract(input)
+  const author = characterAuthoringTranslator(locale)('generation_author', { request: input.authorRequest })
+  return appendLanguageOutputConstraint([
+    { role: 'system', content: hardSystem },
+    { role: 'user', content: [input.inputGuidance, author, target, fieldList, context, output].join('\n\n') },
+  ], locale, !input.snapshot.request.instructionLanguage)
 }
 
 function candidateIssues(
@@ -461,6 +482,8 @@ export async function prepareCharacterSupplementCopilotV1(
     scope?: WorkspaceScope
     worldGroupId: number | null
     request: CharacterSupplementTaskInputV1
+    promptExecution?: PromptExecutionOptionsV1
+    useActiveTemplate?: boolean
     authorRequest: string
     skillId?: AgentSkillId
     routingCategory?: string
@@ -475,10 +498,17 @@ export async function prepareCharacterSupplementCopilotV1(
   dependencies: CharacterSupplementCopilotDependenciesV1 = {},
 ): Promise<PreparedCharacterSupplementCopilotV1> {
   input = { ...input, scope: input.scope && { ...input.scope }, generationOverrides: input.generationOverrides && { ...input.generationOverrides } }
+  let prompt = input.promptExecution ? parsePromptExecutionOptionsV1(input.promptExecution, 'character.dimension') : undefined
   const request = parseCharacterSupplementTaskInputV1(input.request)
   const authorRequest = requiredText(input.authorRequest, new SfProjectCopyText("/source_da776dd500f35f33e83d1c94",'角色补全作者目标'), 1_000)
   const skill = resolveAgentSkillV1('character', input.skillId ?? 'character.supplement')
   const locale = request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
+  if (!prompt && input.useActiveTemplate && request.instructionLanguage) {
+    const source = structuredClone(usePromptStore.getState().getActive('character.dimension', 'zh-CN'))
+    await prepareBuiltinPromptLocale(locale)
+    prompt = await freezePromptExecutionOptionsV1({ request: { version: 1, moduleKey: 'character.dimension' },
+      template: resolveBuiltinPrompt(source, locale), instructionLocale: locale })
+  }
   if (request.instructionLanguage) { await prepareCharacterAuthoringLocale(locale); await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage) }
   if (skill.executionMode !== 'supplement') {
     throw new SfProjectCopyError("/source_27f3a860aa2919b08234ae1c", '角色补全 Copilot 只接受 character.supplement Skill。')
@@ -571,12 +601,37 @@ export async function prepareCharacterSupplementCopilotV1(
     } : input.beforeModelDispatch,
     authorizeModelDispatch: input.authorizeModelDispatch,
   }
+  let promptExecutionEvidence: PromptExecutionEvidenceV1 | undefined
+  if (prompt) {
+    if (!request.instructionLanguage || (prompt.instructionLocale ?? 'zh-CN') !== locale) throw new CharacterAuthoringErrorV1('errorInstructionChanged')
+    const { fields, packet, hardSystem, target, fieldList, context, output } = supplementContract(nodeInput)
+    // The gateway supplies a single ragSelection packet including the target.
+    // Older custom templates may bind either name. The stock template uses it once.
+    const rendered = await renderFrozenPromptExecutionV1({
+      options: prompt, locale,
+      context: { characterName: character.name, dimension: fields, characterInfo: packet, worldContext: packet },
+      hardSystem, authorInstruction: authorRequest,
+      additionalUserMessages: [nodeInput.inputGuidance, target, fieldList, output],
+    })
+    // An author template may omit context. Mandatory evidence must still reach the model.
+    if (!rendered.messages.some(message => message.content.includes(packet))) {
+      rendered.messages.splice(-1, 0, { role: 'user', content: context })
+    }
+    nodeInput.frozenPromptMessages = appendLanguageOutputConstraint(rendered.messages, locale)
+    nodeInput.generationOverrides = { ...rendered.generationOverrides, ...input.generationOverrides }
+    promptExecutionEvidence = {
+      ...rendered.evidence, renderedPromptHash: await hashCanonicalValue(nodeInput.frozenPromptMessages),
+      effectiveTemperature: nodeInput.generationOverrides.temperature ?? config.temperature ?? null,
+      effectiveMaxTokens: nodeInput.generationOverrides.maxTokens ?? null,
+    }
+  }
   const runRaw: PreparedCharacterSupplementCopilotV1['runRaw'] = dependencies.runAI
     ?? ((messages, result) => runCharacterSupplementModelV1(nodeInput, messages, result))
   const node = createCharacterSupplementCopilotNodeV1(nodeInput, { ...dependencies, runAI: runRaw })
   return {
     node,
     prepared: prepareGenerationNode(node, nodeInput),
+    ...(promptExecutionEvidence ? { promptExecutionEvidence } : {}),
     input: nodeInput,
     contextSources: contextEvidence.included,
     contextEvidence,

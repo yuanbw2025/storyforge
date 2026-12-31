@@ -1,3 +1,4 @@
+import { usePromptStore } from '../../src/stores/prompt'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -110,7 +111,12 @@ it.each(cases)('$locale $kind uses the actual compact/normal entry, retains an i
     ? kind === 'supplement' ? '角色补全候选 patch.personality 不能为空。' : 'reason 不能为空。'
     : structuredOutputRepairTextV1(captureStructuredOutputRepairV1(lang), 'missingField', { path: '$' })
   expect(host.querySelector('[role="alert"]')?.textContent).toBe(missingField(locale))
-  expect(host.querySelector('[data-i18n-original-diagnostic]')).toBeNull()
+  const diagnostics = [...host.querySelectorAll('[data-i18n-original-diagnostic]')]
+  if (kind === 'supplement') {
+    expect(diagnostics).toHaveLength(1)
+    expect(diagnostics[0].getAttribute('data-i18n-original-diagnostic')).toBe('frozen-system-template-name')
+    expect(diagnostics[0].textContent).toBe(usePromptStore.getState().getActive('character.dimension', locale).name)
+  } else expect(diagnostics).toHaveLength(0)
   const before = { events: await db.agentRunEvents.toArray(), artifacts: await db.agentRunArtifacts.toArray(), character: await db.characters.get(f.characterId) }
   const next = locale === 'fr' ? 'de' : 'fr'
   area.focus(); expect(document.activeElement).toBe(area)

@@ -98,7 +98,8 @@
         "内置-角色完整设计"
       ],
       "knownSourceHashes": [
-        "3c49df6b5d320c0f79d2ffbd75a5d5e1bfdcfa7d06ee6e15eeae962f484dfea9"
+        "3c49df6b5d320c0f79d2ffbd75a5d5e1bfdcfa7d06ee6e15eeae962f484dfea9",
+        "459e8209d6f040dcddc6b9c3003d89c9d4b64306d916316051198f6898aa1e36"
       ]
     },
     {
@@ -108,7 +109,8 @@
         "内置-角色维度补全"
       ],
       "knownSourceHashes": [
-        "35bdc8c909897d205e2a77e01ccab7df943d38caed0ee1bcf52cfa3ae73ac019"
+        "35bdc8c909897d205e2a77e01ccab7df943d38caed0ee1bcf52cfa3ae73ac019",
+        "f72a35e8699d08f6095de68b879a989ee3c1627102b0c3c55f62a81a60d19bef"
       ]
     },
     {
@@ -118,7 +120,8 @@
         "内置-卷级大纲生成"
       ],
       "knownSourceHashes": [
-        "48894aefd8feed2d181748770a344aa9ae3527be9a4ea81977b8e972486de580"
+        "48894aefd8feed2d181748770a344aa9ae3527be9a4ea81977b8e972486de580",
+        "84463db4c7caca606acf5c23473a3a70ad4862225610dd1d285e806c803045e3"
       ]
     },
     {
@@ -128,7 +131,8 @@
         "内置-章节大纲展开"
       ],
       "knownSourceHashes": [
-        "73e504a60c88d2298c0de9e3e9e694d017398ada6059bac348900d91e1a6fc46"
+        "73e504a60c88d2298c0de9e3e9e694d017398ada6059bac348900d91e1a6fc46",
+        "2cb66a4c12d69ba2f8ff9e5baa54596f75d5d3f5a6025714d766c6a85058d8cd"
       ]
     },
     {
@@ -138,7 +142,8 @@
         "内置-长篇连载（默认）"
       ],
       "knownSourceHashes": [
-        "9506b0c85f3aec0c911b1d0e482cc2060d6812be6bc1b86f1586ef2132b8a627"
+        "9506b0c85f3aec0c911b1d0e482cc2060d6812be6bc1b86f1586ef2132b8a627",
+        "a64d0210e90fc173c1862c2808f813d3e44c0afd0f2cd88b76873440307bf32d"
       ]
     },
     {
@@ -148,7 +153,8 @@
         "内置-章节续写"
       ],
       "knownSourceHashes": [
-        "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9"
+        "f7ebb27efbb5bf6878371067f06fbd947eeb7f553400299d559fe4ecbd96ccf9",
+        "cc24d963e9e6a6adcfdb6f0dc8dd01afdc93b5d804d3d868920ada31702cca05"
       ]
     },
     {
@@ -158,7 +164,8 @@
         "内置-章节连续性记忆"
       ],
       "knownSourceHashes": [
-        "e0b49b3b72dcaf812af2cf6fc3f5b4a406b4da7c4d2b13ce33b125ceaef04610"
+        "e0b49b3b72dcaf812af2cf6fc3f5b4a406b4da7c4d2b13ce33b125ceaef04610",
+        "cde42b8bafacc43f51f9166ad56298fcbb4a86601c4621577c55ad1a292fe72c"
       ]
     },
     {
@@ -168,7 +175,8 @@
         "内置-文本润色"
       ],
       "knownSourceHashes": [
-        "96401dbaf1ed02f9418ee47e8b428e1d5d7425c2a2d1eb4fae0d34673908f41f"
+        "96401dbaf1ed02f9418ee47e8b428e1d5d7425c2a2d1eb4fae0d34673908f41f",
+        "11fc8a302725ca8ca3dfb4052dd7f9ff37e2072b0fd7dd8957759694a7a0ecef"
       ]
     },
     {
@@ -178,7 +186,8 @@
         "内置-文本扩写"
       ],
       "knownSourceHashes": [
-        "ecca52bd04c3a31535605ff5137c19f5cbcf989fb854c411e29195b823ead98f"
+        "ecca52bd04c3a31535605ff5137c19f5cbcf989fb854c411e29195b823ead98f",
+        "3f8af02c0ae134f93fa299d24734c6c2ed90bc01e5f031f5888969c8eaf07605"
       ]
     },
     {
@@ -188,7 +197,8 @@
         "内置-文本缩写"
       ],
       "knownSourceHashes": [
-        "a10de0c992d0afc7204981bddb1b972966ee3c0103643202069e51fc6ba39528"
+        "a10de0c992d0afc7204981bddb1b972966ee3c0103643202069e51fc6ba39528",
+        "82d9146eb4edcb86dd6ec4a2b176f087371e9bf3826a4a2066470a036ce5a4aa"
       ]
     },
     {
@@ -198,7 +208,8 @@
         "内置-保真改写"
       ],
       "knownSourceHashes": [
-        "72312096e6a1ddfa0001fcd8694a9b9632b8397fc73afed188e1a49b1c4c0e8c"
+        "72312096e6a1ddfa0001fcd8694a9b9632b8397fc73afed188e1a49b1c4c0e8c",
+        "2678a8cf6cdefc6530b88c35e554cd83bb9c297e74afb4baf10ae983df09fc13"
       ]
     },
     {
@@ -218,7 +229,8 @@
         "内置-去 AI 味改写"
       ],
       "knownSourceHashes": [
-        "be33e65e0f2c564d21f342fa4811be7613e86c5bff57b50cbf488c1ac47b02a8"
+        "be33e65e0f2c564d21f342fa4811be7613e86c5bff57b50cbf488c1ac47b02a8",
+        "2765bde4c7c6fa564cb5cd37c56ae5c646f019f32ad3cb3c3a983e47064057e7"
       ]
     },
     {
@@ -228,7 +240,8 @@
         "内置-伏笔建议"
       ],
       "knownSourceHashes": [
-        "f3c9e3fd94f40e614a6640a056802804ecc2db7977c1ffc30a14e865fceb813a"
+        "f3c9e3fd94f40e614a6640a056802804ecc2db7977c1ffc30a14e865fceb813a",
+        "38cf28f51a3198c96a6507b0189790437a67e9dd497149e79379e76422c8e737"
       ]
     },
     {
@@ -238,7 +251,8 @@
         "内置-角色关系提取"
       ],
       "knownSourceHashes": [
-        "f9ebbf1089c9777b1a0f17b39fdbff6ea39b13f6558dc54c3931912ae11dbdf2"
+        "f9ebbf1089c9777b1a0f17b39fdbff6ea39b13f6558dc54c3931912ae11dbdf2",
+        "8e7eec4ac3468c3ae1640ce2c82834a05e06b69060814937214adda69ddc4e2b"
       ]
     },
     {
@@ -248,7 +262,8 @@
         "内置-概念地图 SVG"
       ],
       "knownSourceHashes": [
-        "b3ba0447008c264cfc1642e178a6b8651de62de91011cfbe7113f95175f6548b"
+        "b3ba0447008c264cfc1642e178a6b8651de62de91011cfbe7113f95175f6548b",
+        "4c5806de48607e1ce58d0381308b871b7f7042222c7a2f374cc981571cbd3ba4"
       ]
     },
     {
@@ -258,7 +273,8 @@
         "内置-地图图像 Prompt"
       ],
       "knownSourceHashes": [
-        "eddf0ee2bcad2c17258391dcb4869711b1103a5d1771dd19c7f06dc35fa9b2f7"
+        "eddf0ee2bcad2c17258391dcb4869711b1103a5d1771dd19c7f06dc35fa9b2f7",
+        "7f5ac76ca749f28535e06ce8f5103f90dd70f9a10841770073f44f7911aa9172"
       ]
     },
     {
@@ -348,7 +364,8 @@
         "内置-细纲场景生成"
       ],
       "knownSourceHashes": [
-        "8589104748ae3a01a98c3fb1fbdb19cec88d244bc55b8560cc71080f9563e730"
+        "8589104748ae3a01a98c3fb1fbdb19cec88d244bc55b8560cc71080f9563e730",
+        "309231550ede817429851d8e507667cc0b6ea7829791caaf6a154f55e95daee2"
       ]
     },
     {
@@ -358,7 +375,8 @@
         "内置-角色驱动剧情"
       ],
       "knownSourceHashes": [
-        "e8e1abf0f96d7d45a8aaa9d976a89158f39e1bcbdb23d832a457ba0bbe6752e2"
+        "e8e1abf0f96d7d45a8aaa9d976a89158f39e1bcbdb23d832a457ba0bbe6752e2",
+        "067a9204bbd1524598890b5a1dbc1cf23ff6ef7f848dba357423387eecc2cb45"
       ]
     },
     {
@@ -368,7 +386,8 @@
         "内置-角色变更影响分析"
       ],
       "knownSourceHashes": [
-        "fce1979c67752dd82a0731beeae264c0c5252760f2cbcde5e76df252f4424c55"
+        "fce1979c67752dd82a0731beeae264c0c5252760f2cbcde5e76df252f4424c55",
+        "c0090c3b7a4a3dccf822ef08b0a62d00b654c02c08ac734a27a5e9c4efdecb7b"
       ]
     },
     {
@@ -438,7 +457,8 @@
         "内置-重要地点提取"
       ],
       "knownSourceHashes": [
-        "eb1cc004cd97437fcbe26a66452bcb92f75dc49e45f17b14a48e263cad9d0fc3"
+        "eb1cc004cd97437fcbe26a66452bcb92f75dc49e45f17b14a48e263cad9d0fc3",
+        "794ec2fbe8678eafdcaa0cf2e68e13acd72760a037f32998697bf55a0f73ea3c"
       ]
     },
     {
@@ -448,7 +468,8 @@
         "内置-物品栏提取"
       ],
       "knownSourceHashes": [
-        "d6e81c499dc8ccd335140d15e7879e35bccaf073dc070949634b2d87c9d657f9"
+        "d6e81c499dc8ccd335140d15e7879e35bccaf073dc070949634b2d87c9d657f9",
+        "1e26fc0c0b3b36f8ae2bd0179b68653a5cf33ef81532f0467f07d8493054cd4a"
       ]
     },
     {
@@ -568,7 +589,8 @@
         "历史包-章节正文"
       ],
       "knownSourceHashes": [
-        "a27db57429b0d37e8538c3fe131cc30518f7cda63b14cc90e3d795ddbfbfe017"
+        "a27db57429b0d37e8538c3fe131cc30518f7cda63b14cc90e3d795ddbfbfe017",
+        "c18eebc6ed3829c4807782061cc08e20f586d177cf98f2d20f164b5e668376f1"
       ]
     },
     {
@@ -578,7 +600,8 @@
         "历史包-卷级大纲"
       ],
       "knownSourceHashes": [
-        "24ae4c94bd7b8863807c31049bee0a824f6b04bd6a4c4c50dfb73642d595a88d"
+        "24ae4c94bd7b8863807c31049bee0a824f6b04bd6a4c4c50dfb73642d595a88d",
+        "0164f85b9314d36979910f29157729b00f0f51c45339324ea9aed8d7350ca230"
       ]
     },
     {
@@ -588,7 +611,8 @@
         "历史包-角色设计"
       ],
       "knownSourceHashes": [
-        "d537a462e6f10851113921c7b5c77e35a16b9e680cf5b4f80ced92ff5f0e8f50"
+        "d537a462e6f10851113921c7b5c77e35a16b9e680cf5b4f80ced92ff5f0e8f50",
+        "46e71ea6e566e01c2a0fb28457c190119d04b5649105af16d4a791bd328feb36"
       ]
     },
     {
@@ -618,7 +642,8 @@
         "仙侠包-章节正文"
       ],
       "knownSourceHashes": [
-        "b53234f2fd4b28ff9c1e858e3a984cb64c3cf1b3b5d5f4f6692536d790dccd56"
+        "b53234f2fd4b28ff9c1e858e3a984cb64c3cf1b3b5d5f4f6692536d790dccd56",
+        "35908447ae5dfb9ff0a85051ad8770e0692c283ffd61fd5dfc52b5f373962d53"
       ]
     },
     {
@@ -628,7 +653,8 @@
         "仙侠包-卷级大纲"
       ],
       "knownSourceHashes": [
-        "1d77d280cdf8f9f4175876a656291351f44fca6e6c575d52794678bdcc9004c1"
+        "1d77d280cdf8f9f4175876a656291351f44fca6e6c575d52794678bdcc9004c1",
+        "a587437b5593e6ea82f8d9a0b41fc40857c1da2e736d6c47d9eb2be9da35bd72"
       ]
     },
     {
@@ -638,7 +664,8 @@
         "仙侠包-角色设计"
       ],
       "knownSourceHashes": [
-        "94ca9e71e1c117ecc8c52f63122294dae35d2f2eab8a30fc7187a01f62d87856"
+        "94ca9e71e1c117ecc8c52f63122294dae35d2f2eab8a30fc7187a01f62d87856",
+        "71bfcfd937452797fe5964fd982ada66414feccea60b6fef1808e7a8553f03f9"
       ]
     },
     {
@@ -668,7 +695,8 @@
         "言情包-章节正文"
       ],
       "knownSourceHashes": [
-        "d4e5fe660f8c57e6d39003a5346416f535bb21816074b5eb91cf124bffca8c94"
+        "d4e5fe660f8c57e6d39003a5346416f535bb21816074b5eb91cf124bffca8c94",
+        "927598ebf0c62860f97e6bd9b05de29797317e47150495c77c957fb5ba964f63"
       ]
     },
     {
@@ -678,7 +706,8 @@
         "言情包-卷级大纲"
       ],
       "knownSourceHashes": [
-        "eb2687b942d8121c2d73ca0d4ef70f7557a1aa3e696743ca3787e20221a06c11"
+        "eb2687b942d8121c2d73ca0d4ef70f7557a1aa3e696743ca3787e20221a06c11",
+        "1adef78900d5df3069f7249e4d07745444de48bd47d37d89a72860e726646e97"
       ]
     },
     {
@@ -688,7 +717,8 @@
         "言情包-角色设计"
       ],
       "knownSourceHashes": [
-        "7315b39fefc6626e246ae3af0a5fa4dda707867a54024eb5541e887e11f245b3"
+        "7315b39fefc6626e246ae3af0a5fa4dda707867a54024eb5541e887e11f245b3",
+        "135bf1b46163906f7139a3f287e2a8f92aead5e89041eb7e798e63830aedba62"
       ]
     },
     {
@@ -718,7 +748,8 @@
         "现实主义包-章节正文"
       ],
       "knownSourceHashes": [
-        "166ab33b6aa1feede56df27c4cfa25cbde1e31c810eb217f2df4169260a5e974"
+        "166ab33b6aa1feede56df27c4cfa25cbde1e31c810eb217f2df4169260a5e974",
+        "a908664b11c3eaed932a256139e890b39d674b03d51af11517cded44b656ac22"
       ]
     },
     {
@@ -728,7 +759,8 @@
         "现实主义包-卷级大纲"
       ],
       "knownSourceHashes": [
-        "303328f83b0511b1a69d37e53a2a99b4763fa4c1898faa6c9df75b806dd6c0d6"
+        "303328f83b0511b1a69d37e53a2a99b4763fa4c1898faa6c9df75b806dd6c0d6",
+        "3ba439fb1ab8cd05fb349a8a136871a725c2952d67f8d0a3e231ee69bd54f031"
       ]
     },
     {
@@ -738,7 +770,8 @@
         "现实主义包-角色设计"
       ],
       "knownSourceHashes": [
-        "10418b3c7bace5f3eb051e803db178524456eeb529c68fb352931364b1648c82"
+        "10418b3c7bace5f3eb051e803db178524456eeb529c68fb352931364b1648c82",
+        "36de6fd2b06b88a9628af0a9c6a8b1a63a608e3aaf2cc750bf83bc41f928481f"
       ]
     },
     {
@@ -768,7 +801,8 @@
         "悬疑推理包-章节正文"
       ],
       "knownSourceHashes": [
-        "5bf2e4e8e9baa2ccfab94a6359b5502543535ac657184a2f2fe92b41572a1697"
+        "5bf2e4e8e9baa2ccfab94a6359b5502543535ac657184a2f2fe92b41572a1697",
+        "88e0d06f75d4c443893a35c5552f74ae36088269a03130c87fe05c0590f9175a"
       ]
     },
     {
@@ -778,7 +812,8 @@
         "悬疑推理包-卷级大纲"
       ],
       "knownSourceHashes": [
-        "e7bfa7a5da71d0b9d6b87919a7a8ae59456de9a57a09c76092ba52fe975b5d1e"
+        "e7bfa7a5da71d0b9d6b87919a7a8ae59456de9a57a09c76092ba52fe975b5d1e",
+        "eb05ad4c08add5df3ffaca338915934cc82abbb9f70b186d7544e9a5c61c4f40"
       ]
     },
     {
@@ -788,7 +823,8 @@
         "悬疑推理包-角色设计"
       ],
       "knownSourceHashes": [
-        "6b5d343636f67ccd73ed360d60fb024742809d56f40878780cae7281bf9a86ff"
+        "6b5d343636f67ccd73ed360d60fb024742809d56f40878780cae7281bf9a86ff",
+        "f12da3e4d39b2449c04dabdb77b9aa04ced29c32bd1366f6f7a34576f7db1d85"
       ]
     },
     {
@@ -818,7 +854,8 @@
         "悬疑推理包-伏笔建议"
       ],
       "knownSourceHashes": [
-        "2114e2bafba60a569424b7ead7a309256ea1508cdbf9532c83b359cb3d6578a8"
+        "2114e2bafba60a569424b7ead7a309256ea1508cdbf9532c83b359cb3d6578a8",
+        "b894d6aee73217840ad68ef4bc89964a7b8234747351394f5a46ab29bc161804"
       ]
     },
     {
@@ -828,7 +865,8 @@
         "历史包-章节续写"
       ],
       "knownSourceHashes": [
-        "216d55e6f8c411a932a3e49ac7122dcaa15eac47161b96abe9d9a46d21724159"
+        "216d55e6f8c411a932a3e49ac7122dcaa15eac47161b96abe9d9a46d21724159",
+        "7d09c4fddf29f5fe4d6f6f8e0d6dca5d4b374fee552b7e86437974552a4bc352"
       ]
     },
     {
@@ -838,7 +876,8 @@
         "仙侠包-章节续写"
       ],
       "knownSourceHashes": [
-        "9fb8368bc8ae7e059d3945d06e132849ec1732f39322357beed1ee0e491d96aa"
+        "9fb8368bc8ae7e059d3945d06e132849ec1732f39322357beed1ee0e491d96aa",
+        "731c194dd9a09aa0c142d5eb3a787f0705f6a21ee50d9acac46a0cde6b2a17cd"
       ]
     },
     {
@@ -848,7 +887,8 @@
         "言情包-章节续写"
       ],
       "knownSourceHashes": [
-        "abea8a6db026f28a6afa7800909c08f83503db9ef221ae8d0d8739b786468ac9"
+        "abea8a6db026f28a6afa7800909c08f83503db9ef221ae8d0d8739b786468ac9",
+        "a47f5872e7ec7e43cea800835222bf08c648f15c1c58bbff8db311e792f01e3d"
       ]
     },
     {
@@ -858,7 +898,8 @@
         "现实主义包-章节续写"
       ],
       "knownSourceHashes": [
-        "953abc381413dc05e680127bfdb20e1b90af0a282253697dbef24090caaf4f70"
+        "953abc381413dc05e680127bfdb20e1b90af0a282253697dbef24090caaf4f70",
+        "b82391fdbeb4c411791a3e5574bad002837dc9adb0662806616ec498fb7022d1"
       ]
     },
     {
@@ -868,7 +909,8 @@
         "悬疑推理包-章节续写"
       ],
       "knownSourceHashes": [
-        "8c14dcfc0d9d6739c11ab5b4009ef63dd6c3bef82c896d1fa99624d974c2bf53"
+        "8c14dcfc0d9d6739c11ab5b4009ef63dd6c3bef82c896d1fa99624d974c2bf53",
+        "1aa498f165639c5e68c43caa4cc38c0f2f19f93cd98f4a6ae62deadc0a760c44"
       ]
     },
     {
@@ -878,7 +920,8 @@
         "玄幻包-章节正文"
       ],
       "knownSourceHashes": [
-        "36d7265d9633f51450e13159041e26bf56be61b035145a59864341880d164e50"
+        "36d7265d9633f51450e13159041e26bf56be61b035145a59864341880d164e50",
+        "43d244d26182b69cb2cf10e04703193765278fcb474c36421dd576fc673a53aa"
       ]
     },
     {
@@ -888,7 +931,8 @@
         "玄幻包-卷级大纲"
       ],
       "knownSourceHashes": [
-        "4856e2908525161c1faf76d89be46334dff9f9c308126c91bc1844dafe461780"
+        "4856e2908525161c1faf76d89be46334dff9f9c308126c91bc1844dafe461780",
+        "d1d0097886c58e406bf7f29fd638aa58150ba692451cedee28ca25d5ab80e79e"
       ]
     },
     {
@@ -898,7 +942,8 @@
         "武侠包-章节正文"
       ],
       "knownSourceHashes": [
-        "7f795195762642f592fbb5b4fe7fd1b2d5ffe07594db9fab955f0b2fd205206c"
+        "7f795195762642f592fbb5b4fe7fd1b2d5ffe07594db9fab955f0b2fd205206c",
+        "e37cc2426a7afcba335ec1c5adcf2d66b6792f16c91d91f4c8831c7f79126ed3"
       ]
     },
     {
@@ -908,7 +953,8 @@
         "都市包-章节正文"
       ],
       "knownSourceHashes": [
-        "31b458ff3a2ca7e4e68f9c4b295e7f2339fff37d885e974bcea73681625b9eaf"
+        "31b458ff3a2ca7e4e68f9c4b295e7f2339fff37d885e974bcea73681625b9eaf",
+        "5f7abc212ed5b9650e662cf65b1b7cedfee9fdc141ac7e65ec656424ef1be01c"
       ]
     },
     {
@@ -918,7 +964,8 @@
         "历史包-章节正文"
       ],
       "knownSourceHashes": [
-        "d4d10feed7d48adebec389ceb88cc9fc108e3693e992f0ead6caa70f1cc60007"
+        "d4d10feed7d48adebec389ceb88cc9fc108e3693e992f0ead6caa70f1cc60007",
+        "257e8f8395f15d58fb1851bfde032a4821ddd663cedd22edb4128b4299098597"
       ]
     },
     {
@@ -928,7 +975,8 @@
         "历史包-卷大纲"
       ],
       "knownSourceHashes": [
-        "e5cda37a33b36fc2d6064a84d556d2ee9172727b6643a574eb17299e5aa542e3"
+        "e5cda37a33b36fc2d6064a84d556d2ee9172727b6643a574eb17299e5aa542e3",
+        "95e2249220c2c7eb9fd9ac83782c5203c1a5d81a521dad8fc840acb073d7a707"
       ]
     },
     {
@@ -938,7 +986,8 @@
         "科幻包-章节正文"
       ],
       "knownSourceHashes": [
-        "26a385d92197a12139a433f94dab520e5fdceb52096e9dfb6ede3bcb68186498"
+        "26a385d92197a12139a433f94dab520e5fdceb52096e9dfb6ede3bcb68186498",
+        "637bf10ec52f580ffa2d41bc5ab7f8574f5aae50e9cb8a5f2a5c1d54cde4b1db"
       ]
     },
     {
@@ -948,7 +997,8 @@
         "末世包-章节正文"
       ],
       "knownSourceHashes": [
-        "bd82fc51c15b365486183ab5c244edbe293c355806b3288220d6df8ea09d2956"
+        "bd82fc51c15b365486183ab5c244edbe293c355806b3288220d6df8ea09d2956",
+        "82ad2593a1aca135c20922259477956eebc73d4e1df208235115510e757a0170"
       ]
     },
     {
@@ -958,7 +1008,8 @@
         "穿越包-章节正文"
       ],
       "knownSourceHashes": [
-        "4a4b5a8f9965caa4824475e75d2da280562320bee117c795d5ec5e47169bb886"
+        "4a4b5a8f9965caa4824475e75d2da280562320bee117c795d5ec5e47169bb886",
+        "1f47e28c1ffbb8190902c46c84c58f7c2ba043160c0bc80023369b012da99816"
       ]
     },
     {
@@ -968,7 +1019,8 @@
         "重生包-章节正文"
       ],
       "knownSourceHashes": [
-        "542c3f40196c4818620619336679ed75349d74c71b0877169730e4adbb3814d5"
+        "542c3f40196c4818620619336679ed75349d74c71b0877169730e4adbb3814d5",
+        "bcb3380d4c87d1c88ad88c343bec71cbeffed0b33bcaa636cb6b33078157e032"
       ]
     },
     {
@@ -978,7 +1030,8 @@
         "系统流包-章节正文"
       ],
       "knownSourceHashes": [
-        "c06ee67a5c7c0f13ba456e9d48979ba030d146aab12733aba609db32b9e1c816"
+        "c06ee67a5c7c0f13ba456e9d48979ba030d146aab12733aba609db32b9e1c816",
+        "a20a1e0e5b8175b066340ada76878f0dc9af7ae91dbd4b190bac47c6a86ddf0a"
       ]
     },
     {
@@ -988,7 +1041,8 @@
         "无限流包-章节正文"
       ],
       "knownSourceHashes": [
-        "7e0f47c3ebed2ed2d0738c32ebb3235c0b9df3737e26a8bd706b36965baa6941"
+        "7e0f47c3ebed2ed2d0738c32ebb3235c0b9df3737e26a8bd706b36965baa6941",
+        "3b39657a48691811d268a2bf7f56f0d549f319a81cb65057d95179018223514d"
       ]
     },
     {
@@ -998,7 +1052,8 @@
         "赛博朋克包-章节正文"
       ],
       "knownSourceHashes": [
-        "9340541ce2efe057e94d95e72a4a0002a818220614e6c078c08ba581e00e7160"
+        "9340541ce2efe057e94d95e72a4a0002a818220614e6c078c08ba581e00e7160",
+        "4e1a9e74694860f6bfd06f147bed59179825ba5d466bb1d8a81b5a0faa94ded3"
       ]
     },
     {
@@ -1008,7 +1063,8 @@
         "克苏鲁包-章节正文"
       ],
       "knownSourceHashes": [
-        "3aa5c73597db39dbb3d2e4f97dce8aa665c78a838d3e5bc4bc20447ac53bc8f5"
+        "3aa5c73597db39dbb3d2e4f97dce8aa665c78a838d3e5bc4bc20447ac53bc8f5",
+        "f788a20e6c17fc459d6a17a35db8f45dd855ed0fa495f1b73c573abf6eeb1299"
       ]
     },
     {
@@ -1018,7 +1074,8 @@
         "种田包-章节正文"
       ],
       "knownSourceHashes": [
-        "58e22c81f567f49eae6ded3ca1b5df3d73494c6e50bb4d116446742b2ecfcf50"
+        "58e22c81f567f49eae6ded3ca1b5df3d73494c6e50bb4d116446742b2ecfcf50",
+        "c12d1fe7e7d89d567d1e3ccc306e1c4b52adb46fe9cbc8356ccc9f0e6641641e"
       ]
     },
     {
@@ -1028,7 +1085,8 @@
         "争霸包-章节正文"
       ],
       "knownSourceHashes": [
-        "7edc5e217ca0659c5cc2491ec554f4d0c6060bcdefa7468975d71faf1862a4a3"
+        "7edc5e217ca0659c5cc2491ec554f4d0c6060bcdefa7468975d71faf1862a4a3",
+        "a006339b7cd1d28ecb5979f394e45a2bc960b5401130b1f0a8f6a791e2c02d98"
       ]
     },
     {
@@ -1038,7 +1096,8 @@
         "西幻包-章节正文"
       ],
       "knownSourceHashes": [
-        "59e56d6df3ba32a0a07a6a1675a90812fbc70dedef9d9c0ced3ba156092091f0"
+        "59e56d6df3ba32a0a07a6a1675a90812fbc70dedef9d9c0ced3ba156092091f0",
+        "25c36d8e3dd177466ebf05aebadd89f200571bc61475e5aabebac51708af753a"
       ]
     },
     {
@@ -1048,7 +1107,8 @@
         "游戏包-章节正文"
       ],
       "knownSourceHashes": [
-        "e217dc67d977a8c91c1bdc2d82c3c9e054a577df01e910734224a61f3b56fdb0"
+        "e217dc67d977a8c91c1bdc2d82c3c9e054a577df01e910734224a61f3b56fdb0",
+        "8df8a4b6c07144ee8f67a37ea61c882372eb33d66690ff3acbec231cd2a23390"
       ]
     },
     {
@@ -2488,7 +2548,8 @@
         "熔炉工坊｜书名与简介：有吸引力，也不虚假承诺"
       ],
       "knownSourceHashes": [
-        "c596e7336cad245a5785c05558774920938fada27c2aa00de0e3526a8cac8e39"
+        "c596e7336cad245a5785c05558774920938fada27c2aa00de0e3526a8cac8e39",
+        "03a888893c91c0ec9acbd95d0950ecae075f451c1944ab53b93091e3ab2215a3"
       ]
     },
     {

@@ -1,5 +1,6 @@
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 import gold from '../fixtures/i18n/core-plan-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
 import { setLang } from '../../src/i18n'
@@ -28,7 +29,10 @@ it.each(SUPPORTED_LOCALES)('%s freezes all four core module languages while pres
   for (const row of gold.cases) {
     await db.delete(); await db.open()
     for (const [name, records] of Object.entries(row.tables)) if (records) await db.table(name).bulkAdd(structuredClone(records))
-    usePromptStore.setState({ templates: structuredClone(gold.templates) as PromptTemplate[], loaded: true })
+    const templates = (structuredClone(gold.templates) as PromptTemplate[]).map(item =>
+      locale !== 'zh-CN' && item.moduleKey === 'character.generate'
+        ? { ...item, ...SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === item.assetId)! } : item)
+    usePromptStore.setState({ templates, loaded: true })
     const snapshot = () => Promise.all(db.tables.map(async table => [table.name, await table.toArray()]))
     const before = await snapshot(), input = { ...structuredClone(row.input), pinnedTask: structuredClone(row.input.pinnedTask) as PinnedMasterAgentTaskV1 }
     // Capture the single UI preference at task start, then change it while the

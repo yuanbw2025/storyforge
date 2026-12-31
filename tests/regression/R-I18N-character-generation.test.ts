@@ -1,3 +1,5 @@
+import currentChinese from '../../src/i18n/domains/character-authoring/zh-CN.json'
+import { useCapturedLongformInstructions } from '../helpers/longform-legacy-library'
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -113,6 +115,7 @@ it('copies valid language fields and rejects hidden unknown fields, accessors, s
   ]) expect(() => parseCharacterInstructionLanguageV1(changed)).toThrow('CHARACTER_INSTRUCTION_LANGUAGE_INVALID')
 })
 it.each(gold.cases)('$kind keeps the complete original Chinese requests, labels and snapshots byte-compatible without backfilling a witness', async item => {
+  useCapturedLongformInstructions('character-authoring', currentChinese)
   await restoreCharacterTestDatabase(item.inputRows)
   const f = item.fixture
   const common = { projectId: f.scope.projectId, scope: f.scope, worldGroupId: null, authorRequest: item.authorRequest }

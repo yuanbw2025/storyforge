@@ -1,3 +1,5 @@
+import currentChinese from '../../src/i18n/domains/prose-generation/zh-CN.json'
+import { useCapturedLongformInstructions } from '../helpers/longform-legacy-library'
 import { afterEach, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
@@ -25,6 +27,7 @@ afterEach(() => setLang('zh-CN'))
 
 describe('I18N · complete quality request contracts', () => {
   it.each(legacy.cases.map((row, index) => ({ row, index })))('preserves genuine old Chinese request $index ($row.kind)', async ({ row }) => {
+    useCapturedLongformInstructions('prose-generation', currentChinese)
     let actual: unknown
     if (row.kind === 'review') actual = await buildWholeChapterQualityReviewRequestV1(row.input as unknown as Parameters<typeof buildWholeChapterQualityReviewRequestV1>[0])
     else if (row.kind === 'revision') actual = buildQualityRevisionRequestV1(row.input as unknown as Parameters<typeof buildQualityRevisionRequestV1>[0])

@@ -172,27 +172,27 @@
   "previousEntryArrays": {
     "catalog": {
       "count": 37,
-      "sha256": "e5538140764cb4f68612cb797daf575ca99ad2c4a08ed675ef2951c0ca4334dc"
+      "sha256": "f49de320da035f0ce9cbf6313a31eecfe2f2c10a0e3a08cf3419849b35847da8"
     },
     "en": {
       "count": 37,
-      "sha256": "c2cfcffbac0fb9215aac8fee1933e3a28522366d118e099320e408a942bfa69d"
+      "sha256": "f040905760a73ae402a4f11081740c0362ed501b53c29ee999089ee87d3bd72f"
     },
     "fr": {
       "count": 37,
-      "sha256": "53e676ecd55cec825c4f2f918bf50ba2fcb716efa5069243c3de8e7326a606a4"
+      "sha256": "09cafc673e10e766e7b8d2b64ac12788fe321b2a06671e691a0059429be63e23"
     },
     "de": {
       "count": 37,
-      "sha256": "3c2b143b7e010903efe70b111250f404381d6f7287b5ce7a3e285625e18effc1"
+      "sha256": "7f8dd564aa9df80e532547e98d608bfae3533937980cb0edabbd41da382364be"
     },
     "it": {
       "count": 37,
-      "sha256": "84e24633e8a4f1fd5011fc14437df44550d49dfcea565e6818410052984c0024"
+      "sha256": "36b315ef4ae92ff63d79f72f2dc092af6d2114b650863ec23bf24650a877eb30"
     },
     "es": {
       "count": 37,
-      "sha256": "2db24005ba1f5a987ef3c61a4913b4e1333507e1d585ef25ee7c0777df7be573"
+      "sha256": "bd795f9baa1f08548be44e64983f70dd971ce6d353ce8a4cecbc432c0e470faa"
     }
   },
   "previousAssetIds": [
@@ -233,5 +233,17 @@
     "SF-CORE-chapter.continue",
     "SF-TOOLS-world-group.suggest",
     "SF-TOOLS-world-group.expand"
-  ]
+  ],
+  "longformRevision": {
+    "base": "9710b6eba0d1dd4253a3b2bd0fbd7126dd371c3e",
+    "updated": [
+      "CRAFT-BLURB",
+      "SF-CORE-chapter.polish",
+      "SF-CORE-chapter.expand",
+      "SF-CORE-chapter.condense",
+      "SF-CORE-chapter.rewrite",
+      "SF-CORE-chapter.content",
+      "SF-CORE-chapter.continue"
+    ]
+  }
 }

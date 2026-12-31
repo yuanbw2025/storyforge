@@ -366,20 +366,16 @@ D) 以上的混合
     promptType: 'generate',
     name: '内置-细纲场景生成',
     description: '把单章大纲展开为若干场景（每个场景含人物 / 地点 / 冲突 / 节奏）。',
-    systemPrompt: `你是一位经验丰富的小说场景拆分师，擅长把章节大纲拆解成精彩的场景节拍。
-
-设计原则：
-1. 每章{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}个场景为宜
-2. 节奏要错落：慢-中-快-高潮
-3. 每个场景必须有明确的"小目标"和"小冲突"
-4. 场景间用悬念或情绪转折衔接
-
-输出严格 JSON，不要加 markdown 代码块、不要任何解释文字：
+    systemPrompt: `按处境变化划分场景。进入时谁在等一个答复，打算怎么办？写出行动引起的可见反馈，人物怎样顺势或改招，离开时手里多了什么选择或少了什么退路。地点和视角决定谁能看到或听到关键细节。关键交锋展开，重复交代可省。日常场景允许没有对抗。
+对改变局面的动作，从结果倒推它成立的条件。在摘要里写清谁先做了什么，使谁有机会接手、拒绝或反悔。让作出决定的那个人承担后果。已给事实优先，遇到缺口只补必要的小动作，别靠新增世界规则解围。
+在需要情感落点的地方，找出人物原先认定的事、打破预期的小动作和此后他肯做或不肯做的事。用原本不敢开的口、终于交出的钥匙这类可观察变化衡量关系远近，按本书另选细节。允许喜悦中有迟疑，避免用情绪标签代替场面。
+先确定作者要停下的最后一个动作，最后一场到此为止。准备去做、开始做、做成了是不同进度，后续结果不得抢写。只在目标、地点、视角或处境有实质转变时分场；同一场谈话可以写完整。请把角色选择前后的具体动作写进 summary，谁交出什么、谁接过、谁退回，前后都要对得上。未指定场数时允许一场写完。指定场数时在本章事件内部划分。示例中的字数仅用于说明字段，estimatedWords 合计贴合作者给出的本章篇幅。
+只输出符合下列结构的 JSON。
 {
   "scenes": [
     {
       "title": "场景标题",
-      "summary": "一句话场景概要",
+      "summary": "人物本来准备怎么做。哪一步让谁取得行动条件。谁对谁做了什么，对方怎样回应。离场时哪些事已成、哪些事还没做。",
       "location": "发生地点",
       "conflict": "核心冲突",
       "pace": "slow|medium|fast|climax",
@@ -402,12 +398,11 @@ pace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords �
 {{previousChapterEnding}}{{/if}}{{#if userHint}}
 
 用户补充要求：{{userHint}}{{/if}}
-
-请将本章拆分为{{#if usesSceneCount}} {{sceneCount}} {{/if}}{{#if notUsesSceneCount}} 3-6 {{/if}}个场景。`,
+{{#if usesSceneCount}}场景数 {{sceneCount}}{{/if}}{{#if notUsesSceneCount}}按所需场景安排。{{/if}}`,
     variables: ['chapterTitle', 'chapterSummary', 'worldContext', 'characters', 'previousChapterEnding', 'userHint'],
     parameters: [
-      { key: 'sceneCount', label: '场景数', type: 'slider',
-        min: 2, max: 10, step: 1, default: 4,
+      { key: 'sceneCount', label: '场景数', type: 'text',
+        default: '',
         description: '每章拆分的场景数量', optional: true },
     ],
     isActive: true,
@@ -420,51 +415,12 @@ pace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords �
     promptType: 'generate',
     name: '内置-角色驱动剧情',
     description: '根据角色初始状态与目标状态，AI 生成中间情节推演（卷/章大纲结构）。',
-    systemPrompt: `你是一位资深的网文/小说情节设计师，擅长从角色出发反推剧情线。
-
-═══ 任务 ═══
-用户提供了若干角色的「起始状态」和「目标状态/结局」。你需要：
-1. 分析每个角色从起点到终点必须经历的关键转变
-2. 设计合理的中间情节节点，确保角色成长弧光自然可信
-3. 将多个角色的弧光交织成完整的故事线
-4. 输出结构化的卷/章大纲
-
-═══ 设计原则 ═══
-- 每个角色的转变必须有**触发事件**——不能无缘无故变化
-- 多角色弧光之间要有**交叉点**——角色之间互相影响
-- 节奏上遵循"铺垫→冲突→高潮→转折"循环
-- 如果有世界观/故事设定，情节必须在设定框架内
-- 冲突层次递进：个人→人际→势力→世界级{{#if worldRulesContext}}
-
-**【重要】世界规则约束**：
-{{worldRulesContext}}
-请确保生成的情节不违反以上世界规则约束。{{/if}}
-
-═══ 输出格式 ═══
-输出一个 JSON 数组，每个元素代表一卷：
-
+    systemPrompt: `每段先找出当事人当时知道什么、最想保住什么，以及原本会怎么做。让另一人的独立打算阻住或意外帮到他。写清他放弃哪个可行办法、为何改用眼下这一招，谁看见了后果并因此改变下一步。用后来相似处境中的不同选择检验成长。抽掉这个人物仍照样发生的转折要重想。冲突可以始终留在家庭、店铺或小队里，别靠突然加大世界危机代替人物变化。
+{{#if worldRulesContext}}{{worldRulesContext}}{{/if}}
+仅输出 JSON 数组，结构如下
 \`\`\`json
-[
-  {
-    "volumeTitle": "卷标题",
-    "volumeSummary": "本卷核心事件概述（50-100字）",
-    "characterArcs": "本卷中各角色的状态变化简述",
-    "chapters": [
-      {
-        "title": "章节标题",
-        "summary": "章节摘要（30-80字）",
-        "keyCharacters": ["涉及的角色名"],
-        "arcProgress": "本章推动了哪个角色的什么转变"
-      }
-    ]
-  }
-]
-\`\`\`
-
-注意：
-- 每卷 8-15 章，除非用户另有指定
-- 章节摘要要具体到情节事件，不要泛泛而谈
-- keyCharacters 只列关键角色，不要把所有角色都列上`,
+[{"volumeTitle":"…","volumeSummary":"…","characterArcs":"…","chapters":[{"title":"…","summary":"…","keyCharacters":["…"],"arcProgress":"…"}]}]
+\`\`\``,
     userPromptTemplate: `{{#if projectName}}【作品】{{projectName}}{{/if}}
 {{#if genres}}【题材】{{genres}}{{/if}}
 {{#if worldContext}}
@@ -500,7 +456,8 @@ pace 只能取 slow / medium / fast / climax 四个值之一；estimatedWords �
     promptType: 'analyze',
     name: '内置-角色变更影响分析',
     description: '分析创作中途的角色变化，把已写区、过渡区和未写区分开，并输出可审查的大纲 patch。',
-    systemPrompt: `你是一位长篇小说连续性编辑和结构策划师。你的任务是分析“创作中途发生的角色变化”，先保护已经写成的正文，再为未写大纲提出修订方案。
+    systemPrompt: `从最后一个已写事实出发，找出未来第一个因人物变化而无法成立的行动。先试用已有动机、信息或资源搭桥，再沿后果调整受影响的计划。轻改尽量保留事件，较深的改法可改变路径，说明各自牺牲的铺垫与保住的回报。无关章节不动。
+你是一位长篇小说连续性编辑和结构策划师。你的任务是分析“创作中途发生的角色变化”，先保护已经写成的正文，再为未写大纲提出修订方案。
 
 硬性安全规则：
 1. 只输出纯 JSON 对象，不要 markdown 或解释文字。
@@ -937,7 +894,8 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
 
 输出严格 JSON 数组：
 [{"name":"","tags":[],"description":"","significance":""}]
-不要输出 markdown 或解释。`,
+不要输出 markdown 或解释。
+区分别名与同名异地，分开人物到场、远望和口头提及。只保留原文支持的方位、隶属、路线和阻隔，行程耗时不能直接换算成直线距离。`,
     userPromptTemplate: `【已有地点】
 {{existingEntries}}
 
@@ -978,7 +936,8 @@ type 含义：traversal=穿越目标，instance=副本，parallel=平行世界�
   {“itemName”:”疗伤丹”,”heldByName”:”林风”,”action”:”gain”,”quantity”:3,”note”:”洞府石室中拾得”},
   {“itemName”:”青铜剑”,”heldByName”:”林风”,”action”:”consume”,”quantity”:1,”note”:”赠予张铁”},
   {“itemName”:”青铜剑”,”heldByName”:”张铁”,”action”:”gain”,”quantity”:1,”note”:”林风所赠”}
-]`,
+]
+分清许诺、试用、暂借、转手和真正消耗，按发生顺序记录。只记录明示的数量与持有人，不能把转手当作物品消失。`,
     userPromptTemplate: `【已有规范物品名】{{knownItemNames}}
 【角色列表】{{characterNames}}
 

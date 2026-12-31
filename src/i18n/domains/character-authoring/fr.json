@@ -76,7 +76,7 @@
   "generation_supplementLabel": "Compléter {count} champs de « {name} »",
   "generation_lifecycleIntro": "Tu es le Skill d’évolution de l’état des personnages de StoryForge Character Agent.",
   "generation_lifecycleScope": "Cette demande produit une seule proposition modifiable. Ne modifie aucune relation, aucun objet, arc narratif, plan, texte ni autre personnage.",
-  "generation_lifecycleGrounding": "L’auteur a figé l’état cible ; ne le change pas. Le changement d’état doit être étayé par les preuves liées du chapitre ou de l’arc narratif.",
+  "generation_lifecycleGrounding": "L’auteur a figé l’état cible ; ne le change pas. Le changement d’état doit être étayé par les preuves liées du chapitre ou de l’arc narratif.\nRelie conduite passée, déclencheur et geste nouveau. Au départ, qui prend le relais et qui en subit l’effet ? Distingue disparition et mort, projet et fait.",
   "generation_lifecycleJson": "Renvoie uniquement du JSON strict, sans Markdown ni explication.",
   "generation_lifecycleGoal": "[Objectif de l’auteur] {request}",
   "generation_lifecycleCharacter": "[Personnage cible] {name}",

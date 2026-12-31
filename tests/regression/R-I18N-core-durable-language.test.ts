@@ -1,5 +1,6 @@
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
 import gold from '../fixtures/i18n/core-plan-legacy-v1.json'
 import { db } from '../../src/lib/db/schema'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
@@ -28,7 +29,10 @@ it.each(SUPPORTED_LOCALES)('%s binds the real character/story durable request an
   for (const row of gold.cases.filter(value => value.kind === 'character-selected' || value.kind === 'story-create')) {
     await db.delete(); await db.open()
     for (const [name, records] of Object.entries(row.tables)) if (records) await db.table(name).bulkAdd(structuredClone(records))
-    usePromptStore.setState({ templates: structuredClone(gold.templates) as PromptTemplate[], loaded: true })
+    const templates = (structuredClone(gold.templates) as PromptTemplate[]).map(item =>
+      item.moduleKey === 'character.generate'
+        ? { ...item, ...SYSTEM_PROMPT_SEEDS.find(seed => seed.assetId === item.assetId)! } : item)
+    usePromptStore.setState({ templates, loaded: true })
     const names = ['works', 'worlds', 'worldviews', 'characters', 'storyCores']
     const snapshot = () => Promise.all(names.map(async name => [name, await db.table(name).toArray()]))
     const before = await snapshot(), isCharacter = row.kind === 'character-selected'

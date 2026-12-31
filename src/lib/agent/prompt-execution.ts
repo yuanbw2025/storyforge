@@ -33,6 +33,7 @@ export type GovernedPromptModuleKeyV1 =
   | 'history.keyword-suggestions'
   | 'story.generate'
   | 'character.generate'
+  | 'character.dimension'
   | 'plot.character-driven'
   | 'plot.character-revision'
   | 'rules.generate'
@@ -122,6 +123,7 @@ const GOVERNED_MODULES = new Set<PromptModuleKey>([
   'worldview.dimension', 'history.overview', 'history.calendar', 'history.timeline', 'history.keyword-suggestions', 'history.keyword-content', 'history.keyword-refine', 'history.overview-calendar', 'history.event-refine',
   'story.generate',
   'character.generate',
+  'character.dimension',
   'plot.character-driven', 'plot.character-revision', 'rules.generate', 'outline.volume', 'outline.chapter',
 ])
 

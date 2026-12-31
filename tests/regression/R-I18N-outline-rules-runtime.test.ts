@@ -1,3 +1,4 @@
+import { useCapturedLongformTemplates } from '../helpers/longform-legacy-library'
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/outline-rules-runtime-legacy-v1.json'
@@ -63,6 +64,7 @@ it.each(SUPPORTED_LOCALES)('%s preserves six complete original requests and reco
   setLang(locale)
   for (const row of gold.captures) for (const value of row.cases) {
     await restore(row)
+    useCapturedLongformTemplates('plot.character-driven', 'plot.character-revision')
     const before = await business(), p = await prepare(row, value)
     expect(p.prepared.messages).toEqual(value.messages)
     expect(p.snapshot).toEqual(value.snapshot)

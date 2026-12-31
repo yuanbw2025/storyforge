@@ -1,3 +1,5 @@
+import currentChinese from '../../src/i18n/domains/story-arc-generation/zh-CN.json'
+import { useCapturedLongformInstructions } from '../helpers/longform-legacy-library'
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
@@ -56,6 +58,7 @@ afterEach(async () => {
 })
 
 it.each(gold.captures)('retains independently captured original $kind full requests, repair, labels, absent metadata and original artifact', async row => {
+  useCapturedLongformInstructions('story-arc-generation', currentChinese)
   await restore(gold.config as AIConfig); setLang('fr')
   const captured: ChatMessage[][] = [], before = await business()
   const prepared = await prepareStoryArcCopilot(originalInput(row), { runAI: async messages => { captured.push(structuredClone(messages)); return captured.length === 1 ? '{}' : JSON.stringify(row.output) } })

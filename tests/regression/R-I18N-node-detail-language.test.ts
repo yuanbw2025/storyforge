@@ -1,3 +1,5 @@
+import currentChinese from '../../src/i18n/domains/detail-generation/zh-CN.json'
+import { useCapturedLongformInstructions, useCapturedLongformTemplates } from '../helpers/longform-legacy-library'
 import { prepareLanguageSwitches } from '../helpers/prepare-language-switches'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -82,6 +84,8 @@ beforeEach(async () => {
 afterEach(async () => { await Promise.allSettled(usage.splice(0)); resetModelCapacityForTestsV1(); db.close(); setLang('zh-CN'); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 it('retains both independent original default/control requests when language metadata is omitted after a UI switch', async () => {
+  useCapturedLongformInstructions('detail-generation', currentChinese)
+  useCapturedLongformTemplates('detail.scene')
   setLang('fr'); const before = await business()
   await executeDomainNode(direct()); await executeDomainNode(direct(cloneNode(), [chosenPrompt('Author chosen template')]))
   expect(requests).toEqual(gold.requests); expect(await business()).toBe(before)

@@ -9,7 +9,7 @@
         "promptType": "generate",
         "name": "内置-角色完整设计",
         "description": "基于世界观和已有角色，设计一个新角色的完整资料。",
-        "systemPrompt": "你是一位角色设计大师，擅长创造有深度、有弧光的小说角色。\n\n设计原则：\n1. 角色要有鲜明的性格特征和内在矛盾\n2. 外貌描写要有辨识度\n3. 动机要合理且有层次（表面动机 + 深层动机）\n4. 角色弧光要有成长和变化{{#if usesArchetype}}\n5. 本次设计偏向「{{archetype}}」型人物{{/if}}\n\n输出格式：直接输出内容，使用 Markdown{{#if usesDetailLevel}}\n详尽度：{{detailLevel}}（简略=要点列表 / 中等=每项 50-80 字 / 详尽=每项 100-200 字 + 例子）{{/if}}",
+        "systemPrompt": "先想象一次具体的请求。这个人眼下想从谁那里得到什么，会先用哪种熟练的办法，碰到哪条底线就会改口或拒绝？把经历留下的习惯、会被人误解的好意或短处写进相应字段。对白用称呼、避谈的话题和求人方式辨声。配角有自己的去处，路人只需此刻在忙的事。弧光可以是坚持、退让或离开，不给每个人配悲惨身世。\n{{#if usesArchetype}}原型倾向 {{archetype}}，用区别于同类的一次选择写出个性。{{/if}}{{#if usesDetailLevel}}详尽度 {{detailLevel}}。{{/if}}",
         "userPromptTemplate": "小说：{{projectName}}（{{genres}}）\n\n世界观摘要：\n{{worldContext}}\n\n已有角色：\n{{existingCharacters}}\n\n请设计一个新角色，包含：\n- 姓名\n- 定位（主角/反派/重要配角/次要角色）\n- 一句话简介\n- 外貌特征\n- 性格特点\n- 背景故事\n- 核心动机\n- 能力/技能\n- 人物关系（与已有角色或势力的关系）\n- 角色弧光（成长线）{{#if userHint}}\n\n用户要求：{{userHint}}{{/if}}",
         "variables": [
           "projectName",
@@ -52,7 +52,7 @@
         ],
         "isActive": true
       },
-      "sourceHash": "3c49df6b5d320c0f79d2ffbd75a5d5e1bfdcfa7d06ee6e15eeae962f484dfea9"
+      "sourceHash": "459e8209d6f040dcddc6b9c3003d89c9d4b64306d916316051198f6898aa1e36"
     },
     {
       "template": {
@@ -162,7 +162,7 @@
   "previousEntryArrays": {
     "catalog": {
       "count": 47,
-      "sha256": "d4d4ee09ab9e9ea05cfd71a25546ff18d673f0ed2d931c994d2a9b79c8f1077c",
+      "sha256": "91785b194cad08c4de19f8ac0d69598526216729de050a6b83548eb84a6e016f",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -215,7 +215,7 @@
     },
     "en": {
       "count": 47,
-      "sha256": "0d312ac1a0d47bd1b1303e576cfb09998a559a9bc7b121e6f3a335cfbfe06ff2",
+      "sha256": "209d8416cc0d1ee60582c8bd26c6f319decdc609f8f38c580b1c5d08d8b5f584",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -268,7 +268,7 @@
     },
     "fr": {
       "count": 47,
-      "sha256": "49ae25f0d1047747da3a9c76c7a1d3d9b99bdb9cbfd5cf3639a2ae52d136462d",
+      "sha256": "e9de7b621df9596f3945ed48de629bc4845f8f412a125eefa703bd09e563ee39",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -321,7 +321,7 @@
     },
     "de": {
       "count": 47,
-      "sha256": "410ced0df2263685a07de0884460d32861cecc9c96ab1f8d83bec0e4a267d6c6",
+      "sha256": "d3a24d39c59e4088ee67315cb5cc57bec917a8f94e7ba968dc2d835305b96696",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -374,7 +374,7 @@
     },
     "it": {
       "count": 47,
-      "sha256": "d842b4a0a7c65b3385ce2e33612012cedaea5b08aaf543eaf326a58dbda2f221",
+      "sha256": "a62ca76410738046afd9bb1d83716edc092ff492726d9714d8800af68b2711ba",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -427,7 +427,7 @@
     },
     "es": {
       "count": 47,
-      "sha256": "c44b4156ecb2ef3138a96383378e6701e3f8ea1d3bcef796355452efae827cdd",
+      "sha256": "ce281d59be34228cc6f483bca220aa0d0825c4a8fde9d41aaabba3a25385b189",
       "assetIds": [
         "CRAFT-IDEA",
         "CRAFT-PROMISE",
@@ -478,5 +478,18 @@
         "SF-TOOLS-history.storm"
       ]
     }
+  },
+  "longformRevision": {
+    "base": "9710b6eba0d1dd4253a3b2bd0fbd7126dd371c3e",
+    "updated": [
+      "CRAFT-BLURB",
+      "SF-CORE-chapter.polish",
+      "SF-CORE-chapter.expand",
+      "SF-CORE-chapter.condense",
+      "SF-CORE-chapter.rewrite",
+      "SF-CORE-chapter.content",
+      "SF-CORE-chapter.continue",
+      "SF-CORE-character.generate"
+    ]
   }
 }

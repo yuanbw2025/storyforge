@@ -76,7 +76,7 @@
   "generation_supplementLabel": "补全角色“{name}”的 {count} 个字段",
   "generation_lifecycleIntro": "你是 StoryForge Character Agent 的角色状态演化 Skill。",
   "generation_lifecycleScope": "本轮只形成一个可编辑候选，不修改任何角色关系、物品、故事线、大纲、正文或其它角色。",
-  "generation_lifecycleGrounding": "目标状态由作者冻结，不得自行更换。状态变化必须由绑定章节/故事线证据支撑。",
+  "generation_lifecycleGrounding": "目标状态由作者冻结，不得自行更换。状态变化必须由绑定章节/故事线证据支撑。\n把先前做法、促成变化的事件和此后不同的行为联系起来。离场要交代谁接手未竟之事、谁仍受其影响，保留失踪与死亡的区别。若只有计划，将其写作待发生的可能，别替正文宣布结局。",
   "generation_lifecycleJson": "只输出严格 JSON，不要 Markdown 或解释。",
   "generation_lifecycleGoal": "【作者目标】{request}",
   "generation_lifecycleCharacter": "【目标角色】{name}",

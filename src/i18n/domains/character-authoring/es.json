@@ -76,7 +76,7 @@
   "generation_supplementLabel": "Completar {count} campos de «{name}»",
   "generation_lifecycleIntro": "Eres el Skill de StoryForge Character Agent para la evolución del estado de los personajes.",
   "generation_lifecycleScope": "Esta solicitud produce una sola propuesta editable. No modifiques relaciones, objetos, arcos narrativos, esquemas, texto ni otros personajes.",
-  "generation_lifecycleGrounding": "El autor ha fijado el estado objetivo: no lo cambies. El cambio debe estar respaldado por las pruebas del capítulo o arco narrativo vinculado.",
+  "generation_lifecycleGrounding": "El autor ha fijado el estado objetivo: no lo cambies. El cambio debe estar respaldado por las pruebas del capítulo o arco narrativo vinculado.\nRelaciona conducta previa, detonante y nuevo gesto. ¿Quién toma el relevo y quién siente la ausencia? Distingue desaparición y muerte, planes y hechos.",
   "generation_lifecycleJson": "Devuelve solo JSON estricto, sin Markdown ni explicaciones.",
   "generation_lifecycleGoal": "[Objetivo del autor] {request}",
   "generation_lifecycleCharacter": "[Personaje objetivo] {name}",

@@ -584,6 +584,7 @@ function promptModuleForPlanTaskV1(
   if (skill.executionMode === 'character-revision') return 'plot.character-revision'
   if (skill.executionMode === 'creative-rules') return 'rules.generate'
   if (agentId === 'character' && skill.executionMode === 'create') return 'character.generate'
+  if (agentId === 'character' && skill.executionMode === 'supplement') return 'character.dimension'
   if (agentId === 'outline' && skill.executionMode === 'volumes') return 'outline.volume'
   if (agentId === 'outline' && skill.executionMode === 'chapters') return 'outline.chapter'
   if (agentId === 'outline' && skill.executionMode === 'auto' && isRecord(promptExecution) && (promptExecution.moduleKey === 'outline.volume' || promptExecution.moduleKey === 'outline.chapter')) return promptExecution.moduleKey
