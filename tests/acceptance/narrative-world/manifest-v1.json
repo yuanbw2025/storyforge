@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261231-release4014-yaml-1313-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261231-longform-1300-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261231-release4014-yaml-1313-v1.json",
+        "sha256": "d8a4b989bed02eb5a95df941f774ad7002c1d85cea52e5f7624175ee5d92ed8a",
+        "note": "Keep the measurement from #1314. The longform prompts and historical request fixtures in #1300 change the input fingerprint. All deterministic observations, gaps and unsupported cases remain identical."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261231-town-source-1309-v1.json",
         "sha256": "678e341f3449ff48169c7140151d19ff3d0a2e018e3e85c6a483485350860a92",
