@@ -359,11 +359,16 @@ test('another tab cannot recover or restart a flow while its original model call
     await other.goto(page.url())
     await expect(other.getByRole('button', { name: '恢复已保存结果', exact: true })).toBeVisible()
     await other.getByRole('button', { name: '恢复已保存结果', exact: true }).click()
-    await expectOriginalDiagnostic(other, 'toast', /节点图正在其他页面运行或恢复/)
+    const busy = /节点图正在其他页面运行或恢复/
+    const notices = other.locator('[data-i18n-original-diagnostic="toast"]').filter({ hasText: busy })
+    await expect(notices).toHaveCount(1)
+    await expectOriginalDiagnostic(other, 'toast', busy)
     // A concurrent fresh run is also rejected before it can invoke a second model.
     await selectOrigin(other)
     await other.getByRole('button', { name: '运行到此节点', exact: true }).click()
-    await expectOriginalDiagnostic(other, 'toast', /节点图正在其他页面运行或恢复/)
+    // The first disclosure stays open. Wait for the second before checking the latest one.
+    await expect(notices).toHaveCount(2)
+    await expectOriginalDiagnostic(other, 'toast', busy)
     expect(requests).toBe(1)
   } finally { release!(); await other.close() }
   await expect(page.getByLabel('候选输出')).toHaveValue(/原页面仍在生成/)
