@@ -79,9 +79,14 @@ export async function recoverWorldReceipt(app: McpSession, row: McpReceipt, resu
   }
   if (row.name === 'storyforge_node_candidate_revise' || row.name === 'storyforge_node_candidate_decide') {
     const { recoverMcpNodeCandidateChange } = await import('../../node-candidates')
-    const recoverOrganization = row.name === 'storyforge_node_candidate_decide' && !app.executing.has(row.id)
-    const result = await recoverMcpNodeCandidateChange(await readAuthorizedWorkspace(app.auth), row.id, recoverOrganization)
-    if (result) return { ...result, operationId: row.id }
+    const deciding = row.name === 'storyforge_node_candidate_decide'
+    const executing = app.executing.has(row.id)
+    const proof = await recoverMcpNodeCandidateChange(await readAuthorizedWorkspace(app.auth), row.id, deciding && !executing)
+    if (proof) return { ...proof, operationId: row.id }
+    // We skipped partial organization evidence for an active decision. If it
+    // ends during the snapshot read, leave this poll running so the next one
+    // checks the settled receipt instead of reporting an empty interruption.
+    if (deciding && executing && row.state === 'running') return result
   }
   if (row.name === 'storyforge_history_text_save' && ['running', 'needs_verification'].includes(row.state) && !app.executing.has(row.id)) {
     const { recoverMcpHistoryTextSave } = await import('../../history-text')
