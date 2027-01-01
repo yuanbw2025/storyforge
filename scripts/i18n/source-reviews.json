@@ -13651,7 +13651,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
+      "contentHash": "4249d6ae95b4f9bcb56b09fd35b6be5af18a2f1e8db14c0045b4f11f27cf473c",
       "literalHash": "4fb62348858c2f6fbd6db27fa4c11edd8559119869d1034e2bd3390fd92b1a04",
       "count": 1,
       "category": "machine-contract",
@@ -13669,7 +13669,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
+      "contentHash": "4249d6ae95b4f9bcb56b09fd35b6be5af18a2f1e8db14c0045b4f11f27cf473c",
       "literalHash": "9326092c835f2e4811e4875a73387f1a7e8cce8d19e1c856295e40bcd64d450f",
       "count": 1,
       "category": "machine-contract",
@@ -13687,7 +13687,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
+      "contentHash": "4249d6ae95b4f9bcb56b09fd35b6be5af18a2f1e8db14c0045b4f11f27cf473c",
       "literalHash": "6f56e31a90df60fb77def4b377f92d812fe4a8279538c8ba3b37af329cc808f2",
       "count": 1,
       "category": "machine-contract",
@@ -13705,7 +13705,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
+      "contentHash": "4249d6ae95b4f9bcb56b09fd35b6be5af18a2f1e8db14c0045b4f11f27cf473c",
       "literalHash": "d30acac2474d549e485144d1c722427f77aa2188eaab9e935c48f5b662bce76f",
       "count": 1,
       "category": "machine-contract",
@@ -13723,7 +13723,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
+      "contentHash": "4249d6ae95b4f9bcb56b09fd35b6be5af18a2f1e8db14c0045b4f11f27cf473c",
       "literalHash": "a69eba6473095d79e84da5284ca3c357632219fa35571c5af0b941418bfff2d5",
       "count": 1,
       "category": "machine-contract",
@@ -13741,7 +13741,7 @@
     },
     {
       "file": "src/components/data/DataManagementPanel.tsx",
-      "contentHash": "33bc428a44057ad07320472c270cd56a2185a03cc01e7fa32d0e1f700cb332dc",
+      "contentHash": "4249d6ae95b4f9bcb56b09fd35b6be5af18a2f1e8db14c0045b4f11f27cf473c",
       "literalHash": "e72833b0dd9a37c669d6f3ffed68f5dc82e64965c0fedd4a4a28ee1a6eec8189",
       "count": 1,
       "category": "machine-contract",
@@ -77791,7 +77791,7 @@
     },
     {
       "file": "src/lib/storyforge-mcp/snapshots.ts",
-      "contentHash": "f99bb5947f5b63b1c3369e09a9af046f18ec9f469ce212bb25ace44422bfb494",
+      "contentHash": "b67df4333cfbc13aea22ce173fe3d937b26455ec1af08eb8923adef24b316d6e",
       "literalHash": "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c",
       "count": 1,
       "category": "machine-contract",

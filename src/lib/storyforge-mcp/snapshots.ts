@@ -23,10 +23,12 @@ async function assertBackupOwner(owner: Owner) {
 
 export async function listMcpSnapshots(owner: Owner, beforeSnapshotId?: number) {
   await assertBackupOwner(owner)
-  const rows = await db.snapshots.where('projectId').equals(owner.scope.projectId).reverse()
-    .filter(snapshot => beforeSnapshotId === undefined || (snapshot.id ?? 0) < beforeSnapshotId).limit(26).toArray()
+  const rows: ReturnType<typeof describeSnapshot>[] = []
+  await db.snapshots.where('projectId').equals(owner.scope.projectId).reverse()
+    .filter(snapshot => beforeSnapshotId === undefined || (snapshot.id ?? 0) < beforeSnapshotId).limit(26)
+    .each(row => { rows.push(describeSnapshot(row)) })
   await assertBackupOwner(owner)
-  return { snapshots: rows.slice(0, 25).map(describeSnapshot), nextBeforeSnapshotId: rows.length > 25 ? rows[24].id : null }
+  return { snapshots: rows.slice(0, 25), nextBeforeSnapshotId: rows.length > 25 ? rows[24].snapshotId : null }
 }
 
 async function inspectSnapshot(owner: Owner, source: Snapshot, signal: AbortSignal) {

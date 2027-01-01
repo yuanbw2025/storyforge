@@ -1,6 +1,6 @@
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
-import Dexie from 'dexie'
+import Dexie, { cmp } from 'dexie'
 import { db } from '../lib/db/schema'
 import { exportProjectJSON, importProjectJSON } from '../lib/export/json-export'
 import type { Snapshot } from '../lib/types'
@@ -77,8 +77,10 @@ const emptyStatus = (owner: BackupOwner): AutoBackupStatus => ({
   snapshotId: null, problem: null, maintenance: [], maintenanceType: 'auto',
 })
 
+type SnapshotSummary = Pick<Snapshot, 'id' | 'projectId' | 'label' | 'type' | 'size' | 'createdAt'>
+
 interface BackupStore {
-  snapshots: Snapshot[]
+  snapshots: SnapshotSummary[]
   loading: boolean
   snapshotsOwner: BackupOwner | null
   autoStatus: Record<string, AutoBackupStatus>
@@ -170,7 +172,14 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     set({ loading: true, snapshots: [], snapshotsOwner: null })
     try {
       const owner = await readOwner(projectId)
-      const snapshots = await db.snapshots.where('projectId').equals(projectId).reverse().sortBy('createdAt')
+      // Each value includes a complete workspace. Keep only display fields in
+      // memory and fetch the chosen snapshot by id when restoring or deleting.
+      const snapshots: SnapshotSummary[] = []
+      await db.snapshots.where('projectId').equals(projectId).reverse().each(row => {
+        const { id, projectId, label, type, size, createdAt } = row
+        snapshots.push({ id, projectId, label, type, size, createdAt })
+      })
+      snapshots.sort((a, b) => cmp(b.createdAt, a.createdAt))
       if (!sameOwner(await readOwner(projectId), owner)) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
       if (sequence === listSequence) set({ snapshots, snapshotsOwner: owner, loading: false })
     } catch (error) {
@@ -282,35 +291,28 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     if (expectedWorkspaceUid != null && owner.workspaceUid !== expectedWorkspaceUid) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
     await db.transaction('rw', db.projects, db.snapshots, async () => {
       if (!sameOwner(await readOwner(projectId), owner)) throw new SfProjectCopyError("/source_91516f448150df4619b3e966", '工作区身份已改变。')
-    // 分别处理自动和手动快照
-    const autoSnaps = await db.snapshots
-      .where('projectId')
-      .equals(projectId)
-      .filter((s) => s.type === 'auto')
-      .reverse()
-      .sortBy('createdAt')
-
-    if (autoSnaps.length > MAX_SNAPSHOTS_PER_PROJECT) {
-      const toDelete = autoSnaps.slice(MAX_SNAPSHOTS_PER_PROJECT)
-      await db.snapshots.bulkDelete(toDelete.map((s) => s.id!))
-    }
+      const ids = await newestAutomaticSnapshotIds(projectId, MAX_SNAPSHOTS_PER_PROJECT)
+      if (ids.length > MAX_SNAPSHOTS_PER_PROJECT) {
+        await db.snapshots.bulkDelete(ids.slice(MAX_SNAPSHOTS_PER_PROJECT))
+      }
     })
   },
 }))
 
-// Intersect key-only indexes in one read transaction. Loading even a single
-// snapshot value can materialize the full workspace, so fetch only candidates.
+// Run inside the caller's transaction so project, type and time refer to
+// the same rows. The reverse time index orders equal times by descending id.
+async function newestAutomaticSnapshotIds(projectId: number, skipIfAtMost: number) {
+  const project = new Set(await db.snapshots.where('projectId').equals(projectId).primaryKeys())
+  if (project.size <= skipIfAtMost) return []
+  const automatic = new Set((await db.snapshots.where('type').equals('auto').primaryKeys()).filter(id => project.has(id)))
+  if (automatic.size <= skipIfAtMost) return []
+  const ids = await db.snapshots.orderBy('createdAt').reverse().primaryKeys()
+  return ids.filter(id => automatic.has(id))
+}
+
 async function latestAutoBackup(owner: BackupOwner) {
   return db.transaction('r', db.snapshots, async () => {
-    const project = new Set(await db.snapshots.where('projectId').equals(owner.projectId).primaryKeys())
-    if (!project.size) return
-    const automatic = new Set((await db.snapshots.where('type').equals('auto').primaryKeys()).filter(id => project.has(id)))
-    if (!automatic.size) return
-
-    // Equal timestamps are ordered by primary key, newest id first in reverse.
-    const ids = await db.snapshots.orderBy('createdAt').reverse().primaryKeys()
-    for (const id of ids) {
-      if (!automatic.has(id)) continue
+    for (const id of await newestAutomaticSnapshotIds(owner.projectId, 0)) {
       const row = await db.snapshots.get(id)
       if (row?.projectId === owner.projectId && row.type === 'auto' && snapshotMatchesOwner(row, owner)) {
         return { id: row.id, createdAt: row.createdAt }

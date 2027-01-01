@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20270101-client-release-4015-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20270102-backup-history-1343-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20270101-client-release-4015-v1.json",
+        "sha256": "9f7a388f7f5299f5b5540468f9654924cc803f6708b8daa6c9cc2d3b600b3071",
+        "note": "Preserve v4.0.15 results. Recheck the same cases after verifying seven unchanged machine operands in the backup history and restore paths for #1343."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20270101-node-recovery-1334-v1.json",
         "sha256": "f138b0b2620fff60e69c4fa1544f7a1c99a9f8dbec73af101162dd7d30946e7f",

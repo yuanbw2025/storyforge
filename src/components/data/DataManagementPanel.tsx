@@ -767,7 +767,7 @@ function BackupTab({ project }: Props) {
     } finally { setCreating(false) }
   }
 
-  const handleRestore = async (snap: Snapshot) => {
+  const handleRestore = async (snap: Pick<Snapshot, 'id' | 'label'>) => {
     const ok = await dialog.confirm({
       title: renderSfFeedback(((sfFeedbackP020)=>new SfFeedbackText("/source_12ded2644167c4c204876375",`恢复快照「${sfFeedbackP020}」？`,{p0:sfFeedbackP020}))(`${(snap.label)}`)),
       message: renderSfFeedback(new SfFeedbackText("/source_1b80afeef42eabf622da3b59",'将创建一个新项目，不会覆盖当前项目。')),
