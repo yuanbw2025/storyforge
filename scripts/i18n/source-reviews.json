@@ -23527,11 +23527,11 @@
       "evidence": [
         {
           "path": ".github/workflows/clients.yml",
-          "sha256": "b9e09911cea75bc2933d05499024b29b6b767d78f508ae0dff35fd6f7bd8dacd"
+          "sha256": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc"
         },
         {
           "path": ".github/workflows/client-release-upgrade.yml",
-          "sha256": "07fb8eeb936d1e02c9e1577387fdce7f91166f8e8d22718072ec37497bc60a0c"
+          "sha256": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742"
         },
         {
           "path": ".github/workflows/release.yml",
@@ -23553,11 +23553,11 @@
       "evidence": [
         {
           "path": ".github/workflows/clients.yml",
-          "sha256": "b9e09911cea75bc2933d05499024b29b6b767d78f508ae0dff35fd6f7bd8dacd"
+          "sha256": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc"
         },
         {
           "path": ".github/workflows/client-release-upgrade.yml",
-          "sha256": "07fb8eeb936d1e02c9e1577387fdce7f91166f8e8d22718072ec37497bc60a0c"
+          "sha256": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742"
         },
         {
           "path": ".github/workflows/release.yml",
@@ -23579,11 +23579,11 @@
       "evidence": [
         {
           "path": ".github/workflows/clients.yml",
-          "sha256": "b9e09911cea75bc2933d05499024b29b6b767d78f508ae0dff35fd6f7bd8dacd"
+          "sha256": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc"
         },
         {
           "path": ".github/workflows/client-release-upgrade.yml",
-          "sha256": "07fb8eeb936d1e02c9e1577387fdce7f91166f8e8d22718072ec37497bc60a0c"
+          "sha256": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742"
         },
         {
           "path": ".github/workflows/release.yml",
@@ -79737,7 +79737,7 @@
     },
     {
       "file": ".github/workflows/arch-client.yml",
-      "contentHash": "0ec9e058307e574670cc861a28322d7e69f2d034e816955e9d5ae7ea17a531aa",
+      "contentHash": "a28c77facbacd54c961e3330478f3879ba0bb02ae029f8f94bb3dbe258dd1852",
       "literalHash": "1a37142c8ce4d0628102f3164d137f015a9f61742e966ff9d0c2db2f64b533cd",
       "count": 1,
       "category": "machine-contract",
@@ -79750,12 +79750,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/arch-client.yml",
-      "contentHash": "0ec9e058307e574670cc861a28322d7e69f2d034e816955e9d5ae7ea17a531aa",
+      "contentHash": "a28c77facbacd54c961e3330478f3879ba0bb02ae029f8f94bb3dbe258dd1852",
       "literalHash": "1126f1335a69197b66f15dccc8f3d8f3d71be3eb6b8ac9b493c0a00fb16894df",
       "count": 1,
       "category": "machine-contract",
@@ -79768,12 +79772,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/arch-client.yml",
-      "contentHash": "0ec9e058307e574670cc861a28322d7e69f2d034e816955e9d5ae7ea17a531aa",
+      "contentHash": "a28c77facbacd54c961e3330478f3879ba0bb02ae029f8f94bb3dbe258dd1852",
       "literalHash": "585e9b3c10376a2e3d3462fe3389bf7673da712fa36d3fb34f14bde8d3046c72",
       "count": 1,
       "category": "machine-contract",
@@ -79786,12 +79794,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/arch-client.yml",
-      "contentHash": "0ec9e058307e574670cc861a28322d7e69f2d034e816955e9d5ae7ea17a531aa",
+      "contentHash": "a28c77facbacd54c961e3330478f3879ba0bb02ae029f8f94bb3dbe258dd1852",
       "literalHash": "eea0933c6e8a2433cc063f2b1c75952e3b3368a21d5447d49e07a49ec0f2ec27",
       "count": 1,
       "category": "machine-contract",
@@ -79804,6 +79816,10 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
@@ -80215,7 +80231,7 @@
     },
     {
       "file": ".github/workflows/client-release-upgrade.yml",
-      "contentHash": "97e6c3ee0763b1ae9d03c8a79a2028e052280fb1e9a1dc23591715df85271740",
+      "contentHash": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742",
       "literalHash": "45afeb41a04e12123b8440e99d68a5f22a08bb125684acd29f15da9a55df5f0f",
       "count": 1,
       "category": "machine-contract",
@@ -80228,12 +80244,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/client-release-upgrade.yml",
-      "contentHash": "97e6c3ee0763b1ae9d03c8a79a2028e052280fb1e9a1dc23591715df85271740",
+      "contentHash": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742",
       "literalHash": "316cfc16ce1396304e8e7a73a3477089d276a87c893e6abe15c1c25d1ef92147",
       "count": 1,
       "category": "machine-contract",
@@ -80246,12 +80266,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/client-release-upgrade.yml",
-      "contentHash": "97e6c3ee0763b1ae9d03c8a79a2028e052280fb1e9a1dc23591715df85271740",
+      "contentHash": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742",
       "literalHash": "d87ed266439b53a26d4c7382b2237191c91dc2dbe440f999e0667f1a0b2802d5",
       "count": 1,
       "category": "machine-contract",
@@ -80264,12 +80288,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/client-release-upgrade.yml",
-      "contentHash": "97e6c3ee0763b1ae9d03c8a79a2028e052280fb1e9a1dc23591715df85271740",
+      "contentHash": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742",
       "literalHash": "300fac79b3c3aca82bd85057f6b9c440edb8e482879812d529125ddb36a17e90",
       "count": 1,
       "category": "machine-contract",
@@ -80282,12 +80310,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/client-release-upgrade.yml",
-      "contentHash": "97e6c3ee0763b1ae9d03c8a79a2028e052280fb1e9a1dc23591715df85271740",
+      "contentHash": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742",
       "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
       "count": 1,
       "category": "machine-contract",
@@ -80300,12 +80332,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/client-release-upgrade.yml",
-      "contentHash": "97e6c3ee0763b1ae9d03c8a79a2028e052280fb1e9a1dc23591715df85271740",
+      "contentHash": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742",
       "literalHash": "fd4b14f874e148102c609db646198c48239522bd3c48260eab742456c4b20fc6",
       "count": 1,
       "category": "machine-contract",
@@ -80318,12 +80354,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-protocol-review.json",
           "sha256": "44c7cc74686c58c4f9307c1637ea62286a004bd61d00477e6c920fef647ef8cf"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "817da9a7ffaf85c7040e7f02644df727e195904505b5a63f1978974957efc917",
       "count": 1,
       "category": "machine-contract",
@@ -80340,12 +80380,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "b6ebdc1b2a9bbba78f944117944161ed2e392d71830b4f5b218a91bf851aacc1",
       "count": 1,
       "category": "machine-contract",
@@ -80362,12 +80406,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "0326bca2c77a71fc9f9a65e2dc328376b5dc8c6ac3a2b663d7b6c25fca231c0e",
       "count": 1,
       "category": "machine-contract",
@@ -80384,12 +80432,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "167c8c97a642ef3c537d81ce1cbf96df68d296905a6ca6bced01342c6149a34f",
       "count": 1,
       "category": "machine-contract",
@@ -80406,12 +80458,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "ed664897985555eda3d8ac5d973712162dc037ffa438ea3320443e8fc63296be",
       "count": 1,
       "category": "machine-contract",
@@ -80428,12 +80484,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "3d73e82bc1bf4019a21863ee26d2e2ca73930bca4b22a1028c06a3850f6e4513",
       "count": 1,
       "category": "machine-contract",
@@ -80450,12 +80510,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "139d9de7c98ef4f5826e9f48face3097db2bc531807a79f41839145b4ddb0060",
       "count": 1,
       "category": "machine-contract",
@@ -80472,12 +80536,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "a1d03dbb0d8b685433b070b655fe477f616b6d6a9a5e819d0ec88e20a57f6fc4",
       "count": 1,
       "category": "machine-contract",
@@ -80494,12 +80562,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "9cc5b269ff852722736f0c04940fd1c23c6ecd55d77e48e04f471189df69c419",
       "count": 1,
       "category": "machine-contract",
@@ -80516,12 +80588,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "f0b07e48d4d4f65bba83cfcb5633ff43b4c0d593a12df9573098974ae7729498",
       "count": 1,
       "category": "machine-contract",
@@ -80538,12 +80614,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "37c8ac55c97459638f093577216fd297f9d29d4b7f894a61f2eea55b188ddcef",
       "count": 1,
       "category": "machine-contract",
@@ -80560,12 +80640,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "5c3b38d2b19fbd80a1e59aa0d238775d1acac8df419f73159da65e6cb22f0170",
       "count": 1,
       "category": "machine-contract",
@@ -80582,12 +80666,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "e5198ba3aab44e5ee4864ca180c8bcc9a36996cf3e48d561b8ac0eaa5cfe1848",
       "count": 1,
       "category": "machine-contract",
@@ -80604,12 +80692,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "5bcb7afff07ffabee01d44d6b4dcb082663019f13d054d174081e104fa2f2564",
       "count": 1,
       "category": "machine-contract",
@@ -80626,12 +80718,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "7c8f6ffaadfe4a9be5d9bf716a4a4bf3fec042d7b57e15e33e90762301d8df72",
       "count": 1,
       "category": "machine-contract",
@@ -80648,12 +80744,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
       "count": 1,
       "category": "machine-contract",
@@ -80670,12 +80770,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "62a5ceee900896c7ba1a4c37e6bda6f0452242bf50dd8506d5460a8cc233b7c9",
       "count": 1,
       "category": "machine-contract",
@@ -80692,12 +80796,16 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "contentHash": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
       "literalHash": "ff5dd7a2b720d1145e7ba0274a01c44dab578e7cd09c4bc3a8ab356d21a4a61a",
       "count": 1,
       "category": "machine-contract",
@@ -80714,6 +80822,10 @@
         {
           "path": "tests/fixtures/i18n/release-4014-mac-heap-review.json",
           "sha256": "3b1c519948c3fdd7a0186acd98ee7f05328fcf5b0eddb75535af119983f03725"
+        },
+        {
+          "path": "tests/fixtures/i18n/release-4015-protocol-review.json",
+          "sha256": "e245b8b1fb0e9cc9c40e0f01bd91492376054aa5c90b530281442af9c1188f39"
         }
       ]
     },

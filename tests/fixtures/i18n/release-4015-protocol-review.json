@@ -1,0 +1,503 @@
+{
+  "scope": "GitHub Actions workflow and step names and dispatch descriptions are unchanged. The only changed inputs select the previous stable version, source and published Arch package. The Android verification commands and their arguments are unchanged.",
+  "previous": "0f14a4d31ad16003451a244d65207d8ae8e2e2d4",
+  "files": [
+    {
+      "file": ".github/workflows/arch-client.yml",
+      "previousSha256": "0ec9e058307e574670cc861a28322d7e69f2d034e816955e9d5ae7ea17a531aa",
+      "sha256": "a28c77facbacd54c961e3330478f3879ba0bb02ae029f8f94bb3dbe258dd1852",
+      "matches": [
+        {
+          "literalHash": "1a37142c8ce4d0628102f3164d137f015a9f61742e966ff9d0c2db2f64b533cd",
+          "before": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 38
+            }
+          ],
+          "after": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 38
+            }
+          ]
+        },
+        {
+          "literalHash": "1126f1335a69197b66f15dccc8f3d8f3d71be3eb6b8ac9b493c0a00fb16894df",
+          "before": [
+            {
+              "line": 34,
+              "start": 1243,
+              "end": 1298
+            }
+          ],
+          "after": [
+            {
+              "line": 34,
+              "start": 1243,
+              "end": 1298
+            }
+          ]
+        },
+        {
+          "literalHash": "585e9b3c10376a2e3d3462fe3389bf7673da712fa36d3fb34f14bde8d3046c72",
+          "before": [
+            {
+              "line": 43,
+              "start": 1912,
+              "end": 1974
+            }
+          ],
+          "after": [
+            {
+              "line": 43,
+              "start": 1912,
+              "end": 1974
+            }
+          ]
+        },
+        {
+          "literalHash": "eea0933c6e8a2433cc063f2b1c75952e3b3368a21d5447d49e07a49ec0f2ec27",
+          "before": [
+            {
+              "line": 51,
+              "start": 2433,
+              "end": 2467
+            }
+          ],
+          "after": [
+            {
+              "line": 51,
+              "start": 2433,
+              "end": 2467
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/client-release-upgrade.yml",
+      "previousSha256": "97e6c3ee0763b1ae9d03c8a79a2028e052280fb1e9a1dc23591715df85271740",
+      "sha256": "fab3e61d230860563ca7a3494c6d1764c126480f3fa3531188a23a9558837742",
+      "matches": [
+        {
+          "literalHash": "45afeb41a04e12123b8440e99d68a5f22a08bb125684acd29f15da9a55df5f0f",
+          "before": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 43
+            }
+          ],
+          "after": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 43
+            }
+          ]
+        },
+        {
+          "literalHash": "316cfc16ce1396304e8e7a73a3477089d276a87c893e6abe15c1c25d1ef92147",
+          "before": [
+            {
+              "line": 7,
+              "start": 142,
+              "end": 215
+            }
+          ],
+          "after": [
+            {
+              "line": 7,
+              "start": 142,
+              "end": 215
+            }
+          ]
+        },
+        {
+          "literalHash": "d87ed266439b53a26d4c7382b2237191c91dc2dbe440f999e0667f1a0b2802d5",
+          "before": [
+            {
+              "line": 35,
+              "start": 1022,
+              "end": 1097
+            }
+          ],
+          "after": [
+            {
+              "line": 35,
+              "start": 1022,
+              "end": 1097
+            }
+          ]
+        },
+        {
+          "literalHash": "300fac79b3c3aca82bd85057f6b9c440edb8e482879812d529125ddb36a17e90",
+          "before": [
+            {
+              "line": 49,
+              "start": 1919,
+              "end": 1975
+            }
+          ],
+          "after": [
+            {
+              "line": 49,
+              "start": 1919,
+              "end": 1975
+            }
+          ]
+        },
+        {
+          "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
+          "before": [
+            {
+              "line": 55,
+              "start": 2397,
+              "end": 2425
+            }
+          ],
+          "after": [
+            {
+              "line": 55,
+              "start": 2397,
+              "end": 2425
+            }
+          ]
+        },
+        {
+          "literalHash": "fd4b14f874e148102c609db646198c48239522bd3c48260eab742456c4b20fc6",
+          "before": [
+            {
+              "line": 67,
+              "start": 2934,
+              "end": 2996
+            }
+          ],
+          "after": [
+            {
+              "line": 67,
+              "start": 2934,
+              "end": 2996
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": ".github/workflows/clients.yml",
+      "previousSha256": "21bb560aa633dafbf89f31846d231e93ac112387adce3a7e0abfb3fd81aff675",
+      "sha256": "0bea0c1a4e7d22ab2326f788de8b0721a48dbe4aab8fc42592e71e8ee01c2fdc",
+      "matches": [
+        {
+          "literalHash": "817da9a7ffaf85c7040e7f02644df727e195904505b5a63f1978974957efc917",
+          "before": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 39
+            }
+          ],
+          "after": [
+            {
+              "line": 1,
+              "start": 6,
+              "end": 39
+            }
+          ]
+        },
+        {
+          "literalHash": "b6ebdc1b2a9bbba78f944117944161ed2e392d71830b4f5b218a91bf851aacc1",
+          "before": [
+            {
+              "line": 6,
+              "start": 112,
+              "end": 180
+            }
+          ],
+          "after": [
+            {
+              "line": 6,
+              "start": 112,
+              "end": 180
+            }
+          ]
+        },
+        {
+          "literalHash": "0326bca2c77a71fc9f9a65e2dc328376b5dc8c6ac3a2b663d7b6c25fca231c0e",
+          "before": [
+            {
+              "line": 11,
+              "start": 331,
+              "end": 404
+            }
+          ],
+          "after": [
+            {
+              "line": 11,
+              "start": 331,
+              "end": 404
+            }
+          ]
+        },
+        {
+          "literalHash": "167c8c97a642ef3c537d81ce1cbf96df68d296905a6ca6bced01342c6149a34f",
+          "before": [
+            {
+              "line": 63,
+              "start": 2367,
+              "end": 2408
+            }
+          ],
+          "after": [
+            {
+              "line": 63,
+              "start": 2367,
+              "end": 2408
+            }
+          ]
+        },
+        {
+          "literalHash": "ed664897985555eda3d8ac5d973712162dc037ffa438ea3320443e8fc63296be",
+          "before": [
+            {
+              "line": 94,
+              "start": 3702,
+              "end": 3744
+            }
+          ],
+          "after": [
+            {
+              "line": 94,
+              "start": 3702,
+              "end": 3744
+            }
+          ]
+        },
+        {
+          "literalHash": "3d73e82bc1bf4019a21863ee26d2e2ca73930bca4b22a1028c06a3850f6e4513",
+          "before": [
+            {
+              "line": 96,
+              "start": 3847,
+              "end": 3879
+            }
+          ],
+          "after": [
+            {
+              "line": 96,
+              "start": 3847,
+              "end": 3879
+            }
+          ]
+        },
+        {
+          "literalHash": "139d9de7c98ef4f5826e9f48face3097db2bc531807a79f41839145b4ddb0060",
+          "before": [
+            {
+              "line": 108,
+              "start": 4237,
+              "end": 4299
+            }
+          ],
+          "after": [
+            {
+              "line": 108,
+              "start": 4237,
+              "end": 4299
+            }
+          ]
+        },
+        {
+          "literalHash": "a1d03dbb0d8b685433b070b655fe477f616b6d6a9a5e819d0ec88e20a57f6fc4",
+          "before": [
+            {
+              "line": 113,
+              "start": 4421,
+              "end": 4487
+            }
+          ],
+          "after": [
+            {
+              "line": 113,
+              "start": 4421,
+              "end": 4487
+            }
+          ]
+        },
+        {
+          "literalHash": "9cc5b269ff852722736f0c04940fd1c23c6ecd55d77e48e04f471189df69c419",
+          "before": [
+            {
+              "line": 150,
+              "start": 5902,
+              "end": 5933
+            }
+          ],
+          "after": [
+            {
+              "line": 150,
+              "start": 5902,
+              "end": 5933
+            }
+          ]
+        },
+        {
+          "literalHash": "f0b07e48d4d4f65bba83cfcb5633ff43b4c0d593a12df9573098974ae7729498",
+          "before": [
+            {
+              "line": 156,
+              "start": 6197,
+              "end": 6268
+            }
+          ],
+          "after": [
+            {
+              "line": 156,
+              "start": 6197,
+              "end": 6268
+            }
+          ]
+        },
+        {
+          "literalHash": "37c8ac55c97459638f093577216fd297f9d29d4b7f894a61f2eea55b188ddcef",
+          "before": [
+            {
+              "line": 163,
+              "start": 6606,
+              "end": 6658
+            }
+          ],
+          "after": [
+            {
+              "line": 163,
+              "start": 6606,
+              "end": 6658
+            }
+          ]
+        },
+        {
+          "literalHash": "5c3b38d2b19fbd80a1e59aa0d238775d1acac8df419f73159da65e6cb22f0170",
+          "before": [
+            {
+              "line": 171,
+              "start": 7223,
+              "end": 7254
+            }
+          ],
+          "after": [
+            {
+              "line": 171,
+              "start": 7223,
+              "end": 7254
+            }
+          ]
+        },
+        {
+          "literalHash": "e5198ba3aab44e5ee4864ca180c8bcc9a36996cf3e48d561b8ac0eaa5cfe1848",
+          "before": [
+            {
+              "line": 199,
+              "start": 8208,
+              "end": 8232
+            }
+          ],
+          "after": [
+            {
+              "line": 199,
+              "start": 8208,
+              "end": 8232
+            }
+          ]
+        },
+        {
+          "literalHash": "5bcb7afff07ffabee01d44d6b4dcb082663019f13d054d174081e104fa2f2564",
+          "before": [
+            {
+              "line": 202,
+              "start": 8339,
+              "end": 8379
+            }
+          ],
+          "after": [
+            {
+              "line": 202,
+              "start": 8339,
+              "end": 8379
+            }
+          ]
+        },
+        {
+          "literalHash": "7c8f6ffaadfe4a9be5d9bf716a4a4bf3fec042d7b57e15e33e90762301d8df72",
+          "before": [
+            {
+              "line": 227,
+              "start": 10013,
+              "end": 10074
+            }
+          ],
+          "after": [
+            {
+              "line": 227,
+              "start": 10013,
+              "end": 10074
+            }
+          ]
+        },
+        {
+          "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
+          "before": [
+            {
+              "line": 240,
+              "start": 10720,
+              "end": 10748
+            }
+          ],
+          "after": [
+            {
+              "line": 240,
+              "start": 10720,
+              "end": 10748
+            }
+          ]
+        },
+        {
+          "literalHash": "62a5ceee900896c7ba1a4c37e6bda6f0452242bf50dd8506d5460a8cc233b7c9",
+          "before": [
+            {
+              "line": 245,
+              "start": 11003,
+              "end": 11055
+            }
+          ],
+          "after": [
+            {
+              "line": 245,
+              "start": 11003,
+              "end": 11055
+            }
+          ]
+        },
+        {
+          "literalHash": "ff5dd7a2b720d1145e7ba0274a01c44dab578e7cd09c4bc3a8ab356d21a4a61a",
+          "before": [
+            {
+              "line": 253,
+              "start": 11337,
+              "end": 11373
+            }
+          ],
+          "after": [
+            {
+              "line": 253,
+              "start": 11337,
+              "end": 11373
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
