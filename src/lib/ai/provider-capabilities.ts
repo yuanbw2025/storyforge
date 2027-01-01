@@ -30,6 +30,7 @@ const NATIVE_TOOL_CALLS: Record<AIProvider, NativeToolCallsCapabilityV1> = {
   agnes: 'unverified',
   longcat: 'unverified',
   opencode: 'unverified',
+  xindu: 'unverified',
   ollama: 'unverified',
   custom: 'unverified',
 }
@@ -64,6 +65,7 @@ const JSON_OBJECT_RESPONSE: Record<AIProvider, JsonObjectResponseCapabilityV1> =
   agnes: 'unverified',
   longcat: 'unverified',
   opencode: 'unverified',
+  xindu: 'unverified',
   ollama: 'unverified',
   custom: 'unverified',
 }

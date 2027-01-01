@@ -19,7 +19,7 @@ import EmbeddingConfigCard from './EmbeddingConfigCard'
 import type { AIConfig, AIProvider } from '../../lib/types'
 import { PROVIDER_MODELS } from '../../lib/types'
 import { getProviderModelCopy } from '../../i18n/provider-model-copy'
-import { allowsSamplingTemperature, getModelRetirement, getModelRetirementPlan } from '../../lib/ai/provider-model-lifecycle'
+import { allowsSamplingTemperature, getModelRetirement, getModelRetirementPlan, targetsOfficialProvider } from '../../lib/ai/provider-model-lifecycle'
 import { isAIConfigReady } from '../../lib/ai/config-readiness'
 import { useDialog } from '../shared/Dialog'
 import { fetchOpenAIModels } from '../../lib/ai/model-list'
@@ -49,9 +49,27 @@ export const PROVIDER_OPTIONS: { value: AIProvider; label: string; cors: boolean
   { value: 'agnes', get label() { return getSfSettingsCopy().text("/source_048945ffdd45700393876a38") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_8abfef571b9c4596bf1698ee") } },
   { value: 'longcat', get label() { return getSfSettingsCopy().text("/source_dd438e88d4fe4727084cc01c") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_783e4f73652776b26a251150") } },
   { value: 'opencode', get label() { return getSfSettingsCopy().text("/source_4f2a2aab07bed43e6bd51a35") }, cors: false, get hint() { return getSfSettingsCopy().text("/source_0f3287ff8cebc5dc5f639386") } },
+  { value: 'xindu', label: 'Xindu', cors: false, get hint() { return getSfSettingsCopy().text('/source_70d2a37c57b154a095d65fd7') } },
   { value: 'ollama', get label() { return getSfSettingsCopy().text("/source_dd4fd9100e18d92fc6f82c80") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_59e3c18441309563006ed10f") } },
   { value: 'custom', get label() { return getSfSettingsCopy().text("/source_a76fea1004d9bf5d92ceba67") }, cors: true, get hint() { return getSfSettingsCopy().text("/source_dd86748bf78fc7f4a4d1f132") } },
 ]
+
+// Use fixed destinations from the setup hints, never a user-supplied base URL.
+const apiKeySites: Partial<Record<AIProvider, string>> = {
+  deepseek: 'https://platform.deepseek.com',
+  qwen: 'https://dashscope.console.aliyun.com',
+  doubao: 'https://console.volcengine.com',
+  minimax: 'https://platform.minimaxi.com',
+  glm: 'https://open.bigmodel.cn',
+  wenxin: 'https://console.bce.baidu.com',
+  poe: 'https://poe.com',
+  openai: 'https://platform.openai.com',
+  kimi: 'https://platform.moonshot.cn',
+  claude: 'https://console.anthropic.com',
+  modelscope: 'https://modelscope.cn',
+  longcat: 'https://longcat.chat',
+  xindu: 'https://xindu.xyz',
+}
 
 // Explicit internal entry only; do not subscribe to connection logs in normal settings.
 const AIConnectionDeveloperTools = import.meta.env.DEV
@@ -117,6 +135,8 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
   }
 
   const currentProviderInfo = sfDisplayProviderOptions.find((p) => p.value === config.provider)
+  const keySite = targetsOfficialProvider(config) ? apiKeySites[config.provider] : undefined
+  const canRefreshModels = ['custom', 'ollama', 'nvidia', 'deepseek', 'gemini', 'agnes', 'xindu'].includes(config.provider)
   const modelRetirement = getModelRetirement(config)
   const modelRetirementPlan = getModelRetirementPlan(config)
   const retirementPlanLink = modelRetirementPlan && (
@@ -283,9 +303,17 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
 
           {config.provider === 'codex' ? <CodexConnectionCard /> : <>
           <div className="ai-key-field">
-            <label className="ai-connection-heading block text-sm text-text-secondary mb-1.5"><SfProjectMessage id="/source_23189d55f6973f2ce5325707" /></label>
+            <div className="ai-connection-heading flex-wrap justify-between gap-x-2">
+              <label htmlFor="chat-api-key" className="text-sm text-text-secondary"><SfProjectMessage id="/source_23189d55f6973f2ce5325707" /></label>
+              {keySite && (
+                <a href={keySite} target="_blank" rel="noreferrer" className="text-xs text-accent underline underline-offset-2">
+                  <SfProjectMessage id="/source_e9c83a4e8c3851bf0d502581" />
+                </a>
+              )}
+            </div>
             <div className="relative">
               <input
+                id="chat-api-key"
                 type={showKey ? 'text' : 'password'}
                 value={config.apiKey}
                 onChange={(e) => setConfig({ apiKey: e.target.value })}
@@ -373,11 +401,11 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
             <div>
               <div className="ai-connection-heading mb-1.5 flex items-center justify-between gap-2">
                 <label className="block text-sm text-text-secondary"><SfProjectMessage id="/source_c98e118e0a43f078bac8043a" /></label>
-                {['custom', 'ollama', 'nvidia', 'deepseek', 'gemini', 'agnes'].includes(config.provider) && (
+                {canRefreshModels && (
                   <button
                     type="button"
                     onClick={() => { void handleRefreshModels() }}
-                    disabled={refreshingModels || !config.baseUrl.trim()}
+                    disabled={refreshingModels || !config.baseUrl.trim() || (config.provider === 'xindu' && !config.apiKey.trim())}
                     title={sfProjectCopy.text("/source_cbfe3a65c4b8d42ed5512a15")}
                     className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-accent hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -386,7 +414,7 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
                   </button>
                 )}
               </div>
-              {['custom', 'ollama', 'nvidia', 'deepseek', 'gemini', 'agnes'].includes(config.provider) && visibleModels.length > 0 && (
+              {canRefreshModels && visibleModels.length > 0 && (
                 <select
                   value={visibleModels.includes(config.model) ? config.model : ''}
                   onChange={(e) => {

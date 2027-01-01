@@ -1,4 +1,5 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { getAIConfigRequiredError } from './config-readiness'
 import { buildOpenAIEndpoint } from './openai-endpoint'
 import type { AIProvider } from '../types/ai'
 import { providerCatalogId } from './provider-model-lifecycle'
@@ -18,6 +19,7 @@ export async function fetchOpenAIModels({
   timeoutMs = 10_000,
   fetchImpl = fetch,
 }: FetchOpenAIModelsOptions): Promise<string[]> {
+  if (provider === 'xindu' && !apiKey.trim()) throw getAIConfigRequiredError({ provider })
   const controller = new AbortController()
   const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs)
 
@@ -34,6 +36,11 @@ export async function fetchOpenAIModels({
     }
 
     const body: unknown = await response.json()
+    // Some compatible gateways include an empty or stale catalog with an error.
+    // Never surface a raw upstream message, which can echo credentials.
+    if (body && typeof body === 'object' && 'error' in body && body.error) {
+      throw new SfProjectCopyError('/source_9864fb3ad381f807822ffabc', '刷新模型列表失败')
+    }
     if (!body || typeof body !== 'object' || !Array.isArray((body as { data?: unknown }).data)) {
       throw new SfProjectCopyError("/source_9892c32e84213b8b9966d9e0", '模型列表响应格式无效，服务需兼容 OpenAI /v1/models')
     }

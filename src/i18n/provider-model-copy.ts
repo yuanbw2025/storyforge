@@ -178,6 +178,20 @@ const modelCopy: Record<string, readonly ModelCopyReader[]> = {
       return { label: copy.text("/source_7a7ea6d3fba3f9feff8844ad"), desc: copy.text("/source_9efd69cb6eb5b96390eea825") }
     },
   ],
+  "xindu": [
+    () => {
+      const copy = getProjectCopy()
+      return { label: copy.text("/source_00fe3633a3b5916d9b083808") }
+    },
+    () => {
+      const copy = getProjectCopy()
+      return { label: copy.text("/source_a67871918165cf320d7e0482") }
+    },
+    () => {
+      const copy = getProjectCopy()
+      return { label: copy.text("/source_fedcf0678c6ce4486fc33bd7") }
+    },
+  ],
   "opencode": [
     () => {
       const copy = getProjectCopy()

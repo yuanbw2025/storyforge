@@ -136846,6 +136846,66 @@
           "sha256": "6275310fd0155230c7c0b6f14ddecc5986fb59e51a0d8c883f36edee2cc7439b"
         }
       ]
+    },
+    {
+      "file": "src/components/settings/AIConfigPanel.tsx",
+      "contentHash": "3630acfce9ffef7e1293009a485b0af04adfe2b0eb05ec572f5074d61f13caa4",
+      "literalHash": "9dd1234e58d035d4a608f8434d3d48fe6c3d32770dbd8a1580d4b4310278eede",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Provider brand shown unchanged in the settings picker. The instructions and key link use six-language resources.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-SFQA103-ai-model-list-ownership.test.tsx",
+          "sha256": "8661b5d1706c61eac5bd8e2b68f722177d2b3b06258ad505fe22944299b33bc7"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/model-list.ts",
+      "contentHash": "1d41fcbe223c45213b0070dcdbd40021c4b2202f565f8e73ea699c9ff48fee16",
+      "literalHash": "9864fb3ad381f807822ffabc35d1e5d5a4182eeeb30b63a7ef6b3b5392988e43",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "The error retains the original diagnostic for callers. The settings panel renders its registered six-language message under /source_9864fb3ad381f807822ffabc without exposing upstream details.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-CF20260702-11-model-list.test.ts",
+          "sha256": "5e6d9f19118c2e5e523a3f4cbb29153a0c72da110615af18755045a5bd904875"
+        },
+        {
+          "path": "src/i18n/project-copy/catalog.json",
+          "sha256": "4385b87acc4be32c91968b301c1dc262bb183707d2ef1284bab828e7e5e7f685"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/ai.ts",
+      "contentHash": "9b406357d05f4022e9bb94a8ae491806e79aa30785cd01d3baea54b03f5a65ba",
+      "literalHash": "a67871918165cf320d7e0482619d3a36496467af54ac5266c6809a7ba3bd5acc",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "The display label preserves the exact wire model ID. The generated reader binds it to the corresponding row in all six languages.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-provider-model-copy-manifest.json",
+          "sha256": "0002e8c6ceb9b9d7cdd23c0500b183adbf4184dd753b02f3c6b603272e02c3c3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/ai.ts",
+      "contentHash": "9b406357d05f4022e9bb94a8ae491806e79aa30785cd01d3baea54b03f5a65ba",
+      "literalHash": "fedcf0678c6ce4486fc33bd750a8ed628d0728711e97469ef5ff9b021a0c54aa",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "The display label preserves the exact wire model ID. The generated reader binds it to the corresponding row in all six languages.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-provider-model-copy-manifest.json",
+          "sha256": "0002e8c6ceb9b9d7cdd23c0500b183adbf4184dd753b02f3c6b603272e02c3c3"
+        }
+      ]
     }
   ]
 }
