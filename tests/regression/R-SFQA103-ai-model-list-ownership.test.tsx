@@ -210,3 +210,38 @@ describe('SFQA103 · mounted settings model-list ownership', () => {
     expect(useAIConfigStore.getState().config.model).toBe('manual-model')
   })
 })
+
+describe('API key links and catalog access', () => {
+  it('only offers the selected service and never sends the previous key on a switch', async () => {
+    const select = host.querySelector<HTMLSelectElement>('.ai-provider-field select')!
+    function pick(provider: string) {
+      select.value = provider
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    expect(host.querySelector('.ai-key-field a')).toBeNull()
+    await act(async () => pick('deepseek'))
+    expect(host.querySelector('.ai-key-field a')?.getAttribute('href')).toBe('https://platform.deepseek.com')
+    await configure({ apiKey: 'synthetic-previous-key' })
+    await act(async () => pick('xindu'))
+    expect(select.selectedOptions[0].textContent).toContain('Xindu')
+    const config = useAIConfigStore.getState().config
+    expect(config).toMatchObject({ provider: 'xindu', apiKey: '', baseUrl: 'https://xindu.xyz/v1', model: 'gpt-6.3-astra' })
+    const link = host.querySelector<HTMLAnchorElement>('.ai-key-field a')!
+    expect(link.getAttribute('href')).toBe('https://xindu.xyz')
+    expect(link.relList.contains('noreferrer')).toBe(true)
+    expect(refresh().disabled).toBe(true)
+    expect((await useAIConfigStore.getState().testConnection()).ok).toBe(false)
+    expect(fetch).not.toHaveBeenCalled()
+    await configure({ apiKey: 'synthetic-selected-key' })
+    await start()
+    expect(requests.map(r => r.url)).toEqual(['https://xindu.xyz/v1/models'])
+    expect(fetch).toHaveBeenCalledWith(requests[0].url, expect.objectContaining({
+      headers: { Authorization: 'Bearer synthetic-selected-key' },
+    }))
+    await respond(0, ['account-model'])
+    expect(options()).toEqual(['account-model'])
+    await configure({ baseUrl: 'https://custom.invalid/v1' })
+    expect(host.querySelector('.ai-key-field a')).toBeNull()
+    expect(list()).toBeNull()
+  })
+})

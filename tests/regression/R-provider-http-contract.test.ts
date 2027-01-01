@@ -1,3 +1,4 @@
+import { getAIProviderCapabilityProfileV1, getJsonObjectResponseCapabilityV1 } from '../../src/lib/ai/provider-capabilities'
 import { getModelRetirement } from '../../src/lib/ai/provider-model-lifecycle'
 import { discoverModelCapacityV1 } from '../../src/lib/ai/model-capacity'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -208,5 +209,23 @@ describe('Gemini catalog and metadata identity', () => {
     expect(calls).toEqual(['https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash'])
     expect(config.model).toBe('models/gemini-3.6-flash')
     expect(capacity).toMatchObject({ confidence: 'service', model: config.model, outputLimit: 65536 })
+  })
+})
+
+describe('opt-in catalog credentials', () => {
+  it('keeps unverified capabilities off for the compatible preset', () => {
+    expect(getAIProviderCapabilityProfileV1('xindu').nativeToolCalls).toBe('unverified')
+    expect(getJsonObjectResponseCapabilityV1('xindu')).toBe('unverified')
+  })
+
+  it.each(['', '   '])('does not send catalog, probe or chat requests without a usable key', async apiKey => {
+    const request = vi.fn(async () => Response.json(full))
+    vi.stubGlobal('fetch', request)
+    const cfg = { ...select('xindu'), apiKey }
+    store.setState({ config: cfg })
+    await expect(fetchOpenAIModels(cfg)).rejects.toThrow('API Key')
+    expect((await store.getState().testConnection()).ok).toBe(false)
+    await expect(chat(messages, cfg)).rejects.toThrow('API Key')
+    expect(request).not.toHaveBeenCalled()
   })
 })

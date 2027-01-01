@@ -1,5 +1,6 @@
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
+import { getAIConfigRequiredError } from './config-readiness'
 import type { AIConfig } from '../types/ai'
 import { isOpenCodeGoChatUrl, storyForgeAgent } from './proxy-endpoints'
 
@@ -33,6 +34,7 @@ function sessionId(meta?: { transportConversation?: TransportConversation; proje
  * catalog GET, capacity assessment, wire-body measurement or log preview. */
 export function completionTransport(config: AIConfig, url: string,
   meta?: { transportConversation?: TransportConversation; projectId?: number | null }) {
+  if (config.provider === 'xindu' && !config.apiKey.trim()) throw getAIConfigRequiredError(config)
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (config.apiKey) headers.Authorization = 'Bearer ' + config.apiKey
   const sensitiveValues = [config.apiKey]

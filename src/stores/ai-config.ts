@@ -13,6 +13,7 @@ import { buildOpenAIEndpoint, normalizeOpenAIBaseUrl } from '../lib/ai/openai-en
 import { sameAICredentialAuthorityV1 } from '../lib/ai/credential-identity'
 import { createSessionCredentialV1, readSessionCredentialV1, type SessionCredentialV1 } from '../lib/ai/session-credential'
 import { AI_PROXY_ENDPOINTS, hasLoopbackProviderProxy, isOpenCodeGoChatUrl } from '../lib/ai/proxy-endpoints'
+import { getAIConfigRequiredCopy } from '../lib/ai/config-readiness'
 import { completionTransport } from '../lib/ai/completion-transport'
 import { connectionProbeParameters } from '../lib/ai/provider-model-lifecycle'
 import { isProviderQuotaRejectionV1 } from '../lib/ai/provider-rejection'
@@ -591,6 +592,9 @@ export const useAIConfigStore = create<AIConfigStore>((set, get) => ({
       ? copy.text('/source_221a8c66ded0b968e26fe030')
       : copy.text('/source_3f1604cc64491799e3ad5de3') }
     const { config } = get()
+    if (config.provider === 'xindu' && !config.apiKey.trim()) {
+      return { ok: false, ...connectionMessage(getAIConfigRequiredCopy(config)) }
+    }
     if (config.provider === 'codex') {
       const startedAt = Date.now()
       const log = createLog({ type: 'test', provider: 'codex', model: config.model, url: config.baseUrl, status: 'pending' })

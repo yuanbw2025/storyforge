@@ -52,3 +52,21 @@ describe('CF-20260702-11 · OpenAI-compatible 模型列表刷新', () => {
   })
 })
 
+
+describe('OpenAI-compatible model catalog envelopes', () => {
+  it.each([
+    { error: { message: 'private upstream detail' }, data: [] },
+    { error: 'private upstream detail', data: [{ id: 'stale-model' }] },
+  ])('rejects an error before accepting a simultaneous data array', async body => {
+    const fetchImpl = vi.fn(async () => response(body))
+    const result = fetchOpenAIModels({ baseUrl: 'https://catalog.invalid/v1', fetchImpl })
+    await expect(result).rejects.toThrow('刷新模型列表失败')
+    await expect(result).rejects.not.toThrow('private upstream detail')
+    expect(fetchImpl).toHaveBeenCalledOnce()
+  })
+
+  it('allows a null error alongside a valid catalog', async () => {
+    const fetchImpl = vi.fn(async () => response({ error: null, data: [{ id: 'user-model' }] }))
+    await expect(fetchOpenAIModels({ baseUrl: '/local/v1', fetchImpl })).resolves.toEqual(['user-model'])
+  })
+})

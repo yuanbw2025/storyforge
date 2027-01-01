@@ -263,7 +263,7 @@ const PREFLIGHT_HASH = /^[a-f0-9]{64}$/
 const PREFLIGHT_STABLE_KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/
 const PREFLIGHT_PROVIDERS = new Set<AIProvider>([
   'deepseek', 'openai', 'qwen', 'doubao', 'minimax', 'glm', 'wenxin', 'gemini',
-  'poe', 'kimi', 'claude', 'modelscope', 'nvidia', 'agnes', 'longcat', 'opencode',
+  'poe', 'kimi', 'claude', 'modelscope', 'nvidia', 'agnes', 'longcat', 'opencode', 'xindu',
   'ollama', 'custom',
 ])
 

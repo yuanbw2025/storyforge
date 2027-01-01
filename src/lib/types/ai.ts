@@ -18,6 +18,7 @@ export type AIProvider =
   | 'agnes'
   | 'longcat'
   | 'opencode'
+  | 'xindu'
   | 'ollama'
   | 'custom'
 
@@ -139,6 +140,11 @@ export const PROVIDER_MODELS: Record<string, { value: string; label: string; des
   longcat: [
     { value: 'LongCat-2.0', label: 'LongCat 2.0', desc: '美团 LongCat · OpenAI 兼容 · 1M 上下文' },
   ],
+  xindu: [
+    { value: 'gpt-6.3-astra', label: 'gpt-6.3-astra' },
+    { value: 'claude-opus-5-6', label: 'claude-opus-5-6' },
+    { value: 'gemini-4-argon', label: 'gemini-4-argon' },
+  ],
   opencode: [
     { value: 'glm-5.3', label: 'glm-5.3' },
     { value: 'kimi-k3', label: 'kimi-k3' },
@@ -208,6 +214,10 @@ export const PROVIDER_PRESETS: Record<string, Partial<AIConfig>> = {
   longcat: {
     baseUrl: 'https://api.longcat.chat/openai/v1',
     model: 'LongCat-2.0',
+  },
+  xindu: {
+    baseUrl: 'https://xindu.xyz/v1',
+    model: 'gpt-6.3-astra',
   },
   opencode: {
     baseUrl: 'https://opencode.ai/zen/go/v1',
