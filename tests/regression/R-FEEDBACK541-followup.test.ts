@@ -200,3 +200,72 @@ it('withdraws only the selected feedback without polling unrelated entries', asy
   expect(sent).toEqual([b.id])
   expect(feedbackSnapshot().entries).toEqual([expect.objectContaining({ id: a.id, state: 'pending' })])
 })
+
+it('queues one explicit check for paused feedback behind an automatic poll without rechecking the successful row', async () => {
+  const [due, paused] = [report(), report()] as const
+  for (const row of [due, paused]) await rememberFeedback(row.id, row.followup!.token, row.title)
+  await changeFeedback(rows => rows.map(row => ({ ...row, state: 'active', failures: row.id === paused.id ? 5 : 0 })))
+  const sent: string[] = []
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+    const { id } = JSON.parse(String(init?.body))
+    sent.push(id)
+    if (id === due.id) await gate
+    return Response.json({ progress: progress(2) })
+  })
+  const automatic = refreshFeedbacks()
+  await vi.waitFor(() => expect(sent).toEqual([due.id]))
+  const manual = refreshFeedbacks(true)
+  const sameClick = refreshFeedbacks(true)
+  release()
+  await Promise.all([automatic, manual, sameClick])
+  expect(sent).toEqual([due.id, paused.id])
+  expect(feedbackSnapshot().entries.find(row => row.id === paused.id)).toMatchObject({ failures: 0, progress: { revision: 2 } })
+})
+
+it('waits for another window to finish and rechecks eligibility before sending a manual request', async () => {
+  const [pending, cleared] = [report(), report()] as const
+  for (const row of [pending, cleared]) await rememberFeedback(row.id, row.followup!.token, row.title)
+  const send = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ progress: progress() }))
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const other = navigator.locks.request('storyforge-feedback-poll-v1', () => gate)
+  const checking = refreshFeedbacks(true)
+  await changeFeedback(rows => rows.filter(row => row.id !== cleared.id))
+  release()
+  await Promise.all([other, checking])
+  expect(send).toHaveBeenCalledTimes(1)
+  expect(JSON.parse(String(send.mock.calls[0]![1]?.body)).id).toBe(pending.id)
+})
+
+it('backs off unconfirmed withdrawals on 404, leaving subsequent checks available for other feedback', async () => {
+  const rows = Array.from({ length: 7 }, report)
+  for (const row of rows) await rememberFeedback(row.id, row.followup!.token, row.title)
+  const active = rows[6]!
+  await changeFeedback(entries => entries.map(row => row.id === active.id
+    ? { ...row, state: 'active' }
+    : { ...row, state: 'revoking', failures: 4 }))
+  const send = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) =>
+    JSON.parse(String(init?.body)).revoke ? new Response(null, { status: 404 }) : Response.json({ progress: progress() }))
+  await refreshFeedbacks()
+  expect(send).toHaveBeenCalledTimes(6)
+  await refreshFeedbacks()
+  expect(send).toHaveBeenCalledTimes(7)
+  const stored = feedbackSnapshot().entries
+  expect(stored.find(row => row.id === active.id)?.progress?.revision).toBe(1)
+  expect(stored.filter(row => row.state === 'revoking' && row.failures === 5 && row.nextCheckAt > Date.now())).toHaveLength(6)
+  send.mockImplementation(async () => Response.json({ revoked: true }))
+  await refreshFeedbacks(true)
+  expect(feedbackSnapshot().entries.map(row => row.id)).toEqual([active.id])
+})
+
+it('keeps an unknown submission on 404 and makes an unavailable active claim removable', async () => {
+  const [pending, active] = [report(), report()] as const
+  for (const row of [pending, active]) await rememberFeedback(row.id, row.followup!.token, row.title)
+  await acknowledgeFeedback(active.id)
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null, { status: 404 }))
+  await refreshFeedbacks()
+  expect(feedbackSnapshot().entries.find(row => row.id === active.id)?.state).toBe('unavailable')
+  expect(feedbackSnapshot().entries.find(row => row.id === pending.id)).toMatchObject({ state: 'pending', failures: 1 })
+})

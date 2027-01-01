@@ -126,3 +126,47 @@ test('reading the seventh item sends its own acknowledgment and keeps the incomi
   await expect(read).toBeEnabled()
   expect(calls).toEqual([{ id: selected, read: 1 }])
 })
+
+test('manual progress check waits for the poll lock and picks up a paused subscription', async ({ page }) => {
+  const id = 'd2026112-7270-4000-8000-000000001336'
+  const now = Date.now()
+  const progress = {
+    revision: 1, stage: 'investigating', message: '隔离验收排查中',
+    issueUrl: 'https://github.com/yuanbw2025/storyforge/issues/1336', updatedAt: now, expiresAt: now + 86400_000,
+  }
+  const calls: string[] = []
+  await page.route('https://storyforge-lab.com/v1/client-support/**', async route => {
+    if (!route.request().url().endsWith('/feedback-followup')) return route.fulfill({ json: {} })
+    calls.push(route.request().postDataJSON().id)
+    return route.fulfill({ json: { progress: { ...progress, revision: 2, message: '隔离验收新进展' } } })
+  })
+  await page.addInitScript(({ id, now, progress }) => {
+    localStorage.setItem('storyforge_guide_completed', 'feedback-inbox-isolated')
+    const entries = [{
+      id, token: 'a'.repeat(64), title: '隔离反馈', state: 'active', createdAt: now, failures: 5,
+      nextCheckAt: now + 600_000, readRevision: 0, notifiedRevision: 0, progress,
+    }]
+    localStorage.setItem('storyforge_feedback_followup_v1', JSON.stringify({ version: 1, entries }))
+  }, { id, now, progress })
+  await page.goto('home/settings')
+  await page.getByRole('button', { name: '查看我的反馈', exact: true }).click()
+  const inbox = page.getByRole('dialog', { name: '我的反馈', exact: true })
+  await page.evaluate(() => new Promise<void>(acquired => {
+    void navigator.locks.request('storyforge-feedback-poll-v1', () => new Promise<void>(release => {
+      window.addEventListener('release-feedback-poll', () => release(), { once: true })
+      acquired()
+    }))
+  }))
+  try {
+    await inbox.getByRole('button', { name: '检查进展', exact: true }).click()
+    await expect.poll(() => page.evaluate(async () =>
+      (await navigator.locks.query()).pending?.some(lock => lock.name === 'storyforge-feedback-poll-v1')
+    )).toBe(true)
+    expect(calls).toEqual([])
+  } finally {
+    await page.evaluate(() => { window.dispatchEvent(new Event('release-feedback-poll')) })
+  }
+  await expect(inbox.getByText('隔离验收新进展', { exact: true })).toBeVisible()
+  await expect(inbox.getByRole('button', { name: '标为已读', exact: true })).toBeEnabled()
+  expect(calls).toEqual([id])
+})
