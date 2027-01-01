@@ -1,0 +1,46 @@
+{
+  "schema": "storyforge.i18n.wire.v1",
+  "roles": {
+    "operation-reply": "McpResult.message is returned to the calling tool or persisted for replay by mcpReceiptResult. The connection passes the result to replyToMcpDelivery. The approval UI handles failure separately. This exact external diagnostic must survive a change of application locale."
+  },
+  "files": [
+    {
+      "file": "src/lib/storyforge-mcp/application/recovery/world.ts",
+      "sha256": "ddd57db263ea860722eb8706915eea79cb9397c74266f377a018f266bbcf9e07",
+      "matches": [
+        [
+          78,
+          6163,
+          6213,
+          "operation-reply",
+          "message",
+          "f8d48531006bc9a1bafa4501fa6e31423674865823a8f9455148bbff722fa7b2"
+        ],
+        [
+          219,
+          16895,
+          16945,
+          "operation-reply",
+          "message",
+          "5211f10cd45bb5959f0e0ed8796f08ca2ad3d97001e746d94b4b894fb4f367f3"
+        ],
+        [
+          225,
+          17441,
+          17487,
+          "operation-reply",
+          "message",
+          "b3e8dc6134836c9360dc7f2c567479eea53285f58215463567e0be70052ec6c2"
+        ],
+        [
+          231,
+          17982,
+          18037,
+          "operation-reply",
+          "message",
+          "fbcdffad7f132a5840e7dd06dd8b7f04c3fd5163633cb005ddf373aa54e51b2a"
+        ]
+      ]
+    }
+  ]
+}

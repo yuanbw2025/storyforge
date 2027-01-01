@@ -78677,57 +78677,57 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/recovery/world.ts",
-      "contentHash": "27f89b5ef4c4002a021227e40b5589edb0f26eac1cfe7132b3b119e087fe0f57",
+      "contentHash": "ddd57db263ea860722eb8706915eea79cb9397c74266f377a018f266bbcf9e07",
       "literalHash": "f8d48531006bc9a1bafa4501fa6e31423674865823a8f9455148bbff722fa7b2",
       "count": 1,
       "category": "machine-contract",
       "reason": "McpResult.message is returned to the calling tool or persisted for replay by mcpReceiptResult. The connection passes the result to replyToMcpDelivery. The approval UI handles failure separately. This exact external diagnostic must survive a change of application locale.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+          "path": "tests/fixtures/i18n/wire-node-recovery-20270101.json",
+          "sha256": "a5a67869ffd4aad0563235f2f90b3c676ff8c8de0298ad67386e8f40ebdd0ad1"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/application/recovery/world.ts",
-      "contentHash": "27f89b5ef4c4002a021227e40b5589edb0f26eac1cfe7132b3b119e087fe0f57",
+      "contentHash": "ddd57db263ea860722eb8706915eea79cb9397c74266f377a018f266bbcf9e07",
       "literalHash": "5211f10cd45bb5959f0e0ed8796f08ca2ad3d97001e746d94b4b894fb4f367f3",
       "count": 1,
       "category": "machine-contract",
       "reason": "McpResult.message is returned to the calling tool or persisted for replay by mcpReceiptResult. The connection passes the result to replyToMcpDelivery. The approval UI handles failure separately. This exact external diagnostic must survive a change of application locale.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+          "path": "tests/fixtures/i18n/wire-node-recovery-20270101.json",
+          "sha256": "a5a67869ffd4aad0563235f2f90b3c676ff8c8de0298ad67386e8f40ebdd0ad1"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/application/recovery/world.ts",
-      "contentHash": "27f89b5ef4c4002a021227e40b5589edb0f26eac1cfe7132b3b119e087fe0f57",
+      "contentHash": "ddd57db263ea860722eb8706915eea79cb9397c74266f377a018f266bbcf9e07",
       "literalHash": "b3e8dc6134836c9360dc7f2c567479eea53285f58215463567e0be70052ec6c2",
       "count": 1,
       "category": "machine-contract",
       "reason": "McpResult.message is returned to the calling tool or persisted for replay by mcpReceiptResult. The connection passes the result to replyToMcpDelivery. The approval UI handles failure separately. This exact external diagnostic must survive a change of application locale.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+          "path": "tests/fixtures/i18n/wire-node-recovery-20270101.json",
+          "sha256": "a5a67869ffd4aad0563235f2f90b3c676ff8c8de0298ad67386e8f40ebdd0ad1"
         }
       ]
     },
     {
       "file": "src/lib/storyforge-mcp/application/recovery/world.ts",
-      "contentHash": "27f89b5ef4c4002a021227e40b5589edb0f26eac1cfe7132b3b119e087fe0f57",
+      "contentHash": "ddd57db263ea860722eb8706915eea79cb9397c74266f377a018f266bbcf9e07",
       "literalHash": "fbcdffad7f132a5840e7dd06dd8b7f04c3fd5163633cb005ddf373aa54e51b2a",
       "count": 1,
       "category": "machine-contract",
       "reason": "McpResult.message is returned to the calling tool or persisted for replay by mcpReceiptResult. The connection passes the result to replyToMcpDelivery. The approval UI handles failure separately. This exact external diagnostic must survive a change of application locale.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/wire-20261221.json",
-          "sha256": "e8ea1c96258fe007c753717c64fb9cb61c45df8845aa759296face1159a66afa"
+          "path": "tests/fixtures/i18n/wire-node-recovery-20270101.json",
+          "sha256": "a5a67869ffd4aad0563235f2f90b3c676ff8c8de0298ad67386e8f40ebdd0ad1"
         }
       ]
     },
