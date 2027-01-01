@@ -4,7 +4,7 @@ import { feedbackProgressSchema, type FeedbackRecord } from './followup-contract
 import { acknowledgeFeedbackRevocation, changeFeedback, feedbackSnapshot } from './followup-storage'
 
 const lifetime = 90 * 86400_000
-let refreshing: Promise<void> | undefined
+let refreshing: { force: boolean; done: Promise<void> } | undefined
 let storageBlocked = false
 interface FeedbackFollowupOptions {
   signal?: AbortSignal
@@ -44,7 +44,8 @@ async function check(entry: FeedbackRecord, force: boolean, options?: FeedbackFo
       if ((await response.json() as { revoked?: boolean }).revoked !== true) throw new SfProjectCopyError("/source_e76ddf89cdabdcb3c5e5ed16", 'Invalid revocation receipt')
       await acknowledgeFeedbackRevocation(entry.id, entry.token); return 'revoked'
     }
-    if (response.status === 404 && entry.state !== 'pending') {
+    // Only a confirmed subscription can become unavailable. A withdrawal needs a positive receipt.
+    if (response.status === 404 && entry.state === 'active') {
       await update(entry.id, entry.token, row => row.state === 'revoking' ? row : { ...row, state: 'unavailable' }); return 'unavailable'
     }
     if (!response.ok) throw new SfProjectCopyError("/source_9104396b82ca78af154c389d", 'Feedback follow-up unavailable')
@@ -72,7 +73,7 @@ export async function refreshFeedbackEntry(id: string, options?: FeedbackFollowu
   })
 }
 export function refreshFeedbacks(force = false, options?: FeedbackInboxOptions): Promise<void> {
-  if (!options && refreshing) return refreshing
+  if (!options && refreshing && (!force || refreshing.force)) return refreshing.done
   if (storageBlocked && !force) return Promise.resolve()
   if (force) storageBlocked = false
   const refresh = (async () => {
@@ -85,9 +86,19 @@ export function refreshFeedbacks(force = false, options?: FeedbackInboxOptions):
       return rows.filter(row => !expired(row))
     })
     if (!navigator.onLine || (!force && document.visibilityState !== 'visible')) return
-    await navigator.locks.request('storyforge-feedback-poll-v1', options ? { signal: options.signal } : { ifAvailable: true }, async lock => {
-      if (!lock) return
-      const due = feedbackSnapshot().entries.filter(row => includes(row) && row.state !== 'unavailable' && (force || (row.nextCheckAt <= Date.now() && row.failures < 5)))
+    // A click may include paused rows that an active poll won't check. Wait for that poll,
+    // then skip records it already attempted or whose subscription has since changed.
+    const requested = force && !options ? new Map(feedbackSnapshot().entries.map(row => [row.id, row])) : undefined
+    const eligible = (row: FeedbackRecord) => {
+      if (!includes(row) || row.state === 'unavailable') return false
+      if (!requested) return true
+      const before = requested.get(row.id)
+      return before?.token === row.token && before.state === row.state && before.nextCheckAt === row.nextCheckAt
+        && before.failures === row.failures && before.progress?.revision === row.progress?.revision
+    }
+    await navigator.locks.request('storyforge-feedback-poll-v1', options ? { signal: options.signal } : { ifAvailable: !force }, async lock => {
+      if (!lock || !navigator.onLine) return
+      const due = feedbackSnapshot().entries.filter(row => eligible(row) && (force || (row.nextCheckAt <= Date.now() && row.failures < 5)))
         .sort((a, b) => Number(b.state === 'revoking') - Number(a.state === 'revoking') || a.nextCheckAt - b.nextCheckAt).slice(0, 6)
       for (let index = 0; index < due.length; index += 3) {
         if (!navigator.onLine || (!force && document.visibilityState !== 'visible')) break
@@ -95,14 +106,17 @@ export function refreshFeedbacks(force = false, options?: FeedbackInboxOptions):
         // withdrawal during an await must win over a late progress response.
         await Promise.all(due.slice(index, index + 3).map(async row => {
           const current = feedbackSnapshot().entries.find(entry => entry.id === row.id && entry.token === row.token)
-          if (current && includes(current)) await check(current, force, options)
+          if (current && eligible(current)) await check(current, force, options)
         }))
       }
     })
   })()
   if (options) return refresh
-  refreshing = refresh.catch(error => { storageBlocked = true; throw error }).finally(() => { refreshing = undefined })
-  return refreshing
+  const done = refresh.catch(error => { storageBlocked = true; throw error }).finally(() => {
+    if (refreshing?.done === done) refreshing = undefined
+  })
+  refreshing = { force, done }
+  return done
 }
 export function installFeedbackFollowup(onFailure: () => void = () => {}) {
   const tick = () => { void refreshFeedbacks().catch(onFailure) }
