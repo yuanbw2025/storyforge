@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20270101-node-recovery-1334-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20270101-client-release-4015-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20270101-node-recovery-1334-v1.json",
+        "sha256": "f138b0b2620fff60e69c4fa1544f7a1c99a9f8dbec73af101162dd7d30946e7f",
+        "note": "Retain the MCP node recovery measurement for #1334. Measure v4.0.15 with only the package version and lockfile metadata updated."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20270101-template-evidence-1332-v1.json",
         "sha256": "3e20d2f1e64e92b07e346fe40b2ce485fa7022f34847226565637ce4fa694d9c",
