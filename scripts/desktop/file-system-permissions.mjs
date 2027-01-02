@@ -1,9 +1,11 @@
 import { basename, isAbsolute } from 'node:path'
 import { nativeClientText } from './language.mjs'
 
-/** Install only the author-facing directory permissions needed by the desktop
- * workspace picker. Chromium still selects the directory and owns its grants;
- * this does not create a filesystem IPC bridge or override permission checks.
+/** Install the desktop permission policy for the trusted app window: author-facing
+ * directory permissions needed by the desktop workspace picker, and clipboard
+ * writes requested by the same trusted main document. Chromium still selects the
+ * directory and owns its grants; this does not create a filesystem IPC bridge or
+ * override permission checks.
  * @param {{session:import('electron').Session,window:import('electron').BrowserWindow,dialog:Pick<import('electron').Dialog,'showMessageBox'>,origin:string,text?:(key:string,params?:Record<string,string|number>)=>string}} options
  */
 export function installFileSystemPermissions({ session, window, dialog, origin, text = (key, params) => nativeClientText('zh-CN', key, params) }) {
@@ -25,6 +27,7 @@ export function installFileSystemPermissions({ session, window, dialog, origin, 
   }
   session.setPermissionRequestHandler((requester, permission, callback, details) => {
     if (permission === 'persistent-storage') { callback(true); return }
+    if (permission === 'clipboard-sanitized-write' && requester === contents && trusted(details)) { callback(true); return }
     if (permission !== 'fileSystem' || requester !== contents || !trusted(details)
         || !('isDirectory' in details) || details.isDirectory !== true
         || !('fileAccessType' in details) || typeof details.fileAccessType !== 'string' || !['readable', 'writable'].includes(details.fileAccessType)

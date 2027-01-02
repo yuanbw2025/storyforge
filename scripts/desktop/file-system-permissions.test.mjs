@@ -51,8 +51,18 @@ test('foreign windows, origins, paths, missing metadata and child documents neve
  f.frame.frames=[{}];assert.equal(await f.request(),false);assert.equal(f.prompts.length,0)
 })
 test('unrelated permissions retain denial and existing persistent-storage remains supported',async()=>{
- const f=fixture();for(const p of ['media','notifications','openExternal','unknown'])assert.equal(await f.request(p),false)
+ const f=fixture();for(const p of ['clipboard-read','media','notifications','openExternal','unknown'])assert.equal(await f.request(p),false)
  assert.equal(await f.request('persistent-storage'),true);assert.equal(f.prompts.length,0)
+})
+test('trusted main window may copy to clipboard without prompting; other documents stay denied',async()=>{
+ const f=fixture();const clipboard={requestingUrl:f.frame.url,isMainFrame:true}
+ assert.equal(await f.request('clipboard-sanitized-write',clipboard),true)
+ assert.equal(await f.request('clipboard-sanitized-write',clipboard,{}),false)
+ for(const requestingUrl of ['https://example.com/storyforge/settings','http://localhost:17831/storyforge-evil/','http://localhost:17831/outside','http://user@localhost:17831/storyforge/settings'])assert.equal(await f.request('clipboard-sanitized-write',{requestingUrl,isMainFrame:true}),false)
+ assert.equal(await f.request('clipboard-sanitized-write',{}),false)
+ f.window.isDestroyed=()=>true;assert.equal(await f.request('clipboard-sanitized-write',clipboard),false);f.window.isDestroyed=()=>false
+ f.frame.frames=[{}];assert.equal(await f.request('clipboard-sanitized-write',clipboard),false)
+ assert.equal(f.prompts.length,0)
 })
 test('navigation while OS approval is open invalidates the answer',async()=>{
  const f=fixture();
