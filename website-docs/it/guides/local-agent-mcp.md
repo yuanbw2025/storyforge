@@ -73,6 +73,14 @@ Esempio
 
 > Prepara due proposte per la motivazione del personaggio attuale usando il modello e i materiali già disponibili in StoryForge. Mostrami le proposte e aspetta che le modifichi e le confermi, senza adottarle direttamente. Alla fine annota l’ID dell’operazione e rileggi i campi della scheda del personaggio di cui ho adottato i valori.
 
+## <span id="verificare-l-adozione-se-la-revisione-di-fine-capitolo-risulta-in-corso" class="project-doc-anchor" aria-hidden="true"></span>Verificare l’adozione se la revisione di fine capitolo risulta in corso {#章后整理还显示运行中-怎样核对是否已采纳}
+
+Chiedi all’agente di conservare l’`operationId` dell’adozione e di chiamare `storyforge_operation_get` nello spazio originale. Se l’operazione finisce durante la richiesta, la prima risposta può ancora indicare `running`. Riprova più tardi con lo stesso ID e verifica il risultato nel capitolo. In caso di dubbio, conserva la ricevuta e il messaggio di errore senza inviare di nuovo la richiesta di adozione.
+
+## <span id="consultare-con-l-agente-le-istantanee-precedenti-per-pagina" class="project-doc-anchor" aria-hidden="true"></span>Consultare con l’agente le istantanee precedenti per pagina {#请-agent-逐页查找旧快照}
+
+Per cercare istantanee precedenti, chiedi all’agente di usare `storyforge_project_snapshot_list` per leggere fino a 25 voci alla volta. Passa `nextBeforeSnapshotId` come `beforeSnapshotId` alla chiamata successiva finché trovi la voce o ricevi `null`. Controlla etichetta e orario prima del [ripristino](/it/guides/backup-restore).
+
 ## <span id="verificare-l-annullamento-della-registrazione-o-della-lettura-ad-alta-voce" class="project-doc-anchor" aria-hidden="true"></span>Verificare l’annullamento della registrazione o della lettura ad alta voce {#怎样确认录音或朗读已经取消}
 
 Chiedi all’agente di conservare l’ID dell’operazione. Per interrompere la registrazione nella chat o la lettura del romanzo, annulla la richiesta originale con quell’ID anche mentre il dispositivo si avvia. Verifica che la ricevuta riporti `cancelled`. Se sono cambiati i permessi o l’area di lavoro, controlla la registrazione o la riproduzione nella finestra originale prima di inviare altre richieste.

@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versiones-actualizaciones-y-compatibilidad-de-datos" class="project-doc-anchor" aria-hidden="true"></span>Versiones, actualizaciones y compatibilidad de datos {#版本、升级与数据兼容}
 
+## <span id="_2027-01-01-·-que-version-descargar-de-las-dos-publicadas" class="project-doc-anchor" aria-hidden="true"></span>2027-01-01 · Qué versión descargar de las dos publicadas {#_2027-01-01-·-两次正式发行-如何选择安装包}
+
+1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) se publicó a las 17:05 UTC (`de62ee31`). Elígela para instalar o actualizar. Pone en cola las consultas de seguimiento y verifica por MCP el resultado de la adopción al final del capítulo.
+2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) se publicó a las 07:57 UTC (`0f14a4d3`). Ya mejora la navegación del taller y la comprobación del audio original de AVG. Para las dos correcciones anteriores, actualiza directamente a v4.0.15.
+
+[Exporta una copia completa](/es/guides/backup-restore) antes de actualizar y conserva el original. Puedes actualizar desde v4.0.14 sin desinstalar ni borrar datos. Elige la plataforma en la [guía de instalación](/es/getting-started/install) y comprueba el archivo con `SHA256SUMS.txt` de esa misma versión. Ambas usan la base de datos v22 y la copia completa v20. La optimización de memoria del historial (#1344) llegó a la rama principal después de v4.0.15.
+
 ## <span id="_2026-12-29-·-version-del-codigo-fuente-y-descarga-estable" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Versión del código fuente y descarga estable {#_2026-12-29-·-源码版本与稳定下载}
 
 La versión `4.0.14` de la rama principal en `c7821648` seguía en preparación (#1266). Al comprobarlo, la [versión estable](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) era la v4.0.13. Al informar de problemas con las imágenes de cómic o la reconexión, indica la versión instalada. Si usas Git, adjunta la salida de `git rev-parse --short HEAD`.

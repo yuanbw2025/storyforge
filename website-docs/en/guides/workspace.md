@@ -8,6 +8,14 @@
 3. Use “Search → Search Local Content” to find manuscript text, characters, or setting details by text, type, and work. The results reflect content visible on this device. To search the original text of a frozen world version, go to “Data Exports” in the World Engine.
 4. If the content differs after you switch browsers, domains, or clients, check the original environment and your backups first. Signing in does not automatically download your local works.
 
+## <span id="find-a-plugin-after-switching-workspaces" class="project-doc-anchor" aria-hidden="true"></span>Find a plugin after switching workspaces {#切换工作区后找不到刚才的插件}
+
+Follow [Installing and using plugins](/en/workshop/install) to enable the Workshop developer preview, then open the Workshop from the home page.
+
+1. Open “Installed” and switch workspaces using the selector at the top. Even if you switch immediately, the tab stays on “Installed”.
+2. Switching clears the previous work selection. For a work plugin, check the title in the new workspace. For a world plugin, select the current world.
+3. To find a note written yesterday, return to yesterday’s workspace and work, then open the plugin. A missing note in another work is no reason to reinstall it.
+
 ## <span id="inspect-unfinished-tasks-without-duplicating-generation" class="project-doc-anchor" aria-hidden="true"></span><span id="check-unfinished-tasks-to-avoid-generating-duplicates" class="project-doc-anchor" aria-hidden="true"></span>Check unfinished tasks to avoid generating duplicates {#查看未完成任务-避免重复生成}
 
 Open “Home → Task Center.” Check “Pending” first, then “In Progress,” “Ended,” and “All.” Open the task details to check its status, recent events, and whether there’s already a receipt for a final state. Then return to the product the task belongs to to review candidates, confirm, or resume. Home won’t accept candidates on your behalf or call the model again just because you opened a task.

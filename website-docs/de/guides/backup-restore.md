@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="speichern-datensicherung-und-wiederherstellung" class="project-doc-anchor" aria-hidden="true"></span>Speichern, Datensicherung und Wiederherstellung {#保存、备份与恢复}
 
+## <span id="ein-kapitel-vor-der-uberarbeitung-wiederfinden" class="project-doc-anchor" aria-hidden="true"></span>Ein Kapitel vor der Überarbeitung wiederfinden {#找回改稿前的一章}
+
+1. Speichern Sie den aktuellen Entwurf. Öffnen Sie im ursprünglichen Arbeitsbereich „Datenverwaltung → Versionsverlauf“. Suchen Sie anhand von Zeit und Bezeichnung den Stand vor der Änderung. Die Bereinigung behält die letzten 20 automatischen Sicherungen je Arbeitsbereich und lässt manuelle Sicherungen unberührt.
+2. Prüfen Sie den Namen im Dialog und wählen Sie „Als neues Projekt wiederherstellen“. Dabei wird die gesamte Sicherung wiederhergestellt. Prüfen Sie im neuen Projekt den Kapiteltitel und den letzten Absatz. Für ein einzelnes Kapitel kopieren Sie die gewünschten Passagen zurück in den Entwurf.
+3. Falls die Liste nicht lädt, behalten Sie Ihren Entwurf und öffnen Sie den Versionsverlauf erneut. Die Liste hält nur Zusammenfassungen vor. Bei der Wiederherstellung wird die gewählte Sicherung vollständig gelesen. Prüfen Sie den wiederhergestellten Text.
+
 ## <span id="zeitpunkt-der-automatischen-sicherung-vor-dem-export-prufen" class="project-doc-anchor" aria-hidden="true"></span>Zeitpunkt der automatischen Sicherung vor dem Export prüfen {#导出前怎样读自动备份时间}
 
 Öffnen Sie die Datenverwaltung des aktuellen Arbeitsbereichs. Der Status zeigt den letzten gültigen automatischen Sicherungsstand. Auch nach einem manuellen Export am Nachmittag kann dort die Uhrzeit vom Morgen stehen. Speichern Sie die neuen Änderungen, exportieren Sie eine vollständige Sicherung und prüfen Sie die Dateizeit. Bei Fehlern behalten Sie das Original und folgen dem Hinweis zum erneuten Versuch. Lassen Sie ältere Sicherungen bestehen.

@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="enregistrement-sauvegarde-et-restauration" class="project-doc-anchor" aria-hidden="true"></span>Enregistrement, sauvegarde et restauration {#保存、备份与恢复}
 
+## <span id="retrouver-un-chapitre-avant-sa-revision" class="project-doc-anchor" aria-hidden="true"></span>Retrouver un chapitre avant sa révision {#找回改稿前的一章}
+
+1. Enregistrez le brouillon actuel. Dans l’espace d’origine, ouvrez « Gestion des données → Historique des versions ». Repérez l’instantané antérieur à la modification par sa date et son libellé. Le nettoyage conserve les 20 derniers instantanés automatiques par espace et laisse intacts les instantanés manuels.
+2. Vérifiez le nom affiché et choisissez « Restaurer en tant que nouveau projet ». La restauration reprend tout l’instantané. Dans le nouveau projet, vérifiez le titre et le dernier paragraphe du chapitre. Pour récupérer un seul chapitre, recopiez les passages voulus dans le brouillon initial.
+3. Si la liste ne se charge pas, conservez le brouillon et rouvrez l’historique. La liste ne garde que les résumés. La restauration lit l’instantané sélectionné en entier. Vérifiez le texte récupéré.
+
 ## <span id="lire-l-heure-de-la-sauvegarde-automatique-avant-l-export" class="project-doc-anchor" aria-hidden="true"></span>Lire l’heure de la sauvegarde automatique avant l’export {#导出前怎样读自动备份时间}
 
 Ouvrez la gestion des données de l’espace de travail et consultez l’heure du dernier instantané automatique valide. Un export manuel l’après-midi peut laisser affichée l’heure du matin. Pour emporter les modifications de l’après-midi, vérifiez l’enregistrement du texte, exportez une sauvegarde complète et contrôlez l’heure du fichier. En cas d’échec, gardez l’original et réessayez comme indiqué. Conservez les anciens instantanés.

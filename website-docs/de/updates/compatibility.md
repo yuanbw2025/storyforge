@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versionen-upgrades-und-datenkompatibilitat" class="project-doc-anchor" aria-hidden="true"></span>Versionen, Upgrades und Datenkompatibilität {#版本、升级与数据兼容}
 
+## <span id="_2027-01-01-·-das-passende-paket-fur-die-beiden-veroffentlichungen" class="project-doc-anchor" aria-hidden="true"></span>2027-01-01 · Das passende Paket für die beiden Veröffentlichungen {#_2027-01-01-·-两次正式发行-如何选择安装包}
+
+1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) erschien um 17:05 UTC (`de62ee31`). Wählen Sie diese Version für Neuinstallation und Upgrade. Sie reiht Abfragen zu Rückmeldungen ein und prüft über MCP die Übernahme der Kapitelnachbereitung.
+2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) erschien um 07:57 UTC (`0f14a4d3`). Die Navigation in der Werkstatt und die Prüfung von AVG-Originalton wurden hier bereits verbessert. Für die beiden obigen Korrekturen können Sie direkt auf v4.0.15 aktualisieren.
+
+[Exportieren Sie eine vollständige Sicherung](/de/guides/backup-restore) und bewahren Sie das Original auf. Beim Upgrade von v4.0.14 bleiben Installation und Daten erhalten. Wählen Sie die Plattform in der [Installationsanleitung](/de/getting-started/install) und prüfen Sie die Datei mit `SHA256SUMS.txt` derselben Version. Beide nutzen Datenbank v22 und vollständige Sicherung v20. Die Speicheroptimierung für den Versionsverlauf (#1344) gelangte nach v4.0.15 in den Hauptzweig.
+
 ## <span id="_2026-12-29-·-quellcodeversion-und-stabiler-download" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Quellcodeversion und stabiler Download {#_2026-12-29-·-源码版本与稳定下载}
 
 Version `4.0.14` auf dem Hauptzweig bei `c7821648` war noch in Vorbereitung (#1266). Bei der Prüfung war v4.0.13 der [stabile Download](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13). Geben Sie bei Problemen mit Comicbildern oder der Wiederverbindung die installierte Version an. Bei einer Git-Arbeitskopie fügen Sie die Ausgabe von `git rev-parse --short HEAD` bei.

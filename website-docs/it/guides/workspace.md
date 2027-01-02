@@ -8,6 +8,14 @@
 3. Usa «Ricerca → Cerca nei contenuti locali» per trovare testo del manoscritto, personaggi o dettagli dell’ambientazione in base a testo, tipo e opera. I risultati riguardano i contenuti visibili su questo dispositivo. Per cercare nel testo originale di una versione congelata del mondo, vai a «Esportazione dati» nel motore del mondo.
 4. Se i contenuti cambiano dopo il passaggio a un altro browser, dominio o client, controlla prima l’ambiente originale e le copie di backup. Accedere al tuo account non scarica automaticamente le opere locali.
 
+## <span id="ritrovare-un-plugin-dopo-aver-cambiato-spazio-di-lavoro" class="project-doc-anchor" aria-hidden="true"></span>Ritrovare un plugin dopo aver cambiato spazio di lavoro {#切换工作区后找不到刚才的插件}
+
+Segui la [guida per installare i plugin](/it/workshop/install) per attivare l’anteprima per sviluppatori, quindi apri l’officina dalla pagina iniziale.
+
+1. Apri «Installato» e cambia spazio con il selettore in alto. Anche se lo fai subito, la scheda «Installato» resta aperta.
+2. Il cambio annulla la selezione dell’opera precedente. Per un plugin dell’opera controlla il titolo nel nuovo spazio. Per un plugin del mondo scegli il mondo attuale.
+3. Per ritrovare una nota di ieri, torna nello spazio e nell’opera di ieri, poi apri il plugin. Non occorre reinstallarlo se la nota manca in un’altra opera.
+
 ## <span id="inspect-unfinished-tasks-without-duplicating-generation" class="project-doc-anchor" aria-hidden="true"></span><span id="controlla-le-attivita-incomplete-per-evitare-generazioni-duplicate" class="project-doc-anchor" aria-hidden="true"></span>Controlla le attività incomplete per evitare generazioni duplicate {#查看未完成任务-避免重复生成}
 
 Apri «Home → Centro attività». Controlla prima «In attesa», poi «In corso», «Concluse» e «Tutte». Apri i dettagli dell’attività per controllare lo stato, gli eventi recenti e se è già disponibile una ricevuta dello stato finale. Poi torna al prodotto a cui appartiene l’attività per esaminare le proposte, confermare o riprendere. La Home non accetterà proposte al posto tuo e non richiamerà il modello solo perché hai aperto un’attività.

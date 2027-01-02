@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="salvataggio-backup-e-ripristino" class="project-doc-anchor" aria-hidden="true"></span>Salvataggio, backup e ripristino {#保存、备份与恢复}
 
+## <span id="recuperare-un-capitolo-prima-delle-modifiche" class="project-doc-anchor" aria-hidden="true"></span>Recuperare un capitolo prima delle modifiche {#找回改稿前的一章}
+
+1. Salva la bozza attuale. Nello spazio originale apri «Gestione dei dati → Cronologia delle versioni». Usa data ed etichetta per trovare un’istantanea precedente alle modifiche. La pulizia conserva le ultime 20 istantanee automatiche per spazio e lascia intatte quelle manuali.
+2. Verifica il nome nella finestra e scegli «Ripristina come nuovo progetto». Viene ripristinata l’intera istantanea. Apri il nuovo progetto e controlla il titolo e l’ultimo paragrafo del capitolo. Se ti serve solo un capitolo, ricopia nella bozza i brani desiderati.
+3. Se l’elenco non si carica, conserva la bozza e riapri la cronologia. L’elenco conserva solo i riepiloghi. Il ripristino legge l’intera istantanea scelta. Controlla il testo recuperato.
+
 ## <span id="controllare-l-ora-del-backup-automatico-prima-di-esportare" class="project-doc-anchor" aria-hidden="true"></span>Controllare l’ora del backup automatico prima di esportare {#导出前怎样读自动备份时间}
 
 Apri la gestione dati dell’area di lavoro e controlla l’ora dell’ultima istantanea automatica valida. Un’esportazione manuale nel pomeriggio può lasciare invariata l’ora del mattino. Per trasferire le modifiche pomeridiane verifica il salvataggio del testo, esporta un backup completo e controlla l’ora del file. In caso di errore conserva l’originale e riprova come indicato. Mantieni le istantanee precedenti.

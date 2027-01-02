@@ -8,6 +8,14 @@
 3. Unter „Suche → Lokale Inhalte durchsuchen“ kannst du nach Text, Typ und Werk suchen, um Manuskripttext, Figuren oder Weltdetails zu finden. Die Ergebnisse stammen aus den auf diesem Gerät sichtbaren Inhalten. Den Originaltext einer eingefrorenen Weltversion kannst du unter „Datenexport“ in der Welt-Engine durchsuchen.
 4. Wenn du nach einem Wechsel des Browsers, der Domain oder des Clients andere Inhalte siehst, prüfe zuerst die ursprüngliche Umgebung und deine Sicherungen. Die Anmeldung bei deinem Konto lädt lokale Werke nicht automatisch herunter.
 
+## <span id="ein-plugin-nach-dem-arbeitsbereichswechsel-wiederfinden" class="project-doc-anchor" aria-hidden="true"></span>Ein Plugin nach dem Arbeitsbereichswechsel wiederfinden {#切换工作区后找不到刚才的插件}
+
+Aktivieren Sie die Entwicklervorschau wie in der [Plugin-Anleitung](/de/workshop/install) beschrieben und öffnen Sie die Werkstatt über die Startseite.
+
+1. Öffnen Sie „Installiert“ und wechseln Sie oben den Arbeitsbereich. Selbst bei einem sofortigen Wechsel bleibt „Installiert“ geöffnet.
+2. Der Wechsel hebt die vorige Werkauswahl auf. Prüfen Sie für ein Werk-Plugin den Titel im neuen Bereich. Wählen Sie für ein Welt-Plugin die aktuelle Welt.
+3. Für eine Notiz von gestern wechseln Sie zu dem gestrigen Arbeitsbereich und Werk zurück und öffnen das Plugin. Fehlt die Notiz in einem anderen Werk, ist keine Neuinstallation nötig.
+
 ## <span id="inspect-unfinished-tasks-without-duplicating-generation" class="project-doc-anchor" aria-hidden="true"></span><span id="offene-aufgaben-prufen-um-doppelte-generierung-zu-vermeiden" class="project-doc-anchor" aria-hidden="true"></span>Offene Aufgaben prüfen, um doppelte Generierung zu vermeiden {#查看未完成任务-避免重复生成}
 
 Öffne „Startseite → Aufgabenzentrale“. Sieh zuerst unter „Ausstehend“ nach, danach unter „In Bearbeitung“, „Beendet“ und „Alle“. Öffne die Aufgabendetails und prüfe den Status, die letzten Ereignisse und ob bereits eine Bestätigung des Endstatus vorliegt. Kehre dann zum zugehörigen Produkt zurück, um Vorschläge zu prüfen, zu bestätigen oder die Aufgabe fortzusetzen. Die Startseite nimmt keine Vorschläge für dich an und ruft das Modell nicht erneut auf, nur weil du eine Aufgabe öffnest.

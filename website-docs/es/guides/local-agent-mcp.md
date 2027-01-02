@@ -73,6 +73,14 @@ Ejemplo
 
 > Prepara dos propuestas de motivación para el personaje actual con el modelo y los materiales que ya hay en StoryForge. Muéstrame las propuestas y espera a que las modifique y confirme. No las adoptes directamente. Al terminar, anota el ID de la operación y vuelve a leer los campos de la ficha del personaje cuyos valores adopté.
 
+## <span id="comprobar-la-adopcion-si-la-revision-del-capitulo-sigue-en-curso" class="project-doc-anchor" aria-hidden="true"></span>Comprobar la adopción si la revisión del capítulo sigue en curso {#章后整理还显示运行中-怎样核对是否已采纳}
+
+Pide al agente que conserve el `operationId` de la adopción y consulte `storyforge_operation_get` en el espacio original. Si la operación termina durante la consulta, aún puede aparecer `running`. Consulta de nuevo más tarde con el mismo ID y revisa el resultado en el capítulo. Si persiste la duda, conserva el comprobante y el mensaje de error sin repetir la adopción.
+
+## <span id="pedir-al-agente-que-busque-instantaneas-antiguas-por-paginas" class="project-doc-anchor" aria-hidden="true"></span>Pedir al agente que busque instantáneas antiguas por páginas {#请-agent-逐页查找旧快照}
+
+Para buscar instantáneas anteriores, pide al agente que use `storyforge_project_snapshot_list` con un máximo de 25 entradas por consulta. Pasa `nextBeforeSnapshotId` como `beforeSnapshotId` en la siguiente llamada hasta encontrar la entrada o recibir `null`. Comprueba la etiqueta y la hora antes de [restaurar](/es/guides/backup-restore).
+
 ## <span id="confirmar-la-cancelacion-de-una-grabacion-o-lectura-en-voz-alta" class="project-doc-anchor" aria-hidden="true"></span>Confirmar la cancelación de una grabación o lectura en voz alta {#怎样确认录音或朗读已经取消}
 
 Pide al agente que conserve el ID de la operación. Para detener la grabación en el chat de personajes o la lectura de la novela, cancela la petición original con ese ID, incluso durante el inicio del dispositivo. Comprueba que el recibo indique `cancelled`. Si cambiaste de espacio o perdiste el permiso, comprueba la grabación o la reproducción en la ventana original antes de enviar otra tarea.

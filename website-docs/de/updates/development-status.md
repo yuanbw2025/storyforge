@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="entwicklungsprotokoll-zur-ausstehenden-zusammenfuhrung-und-branch-abgleich" class="project-doc-anchor" aria-hidden="true"></span>Entwicklungsprotokoll zur ausstehenden Zusammenführung und Branch-Abgleich {#待合并开发记录与分支核对}
 
+## <span id="_2027-01-02-12-01-utc-·-buchbelege-uberarbeitung-mit-luniang-und-modellliste" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 12:01 UTC · Buchbelege, Überarbeitung mit Luniang und Modellliste {#_2027-01-02-12-01-utc-·-整书补读、炉娘改稿与模型列表}
+
+Die folgenden Änderungen stehen beim Stand `4d647397` des Hauptzweigs noch aus. Bereits integrierte Verbesserungen bei Rückmeldungen, Werkstatt, Ton und Sicherungen stehen im [Änderungsprotokoll](/de/updates/changelog).
+
+- **Lokal eingecheckt, noch nicht hochgeladen**. Beide Zweige zur Buchanalyse zeigen auf `b0db46dc` und zählen einmal. Die Nachprüfung sucht nach im Text genannten Namen, bündelt Belege aus mehreren Kapiteln und kennzeichnet widersprüchliche Zustände gesondert. Luniang `c443ed8b` betrifft den Vergleich von Änderungen mit dem Original und den Abgleich von Erzählvorgaben nach der Übernahme.
+- **Zusammenführung ausstehend**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) betrifft den Erhalt der Modellliste, den Zugang zu den Schlüsseleinstellungen und eine optionale Xindu-Voreinstellung.
+- **Ohne Commit, Prüfung ausstehend**. Neue Dateien der KI-Stadt betreffen Gebäude und Szenengestaltung. Beim Figurenchat geht es um das Gemini-Nachrichtenformat. Der Kartenentwurf [#915](https://github.com/yuanbw2025/storyforge/pull/915) hat weitere lokale Änderungen.
+
 ## <span id="_31-dezember-08-07-utc-·-android-buchanalyse-und-luniang" class="project-doc-anchor" aria-hidden="true"></span>31. Dezember, 08:07 UTC · Android, Buchanalyse und Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
 
 Der Hauptzweig bei `ea326564` enthält Rollenspiel #1274 sowie Android #1293 und #1299. Alle sieben Patches der vierten Android-Runde sind enthalten. Überschneidungen mit früheren Runden zählen nur einmal. Siehe [Änderungsprotokoll](/de/updates/changelog).

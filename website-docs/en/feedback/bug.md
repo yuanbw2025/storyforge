@@ -24,6 +24,12 @@ This webpage creates a **public GitHub Issue**. In the app, “Issues and Sugges
 3. “Later” only dismisses the notification. “Mark as read” acknowledges the update you saw for that report. If you read an investigation notice while another window received a newer result, the new message stays unread. Read it, then mark it as read.
 4. To stop receiving updates for that report, click “Stop follow-up and remove” on its entry. If offline, the action completes after reconnecting. Marking an update as read and stopping follow-up each query only the selected entry. You can handle the others separately.
 
+## <span id="why-checking-progress-can-take-a-moment" class="project-doc-anchor" aria-hidden="true"></span>Why checking progress can take a moment {#点了检查进展-为什么还要等}
+
+In “My feedback”, click “Check progress” once. If another window or a background check is already querying reports, the manual check waits and then checks entries that still need attention, including those with automatic checks paused. Find the latest update by receipt number instead of filing a duplicate.
+
+After “Stop follow-up and remove”, the entry may remain in the list until the server confirms. Stay online for a later retry. Other reports can still be checked. A failed request does not confirm that follow-up has stopped.
+
 ## <span id="november-27-follow-up-my-feedback-network-state" class="project-doc-anchor" aria-hidden="true"></span><span id="november-27-update-my-feedback-connection-status" class="project-doc-anchor" aria-hidden="true"></span>November 27 update: “My Feedback” connection status {#_11月27日追加-我的反馈-联网状态}
 
 The “Check Progress” button and the offline notice in “My Feedback” update immediately when the connection is lost or restored. While offline, existing records remain available and no check requests are sent. When the connection returns, the existing bounded catch-up process resumes. Read status, reminder deduplication, stopping follow-up, and retention periods are unchanged. If you see an offline notice, check your connection first rather than submitting the same bug repeatedly. Based on #691.

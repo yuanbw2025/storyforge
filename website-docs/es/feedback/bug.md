@@ -24,6 +24,12 @@ Esta página web crea una **incidencia pública en GitHub**. En la aplicación, 
 3. «Más tarde» solo oculta el aviso. «Marcar como leído» confirma la actualización que viste de esa entrada. Si estabas leyendo que se investigaba el problema mientras otra ventana recibía el resultado, el nuevo mensaje sigue sin leer. Léelo y vuelve a marcarlo.
 4. Si ya no quieres recibir novedades sobre ese informe, pulsa «Detener seguimiento y eliminar» en su entrada. Sin conexión, la acción se completará al reconectar. Ambas acciones consultan solo la entrada seleccionada. Las demás se gestionan por separado.
 
+## <span id="por-que-puede-tardar-la-consulta-de-novedades" class="project-doc-anchor" aria-hidden="true"></span>Por qué puede tardar la consulta de novedades {#点了检查进展-为什么还要等}
+
+En «Mis comentarios», pulsa una vez «Comprobar novedades». Si ya hay una consulta en otra ventana o en segundo plano, la comprobación manual espera y después consulta las entradas pendientes, incluidas las que tienen pausada la comprobación automática. Busca la última respuesta por número de comprobante para evitar duplicados.
+
+Tras pulsar «Detener seguimiento y eliminar», la entrada puede seguir visible hasta que el servidor confirme la solicitud. Mantén la conexión para el siguiente intento. Puedes consultar los demás informes. Un fallo no confirma el fin del seguimiento.
+
 ## <span id="november-27-follow-up-my-feedback-network-state" class="project-doc-anchor" aria-hidden="true"></span><span id="actualizacion-del-27-de-noviembre-estado-de-conexion-de-«mis-comentarios»" class="project-doc-anchor" aria-hidden="true"></span>Actualización del 27 de noviembre: estado de conexión de «Mis comentarios» {#_11月27日追加-我的反馈-联网状态}
 
 En «Mis comentarios», el botón «Comprobar el progreso» y el aviso de desconexión se actualizan en cuanto se pierde o se recupera la conexión. Sin conexión, los registros existentes siguen disponibles y no se envían solicitudes de comprobación. Cuando se recupera la conexión, se reanuda el proceso de recuperación existente dentro de los límites previstos. No cambian el estado de lectura, la eliminación de recordatorios duplicados, la opción de dejar de hacer seguimiento ni los plazos de conservación. Si aparece un aviso de desconexión, comprueba primero la red en lugar de enviar varias veces el mismo informe de error. Basado en #691.

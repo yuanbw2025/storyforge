@@ -49,6 +49,10 @@ Cuando exista y esté abierta la «Validación de la versión local del prototip
 
 Una revisión crea una versión nueva sin modificar la anterior. Tras importar una copia de seguridad, si aparece «Volver a verificar las pruebas visuales importadas» o «Volver a verificar las pruebas de audio importadas», usa primero esa opción para revisar los resultados existentes. No se vuelven a generar ni se concede una nueva autorización. Antes de migrar, [exporta una copia de seguridad completa](/es/guides/backup-restore) y conserva las imágenes originales, el audio y las versiones.
 
+## <span id="comprobar-una-grabacion-larga-tras-restaurar-una-copia" class="project-doc-anchor" aria-hidden="true"></span>Comprobar una grabación larga tras restaurar una copia {#恢复后怎样核对长音频}
+
+Durante el montaje y la restauración, la verificación usa menos memoria temporal y sigue exigiendo que el audio original coincida byte a byte. Si se solicita, elige «Volver a verificar la prueba de audio importada» y revisa la línea vinculada en «Audio y puesta en escena». Escucha el inicio y el final y avanza una línea para detectar solapamientos. Si falla la verificación, conserva el original y la copia de seguridad. Revisa la versión sin sustituir el original por un archivo recomprimido.
+
 ## <span id="completion-checklist" class="project-doc-anchor" aria-hidden="true"></span><span id="lista-de-comprobacion-final" class="project-doc-anchor" aria-hidden="true"></span>Lista de comprobación final {#完成清单}
 
 - Cada imagen aprobada tiene un uso concreto, una fuente y una versión exacta; se muestra realmente en el escenario.

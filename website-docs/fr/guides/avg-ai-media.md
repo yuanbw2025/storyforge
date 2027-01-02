@@ -49,6 +49,10 @@ Lorsque la « Validation de la version locale du prototype » existe et est ouve
 
 Une révision crée une nouvelle version sans modifier l’ancienne. Après l’importation d’une sauvegarde, si l’option « Revérifier les justificatifs visuels importés » ou « Revérifier les justificatifs audio importés » s’affiche, utilisez-la d’abord pour contrôler les résultats existants. Il ne s’agit ni d’une nouvelle génération ni d’une nouvelle autorisation. Avant la migration, [exportez une sauvegarde complète](/fr/guides/backup-restore) et conservez les images originales, les fichiers audio et les versions.
 
+## <span id="verifier-un-long-enregistrement-apres-restauration" class="project-doc-anchor" aria-hidden="true"></span>Vérifier un long enregistrement après restauration {#恢复后怎样核对长音频}
+
+Lors de l’assemblage et de la restauration, la vérification utilise moins de mémoire temporaire et exige toujours un original identique à l’octet près. Si le message apparaît, choisissez « Revérifier la preuve audio importée », puis vérifiez la réplique associée dans « Audio et mise en scène ». Écoutez le début et la fin, puis passez à la réplique suivante pour vérifier l’absence de chevauchement. En cas d’échec, gardez l’original et la sauvegarde. Vérifiez la version sans remplacer l’original par un fichier recompressé.
+
 ## <span id="completion-checklist" class="project-doc-anchor" aria-hidden="true"></span><span id="liste-de-verification-finale" class="project-doc-anchor" aria-hidden="true"></span>Liste de vérification finale {#完成清单}
 
 - Chaque image retenue a une utilité concrète, une source et une version précise ; elle s’affiche bien sur la scène.

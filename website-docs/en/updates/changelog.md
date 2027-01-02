@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span>Changelog {#更新日志}
 
+## <span id="_2027-01-02-·-version-history-feedback-and-post-chapter-review" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 · Version history, feedback and post-chapter review {#_2027-01-02-·-版本历史、反馈进展与章后整理}
+
+- **[Version history](/en/guides/backup-restore)**. On the main branch, the list keeps only snapshot summaries in memory. To recover a large backup, select it and confirm “Restore as a new project” (#1344).
+- **[My feedback](/en/feedback/bug)**. “Check progress” waits for an automatic check to finish. If stopping follow-up is unconfirmed, StoryForge retries later so other reports can still be checked (#1337).
+- **[Local agent](/en/guides/local-agent-mcp)**. If post-chapter review finishes during a status check, the next check verifies the adoption result. Keep the original operation ID (#1335).
+- **[Workshop](/en/guides/workspace#切换工作区后找不到刚才的插件)**. Switching workspaces quickly keeps the selected tab and avoids reusing a work from the previous workspace (#1328).
+- **[AVG audio](/en/guides/avg-ai-media)**. Checking long original recordings during assembly and recovery uses less temporary memory and still verifies the original byte for byte (#1324).
+- **[Downloads and upgrades](/en/updates/compatibility)**. Both v4.0.14 and v4.0.15 shipped on January 1. Check which fixes your package includes.
+
 ## <span id="_2026-12-31-·-novel-planning-android-writing-and-recovery" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Novel planning, Android writing and recovery {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
 
 - **Novels**. [Character completion](/en/features/longform/planning) uses the selected template and fields. [Scene planning and prose](/en/features/longform/writing) focus on choices, actions and consequences. Use one scene or specify a count. Check the final action against the chapter outline (#1300).

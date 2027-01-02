@@ -49,6 +49,10 @@ Wenn die „Abnahme der lokalen Prototypversion“ vorhanden und geöffnet ist, 
 
 Eine Überarbeitung erstellt eine neue Version, ohne die alte zu ändern. Erscheint nach dem Import einer Sicherung „Importierte Bildnachweise erneut prüfen“ oder „Importierte Audionachweise erneut prüfen“, prüfen Sie über diesen Einstieg zuerst die vorhandenen Ergebnisse. Dabei wird weder etwas neu generiert noch eine neue Genehmigung erteilt. [Exportieren Sie vor der Migration eine vollständige Sicherung](/de/guides/backup-restore) und bewahren Sie Originalbilder, Audiodateien und Versionen auf.
 
+## <span id="lange-aufnahmen-nach-der-wiederherstellung-prufen" class="project-doc-anchor" aria-hidden="true"></span>Lange Aufnahmen nach der Wiederherstellung prüfen {#恢复后怎样核对长音频}
+
+Beim Zusammenstellen und Wiederherstellen benötigt die Prüfung weniger temporären Speicher. Die Originaldaten müssen weiterhin Byte für Byte übereinstimmen. Wählen Sie bei Aufforderung „Importierten Audionachweis erneut prüfen“ und kontrollieren Sie die Zuordnung unter „Audio und Inszenierung“. Hören Sie Anfang und Ende an und achten Sie beim nächsten Satz auf Überlagerungen. Bei einem Fehler behalten Sie Original und Sicherung. Prüfen Sie die Version und ersetzen Sie das Original nicht durch eine neu komprimierte Datei.
+
 ## <span id="completion-checklist" class="project-doc-anchor" aria-hidden="true"></span><span id="checkliste-fur-den-abschluss" class="project-doc-anchor" aria-hidden="true"></span>Checkliste für den Abschluss {#完成清单}
 
 - Jedes angenommene Bild hat einen konkreten Verwendungszweck, eine Quelle und einen genauen Versionsstand; es wird auf der Bühne tatsächlich angezeigt.

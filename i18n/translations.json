@@ -902963,6 +902963,226 @@
       "Exportiere vor dem Update von v4.0.14 eine vollständige Sicherung. Installiere das Update über die vorhandene Version, ohne sie zu deinstallieren oder Daten zu löschen. Die Prüfsummen stehen in `SHA256SUMS.txt`.\n",
       "Esporta un backup completo prima di aggiornare dalla versione v4.0.14. Installa sopra la versione esistente senza disinstallarla né cancellare i dati. Le somme di controllo sono in `SHA256SUMS.txt`.\n",
       "Exporta una copia completa antes de actualizar desde v4.0.14. Instala sobre la versión actual sin desinstalar ni borrar datos. Consulta las sumas de verificación en `SHA256SUMS.txt`.\n"
+    ],
+    [
+      "domain:project-source",
+      "/source_5bf92167c439db15fd92499d",
+      "## 2027-01-02 · 版本历史、反馈进展与章后整理",
+      "## 2027-01-02 · Version history, feedback and post-chapter review",
+      "## 2027-01-02 · Historique des versions, suivi des retours et bilan de chapitre",
+      "## 2027-01-02 · Versionsverlauf, Rückmeldungen und Kapitelnachbereitung",
+      "## 2027-01-02 · Cronologia delle versioni, segnalazioni e revisione di fine capitolo",
+      "## 2027-01-02 · Historial de versiones, seguimiento y revisión al final del capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_92e835bdd423a91126c69445",
+      "- **[版本历史](/guides/backup-restore)**。主干在显示列表时只保留快照摘要，减少多份大备份同时占用的内存。恢复时选中一份，确认“恢复为新项目”（#1344）。\n- **[我的反馈](/feedback/bug)**。自动查询期间点击“检查进展”，手动检查会排队。停止跟进未获确认时会延后重试，其他反馈仍可查询（#1337）。\n- **[本地 Agent](/guides/local-agent-mcp)**。章后整理恰好在查询时完成，下一次查询会核对采纳结果。请保留原操作编号（#1335）。\n- **[创意工坊](/guides/workspace#切换工作区后找不到刚才的插件)**。快速切换工作区时保留所选页签，避免沿用上一个工作区的作品（#1328）。\n- **[AVG 声音](/guides/avg-ai-media)**。组装和恢复时复核大段原音所需的临时内存减少，仍会逐字节核验原件（#1324）。\n- **[下载与升级](/updates/compatibility)**。1 月 1 日发布了 v4.0.14 和 v4.0.15，按安装包版本核对修复范围。",
+      "- **[Version history](/guides/backup-restore)**. On the main branch, the list keeps only snapshot summaries in memory. To recover a large backup, select it and confirm “Restore as a new project” (#1344).\n- **[My feedback](/feedback/bug)**. “Check progress” waits for an automatic check to finish. If stopping follow-up is unconfirmed, StoryForge retries later so other reports can still be checked (#1337).\n- **[Local agent](/guides/local-agent-mcp)**. If post-chapter review finishes during a status check, the next check verifies the adoption result. Keep the original operation ID (#1335).\n- **[Workshop](/guides/workspace#切换工作区后找不到刚才的插件)**. Switching workspaces quickly keeps the selected tab and avoids reusing a work from the previous workspace (#1328).\n- **[AVG audio](/guides/avg-ai-media)**. Checking long original recordings during assembly and recovery uses less temporary memory and still verifies the original byte for byte (#1324).\n- **[Downloads and upgrades](/updates/compatibility)**. Both v4.0.14 and v4.0.15 shipped on January 1. Check which fixes your package includes.",
+      "- **[Historique des versions](/guides/backup-restore)**. Sur la branche principale, la liste ne garde en mémoire que les résumés des instantanés. Pour récupérer une sauvegarde volumineuse, sélectionnez-la et confirmez « Restaurer en tant que nouveau projet » (#1344).\n- **[Mes retours](/feedback/bug)**. « Vérifier l’avancement » attend la fin du contrôle automatique. Si l’arrêt du suivi reste sans confirmation, StoryForge réessaie plus tard et peut consulter les autres retours (#1337).\n- **[Agent local](/guides/local-agent-mcp)**. Si le bilan de chapitre se termine pendant la consultation, la requête suivante vérifie le résultat de l’adoption. Gardez l’identifiant initial de l’opération (#1335).\n- **[Atelier](/guides/workspace#切换工作区后找不到刚才的插件)**. Un changement rapide d’espace de travail conserve l’onglet choisi sans reprendre l’œuvre de l’espace précédent (#1328).\n- **[Audio AVG](/guides/avg-ai-media)**. Le contrôle des longs enregistrements lors de l’assemblage et de la restauration utilise moins de mémoire temporaire et vérifie toujours l’original octet par octet (#1324).\n- **[Téléchargement et mise à niveau](/updates/compatibility)**. Les versions v4.0.14 et v4.0.15 sont sorties le 1er janvier. Vérifiez les correctifs de votre version.",
+      "- **[Versionsverlauf](/guides/backup-restore)**. Im Hauptzweig hält die Liste nur Zusammenfassungen der Sicherungen im Speicher. Wählen Sie die gewünschte Sicherung aus und bestätigen Sie „Als neues Projekt wiederherstellen“ (#1344).\n- **[Meine Rückmeldungen](/feedback/bug)**. „Fortschritt prüfen“ wartet eine laufende automatische Abfrage ab. Bleibt das Ende der Nachverfolgung unbestätigt, folgt später ein neuer Versuch. Andere Meldungen bleiben abrufbar (#1337).\n- **[Lokaler Agent](/guides/local-agent-mcp)**. Endet die Kapitelnachbereitung während der Abfrage, prüft die nächste Abfrage das Ergebnis der Übernahme. Bewahren Sie die ursprüngliche Vorgangs-ID auf (#1335).\n- **[Werkstatt](/guides/workspace#切换工作区后找不到刚才的插件)**. Beim schnellen Wechsel des Arbeitsbereichs bleibt der gewählte Reiter offen. Das Werk aus dem vorigen Bereich wird nicht übernommen (#1328).\n- **[AVG-Ton](/guides/avg-ai-media)**. Die Prüfung langer Originalaufnahmen beim Zusammenstellen und Wiederherstellen benötigt weniger temporären Speicher und prüft das Original weiterhin Byte für Byte (#1324).\n- **[Download und Upgrade](/updates/compatibility)**. Am 1. Januar erschienen v4.0.14 und v4.0.15. Prüfen Sie, welche Korrekturen Ihr Paket enthält.",
+      "- **[Cronologia delle versioni](/guides/backup-restore)**. Nel ramo principale l’elenco conserva in memoria solo i riepiloghi delle istantanee. Per recuperare un backup voluminoso, selezionalo e conferma «Ripristina come nuovo progetto» (#1344).\n- **[Le mie segnalazioni](/feedback/bug)**. «Controlla aggiornamenti» attende la fine del controllo automatico. Se manca la conferma dell’interruzione del monitoraggio, StoryForge riprova più tardi e può controllare le altre segnalazioni (#1337).\n- **[Agente locale](/guides/local-agent-mcp)**. Se la revisione di fine capitolo termina durante la richiesta, quella successiva verifica l’esito dell’adozione. Conserva l’ID dell’operazione originale (#1335).\n- **[Officina](/guides/workspace#切换工作区后找不到刚才的插件)**. Cambiando rapidamente spazio di lavoro, la scheda scelta resta aperta senza riutilizzare l’opera dello spazio precedente (#1328).\n- **[Audio AVG](/guides/avg-ai-media)**. La verifica delle registrazioni lunghe durante l’assemblaggio e il ripristino usa meno memoria temporanea e continua a controllare l’originale byte per byte (#1324).\n- **[Download e aggiornamento](/updates/compatibility)**. Il 1º gennaio sono uscite le versioni v4.0.14 e v4.0.15. Verifica le correzioni incluse nel tuo pacchetto.",
+      "- **[Historial de versiones](/guides/backup-restore)**. En la rama principal, la lista solo conserva en memoria los resúmenes de las instantáneas. Para recuperar una copia grande, selecciónala y confirma «Restaurar como proyecto nuevo» (#1344).\n- **[Mis comentarios](/feedback/bug)**. «Comprobar novedades» espera a que termine la consulta automática. Si no se confirma el fin del seguimiento, StoryForge vuelve a intentarlo más tarde y puede consultar los demás informes (#1337).\n- **[Agente local](/guides/local-agent-mcp)**. Si la revisión al final del capítulo termina durante una consulta, la siguiente comprueba el resultado de la adopción. Conserva el ID de la operación original (#1335).\n- **[Taller](/guides/workspace#切换工作区后找不到刚才的插件)**. Al cambiar rápidamente de espacio de trabajo se conserva la pestaña elegida y se evita reutilizar la obra del espacio anterior (#1328).\n- **[Audio de AVG](/guides/avg-ai-media)**. Comprobar grabaciones largas durante el montaje y la restauración requiere menos memoria temporal y se sigue verificando el original byte a byte (#1324).\n- **[Descargas y actualización](/updates/compatibility)**. Las versiones v4.0.14 y v4.0.15 salieron el 1 de enero. Comprueba qué correcciones incluye tu paquete."
+    ],
+    [
+      "domain:project-source",
+      "/source_30ae1ad73499b886d0567cda",
+      "## 2027-01-01 · 两次正式发行，如何选择安装包",
+      "## 2027-01-01 · Choosing between the two releases",
+      "## 2027-01-01 · Choisir entre les deux versions publiées",
+      "## 2027-01-01 · Das passende Paket für die beiden Veröffentlichungen",
+      "## 2027-01-01 · Quale delle due versioni scaricare",
+      "## 2027-01-01 · Qué versión descargar de las dos publicadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_62d65f1debc67ce78162a44d",
+      "1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) 于 17:05 UTC 发布（`de62ee31`）。新安装或从上一版升级选这一版，包含反馈排队查询和 MCP 章后整理结果复核。\n2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) 于 07:57 UTC 发布（`0f14a4d3`），已包含工坊切换和 AVG 原音校验改进。若遇到上面两个问题，可直接升级到 v4.0.15。",
+      "1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) was released at 17:05 UTC (`de62ee31`). Choose it for a fresh install or an upgrade. It queues feedback checks and verifies post-chapter adoption results over MCP.\n2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) was released at 07:57 UTC (`0f14a4d3`). It already improves Workshop navigation and original AVG audio checks. Upgrade directly to v4.0.15 for the two fixes above.",
+      "1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) est sortie à 17 h 05 UTC (`de62ee31`). Choisissez-la pour une installation ou une mise à niveau. Elle place les demandes de suivi en attente et revérifie via MCP le résultat de l’adoption du bilan de chapitre.\n2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) est sortie à 07 h 57 UTC (`0f14a4d3`). Elle améliore déjà la navigation dans l’atelier et le contrôle de l’audio original des AVG. Passez directement à v4.0.15 pour les deux correctifs ci-dessus.",
+      "1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) erschien um 17:05 UTC (`de62ee31`). Wählen Sie diese Version für Neuinstallation und Upgrade. Sie reiht Abfragen zu Rückmeldungen ein und prüft über MCP die Übernahme der Kapitelnachbereitung.\n2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) erschien um 07:57 UTC (`0f14a4d3`). Die Navigation in der Werkstatt und die Prüfung von AVG-Originalton wurden hier bereits verbessert. Für die beiden obigen Korrekturen können Sie direkt auf v4.0.15 aktualisieren.",
+      "1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) è uscita alle 17:05 UTC (`de62ee31`). Sceglila per una nuova installazione o un aggiornamento. Accoda i controlli delle segnalazioni e verifica via MCP l’esito dell’adozione a fine capitolo.\n2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) è uscita alle 07:57 UTC (`0f14a4d3`). Include già le migliorie alla navigazione nell’officina e alla verifica dell’audio originale degli AVG. Per le due correzioni indicate sopra, passa direttamente alla v4.0.15.",
+      "1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) se publicó a las 17:05 UTC (`de62ee31`). Elígela para instalar o actualizar. Pone en cola las consultas de seguimiento y verifica por MCP el resultado de la adopción al final del capítulo.\n2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) se publicó a las 07:57 UTC (`0f14a4d3`). Ya mejora la navegación del taller y la comprobación del audio original de AVG. Para las dos correcciones anteriores, actualiza directamente a v4.0.15."
+    ],
+    [
+      "domain:project-source",
+      "/source_7ab80eecb9d40e33b06ba8b9",
+      "升级前先[导出完整备份](/guides/backup-restore)，保留原件。从 v4.0.14 升级无需卸载或清空数据。按[安装指南](/getting-started/install)选平台，用同一发行页的 `SHA256SUMS.txt` 核对文件。两版均使用数据库 v22 和完整备份 v20。版本历史的内存优化（#1344）在 v4.0.15 之后合入主干。",
+      "[Export a full backup](/guides/backup-restore) before upgrading and keep the original. You can upgrade from v4.0.14 without uninstalling or clearing data. Choose your platform in the [installation guide](/getting-started/install) and check the file against `SHA256SUMS.txt` on the same release page. Both use database v22 and full backup v20. The version history memory improvement (#1344) reached main after v4.0.15.",
+      "[Exportez une sauvegarde complète](/guides/backup-restore) avant la mise à niveau et gardez l’original. Depuis v4.0.14, inutile de désinstaller ou d’effacer les données. Choisissez votre plateforme dans le [guide d’installation](/getting-started/install) et vérifiez le fichier avec `SHA256SUMS.txt` de la même version. Les deux utilisent la base v22 et la sauvegarde complète v20. L’optimisation mémoire de l’historique (#1344) a rejoint la branche principale après v4.0.15.",
+      "[Exportieren Sie eine vollständige Sicherung](/guides/backup-restore) und bewahren Sie das Original auf. Beim Upgrade von v4.0.14 bleiben Installation und Daten erhalten. Wählen Sie die Plattform in der [Installationsanleitung](/getting-started/install) und prüfen Sie die Datei mit `SHA256SUMS.txt` derselben Version. Beide nutzen Datenbank v22 und vollständige Sicherung v20. Die Speicheroptimierung für den Versionsverlauf (#1344) gelangte nach v4.0.15 in den Hauptzweig.",
+      "[Esporta un backup completo](/guides/backup-restore) e conserva l’originale. Puoi aggiornare dalla v4.0.14 senza disinstallare o cancellare i dati. Scegli la piattaforma nella [guida all’installazione](/getting-started/install) e verifica il file con `SHA256SUMS.txt` della stessa versione. Entrambe usano il database v22 e il backup completo v20. L’ottimizzazione della memoria per la cronologia (#1344) è entrata nel ramo principale dopo la v4.0.15.",
+      "[Exporta una copia completa](/guides/backup-restore) antes de actualizar y conserva el original. Puedes actualizar desde v4.0.14 sin desinstalar ni borrar datos. Elige la plataforma en la [guía de instalación](/getting-started/install) y comprueba el archivo con `SHA256SUMS.txt` de esa misma versión. Ambas usan la base de datos v22 y la copia completa v20. La optimización de memoria del historial (#1344) llegó a la rama principal después de v4.0.15."
+    ],
+    [
+      "domain:project-source",
+      "/source_100b91e61893e0de9d9aeef0",
+      "## 找回改稿前的一章",
+      "## Recover a chapter as it was before editing",
+      "## Retrouver un chapitre avant sa révision",
+      "## Ein Kapitel vor der Überarbeitung wiederfinden",
+      "## Recuperare un capitolo prima delle modifiche",
+      "## Recuperar un capítulo anterior a los cambios"
+    ],
+    [
+      "domain:project-source",
+      "/source_c0069700a9828793b565d975",
+      "1. 先保存现稿。在原工作区打开“数据管理 → 版本历史”，按时间和标签找改稿前的快照。每个工作区自动清理时保留最近 20 份自动快照，手动快照单独保留。\n2. 核对确认框里的快照名称，点“恢复为新项目”。恢复的是整份快照。打开新项目核对章名和末段，只需要一章时，把需要的文字复制回原稿。\n3. 如果列表读取失败，保留原稿并重新打开版本历史。列表只保留摘要，恢复时才读取选中的完整内容。看到列表后仍要核对恢复出的正文。",
+      "1. Save your current draft. In the original workspace, open “Data management → Version history”. Use dates and labels to find a snapshot from before the edit. Automatic cleanup keeps the latest 20 automatic snapshots per workspace and leaves manual ones alone.\n2. Check the name in the dialog and choose “Restore as a new project”. This restores the entire snapshot. Open the new project and check the chapter title and last paragraph. If you only need one chapter, copy the passages you want back into your draft.\n3. If the list fails to load, keep your draft and reopen version history. The list retains summaries only. Recovery reads the full snapshot you selected, so check the restored text itself.",
+      "1. Enregistrez le brouillon actuel. Dans l’espace d’origine, ouvrez « Gestion des données → Historique des versions ». Repérez l’instantané antérieur à la modification par sa date et son libellé. Le nettoyage conserve les 20 derniers instantanés automatiques par espace et laisse intacts les instantanés manuels.\n2. Vérifiez le nom affiché et choisissez « Restaurer en tant que nouveau projet ». La restauration reprend tout l’instantané. Dans le nouveau projet, vérifiez le titre et le dernier paragraphe du chapitre. Pour récupérer un seul chapitre, recopiez les passages voulus dans le brouillon initial.\n3. Si la liste ne se charge pas, conservez le brouillon et rouvrez l’historique. La liste ne garde que les résumés. La restauration lit l’instantané sélectionné en entier. Vérifiez le texte récupéré.",
+      "1. Speichern Sie den aktuellen Entwurf. Öffnen Sie im ursprünglichen Arbeitsbereich „Datenverwaltung → Versionsverlauf“. Suchen Sie anhand von Zeit und Bezeichnung den Stand vor der Änderung. Die Bereinigung behält die letzten 20 automatischen Sicherungen je Arbeitsbereich und lässt manuelle Sicherungen unberührt.\n2. Prüfen Sie den Namen im Dialog und wählen Sie „Als neues Projekt wiederherstellen“. Dabei wird die gesamte Sicherung wiederhergestellt. Prüfen Sie im neuen Projekt den Kapiteltitel und den letzten Absatz. Für ein einzelnes Kapitel kopieren Sie die gewünschten Passagen zurück in den Entwurf.\n3. Falls die Liste nicht lädt, behalten Sie Ihren Entwurf und öffnen Sie den Versionsverlauf erneut. Die Liste hält nur Zusammenfassungen vor. Bei der Wiederherstellung wird die gewählte Sicherung vollständig gelesen. Prüfen Sie den wiederhergestellten Text.",
+      "1. Salva la bozza attuale. Nello spazio originale apri «Gestione dei dati → Cronologia delle versioni». Usa data ed etichetta per trovare un’istantanea precedente alle modifiche. La pulizia conserva le ultime 20 istantanee automatiche per spazio e lascia intatte quelle manuali.\n2. Verifica il nome nella finestra e scegli «Ripristina come nuovo progetto». Viene ripristinata l’intera istantanea. Apri il nuovo progetto e controlla il titolo e l’ultimo paragrafo del capitolo. Se ti serve solo un capitolo, ricopia nella bozza i brani desiderati.\n3. Se l’elenco non si carica, conserva la bozza e riapri la cronologia. L’elenco conserva solo i riepiloghi. Il ripristino legge l’intera istantanea scelta. Controlla il testo recuperato.",
+      "1. Guarda el borrador actual. En el espacio original abre «Gestión de datos → Historial de versiones». Busca por fecha y etiqueta una instantánea anterior al cambio. La limpieza conserva las últimas 20 instantáneas automáticas por espacio y respeta las manuales.\n2. Comprueba el nombre en el cuadro de diálogo y elige «Restaurar como proyecto nuevo». Se recupera la instantánea completa. Abre el nuevo proyecto y revisa el título y el último párrafo del capítulo. Si solo necesitas un capítulo, copia los pasajes que quieras en el borrador original.\n3. Si la lista no se carga, conserva el borrador y vuelve a abrir el historial. La lista solo guarda resúmenes. La restauración lee toda la instantánea elegida. Revisa el texto recuperado."
+    ],
+    [
+      "domain:project-source",
+      "/source_60f590179c463519fea79a0b",
+      "## 章后整理还显示运行中，怎样核对是否已采纳",
+      "## Check whether a post-chapter review still marked as running was adopted",
+      "## Vérifier l’adoption d’un bilan de chapitre encore en cours",
+      "## Übernahme bei noch laufender Kapitelnachbereitung prüfen",
+      "## Verificare l’adozione se la revisione di fine capitolo risulta in corso",
+      "## Comprobar la adopción si la revisión del capítulo sigue en curso"
+    ],
+    [
+      "domain:project-source",
+      "/source_60b83d842a975b65809f661b",
+      "让 Agent 保留采纳操作的 `operationId`，在原工作区用 `storyforge_operation_get` 查询。如果操作恰好在查询时结束，首次结果可能仍为 `running`。稍后用同一编号再查一次，再打开对应章节核对整理结果。若仍无法确认，保留回执和错误提示，避免重复提交采纳。",
+      "Ask the agent to keep the adoption `operationId` and call `storyforge_operation_get` in the original workspace. If the operation finishes during the query, the first result may still say `running`. Check again later with the same ID, then open the chapter to verify the result. If it remains unclear, keep the receipt and error message and avoid submitting the adoption again.",
+      "Demandez à l’agent de garder l’`operationId` de l’adoption et d’appeler `storyforge_operation_get` dans l’espace d’origine. Si l’opération se termine pendant la requête, le premier état peut rester `running`. Réessayez plus tard avec le même identifiant, puis vérifiez le bilan dans le chapitre. En cas de doute, gardez le reçu et le message d’erreur sans renvoyer l’adoption.",
+      "Lassen Sie den Agenten die `operationId` der Übernahme aufbewahren und im ursprünglichen Arbeitsbereich `storyforge_operation_get` aufrufen. Endet der Vorgang während der Abfrage, kann zunächst noch `running` erscheinen. Fragen Sie später mit derselben ID erneut ab und prüfen Sie das Ergebnis im Kapitel. Bleibt es unklar, bewahren Sie Beleg und Fehlermeldung auf und fordern Sie die Übernahme nicht erneut an.",
+      "Chiedi all’agente di conservare l’`operationId` dell’adozione e di chiamare `storyforge_operation_get` nello spazio originale. Se l’operazione finisce durante la richiesta, la prima risposta può ancora indicare `running`. Riprova più tardi con lo stesso ID e verifica il risultato nel capitolo. In caso di dubbio, conserva la ricevuta e il messaggio di errore senza inviare di nuovo la richiesta di adozione.",
+      "Pide al agente que conserve el `operationId` de la adopción y consulte `storyforge_operation_get` en el espacio original. Si la operación termina durante la consulta, aún puede aparecer `running`. Consulta de nuevo más tarde con el mismo ID y revisa el resultado en el capítulo. Si persiste la duda, conserva el comprobante y el mensaje de error sin repetir la adopción."
+    ],
+    [
+      "domain:project-source",
+      "/source_7251c70840a720f2fea92b61",
+      "## 请 Agent 逐页查找旧快照",
+      "## Ask the agent to page through earlier snapshots",
+      "## Demander à l’agent de parcourir les anciens instantanés",
+      "## Ältere Sicherungen vom Agenten seitenweise abrufen lassen",
+      "## Consultare con l’agente le istantanee precedenti per pagina",
+      "## Pedir al agente que busque instantáneas antiguas por páginas"
+    ],
+    [
+      "domain:project-source",
+      "/source_e3f8a7fc71f3681f04284767",
+      "要找更早的快照，让 Agent 用 `storyforge_project_snapshot_list` 每次查最多 25 条。将返回的 `nextBeforeSnapshotId` 作为下一次的 `beforeSnapshotId`，直到找到目标或返回 `null`。核对标签和时间后，再决定是否[恢复](/guides/backup-restore)。",
+      "For older snapshots, ask the agent to call `storyforge_project_snapshot_list` for up to 25 entries at a time. Pass `nextBeforeSnapshotId` as `beforeSnapshotId` on the next call until you find the entry or get `null`. Check the label and time before deciding whether to [restore](/guides/backup-restore).",
+      "Pour chercher un ancien instantané, demandez à l’agent d’appeler `storyforge_project_snapshot_list` par lots de 25 au maximum. Passez `nextBeforeSnapshotId` comme `beforeSnapshotId` à l’appel suivant jusqu’à trouver la bonne entrée ou obtenir `null`. Vérifiez le libellé et la date avant de décider de la [restauration](/guides/backup-restore).",
+      "Für ältere Sicherungen ruft der Agent mit `storyforge_project_snapshot_list` bis zu 25 Einträge ab. Nutzen Sie `nextBeforeSnapshotId` beim nächsten Aufruf als `beforeSnapshotId`, bis Sie den Eintrag finden oder `null` erhalten. Prüfen Sie vor der [Wiederherstellung](/guides/backup-restore) Bezeichnung und Uhrzeit.",
+      "Per cercare istantanee precedenti, chiedi all’agente di usare `storyforge_project_snapshot_list` per leggere fino a 25 voci alla volta. Passa `nextBeforeSnapshotId` come `beforeSnapshotId` alla chiamata successiva finché trovi la voce o ricevi `null`. Controlla etichetta e orario prima del [ripristino](/guides/backup-restore).",
+      "Para buscar instantáneas anteriores, pide al agente que use `storyforge_project_snapshot_list` con un máximo de 25 entradas por consulta. Pasa `nextBeforeSnapshotId` como `beforeSnapshotId` en la siguiente llamada hasta encontrar la entrada o recibir `null`. Comprueba la etiqueta y la hora antes de [restaurar](/guides/backup-restore)."
+    ],
+    [
+      "domain:project-source",
+      "/source_79e098dda967e5c6cfc3bc5b",
+      "## 点了检查进展，为什么还要等",
+      "## Why checking progress can take a moment",
+      "## Pourquoi la vérification de l’avancement peut prendre du temps",
+      "## Warum die Fortschrittsabfrage etwas dauern kann",
+      "## Perché il controllo degli aggiornamenti può richiedere tempo",
+      "## Por qué puede tardar la consulta de novedades"
+    ],
+    [
+      "domain:project-source",
+      "/source_05460d3f9a671ed16c1c3a4b",
+      "在“我的反馈”点一次“检查进展”即可。如果另一窗口或后台正在查，手动检查会等它结束，再补查仍需更新的条目，包括自动检查已暂停的条目。先按回执编号核对最新进展，不用重复报同一个问题。",
+      "In “My feedback”, click “Check progress” once. If another window or a background check is already querying reports, the manual check waits and then checks entries that still need attention, including those with automatic checks paused. Find the latest update by receipt number instead of filing a duplicate.",
+      "Dans « Mes retours », cliquez une fois sur « Vérifier l’avancement ». Si une requête est en cours dans une autre fenêtre ou en arrière-plan, le contrôle manuel attend puis vérifie les entrées restantes, y compris celles dont le suivi automatique est en pause. Retrouvez la dernière réponse avec le numéro de reçu pour éviter un doublon.",
+      "Klicken Sie unter „Meine Rückmeldungen“ einmal auf „Fortschritt prüfen“. Läuft schon eine Abfrage in einem anderen Fenster oder im Hintergrund, wartet die manuelle Prüfung und ruft dann die übrigen Einträge ab, auch solche mit pausierter automatischer Prüfung. Suchen Sie den aktuellen Stand anhand der Belegnummer, um doppelte Meldungen zu vermeiden.",
+      "In «Le mie segnalazioni» premi una volta «Controlla aggiornamenti». Se è già in corso una verifica in un’altra finestra o in background, il controllo manuale attende e poi esamina le voci ancora da aggiornare, anche quelle con controlli automatici in pausa. Usa il numero della ricevuta per trovare l’ultimo aggiornamento ed evitare duplicati.",
+      "En «Mis comentarios», pulsa una vez «Comprobar novedades». Si ya hay una consulta en otra ventana o en segundo plano, la comprobación manual espera y después consulta las entradas pendientes, incluidas las que tienen pausada la comprobación automática. Busca la última respuesta por número de comprobante para evitar duplicados."
+    ],
+    [
+      "domain:project-source",
+      "/source_2c50a07b38903e029d2d2d1e",
+      "点“停止跟进并移除”后，如果服务端还没确认，该条可能暂时留在列表里。保持联网，等待稍后重试。其他条目仍可查询，不能凭一次失败判断已经停止。",
+      "After “Stop follow-up and remove”, the entry may remain in the list until the server confirms. Stay online for a later retry. Other reports can still be checked. A failed request does not confirm that follow-up has stopped.",
+      "Après « Arrêter le suivi et retirer », l’entrée peut rester visible en attendant la confirmation du serveur. Restez en ligne pour la prochaine tentative. Vous pouvez consulter les autres retours. Un échec ne confirme pas l’arrêt du suivi.",
+      "Nach „Nachverfolgung beenden und entfernen“ kann der Eintrag bis zur Serverbestätigung sichtbar bleiben. Bleiben Sie für einen erneuten Versuch online. Andere Meldungen bleiben abrufbar. Ein fehlgeschlagener Versuch bestätigt das Ende der Nachverfolgung nicht.",
+      "Dopo «Interrompi monitoraggio e rimuovi», la voce può restare visibile in attesa della conferma del server. Resta online per il tentativo successivo. Puoi controllare le altre segnalazioni. Una richiesta fallita non conferma l’interruzione.",
+      "Tras pulsar «Detener seguimiento y eliminar», la entrada puede seguir visible hasta que el servidor confirme la solicitud. Mantén la conexión para el siguiente intento. Puedes consultar los demás informes. Un fallo no confirma el fin del seguimiento."
+    ],
+    [
+      "domain:project-source",
+      "/source_2f93ffd43238326c0ac2317e",
+      "## 切换工作区后找不到刚才的插件",
+      "## Find a plugin after switching workspaces",
+      "## Retrouver une extension après un changement d’espace",
+      "## Ein Plugin nach dem Arbeitsbereichswechsel wiederfinden",
+      "## Ritrovare un plugin dopo aver cambiato spazio di lavoro",
+      "## Encontrar un complemento al cambiar de espacio"
+    ],
+    [
+      "domain:project-source",
+      "/source_a165d135fbcc7b4245e8f407",
+      "先按[安装与使用插件](/workshop/install)开启工坊开发预览，从首页进入创意工坊。",
+      "Follow [Installing and using plugins](/workshop/install) to enable the Workshop developer preview, then open the Workshop from the home page.",
+      "Suivez le [guide d’installation des extensions](/workshop/install) pour activer l’aperçu développeur, puis ouvrez l’atelier depuis l’accueil.",
+      "Aktivieren Sie die Entwicklervorschau wie in der [Plugin-Anleitung](/workshop/install) beschrieben und öffnen Sie die Werkstatt über die Startseite.",
+      "Segui la [guida per installare i plugin](/workshop/install) per attivare l’anteprima per sviluppatori, quindi apri l’officina dalla pagina iniziale.",
+      "Sigue la [guía de instalación de complementos](/workshop/install) para activar la vista previa para desarrolladores y abre el taller desde el inicio."
+    ],
+    [
+      "domain:project-source",
+      "/source_0ca0fc4b17e4d7383c98e004",
+      "1. 点“已安装”，再用顶部的工作区选择框切换。即使紧接着切换，页面也会停留在“已安装”。\n2. 切换工作区会清除原来的作品选择。作品插件要在新工作区重新核对作品名，世界插件则切到“当前世界”。\n3. 例如，想找昨天写的“创作便笺”，先切回昨天的工作区和作品，再打开插件。不要因为在另一部作品下看不到便笺就卸载重装。",
+      "1. Open “Installed” and switch workspaces using the selector at the top. Even if you switch immediately, the tab stays on “Installed”.\n2. Switching clears the previous work selection. For a work plugin, check the title in the new workspace. For a world plugin, select the current world.\n3. To find a note written yesterday, return to yesterday’s workspace and work, then open the plugin. A missing note in another work is no reason to reinstall it.",
+      "1. Ouvrez « Installé » et changez d’espace avec le sélecteur du haut. L’onglet reste sur « Installé » même si vous changez aussitôt.\n2. Le changement efface la sélection de l’œuvre précédente. Pour une extension liée à une œuvre, vérifiez le titre dans le nouvel espace. Pour une extension de monde, choisissez le monde actuel.\n3. Pour retrouver une note rédigée hier, revenez à l’espace et à l’œuvre d’hier, puis ouvrez l’extension. Inutile de la réinstaller si la note est absente d’une autre œuvre.",
+      "1. Öffnen Sie „Installiert“ und wechseln Sie oben den Arbeitsbereich. Selbst bei einem sofortigen Wechsel bleibt „Installiert“ geöffnet.\n2. Der Wechsel hebt die vorige Werkauswahl auf. Prüfen Sie für ein Werk-Plugin den Titel im neuen Bereich. Wählen Sie für ein Welt-Plugin die aktuelle Welt.\n3. Für eine Notiz von gestern wechseln Sie zu dem gestrigen Arbeitsbereich und Werk zurück und öffnen das Plugin. Fehlt die Notiz in einem anderen Werk, ist keine Neuinstallation nötig.",
+      "1. Apri «Installato» e cambia spazio con il selettore in alto. Anche se lo fai subito, la scheda «Installato» resta aperta.\n2. Il cambio annulla la selezione dell’opera precedente. Per un plugin dell’opera controlla il titolo nel nuovo spazio. Per un plugin del mondo scegli il mondo attuale.\n3. Per ritrovare una nota di ieri, torna nello spazio e nell’opera di ieri, poi apri il plugin. Non occorre reinstallarlo se la nota manca in un’altra opera.",
+      "1. Abre «Instalado» y cambia de espacio con el selector superior. Aunque lo hagas de inmediato, la pestaña «Instalado» sigue abierta.\n2. El cambio borra la selección de la obra anterior. Para un complemento de obra, revisa el título en el nuevo espacio. Para uno de mundo, elige el mundo actual.\n3. Para recuperar una nota de ayer, vuelve al espacio y a la obra de ayer y abre el complemento. Si la nota no aparece en otra obra, no hace falta reinstalarlo."
+    ],
+    [
+      "domain:project-source",
+      "/source_6cf209b848919091fb47b331",
+      "## 恢复后怎样核对长音频",
+      "## Check a long recording after restoring a backup",
+      "## Vérifier un long enregistrement après restauration",
+      "## Lange Aufnahmen nach der Wiederherstellung prüfen",
+      "## Controllare una registrazione lunga dopo il ripristino",
+      "## Comprobar una grabación larga tras restaurar una copia"
+    ],
+    [
+      "domain:project-source",
+      "/source_977f7e0a3da9a35de25fa749",
+      "组装和恢复时，原音校验会减少临时内存占用，仍要求原始音频字节完全一致。导入后若提示“复验导入声音证明”，先点它，再到“音频与演出”核对绑定的对白。用同一段对白试听开头和结尾，切到下一句检查有没有串音。校验失败时保留原音和备份，先核对版本，避免用重新压缩的文件替换原件。",
+      "During assembly and recovery, verification uses less temporary memory and still requires an exact match for the original audio bytes. If prompted, choose “Revalidate imported audio proof”, then check the linked line in “Audio and staging”. Listen to the start and end and advance one line to check for overlap. If verification fails, keep the original audio and backup. Check the version before making changes and avoid replacing the original with a recompressed file.",
+      "Lors de l’assemblage et de la restauration, la vérification utilise moins de mémoire temporaire et exige toujours un original identique à l’octet près. Si le message apparaît, choisissez « Revérifier la preuve audio importée », puis vérifiez la réplique associée dans « Audio et mise en scène ». Écoutez le début et la fin, puis passez à la réplique suivante pour vérifier l’absence de chevauchement. En cas d’échec, gardez l’original et la sauvegarde. Vérifiez la version sans remplacer l’original par un fichier recompressé.",
+      "Beim Zusammenstellen und Wiederherstellen benötigt die Prüfung weniger temporären Speicher. Die Originaldaten müssen weiterhin Byte für Byte übereinstimmen. Wählen Sie bei Aufforderung „Importierten Audionachweis erneut prüfen“ und kontrollieren Sie die Zuordnung unter „Audio und Inszenierung“. Hören Sie Anfang und Ende an und achten Sie beim nächsten Satz auf Überlagerungen. Bei einem Fehler behalten Sie Original und Sicherung. Prüfen Sie die Version und ersetzen Sie das Original nicht durch eine neu komprimierte Datei.",
+      "Durante l’assemblaggio e il ripristino, la verifica usa meno memoria temporanea e richiede ancora che i byte dell’audio originale coincidano esattamente. Se richiesto, scegli «Verifica di nuovo la prova audio importata», poi controlla la battuta associata in «Audio e messa in scena». Ascolta l’inizio e la fine e passa alla battuta successiva per escludere sovrapposizioni. Se la verifica fallisce, conserva l’originale e il backup. Controlla la versione senza sostituire l’originale con un file ricompresso.",
+      "Durante el montaje y la restauración, la verificación usa menos memoria temporal y sigue exigiendo que el audio original coincida byte a byte. Si se solicita, elige «Volver a verificar la prueba de audio importada» y revisa la línea vinculada en «Audio y puesta en escena». Escucha el inicio y el final y avanza una línea para detectar solapamientos. Si falla la verificación, conserva el original y la copia de seguridad. Revisa la versión sin sustituir el original por un archivo recomprimido."
+    ],
+    [
+      "domain:project-source",
+      "/source_66b8da62bc96fd8cbe091e35",
+      "## 2027-01-02 12:01 UTC · 整书补读、炉娘改稿与模型列表",
+      "## 2027-01-02 12:01 UTC · Book evidence, revision with Luniang and model lists",
+      "## 2027-01-02 12:01 UTC · Relecture du livre, révision avec Luniang et liste des modèles",
+      "## 2027-01-02 12:01 UTC · Buchbelege, Überarbeitung mit Luniang und Modellliste",
+      "## 2027-01-02 12:01 UTC · Rilettura del libro, revisione con Luniang ed elenco dei modelli",
+      "## 2027-01-02 12:01 UTC · Relectura del libro, revisión con Luniang y lista de modelos"
+    ],
+    [
+      "domain:project-source",
+      "/source_29132459f3f8245113cce983",
+      "以下改动尚未进入主干 `4d647397`。已合入的反馈、工坊、音频与备份改进见[更新日志](/updates/changelog)。",
+      "The changes below are pending as of main `4d647397`. See the [changelog](/updates/changelog) for merged feedback, Workshop, audio and backup improvements.",
+      "Les changements suivants restent en attente au stade `4d647397` de la branche principale. Le [journal](/updates/changelog) présente les améliorations intégrées concernant les retours, l’atelier, l’audio et les sauvegardes.",
+      "Die folgenden Änderungen stehen beim Stand `4d647397` des Hauptzweigs noch aus. Bereits integrierte Verbesserungen bei Rückmeldungen, Werkstatt, Ton und Sicherungen stehen im [Änderungsprotokoll](/updates/changelog).",
+      "Le seguenti modifiche sono ancora in attesa nel ramo principale alla revisione `4d647397`. Per le migliorie integrate a segnalazioni, officina, audio e backup consulta il [registro](/updates/changelog).",
+      "Los siguientes cambios siguen pendientes en la revisión `4d647397` de la rama principal. Consulta el [registro](/updates/changelog) para ver las mejoras incorporadas en comentarios, taller, audio y copias de seguridad."
+    ],
+    [
+      "domain:project-source",
+      "/source_743fc68214b24d4e999348b9",
+      "- **本地已提交，未推送**。整书解析的两个分支指向同一提交 `b0db46dc`，只计一次。补读按原文点名的对象查找证据，汇总跨章记录并分开标记状态冲突。炉娘 `c443ed8b` 涉及联动改稿时核对原文和采纳后同步设定。\n- **待合并**。[#1338](https://github.com/yuanbw2025/storyforge/pull/1338) 涉及保留原模型列表、补充密钥入口和可选的 Xindu 预设。\n- **未提交，待核对**。AI 小镇新增建筑与场景布置相关文件，角色聊天涉及 Gemini 消息格式。地图 [#915](https://github.com/yuanbw2025/storyforge/pull/915) 仍为草稿，另有本地修改。",
+      "- **Committed locally, not pushed**. Both book analysis branches point to `b0db46dc` and count once. Follow-up reading targets names in the source, combines evidence across chapters and flags conflicting states separately. Luniang revision `c443ed8b` covers checking edits against the original and syncing story details after adoption.\n- **Awaiting merge**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) covers preserving the previous model list, access to key settings and an optional Xindu preset.\n- **Uncommitted, pending review**. New AI Town files cover buildings and scene layout. Character chat changes touch Gemini message formatting. Map [#915](https://github.com/yuanbw2025/storyforge/pull/915) remains a draft with further local edits.",
+      "- **Enregistré localement, sans envoi**. Les deux branches d’analyse du livre pointent sur `b0db46dc` et comptent une seule fois. La relecture cible les noms cités dans le texte, regroupe les preuves de plusieurs chapitres et signale séparément les états contradictoires. La révision `c443ed8b` de Luniang concerne la comparaison des modifications avec l’original et la synchronisation des éléments du récit après adoption.\n- **En attente de fusion**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) concerne la conservation de la liste des modèles, l’accès aux clés et un préréglage Xindu facultatif.\n- **Modifications locales à vérifier, sans commit**. De nouveaux fichiers de la ville IA portent sur les bâtiments et les décors. Les conversations de personnages concernent le format des messages Gemini. La carte [#915](https://github.com/yuanbw2025/storyforge/pull/915) reste un brouillon avec des modifications locales supplémentaires.",
+      "- **Lokal eingecheckt, noch nicht hochgeladen**. Beide Zweige zur Buchanalyse zeigen auf `b0db46dc` und zählen einmal. Die Nachprüfung sucht nach im Text genannten Namen, bündelt Belege aus mehreren Kapiteln und kennzeichnet widersprüchliche Zustände gesondert. Luniang `c443ed8b` betrifft den Vergleich von Änderungen mit dem Original und den Abgleich von Erzählvorgaben nach der Übernahme.\n- **Zusammenführung ausstehend**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) betrifft den Erhalt der Modellliste, den Zugang zu den Schlüsseleinstellungen und eine optionale Xindu-Voreinstellung.\n- **Ohne Commit, Prüfung ausstehend**. Neue Dateien der KI-Stadt betreffen Gebäude und Szenengestaltung. Beim Figurenchat geht es um das Gemini-Nachrichtenformat. Der Kartenentwurf [#915](https://github.com/yuanbw2025/storyforge/pull/915) hat weitere lokale Änderungen.",
+      "- **Commit locali non inviati**. I due rami di analisi del libro puntano a `b0db46dc` e contano una volta sola. La rilettura cerca i nomi citati nel testo, riunisce riscontri tra capitoli e segnala a parte gli stati in conflitto. Luniang `c443ed8b` riguarda il confronto delle modifiche con l’originale e la sincronizzazione dei dettagli narrativi dopo l’adozione.\n- **In attesa di integrazione**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) riguarda la conservazione dell’elenco dei modelli, l’accesso alle chiavi e una configurazione Xindu facoltativa.\n- **Senza commit, da verificare**. I nuovi file della città IA riguardano edifici e allestimento delle scene. La chat dei personaggi tocca il formato dei messaggi Gemini. La mappa [#915](https://github.com/yuanbw2025/storyforge/pull/915) resta una bozza con ulteriori modifiche locali.",
+      "- **Cambios confirmados en local sin enviar**. Las dos ramas de análisis del libro apuntan a `b0db46dc` y cuentan una sola vez. La relectura busca nombres citados en el texto, reúne pruebas de distintos capítulos y marca por separado los estados contradictorios. Luniang `c443ed8b` abarca el cotejo de los cambios con el original y la sincronización de detalles narrativos tras la adopción.\n- **Pendiente de integración**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) trata de conservar la lista de modelos, facilitar el acceso a las claves y ofrecer un ajuste opcional de Xindu.\n- **Sin confirmar en Git, por revisar**. Los nuevos archivos de la ciudad IA abarcan edificios y composición de escenas. Los cambios del chat de personajes afectan al formato de mensajes de Gemini. El mapa [#915](https://github.com/yuanbw2025/storyforge/pull/915) sigue en borrador con más cambios locales."
     ]
   ]
 }

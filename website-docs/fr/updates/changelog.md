@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="journal-des-modifications" class="project-doc-anchor" aria-hidden="true"></span>Journal des modifications {#更新日志}
 
+## <span id="_2027-01-02-·-historique-des-versions-suivi-des-retours-et-bilan-de-chapitre" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 · Historique des versions, suivi des retours et bilan de chapitre {#_2027-01-02-·-版本历史、反馈进展与章后整理}
+
+- **[Historique des versions](/fr/guides/backup-restore)**. Sur la branche principale, la liste ne garde en mémoire que les résumés des instantanés. Pour récupérer une sauvegarde volumineuse, sélectionnez-la et confirmez « Restaurer en tant que nouveau projet » (#1344).
+- **[Mes retours](/fr/feedback/bug)**. « Vérifier l’avancement » attend la fin du contrôle automatique. Si l’arrêt du suivi reste sans confirmation, StoryForge réessaie plus tard et peut consulter les autres retours (#1337).
+- **[Agent local](/fr/guides/local-agent-mcp)**. Si le bilan de chapitre se termine pendant la consultation, la requête suivante vérifie le résultat de l’adoption. Gardez l’identifiant initial de l’opération (#1335).
+- **[Atelier](/fr/guides/workspace#切换工作区后找不到刚才的插件)**. Un changement rapide d’espace de travail conserve l’onglet choisi sans reprendre l’œuvre de l’espace précédent (#1328).
+- **[Audio AVG](/fr/guides/avg-ai-media)**. Le contrôle des longs enregistrements lors de l’assemblage et de la restauration utilise moins de mémoire temporaire et vérifie toujours l’original octet par octet (#1324).
+- **[Téléchargement et mise à niveau](/fr/updates/compatibility)**. Les versions v4.0.14 et v4.0.15 sont sorties le 1er janvier. Vérifiez les correctifs de votre version.
+
 ## <span id="_2026-12-31-·-preparation-du-roman-redaction-sur-android-et-recuperation" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Préparation du roman, rédaction sur Android et récupération {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
 
 - **Romans**. Le [complément de personnage](/fr/features/longform/planning) utilise le modèle et les champs choisis. Le [plan des scènes et le texte](/fr/features/longform/writing) mettent l’accent sur les choix, les actes et leurs conséquences. Gardez une seule scène ou précisez le nombre souhaité. Comparez le dernier geste au plan du chapitre (#1300).
