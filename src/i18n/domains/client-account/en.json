@@ -15,6 +15,8 @@
   "title": "Sign in and start writing",
   "intro": "Use your existing community account. Verifying a new email creates an account. The app remains free.",
   "email": "Email",
+  "invalidEmail": "Enter a valid email address before requesting a code.",
+  "domainTypo": "Check the email domain. Did you mean @{domain}? Correct it before sending.",
   "sendCode": "Send code",
   "resendWait": "{seconds}s before resend",
   "codeLabel": "Code from your email",

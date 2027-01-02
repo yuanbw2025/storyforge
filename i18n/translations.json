@@ -9090,6 +9090,26 @@
     ],
     [
       "domain:client-account",
+      "/invalidEmail",
+      "邮箱格式有误，请检查后再发送验证码。",
+      "Enter a valid email address before requesting a code.",
+      "Vérifiez l’adresse e-mail avant de demander un code.",
+      "Bitte korrigiere die E-Mail-Adresse, bevor du einen Code anforderst.",
+      "Controlla l’indirizzo email prima di richiedere il codice.",
+      "Revisa tu correo antes de solicitar un código."
+    ],
+    [
+      "domain:client-account",
+      "/domainTypo",
+      "邮箱后缀可能拼错了，请检查是否应为 @{domain}，修改后再发送。",
+      "Check the email domain. Did you mean @{domain}? Correct it before sending.",
+      "Vouliez-vous écrire @{domain} ? Corrigez le domaine avant l’envoi.",
+      "Meinst du @{domain}? Bitte korrigiere die Domain vor dem Senden.",
+      "Intendevi @{domain}? Correggi il dominio prima dell’invio.",
+      "¿Querías escribir @{domain}? Corrige el dominio antes de enviar."
+    ],
+    [
+      "domain:client-account",
       "/sendCode",
       "发送验证码",
       "Send code",

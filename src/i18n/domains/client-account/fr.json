@@ -15,6 +15,8 @@
   "title": "Connectez-vous et commencez à écrire",
   "intro": "Utilisez votre compte communautaire existant. La vérification d’une nouvelle adresse e-mail crée un compte. L’application reste gratuite.",
   "email": "Adresse e-mail",
+  "invalidEmail": "Vérifiez l’adresse e-mail avant de demander un code.",
+  "domainTypo": "Vouliez-vous écrire @{domain} ? Corrigez le domaine avant l’envoi.",
   "sendCode": "Envoyer le code",
   "resendWait": "Renvoyer dans {seconds} s",
   "codeLabel": "Code reçu par e-mail",

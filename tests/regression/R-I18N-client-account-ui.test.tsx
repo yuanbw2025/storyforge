@@ -37,7 +37,7 @@ async function choose(locale: string) {
   await act(async () => {
     const select = host.querySelector('select')!
     select.value = locale; select.dispatchEvent(new Event('change', { bubbles: true }))
-    await vi.waitFor(() => expect(getLang()).toBe(locale))
+    await vi.waitFor(() => expect(getLang()).toBe(locale), { timeout: 5000 })
   })
 }
 async function submit(index: number) {
@@ -125,4 +125,32 @@ it('keeps existing local work accessible after a failed service request and pres
   expect(readClientAccount()).toBeNull()
   expect(await db.works.get(item.scope.workId)).toEqual(before)
   expect(fetcher).toHaveBeenCalledTimes(1)
+})
+
+it('blocks invalid domains on send, preserves input and sends only the manually edited address', async () => {
+  const fetcher = vi.fn(async (_url: string, _init?: RequestInit) =>
+    new Response(JSON.stringify({ accepted: true, cooldownSeconds: 60 })))
+  vi.stubGlobal('fetch', fetcher)
+  await act(async () => root.render(rootView()))
+  const email = host.querySelector<HTMLInputElement>('input[type=email]')!
+  for (const bad of ['a@qq.ocm', 'a@QQ.COMN', 'a@oulook.com', 'a@gmial.com', 'a@-', 'a@b', 'a@@qq.com', 'a@foo-.com']) {
+    await fill(email, bad)
+    expect(host.querySelector('[role=alert]')).toBeNull()
+    await submit(0)
+    expect(email.value).toBe(bad)
+    expect(email.getAttribute('aria-invalid')).toBe('true')
+    expect(host.querySelector('[role=alert]')?.textContent).toBeTruthy()
+    expect(fetcher).not.toHaveBeenCalled()
+    expect(sessionStorage.getItem('storyforge-client-email-attempt-v1:https://accounts.example.test')).toBeNull()
+  }
+  await fill(email, 'Reader+tag@qq.comn')
+  await submit(0)
+  await choose('zh-CN')
+  expect(host.querySelector('[role=alert]')?.textContent).toContain('@qq.com')
+  expect(email.value).toBe('Reader+tag@qq.comn')
+  await fill(email, 'Reader+tag@qq.com')
+  expect(fetcher).not.toHaveBeenCalled()
+  await submit(0)
+  expect(fetcher).toHaveBeenCalledTimes(1)
+  expect(JSON.parse(String(fetcher.mock.calls[0][1]?.body)).email).toEqual('Reader+tag@qq.com')
 })

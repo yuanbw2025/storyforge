@@ -92,7 +92,7 @@ export function clientLoginNonce() {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 export class ClientAccountError extends Error {
-  constructor(readonly kind: 'limited' | 'code' | 'inactive' | 'unavailable' | 'storage', readonly seconds = 0) {
+  constructor(readonly kind: 'limited' | 'email' | 'code' | 'inactive' | 'unavailable' | 'storage', readonly seconds = 0) {
     super('Client account ' + kind)
   }
 }
@@ -108,7 +108,7 @@ async function request(path: string, body: unknown, credential?: string) {
   const data = await response.json().catch(() => null) as Record<string, unknown> | null
   if (response.status === 429) throw new ClientAccountError('limited', Math.max(1, Math.min(86400, Number(data?.retryAfter) || 60)))
   if (response.status === 401 || response.status === 403) throw new ClientAccountError('inactive')
-  if (response.status === 400) throw new ClientAccountError('code')
+  if (response.status === 400) throw new ClientAccountError(path === 'start' ? 'email' : 'code')
   if (!response.ok || !data) throw new ClientAccountError('unavailable')
   return data
 }

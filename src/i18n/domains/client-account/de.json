@@ -15,6 +15,8 @@
   "title": "Anmelden und mit dem Schreiben beginnen",
   "intro": "Verwenden Sie Ihr bestehendes Community-Konto. Beim ersten Bestätigen einer neuen E-Mail-Adresse wird ein Konto erstellt. Die Anwendung bleibt kostenlos.",
   "email": "E-Mail-Adresse",
+  "invalidEmail": "Bitte korrigiere die E-Mail-Adresse, bevor du einen Code anforderst.",
+  "domainTypo": "Meinst du @{domain}? Bitte korrigiere die Domain vor dem Senden.",
   "sendCode": "Code senden",
   "resendWait": "Erneut senden in {seconds} s",
   "codeLabel": "Code aus Ihrer E-Mail",
