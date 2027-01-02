@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="anderungsprotokoll" class="project-doc-anchor" aria-hidden="true"></span>Änderungsprotokoll {#更新日志}
 
+## <span id="_2027-01-02-·-versionsverlauf-ruckmeldungen-und-kapitelnachbereitung" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 · Versionsverlauf, Rückmeldungen und Kapitelnachbereitung {#_2027-01-02-·-版本历史、反馈进展与章后整理}
+
+- **[Versionsverlauf](/de/guides/backup-restore)**. Im Hauptzweig hält die Liste nur Zusammenfassungen der Sicherungen im Speicher. Wählen Sie die gewünschte Sicherung aus und bestätigen Sie „Als neues Projekt wiederherstellen“ (#1344).
+- **[Meine Rückmeldungen](/de/feedback/bug)**. „Fortschritt prüfen“ wartet eine laufende automatische Abfrage ab. Bleibt das Ende der Nachverfolgung unbestätigt, folgt später ein neuer Versuch. Andere Meldungen bleiben abrufbar (#1337).
+- **[Lokaler Agent](/de/guides/local-agent-mcp)**. Endet die Kapitelnachbereitung während der Abfrage, prüft die nächste Abfrage das Ergebnis der Übernahme. Bewahren Sie die ursprüngliche Vorgangs-ID auf (#1335).
+- **[Werkstatt](/de/guides/workspace#切换工作区后找不到刚才的插件)**. Beim schnellen Wechsel des Arbeitsbereichs bleibt der gewählte Reiter offen. Das Werk aus dem vorigen Bereich wird nicht übernommen (#1328).
+- **[AVG-Ton](/de/guides/avg-ai-media)**. Die Prüfung langer Originalaufnahmen beim Zusammenstellen und Wiederherstellen benötigt weniger temporären Speicher und prüft das Original weiterhin Byte für Byte (#1324).
+- **[Download und Upgrade](/de/updates/compatibility)**. Am 1. Januar erschienen v4.0.14 und v4.0.15. Prüfen Sie, welche Korrekturen Ihr Paket enthält.
+
 ## <span id="_2026-12-31-·-romanplanung-schreiben-auf-android-und-wiederherstellung" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Romanplanung, Schreiben auf Android und Wiederherstellung {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
 
 - **Romane**. Die [Figurenergänzung](/de/features/longform/planning) verwendet die gewählte Vorlage und die ausgewählten Felder. [Szenenplan und Text](/de/features/longform/writing) betonen Entscheidungen, Handlungen und Folgen. Nutzen Sie eine Szene oder geben Sie die Anzahl vor. Vergleichen Sie die letzte Handlung mit dem Kapitelplan (#1300).

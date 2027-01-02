@@ -24,6 +24,12 @@ Cette page web crée une **issue GitHub publique**. Dans l’application, « Pro
 3. « Plus tard » masque seulement la notification. « Marquer comme lu » confirme la lecture de la mise à jour affichée pour ce signalement. Si vous lisiez un avis d’enquête pendant qu’une autre fenêtre recevait le résultat, celui-ci reste non lu. Lisez-le puis marquez-le comme lu.
 4. Pour ne plus recevoir de nouvelles de ce signalement, cliquez sur « Arrêter le suivi et retirer » dans son entrée. Hors ligne, l’opération se termine à la reconnexion. Le marquage et l’arrêt du suivi interrogent uniquement l’entrée choisie. Traitez les autres séparément.
 
+## <span id="pourquoi-la-verification-de-l-avancement-peut-prendre-du-temps" class="project-doc-anchor" aria-hidden="true"></span>Pourquoi la vérification de l’avancement peut prendre du temps {#点了检查进展-为什么还要等}
+
+Dans « Mes retours », cliquez une fois sur « Vérifier l’avancement ». Si une requête est en cours dans une autre fenêtre ou en arrière-plan, le contrôle manuel attend puis vérifie les entrées restantes, y compris celles dont le suivi automatique est en pause. Retrouvez la dernière réponse avec le numéro de reçu pour éviter un doublon.
+
+Après « Arrêter le suivi et retirer », l’entrée peut rester visible en attendant la confirmation du serveur. Restez en ligne pour la prochaine tentative. Vous pouvez consulter les autres retours. Un échec ne confirme pas l’arrêt du suivi.
+
 ## <span id="november-27-follow-up-my-feedback-network-state" class="project-doc-anchor" aria-hidden="true"></span><span id="ajout-du-27-novembre-etat-de-la-connexion-de-«-mes-retours-»" class="project-doc-anchor" aria-hidden="true"></span>Ajout du 27 novembre : état de la connexion de « Mes retours » {#_11月27日追加-我的反馈-联网状态}
 
 Dans « Mes retours », le bouton « Vérifier l’avancement » et le message hors ligne se mettent à jour dès que la connexion est perdue ou rétablie. Hors ligne, les entrées existantes restent disponibles et aucune demande de vérification n’est envoyée. Une fois la connexion rétablie, le processus de rattrapage existant reprend dans les limites prévues. Le statut de lecture, la déduplication des rappels, l’arrêt du suivi et les durées de conservation restent inchangés. Si le message hors ligne s’affiche, vérifiez d’abord votre connexion et ne signalez pas plusieurs fois le même bogue. D’après le ticket #691.

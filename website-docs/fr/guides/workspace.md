@@ -8,6 +8,14 @@
 3. Dans « Recherche → Rechercher dans le contenu local », recherchez du texte du manuscrit, des personnages ou des éléments d’univers par texte, par type et par œuvre. Les résultats correspondent au contenu visible sur cet appareil. Pour rechercher dans le texte d’origine d’une version figée du monde, ouvrez « Export des données » dans le moteur de monde.
 4. Si le contenu diffère après un changement de navigateur, de domaine ou de client, vérifiez d’abord l’environnement d’origine et les sauvegardes. La connexion à votre compte ne télécharge pas automatiquement vos œuvres locales.
 
+## <span id="retrouver-une-extension-apres-un-changement-d-espace" class="project-doc-anchor" aria-hidden="true"></span>Retrouver une extension après un changement d’espace {#切换工作区后找不到刚才的插件}
+
+Suivez le [guide d’installation des extensions](/fr/workshop/install) pour activer l’aperçu développeur, puis ouvrez l’atelier depuis l’accueil.
+
+1. Ouvrez « Installé » et changez d’espace avec le sélecteur du haut. L’onglet reste sur « Installé » même si vous changez aussitôt.
+2. Le changement efface la sélection de l’œuvre précédente. Pour une extension liée à une œuvre, vérifiez le titre dans le nouvel espace. Pour une extension de monde, choisissez le monde actuel.
+3. Pour retrouver une note rédigée hier, revenez à l’espace et à l’œuvre d’hier, puis ouvrez l’extension. Inutile de la réinstaller si la note est absente d’une autre œuvre.
+
 ## <span id="inspect-unfinished-tasks-without-duplicating-generation" class="project-doc-anchor" aria-hidden="true"></span><span id="consultez-les-taches-inachevees-pour-eviter-les-generations-en-double" class="project-doc-anchor" aria-hidden="true"></span>Consultez les tâches inachevées pour éviter les générations en double {#查看未完成任务-避免重复生成}
 
 Ouvre « Accueil → Centre des tâches ». Consulte d’abord « En attente », puis « En cours », « Terminées » et « Toutes ». Ouvre les détails de la tâche pour vérifier son état, les événements récents et si un reçu d’état final est déjà disponible. Retourne ensuite dans le produit auquel la tâche appartient pour examiner les propositions, confirmer ou reprendre. L’accueil n’acceptera aucune proposition à ta place et ne rappellera pas le modèle à la simple ouverture d’une tâche.

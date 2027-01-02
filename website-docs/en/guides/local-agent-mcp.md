@@ -73,6 +73,14 @@ Example
 
 > Prepare two motivation candidates for this character using StoryForge’s existing model and sources. Show them for my revision and approval; do not adopt automatically. Keep the operation ID and read back the fields I ultimately adopt.
 
+## <span id="check-whether-a-post-chapter-review-still-marked-as-running-was-adopted" class="project-doc-anchor" aria-hidden="true"></span>Check whether a post-chapter review still marked as running was adopted {#章后整理还显示运行中-怎样核对是否已采纳}
+
+Ask the agent to keep the adoption `operationId` and call `storyforge_operation_get` in the original workspace. If the operation finishes during the query, the first result may still say `running`. Check again later with the same ID, then open the chapter to verify the result. If it remains unclear, keep the receipt and error message and avoid submitting the adoption again.
+
+## <span id="ask-the-agent-to-page-through-earlier-snapshots" class="project-doc-anchor" aria-hidden="true"></span>Ask the agent to page through earlier snapshots {#请-agent-逐页查找旧快照}
+
+For older snapshots, ask the agent to call `storyforge_project_snapshot_list` for up to 25 entries at a time. Pass `nextBeforeSnapshotId` as `beforeSnapshotId` on the next call until you find the entry or get `null`. Check the label and time before deciding whether to [restore](/en/guides/backup-restore).
+
 ## <span id="confirm-that-recording-or-reading-aloud-was-cancelled" class="project-doc-anchor" aria-hidden="true"></span>Confirm that recording or reading aloud was cancelled {#怎样确认录音或朗读已经取消}
 
 Ask the agent to keep the operation ID. To stop a character chat recording or long-form narration, cancel the original request by ID, even while the device is starting up. Check the receipt for that ID for `cancelled`. If the workspace or authorization changed, check recording or playback in the original window before sending another task.

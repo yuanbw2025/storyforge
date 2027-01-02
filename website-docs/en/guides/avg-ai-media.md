@@ -49,6 +49,10 @@ When “Local Prototype Version Acceptance” exists and is open, select a playt
 
 A revision creates a new version without changing the old one. After importing a backup, if prompted to “Recheck imported visual evidence” or “Recheck imported audio evidence”, use that option first to review the existing results. This neither regenerates them nor grants new authorization. Before migrating, [export a full backup](/en/guides/backup-restore) and keep the original images, audio and versions.
 
+## <span id="check-a-long-recording-after-restoring-a-backup" class="project-doc-anchor" aria-hidden="true"></span>Check a long recording after restoring a backup {#恢复后怎样核对长音频}
+
+During assembly and recovery, verification uses less temporary memory and still requires an exact match for the original audio bytes. If prompted, choose “Revalidate imported audio proof”, then check the linked line in “Audio and staging”. Listen to the start and end and advance one line to check for overlap. If verification fails, keep the original audio and backup. Check the version before making changes and avoid replacing the original with a recompressed file.
+
 ## <span id="completion-checklist" class="project-doc-anchor" aria-hidden="true"></span>Completion checklist {#完成清单}
 
 - Every accepted image has a concrete use, a source, and an exact version; it actually appears on the stage.

@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-di-sviluppo-in-attesa-di-merge-e-verifica-dei-branch" class="project-doc-anchor" aria-hidden="true"></span>Registro di sviluppo in attesa di merge e verifica dei branch {#待合并开发记录与分支核对}
 
+## <span id="_2027-01-02-12-01-utc-·-rilettura-del-libro-revisione-con-luniang-ed-elenco-dei-modelli" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 12:01 UTC · Rilettura del libro, revisione con Luniang ed elenco dei modelli {#_2027-01-02-12-01-utc-·-整书补读、炉娘改稿与模型列表}
+
+Le seguenti modifiche sono ancora in attesa nel ramo principale alla revisione `4d647397`. Per le migliorie integrate a segnalazioni, officina, audio e backup consulta il [registro](/it/updates/changelog).
+
+- **Commit locali non inviati**. I due rami di analisi del libro puntano a `b0db46dc` e contano una volta sola. La rilettura cerca i nomi citati nel testo, riunisce riscontri tra capitoli e segnala a parte gli stati in conflitto. Luniang `c443ed8b` riguarda il confronto delle modifiche con l’originale e la sincronizzazione dei dettagli narrativi dopo l’adozione.
+- **In attesa di integrazione**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) riguarda la conservazione dell’elenco dei modelli, l’accesso alle chiavi e una configurazione Xindu facoltativa.
+- **Senza commit, da verificare**. I nuovi file della città IA riguardano edifici e allestimento delle scene. La chat dei personaggi tocca il formato dei messaggi Gemini. La mappa [#915](https://github.com/yuanbw2025/storyforge/pull/915) resta una bozza con ulteriori modifiche locali.
+
 ## <span id="_31-dicembre-08-07-utc-·-scrittura-su-android-analisi-del-libro-e-luniang" class="project-doc-anchor" aria-hidden="true"></span>31 dicembre, 08:07 UTC · Scrittura su Android, analisi del libro e Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
 
 Il ramo principale a `ea326564` include il gioco di ruolo #1274 e la scrittura Android #1293 e #1299. Sono presenti tutte e sette le patch della quarta serie Android. Le sovrapposizioni con le precedenti si contano una volta sola. Vedi le [novità](/it/updates/changelog).

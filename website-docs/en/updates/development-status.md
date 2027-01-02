@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="development-log-pending-merge-and-branch-verification" class="project-doc-anchor" aria-hidden="true"></span>Development log pending merge and branch verification {#待合并开发记录与分支核对}
 
+## <span id="_2027-01-02-12-01-utc-·-book-evidence-revision-with-luniang-and-model-lists" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 12:01 UTC · Book evidence, revision with Luniang and model lists {#_2027-01-02-12-01-utc-·-整书补读、炉娘改稿与模型列表}
+
+The changes below are pending as of main `4d647397`. See the [changelog](/en/updates/changelog) for merged feedback, Workshop, audio and backup improvements.
+
+- **Committed locally, not pushed**. Both book analysis branches point to `b0db46dc` and count once. Follow-up reading targets names in the source, combines evidence across chapters and flags conflicting states separately. Luniang revision `c443ed8b` covers checking edits against the original and syncing story details after adoption.
+- **Awaiting merge**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) covers preserving the previous model list, access to key settings and an optional Xindu preset.
+- **Uncommitted, pending review**. New AI Town files cover buildings and scene layout. Character chat changes touch Gemini message formatting. Map [#915](https://github.com/yuanbw2025/storyforge/pull/915) remains a draft with further local edits.
+
 ## <span id="_31-december-08-07-utc-·-android-writing-book-analysis-and-luniang" class="project-doc-anchor" aria-hidden="true"></span>31 December, 08:07 UTC · Android writing, book analysis and Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
 
 Main at `ea326564` includes tabletop #1274 and Android writing #1293 and #1299. All seven patches from Android round four are included. Overlaps with earlier rounds count once. See the [change log](/en/updates/changelog).

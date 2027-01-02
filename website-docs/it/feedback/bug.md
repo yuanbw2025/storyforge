@@ -24,6 +24,12 @@ Questa pagina web crea una **issue pubblica su GitHub**. Nell’app, «Problemi 
 3. «Più tardi» nasconde solo la notifica. «Segna come letto» conferma la lettura dell’aggiornamento visualizzato per quella voce. Se stai leggendo che la verifica è in corso mentre un’altra finestra riceve il risultato, il nuovo messaggio resta da leggere. Leggilo e segnalo come letto.
 4. Per non ricevere altri aggiornamenti su quella segnalazione, seleziona «Interrompi monitoraggio e rimuovi» nella sua voce. Se sei offline, l’operazione termina alla riconnessione. Entrambe le azioni interrogano solo la voce selezionata. Le altre restano indipendenti.
 
+## <span id="perche-il-controllo-degli-aggiornamenti-puo-richiedere-tempo" class="project-doc-anchor" aria-hidden="true"></span>Perché il controllo degli aggiornamenti può richiedere tempo {#点了检查进展-为什么还要等}
+
+In «Le mie segnalazioni» premi una volta «Controlla aggiornamenti». Se è già in corso una verifica in un’altra finestra o in background, il controllo manuale attende e poi esamina le voci ancora da aggiornare, anche quelle con controlli automatici in pausa. Usa il numero della ricevuta per trovare l’ultimo aggiornamento ed evitare duplicati.
+
+Dopo «Interrompi monitoraggio e rimuovi», la voce può restare visibile in attesa della conferma del server. Resta online per il tentativo successivo. Puoi controllare le altre segnalazioni. Una richiesta fallita non conferma l’interruzione.
+
 ## <span id="november-27-follow-up-my-feedback-network-state" class="project-doc-anchor" aria-hidden="true"></span><span id="aggiunta-del-27-novembre-stato-della-connessione-di-«i-miei-feedback»" class="project-doc-anchor" aria-hidden="true"></span>Aggiunta del 27 novembre: stato della connessione di «I miei feedback» {#_11月27日追加-我的反馈-联网状态}
 
 In «I miei feedback», il pulsante «Controlla l’avanzamento» e l’avviso di disconnessione si aggiornano non appena la connessione cade o viene ripristinata. Quando sei offline, le segnalazioni esistenti restano disponibili e non vengono inviate richieste di verifica. Al ripristino della connessione riprende la procedura di recupero esistente, entro i limiti previsti. Lo stato di lettura, la deduplicazione dei promemoria, l’interruzione del monitoraggio e i periodi di conservazione restano invariati. Se compare l’avviso di disconnessione, controlla prima la rete invece di inviare più volte la stessa segnalazione. Riferimento: #691.

@@ -24,6 +24,12 @@ Diese Webseite erstellt ein **öffentliches GitHub-Issue**. In der App sendet �
 3. „Später“ blendet nur den Hinweis aus. „Als gelesen markieren“ bestätigt den angezeigten Stand dieses Eintrags. Liest du gerade, dass die Prüfung läuft, während ein anderes Fenster schon das Ergebnis empfängt, bleibt das Ergebnis ungelesen. Lies es und markiere es anschließend als gelesen.
 4. Willst du keine weiteren Meldungen zu diesem Eintrag, klicke dort auf „Nachverfolgung beenden und entfernen“. Offline wird der Vorgang nach der Wiederverbindung abgeschlossen. Beide Aktionen fragen nur den ausgewählten Eintrag ab. Andere Rückmeldungen kannst du getrennt bearbeiten.
 
+## <span id="warum-die-fortschrittsabfrage-etwas-dauern-kann" class="project-doc-anchor" aria-hidden="true"></span>Warum die Fortschrittsabfrage etwas dauern kann {#点了检查进展-为什么还要等}
+
+Klicken Sie unter „Meine Rückmeldungen“ einmal auf „Fortschritt prüfen“. Läuft schon eine Abfrage in einem anderen Fenster oder im Hintergrund, wartet die manuelle Prüfung und ruft dann die übrigen Einträge ab, auch solche mit pausierter automatischer Prüfung. Suchen Sie den aktuellen Stand anhand der Belegnummer, um doppelte Meldungen zu vermeiden.
+
+Nach „Nachverfolgung beenden und entfernen“ kann der Eintrag bis zur Serverbestätigung sichtbar bleiben. Bleiben Sie für einen erneuten Versuch online. Andere Meldungen bleiben abrufbar. Ein fehlgeschlagener Versuch bestätigt das Ende der Nachverfolgung nicht.
+
 ## <span id="november-27-follow-up-my-feedback-network-state" class="project-doc-anchor" aria-hidden="true"></span><span id="erganzung-vom-27-november-verbindungsstatus-von-„mein-feedback" class="project-doc-anchor" aria-hidden="true"></span>Ergänzung vom 27. November: Verbindungsstatus von „Mein Feedback“ {#_11月27日追加-我的反馈-联网状态}
 
 Unter „Mein Feedback“ werden die Schaltfläche „Fortschritt prüfen“ und der Offline-Hinweis sofort aktualisiert, wenn die Verbindung getrennt oder wiederhergestellt wird. Offline bleiben vorhandene Einträge verfügbar, und es werden keine Prüfanfragen gesendet. Sobald die Verbindung wieder besteht, wird der bestehende begrenzte Nachholprozess fortgesetzt. Lesestatus, Vermeidung doppelter Erinnerungen, Beenden der Nachverfolgung und Aufbewahrungsfristen bleiben unverändert. Wenn ein Offline-Hinweis erscheint, prüfe zuerst deine Verbindung, statt denselben Fehler erneut zu melden. Grundlage: #691.

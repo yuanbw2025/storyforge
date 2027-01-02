@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-delle-modifiche" class="project-doc-anchor" aria-hidden="true"></span>Registro delle modifiche {#更新日志}
 
+## <span id="_2027-01-02-·-cronologia-delle-versioni-segnalazioni-e-revisione-di-fine-capitolo" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 · Cronologia delle versioni, segnalazioni e revisione di fine capitolo {#_2027-01-02-·-版本历史、反馈进展与章后整理}
+
+- **[Cronologia delle versioni](/it/guides/backup-restore)**. Nel ramo principale l’elenco conserva in memoria solo i riepiloghi delle istantanee. Per recuperare un backup voluminoso, selezionalo e conferma «Ripristina come nuovo progetto» (#1344).
+- **[Le mie segnalazioni](/it/feedback/bug)**. «Controlla aggiornamenti» attende la fine del controllo automatico. Se manca la conferma dell’interruzione del monitoraggio, StoryForge riprova più tardi e può controllare le altre segnalazioni (#1337).
+- **[Agente locale](/it/guides/local-agent-mcp)**. Se la revisione di fine capitolo termina durante la richiesta, quella successiva verifica l’esito dell’adozione. Conserva l’ID dell’operazione originale (#1335).
+- **[Officina](/it/guides/workspace#切换工作区后找不到刚才的插件)**. Cambiando rapidamente spazio di lavoro, la scheda scelta resta aperta senza riutilizzare l’opera dello spazio precedente (#1328).
+- **[Audio AVG](/it/guides/avg-ai-media)**. La verifica delle registrazioni lunghe durante l’assemblaggio e il ripristino usa meno memoria temporanea e continua a controllare l’originale byte per byte (#1324).
+- **[Download e aggiornamento](/it/updates/compatibility)**. Il 1º gennaio sono uscite le versioni v4.0.14 e v4.0.15. Verifica le correzioni incluse nel tuo pacchetto.
+
 ## <span id="_2026-12-31-·-pianificazione-del-romanzo-scrittura-su-android-e-recupero" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Pianificazione del romanzo, scrittura su Android e recupero {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
 
 - **Romanzi**. Il [completamento del personaggio](/it/features/longform/planning) usa il modello e i campi selezionati. [Scaletta delle scene e testo](/it/features/longform/writing) danno rilievo alle scelte, alle azioni e alle conseguenze. Usa una sola scena o indicane il numero. Verifica l’ultima azione rispetto alla scaletta del capitolo (#1300).

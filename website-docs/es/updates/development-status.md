@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-desarrollo-pendiente-de-fusion-y-verificacion-de-ramas" class="project-doc-anchor" aria-hidden="true"></span>Registro de desarrollo pendiente de fusión y verificación de ramas {#待合并开发记录与分支核对}
 
+## <span id="_2027-01-02-12-01-utc-·-relectura-del-libro-revision-con-luniang-y-lista-de-modelos" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 12:01 UTC · Relectura del libro, revisión con Luniang y lista de modelos {#_2027-01-02-12-01-utc-·-整书补读、炉娘改稿与模型列表}
+
+Los siguientes cambios siguen pendientes en la revisión `4d647397` de la rama principal. Consulta el [registro](/es/updates/changelog) para ver las mejoras incorporadas en comentarios, taller, audio y copias de seguridad.
+
+- **Cambios confirmados en local sin enviar**. Las dos ramas de análisis del libro apuntan a `b0db46dc` y cuentan una sola vez. La relectura busca nombres citados en el texto, reúne pruebas de distintos capítulos y marca por separado los estados contradictorios. Luniang `c443ed8b` abarca el cotejo de los cambios con el original y la sincronización de detalles narrativos tras la adopción.
+- **Pendiente de integración**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) trata de conservar la lista de modelos, facilitar el acceso a las claves y ofrecer un ajuste opcional de Xindu.
+- **Sin confirmar en Git, por revisar**. Los nuevos archivos de la ciudad IA abarcan edificios y composición de escenas. Los cambios del chat de personajes afectan al formato de mensajes de Gemini. El mapa [#915](https://github.com/yuanbw2025/storyforge/pull/915) sigue en borrador con más cambios locales.
+
 ## <span id="_31-de-diciembre-08-07-utc-·-escritura-en-android-analisis-de-libros-y-luniang" class="project-doc-anchor" aria-hidden="true"></span>31 de diciembre, 08:07 UTC · Escritura en Android, análisis de libros y Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
 
 La rama principal en `ea326564` incluye el rol #1274 y la escritura en Android #1293 y #1299. Contiene los siete parches de la cuarta ronda de Android. Las coincidencias con rondas anteriores se cuentan una sola vez. Consulta el [registro de cambios](/es/updates/changelog).

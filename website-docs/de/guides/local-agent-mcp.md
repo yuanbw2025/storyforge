@@ -73,6 +73,14 @@ Beispiel
 
 > Erarbeite zwei Vorschläge für die Motivation der aktuellen Figur. Verwende das vorhandene Modell und die Materialien in StoryForge. Zeige mir zuerst die Vorschläge und warte, bis ich sie bearbeitet und bestätigt habe. Übernimm nichts direkt. Notiere zum Schluss die Vorgangs-ID und rufe die Felder des Figurenprofils erneut ab, deren Werte ich übernommen habe.
 
+## <span id="ubernahme-bei-noch-laufender-kapitelnachbereitung-prufen" class="project-doc-anchor" aria-hidden="true"></span>Übernahme bei noch laufender Kapitelnachbereitung prüfen {#章后整理还显示运行中-怎样核对是否已采纳}
+
+Lassen Sie den Agenten die `operationId` der Übernahme aufbewahren und im ursprünglichen Arbeitsbereich `storyforge_operation_get` aufrufen. Endet der Vorgang während der Abfrage, kann zunächst noch `running` erscheinen. Fragen Sie später mit derselben ID erneut ab und prüfen Sie das Ergebnis im Kapitel. Bleibt es unklar, bewahren Sie Beleg und Fehlermeldung auf und fordern Sie die Übernahme nicht erneut an.
+
+## <span id="altere-sicherungen-vom-agenten-seitenweise-abrufen-lassen" class="project-doc-anchor" aria-hidden="true"></span>Ältere Sicherungen vom Agenten seitenweise abrufen lassen {#请-agent-逐页查找旧快照}
+
+Für ältere Sicherungen ruft der Agent mit `storyforge_project_snapshot_list` bis zu 25 Einträge ab. Nutzen Sie `nextBeforeSnapshotId` beim nächsten Aufruf als `beforeSnapshotId`, bis Sie den Eintrag finden oder `null` erhalten. Prüfen Sie vor der [Wiederherstellung](/de/guides/backup-restore) Bezeichnung und Uhrzeit.
+
 ## <span id="abbruch-von-aufnahme-oder-vorlesen-prufen" class="project-doc-anchor" aria-hidden="true"></span>Abbruch von Aufnahme oder Vorlesen prüfen {#怎样确认录音或朗读已经取消}
 
 Lassen Sie den Agenten die Vorgangs-ID aufbewahren. Brechen Sie damit die ursprüngliche Anfrage für eine Aufnahme im Figurenchat oder das Vorlesen des Romans ab. Das geht bereits beim Start des Geräts. Prüfen Sie, ob der Beleg für diese ID `cancelled` anzeigt. Haben sich Arbeitsbereich oder Berechtigung geändert, prüfen Sie die Wiedergabe oder Aufnahme im ursprünglichen Fenster, bevor Sie einen neuen Auftrag senden.

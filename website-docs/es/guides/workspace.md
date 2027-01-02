@@ -8,6 +8,14 @@
 3. Usa «Buscar → Buscar contenido local» para encontrar texto del manuscrito, personajes o detalles de ambientación por texto, tipo y obra. Los resultados corresponden al contenido visible en este dispositivo. Para buscar en el texto original de una versión congelada del mundo, ve a «Exportación de datos» en el motor del mundo.
 4. Si el contenido cambia al pasar a otro navegador, dominio o cliente, comprueba primero el entorno original y las copias de seguridad. Iniciar sesión en tu cuenta no descarga automáticamente tus obras locales.
 
+## <span id="encontrar-un-complemento-al-cambiar-de-espacio" class="project-doc-anchor" aria-hidden="true"></span>Encontrar un complemento al cambiar de espacio {#切换工作区后找不到刚才的插件}
+
+Sigue la [guía de instalación de complementos](/es/workshop/install) para activar la vista previa para desarrolladores y abre el taller desde el inicio.
+
+1. Abre «Instalado» y cambia de espacio con el selector superior. Aunque lo hagas de inmediato, la pestaña «Instalado» sigue abierta.
+2. El cambio borra la selección de la obra anterior. Para un complemento de obra, revisa el título en el nuevo espacio. Para uno de mundo, elige el mundo actual.
+3. Para recuperar una nota de ayer, vuelve al espacio y a la obra de ayer y abre el complemento. Si la nota no aparece en otra obra, no hace falta reinstalarlo.
+
 ## <span id="inspect-unfinished-tasks-without-duplicating-generation" class="project-doc-anchor" aria-hidden="true"></span><span id="consulta-las-tareas-pendientes-para-evitar-generar-duplicados" class="project-doc-anchor" aria-hidden="true"></span>Consulta las tareas pendientes para evitar generar duplicados {#查看未完成任务-避免重复生成}
 
 Abre «Inicio → Centro de tareas». Consulta primero «Pendientes» y después «En curso», «Finalizadas» y «Todas». Abre los detalles de la tarea para comprobar su estado, los eventos recientes y si ya hay un comprobante de estado final. Luego vuelve al producto al que pertenece la tarea para revisar las propuestas, confirmar o reanudar. Inicio no aceptará propuestas por ti ni volverá a llamar al modelo por el mero hecho de abrir una tarea.

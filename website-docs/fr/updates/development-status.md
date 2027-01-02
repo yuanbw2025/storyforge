@@ -1,6 +1,14 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="pending-development-and-branch-audit" class="project-doc-anchor" aria-hidden="true"></span><span id="notes-de-developpement-en-attente-de-fusion-et-verification-des-branches" class="project-doc-anchor" aria-hidden="true"></span>Notes de développement en attente de fusion et vérification des branches {#待合并开发记录与分支核对}
 
+## <span id="_2027-01-02-12-01-utc-·-relecture-du-livre-revision-avec-luniang-et-liste-des-modeles" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 12:01 UTC · Relecture du livre, révision avec Luniang et liste des modèles {#_2027-01-02-12-01-utc-·-整书补读、炉娘改稿与模型列表}
+
+Les changements suivants restent en attente au stade `4d647397` de la branche principale. Le [journal](/fr/updates/changelog) présente les améliorations intégrées concernant les retours, l’atelier, l’audio et les sauvegardes.
+
+- **Enregistré localement, sans envoi**. Les deux branches d’analyse du livre pointent sur `b0db46dc` et comptent une seule fois. La relecture cible les noms cités dans le texte, regroupe les preuves de plusieurs chapitres et signale séparément les états contradictoires. La révision `c443ed8b` de Luniang concerne la comparaison des modifications avec l’original et la synchronisation des éléments du récit après adoption.
+- **En attente de fusion**. [#1338](https://github.com/yuanbw2025/storyforge/pull/1338) concerne la conservation de la liste des modèles, l’accès aux clés et un préréglage Xindu facultatif.
+- **Modifications locales à vérifier, sans commit**. De nouveaux fichiers de la ville IA portent sur les bâtiments et les décors. Les conversations de personnages concernent le format des messages Gemini. La carte [#915](https://github.com/yuanbw2025/storyforge/pull/915) reste un brouillon avec des modifications locales supplémentaires.
+
 ## <span id="_31-decembre-a-08-07-utc-·-redaction-sur-android-analyse-du-livre-et-luniang" class="project-doc-anchor" aria-hidden="true"></span>31 décembre à 08:07 UTC · Rédaction sur Android, analyse du livre et Luniang {#_12月31日-08-07-utc-·-安卓写作、整书解析与炉娘}
 
 La branche principale à `ea326564` inclut le jeu de rôle #1274 et la rédaction Android #1293 et #1299. Les sept correctifs de la quatrième série Android sont inclus. Les doublons des séries précédentes comptent une seule fois. Voir le [journal](/fr/updates/changelog).

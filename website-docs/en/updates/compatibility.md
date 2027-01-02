@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span>Versions, upgrades, and data compatibility {#版本、升级与数据兼容}
 
+## <span id="_2027-01-01-·-choosing-between-the-two-releases" class="project-doc-anchor" aria-hidden="true"></span>2027-01-01 · Choosing between the two releases {#_2027-01-01-·-两次正式发行-如何选择安装包}
+
+1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) was released at 17:05 UTC (`de62ee31`). Choose it for a fresh install or an upgrade. It queues feedback checks and verifies post-chapter adoption results over MCP.
+2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) was released at 07:57 UTC (`0f14a4d3`). It already improves Workshop navigation and original AVG audio checks. Upgrade directly to v4.0.15 for the two fixes above.
+
+[Export a full backup](/en/guides/backup-restore) before upgrading and keep the original. You can upgrade from v4.0.14 without uninstalling or clearing data. Choose your platform in the [installation guide](/en/getting-started/install) and check the file against `SHA256SUMS.txt` on the same release page. Both use database v22 and full backup v20. The version history memory improvement (#1344) reached main after v4.0.15.
+
 ## <span id="_2026-12-29-·-source-version-and-stable-download" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Source version and stable download {#_2026-12-29-·-源码版本与稳定下载}
 
 Version `4.0.14` on main at `c7821648` was still in preparation (#1266). The [stable download](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) at the time of review was v4.0.13. When reporting comic image or reconnection issues, include the installed version. For a Git checkout, include the output of `git rev-parse --short HEAD`.

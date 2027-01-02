@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="saving-backups-and-restoration" class="project-doc-anchor" aria-hidden="true"></span>Saving, backups, and restoration {#保存、备份与恢复}
 
+## <span id="recover-a-chapter-as-it-was-before-editing" class="project-doc-anchor" aria-hidden="true"></span>Recover a chapter as it was before editing {#找回改稿前的一章}
+
+1. Save your current draft. In the original workspace, open “Data management → Version history”. Use dates and labels to find a snapshot from before the edit. Automatic cleanup keeps the latest 20 automatic snapshots per workspace and leaves manual ones alone.
+2. Check the name in the dialog and choose “Restore as a new project”. This restores the entire snapshot. Open the new project and check the chapter title and last paragraph. If you only need one chapter, copy the passages you want back into your draft.
+3. If the list fails to load, keep your draft and reopen version history. The list retains summaries only. Recovery reads the full snapshot you selected, so check the restored text itself.
+
 ## <span id="read-the-automatic-backup-time-before-exporting" class="project-doc-anchor" aria-hidden="true"></span>Read the automatic backup time before exporting {#导出前怎样读自动备份时间}
 
 Open data management for the current workspace and check the automatic backup status. It shows the latest valid automatic snapshot. A manual export in the afternoon can leave the morning timestamp unchanged. To take the afternoon edits with you, confirm the manuscript is saved, export a full backup and check the file time. If backup fails, keep the original and retry as prompted. Leave older snapshots intact.

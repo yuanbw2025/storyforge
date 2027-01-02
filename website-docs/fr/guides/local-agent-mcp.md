@@ -73,6 +73,14 @@ Exemple
 
 > Prépare deux propositions de motivation pour le personnage actuel avec le modèle et les ressources déjà disponibles dans StoryForge. Montre-les-moi et attends que je les modifie et les confirme. N’adopte rien directement. À la fin, note l’ID de l’opération et relis les champs de la fiche du personnage que j’ai finalement adoptés.
 
+## <span id="verifier-l-adoption-d-un-bilan-de-chapitre-encore-en-cours" class="project-doc-anchor" aria-hidden="true"></span>Vérifier l’adoption d’un bilan de chapitre encore en cours {#章后整理还显示运行中-怎样核对是否已采纳}
+
+Demandez à l’agent de garder l’`operationId` de l’adoption et d’appeler `storyforge_operation_get` dans l’espace d’origine. Si l’opération se termine pendant la requête, le premier état peut rester `running`. Réessayez plus tard avec le même identifiant, puis vérifiez le bilan dans le chapitre. En cas de doute, gardez le reçu et le message d’erreur sans renvoyer l’adoption.
+
+## <span id="demander-a-l-agent-de-parcourir-les-anciens-instantanes" class="project-doc-anchor" aria-hidden="true"></span>Demander à l’agent de parcourir les anciens instantanés {#请-agent-逐页查找旧快照}
+
+Pour chercher un ancien instantané, demandez à l’agent d’appeler `storyforge_project_snapshot_list` par lots de 25 au maximum. Passez `nextBeforeSnapshotId` comme `beforeSnapshotId` à l’appel suivant jusqu’à trouver la bonne entrée ou obtenir `null`. Vérifiez le libellé et la date avant de décider de la [restauration](/fr/guides/backup-restore).
+
 ## <span id="verifier-l-annulation-de-l-enregistrement-ou-de-la-lecture-a-voix-haute" class="project-doc-anchor" aria-hidden="true"></span>Vérifier l’annulation de l’enregistrement ou de la lecture à voix haute {#怎样确认录音或朗读已经取消}
 
 Demandez à l’agent de conserver l’identifiant de l’opération. Pour arrêter l’enregistrement du dialogue ou la lecture du roman, annulez la demande d’origine avec cet identifiant, même pendant le démarrage de l’appareil. Vérifiez que le reçu indique `cancelled`. Si l’espace ou les droits ont changé, contrôlez l’enregistrement ou la lecture dans la fenêtre initiale avant une nouvelle demande.

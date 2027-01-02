@@ -1,5 +1,12 @@
 # 版本、升级与数据兼容
 
+## 2027-01-01 · 两次正式发行，如何选择安装包
+
+1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) 于 17:05 UTC 发布（`de62ee31`）。新安装或从上一版升级选这一版，包含反馈排队查询和 MCP 章后整理结果复核。
+2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) 于 07:57 UTC 发布（`0f14a4d3`），已包含工坊切换和 AVG 原音校验改进。若遇到上面两个问题，可直接升级到 v4.0.15。
+
+升级前先[导出完整备份](/guides/backup-restore)，保留原件。从 v4.0.14 升级无需卸载或清空数据。按[安装指南](/getting-started/install)选平台，用同一发行页的 `SHA256SUMS.txt` 核对文件。两版均使用数据库 v22 和完整备份 v20。版本历史的内存优化（#1344）在 v4.0.15 之后合入主干。
+
 ## 2026-12-29 · 源码版本与稳定下载
 
 主干 `c7821648` 中的 `4.0.14` 仍在准备发行（#1266）。核对时，[稳定下载](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13)为 v4.0.13。反馈漫画出图或断网重连问题时，请注明安装包版本。用 Git 运行时，请附上 `git rev-parse --short HEAD` 的输出。

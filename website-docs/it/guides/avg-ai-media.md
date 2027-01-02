@@ -49,6 +49,10 @@ Se il «Collaudo della versione locale del prototipo» esiste ed è aperto, sele
 
 Una revisione crea una nuova versione senza modificare la precedente. Se dopo l’importazione di un backup compare «Verifica di nuovo le prove visive importate» o «Verifica di nuovo le prove audio importate», usa prima questa opzione per riesaminare i risultati esistenti. Non si tratta di una nuova generazione né di una nuova autorizzazione. Prima della migrazione, [esporta un backup completo](/it/guides/backup-restore) e conserva le immagini originali, l’audio e le versioni.
 
+## <span id="controllare-una-registrazione-lunga-dopo-il-ripristino" class="project-doc-anchor" aria-hidden="true"></span>Controllare una registrazione lunga dopo il ripristino {#恢复后怎样核对长音频}
+
+Durante l’assemblaggio e il ripristino, la verifica usa meno memoria temporanea e richiede ancora che i byte dell’audio originale coincidano esattamente. Se richiesto, scegli «Verifica di nuovo la prova audio importata», poi controlla la battuta associata in «Audio e messa in scena». Ascolta l’inizio e la fine e passa alla battuta successiva per escludere sovrapposizioni. Se la verifica fallisce, conserva l’originale e il backup. Controlla la versione senza sostituire l’originale con un file ricompresso.
+
 ## <span id="completion-checklist" class="project-doc-anchor" aria-hidden="true"></span><span id="checklist-di-completamento" class="project-doc-anchor" aria-hidden="true"></span>Checklist di completamento {#完成清单}
 
 - Ogni immagine approvata ha un uso concreto, una fonte e una versione precisa; viene effettivamente visualizzata sul palco.

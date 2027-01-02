@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versions-mises-a-niveau-et-compatibilite-des-donnees" class="project-doc-anchor" aria-hidden="true"></span>Versions, mises à niveau et compatibilité des données {#版本、升级与数据兼容}
 
+## <span id="_2027-01-01-·-choisir-entre-les-deux-versions-publiees" class="project-doc-anchor" aria-hidden="true"></span>2027-01-01 · Choisir entre les deux versions publiées {#_2027-01-01-·-两次正式发行-如何选择安装包}
+
+1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) est sortie à 17 h 05 UTC (`de62ee31`). Choisissez-la pour une installation ou une mise à niveau. Elle place les demandes de suivi en attente et revérifie via MCP le résultat de l’adoption du bilan de chapitre.
+2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) est sortie à 07 h 57 UTC (`0f14a4d3`). Elle améliore déjà la navigation dans l’atelier et le contrôle de l’audio original des AVG. Passez directement à v4.0.15 pour les deux correctifs ci-dessus.
+
+[Exportez une sauvegarde complète](/fr/guides/backup-restore) avant la mise à niveau et gardez l’original. Depuis v4.0.14, inutile de désinstaller ou d’effacer les données. Choisissez votre plateforme dans le [guide d’installation](/fr/getting-started/install) et vérifiez le fichier avec `SHA256SUMS.txt` de la même version. Les deux utilisent la base v22 et la sauvegarde complète v20. L’optimisation mémoire de l’historique (#1344) a rejoint la branche principale après v4.0.15.
+
 ## <span id="_2026-12-29-·-version-des-sources-et-telechargement-stable" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Version des sources et téléchargement stable {#_2026-12-29-·-源码版本与稳定下载}
 
 La version `4.0.14` de la branche principale au commit `c7821648` était en préparation (#1266). Lors de la vérification, la [version stable](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) était la v4.0.13. Pour signaler un problème d’image de BD ou de reconnexion, indiquez la version installée. Avec Git, joignez le résultat de `git rev-parse --short HEAD`.

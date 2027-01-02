@@ -1,6 +1,12 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="saving-backup-and-recovery" class="project-doc-anchor" aria-hidden="true"></span><span id="guardado-copias-de-seguridad-y-restauracion" class="project-doc-anchor" aria-hidden="true"></span>Guardado, copias de seguridad y restauración {#保存、备份与恢复}
 
+## <span id="recuperar-un-capitulo-anterior-a-los-cambios" class="project-doc-anchor" aria-hidden="true"></span>Recuperar un capítulo anterior a los cambios {#找回改稿前的一章}
+
+1. Guarda el borrador actual. En el espacio original abre «Gestión de datos → Historial de versiones». Busca por fecha y etiqueta una instantánea anterior al cambio. La limpieza conserva las últimas 20 instantáneas automáticas por espacio y respeta las manuales.
+2. Comprueba el nombre en el cuadro de diálogo y elige «Restaurar como proyecto nuevo». Se recupera la instantánea completa. Abre el nuevo proyecto y revisa el título y el último párrafo del capítulo. Si solo necesitas un capítulo, copia los pasajes que quieras en el borrador original.
+3. Si la lista no se carga, conserva el borrador y vuelve a abrir el historial. La lista solo guarda resúmenes. La restauración lee toda la instantánea elegida. Revisa el texto recuperado.
+
 ## <span id="consultar-la-hora-de-la-copia-automatica-antes-de-exportar" class="project-doc-anchor" aria-hidden="true"></span>Consultar la hora de la copia automática antes de exportar {#导出前怎样读自动备份时间}
 
 Abre la gestión de datos del espacio actual y consulta la hora de la última instantánea automática válida. Una exportación manual por la tarde puede dejar visible la hora de la mañana. Para trasladar los cambios de la tarde, comprueba que el texto se haya guardado, exporta una copia completa y revisa la hora del archivo. Si falla la copia, conserva el original y vuelve a intentarlo según el aviso. Mantén las instantáneas anteriores.

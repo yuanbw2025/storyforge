@@ -1,6 +1,15 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="changelog" class="project-doc-anchor" aria-hidden="true"></span><span id="registro-de-cambios" class="project-doc-anchor" aria-hidden="true"></span>Registro de cambios {#更新日志}
 
+## <span id="_2027-01-02-·-historial-de-versiones-seguimiento-y-revision-al-final-del-capitulo" class="project-doc-anchor" aria-hidden="true"></span>2027-01-02 · Historial de versiones, seguimiento y revisión al final del capítulo {#_2027-01-02-·-版本历史、反馈进展与章后整理}
+
+- **[Historial de versiones](/es/guides/backup-restore)**. En la rama principal, la lista solo conserva en memoria los resúmenes de las instantáneas. Para recuperar una copia grande, selecciónala y confirma «Restaurar como proyecto nuevo» (#1344).
+- **[Mis comentarios](/es/feedback/bug)**. «Comprobar novedades» espera a que termine la consulta automática. Si no se confirma el fin del seguimiento, StoryForge vuelve a intentarlo más tarde y puede consultar los demás informes (#1337).
+- **[Agente local](/es/guides/local-agent-mcp)**. Si la revisión al final del capítulo termina durante una consulta, la siguiente comprueba el resultado de la adopción. Conserva el ID de la operación original (#1335).
+- **[Taller](/es/guides/workspace#切换工作区后找不到刚才的插件)**. Al cambiar rápidamente de espacio de trabajo se conserva la pestaña elegida y se evita reutilizar la obra del espacio anterior (#1328).
+- **[Audio de AVG](/es/guides/avg-ai-media)**. Comprobar grabaciones largas durante el montaje y la restauración requiere menos memoria temporal y se sigue verificando el original byte a byte (#1324).
+- **[Descargas y actualización](/es/updates/compatibility)**. Las versiones v4.0.14 y v4.0.15 salieron el 1 de enero. Comprueba qué correcciones incluye tu paquete.
+
 ## <span id="_2026-12-31-·-planificacion-de-novelas-escritura-en-android-y-recuperacion" class="project-doc-anchor" aria-hidden="true"></span>2026-12-31 · Planificación de novelas, escritura en Android y recuperación {#_2026-12-31-·-长篇创作、安卓写作与保存恢复}
 
 - **Novelas**. Al [completar personajes](/es/features/longform/planning) se usan la plantilla y los campos elegidos. El [plan de escenas y el texto](/es/features/longform/writing) destacan las decisiones, acciones y consecuencias. Usa una escena o indica cuántas quieres. Compara la última acción con el esquema del capítulo (#1300).

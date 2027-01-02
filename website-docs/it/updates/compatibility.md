@@ -1,6 +1,13 @@
 <!-- Generated from i18n/translations.json; edit the master table and canonical source, not this file. -->
 # <span id="versions-upgrades-and-data-compatibility" class="project-doc-anchor" aria-hidden="true"></span><span id="versioni-aggiornamenti-e-compatibilita-dei-dati" class="project-doc-anchor" aria-hidden="true"></span>Versioni, aggiornamenti e compatibilità dei dati {#版本、升级与数据兼容}
 
+## <span id="_2027-01-01-·-quale-delle-due-versioni-scaricare" class="project-doc-anchor" aria-hidden="true"></span>2027-01-01 · Quale delle due versioni scaricare {#_2027-01-01-·-两次正式发行-如何选择安装包}
+
+1. [v4.0.15](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.15) è uscita alle 17:05 UTC (`de62ee31`). Sceglila per una nuova installazione o un aggiornamento. Accoda i controlli delle segnalazioni e verifica via MCP l’esito dell’adozione a fine capitolo.
+2. [v4.0.14](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.14) è uscita alle 07:57 UTC (`0f14a4d3`). Include già le migliorie alla navigazione nell’officina e alla verifica dell’audio originale degli AVG. Per le due correzioni indicate sopra, passa direttamente alla v4.0.15.
+
+[Esporta un backup completo](/it/guides/backup-restore) e conserva l’originale. Puoi aggiornare dalla v4.0.14 senza disinstallare o cancellare i dati. Scegli la piattaforma nella [guida all’installazione](/it/getting-started/install) e verifica il file con `SHA256SUMS.txt` della stessa versione. Entrambe usano il database v22 e il backup completo v20. L’ottimizzazione della memoria per la cronologia (#1344) è entrata nel ramo principale dopo la v4.0.15.
+
 ## <span id="_2026-12-29-·-versione-del-codice-sorgente-e-download-stabile" class="project-doc-anchor" aria-hidden="true"></span>2026-12-29 · Versione del codice sorgente e download stabile {#_2026-12-29-·-源码版本与稳定下载}
 
 La versione `4.0.14` sul ramo principale al commit `c7821648` era ancora in preparazione (#1266). Al momento della verifica, la [versione stabile](https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.13) era la v4.0.13. Per segnalare problemi con le immagini dei fumetti o la riconnessione, indica la versione installata. Se usi Git, allega il risultato di `git rev-parse --short HEAD`.
